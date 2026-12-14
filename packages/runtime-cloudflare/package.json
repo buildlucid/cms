@@ -1,6 +1,6 @@
 {
 	"name": "@lucidcms/cloudflare",
-	"version": "0.19.0-alpha.0",
+	"version": "0.20.0-alpha.0",
 	"private": false,
 	"description": "The official Cloudflare runtime for Lucid CMS",
 	"type": "module",
@@ -56,7 +56,7 @@
 		"Runtime"
 	],
 	"devDependencies": {
-		"@lucidcms/core": "0.19.0-alpha.0",
+		"@lucidcms/core": "0.20.0-alpha.0",
 		"@types/node": "^24.19.2",
 		"tsdown": "^0.23.7",
 		"typescript": "7.1.0-beta",
@@ -67,7 +67,7 @@
 		"@cloudflare/vite-plugin": "^2.0.3"
 	},
 	"peerDependencies": {
-		"@lucidcms/core": "0.19.0-alpha.0",
+		"@lucidcms/core": "0.20.0-alpha.0",
 		"hono": "^4.12.27",
 		"hono-openapi": "^1.3.0",
 		"vite": "^8.4.0"

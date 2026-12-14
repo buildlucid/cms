@@ -1,6 +1,6 @@
 # @lucidcms/admin
 
-## v0.20.0 (unreleased)
+## v0.20.0-alpha.0
 
 - Added `createAdminVite` to `@lucidcms/admin/build`, which embeds the admin in a host's Vite app, and `buildAdmin` now builds with it. Removed `createAdminDevServer` and the build cache.
 - Added the `captcha.widget` slot for captcha plugins' widgets on public forms.
@@ -14,7 +14,7 @@
 - Added `StateNote` and `CardState` components and an `appearance` option on `QueryBoundary` for empty and error states inside cards.
 - Added `InfoRow.Item` for cards of divided rows, plus `aside` and `padding` options on `InfoRow`.
 - Media previews now play HLS video, and media still being processed refreshes until it's ready.
-- Added `@lucidcms/admin/toolbar`, the `<lucid-toolbar>` that used to come from `@lucidcms/client/toolbar`.
+- The admin now serves the preview toolbar at `/admin/toolbar.js`. Sites load it through `setupPreview()` from `@lucidcms/client/preview`.
 - The admin now serves the builder's preview script at `/admin/preview.js`, and draws the preview's edit controls itself.
 - Added an `action` option to `toast`.
 - Added a `useSiteUrl` hook, which returns your website's address.

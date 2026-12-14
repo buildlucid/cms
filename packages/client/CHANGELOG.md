@@ -1,6 +1,6 @@
 # @lucidcms/client
 
-## v0.20.0 (unreleased)
+## v0.20.0-alpha.0
 
 ### Features:
 
@@ -21,7 +21,7 @@
 - Collection types now come from one `Collections` registry, which Lucid's `build.clientTypes` option writes for you.
 - Removed `createDocumentView`, `createDocumentViews` and `toolbarFromToolkit`.
 - `setupPreview` now loads the builder's preview runtime from the CMS at its `baseUrl` option, and `morph: true` replaces `morphPage`.
-- The toolbar moved to `@lucidcms/admin/toolbar`, and `@lucidcms/client/bootstrap` was removed.
+- Removed `@lucidcms/client/toolbar`. Use `setupPreview()` from `@lucidcms/client/preview` to load the toolbar from the CMS.
 - Removed the `MediaVideoThumbnail` type, as videos only have their poster.
 - `media.resolveUrl()` now takes the media `id` instead of its storage `key`.
 - Media is now typed as `PublicMedia` and `PublicMediaListItem`, without `folderId`, `isDeleted`, `isDeletedAt`, `deletedBy` or `delivery.adapter`.

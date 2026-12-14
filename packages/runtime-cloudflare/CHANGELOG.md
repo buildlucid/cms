@@ -1,6 +1,6 @@
 # @lucidcms/cloudflare
 
-## v0.20.0 (unreleased)
+## v0.20.0-alpha.0
 
 ### Features:
 
@@ -8,6 +8,8 @@
 - Added the `cache` option, which serves public media from Workers Cache without running the Worker and purges it when media changes.
 - Added the `email` binding, which declares a Send Email binding for Cloudflare Email Service.
 - Plugins can declare queues the Worker only consumes with `consumers`, and each Lucid queue's batches go to its own handler.
+- Run `lucidcms dev --tunnel` to share the dev server through a temporary public Cloudflare Quick Tunnel.
+- The dev server now links to Local Explorer when it's available on localhost.
 
 ### Breaking Changes:
 

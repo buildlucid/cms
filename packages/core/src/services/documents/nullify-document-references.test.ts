@@ -262,17 +262,10 @@ test.skipIf(!postgresUrl)(
 		const target = await save("Referenced target", []);
 		const owner = await save("Proposal owner", []);
 		const group = await createSingle(context, {
-			type: "publish",
+			type: "update",
 			user: actor,
 			title: "First reference in a proposal",
-			documents: [
-				{
-					collectionKey: key,
-					documentId: owner,
-					source: "latest",
-					targets: ["staging"],
-				},
-			],
+			documents: [{ collectionKey: key, documentId: owner }],
 		});
 		assert(group.data, JSON.stringify(group.error));
 		const request = await getSingle(context, {
@@ -365,14 +358,19 @@ test.skipIf(!postgresUrl)(
 			latest.data?.content.fields.find((field) => field.key === "related"),
 		).toMatchObject({ value: [] });
 		//* the proposal still points at the deleted target, so it cannot be approved
-		expect(
-			(
-				await approve(context, {
-					id: request.data.id,
-					user: actor,
-					ifUnchanged: request.data.reviewToken,
-				})
-			).error,
-		).toBeDefined();
+		const current = await getSingle(context, {
+			id: group.data.id,
+			user: actor,
+		});
+		assert(current.data, JSON.stringify(current.error));
+		const approval = await approve(context, {
+			id: current.data.id,
+			user: actor,
+			ifUnchanged: current.data.reviewToken,
+		});
+		expect(approval.error).toMatchObject({
+			status: 400,
+			errors: { fields: [{ key: "related" }] },
+		});
 	},
 );

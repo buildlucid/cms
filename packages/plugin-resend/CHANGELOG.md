@@ -1,6 +1,6 @@
 # @lucidcms/resend
 
-## v0.20.0 (unreleased)
+## v0.20.0-alpha.0
 
 ### Breaking Changes:
 

@@ -1,3 +1,4 @@
+import { transactional } from "@lucidcms/core/extension";
 import { createToolkit } from "@lucidcms/core/toolkit";
 import type { ServiceFn } from "@lucidcms/core/types";
 import {
@@ -127,4 +128,4 @@ const storeSubmission: ServiceFn<
 	};
 };
 
-export default storeSubmission;
+export default transactional(storeSubmission, { isolate: true });

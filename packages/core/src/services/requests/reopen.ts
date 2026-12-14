@@ -4,6 +4,7 @@ import {
 	RequestsRepository,
 } from "../../libs/repositories/index.js";
 import type { LucidActor } from "../../types/hono.js";
+import { transactional } from "../../utils/services/transactions/index.js";
 import type { ServiceFn } from "../../utils/services/types.js";
 import sendNotification from "../notifications/send.js";
 import dismissApproval from "./helpers/dismiss-approval.js";
@@ -98,4 +99,4 @@ const reopen: ServiceFn<
 	return { error: undefined, data: undefined };
 };
 
-export default reopen;
+export default transactional(reopen);

@@ -1,6 +1,7 @@
 import { copy } from "../../libs/i18n/index.js";
 import { UsersRepository } from "../../libs/repositories/index.js";
 import type { MediaCropInput, MediaOrigin } from "../../types/response.js";
+import { transactional } from "../../utils/services/transactions/index.js";
 import type { ServiceFn } from "../../utils/services/types.js";
 import notifyDependants from "../document-references/notify-dependants.js";
 import createMedia from "../media/create-single.js";
@@ -220,4 +221,4 @@ const updateProfilePicture: ServiceFn<
 	};
 };
 
-export default updateProfilePicture;
+export default transactional(updateProfilePicture);

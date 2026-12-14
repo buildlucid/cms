@@ -6,6 +6,7 @@ import {
 	RolesRepository,
 } from "../../libs/repositories/index.js";
 import type { LucidAuth } from "../../types/hono.js";
+import { transactional } from "../../utils/services/transactions/index.js";
 import type { ServiceFn } from "../../utils/services/types.js";
 import { invalidateAuthCache } from "../auth/helpers/auth-cache.js";
 import checkPermissionsHeld from "./checks/check-permissions-held.js";
@@ -143,4 +144,4 @@ const updateSingle: ServiceFn<
 	};
 };
 
-export default updateSingle;
+export default transactional(updateSingle);

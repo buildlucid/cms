@@ -2,6 +2,7 @@ import { verify } from "hono/jwt";
 import constants from "../../constants/constants.js";
 import { OAuthRefreshTokensRepository } from "../../libs/repositories/index.js";
 import { oauthAccessTokenClaimsSchema } from "../../schemas/oauth.js";
+import { transactional } from "../../utils/services/transactions/index.js";
 import type { ServiceFn } from "../../utils/services/types.js";
 import {
 	getOAuthSigningKey,
@@ -62,4 +63,4 @@ const revokeToken: ServiceFn<
 	return revokeConnection(context, { id: grantId });
 };
 
-export default revokeToken;
+export default transactional(revokeToken);

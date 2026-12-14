@@ -1,5 +1,6 @@
 import { copy } from "../../libs/i18n/index.js";
 import { UsersRepository } from "../../libs/repositories/index.js";
+import { transactional } from "../../utils/services/transactions/index.js";
 import type { ServiceFn } from "../../utils/services/types.js";
 import notifyDependants from "../document-references/notify-dependants.js";
 import deleteMediaPermanently from "../media/delete-single-permanently.js";
@@ -111,4 +112,4 @@ const deleteProfilePicture: ServiceFn<
 	};
 };
 
-export default deleteProfilePicture;
+export default transactional(deleteProfilePicture);

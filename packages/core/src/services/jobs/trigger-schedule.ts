@@ -3,6 +3,7 @@ import { enqueueJob } from "../../libs/jobs/enqueue.js";
 import { getRegisteredJobSchedule } from "../../libs/jobs/scheduler/registered-schedules.js";
 import type { JobReceipt } from "../../libs/jobs/types.js";
 import { JobsRepository } from "../../libs/repositories/index.js";
+import { transactional } from "../../utils/services/transactions/index.js";
 import type { ServiceFn } from "../../utils/services/types.js";
 
 /** Enqueues a registered schedule immediately, outside its cron timing. */
@@ -60,4 +61,4 @@ const triggerSchedule: ServiceFn<
 	return { error: undefined, data: enqueued.data };
 };
 
-export default triggerSchedule;
+export default transactional(triggerSchedule);

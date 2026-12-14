@@ -1,4 +1,5 @@
 import { copy, logger } from "@lucidcms/core";
+import { transactional } from "@lucidcms/core/extension";
 import type { ServiceFn } from "@lucidcms/core/types";
 import z from "zod";
 import { indexNow, PLUGIN_KEY } from "../../constants.js";
@@ -116,4 +117,4 @@ const markChanges: ServiceFn<
 	}
 };
 
-export default markChanges;
+export default transactional(markChanges);

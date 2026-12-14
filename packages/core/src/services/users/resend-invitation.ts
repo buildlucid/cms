@@ -7,6 +7,7 @@ import {
 	UserTokensRepository,
 } from "../../libs/repositories/index.js";
 import { formatEmailSubject } from "../../utils/helpers/index.js";
+import { transactional } from "../../utils/services/transactions/index.js";
 import type { ServiceFn } from "../../utils/services/types.js";
 import sendEmail from "../email/send-email.js";
 import createUserToken from "../user-tokens/create-single.js";
@@ -120,4 +121,4 @@ const resendInvitation: ServiceFn<
 	};
 };
 
-export default resendInvitation;
+export default transactional(resendInvitation);

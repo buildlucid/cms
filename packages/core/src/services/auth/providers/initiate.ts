@@ -17,6 +17,7 @@ import { encrypt } from "../../../utils/helpers/encrypt-decrypt.js";
 import hashUserToken from "../../../utils/helpers/hash-user-token.js";
 import { getBaseUrl } from "../../../utils/helpers/index.js";
 import runHandler from "../../../utils/services/run-handler.js";
+import { transactional } from "../../../utils/services/transactions/index.js";
 import type { ServiceFn } from "../../../utils/services/types.js";
 
 /** Creates the state and redirect URL for an auth-provider flow. */
@@ -179,4 +180,4 @@ const initiate: ServiceFn<
 	};
 };
 
-export default initiate;
+export default transactional(initiate);

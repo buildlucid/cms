@@ -1,4 +1,5 @@
 import { NotificationRecipientsRepository } from "../../libs/repositories/index.js";
+import { transactional } from "../../utils/services/transactions/index.js";
 import type { ServiceFn } from "../../utils/services/types.js";
 
 /**
@@ -55,4 +56,4 @@ const updateMultiple: ServiceFn<
 	return { error: undefined, data: undefined };
 };
 
-export default updateMultiple;
+export default transactional(updateMultiple);

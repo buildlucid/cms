@@ -9,6 +9,7 @@ import {
 } from "../../libs/repositories/index.js";
 import type { IntegrationExpiry } from "../../schemas/integrations.js";
 import getExpiryDate from "../../utils/integrations/get-expiry-date.js";
+import { transactional } from "../../utils/services/transactions/index.js";
 import type { ServiceFn } from "../../utils/services/types.js";
 import checkIntegrationAccess from "./checks/check-integration-access.js";
 import resolveUserAuthority from "./resolve-user-authority.js";
@@ -146,4 +147,4 @@ const updateSingle: ServiceFn<
 	};
 };
 
-export default updateSingle;
+export default transactional(updateSingle);

@@ -1,6 +1,7 @@
 import { copy } from "../../libs/i18n/index.js";
 import { getRegisteredJobSchedule } from "../../libs/jobs/scheduler/registered-schedules.js";
 import { JobScheduleOverridesRepository } from "../../libs/repositories/index.js";
+import { transactional } from "../../utils/services/transactions/index.js";
 import type { ServiceFn } from "../../utils/services/types.js";
 
 type ScheduleState = "active" | "paused";
@@ -49,4 +50,4 @@ const setScheduleState: ServiceFn<
 	};
 };
 
-export default setScheduleState;
+export default transactional(setScheduleState);

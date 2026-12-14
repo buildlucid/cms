@@ -5,6 +5,7 @@ import {
 	UsersRepository,
 	UserTokensRepository,
 } from "../../libs/repositories/index.js";
+import { transactional } from "../../utils/services/transactions/index.js";
 import type { ServiceFn } from "../../utils/services/types.js";
 import { invalidateAuthCache } from "../auth/helpers/auth-cache.js";
 import revokeUserTokens from "../auth/refresh-token/revoke-user-tokens.js";
@@ -314,4 +315,4 @@ const revertEmailChange: ServiceFn<
 	};
 };
 
-export default revertEmailChange;
+export default transactional(revertEmailChange);

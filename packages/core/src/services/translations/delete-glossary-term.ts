@@ -1,4 +1,5 @@
 import { TranslationGlossaryRepository } from "../../libs/repositories/index.js";
+import { transactional } from "../../utils/services/transactions/index.js";
 import type { ServiceFn } from "../../utils/services/types.js";
 
 /** Removes a glossary term. */
@@ -17,4 +18,4 @@ const deleteGlossaryTerm: ServiceFn<[{ id: number }], number> = async (
 	return { error: undefined, data: deleteRes.data.id };
 };
 
-export default deleteGlossaryTerm;
+export default transactional(deleteGlossaryTerm);

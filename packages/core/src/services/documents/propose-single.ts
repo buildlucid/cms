@@ -6,6 +6,7 @@ import type { BrickInputSchema } from "../../schemas/collection-bricks.js";
 import type { FieldInputSchema } from "../../schemas/collection-fields.js";
 import type { LucidActor } from "../../types/hono.js";
 import type { DocumentVersionUpdateResponse } from "../../types/response.js";
+import { transactional } from "../../utils/services/transactions/index.js";
 import type { ServiceFn } from "../../utils/services/types.js";
 import updateVersion from "../documents-versions/update-single.js";
 import addDocuments from "../requests/add-documents.js";
@@ -134,4 +135,4 @@ const proposeSingle: ServiceFn<
 	};
 };
 
-export default proposeSingle;
+export default transactional(proposeSingle);

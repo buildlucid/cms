@@ -5,6 +5,7 @@ import executeHooks from "../../libs/hooks/execute-hooks.js";
 import { copy } from "../../libs/i18n/index.js";
 import getActor from "../../libs/permission/get-actor.js";
 import { DocumentsRepository } from "../../libs/repositories/index.js";
+import { transactional } from "../../utils/services/transactions/index.js";
 import checkDocumentAccess from "./checks/check-document-access.js";
 import notifyChange from "./notify-change.js";
 
@@ -133,4 +134,4 @@ const restoreMultiple: ServiceFn<
 	return { error: undefined, data: undefined };
 };
 
-export default restoreMultiple;
+export default transactional(restoreMultiple);

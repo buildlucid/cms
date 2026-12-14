@@ -1,6 +1,7 @@
 import { copy } from "../../libs/i18n/index.js";
 import { UsersRepository } from "../../libs/repositories/index.js";
 import type { TwoFactorProof } from "../../types/response.js";
+import { transactional } from "../../utils/services/transactions/index.js";
 import type { ServiceFn } from "../../utils/services/types.js";
 import hasPasskeys from "../auth/passkeys/has-passkeys.js";
 import checkProof from "../auth/two-factor/check-proof.js";
@@ -58,4 +59,4 @@ const disableTwoFactor: ServiceFn<
 	});
 };
 
-export default disableTwoFactor;
+export default transactional(disableTwoFactor);

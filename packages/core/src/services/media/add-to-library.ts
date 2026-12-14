@@ -1,5 +1,6 @@
 import { copy } from "../../libs/i18n/index.js";
 import { MediaRepository } from "../../libs/repositories/index.js";
+import { transactional } from "../../utils/services/transactions/index.js";
 import type { ServiceFn } from "../../utils/services/types.js";
 import updateSingle from "./update-single.js";
 
@@ -61,4 +62,4 @@ const addToLibrary: ServiceFn<
 	});
 };
 
-export default addToLibrary;
+export default transactional(addToLibrary);

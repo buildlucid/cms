@@ -5,6 +5,7 @@ import {
 	AgentRequestReferencesRepository,
 } from "../../../libs/repositories/index.js";
 import type { AgentReferenceInput } from "../../../types/response.js";
+import { transactional } from "../../../utils/services/transactions/index.js";
 import type { ServiceFn } from "../../../utils/services/types.js";
 
 /**
@@ -81,4 +82,4 @@ const unlink: ServiceFn<
 	return { error: undefined, data: undefined };
 };
 
-export default unlink;
+export default transactional(unlink);

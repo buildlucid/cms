@@ -58,7 +58,7 @@ const meta = (status: string) =>
 		data: { size: 1, mimeType: null, etag: null, status, width: 1920 },
 	});
 const refresh = () =>
-	refreshFile({} as never, {
+	refreshFile({ db: { isTransaction: true } } as never, {
 		adapterKey: "video",
 		key: "video-id",
 		actor: { type: "system" },

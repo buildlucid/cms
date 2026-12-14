@@ -3,6 +3,7 @@ import { getDeploy } from "../../libs/deploys/registry.js";
 import type { DeployProviderUpdate } from "../../libs/deploys/types.js";
 import { copy } from "../../libs/i18n/index.js";
 import { DeployRunsRepository } from "../../libs/repositories/index.js";
+import { transactional } from "../../utils/services/transactions/index.js";
 import type { ServiceFn } from "../../utils/services/types.js";
 import applyRunUpdate from "./helpers/apply-run-update.js";
 
@@ -50,4 +51,4 @@ const callback: ServiceFn<
 	});
 };
 
-export default callback;
+export default transactional(callback);

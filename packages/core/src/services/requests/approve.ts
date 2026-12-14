@@ -10,6 +10,7 @@ import {
 	RequestTargetsRepository,
 } from "../../libs/repositories/index.js";
 import type { LucidUser } from "../../types/hono.js";
+import { transactional } from "../../utils/services/transactions/index.js";
 import type { ServiceFn } from "../../utils/services/types.js";
 import recordRoutineEvent from "../agent/helpers/record-routine-event.js";
 import cloneVersion from "../documents-versions/clone-version.js";
@@ -329,4 +330,4 @@ const approve: ServiceFn<
 	return { error: undefined, data: undefined };
 };
 
-export default approve;
+export default transactional(approve);

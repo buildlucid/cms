@@ -1,4 +1,5 @@
 import type z from "zod";
+import { transactional } from "../../../../utils/services/transactions/index.js";
 import type { ServiceFn } from "../../../../utils/services/types.js";
 import acknowledge from "../../acknowledge.js";
 import getRequestLink from "../../helpers/get-request-link.js";
@@ -45,4 +46,4 @@ const acknowledgeRequest: ServiceFn<
 	};
 };
 
-export default acknowledgeRequest;
+export default transactional(acknowledgeRequest);

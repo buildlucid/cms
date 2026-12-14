@@ -4,6 +4,7 @@ import { copy } from "../../../../libs/i18n/index.js";
 import { getCollectionPermission } from "../../../../libs/permission/collection-permissions.js";
 import hasAccess from "../../../../libs/permission/has-access.js";
 import { documentDataSchema } from "../../../../libs/toolkit/documents/authoring-values-schema.js";
+import { transactional } from "../../../../utils/services/transactions/index.js";
 import type { ServiceFn } from "../../../../utils/services/types.js";
 import getRequestLink from "../../../requests/helpers/get-request-link.js";
 import resolveActorUser from "../../../users/helpers/resolve-actor-user.js";
@@ -170,4 +171,4 @@ const createDocument: ServiceFn<
 	};
 };
 
-export default createDocument;
+export default transactional(createDocument);

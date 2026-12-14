@@ -1,4 +1,5 @@
 import type z from "zod";
+import { transactional } from "../../../../utils/services/transactions/index.js";
 import type { ServiceFn } from "../../../../utils/services/types.js";
 import complete from "../../complete.js";
 import getRequestLink from "../../helpers/get-request-link.js";
@@ -39,4 +40,4 @@ const completeRequest: ServiceFn<
 	};
 };
 
-export default completeRequest;
+export default transactional(completeRequest);

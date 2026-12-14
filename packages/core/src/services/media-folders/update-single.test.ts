@@ -49,7 +49,7 @@ describe("media folder update single", () => {
 		const updateSingle = await loadUpdateSingle();
 		const response = await updateSingle(
 			{
-				db: {},
+				db: { isTransaction: true },
 				config: {
 					db: {},
 				},
@@ -95,7 +95,7 @@ describe("media folder update single", () => {
 		const updateSingle = await loadUpdateSingle();
 		const response = await updateSingle(
 			{
-				db: {},
+				db: { isTransaction: true },
 				config: {
 					db: {},
 				},

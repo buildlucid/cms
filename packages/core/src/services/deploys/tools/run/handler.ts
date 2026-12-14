@@ -4,6 +4,7 @@ import type { Actor } from "../../../../libs/permission/actor.js";
 import { getDeployPermission } from "../../../../libs/permission/deploy-permissions.js";
 import hasAccess from "../../../../libs/permission/has-access.js";
 import { DeployRunsRepository } from "../../../../libs/repositories/index.js";
+import { transactional } from "../../../../utils/services/transactions/index.js";
 import type { ServiceFn } from "../../../../utils/services/types.js";
 import register from "../../../agent/references/register.js";
 import resolveActorUser from "../../../users/helpers/resolve-actor-user.js";
@@ -74,4 +75,4 @@ const runDeployTool: ServiceFn<
 	};
 };
 
-export default runDeployTool;
+export default transactional(runDeployTool);

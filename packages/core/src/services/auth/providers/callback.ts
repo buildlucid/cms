@@ -5,6 +5,7 @@ import { copy } from "../../../libs/i18n/index.js";
 import { AuthStatesRepository } from "../../../libs/repositories/index.js";
 import { getBaseUrl } from "../../../utils/helpers/index.js";
 import runHandler from "../../../utils/services/run-handler.js";
+import { transactional } from "../../../utils/services/transactions/index.js";
 import type { ServiceFn } from "../../../utils/services/types.js";
 import type { ConsumedProviderState } from "./consume-state.js";
 import processProviderAuth from "./process-provider-auth.js";
@@ -90,4 +91,4 @@ const callback: ServiceFn<
 	};
 };
 
-export default callback;
+export default transactional(callback);

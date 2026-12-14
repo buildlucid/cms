@@ -2,6 +2,7 @@ import formatter from "../../libs/formatters/index.js";
 import { copy } from "../../libs/i18n/index.js";
 import { RolesRepository } from "../../libs/repositories/index.js";
 import type { LucidAuth } from "../../types/hono.js";
+import { transactional } from "../../utils/services/transactions/index.js";
 import type { ServiceFn } from "../../utils/services/types.js";
 import { invalidateAuthCache } from "../auth/helpers/auth-cache.js";
 import checkPermissionsHeld from "./checks/check-permissions-held.js";
@@ -75,4 +76,4 @@ const deleteSingle: ServiceFn<
 	};
 };
 
-export default deleteSingle;
+export default transactional(deleteSingle);

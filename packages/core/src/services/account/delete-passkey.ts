@@ -6,6 +6,7 @@ import {
 	UserPasskeysRepository,
 	UsersRepository,
 } from "../../libs/repositories/index.js";
+import { transactional } from "../../utils/services/transactions/index.js";
 import type { ServiceFn } from "../../utils/services/types.js";
 import isRequired from "../auth/two-factor/is-required.js";
 import logSecurityAudit from "../security-audit/log-security-audit.js";
@@ -157,4 +158,4 @@ const deletePasskey: ServiceFn<
 	};
 };
 
-export default deletePasskey;
+export default transactional(deletePasskey);

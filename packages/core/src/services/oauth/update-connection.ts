@@ -1,6 +1,7 @@
 import { oauthConnectionsFormatter } from "../../libs/formatters/index.js";
 import { OAuthGrantsRepository } from "../../libs/repositories/index.js";
 import type { OAuthConnection } from "../../types/response.js";
+import { transactional } from "../../utils/services/transactions/index.js";
 import type { ServiceFn } from "../../utils/services/types.js";
 
 /** Updates and returns an active OAuth connection. */
@@ -35,4 +36,4 @@ const updateConnection: ServiceFn<
 	};
 };
 
-export default updateConnection;
+export default transactional(updateConnection);

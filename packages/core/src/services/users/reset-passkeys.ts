@@ -2,6 +2,7 @@ import formatter from "../../libs/formatters/index.js";
 import { copy } from "../../libs/i18n/index.js";
 import { UsersRepository } from "../../libs/repositories/index.js";
 import type { LucidAuth } from "../../types/hono.js";
+import { transactional } from "../../utils/services/transactions/index.js";
 import type { ServiceFn } from "../../utils/services/types.js";
 import removeAllPasskeys from "../auth/passkeys/remove-all.js";
 
@@ -67,4 +68,4 @@ const resetPasskeys: ServiceFn<
 	});
 };
 
-export default resetPasskeys;
+export default transactional(resetPasskeys);

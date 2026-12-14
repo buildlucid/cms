@@ -10,6 +10,7 @@ import type {
 	AgentReferenceSnapshot,
 	AgentReferenceSource,
 } from "../../../types/response.js";
+import { transactional } from "../../../utils/services/transactions/index.js";
 import type { ServiceFn } from "../../../utils/services/types.js";
 import describe from "./describe.js";
 import linkRequestedDocuments from "./link-requested-documents.js";
@@ -138,4 +139,4 @@ const register: ServiceFn<
 	return { error: undefined, data: snapshots };
 };
 
-export default register;
+export default transactional(register);

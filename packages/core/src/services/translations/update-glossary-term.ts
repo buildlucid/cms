@@ -1,4 +1,5 @@
 import { TranslationGlossaryRepository } from "../../libs/repositories/index.js";
+import { transactional } from "../../utils/services/transactions/index.js";
 import type { ServiceFn } from "../../utils/services/types.js";
 import checkGlossaryTerm from "./helpers/check-glossary-term.js";
 
@@ -40,4 +41,4 @@ const updateGlossaryTerm: ServiceFn<
 	return { error: undefined, data: updateRes.data.id };
 };
 
-export default updateGlossaryTerm;
+export default transactional(updateGlossaryTerm);

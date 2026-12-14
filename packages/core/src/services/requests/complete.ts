@@ -6,6 +6,7 @@ import {
 } from "../../libs/repositories/index.js";
 import type { LucidActor } from "../../types/hono.js";
 import type { RequestExecutionReceipt } from "../../types/response.js";
+import { transactional } from "../../utils/services/transactions/index.js";
 import type { ServiceFn } from "../../utils/services/types.js";
 import getExecutionActor from "./helpers/get-execution-actor.js";
 import getRequestAccess from "./helpers/get-request-access.js";
@@ -106,4 +107,4 @@ const complete: ServiceFn<
 	return { error: undefined, data: { jobId: queueRes.data.jobId } };
 };
 
-export default complete;
+export default transactional(complete);

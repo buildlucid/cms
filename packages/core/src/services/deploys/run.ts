@@ -6,6 +6,7 @@ import {
 	DeployTriggersRepository,
 } from "../../libs/repositories/index.js";
 import type { DeployRunSource } from "../../types/response.js";
+import { transactional } from "../../utils/services/transactions/index.js";
 import type { ServiceFn } from "../../utils/services/types.js";
 import startQueuedRun from "./helpers/start-queued-run.js";
 
@@ -99,4 +100,4 @@ const runDeploy: ServiceFn<
 	return { error: undefined, data: { id: queued.data.id } };
 };
 
-export default runDeploy;
+export default transactional(runDeploy);

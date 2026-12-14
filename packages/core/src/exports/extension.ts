@@ -55,3 +55,9 @@ export const logScopes = constants.logScopes;
 export const reservedPaths = constants.paths;
 /** The public folder plugin files are served from, as `pluginPublicPath()` writes them. */
 export const pluginPublicDirectory = constants.directories.pluginPublic;
+export {
+	transactional,
+	startTransaction,
+	afterCommit,
+	afterRollback,
+} from "../utils/services/transactions/index.js";

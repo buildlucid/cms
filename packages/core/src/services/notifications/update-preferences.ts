@@ -1,6 +1,7 @@
 import { copy } from "../../libs/i18n/index.js";
 import { getNotificationDefinition } from "../../libs/notifications/registry.js";
 import { NotificationPreferencesRepository } from "../../libs/repositories/index.js";
+import { transactional } from "../../utils/services/transactions/index.js";
 import type { ServiceFn } from "../../utils/services/types.js";
 
 const updatePreferences: ServiceFn<
@@ -42,4 +43,4 @@ const updatePreferences: ServiceFn<
 	return { error: undefined, data: undefined };
 };
 
-export default updatePreferences;
+export default transactional(updatePreferences);

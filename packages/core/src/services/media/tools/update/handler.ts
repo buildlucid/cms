@@ -5,6 +5,7 @@ import { Permissions } from "../../../../libs/permission/definitions.js";
 import hasPermission from "../../../../libs/permission/has-permission.js";
 import type { AgentToolAuthority } from "../../../../libs/tools/types.js";
 import type { MediaActor } from "../../../../utils/media/index.js";
+import { transactional } from "../../../../utils/services/transactions/index.js";
 import type { ServiceFn } from "../../../../utils/services/types.js";
 import register from "../../../agent/references/register.js";
 import resolveActorUser from "../../../users/helpers/resolve-actor-user.js";
@@ -129,4 +130,4 @@ const updateMedia: ServiceFn<
 	};
 };
 
-export default updateMedia;
+export default transactional(updateMedia);

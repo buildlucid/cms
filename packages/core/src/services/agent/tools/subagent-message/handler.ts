@@ -10,6 +10,7 @@ import type {
 	AgentToolResult,
 } from "../../../../libs/tools/types.js";
 import hashUuid from "../../../../utils/helpers/hash-uuid.js";
+import { transactional } from "../../../../utils/services/transactions/index.js";
 import type { ServiceFn } from "../../../../utils/services/types.js";
 import advanceInputs from "../../helpers/advance-inputs.js";
 import enqueueRun from "../../helpers/enqueue-run.js";
@@ -142,4 +143,4 @@ const handler: ServiceFn<
 	return delivered("follow-up");
 };
 
-export default handler;
+export default transactional(handler);

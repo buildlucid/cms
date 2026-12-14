@@ -6,6 +6,7 @@ import {
 	RequestEventsRepository,
 } from "../../libs/repositories/index.js";
 import type { LucidActor } from "../../types/hono.js";
+import { transactional } from "../../utils/services/transactions/index.js";
 import type { ServiceFn } from "../../utils/services/types.js";
 import recordRoutineEvent from "../agent/helpers/record-routine-event.js";
 import acquireRequestWrites from "./helpers/acquire-request-writes.js";
@@ -156,4 +157,4 @@ const removeDocument: ServiceFn<
 	);
 };
 
-export default removeDocument;
+export default transactional(removeDocument);

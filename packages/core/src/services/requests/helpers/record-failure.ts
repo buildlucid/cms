@@ -2,6 +2,7 @@ import {
 	RequestEventsRepository,
 	RequestsRepository,
 } from "../../../libs/repositories/index.js";
+import { transactional } from "../../../utils/services/transactions/index.js";
 import type { ServiceFn } from "../../../utils/services/types.js";
 import upsertNotification from "../../notifications/upsert.js";
 import { failedNotification } from "../notifications/failed.js";
@@ -106,4 +107,4 @@ const recordFailure: ServiceFn<
 	return { error: undefined, data: undefined };
 };
 
-export default recordFailure;
+export default transactional(recordFailure);

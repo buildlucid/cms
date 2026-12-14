@@ -3,6 +3,7 @@ import formatter from "../../../libs/formatters/index.js";
 import { copy } from "../../../libs/i18n/index.js";
 import { UsersRepository } from "../../../libs/repositories/index.js";
 import { normalizeEmailInput } from "../../../utils/helpers/normalize-input.js";
+import { transactional } from "../../../utils/services/transactions/index.js";
 import type { ServiceFn } from "../../../utils/services/types.js";
 import { invalidateAuthCache } from "../../auth/helpers/auth-cache.js";
 import logSecurityAudit from "../../security-audit/log-security-audit.js";
@@ -100,4 +101,4 @@ const grantSuperAdmin: ServiceFn<
 	};
 };
 
-export default grantSuperAdmin;
+export default transactional(grantSuperAdmin);

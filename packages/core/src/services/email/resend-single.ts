@@ -8,6 +8,7 @@ import {
 	EmailsRepository,
 } from "../../libs/repositories/index.js";
 import type { LucidActor } from "../../types/hono.js";
+import { transactional } from "../../utils/services/transactions/index.js";
 import type { ServiceFn } from "../../utils/services/types.js";
 import { sendEmailJob } from "./jobs/send-email.js";
 
@@ -159,4 +160,4 @@ const resendSingle: ServiceFn<
 	};
 };
 
-export default resendSingle;
+export default transactional(resendSingle);

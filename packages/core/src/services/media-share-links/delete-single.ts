@@ -1,4 +1,5 @@
 import { MediaShareLinksRepository } from "../../libs/repositories/index.js";
+import { transactional } from "../../utils/services/transactions/index.js";
 import type { ServiceFn } from "../../utils/services/types.js";
 import assertMediaAccess from "./helpers/assert-media-access.js";
 
@@ -34,4 +35,4 @@ const deleteSingle: ServiceFn<
 	};
 };
 
-export default deleteSingle;
+export default transactional(deleteSingle);

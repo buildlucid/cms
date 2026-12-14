@@ -2,6 +2,7 @@ import { copy } from "../../libs/i18n/index.js";
 import { RequestEventsRepository } from "../../libs/repositories/index.js";
 import type { RequestDocumentInput } from "../../schemas/requests.js";
 import type { LucidActor } from "../../types/hono.js";
+import { transactional } from "../../utils/services/transactions/index.js";
 import type { ServiceFn } from "../../utils/services/types.js";
 import recordRoutineEvent from "../agent/helpers/record-routine-event.js";
 import acquireRequestWrites from "./helpers/acquire-request-writes.js";
@@ -126,4 +127,4 @@ const addDocuments: ServiceFn<
 	return { error: undefined, data: undefined };
 };
 
-export default addDocuments;
+export default transactional(addDocuments);

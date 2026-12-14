@@ -4,6 +4,7 @@ import {
 	EmailChangeRequestsRepository,
 	UserTokensRepository,
 } from "../../libs/repositories/index.js";
+import { transactional } from "../../utils/services/transactions/index.js";
 import type { ServiceFn } from "../../utils/services/types.js";
 
 const cancelEmailChange: ServiceFn<
@@ -81,4 +82,4 @@ const cancelEmailChange: ServiceFn<
 	};
 };
 
-export default cancelEmailChange;
+export default transactional(cancelEmailChange);

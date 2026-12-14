@@ -1,6 +1,7 @@
 import formatter from "../../libs/formatters/index.js";
 import { MediaShareLinksRepository } from "../../libs/repositories/index.js";
 import hashSecret from "../../utils/helpers/hash-secret.js";
+import { transactional } from "../../utils/services/transactions/index.js";
 import type { ServiceFn } from "../../utils/services/types.js";
 import generateShareToken from "../../utils/share-link/generate-token.js";
 import assertMediaAccess from "./helpers/assert-media-access.js";
@@ -63,4 +64,4 @@ const updateSingle: ServiceFn<
 	};
 };
 
-export default updateSingle;
+export default transactional(updateSingle);

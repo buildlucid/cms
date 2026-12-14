@@ -5,6 +5,7 @@ import type { Actor } from "../../libs/permission/actor.js";
 import { MediaRepository } from "../../libs/repositories/index.js";
 import type { MediaStatus } from "../../types/response.js";
 import mediaAdapterDataSchema from "../../utils/media/adapter-data.js";
+import { transactional } from "../../utils/services/transactions/index.js";
 import type { ServiceFn } from "../../utils/services/types.js";
 import sendNotification from "../notifications/send.js";
 import checkHasMediaStorage from "./checks/check-has-media-storage.js";
@@ -146,4 +147,4 @@ const refreshFile: ServiceFn<
 	};
 };
 
-export default refreshFile;
+export default transactional(refreshFile);

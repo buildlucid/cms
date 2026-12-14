@@ -2,6 +2,7 @@ import {
 	MediaRepository,
 	ProcessedImagesRepository,
 } from "../../libs/repositories/index.js";
+import { transactional } from "../../utils/services/transactions/index.js";
 import type { ServiceFn } from "../../utils/services/types.js";
 import adjustStorageUsage from "../media/adjust-storage-usage.js";
 import deleteFilesAfterCommit from "../media/helpers/delete-files-after-commit.js";
@@ -99,4 +100,4 @@ const clearSingle: ServiceFn<
 	};
 };
 
-export default clearSingle;
+export default transactional(clearSingle);

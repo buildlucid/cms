@@ -3,6 +3,7 @@ import cacheKeys from "../../libs/kv/cache-keys.js";
 import { invalidateHttpCacheTags } from "../../libs/kv/http-cache.js";
 import { MediaRepository } from "../../libs/repositories/index.js";
 import { getMediaOwnership, type MediaActor } from "../../utils/media/index.js";
+import { transactional } from "../../utils/services/transactions/index.js";
 import type { ServiceFn } from "../../utils/services/types.js";
 import checkFolderAccess from "../media-folders/checks/check-folder-access.js";
 import mediaAccessError from "./checks/media-access-error.js";
@@ -98,4 +99,4 @@ const moveFolder: ServiceFn<
 	};
 };
 
-export default moveFolder;
+export default transactional(moveFolder);

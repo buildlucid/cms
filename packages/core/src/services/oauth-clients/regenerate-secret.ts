@@ -1,5 +1,6 @@
 import { OAuthClientsRepository } from "../../libs/repositories/index.js";
 import type { OAuthClientRegenerateSecretResponse } from "../../types/response.js";
+import { transactional } from "../../utils/services/transactions/index.js";
 import type { ServiceFn } from "../../utils/services/types.js";
 import { createOAuthClientSecret } from "./helpers/credentials.js";
 
@@ -54,4 +55,4 @@ const regenerateSecret: ServiceFn<
 	};
 };
 
-export default regenerateSecret;
+export default transactional(regenerateSecret);

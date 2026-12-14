@@ -1,6 +1,7 @@
 import { getDeploy } from "../../libs/deploys/registry.js";
 import { copy } from "../../libs/i18n/index.js";
 import { DeployTriggersRepository } from "../../libs/repositories/index.js";
+import { transactional } from "../../utils/services/transactions/index.js";
 import type { ServiceFn } from "../../utils/services/types.js";
 
 /**
@@ -33,4 +34,4 @@ const queueDeploy: ServiceFn<[{ key: string }], undefined> = async (
 	return { error: undefined, data: undefined };
 };
 
-export default queueDeploy;
+export default transactional(queueDeploy);

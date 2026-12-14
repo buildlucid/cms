@@ -1,5 +1,6 @@
 import { copy } from "../../libs/i18n/index.js";
 import type { LucidActor } from "../../types/hono.js";
+import { transactional } from "../../utils/services/transactions/index.js";
 import type { ServiceFn } from "../../utils/services/types.js";
 import acknowledgeTarget from "./acknowledge-target.js";
 import getDocumentBlockers from "./helpers/get-document-blockers.js";
@@ -100,4 +101,4 @@ const acknowledge: ServiceFn<
 	return { error: undefined, data: { targets } };
 };
 
-export default acknowledge;
+export default transactional(acknowledge);

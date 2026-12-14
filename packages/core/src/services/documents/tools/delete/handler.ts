@@ -2,6 +2,7 @@ import type z from "zod";
 import { copy } from "../../../../libs/i18n/index.js";
 import { getCollectionPermission } from "../../../../libs/permission/collection-permissions.js";
 import hasAccess from "../../../../libs/permission/has-access.js";
+import { transactional } from "../../../../utils/services/transactions/index.js";
 import type { ServiceFn } from "../../../../utils/services/types.js";
 import checkNotHeld from "../../../document-editors/check-not-held.js";
 import getRequestLink from "../../../requests/helpers/get-request-link.js";
@@ -138,4 +139,4 @@ const deleteDocument: ServiceFn<
 	};
 };
 
-export default deleteDocument;
+export default transactional(deleteDocument);

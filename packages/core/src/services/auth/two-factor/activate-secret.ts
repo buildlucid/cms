@@ -5,6 +5,7 @@ import { UsersRepository } from "../../../libs/repositories/index.js";
 import type { TwoFactorRecoveryCodes } from "../../../types/response.js";
 import { decrypt } from "../../../utils/helpers/encrypt-decrypt.js";
 import { formatEmailSubject } from "../../../utils/helpers/index.js";
+import { transactional } from "../../../utils/services/transactions/index.js";
 import type { ServiceFn } from "../../../utils/services/types.js";
 import sendEmail from "../../email/send-email.js";
 import logSecurityAudit from "../../security-audit/log-security-audit.js";
@@ -150,4 +151,4 @@ const activateSecret: ServiceFn<
 	};
 };
 
-export default activateSecret;
+export default transactional(activateSecret);

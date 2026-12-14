@@ -7,6 +7,7 @@ import type { BrickInputSchema } from "../../schemas/collection-bricks.js";
 import type { FieldInputSchema } from "../../schemas/collection-fields.js";
 import type { RequestDocumentInput } from "../../schemas/requests.js";
 import type { LucidActor } from "../../types/hono.js";
+import { transactional } from "../../utils/services/transactions/index.js";
 import type {
 	ServiceContext,
 	ServiceResponse,
@@ -64,7 +65,19 @@ function createSingle(
 	context: ServiceContext,
 	data: ChangeDocumentsRequestInput,
 ): ServiceResponse<{ id: number }>;
-async function createSingle(
+function createSingle(
+	context: ServiceContext,
+	data: CreateDocumentRequestInput | ChangeDocumentsRequestInput,
+): ServiceResponse<{
+	id: number;
+	document?: { id: number; versionId: number };
+}> {
+	return createRequest(context, data);
+}
+
+const createRequest = transactional(openRequest);
+
+async function openRequest(
 	context: ServiceContext,
 	data: CreateDocumentRequestInput | ChangeDocumentsRequestInput,
 ): ServiceResponse<{

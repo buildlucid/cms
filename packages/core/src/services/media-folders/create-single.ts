@@ -1,4 +1,5 @@
 import { MediaFoldersRepository } from "../../libs/repositories/index.js";
+import { transactional } from "../../utils/services/transactions/index.js";
 import type { ServiceFn } from "../../utils/services/types.js";
 import checkFolderAccess from "./checks/check-folder-access.js";
 
@@ -38,4 +39,4 @@ const createSingle: ServiceFn<
 	};
 };
 
-export default createSingle;
+export default transactional(createSingle);

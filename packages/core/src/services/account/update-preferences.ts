@@ -1,5 +1,6 @@
 import { UserPreferencesRepository } from "../../libs/repositories/index.js";
 import type { UserPreferences } from "../../types/response.js";
+import { transactional } from "../../utils/services/transactions/index.js";
 import type { ServiceFn } from "../../utils/services/types.js";
 import parseUserPreferences from "./helpers/parse-user-preferences.js";
 
@@ -33,4 +34,4 @@ const updatePreferences: ServiceFn<
 	return { error: undefined, data: undefined };
 };
 
-export default updatePreferences;
+export default transactional(updatePreferences);

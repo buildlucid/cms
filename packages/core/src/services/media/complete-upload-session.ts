@@ -4,6 +4,7 @@ import {
 	MediaAwaitingSyncRepository,
 	MediaUploadSessionsRepository,
 } from "../../libs/repositories/index.js";
+import { transactional } from "../../utils/services/transactions/index.js";
 import type { ServiceFn } from "../../utils/services/types.js";
 import checkHasMediaStorage from "./checks/check-has-media-storage.js";
 
@@ -184,4 +185,4 @@ const completeUploadSession: ServiceFn<
 	};
 };
 
-export default completeUploadSession;
+export default transactional(completeUploadSession);

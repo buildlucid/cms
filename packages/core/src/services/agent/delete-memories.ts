@@ -1,5 +1,6 @@
 import { AgentMemoriesRepository } from "../../libs/repositories/index.js";
 import type { AgentMemory } from "../../types/response.js";
+import { transactional } from "../../utils/services/transactions/index.js";
 import type { ServiceFn } from "../../utils/services/types.js";
 import checkMemoryAccess from "./helpers/check-memory-access.js";
 import getEditableMemories from "./helpers/get-editable-memories.js";
@@ -43,4 +44,4 @@ const deleteMemories: ServiceFn<
 	return { error: undefined, data: undefined };
 };
 
-export default deleteMemories;
+export default transactional(deleteMemories);

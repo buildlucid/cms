@@ -1,4 +1,5 @@
 import type z from "zod";
+import { transactional } from "../../../../utils/services/transactions/index.js";
 import type { ServiceFn } from "../../../../utils/services/types.js";
 import triggerSchedule from "../../trigger-schedule.js";
 import type { inputSchema, outputSchema } from "./schema.js";
@@ -22,4 +23,4 @@ const runSchedule: ServiceFn<
 	};
 };
 
-export default runSchedule;
+export default transactional(runSchedule);

@@ -2,6 +2,7 @@ import { copy } from "../../libs/i18n/index.js";
 import { MediaRepository } from "../../libs/repositories/index.js";
 import type { LucidUser } from "../../types/hono.js";
 import type { Media, MediaOrigin } from "../../types/response.js";
+import { transactional } from "../../utils/services/transactions/index.js";
 import type { ServiceFn } from "../../utils/services/types.js";
 import createMedia from "../media/create-single.js";
 import checkUploadAccess from "./helpers/check-upload-access.js";
@@ -70,4 +71,4 @@ const createUpload: ServiceFn<
 	});
 };
 
-export default createUpload;
+export default transactional(createUpload);

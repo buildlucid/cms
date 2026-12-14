@@ -1,6 +1,7 @@
 import { copy } from "../../../libs/i18n/index.js";
 import { UserTokensRepository } from "../../../libs/repositories/index.js";
 import type { TwoFactorRecoveryCodes } from "../../../types/response.js";
+import { transactional } from "../../../utils/services/transactions/index.js";
 import type { ServiceFn } from "../../../utils/services/types.js";
 import activateSecret from "./activate-secret.js";
 
@@ -39,4 +40,4 @@ const confirmChallenge: ServiceFn<
 	});
 };
 
-export default confirmChallenge;
+export default transactional(confirmChallenge);

@@ -1,5 +1,6 @@
 import { copy } from "../../libs/i18n/index.js";
 import type { LucidUser } from "../../types/hono.js";
+import { transactional } from "../../utils/services/transactions/index.js";
 import type { ServiceFn } from "../../utils/services/types.js";
 import align from "../documents-versions/align.js";
 import readVersionContent from "../documents-versions/helpers/read-version-content.js";
@@ -88,4 +89,4 @@ const refreshDocument: ServiceFn<
 	return { error: undefined, data: undefined };
 };
 
-export default refreshDocument;
+export default transactional(refreshDocument);

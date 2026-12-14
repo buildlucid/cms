@@ -7,6 +7,7 @@ import {
 	generateKeyBetween,
 	isFractionalOrderKey,
 } from "../../utils/helpers/index.js";
+import { transactional } from "../../utils/services/transactions/index.js";
 import type { ServiceFn } from "../../utils/services/types.js";
 import checkDocumentAccess from "./checks/check-document-access.js";
 import notifyChange from "./notify-change.js";
@@ -155,4 +156,4 @@ const updateOrder: ServiceFn<
 	};
 };
 
-export default updateOrder;
+export default transactional(updateOrder);

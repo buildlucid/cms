@@ -1,6 +1,7 @@
 import constants from "../../../constants/constants.js";
 import type { BuiltInEmailTemplates } from "../../../libs/email/types.js";
 import { formatEmailSubject } from "../../../utils/helpers/index.js";
+import { transactional } from "../../../utils/services/transactions/index.js";
 import type { ServiceFn } from "../../../utils/services/types.js";
 import sendEmail from "../send-email.js";
 
@@ -28,4 +29,4 @@ const sendTestEmail: ServiceFn<[{ to: string }], { emailId: number }> = async (
 	return { error: undefined, data: { emailId: sent.data.email.id } };
 };
 
-export default sendTestEmail;
+export default transactional(sendTestEmail);

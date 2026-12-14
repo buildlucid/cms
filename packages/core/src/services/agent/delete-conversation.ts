@@ -1,4 +1,5 @@
 import { AgentConversationsRepository } from "../../libs/repositories/index.js";
+import { transactional } from "../../utils/services/transactions/index.js";
 import type { ServiceFn } from "../../utils/services/types.js";
 import resolveNotification from "../notifications/resolve.js";
 import getAccessibleConversation from "./helpers/get-accessible-conversation.js";
@@ -46,4 +47,4 @@ const deleteConversation: ServiceFn<
 	return { error: undefined, data: undefined };
 };
 
-export default deleteConversation;
+export default transactional(deleteConversation);

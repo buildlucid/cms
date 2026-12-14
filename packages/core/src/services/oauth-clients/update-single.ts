@@ -7,6 +7,7 @@ import {
 } from "../../libs/repositories/index.js";
 import type { OAuthClientLogoInput } from "../../schemas/oauth-clients.js";
 import type { OAuthClient } from "../../types/response.js";
+import { transactional } from "../../utils/services/transactions/index.js";
 import type { ServiceFn } from "../../utils/services/types.js";
 import deleteMediaPermanently from "../media/delete-single-permanently.js";
 import { isSafeRedirectUri } from "../oauth/helpers/client-metadata.js";
@@ -176,4 +177,4 @@ const updateSingle: ServiceFn<
 	return getSingle(context, { id: data.id });
 };
 
-export default updateSingle;
+export default transactional(updateSingle);

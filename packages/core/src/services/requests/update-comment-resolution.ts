@@ -2,6 +2,7 @@ import type { RequestCommentResolution } from "../../libs/db/tables/index.js";
 import { copy } from "../../libs/i18n/index.js";
 import { RequestEventsRepository } from "../../libs/repositories/index.js";
 import type { LucidActor } from "../../types/hono.js";
+import { transactional } from "../../utils/services/transactions/index.js";
 import type { ServiceFn } from "../../utils/services/types.js";
 import dismissApproval from "./helpers/dismiss-approval.js";
 import getRequestAccess from "./helpers/get-request-access.js";
@@ -89,4 +90,4 @@ const updateCommentResolution: ServiceFn<
 	return { error: undefined, data: undefined };
 };
 
-export default updateCommentResolution;
+export default transactional(updateCommentResolution);

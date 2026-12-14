@@ -10,6 +10,7 @@ import {
 	formatEmailSubject,
 	generateSecret,
 } from "../../utils/helpers/index.js";
+import { transactional } from "../../utils/services/transactions/index.js";
 import type { ServiceFn } from "../../utils/services/types.js";
 import checkPasswordRules from "../auth/checks/check-password-rules.js";
 import revokeUserTokens from "../auth/refresh-token/revoke-user-tokens.js";
@@ -229,4 +230,4 @@ const resetPassword: ServiceFn<
 	};
 };
 
-export default resetPassword;
+export default transactional(resetPassword);

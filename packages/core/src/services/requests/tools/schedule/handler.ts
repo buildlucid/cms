@@ -1,6 +1,7 @@
 import type z from "zod";
 import formatter from "../../../../libs/formatters/index.js";
 import { RequestsRepository } from "../../../../libs/repositories/index.js";
+import { transactional } from "../../../../utils/services/transactions/index.js";
 import type { ServiceFn } from "../../../../utils/services/types.js";
 import getRequestLink from "../../helpers/get-request-link.js";
 import updateSingle from "../../update-single.js";
@@ -52,4 +53,4 @@ const scheduleRequest: ServiceFn<
 	};
 };
 
-export default scheduleRequest;
+export default transactional(scheduleRequest);

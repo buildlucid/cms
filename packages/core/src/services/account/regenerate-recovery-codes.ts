@@ -1,5 +1,6 @@
 import type { TwoFactorRecoveryCodes } from "../../types/response.js";
 import type { TwoFactorProof } from "../../types/response.js";
+import { transactional } from "../../utils/services/transactions/index.js";
 import type { ServiceFn } from "../../utils/services/types.js";
 import checkProof from "../auth/two-factor/check-proof.js";
 import replaceRecoveryCodes from "../auth/two-factor/replace-recovery-codes.js";
@@ -23,4 +24,4 @@ const regenerateRecoveryCodes: ServiceFn<
 	return replaceRecoveryCodes(context, { userId: data.userId });
 };
 
-export default regenerateRecoveryCodes;
+export default transactional(regenerateRecoveryCodes);

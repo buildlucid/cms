@@ -1,6 +1,7 @@
 import { parseSourceHtml } from "@lucidcms/richtext/server";
 import type z from "zod";
 import { copy } from "../../../../libs/i18n/index.js";
+import { transactional } from "../../../../utils/services/transactions/index.js";
 import type { ServiceFn } from "../../../../utils/services/types.js";
 import addDocuments from "../../add-documents.js";
 import close from "../../close.js";
@@ -146,4 +147,4 @@ const updateRequest: ServiceFn<
 	};
 };
 
-export default updateRequest;
+export default transactional(updateRequest);

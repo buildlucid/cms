@@ -5,6 +5,7 @@ import { MediaShareLinksRepository } from "../../libs/repositories/index.js";
 import type { MediaShareLink } from "../../types/response.js";
 import hashSecret from "../../utils/helpers/hash-secret.js";
 import { getBaseUrl } from "../../utils/helpers/index.js";
+import { transactional } from "../../utils/services/transactions/index.js";
 import type { ServiceFn } from "../../utils/services/types.js";
 import generateShareToken from "../../utils/share-link/generate-token.js";
 import assertMediaAccess from "./helpers/assert-media-access.js";
@@ -74,4 +75,4 @@ const createSingle: ServiceFn<
 	};
 };
 
-export default createSingle;
+export default transactional(createSingle);

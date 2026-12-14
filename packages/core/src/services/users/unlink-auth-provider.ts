@@ -6,6 +6,7 @@ import {
 	UsersRepository,
 } from "../../libs/repositories/index.js";
 import type { LucidAuth } from "../../types/hono.js";
+import { transactional } from "../../utils/services/transactions/index.js";
 import type { ServiceFn } from "../../utils/services/types.js";
 import logSecurityAudit from "../security-audit/log-security-audit.js";
 
@@ -188,4 +189,4 @@ const unlinkAuthProvider: ServiceFn<
 	};
 };
 
-export default unlinkAuthProvider;
+export default transactional(unlinkAuthProvider);

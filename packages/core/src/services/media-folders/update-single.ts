@@ -1,5 +1,6 @@
 import { copy } from "../../libs/i18n/index.js";
 import { MediaFoldersRepository } from "../../libs/repositories/index.js";
+import { transactional } from "../../utils/services/transactions/index.js";
 import type { ServiceFn } from "../../utils/services/types.js";
 import checkFolderAccess from "./checks/check-folder-access.js";
 
@@ -97,4 +98,4 @@ const updateSingle: ServiceFn<
 	};
 };
 
-export default updateSingle;
+export default transactional(updateSingle);

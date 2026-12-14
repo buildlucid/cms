@@ -6,6 +6,7 @@ import { getCollectionPermission } from "../../libs/permission/collection-permis
 import hasAccess from "../../libs/permission/has-access.js";
 import { DocumentsRepository } from "../../libs/repositories/index.js";
 import type { LucidActor } from "../../types/hono.js";
+import { transactional } from "../../utils/services/transactions/index.js";
 import type { ServiceFn } from "../../utils/services/types.js";
 import getDocumentBricks from "../documents-bricks/get-multiple.js";
 import createRequest, {
@@ -152,4 +153,4 @@ const duplicateSingle: ServiceFn<
 	return { error: undefined, data: { id: createdRes.data, requestId: null } };
 };
 
-export default duplicateSingle;
+export default transactional(duplicateSingle);

@@ -5,6 +5,7 @@ import { invalidateHttpCacheTags } from "../../libs/kv/http-cache.js";
 import getActor from "../../libs/permission/get-actor.js";
 import { MediaRepository } from "../../libs/repositories/index.js";
 import type { MediaActor } from "../../utils/media/index.js";
+import { transactional } from "../../utils/services/transactions/index.js";
 import type { ServiceFn } from "../../utils/services/types.js";
 import checkMediaAccess from "./checks/check-media-access.js";
 import clearContentMediaSingleCache from "./helpers/clear-content-media-cache.js";
@@ -117,4 +118,4 @@ const deleteMultiplePermanently: ServiceFn<
 	};
 };
 
-export default deleteMultiplePermanently;
+export default transactional(deleteMultiplePermanently);

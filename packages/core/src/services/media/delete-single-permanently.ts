@@ -1,6 +1,7 @@
 import executeHooks from "../../libs/hooks/execute-hooks.js";
 import getActor from "../../libs/permission/get-actor.js";
 import type { MediaActor } from "../../utils/media/index.js";
+import { transactional } from "../../utils/services/transactions/index.js";
 import type { ServiceFn } from "../../utils/services/types.js";
 import checkMediaAccess from "./checks/check-media-access.js";
 import permanentlyDeleteMedia from "./helpers/permanently-delete-media.js";
@@ -61,4 +62,4 @@ const deleteSinglePermanently: ServiceFn<
 	};
 };
 
-export default deleteSinglePermanently;
+export default transactional(deleteSinglePermanently);

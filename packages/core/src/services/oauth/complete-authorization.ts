@@ -8,6 +8,7 @@ import {
 	OAuthGrantScopesRepository,
 	OAuthGrantsRepository,
 } from "../../libs/repositories/index.js";
+import { transactional } from "../../utils/services/transactions/index.js";
 import type { ServiceFn } from "../../utils/services/types.js";
 import checkRecentAuthentication from "../auth/checks/check-recent-authentication.js";
 import { getGrantableOAuthScopes } from "./helpers/grant-scopes.js";
@@ -173,4 +174,4 @@ const completeAuthorization: ServiceFn<
 	};
 };
 
-export default completeAuthorization;
+export default transactional(completeAuthorization);

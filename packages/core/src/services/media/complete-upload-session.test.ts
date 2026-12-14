@@ -56,7 +56,7 @@ describe("complete upload session", () => {
 
 		const response = await completeUploadSession(
 			{
-				db: {},
+				db: { isTransaction: true },
 				mediaStorage: [
 					{
 						key: "filesystem",
@@ -119,7 +119,7 @@ describe("complete upload session", () => {
 
 		const response = await completeUploadSession(
 			{
-				db: {},
+				db: { isTransaction: true },
 				mediaStorage: [
 					{
 						key: "s3",
@@ -160,7 +160,7 @@ describe("complete upload session", () => {
 
 		const response = await completeUploadSession(
 			{
-				db: {},
+				db: { isTransaction: true },
 				mediaStorage: [{ key: "current-storage", getMeta }],
 			} as never,
 			{ sessionId: "session-id", userId: 1 },

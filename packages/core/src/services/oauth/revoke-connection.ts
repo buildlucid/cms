@@ -2,6 +2,7 @@ import {
 	OAuthGrantsRepository,
 	OAuthRefreshTokensRepository,
 } from "../../libs/repositories/index.js";
+import { transactional } from "../../utils/services/transactions/index.js";
 import type { ServiceFn } from "../../utils/services/types.js";
 
 /** Revokes an OAuth connection and all refresh tokens issued for it. */
@@ -33,4 +34,4 @@ const revokeConnection: ServiceFn<[{ id: number }], undefined> = async (
 	return { error: undefined, data: undefined };
 };
 
-export default revokeConnection;
+export default transactional(revokeConnection);

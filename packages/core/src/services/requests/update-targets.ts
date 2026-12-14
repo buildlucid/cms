@@ -5,6 +5,7 @@ import {
 	RequestTargetsRepository,
 } from "../../libs/repositories/index.js";
 import type { LucidActor } from "../../types/hono.js";
+import { transactional } from "../../utils/services/transactions/index.js";
 import type { ServiceFn } from "../../utils/services/types.js";
 import acquireRequestWrites from "./helpers/acquire-request-writes.js";
 import checkLocaleScope from "./helpers/check-locale-scope.js";
@@ -185,4 +186,4 @@ const updateTargets: ServiceFn<
 	return { error: undefined, data: undefined };
 };
 
-export default updateTargets;
+export default transactional(updateTargets);

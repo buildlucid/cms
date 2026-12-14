@@ -29,6 +29,7 @@ import {
 	getEmailFrom,
 	resolveEmailBrandName,
 } from "../../utils/helpers/index.js";
+import { transactional } from "../../utils/services/transactions/index.js";
 import type { ServiceFn } from "../../utils/services/types.js";
 import mergeEmailContextData from "./helpers/merge-email-context-data.js";
 import { sendEmailJob } from "./jobs/send-email.js";
@@ -272,4 +273,4 @@ const sendEmail: ServiceFn<
 	};
 };
 
-export default sendEmail;
+export default transactional(sendEmail);

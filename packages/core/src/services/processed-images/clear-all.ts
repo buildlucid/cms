@@ -1,6 +1,7 @@
 import cacheKeys from "../../libs/kv/cache-keys.js";
 import { ProcessedImagesRepository } from "../../libs/repositories/index.js";
 import purgeSharedCache from "../../libs/runtime/purge-shared-cache.js";
+import { transactional } from "../../utils/services/transactions/index.js";
 import type { ServiceFn } from "../../utils/services/types.js";
 import adjustStorageUsage from "../media/adjust-storage-usage.js";
 import deleteFilesAfterCommit from "../media/helpers/delete-files-after-commit.js";
@@ -61,4 +62,4 @@ const clearAll: ServiceFn<[], undefined> = async (context) => {
 	};
 };
 
-export default clearAll;
+export default transactional(clearAll);

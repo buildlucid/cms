@@ -1,6 +1,7 @@
 import { parseSourceHtml } from "@lucidcms/richtext/server";
 import type z from "zod";
 import { copy } from "../../../../libs/i18n/index.js";
+import { transactional } from "../../../../utils/services/transactions/index.js";
 import type { ServiceFn } from "../../../../utils/services/types.js";
 import createComment from "../../create-comment.js";
 import getRequestLink from "../../helpers/get-request-link.js";
@@ -70,4 +71,4 @@ const commentOnRequest: ServiceFn<
 	};
 };
 
-export default commentOnRequest;
+export default transactional(commentOnRequest);

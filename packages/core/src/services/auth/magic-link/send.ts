@@ -8,6 +8,7 @@ import {
 } from "../../../libs/repositories/index.js";
 import { formatEmailSubject } from "../../../utils/helpers/index.js";
 import { normalizeEmailInput } from "../../../utils/helpers/normalize-input.js";
+import { transactional } from "../../../utils/services/transactions/index.js";
 import type { ServiceFn } from "../../../utils/services/types.js";
 import sendEmail from "../../email/send-email.js";
 import createUserToken from "../../user-tokens/create-single.js";
@@ -182,4 +183,4 @@ const send: ServiceFn<
 	};
 };
 
-export default send;
+export default transactional(send);

@@ -4,6 +4,7 @@ import {
 	RequestsRepository,
 } from "../../libs/repositories/index.js";
 import type { LucidActor } from "../../types/hono.js";
+import { transactional } from "../../utils/services/transactions/index.js";
 import type { ServiceFn } from "../../utils/services/types.js";
 import sendNotification from "../notifications/send.js";
 import getRequestAccess from "./helpers/get-request-access.js";
@@ -81,4 +82,4 @@ const close: ServiceFn<
 	return { error: undefined, data: undefined };
 };
 
-export default close;
+export default transactional(close);

@@ -37,7 +37,7 @@ describe("abort upload session", () => {
 
 		const response = await abortUploadSession(
 			{
-				db: {},
+				db: { isTransaction: true },
 				mediaStorage: [
 					{
 						key: "current-storage",
@@ -61,7 +61,7 @@ describe("abort upload session", () => {
 
 		const response = await abortUploadSession(
 			{
-				db: {},
+				db: { isTransaction: true },
 				mediaStorage: [{ key: "filesystem", delete: deleteFile }],
 			} as never,
 			{ sessionId: "session-id", userId: 1 },
@@ -103,7 +103,7 @@ describe("abort upload session", () => {
 
 		const response = await abortUploadSession(
 			{
-				db: {},
+				db: { isTransaction: true },
 				mediaStorage: [
 					{
 						key: "video-provider",

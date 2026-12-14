@@ -3,6 +3,7 @@ import { generateText } from "@lucidcms/richtext/server";
 import { copy } from "../../libs/i18n/index.js";
 import { RequestEventsRepository } from "../../libs/repositories/index.js";
 import type { LucidActor } from "../../types/hono.js";
+import { transactional } from "../../utils/services/transactions/index.js";
 import type { ServiceFn } from "../../utils/services/types.js";
 import sendNotification from "../notifications/send.js";
 import commentExcerpt from "./helpers/comment-excerpt.js";
@@ -130,4 +131,4 @@ const createComment: ServiceFn<
 	return { error: undefined, data: { id: commentRes.data.id } };
 };
 
-export default createComment;
+export default transactional(createComment);

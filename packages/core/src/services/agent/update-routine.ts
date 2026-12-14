@@ -14,6 +14,7 @@ import type {
 	AgentRoutineSchedule,
 	AiModelSelection,
 } from "../../types/response.js";
+import { transactional } from "../../utils/services/transactions/index.js";
 import type { ServiceFn } from "../../utils/services/types.js";
 import sendNotification from "../notifications/send.js";
 import getRoutine from "./get-routine.js";
@@ -177,4 +178,4 @@ const updateRoutine: ServiceFn<
 	return getRoutine(context, input);
 };
 
-export default updateRoutine;
+export default transactional(updateRoutine);

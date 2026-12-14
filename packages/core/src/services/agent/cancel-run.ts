@@ -1,3 +1,4 @@
+import { transactional } from "../../utils/services/transactions/index.js";
 import type { ServiceFn } from "../../utils/services/types.js";
 import getAccessibleRun from "./helpers/get-accessible-run.js";
 import stopRun from "./helpers/stop-run.js";
@@ -23,4 +24,4 @@ const cancelRun: ServiceFn<
 	return stopSubagents(context, { conversationId: run.data.conversationId });
 };
 
-export default cancelRun;
+export default transactional(cancelRun);

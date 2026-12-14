@@ -6,6 +6,7 @@ import {
 	DeployRunsRepository,
 	DeployTriggersRepository,
 } from "../../libs/repositories/index.js";
+import { transactional } from "../../utils/services/transactions/index.js";
 import type { ServiceFn } from "../../utils/services/types.js";
 import executeRunFinishedHooks, {
 	runHookColumns,
@@ -79,4 +80,4 @@ const setState: ServiceFn<
 	return { error: undefined, data: undefined };
 };
 
-export default setState;
+export default transactional(setState);

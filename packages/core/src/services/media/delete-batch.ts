@@ -7,6 +7,7 @@ import {
 	MediaRepository,
 } from "../../libs/repositories/index.js";
 import type { MediaActor } from "../../utils/media/index.js";
+import { transactional } from "../../utils/services/transactions/index.js";
 import type { ServiceFn } from "../../utils/services/types.js";
 import checkFolderAccess from "../media-folders/checks/check-folder-access.js";
 import checkMediaAccess from "./checks/check-media-access.js";
@@ -181,4 +182,4 @@ const deleteBatch: ServiceFn<
 	return { error: undefined, data: undefined };
 };
 
-export default deleteBatch;
+export default transactional(deleteBatch);

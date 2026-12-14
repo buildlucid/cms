@@ -2,6 +2,7 @@ import formatter from "../../libs/formatters/index.js";
 import { copy } from "../../libs/i18n/index.js";
 import { UsersRepository } from "../../libs/repositories/index.js";
 import type { LucidAuth } from "../../types/hono.js";
+import { transactional } from "../../utils/services/transactions/index.js";
 import type { ServiceFn } from "../../utils/services/types.js";
 import { invalidateAuthCache } from "../auth/helpers/auth-cache.js";
 import removeTarget from "../document-references/remove-target.js";
@@ -144,4 +145,4 @@ const deleteMultiplePermanently: ServiceFn<
 	};
 };
 
-export default deleteMultiplePermanently;
+export default transactional(deleteMultiplePermanently);

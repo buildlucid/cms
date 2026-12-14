@@ -11,6 +11,7 @@ import type { IntegrationExpiry } from "../../schemas/integrations.js";
 import { encodeApiKey } from "../../utils/integrations/encode-api-key.js";
 import generateKeys from "../../utils/integrations/generate-keys.js";
 import getExpiryDate from "../../utils/integrations/get-expiry-date.js";
+import { transactional } from "../../utils/services/transactions/index.js";
 import type { ServiceFn } from "../../utils/services/types.js";
 import resolveUserAuthority from "./resolve-user-authority.js";
 
@@ -141,4 +142,4 @@ const createSingle: ServiceFn<
 	};
 };
 
-export default createSingle;
+export default transactional(createSingle);

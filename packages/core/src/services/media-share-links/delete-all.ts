@@ -1,4 +1,5 @@
 import { MediaShareLinksRepository } from "../../libs/repositories/index.js";
+import { transactional } from "../../utils/services/transactions/index.js";
 import type { ServiceFn } from "../../utils/services/types.js";
 
 const deleteAll: ServiceFn<[], undefined> = async (context) => {
@@ -15,4 +16,4 @@ const deleteAll: ServiceFn<[], undefined> = async (context) => {
 	};
 };
 
-export default deleteAll;
+export default transactional(deleteAll);

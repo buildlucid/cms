@@ -9,6 +9,7 @@ import {
 	DocumentVersionsRepository,
 } from "../../libs/repositories/index.js";
 import type { LucidActor } from "../../types/hono.js";
+import { transactional } from "../../utils/services/transactions/index.js";
 import type { ServiceFn } from "../../utils/services/types.js";
 import checkDocumentAccess from "../documents/checks/check-document-access.js";
 import getLatestAccess from "../documents/helpers/get-latest-access.js";
@@ -211,4 +212,4 @@ const restoreRevision: ServiceFn<
 	return { error: undefined, data: { requestId: null } };
 };
 
-export default restoreRevision;
+export default transactional(restoreRevision);

@@ -1,5 +1,6 @@
 import { copy } from "../../libs/i18n/index.js";
 import { AgentRoutinesRepository } from "../../libs/repositories/index.js";
+import { transactional } from "../../utils/services/transactions/index.js";
 import type { ServiceFn } from "../../utils/services/types.js";
 import resolveNotification from "../notifications/resolve.js";
 import sendNotification from "../notifications/send.js";
@@ -53,4 +54,4 @@ const deleteRoutine: ServiceFn<
 	});
 };
 
-export default deleteRoutine;
+export default transactional(deleteRoutine);

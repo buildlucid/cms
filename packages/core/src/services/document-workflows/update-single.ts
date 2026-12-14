@@ -11,6 +11,7 @@ import {
 } from "../../libs/repositories/index.js";
 import type { LucidUser } from "../../types/hono.js";
 import { sameNumericSet } from "../../utils/helpers/index.js";
+import { transactional } from "../../utils/services/transactions/index.js";
 import type { ServiceFn } from "../../utils/services/types.js";
 import getUpdateContext from "../documents-versions/helpers/get-update-context.js";
 import acquireDocumentWrites from "../documents/helpers/acquire-document-writes.js";
@@ -318,4 +319,4 @@ const updateSingle: ServiceFn<
 	};
 };
 
-export default updateSingle;
+export default transactional(updateSingle);

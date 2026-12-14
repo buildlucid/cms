@@ -4,8 +4,8 @@ import { copy } from "../../../libs/i18n/index.js";
 import { RequestDocumentsRepository } from "../../../libs/repositories/index.js";
 import type { LucidActor } from "../../../types/hono.js";
 import type { TranslationChange } from "../../../types/response.js";
+import { transactional } from "../../../utils/services/transactions/index.js";
 import type { ServiceFn } from "../../../utils/services/types.js";
-import withTransaction from "../../../utils/services/with-transaction.js";
 import createRequest from "../../requests/create-single.js";
 import saveTranslatedProposals from "./save-translated-proposals.js";
 
@@ -28,63 +28,62 @@ const openTranslationRequest: ServiceFn<
 		},
 	],
 	{ id: number }
-> = (context, data) =>
-	withTransaction(context, async (context) => {
-		const label =
-			context.config.localization.locales.find(
-				(entry) => entry.code === data.locale,
-			)?.label ?? data.locale;
-		const createdRes = await createRequest(context, {
-			type: "update",
-			title: context.translate(
-				copy(
-					data.documentIds.length === 1
-						? "server:core.translations.request.title.one"
-						: "server:core.translations.request.title",
-					{ data: { locale: label, count: data.documentIds.length } },
-				),
+> = async (context, data) => {
+	const label =
+		context.config.localization.locales.find(
+			(entry) => entry.code === data.locale,
+		)?.label ?? data.locale;
+	const createdRes = await createRequest(context, {
+		type: "update",
+		title: context.translate(
+			copy(
+				data.documentIds.length === 1
+					? "server:core.translations.request.title.one"
+					: "server:core.translations.request.title",
+				{ data: { locale: label, count: data.documentIds.length } },
 			),
-			documents: data.documentIds.map((documentId) => ({
-				collectionKey: data.collection.key,
-				documentId,
-				source: "latest",
-				targets: ["latest"],
-			})),
-			locales: [data.locale],
-			user: data.user,
-			agentRunId: data.agentRunId,
-		});
-		if (createdRes.error) return createdRes;
-
-		const RequestDocuments = new RequestDocumentsRepository(context.db);
-		const proposalsRes = await RequestDocuments.selectMultiple({
-			select: ["document_id", "source_version_id"],
-			where: [{ key: "request_id", operator: "=", value: createdRes.data.id }],
-			validation: { enabled: true },
-		});
-		if (proposalsRes.error) return proposalsRes;
-
-		const savedRes = await saveTranslatedProposals(context, {
-			collection: data.collection,
-			localization: data.localization,
-			proposals: proposalsRes.data.flatMap((proposal) =>
-				proposal.source_version_id === null
-					? []
-					: [
-							{
-								documentId: proposal.document_id,
-								versionId: proposal.source_version_id,
-							},
-						],
-			),
-			changes: data.changes,
-			overwrite: data.overwrite,
-			user: data.user,
-			agentRunId: data.agentRunId,
-		});
-		if (savedRes.error) return savedRes;
-
-		return { error: undefined, data: { id: createdRes.data.id } };
+		),
+		documents: data.documentIds.map((documentId) => ({
+			collectionKey: data.collection.key,
+			documentId,
+			source: "latest",
+			targets: ["latest"],
+		})),
+		locales: [data.locale],
+		user: data.user,
+		agentRunId: data.agentRunId,
 	});
+	if (createdRes.error) return createdRes;
 
-export default openTranslationRequest;
+	const RequestDocuments = new RequestDocumentsRepository(context.db);
+	const proposalsRes = await RequestDocuments.selectMultiple({
+		select: ["document_id", "source_version_id"],
+		where: [{ key: "request_id", operator: "=", value: createdRes.data.id }],
+		validation: { enabled: true },
+	});
+	if (proposalsRes.error) return proposalsRes;
+
+	const savedRes = await saveTranslatedProposals(context, {
+		collection: data.collection,
+		localization: data.localization,
+		proposals: proposalsRes.data.flatMap((proposal) =>
+			proposal.source_version_id === null
+				? []
+				: [
+						{
+							documentId: proposal.document_id,
+							versionId: proposal.source_version_id,
+						},
+					],
+		),
+		changes: data.changes,
+		overwrite: data.overwrite,
+		user: data.user,
+		agentRunId: data.agentRunId,
+	});
+	if (savedRes.error) return savedRes;
+
+	return { error: undefined, data: { id: createdRes.data.id } };
+};
+
+export default transactional(openTranslationRequest);

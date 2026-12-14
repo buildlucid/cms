@@ -5,6 +5,7 @@ import { UsersRepository } from "../../../libs/repositories/index.js";
 import hashSecret from "../../../utils/helpers/hash-secret.js";
 import { generateSecret } from "../../../utils/helpers/index.js";
 import { normalizeEmailInput } from "../../../utils/helpers/normalize-input.js";
+import { transactional } from "../../../utils/services/transactions/index.js";
 import type { ServiceFn } from "../../../utils/services/types.js";
 import revokeUserTokens from "../../auth/refresh-token/revoke-user-tokens.js";
 import logSecurityAudit from "../../security-audit/log-security-audit.js";
@@ -109,4 +110,4 @@ const resetPassword: ServiceFn<
 	};
 };
 
-export default resetPassword;
+export default transactional(resetPassword);

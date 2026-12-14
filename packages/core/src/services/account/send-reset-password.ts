@@ -9,6 +9,7 @@ import {
 import type { ErrorCopy } from "../../types/errors.js";
 import { formatEmailSubject } from "../../utils/helpers/index.js";
 import { normalizeEmailInput } from "../../utils/helpers/normalize-input.js";
+import { transactional } from "../../utils/services/transactions/index.js";
 import type { ServiceFn } from "../../utils/services/types.js";
 import sendEmail from "../email/send-email.js";
 import createUserToken from "../user-tokens/create-single.js";
@@ -142,4 +143,4 @@ const sendResetPassword: ServiceFn<
 	};
 };
 
-export default sendResetPassword;
+export default transactional(sendResetPassword);

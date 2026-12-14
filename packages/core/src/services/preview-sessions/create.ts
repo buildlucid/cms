@@ -16,6 +16,7 @@ import {
 	normalizePreviewUrl,
 	resolveDefaultPreviewUrl,
 } from "../../utils/helpers/index.js";
+import { transactional } from "../../utils/services/transactions/index.js";
 import type { ServiceFn } from "../../utils/services/types.js";
 import getContentDocument from "../documents/content/get-single-with-refs.js";
 import validateContentVersionTarget from "../documents/helpers/validate-content-version-target.js";
@@ -214,4 +215,4 @@ const create: ServiceFn<
 	};
 };
 
-export default create;
+export default transactional(create);

@@ -11,6 +11,7 @@ import generateSecret from "../../utils/helpers/generate-secret.js";
 import hashSecret from "../../utils/helpers/hash-secret.js";
 import { formatEmailSubject } from "../../utils/helpers/index.js";
 import { normalizeEmailInput } from "../../utils/helpers/normalize-input.js";
+import { transactional } from "../../utils/services/transactions/index.js";
 import type { ServiceFn } from "../../utils/services/types.js";
 import { invalidateAuthCache } from "../auth/helpers/auth-cache.js";
 import revokeUserTokens from "../auth/refresh-token/revoke-user-tokens.js";
@@ -333,4 +334,4 @@ const updateSingle: ServiceFn<
 	};
 };
 
-export default updateSingle;
+export default transactional(updateSingle);

@@ -5,6 +5,7 @@ import {
 	RequestsRepository,
 } from "../../libs/repositories/index.js";
 import type { LucidUser } from "../../types/hono.js";
+import { transactional } from "../../utils/services/transactions/index.js";
 import type { ServiceFn } from "../../utils/services/types.js";
 import resolveNotification from "../notifications/resolve.js";
 import getRequestAccess from "./helpers/get-request-access.js";
@@ -95,4 +96,4 @@ const unapprove: ServiceFn<
 	return { error: undefined, data: undefined };
 };
 
-export default unapprove;
+export default transactional(unapprove);

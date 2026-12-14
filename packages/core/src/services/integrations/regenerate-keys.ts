@@ -1,6 +1,7 @@
 import { IntegrationsRepository } from "../../libs/repositories/index.js";
 import { encodeApiKey } from "../../utils/integrations/encode-api-key.js";
 import generateKeys from "../../utils/integrations/generate-keys.js";
+import { transactional } from "../../utils/services/transactions/index.js";
 import type { ServiceFn } from "../../utils/services/types.js";
 import checkIntegrationAccess from "./checks/check-integration-access.js";
 
@@ -53,4 +54,4 @@ const regenerateKeys: ServiceFn<
 	};
 };
 
-export default regenerateKeys;
+export default transactional(regenerateKeys);

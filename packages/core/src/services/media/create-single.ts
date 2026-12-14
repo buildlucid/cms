@@ -5,6 +5,7 @@ import type {
 	MediaType,
 } from "../../types/response.js";
 import type { MediaActor } from "../../utils/media/index.js";
+import { transactional } from "../../utils/services/transactions/index.js";
 import type { ServiceFn } from "../../utils/services/types.js";
 import checkFolderAccess from "../media-folders/checks/check-folder-access.js";
 import checkHasMediaStorage from "./checks/check-has-media-storage.js";
@@ -94,4 +95,4 @@ const createSingle: ServiceFn<
 	}
 };
 
-export default createSingle;
+export default transactional(createSingle);

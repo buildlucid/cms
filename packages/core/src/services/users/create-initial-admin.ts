@@ -4,6 +4,7 @@ import { UsersRepository } from "../../libs/repositories/index.js";
 import generateSecret from "../../utils/helpers/generate-secret.js";
 import hashSecret from "../../utils/helpers/hash-secret.js";
 import { normalizeEmailInput } from "../../utils/helpers/normalize-input.js";
+import { transactional } from "../../utils/services/transactions/index.js";
 import type { ServiceFn } from "../../utils/services/types.js";
 import checkPasswordRules from "../auth/checks/check-password-rules.js";
 
@@ -71,4 +72,4 @@ const createInitialAdmin: ServiceFn<
 	};
 };
 
-export default createInitialAdmin;
+export default transactional(createInitialAdmin);

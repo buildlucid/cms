@@ -5,6 +5,7 @@ import {
 } from "../../libs/repositories/index.js";
 import type { OAuthClientLogoInput } from "../../schemas/oauth-clients.js";
 import type { OAuthClientCreateResponse } from "../../types/response.js";
+import { transactional } from "../../utils/services/transactions/index.js";
 import type { ServiceFn } from "../../utils/services/types.js";
 import { isSafeRedirectUri } from "../oauth/helpers/client-metadata.js";
 import getSingle from "./get-single.js";
@@ -105,4 +106,4 @@ const createSingle: ServiceFn<
 	};
 };
 
-export default createSingle;
+export default transactional(createSingle);

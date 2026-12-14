@@ -1,6 +1,7 @@
 import formatter from "../../../libs/formatters/index.js";
 import { enqueueJob } from "../../../libs/jobs/enqueue.js";
 import { RequestsRepository } from "../../../libs/repositories/index.js";
+import { transactional } from "../../../utils/services/transactions/index.js";
 import type { ServiceFn } from "../../../utils/services/types.js";
 import { executeRequestJob } from "../jobs/execute.js";
 import getExecutionActor from "./get-execution-actor.js";
@@ -89,4 +90,4 @@ const scheduleRequest: ServiceFn<[{ id: number }], undefined> = async (
 	return { error: undefined, data: undefined };
 };
 
-export default scheduleRequest;
+export default transactional(scheduleRequest);

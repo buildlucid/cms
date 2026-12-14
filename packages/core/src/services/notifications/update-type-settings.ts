@@ -1,6 +1,7 @@
 import { copy } from "../../libs/i18n/index.js";
 import { getNotificationDefinition } from "../../libs/notifications/registry.js";
 import { NotificationTypeSettingsRepository } from "../../libs/repositories/index.js";
+import { transactional } from "../../utils/services/transactions/index.js";
 import type { ServiceFn } from "../../utils/services/types.js";
 import checkRolesExist from "../users/checks/check-roles-exist.js";
 
@@ -54,4 +55,4 @@ const updateTypeSettings: ServiceFn<
 	return { error: undefined, data: undefined };
 };
 
-export default updateTypeSettings;
+export default transactional(updateTypeSettings);

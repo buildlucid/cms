@@ -1,5 +1,6 @@
 import type z from "zod";
 import type { Actor } from "../../../../libs/permission/actor.js";
+import { transactional } from "../../../../utils/services/transactions/index.js";
 import type { ServiceFn } from "../../../../utils/services/types.js";
 import resolveActorUser from "../../../users/helpers/resolve-actor-user.js";
 import resendSingle from "../../resend-single.js";
@@ -25,4 +26,4 @@ const resendEmail: ServiceFn<
 	};
 };
 
-export default resendEmail;
+export default transactional(resendEmail);

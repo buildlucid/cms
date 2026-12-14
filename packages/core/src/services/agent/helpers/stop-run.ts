@@ -4,6 +4,7 @@ import {
 	AgentInputsRepository,
 	AgentRunsRepository,
 } from "../../../libs/repositories/index.js";
+import { transactional } from "../../../utils/services/transactions/index.js";
 import type { ServiceFn } from "../../../utils/services/types.js";
 import resolveNotification from "../../notifications/resolve.js";
 import { inputNeededNotification } from "../notifications/input-needed.js";
@@ -74,4 +75,4 @@ const stopRun: ServiceFn<
 	return { error: undefined, data: canceled.data };
 };
 
-export default stopRun;
+export default transactional(stopRun);

@@ -1,6 +1,7 @@
 import { copy } from "../../libs/i18n/index.js";
 import { RequestEventsRepository } from "../../libs/repositories/index.js";
 import type { LucidActor } from "../../types/hono.js";
+import { transactional } from "../../utils/services/transactions/index.js";
 import type { ServiceFn } from "../../utils/services/types.js";
 import isCommentAuthor from "./helpers/is-comment-author.js";
 import loadRequest from "./helpers/load-request.js";
@@ -43,4 +44,4 @@ const deleteComment: ServiceFn<
 	return { error: undefined, data: undefined };
 };
 
-export default deleteComment;
+export default transactional(deleteComment);

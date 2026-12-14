@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { agentFormatter } from "../../libs/formatters/index.js";
 import { AgentMemoriesRepository } from "../../libs/repositories/index.js";
 import type { AgentMemory, AgentMemoryScope } from "../../types/response.js";
+import { transactional } from "../../utils/services/transactions/index.js";
 import type { ServiceFn } from "../../utils/services/types.js";
 import getDisplayUsers from "../users/helpers/get-display-users.js";
 import checkMemoryAccess from "./helpers/check-memory-access.js";
@@ -114,4 +115,4 @@ const saveMemory: ServiceFn<
 	};
 };
 
-export default saveMemory;
+export default transactional(saveMemory);

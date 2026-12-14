@@ -2,6 +2,7 @@ import type z from "zod";
 import { copy } from "../../../../libs/i18n/index.js";
 import { getCollectionPermission } from "../../../../libs/permission/collection-permissions.js";
 import hasAccess from "../../../../libs/permission/has-access.js";
+import { transactional } from "../../../../utils/services/transactions/index.js";
 import type { ServiceFn } from "../../../../utils/services/types.js";
 import getRequestLink from "../../../requests/helpers/get-request-link.js";
 import resolveActorUser from "../../../users/helpers/resolve-actor-user.js";
@@ -154,4 +155,4 @@ const unpublishDocument: ServiceFn<
 	};
 };
 
-export default unpublishDocument;
+export default transactional(unpublishDocument);

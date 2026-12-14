@@ -20,6 +20,7 @@ import {
 	getMediaOwnership,
 	type MediaActor,
 } from "../../utils/media/media-access.js";
+import { transactional } from "../../utils/services/transactions/index.js";
 import type { ServiceFn } from "../../utils/services/types.js";
 import recordRoutineEvent from "../agent/helpers/record-routine-event.js";
 import * as localeServices from "../locales/index.js";
@@ -610,4 +611,4 @@ const updateSingle: ServiceFn<
 	};
 };
 
-export default updateSingle;
+export default transactional(updateSingle);

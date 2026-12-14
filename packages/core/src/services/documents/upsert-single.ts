@@ -1,6 +1,6 @@
 import { copy } from "../../libs/i18n/index.js";
+import { transactional } from "../../utils/services/transactions/index.js";
 import type { ServiceFn } from "../../utils/services/types.js";
-import withTransaction from "../../utils/services/with-transaction.js";
 import checkSaveHold from "../document-editors/check-save-hold.js";
 import acquireDocumentWrites from "./helpers/acquire-document-writes.js";
 import readDocumentState from "./helpers/read-document-state.js";
@@ -17,57 +17,52 @@ const upsertSingle: ServiceFn<
 		},
 	],
 	number
-> = (context, { baseContentId, editorTabId, ...data }) =>
-	withTransaction(
-		context,
-		async (context) => {
-			const acquired = await acquireDocumentWrites(context, {
-				collectionKey: data.collectionKey,
-				ids: data.documentId === undefined ? [] : [data.documentId],
-			});
-			if (acquired.error) return acquired;
+> = async (context, { baseContentId, editorTabId, ...data }) => {
+	const acquired = await acquireDocumentWrites(context, {
+		collectionKey: data.collectionKey,
+		ids: data.documentId === undefined ? [] : [data.documentId],
+	});
+	if (acquired.error) return acquired;
 
-			await using _claims = acquired.data;
+	await using _claims = acquired.data;
 
-			if (baseContentId !== undefined && data.documentId !== undefined) {
-				const state = await readDocumentState(context, {
-					collectionKey: data.collectionKey,
-					id: data.documentId,
-					allowWriteLock: true,
-				});
-				if (state.error) return state;
+	if (baseContentId !== undefined && data.documentId !== undefined) {
+		const state = await readDocumentState(context, {
+			collectionKey: data.collectionKey,
+			id: data.documentId,
+			allowWriteLock: true,
+		});
+		if (state.error) return state;
 
-				if (state.data.version.contentId !== baseContentId) {
-					return {
-						error: {
-							type: "basic",
-							name: copy("server:core.documents.versions.changed.name"),
-							message: copy("server:core.documents.versions.changed.message"),
-							status: 409,
-						},
-						data: undefined,
-					};
-				}
-			}
+		if (state.data.version.contentId !== baseContentId) {
+			return {
+				error: {
+					type: "basic",
+					name: copy("server:core.documents.versions.changed.name"),
+					message: copy("server:core.documents.versions.changed.message"),
+					status: 409,
+				},
+				data: undefined,
+			};
+		}
+	}
 
-			if (
-				editorTabId !== undefined &&
-				data.documentId !== undefined &&
-				data.userId !== null
-			) {
-				const held = await checkSaveHold(context, {
-					collectionKey: data.collectionKey,
-					documentId: data.documentId,
-					requestId: null,
-					tabId: editorTabId,
-					userId: data.userId,
-				});
-				if (held.error) return held;
-			}
+	if (
+		editorTabId !== undefined &&
+		data.documentId !== undefined &&
+		data.userId !== null
+	) {
+		const held = await checkSaveHold(context, {
+			collectionKey: data.collectionKey,
+			documentId: data.documentId,
+			requestId: null,
+			tabId: editorTabId,
+			userId: data.userId,
+		});
+		if (held.error) return held;
+	}
 
-			return await saveDocument(context, data);
-		},
-		{ isolate: true },
-	);
+	return await saveDocument(context, data);
+};
 
-export default upsertSingle;
+export default transactional(upsertSingle, { isolate: true });

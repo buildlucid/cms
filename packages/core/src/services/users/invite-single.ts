@@ -10,6 +10,7 @@ import type { LucidAuth } from "../../types/hono.js";
 import generateSecret from "../../utils/helpers/generate-secret.js";
 import { formatEmailSubject } from "../../utils/helpers/index.js";
 import { normalizeEmailInput } from "../../utils/helpers/normalize-input.js";
+import { transactional } from "../../utils/services/transactions/index.js";
 import type { ServiceFn } from "../../utils/services/types.js";
 import sendEmail from "../email/send-email.js";
 import checkRolesHeld from "../roles/checks/check-roles-held.js";
@@ -167,4 +168,4 @@ const inviteSingle: ServiceFn<
 	};
 };
 
-export default inviteSingle;
+export default transactional(inviteSingle);

@@ -11,6 +11,7 @@ import type {
 	AgentRoutineSchedule,
 	AiModelSelection,
 } from "../../types/response.js";
+import { transactional } from "../../utils/services/transactions/index.js";
 import type { ServiceFn } from "../../utils/services/types.js";
 import checkAgentAccess from "./helpers/check-agent-access.js";
 import saveRoutineTools from "./helpers/save-routine-tools.js";
@@ -111,4 +112,4 @@ const createRoutine: ServiceFn<
 	};
 };
 
-export default createRoutine;
+export default transactional(createRoutine);

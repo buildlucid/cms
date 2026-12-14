@@ -3,6 +3,7 @@ import {
 	OAuthClientsRepository,
 	OAuthGrantsRepository,
 } from "../../libs/repositories/index.js";
+import { transactional } from "../../utils/services/transactions/index.js";
 import type { ServiceFn } from "../../utils/services/types.js";
 import deleteMediaPermanently from "../media/delete-single-permanently.js";
 
@@ -75,4 +76,4 @@ const deleteSingle: ServiceFn<
 	};
 };
 
-export default deleteSingle;
+export default transactional(deleteSingle);

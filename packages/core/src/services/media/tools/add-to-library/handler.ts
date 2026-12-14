@@ -1,6 +1,7 @@
 import type z from "zod";
 import { copy } from "../../../../libs/i18n/index.js";
 import type { AgentToolAuthority } from "../../../../libs/tools/types.js";
+import { transactional } from "../../../../utils/services/transactions/index.js";
 import type { ServiceFn } from "../../../../utils/services/types.js";
 import addToLibrary from "../../add-to-library.js";
 import type { inputSchema, outputSchema } from "./schema.js";
@@ -43,4 +44,4 @@ const addMediaToLibrary: ServiceFn<
 	};
 };
 
-export default addMediaToLibrary;
+export default transactional(addMediaToLibrary);

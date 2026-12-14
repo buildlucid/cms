@@ -1,4 +1,5 @@
 import { IntegrationsRepository } from "../../libs/repositories/index.js";
+import { transactional } from "../../utils/services/transactions/index.js";
 import type { ServiceFn } from "../../utils/services/types.js";
 import checkIntegrationAccess from "./checks/check-integration-access.js";
 
@@ -41,4 +42,4 @@ const deleteSingle: ServiceFn<
 	};
 };
 
-export default deleteSingle;
+export default transactional(deleteSingle);

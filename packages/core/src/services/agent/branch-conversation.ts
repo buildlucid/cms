@@ -9,6 +9,7 @@ import {
 	AgentMessagesRepository,
 } from "../../libs/repositories/index.js";
 import type { AgentConversation } from "../../types/response.js";
+import { transactional } from "../../utils/services/transactions/index.js";
 import type { ServiceFn } from "../../utils/services/types.js";
 import checkAgentAccess from "./helpers/check-agent-access.js";
 import enqueueTitle from "./helpers/enqueue-title.js";
@@ -251,4 +252,4 @@ const branchConversation: ServiceFn<
 	return { error: undefined, data: branch.data };
 };
 
-export default branchConversation;
+export default transactional(branchConversation);

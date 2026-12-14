@@ -2,6 +2,7 @@ import { copy } from "../../libs/i18n/index.js";
 import getActor from "../../libs/permission/get-actor.js";
 import { EmailsRepository } from "../../libs/repositories/index.js";
 import type { LucidActor } from "../../types/hono.js";
+import { transactional } from "../../utils/services/transactions/index.js";
 import type { ServiceFn } from "../../utils/services/types.js";
 import removeTarget from "../document-references/remove-target.js";
 
@@ -62,4 +63,4 @@ const deleteSingle: ServiceFn<
 	};
 };
 
-export default deleteSingle;
+export default transactional(deleteSingle);

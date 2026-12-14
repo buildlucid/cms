@@ -1,6 +1,7 @@
 import { DocumentHoldsRepository } from "../../libs/repositories/index.js";
 import type { LucidUser } from "../../types/hono.js";
 import type { DocumentEditors } from "../../types/response.js";
+import { transactional } from "../../utils/services/transactions/index.js";
 import type { ServiceFn } from "../../utils/services/types.js";
 import getUpdateContext from "../documents-versions/helpers/get-update-context.js";
 import getDisplayUsers from "../users/helpers/get-display-users.js";
@@ -81,4 +82,4 @@ const heartbeat: ServiceFn<
 	};
 };
 
-export default heartbeat;
+export default transactional(heartbeat);

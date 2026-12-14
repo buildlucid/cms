@@ -1,6 +1,6 @@
 # Lucid CMS Cloudflare
 
-[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/buildlucid/lucid-cms/tree/master/templates/cloudflare-deploy)
+[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/buildlucid/cms/tree/master/templates/cloudflare-deploy)
 
 Lucid CMS starter for Cloudflare Workers, Postgres through Hyperdrive, KV, R2, Images, and the Pages plugin.
 

@@ -58,7 +58,7 @@ export default defineConfig({
 
 When using the Node runtime, you have several options for media storage:
 
-- **[Filesystem](https://github.com/buildlucid/lucid-cms/tree/master/packages/plugin-filesystem)** - Store files directly on your server's file system (ideal for development or single-server deployments)
+- **[Filesystem](https://github.com/buildlucid/cms/tree/master/packages/plugin-filesystem)** - Store files directly on your server's file system (ideal for development or single-server deployments)
 - **[S3](https://lucidjs.build/en/cms/docs/plugins/s3)** - Use AWS S3, Cloudflare R2, or any S3-compatible storage service
 
 ## Sending Emails

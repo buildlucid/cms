@@ -72,7 +72,7 @@ const renderUpdateBox = (updates: UpdateLine[]) => {
 		`Run ${updateCommand} to update`,
 		"",
 		picocolors.dim("View the changelog: ") +
-			picocolors.cyan("https://github.com/buildlucid/lucid-cms/releases"),
+			picocolors.cyan("https://github.com/buildlucid/cms/releases"),
 		picocolors.dim(
 			"Remember to back up your database before updating or running migrations.",
 		),

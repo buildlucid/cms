@@ -9,7 +9,7 @@ const productionDeploy = defineDeploy({
 		{ label: "Live site", url: "https://lucidcms.io" },
 		{
 			label: "Build logs",
-			url: "https://github.com/buildlucid/lucid-cms",
+			url: "https://github.com/buildlucid/cms",
 		},
 	],
 	provider: deployWebhook({

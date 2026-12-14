@@ -24,7 +24,7 @@
 	"author": "Build Lucid Ltd",
 	"repository": {
 		"type": "git",
-		"url": "git+https://github.com/buildlucid/lucid-cms.git",
+		"url": "git+https://github.com/buildlucid/cms.git",
 		"directory": "packages/plugin-github-auth"
 	},
 	"keywords": [

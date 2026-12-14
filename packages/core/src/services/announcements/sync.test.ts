@@ -75,7 +75,7 @@ test("mirrors announcements for this version and resolves ones that end", async 
 			publicId: "security",
 			type: "security",
 			title: "Update core",
-			url: "https://github.com/buildlucid/lucid-cms/security",
+			url: "https://github.com/buildlucid/cms/security",
 			lucidVersions: ">=0.0.0",
 		}),
 		announcement({ publicId: "older", lucidVersions: "<0.0.1" }),
@@ -92,7 +92,7 @@ test("mirrors announcements for this version and resolves ones that end", async 
 	);
 	expect(await notification("security")).toMatchObject({
 		type: "lucid:security-alert",
-		href: "https://github.com/buildlucid/lucid-cms/security",
+		href: "https://github.com/buildlucid/cms/security",
 		resolved_at: null,
 	});
 	expect(await notification("older")).toBeUndefined();

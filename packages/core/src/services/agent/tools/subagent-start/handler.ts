@@ -8,8 +8,8 @@ import type {
 	AgentToolResult,
 } from "../../../../libs/tools/types.js";
 import hashUuid from "../../../../utils/helpers/hash-uuid.js";
+import { startTransaction } from "../../../../utils/services/transactions/index.js";
 import type { ServiceFn } from "../../../../utils/services/types.js";
-import withTransaction from "../../../../utils/services/with-transaction.js";
 import enqueueRun from "../../helpers/enqueue-run.js";
 import insertConversation from "../../helpers/insert-conversation.js";
 import resolveModel from "../../helpers/resolve-model.js";
@@ -55,9 +55,6 @@ const handler: ServiceFn<
 			},
 		};
 	}
-
-	//* read here, as narrowing doesn't reach the transaction callback below
-	const confirmationMode = parent.data.confirmation_mode;
 
 	const agent = getStartableAgents(context, {
 		authority: execution.authority,
@@ -154,45 +151,45 @@ const handler: ServiceFn<
 		});
 		if (timezone.error) return timezone;
 
-		//* the transaction opens here rather than around the whole tool, so looking up models, which can call the remote catalog, stays outside it
-		const created = await withTransaction(context, async (context) => {
-			const running = await checkParentRunning(context, {
-				runId: execution.run.id,
-			});
-			if (running.error) return running;
-
-			const limited = await checkSubagentLimit(context, {
-				conversationId: parentId,
-			});
-			if (limited.error) return limited;
-
-			const conversation = await insertConversation(context, {
-				id: conversationId,
-				agentKey: agent.key,
-				userId,
-				title: input.title,
-				confirmationMode,
-				modelSelection: input.model ? model.data.selection : undefined,
-				parentConversationId: parentId,
-			});
-			if (conversation.error) return conversation;
-
-			const run = await startRun(context, {
-				conversationId,
-				userId,
-				runId,
-				text: input.task,
-				references: references.map(
-					({ id: _id, source: _source, managed: _managed, ...link }) => link,
-				),
-				timezone: timezone.data,
-				source: "parent",
-			});
-			if (run.error) return run;
-
-			return enqueueRun(context, { runId, userId });
+		//* Model selection may fetch the remote catalog, so open the transaction after it.
+		await using tx = await startTransaction(context);
+		const running = await checkParentRunning(tx.context, {
+			runId: execution.run.id,
 		});
-		if (created.error) return created;
+		if (running.error) return running;
+
+		const limited = await checkSubagentLimit(tx.context, {
+			conversationId: parentId,
+		});
+		if (limited.error) return limited;
+
+		const conversation = await insertConversation(tx.context, {
+			id: conversationId,
+			agentKey: agent.key,
+			userId,
+			title: input.title,
+			confirmationMode: parent.data.confirmation_mode,
+			modelSelection: input.model ? model.data.selection : undefined,
+			parentConversationId: parentId,
+		});
+		if (conversation.error) return conversation;
+
+		const run = await startRun(tx.context, {
+			conversationId,
+			userId,
+			runId,
+			text: input.task,
+			references: references.map(
+				({ id: _id, source: _source, managed: _managed, ...link }) => link,
+			),
+			timezone: timezone.data,
+			source: "parent",
+		});
+		if (run.error) return run;
+
+		const queued = await enqueueRun(tx.context, { runId, userId });
+		if (queued.error) return queued;
+		await tx.commit();
 	}
 
 	const translate = context.translate.forLocale(

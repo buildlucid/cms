@@ -7,15 +7,82 @@ import {
 	AgentInputsRepository,
 	AgentRunsRepository,
 } from "../../libs/repositories/index.js";
+import {
+	transactional,
+	startTransaction,
+} from "../../utils/services/transactions/index.js";
 import type { ServiceFn } from "../../utils/services/types.js";
-import withTransaction from "../../utils/services/with-transaction.js";
 import enqueueRun from "./helpers/enqueue-run.js";
 import executeRunFinishedHooks from "./helpers/execute-run-finished-hooks.js";
 import notifyRoutineRun from "./helpers/notify-routine-run.js";
 import stopSubagents from "./helpers/subagents/stop-subagents.js";
 import wakeParent from "./helpers/subagents/wake-parent.js";
 
-/** Retries runs whose workers crashed, stopped or never started up to the recovery limit, returning runs with unanswered questions to waiting unless a steer replaces the answer. */
+type RecoverableRun = NonNullable<
+	Awaited<ReturnType<AgentRunsRepository["selectRecoverable"]>>["data"]
+>[number];
+
+/** Ends a stalled run and releases its conversation in the same transaction. */
+const endRun: ServiceFn<
+	[{ run: RecoverableRun; now: string; subagent: boolean }],
+	undefined
+> = async (context, { run, now, subagent }) => {
+	const AgentRuns = new AgentRunsRepository(context.db);
+	const AgentConversations = new AgentConversationsRepository(context.db);
+	const message = context.translate("server:agent.run.recovery.failed");
+
+	const moved = await AgentRuns.transition({
+		runId: run.id,
+		from: ["queued", "interrupted"],
+		status: "failed",
+		errorMessage: message,
+		now,
+	});
+	if (moved.error) return moved;
+	if (!moved.data) return { error: undefined, data: undefined };
+
+	//* a sub-agent's queue only holds its parent's messages, which carry on
+	if (!subagent) {
+		const paused = await AgentConversations.pauseQueue({
+			conversationId: run.conversation_id,
+			runId: run.id,
+		});
+		if (paused.error) return paused;
+	}
+
+	const released = await AgentConversations.releaseRun({
+		conversationId: run.conversation_id,
+		runId: run.id,
+		updatedAt: now,
+	});
+	if (released.error) return released;
+
+	if (run.routine_id) {
+		await notifyRoutineRun(context, {
+			runId: run.id,
+			routineId: run.routine_id,
+			conversationId: run.conversation_id,
+			result: { status: "failed", message },
+		});
+	}
+
+	await executeRunFinishedHooks(context, { runId: run.id });
+
+	//* a sub-agent tells its parent it's done. Other runs stop their sub-agents, however they end
+	if (subagent) {
+		await wakeParent(context, { conversationId: run.conversation_id });
+	} else {
+		const stopped = await stopSubagents(context, {
+			conversationId: run.conversation_id,
+		});
+		if (stopped.error) return stopped;
+	}
+
+	return { error: undefined, data: undefined };
+};
+const failRun = transactional(endRun);
+
+/** Requeues interrupted runs and returns unanswered questions to waiting. */
 const recoverRuns: ServiceFn<[], number> = async (context) => {
 	const now = new Date().toISOString();
 	const runs = new AgentRunsRepository(context.db);
@@ -75,58 +142,10 @@ const recoverRuns: ServiceFn<[], number> = async (context) => {
 		}
 
 		if (run.recoveries >= constants.agent.limits.recoveries) {
-			const failed = await withTransaction(context, async (context) => {
-				const AgentRuns = new AgentRunsRepository(context.db);
-				const AgentConversations = new AgentConversationsRepository(context.db);
-				const message = context.translate("server:agent.run.recovery.failed");
-
-				const moved = await AgentRuns.transition({
-					runId: run.id,
-					from: ["queued", "interrupted"],
-					status: "failed",
-					errorMessage: message,
-					now,
-				});
-				if (moved.error || !moved.data) return moved;
-
-				//* a sub-agent's queue only holds its parent's messages, which carry on
-				if (checkpoint.data?.mode !== "subagent") {
-					const paused = await AgentConversations.pauseQueue({
-						conversationId: run.conversation_id,
-						runId: run.id,
-					});
-					if (paused.error) return paused;
-				}
-
-				const released = await AgentConversations.releaseRun({
-					conversationId: run.conversation_id,
-					runId: run.id,
-					updatedAt: now,
-				});
-				if (released.error) return released;
-
-				if (run.routine_id) {
-					await notifyRoutineRun(context, {
-						runId: run.id,
-						routineId: run.routine_id,
-						conversationId: run.conversation_id,
-						result: { status: "failed", message },
-					});
-				}
-
-				await executeRunFinishedHooks(context, { runId: run.id });
-
-				//* a sub-agent tells its parent it's done. Other runs stop their sub-agents, however they end
-				if (checkpoint.data?.mode === "subagent") {
-					await wakeParent(context, { conversationId: run.conversation_id });
-				} else {
-					const stopped = await stopSubagents(context, {
-						conversationId: run.conversation_id,
-					});
-					if (stopped.error) return stopped;
-				}
-
-				return { error: undefined, data: undefined };
+			const failed = await failRun(context, {
+				run,
+				now,
+				subagent: checkpoint.data?.mode === "subagent",
 			});
 			if (failed.error) {
 				logger.error({
@@ -138,32 +157,28 @@ const recoverRuns: ServiceFn<[], number> = async (context) => {
 			continue;
 		}
 
-		const requeued = await withTransaction(context, async (context) => {
-			const AgentRuns = new AgentRunsRepository(context.db);
-
-			const moved = await AgentRuns.transition({
-				runId: run.id,
-				from: ["queued", "interrupted"],
-				status: "queued",
-				recovered: true,
-				now,
-			});
-			if (moved.error || !moved.data) return moved;
-
-			const queued = await enqueueRun(context, {
-				runId: run.id,
-				userId: run.user_id,
-			});
-			if (queued.error) return queued;
-
-			return { error: undefined, data: true };
+		await using tx = await startTransaction(context);
+		const AgentRuns = new AgentRunsRepository(tx.context.db);
+		const moved = await AgentRuns.transition({
+			runId: run.id,
+			from: ["queued", "interrupted"],
+			status: "queued",
+			recovered: true,
+			now,
 		});
-		if (requeued.error) {
+		const queued = moved.data
+			? await enqueueRun(tx.context, { runId: run.id, userId: run.user_id })
+			: undefined;
+		const error = moved.error ?? queued?.error;
+		if (error) {
 			logger.error({
-				message: `Agent run ${run.id} could not be requeued: ${context.translate(requeued.error.message)}`,
+				message: `Agent run ${run.id} could not be requeued: ${context.translate(error.message)}`,
 				scope: constants.logScopes.ai,
 			});
-		} else if (requeued.data) recovered++;
+			continue;
+		}
+		await tx.commit();
+		if (queued) recovered++;
 	}
 
 	return { error: undefined, data: recovered };

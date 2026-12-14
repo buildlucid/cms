@@ -2,8 +2,8 @@ import constants from "../../constants/constants.js";
 import { checkpointSchema } from "../../libs/agent/types.js";
 import logger from "../../libs/logger/index.js";
 import { AgentRunsRepository } from "../../libs/repositories/index.js";
+import { startTransaction } from "../../utils/services/transactions/index.js";
 import type { ServiceFn } from "../../utils/services/types.js";
-import withTransaction from "../../utils/services/with-transaction.js";
 import upsertNotification from "../notifications/upsert.js";
 import notificationExcerpt from "./helpers/notification-excerpt.js";
 import { inputNeededNotification } from "./notifications/input-needed.js";
@@ -37,55 +37,52 @@ const notifyWaitingRuns: ServiceFn<[], number> = async (context) => {
 			: undefined;
 		const userId = run.user_id;
 
-		try {
-			const sent = await withTransaction(context, async (context) => {
-				const AgentRuns = new AgentRunsRepository(context.db);
-
-				//* marking first means overlapping ticks can't both notify, and a run with nothing to ask isn't picked again
-				const marked = await AgentRuns.markInputNotified({
-					runId: run.id,
-					executionVersion: run.execution_version,
-					now: new Date().toISOString(),
-				});
-				if (marked.error) return marked;
-				if (!marked.data || !interaction || userId === null) {
-					return { error: undefined, data: false };
-				}
-
-				//* each question is its own fingerprint, so a later one tells them again
-				const notifyRes = await upsertNotification(context, {
-					definition: inputNeededNotification,
-					key: agentNotificationKeys.input(run.conversation_id),
-					fingerprint: interaction.id,
-					recipients: [userId],
-					data: {
-						conversationId: run.conversation_id,
-						title: run.title,
-						excerpt: notificationExcerpt(context.translate(interaction.title)),
-					},
-				});
-				if (notifyRes.error) return notifyRes;
-
-				return { error: undefined, data: true };
-			});
-			//* a failed notification is retried next tick without holding up other runs
-			if (sent.error) {
-				logger.error({
-					error: sent.error,
-					message: "Agent input notification could not be sent",
-					scope: constants.logScopes.ai,
-					data: { runId: run.id },
-				});
-			} else if (sent.data) {
-				notified++;
-			}
-		} catch (error) {
+		const report = (error: unknown) => {
 			logger.error({
 				error,
 				message: "Agent input notification could not be sent",
 				scope: constants.logScopes.ai,
 				data: { runId: run.id },
 			});
+		};
+		try {
+			await using tx = await startTransaction(context);
+			const Runs = new AgentRunsRepository(tx.context.db);
+			//* Mark first so overlapping ticks cannot both notify.
+			const marked = await Runs.markInputNotified({
+				runId: run.id,
+				executionVersion: run.execution_version,
+				now: new Date().toISOString(),
+			});
+			if (marked.error) {
+				report(marked.error);
+				continue;
+			}
+			//* A run with nothing to ask should not be picked again.
+			if (!marked.data || !interaction || userId === null) {
+				await tx.commit();
+				continue;
+			}
+
+			const sent = await upsertNotification(tx.context, {
+				definition: inputNeededNotification,
+				key: agentNotificationKeys.input(run.conversation_id),
+				fingerprint: interaction.id,
+				recipients: [userId],
+				data: {
+					conversationId: run.conversation_id,
+					title: run.title,
+					excerpt: notificationExcerpt(context.translate(interaction.title)),
+				},
+			});
+			if (sent.error) {
+				report(sent.error);
+				continue;
+			}
+			await tx.commit();
+			notified++;
+		} catch (error) {
+			report(error);
 		}
 	}
 

@@ -7,17 +7,14 @@ import {
 } from "../../../libs/repositories/index.js";
 import hashSecret from "../../../utils/helpers/hash-secret.js";
 import { generateSecret } from "../../../utils/helpers/index.js";
+import { startTransaction } from "../../../utils/services/transactions/index.js";
 import type { ServiceFn } from "../../../utils/services/types.js";
-import withTransaction from "../../../utils/services/with-transaction.js";
 import checkPasswordRules from "../checks/check-password-rules.js";
 import savePasskey from "../passkeys/save-passkey.js";
 import verifyRegistration from "../passkeys/verify-registration.js";
 import getPendingInvitation from "./helpers/get-pending-invitation.js";
 
-/**
- * Accepts with a password or passkey, or uses magic link login when passwords are disabled. Run
- * without a transaction so failed passkey checks leave their challenge consumed.
- */
+/** Checks any supplied passkey before accepting the invitation so failures still consume the challenge. */
 const acceptInvitation: ServiceFn<
 	[
 		{
@@ -103,114 +100,114 @@ const acceptInvitation: ServiceFn<
 		};
 	}
 
-	return withTransaction(context, async (context) => {
-		const UserTokens = new UserTokensRepository(context.db);
-		const Users = new UsersRepository(context.db);
-		const now = new Date().toISOString();
+	await using tx = await startTransaction(context);
+	const UserTokens = new UserTokensRepository(tx.context.db);
+	const Users = new UsersRepository(tx.context.db);
+	const now = new Date().toISOString();
 
-		const consumeTokenRes = await UserTokens.updateSingle({
-			data: {
-				consumed_at: now,
-				revoked_at: now,
-				revoke_reason: constants.userTokenRevokeReasons.invitationAccepted,
-				expires_at: now,
+	const consumeTokenRes = await UserTokens.updateSingle({
+		data: {
+			consumed_at: now,
+			revoked_at: now,
+			revoke_reason: constants.userTokenRevokeReasons.invitationAccepted,
+			expires_at: now,
+		},
+		where: [
+			{
+				key: "id",
+				operator: "=",
+				value: tokenId,
 			},
-			where: [
-				{
-					key: "id",
-					operator: "=",
-					value: tokenId,
-				},
-				{
-					key: "token_type",
-					operator: "=",
-					value: constants.userTokens.invitation,
-				},
-				{
-					key: "expires_at",
-					operator: ">",
-					value: now,
-				},
-				{
-					key: "revoked_at",
-					operator: "is",
-					value: null,
-				},
-				{
-					key: "consumed_at",
-					operator: "is",
-					value: null,
-				},
-			],
-			returning: ["id"],
-		});
-		if (consumeTokenRes.error) return consumeTokenRes;
-		if (!consumeTokenRes.data) {
-			return {
-				error: {
-					type: "basic",
-					message: copy("server:core.tokens.not.found.message"),
-					status: 404,
-				},
-				data: undefined,
-			};
-		}
-
-		const updatedUserRes = await Users.updateSingle({
-			data: {
-				...passwordData,
-				invitation_accepted: true,
-				updated_at: now,
+			{
+				key: "token_type",
+				operator: "=",
+				value: constants.userTokens.invitation,
 			},
-			//* the user is checked again here, as they may have been locked or deleted since the first look
-			where: [
-				{
-					key: "id",
-					operator: "=",
-					value: userId,
-				},
-				{
-					key: "invitation_accepted",
-					operator: "=",
-					value: context.config.db.getDefault("boolean", "false"),
-				},
-				{
-					key: "is_locked",
-					operator: "=",
-					value: context.config.db.getDefault("boolean", "false"),
-				},
-				{
-					key: "is_deleted",
-					operator: "=",
-					value: context.config.db.getDefault("boolean", "false"),
-				},
-			],
-			returning: ["id"],
-			validation: {
-				enabled: true,
-				defaultError: {
-					status: 404,
-					message: copy("server:core.tokens.not.found.message"),
-				},
+			{
+				key: "expires_at",
+				operator: ">",
+				value: now,
 			},
-		});
-		if (updatedUserRes.error) return updatedUserRes;
-
-		if (passkeyRes) {
-			const saveRes = await savePasskey(context, {
-				userId: userId,
-				passkey: passkeyRes.data,
-			});
-			if (saveRes.error) return saveRes;
-		}
-
-		return {
-			error: undefined,
-			data: {
-				id: userId,
+			{
+				key: "revoked_at",
+				operator: "is",
+				value: null,
 			},
-		};
+			{
+				key: "consumed_at",
+				operator: "is",
+				value: null,
+			},
+		],
+		returning: ["id"],
 	});
+	if (consumeTokenRes.error) return consumeTokenRes;
+	if (!consumeTokenRes.data) {
+		return {
+			error: {
+				type: "basic",
+				message: copy("server:core.tokens.not.found.message"),
+				status: 404,
+			},
+			data: undefined,
+		};
+	}
+
+	const updatedUserRes = await Users.updateSingle({
+		data: {
+			...passwordData,
+			invitation_accepted: true,
+			updated_at: now,
+		},
+		//* the user is checked again here, as they may have been locked or deleted since the first look
+		where: [
+			{
+				key: "id",
+				operator: "=",
+				value: userId,
+			},
+			{
+				key: "invitation_accepted",
+				operator: "=",
+				value: context.config.db.getDefault("boolean", "false"),
+			},
+			{
+				key: "is_locked",
+				operator: "=",
+				value: context.config.db.getDefault("boolean", "false"),
+			},
+			{
+				key: "is_deleted",
+				operator: "=",
+				value: context.config.db.getDefault("boolean", "false"),
+			},
+		],
+		returning: ["id"],
+		validation: {
+			enabled: true,
+			defaultError: {
+				status: 404,
+				message: copy("server:core.tokens.not.found.message"),
+			},
+		},
+	});
+	if (updatedUserRes.error) return updatedUserRes;
+
+	if (passkeyRes) {
+		const saveRes = await savePasskey(tx.context, {
+			userId: userId,
+			passkey: passkeyRes.data,
+		});
+		if (saveRes.error) return saveRes;
+	}
+
+	await tx.commit();
+	return {
+		error: undefined,
+		data: {
+			id: userId,
+		},
+	};
 };
 
 export default acceptInvitation;

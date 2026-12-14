@@ -19,11 +19,11 @@ import type {
 	AgentRoutineTrigger,
 	AgentScreen,
 } from "../../../types/response.js";
+import { transactional } from "../../../utils/services/transactions/index.js";
 import type {
 	ServiceFn,
 	ServiceResponse,
 } from "../../../utils/services/types.js";
-import withTransaction from "../../../utils/services/with-transaction.js";
 import registerReferences from "../references/register.js";
 import type { ClaimedRoutineEvent } from "./claim-routine-events.js";
 import enqueueTitle from "./enqueue-title.js";
@@ -86,9 +86,9 @@ const startRun: ServiceFn<
 	],
 	{ runId: string }
 > = async (context, input) => {
-	const AgentConversations = new AgentConversationsRepository(context.db);
+	const conversations = new AgentConversationsRepository(context.db);
 
-	const conversation = await AgentConversations.selectSingle({
+	const conversation = await conversations.selectSingle({
 		select: [
 			"agent_key",
 			"confirmation_mode",
@@ -119,228 +119,98 @@ const startRun: ServiceFn<
 		parent_conversation_id: parentConversationId,
 	} = conversation.data;
 
-	return withTransaction(context, async (context) => {
-		const now = new Date().toISOString();
-		const conversations = new AgentConversationsRepository(context.db);
-		const messages = new AgentMessagesRepository(context.db);
-		const runs = new AgentRunsRepository(context.db);
-		const attributions = new AgentAttributionsRepository(context.db);
-		const compactions = new AgentCompactionsRepository(context.db);
-		const inputs = new AgentInputsRepository(context.db);
+	const now = new Date().toISOString();
+	const messages = new AgentMessagesRepository(context.db);
+	const runs = new AgentRunsRepository(context.db);
+	const attributions = new AgentAttributionsRepository(context.db);
+	const compactions = new AgentCompactionsRepository(context.db);
+	const inputs = new AgentInputsRepository(context.db);
 
-		const latest = await compactions.selectLatest(input.conversationId);
-		if (latest.error) return latest;
+	const latest = await compactions.selectLatest(input.conversationId);
+	if (latest.error) return latest;
 
-		//* attachments are linked first, so the message saves the details the agent sees
-		const messageParts = async (): ServiceResponse<
-			StoredAgentMessagePart[]
-		> => {
-			const sent = await messageContext(context, {
-				userId: input.userId,
-				timezone: input.timezone,
-				sentAt: now,
-			});
-			if (sent.error) return sent;
-
-			if (input.routine) {
-				const request = await routineRequestParts(context, {
-					conversationId: input.conversationId,
-					after: latest.data?.through_position ?? 0,
-					routine: input.routine,
-				});
-				if (request.error) return request;
-
-				return { error: undefined, data: [...request.data, sent.data] };
-			}
-			const parent =
-				input.source === "parent"
-					? await getParentPart(context, {
-							conversationId: input.conversationId,
-						})
-					: undefined;
-			if (parent?.error) return parent;
-
-			const references = await registerReferences(context, {
-				conversationId: input.conversationId,
-				references: input.references ?? [],
-				source: { type: "message" },
-				skipMissing: true,
-			});
-			if (references.error) return references;
-
-			return {
-				error: undefined,
-				data: [
-					...(parent?.data ? [parent.data] : []),
-					...inputMessageParts({
-						text: input.text ?? "",
-						references: references.data,
-						screen: input.screen,
-					}),
-					sent.data,
-				],
-			};
-		};
-
-		/** Saves the input message, returning its position when this call saved it. */
-		const appendMessage = async (): ServiceResponse<number | undefined> => {
-			const parts = await messageParts();
-			if (parts.error) return parts;
-
-			const appended = await messages.appendOnce({
-				id: input.runId,
-				conversationId: input.conversationId,
-				runId: input.runId,
-				parts: parts.data,
-				createdAt: now,
-			});
-			if (appended.error) return appended;
-
-			//* a retry keeps the first message, so its changed text cannot add URLs
-			if (!appended.data) return { error: undefined, data: undefined };
-
-			const registered = await registerUrlKeys(context, {
-				conversationId: input.conversationId,
-				messages: [{ role: "user", parts: parts.data }],
-			});
-			if (registered.error) return registered;
-
-			return { error: undefined, data: appended.data.position };
-		};
-
-		const existing = await runs.selectSingle({
-			select: ["id", "conversation_id"],
-			where: [{ key: "id", operator: "=", value: input.runId }],
+	//* attachments are linked first, so the message saves the details the agent sees
+	const messageParts = async (): ServiceResponse<StoredAgentMessagePart[]> => {
+		const sent = await messageContext(context, {
+			userId: input.userId,
+			timezone: input.timezone,
+			sentAt: now,
 		});
-		if (existing.error) return existing;
-		if (existing.data) {
-			if (existing.data.conversation_id !== input.conversationId) {
-				return {
-					data: undefined,
-					error: {
-						type: "basic",
-						status: 409,
-						message: copy("server:agent.id.already.used"),
-					},
-				};
-			}
+		if (sent.error) return sent;
 
-			if (!input.purpose) {
-				const restored = await appendMessage();
-				if (restored.error) return restored;
-			}
-
-			return { error: undefined, data: { runId: existing.data.id } };
-		}
-		//* retry and compaction IDs must not consume IDs reserved by queued inputs
-		if (input.purpose) {
-			const taken = await inputs.selectSingle({
-				select: ["id"],
-				where: [{ key: "id", operator: "=", value: input.runId }],
-			});
-			if (taken.error) return taken;
-			if (taken.data) {
-				return {
-					data: undefined,
-					error: {
-						type: "basic",
-						status: 409,
-						message: copy("server:agent.id.already.used"),
-					},
-				};
-			}
-		}
-
-		const claimRun = () =>
-			conversations.claimRun({
+		if (input.routine) {
+			const request = await routineRequestParts(context, {
 				conversationId: input.conversationId,
-				runId: input.runId,
-				updatedAt: now,
-				//* paused user-input queues still allow retries, compaction and routine runs
-				allowPaused: input.purpose !== undefined || input.routine !== undefined,
+				after: latest.data?.through_position ?? 0,
+				routine: input.routine,
 			});
-		let claim = await claimRun();
-		if (claim.error) return claim;
-		//* a run that ended without letting go of the chat is released, then the claim tried again
-		if (!claim.data) {
-			const repaired = await conversations.releaseFinishedClaims({
-				conversationId: input.conversationId,
-				now,
-				staleBefore: new Date(
-					Date.now() - constants.agent.leaseMs,
-				).toISOString(),
-			});
-			if (repaired.error) return repaired;
+			if (request.error) return request;
 
-			claim = await claimRun();
-			if (claim.error) return claim;
+			return { error: undefined, data: [...request.data, sent.data] };
 		}
-		if (!claim.data) {
-			return {
-				data: undefined,
-				error: {
-					type: "basic",
-					status: 409,
-					message: copy(
-						queuePaused
-							? "server:agent.conversation.queue.paused"
-							: "server:agent.run.active",
-					),
-				},
-			};
-		}
+		const parent =
+			input.source === "parent"
+				? await getParentPart(context, {
+						conversationId: input.conversationId,
+					})
+				: undefined;
+		if (parent?.error) return parent;
 
-		//* Routine chat replies also inherit the routine's tool settings.
-		const routineTools = await getRoutineTools(
-			context,
-			routineId ? [routineId] : [],
-		);
-		if (routineTools.error) return routineTools;
-
-		const run = await runs.createOnce({
-			id: input.runId,
-			conversation_id: input.conversationId,
-			routine_id: input.routine?.id ?? null,
-			user_id: input.userId,
-			status: "queued",
-			checkpoint: {
-				version: 1,
-				mode: input.routine
-					? "routine"
-					: parentConversationId
-						? "subagent"
-						: "chat",
-				confirmationMode,
-				routineTools: routineId ? routineTools.data[routineId] : undefined,
-				messages: latest.data ? [summaryMessage(latest.data.summary)] : [],
-				historyAfter: latest.data?.through_position ?? 0,
-				extraContext: input.context,
-				screen: input.screen,
-				purpose: input.purpose === "compact" ? "compact" : undefined,
-				//* Leave routine model selection unresolved until run setup.
-				selection: input.routine ? undefined : (modelSelection ?? undefined),
-				trimmed: latest.data ? true : undefined,
-				nudges: 0,
-				requestId: randomUUID(),
-				messageId: randomUUID(),
-				parts: [],
-				calls: [],
-				cursor: 0,
-				phase: "model",
-			},
-			created_at: now,
-			updated_at: now,
-		});
-		if (run.error) return run;
-
-		const attribution = await attributions.createOnce({
-			runId: input.runId,
-			agentKey,
-			system: input.userId === null,
+		const references = await registerReferences(context, {
 			conversationId: input.conversationId,
+			references: input.references ?? [],
+			source: { type: "message" },
+			skipMissing: true,
 		});
-		if (attribution.error) return attribution;
-		if (!run.data) {
+		if (references.error) return references;
+
+		return {
+			error: undefined,
+			data: [
+				...(parent?.data ? [parent.data] : []),
+				...inputMessageParts({
+					text: input.text ?? "",
+					references: references.data,
+					screen: input.screen,
+				}),
+				sent.data,
+			],
+		};
+	};
+
+	/** Saves the input message, returning its position when this call saved it. */
+	const appendMessage = async (): ServiceResponse<number | undefined> => {
+		const parts = await messageParts();
+		if (parts.error) return parts;
+
+		const appended = await messages.appendOnce({
+			id: input.runId,
+			conversationId: input.conversationId,
+			runId: input.runId,
+			parts: parts.data,
+			createdAt: now,
+		});
+		if (appended.error) return appended;
+
+		//* a retry keeps the first message, so its changed text cannot add URLs
+		if (!appended.data) return { error: undefined, data: undefined };
+
+		const registered = await registerUrlKeys(context, {
+			conversationId: input.conversationId,
+			messages: [{ role: "user", parts: parts.data }],
+		});
+		if (registered.error) return registered;
+
+		return { error: undefined, data: appended.data.position };
+	};
+
+	const existing = await runs.selectSingle({
+		select: ["id", "conversation_id"],
+		where: [{ key: "id", operator: "=", value: input.runId }],
+	});
+	if (existing.error) return existing;
+	if (existing.data) {
+		if (existing.data.conversation_id !== input.conversationId) {
 			return {
 				data: undefined,
 				error: {
@@ -351,29 +221,152 @@ const startRun: ServiceFn<
 			};
 		}
 
-		let position: number | undefined;
 		if (!input.purpose) {
-			const appended = await appendMessage();
-			if (appended.error) return appended;
-			position = appended.data;
-		}
-		//* a chat's first message names it until its title is generated
-		if (!input.routine && position === 1) {
-			const titled = await conversations.updateProvisionalTitle({
-				conversationId: input.conversationId,
-				title: titleFromMessage(input.text ?? ""),
-			});
-			if (titled.error) return titled;
-
-			await enqueueTitle(context, {
-				conversationId: input.conversationId,
-				userId: input.userId,
-				scope: "first-message",
-			});
+			const restored = await appendMessage();
+			if (restored.error) return restored;
 		}
 
-		return { error: undefined, data: { runId: input.runId } };
+		return { error: undefined, data: { runId: existing.data.id } };
+	}
+	//* retry and compaction IDs must not consume IDs reserved by queued inputs
+	if (input.purpose) {
+		const taken = await inputs.selectSingle({
+			select: ["id"],
+			where: [{ key: "id", operator: "=", value: input.runId }],
+		});
+		if (taken.error) return taken;
+		if (taken.data) {
+			return {
+				data: undefined,
+				error: {
+					type: "basic",
+					status: 409,
+					message: copy("server:agent.id.already.used"),
+				},
+			};
+		}
+	}
+
+	const claimRun = () =>
+		conversations.claimRun({
+			conversationId: input.conversationId,
+			runId: input.runId,
+			updatedAt: now,
+			//* paused user-input queues still allow retries, compaction and routine runs
+			allowPaused: input.purpose !== undefined || input.routine !== undefined,
+		});
+	let claim = await claimRun();
+	if (claim.error) return claim;
+	//* a run that ended without letting go of the chat is released, then the claim tried again
+	if (!claim.data) {
+		const repaired = await conversations.releaseFinishedClaims({
+			conversationId: input.conversationId,
+			now,
+			staleBefore: new Date(Date.now() - constants.agent.leaseMs).toISOString(),
+		});
+		if (repaired.error) return repaired;
+
+		claim = await claimRun();
+		if (claim.error) return claim;
+	}
+	if (!claim.data) {
+		return {
+			data: undefined,
+			error: {
+				type: "basic",
+				status: 409,
+				message: copy(
+					queuePaused
+						? "server:agent.conversation.queue.paused"
+						: "server:agent.run.active",
+				),
+			},
+		};
+	}
+
+	//* Routine chat replies also inherit the routine's tool settings.
+	const routineTools = await getRoutineTools(
+		context,
+		routineId ? [routineId] : [],
+	);
+	if (routineTools.error) return routineTools;
+
+	const run = await runs.createOnce({
+		id: input.runId,
+		conversation_id: input.conversationId,
+		routine_id: input.routine?.id ?? null,
+		user_id: input.userId,
+		status: "queued",
+		checkpoint: {
+			version: 1,
+			mode: input.routine
+				? "routine"
+				: parentConversationId
+					? "subagent"
+					: "chat",
+			confirmationMode,
+			routineTools: routineId ? routineTools.data[routineId] : undefined,
+			messages: latest.data ? [summaryMessage(latest.data.summary)] : [],
+			historyAfter: latest.data?.through_position ?? 0,
+			extraContext: input.context,
+			screen: input.screen,
+			purpose: input.purpose === "compact" ? "compact" : undefined,
+			//* Leave routine model selection unresolved until run setup.
+			selection: input.routine ? undefined : (modelSelection ?? undefined),
+			trimmed: latest.data ? true : undefined,
+			nudges: 0,
+			requestId: randomUUID(),
+			messageId: randomUUID(),
+			parts: [],
+			calls: [],
+			cursor: 0,
+			phase: "model",
+		},
+		created_at: now,
+		updated_at: now,
 	});
+	if (run.error) return run;
+
+	const attribution = await attributions.createOnce({
+		runId: input.runId,
+		agentKey,
+		system: input.userId === null,
+		conversationId: input.conversationId,
+	});
+	if (attribution.error) return attribution;
+	if (!run.data) {
+		return {
+			data: undefined,
+			error: {
+				type: "basic",
+				status: 409,
+				message: copy("server:agent.id.already.used"),
+			},
+		};
+	}
+
+	let position: number | undefined;
+	if (!input.purpose) {
+		const appended = await appendMessage();
+		if (appended.error) return appended;
+		position = appended.data;
+	}
+	//* a chat's first message names it until its title is generated
+	if (!input.routine && position === 1) {
+		const titled = await conversations.updateProvisionalTitle({
+			conversationId: input.conversationId,
+			title: titleFromMessage(input.text ?? ""),
+		});
+		if (titled.error) return titled;
+
+		await enqueueTitle(context, {
+			conversationId: input.conversationId,
+			userId: input.userId,
+			scope: "first-message",
+		});
+	}
+
+	return { error: undefined, data: { runId: input.runId } };
 };
 
-export default startRun;
+export default transactional(startRun);

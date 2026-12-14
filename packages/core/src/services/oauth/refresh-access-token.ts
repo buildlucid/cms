@@ -3,16 +3,13 @@ import {
 	OAuthRefreshTokensRepository,
 } from "../../libs/repositories/index.js";
 import type { OAuthTokenResponse } from "../../schemas/oauth.js";
+import { startTransaction } from "../../utils/services/transactions/index.js";
 import type { ServiceFn, ServiceResponse } from "../../utils/services/types.js";
-import withTransaction from "../../utils/services/with-transaction.js";
 import { hashOAuthRefreshToken } from "./helpers/security.js";
 import issueOAuthTokens from "./issue-tokens.js";
 import revokeConnection from "./revoke-connection.js";
 
-/**
- * Rotates refresh tokens transactionally. Reuse revokes the connection, including concurrent
- * replacements. Run without an outer transaction so revocation survives rejection.
- */
+/** Call without an outer transaction so a reused token revokes the whole connection even on rejection. */
 const refreshAccessToken: ServiceFn<
 	[
 		{
@@ -23,9 +20,9 @@ const refreshAccessToken: ServiceFn<
 	],
 	OAuthTokenResponse
 > = async (context, input) => {
-	const RefreshTokens = new OAuthRefreshTokensRepository(context.db);
+	const StoredRefreshTokens = new OAuthRefreshTokensRepository(context.db);
 	const tokenHash = hashOAuthRefreshToken(context, input.refreshToken);
-	const tokenRes = await RefreshTokens.selectSingle({
+	const tokenRes = await StoredRefreshTokens.selectSingle({
 		select: [
 			"id",
 			"grant_id",
@@ -52,9 +49,7 @@ const refreshAccessToken: ServiceFn<
 	const token = tokenRes.data;
 	//* each connection has one token family, so ending the connection also ends the access tokens it issued
 	const revokeGrant = async (): ServiceResponse<OAuthTokenResponse> => {
-		const revokeRes = await withTransaction(context, (context) =>
-			revokeConnection(context, { id: token.grant_id }),
-		);
+		const revokeRes = await revokeConnection(context, { id: token.grant_id });
 		if (revokeRes.error) return revokeRes;
 		return {
 			error: {
@@ -87,50 +82,42 @@ const refreshAccessToken: ServiceFn<
 		};
 	}
 
-	//* set when another request used the token first, which counts as reuse
-	let reused = false;
-	const rotateRes = await withTransaction(context, async (context) => {
-		const RefreshTokens = new OAuthRefreshTokensRepository(context.db);
-		const consumeRes = await RefreshTokens.consume({
-			tokenHash,
-			consumedAt: new Date().toISOString(),
-		});
-		if (consumeRes.error) return consumeRes;
-		if (!consumeRes.data) {
-			reused = true;
-			return {
-				error: {
-					type: "authorization",
-					code: "invalid_grant",
-					status: 400,
-				},
-				data: undefined,
-			};
-		}
-
-		const Grants = new OAuthGrantsRepository(context.db);
-		const grantRes = await Grants.selectSingleWithScopes({
-			id: consumeRes.data.grant_id,
-			validation: {
-				enabled: true,
-				defaultError: {
-					type: "authorization",
-					code: "invalid_grant",
-					status: 400,
-				},
-			},
-		});
-		if (grantRes.error) return grantRes;
-
-		return issueOAuthTokens(context, {
-			grant: grantRes.data,
-			resource: token.resource,
-			familyId: consumeRes.data.family_id,
-		});
+	await using tx = await startTransaction(context);
+	const RefreshTokens = new OAuthRefreshTokensRepository(tx.context.db);
+	const consumeRes = await RefreshTokens.consume({
+		tokenHash,
+		consumedAt: new Date().toISOString(),
 	});
-	if (reused) return revokeGrant();
+	if (consumeRes.error) return consumeRes;
+	if (!consumeRes.data) {
+		//* Another request used the token first. Revoke the grant in a separate transaction.
+		await tx.rollback();
+		return revokeGrant();
+	}
 
-	return rotateRes;
+	const Grants = new OAuthGrantsRepository(tx.context.db);
+	const grantRes = await Grants.selectSingleWithScopes({
+		id: consumeRes.data.grant_id,
+		validation: {
+			enabled: true,
+			defaultError: {
+				type: "authorization",
+				code: "invalid_grant",
+				status: 400,
+			},
+		},
+	});
+	if (grantRes.error) return grantRes;
+
+	const issued = await issueOAuthTokens(tx.context, {
+		grant: grantRes.data,
+		resource: token.resource,
+		familyId: consumeRes.data.family_id,
+	});
+	if (issued.error) return issued;
+
+	await tx.commit();
+	return issued;
 };
 
 export default refreshAccessToken;

@@ -3,16 +3,13 @@ import {
 	OAuthGrantsRepository,
 } from "../../libs/repositories/index.js";
 import type { OAuthTokenResponse } from "../../schemas/oauth.js";
+import { startTransaction } from "../../utils/services/transactions/index.js";
 import type { ServiceFn, ServiceResponse } from "../../utils/services/types.js";
-import withTransaction from "../../utils/services/with-transaction.js";
 import { hashOAuthAuthorizationCode, verifyPkce } from "./helpers/security.js";
 import issueOAuthTokens from "./issue-tokens.js";
 import revokeConnection from "./revoke-connection.js";
 
-/**
- * Exchanges an authorization code transactionally. Run without an outer transaction so code-reuse
- * revocation survives the rejected exchange (RFC 6749 4.1.2).
- */
+/** Call without an outer transaction so revocation on code reuse survives rejection (RFC 6749 4.1.2). */
 const exchangeAuthorizationCode: ServiceFn<
 	[
 		{
@@ -25,9 +22,9 @@ const exchangeAuthorizationCode: ServiceFn<
 	],
 	OAuthTokenResponse
 > = async (context, input) => {
-	const Codes = new OAuthAuthorizationCodesRepository(context.db);
+	const StoredCodes = new OAuthAuthorizationCodesRepository(context.db);
 	const codeHash = hashOAuthAuthorizationCode(context, input.code);
-	const codeRes = await Codes.selectSingle({
+	const codeRes = await StoredCodes.selectSingle({
 		select: [
 			"id",
 			"grant_id",
@@ -54,9 +51,7 @@ const exchangeAuthorizationCode: ServiceFn<
 
 	const grantId = codeRes.data.grant_id;
 	const revokeGrant = async (): ServiceResponse<OAuthTokenResponse> => {
-		const revokeRes = await withTransaction(context, (context) =>
-			revokeConnection(context, { id: grantId }),
-		);
+		const revokeRes = await revokeConnection(context, { id: grantId });
 		if (revokeRes.error) return revokeRes;
 		return {
 			error: {
@@ -86,49 +81,41 @@ const exchangeAuthorizationCode: ServiceFn<
 		};
 	}
 
-	//* set when another request used the code first, which counts as using it twice
-	let reused = false;
-	const issueRes = await withTransaction(context, async (context) => {
-		const Codes = new OAuthAuthorizationCodesRepository(context.db);
-		const consumeRes = await Codes.consume({
-			codeHash,
-			consumedAt: new Date().toISOString(),
-		});
-		if (consumeRes.error) return consumeRes;
-		if (!consumeRes.data) {
-			reused = true;
-			return {
-				error: {
-					type: "authorization",
-					code: "invalid_grant",
-					status: 400,
-				},
-				data: undefined,
-			};
-		}
-
-		const Grants = new OAuthGrantsRepository(context.db);
-		const grantRes = await Grants.selectSingleWithScopes({
-			id: consumeRes.data.grant_id,
-			validation: {
-				enabled: true,
-				defaultError: {
-					type: "authorization",
-					code: "invalid_grant",
-					status: 400,
-				},
-			},
-		});
-		if (grantRes.error) return grantRes;
-
-		return issueOAuthTokens(context, {
-			grant: grantRes.data,
-			resource: input.resource,
-		});
+	await using tx = await startTransaction(context);
+	const Codes = new OAuthAuthorizationCodesRepository(tx.context.db);
+	const consumeRes = await Codes.consume({
+		codeHash,
+		consumedAt: new Date().toISOString(),
 	});
-	if (reused) return revokeGrant();
+	if (consumeRes.error) return consumeRes;
+	if (!consumeRes.data) {
+		//* Another request used the code first. Revoke the grant in a separate transaction.
+		await tx.rollback();
+		return revokeGrant();
+	}
 
-	return issueRes;
+	const Grants = new OAuthGrantsRepository(tx.context.db);
+	const grantRes = await Grants.selectSingleWithScopes({
+		id: consumeRes.data.grant_id,
+		validation: {
+			enabled: true,
+			defaultError: {
+				type: "authorization",
+				code: "invalid_grant",
+				status: 400,
+			},
+		},
+	});
+	if (grantRes.error) return grantRes;
+
+	const issued = await issueOAuthTokens(tx.context, {
+		grant: grantRes.data,
+		resource: input.resource,
+	});
+	if (issued.error) return issued;
+
+	await tx.commit();
+	return issued;
 };
 
 export default exchangeAuthorizationCode;

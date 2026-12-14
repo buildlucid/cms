@@ -33,11 +33,11 @@ import type {
 	AgentRunStatus,
 	AgentScreen,
 } from "../../../types/response.js";
+import { startTransaction } from "../../../utils/services/transactions/index.js";
 import type {
 	ServiceContext,
 	ServiceResponse,
 } from "../../../utils/services/types.js";
-import withTransaction from "../../../utils/services/with-transaction.js";
 import registerReferences from "../references/register.js";
 import enqueueRun from "./enqueue-run.js";
 import enqueueTitle from "./enqueue-title.js";
@@ -242,77 +242,78 @@ const openRunSession = async (
 				timezone: string | null;
 				source: Select<LucidAgentInputs>["source"];
 				createdAt: string;
-			}) =>
-				withTransaction<StoredAgentMessagePart[]>(context, async (context) => {
-					const references = await registerReferences(context, {
-						conversationId: run.conversation_id,
-						references: input.references,
-						source: { type: "message" },
-						skipMissing: true,
-					});
-					if (references.error) return references;
+			}): ServiceResponse<StoredAgentMessagePart[]> => {
+				await using tx = await startTransaction(context);
+				const references = await registerReferences(tx.context, {
+					conversationId: run.conversation_id,
+					references: input.references,
+					source: { type: "message" },
+					skipMissing: true,
+				});
+				if (references.error) return references;
 
-					//* only the person a run acts for can steer it
-					const sent = await messageContext(context, {
-						userId: run.user_id,
-						timezone: input.timezone,
-						sentAt: input.createdAt,
-					});
-					if (sent.error) return sent;
+				//* only the person a run acts for can steer it
+				const sent = await messageContext(tx.context, {
+					userId: run.user_id,
+					timezone: input.timezone,
+					sentAt: input.createdAt,
+				});
+				if (sent.error) return sent;
 
-					const parent =
-						input.source === "parent"
-							? await getParentPart(context, {
-									conversationId: run.conversation_id,
-								})
-							: undefined;
-					if (parent?.error) return parent;
+				const parent =
+					input.source === "parent"
+						? await getParentPart(tx.context, {
+								conversationId: run.conversation_id,
+							})
+						: undefined;
+				if (parent?.error) return parent;
 
-					const parts = [
-						...(parent?.data ? [parent.data] : []),
-						...inputMessageParts({
-							text: input.text,
-							references: references.data,
-							screen: input.screen,
-						}),
-						sent.data,
-					];
+				const parts = [
+					...(parent?.data ? [parent.data] : []),
+					...inputMessageParts({
+						text: input.text,
+						references: references.data,
+						screen: input.screen,
+					}),
+					sent.data,
+				];
 
-					const AgentMessages = new AgentMessagesRepository(context.db);
+				const AgentMessages = new AgentMessagesRepository(tx.context.db);
 
-					const stored = await AgentMessages.upsertForRun({
-						id: input.id,
-						conversationId: run.conversation_id,
-						runId: run.id,
-						token,
-						role: "user",
-						parts,
-						executionVersion,
-						revision: ++replyRevision,
-						now: input.createdAt,
-					});
-					if (stored.error) return stored;
-					if (!stored.data) {
-						loseLease();
-						return {
-							data: undefined,
-							error: {
-								type: "basic",
-								status: 409,
-								key: "agent_run_superseded",
-								message: copy("server:agent.run.superseded"),
-							},
-						};
-					}
+				const stored = await AgentMessages.upsertForRun({
+					id: input.id,
+					conversationId: run.conversation_id,
+					runId: run.id,
+					token,
+					role: "user",
+					parts,
+					executionVersion,
+					revision: ++replyRevision,
+					now: input.createdAt,
+				});
+				if (stored.error) return stored;
+				if (!stored.data) {
+					loseLease();
+					return {
+						data: undefined,
+						error: {
+							type: "basic",
+							status: 409,
+							key: "agent_run_superseded",
+							message: copy("server:agent.run.superseded"),
+						},
+					};
+				}
 
-					const registered = await registerUrlKeys(context, {
-						conversationId: run.conversation_id,
-						messages: [{ role: "user", parts }],
-					});
-					if (registered.error) return registered;
+				const registered = await registerUrlKeys(tx.context, {
+					conversationId: run.conversation_id,
+					messages: [{ role: "user", parts }],
+				});
+				if (registered.error) return registered;
 
-					return { error: undefined, data: parts };
-				}),
+				await tx.commit();
+				return { error: undefined, data: parts };
+			},
 			emit,
 			/** Persists the assistant message being written, without the rest of the checkpoint. */
 			saveReply: () => saveReply(),
@@ -327,19 +328,19 @@ const openRunSession = async (
 						: [],
 				);
 
-				const saved = await withTransaction(context, async (context) => {
-					const written = await write("running", undefined, context);
-					if (written.error) return written;
+				await using tx = await startTransaction(context);
+				const written = await write("running", undefined, tx.context);
+				if (written.error) return written;
 
-					const reply = await saveReply(context);
-					if (reply.error) return reply;
+				const reply = await saveReply(tx.context);
+				if (reply.error) return reply;
 
-					return registerUrlKeys(context, {
-						conversationId: run.conversation_id,
-						messages: [{ role: "assistant", parts: settled }],
-					});
+				const saved = await registerUrlKeys(tx.context, {
+					conversationId: run.conversation_id,
+					messages: [{ role: "assistant", parts: settled }],
 				});
 				if (saved.error) return saved;
+				await tx.commit();
 
 				for (const part of settled) registeredCalls.add(part.id);
 
@@ -401,75 +402,71 @@ const openRunSession = async (
 							? { status, ...checkpoint.finish }
 							: undefined;
 
-				const finishRun = async (writeContext: ServiceContext) => {
-					//* Save the reply before changing run status, while reply writes are still allowed.
-					if (abandoned.length) {
-						const reply = await saveReply(writeContext);
-						if (reply.error) return reply;
-					}
+				//* Save the status, release and hooks together before checking the wait.
+				await using tx = await startTransaction(context);
+				//* Save the reply before changing run status, while reply writes are still allowed.
+				if (abandoned.length) {
+					const reply = await saveReply(tx.context);
+					if (reply.error) return reply;
+				}
 
-					const saved = await write(
-						status,
-						{
-							errorMessage: errorMessage ?? null,
-							now: finishedAt,
-						},
-						writeContext,
+				const saved = await write(
+					status,
+					{
+						errorMessage: errorMessage ?? null,
+						now: finishedAt,
+					},
+					tx.context,
+				);
+				if (saved.error) return saved;
+
+				if (isTerminalRunStatus(status)) {
+					const AgentConversations = new AgentConversationsRepository(
+						tx.context.db,
 					);
-					if (saved.error) return saved;
+					const released = await AgentConversations.releaseRun({
+						conversationId: run.conversation_id,
+						runId: run.id,
+						updatedAt: new Date().toISOString(),
+					});
+					if (released.error) return released;
+				}
 
-					if (isTerminalRunStatus(status)) {
-						const AgentConversations = new AgentConversationsRepository(
-							writeContext.db,
-						);
-						const released = await AgentConversations.releaseRun({
+				if (status === "completed" && run.conversation_routine_id) {
+					await enqueueTitle(tx.context, {
+						conversationId: run.conversation_id,
+						userId: run.conversation_user_id,
+						scope: "conversation",
+						runId: run.id,
+					});
+				}
+
+				if (run.routine_id && routineResult) {
+					await notifyRoutineRun(tx.context, {
+						runId: run.id,
+						routineId: run.routine_id,
+						conversationId: run.conversation_id,
+						result: routineResult,
+					});
+				}
+
+				if (isTerminalRunStatus(status)) {
+					await executeRunFinishedHooks(tx.context, { runId: run.id });
+
+					//* a sub-agent tells its parent it's done. Other runs stop their sub-agents, since nothing would hear their results
+					if (checkpoint.mode === "subagent") {
+						await wakeParent(tx.context, {
 							conversationId: run.conversation_id,
-							runId: run.id,
-							updatedAt: new Date().toISOString(),
 						});
-						if (released.error) return released;
-					}
-
-					if (status === "completed" && run.conversation_routine_id) {
-						await enqueueTitle(writeContext, {
+					} else {
+						const stopped = await stopSubagents(tx.context, {
 							conversationId: run.conversation_id,
-							userId: run.conversation_user_id,
-							scope: "conversation",
-							runId: run.id,
 						});
+						if (stopped.error) return stopped;
 					}
+				}
 
-					if (run.routine_id && routineResult) {
-						await notifyRoutineRun(writeContext, {
-							runId: run.id,
-							routineId: run.routine_id,
-							conversationId: run.conversation_id,
-							result: routineResult,
-						});
-					}
-
-					if (isTerminalRunStatus(status)) {
-						await executeRunFinishedHooks(writeContext, { runId: run.id });
-
-						//* a sub-agent tells its parent it's done. Other runs stop their sub-agents, since nothing would hear their results
-						if (checkpoint.mode === "subagent") {
-							await wakeParent(writeContext, {
-								conversationId: run.conversation_id,
-							});
-						} else {
-							const stopped = await stopSubagents(writeContext, {
-								conversationId: run.conversation_id,
-							});
-							if (stopped.error) return stopped;
-						}
-					}
-
-					return { error: undefined, data: undefined };
-				};
-
-				//* the status, release and hooks commit together, so a run can't end without its hooks
-				const finished = await withTransaction(context, finishRun);
-				if (finished.error) return finished;
+				await tx.commit();
 
 				//* a sub-agent that finished as this run settled into its wait saw it still working, so the run checks once its wait is saved
 				if (
@@ -607,13 +604,16 @@ const openRunSession = async (
 					};
 				}
 
-				const queued = await withTransaction(context, async (context) => {
-					const updated = await write("queued", undefined, context);
-					if (updated.error) return updated;
+				await using tx = await startTransaction(context);
+				const updated = await write("queued", undefined, tx.context);
+				if (updated.error) return updated;
 
-					return enqueueRun(context, { runId: run.id, userId: run.user_id });
+				const queued = await enqueueRun(tx.context, {
+					runId: run.id,
+					userId: run.user_id,
 				});
 				if (queued.error) return queued;
+				await tx.commit();
 
 				return { error: undefined, data: { status: "queued" } };
 			},

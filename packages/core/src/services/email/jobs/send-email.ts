@@ -23,7 +23,7 @@ import {
 } from "../../../libs/repositories/index.js";
 import type { LucidErrorData } from "../../../types/errors.js";
 import { LucidError } from "../../../utils/errors/index.js";
-import withTransaction from "../../../utils/services/with-transaction.js";
+import { startTransaction } from "../../../utils/services/transactions/index.js";
 import isNewestSend from "../helpers/is-newest-send.js";
 
 const input = z.object({
@@ -35,11 +35,11 @@ const sendEmail: JobService<z.infer<typeof input>> = async ({
 	context,
 	input,
 }) => {
-	const Emails = new EmailsRepository(context.db);
-	const EmailTransactions = new EmailTransactionsRepository(context.db);
+	const StoredEmails = new EmailsRepository(context.db);
+	const Attempts = new EmailTransactionsRepository(context.db);
 
 	//* Skip redelivered jobs after the provider accepts this attempt.
-	const attemptRes = await EmailTransactions.selectSingle({
+	const attemptRes = await Attempts.selectSingle({
 		select: ["delivery_status"],
 		where: [{ key: "id", operator: "=", value: input.transactionId }],
 	});
@@ -54,7 +54,7 @@ const sendEmail: JobService<z.infer<typeof input>> = async ({
 	}
 
 	//* the worker delivers every stored email, including system ones hidden from people
-	const emailRes = await Emails.selectSingleById({
+	const emailRes = await StoredEmails.selectSingleById({
 		id: input.emailId,
 		includeSystem: true,
 		validation: {
@@ -115,61 +115,58 @@ const sendEmail: JobService<z.infer<typeof input>> = async ({
 	}
 
 	if (preSendError) {
-		const failure = preSendError;
-		const failedRes = await withTransaction(context, async (context) => {
-			const Emails = new EmailsRepository(context.db);
-			const EmailRecipients = new EmailRecipientsRepository(context.db);
-			const EmailTransactions = new EmailTransactionsRepository(context.db);
+		await using tx = await startTransaction(context);
+		const Emails = new EmailsRepository(tx.context.db);
+		const EmailRecipients = new EmailRecipientsRepository(tx.context.db);
+		const EmailTransactions = new EmailTransactionsRepository(tx.context.db);
 
-			const newestRes = await isNewestSend(context, {
-				emailId: emailRes.data.id,
-				transactionId: input.transactionId,
-			});
-			if (newestRes.error) return newestRes;
-
-			if (newestRes.data) {
-				const recipientsUpdateRes = await EmailRecipients.updateMultiple({
-					where: [{ key: "email_id", operator: "=", value: emailRes.data.id }],
-					data: {
-						delivery_status: "failed",
-						message: null,
-						last_event_at: null,
-						updated_at: new Date().toISOString(),
-					},
-				});
-				if (recipientsUpdateRes.error) return recipientsUpdateRes;
-			}
-
-			const [emailUpdateRes, transactionUpdateRes] = await Promise.all([
-				Emails.updateSingle({
-					where: [{ key: "id", operator: "=", value: emailRes.data.id }],
-					data: {
-						...(newestRes.data && { current_status: "failed" }),
-						attempt_count: (emailRes.data.attempt_count ?? 0) + 1,
-						last_attempted_at: new Date().toISOString(),
-						updated_at: new Date().toISOString(),
-					},
-				}),
-				EmailTransactions.updateSingle({
-					where: [{ key: "id", operator: "=", value: input.transactionId }],
-					data: {
-						delivery_status: "failed",
-						message: context.translate.english(failure.message) ?? null,
-						//* Discard events for the previous attempt after resetting recipients.
-						external_message_id: null,
-						updated_at: new Date().toISOString(),
-					},
-				}),
-			]);
-			if (emailUpdateRes.error) return emailUpdateRes;
-			if (transactionUpdateRes.error) return transactionUpdateRes;
-
-			return { error: undefined, data: undefined };
+		const newestRes = await isNewestSend(tx.context, {
+			emailId: emailRes.data.id,
+			transactionId: input.transactionId,
 		});
-		if (failedRes.error) return failedRes;
+		if (newestRes.error) return newestRes;
+
+		if (newestRes.data) {
+			const recipientsUpdateRes = await EmailRecipients.updateMultiple({
+				where: [{ key: "email_id", operator: "=", value: emailRes.data.id }],
+				data: {
+					delivery_status: "failed",
+					message: null,
+					last_event_at: null,
+					updated_at: new Date().toISOString(),
+				},
+			});
+			if (recipientsUpdateRes.error) return recipientsUpdateRes;
+		}
+
+		const [emailUpdateRes, transactionUpdateRes] = await Promise.all([
+			Emails.updateSingle({
+				where: [{ key: "id", operator: "=", value: emailRes.data.id }],
+				data: {
+					...(newestRes.data && { current_status: "failed" }),
+					attempt_count: (emailRes.data.attempt_count ?? 0) + 1,
+					last_attempted_at: new Date().toISOString(),
+					updated_at: new Date().toISOString(),
+				},
+			}),
+			EmailTransactions.updateSingle({
+				where: [{ key: "id", operator: "=", value: input.transactionId }],
+				data: {
+					delivery_status: "failed",
+					message: context.translate.english(preSendError.message) ?? null,
+					//* Discard events for the previous attempt after resetting recipients.
+					external_message_id: null,
+					updated_at: new Date().toISOString(),
+				},
+			}),
+		]);
+		if (emailUpdateRes.error) return emailUpdateRes;
+		if (transactionUpdateRes.error) return transactionUpdateRes;
+
+		await tx.commit();
 
 		return {
-			error: failure,
+			error: preSendError,
 			data: undefined,
 		};
 	}
@@ -271,90 +268,87 @@ const sendEmail: JobService<z.infer<typeof input>> = async ({
 		) ?? result.deliveryStatus;
 
 	//* Commit the email status and send result together for delivery events.
-	return withTransaction(context, async (context) => {
-		const Emails = new EmailsRepository(context.db);
-		const EmailRecipients = new EmailRecipientsRepository(context.db);
-		const EmailTransactions = new EmailTransactionsRepository(context.db);
+	await using tx = await startTransaction(context);
+	const Emails = new EmailsRepository(tx.context.db);
+	const EmailRecipients = new EmailRecipientsRepository(tx.context.db);
+	const EmailTransactions = new EmailTransactionsRepository(tx.context.db);
 
-		const newestRes = await isNewestSend(context, {
-			emailId: emailRes.data.id,
-			transactionId: input.transactionId,
+	const newestRes = await isNewestSend(tx.context, {
+		emailId: emailRes.data.id,
+		transactionId: input.transactionId,
+	});
+	if (newestRes.error) return newestRes;
+
+	//* Reset event ordering for the newest send.
+	if (newestRes.data) {
+		const recipientsUpdateRes = await EmailRecipients.updateMultiple({
+			where: [{ key: "email_id", operator: "=", value: emailRes.data.id }],
+			data: {
+				delivery_status: result.deliveryStatus,
+				message: null,
+				last_event_at: null,
+				updated_at: new Date().toISOString(),
+			},
 		});
-		if (newestRes.error) return newestRes;
+		if (recipientsUpdateRes.error) return recipientsUpdateRes;
 
-		//* Reset event ordering for the newest send.
-		if (newestRes.data) {
-			const recipientsUpdateRes = await EmailRecipients.updateMultiple({
-				where: [{ key: "email_id", operator: "=", value: emailRes.data.id }],
+		for (const recipient of emailRes.data.recipients.filter(isRejected)) {
+			const rejectedRes = await EmailRecipients.updateMultiple({
+				where: [
+					{ key: "email_id", operator: "=", value: emailRes.data.id },
+					{ key: "address", operator: "=", value: recipient.address },
+				],
 				data: {
-					delivery_status: result.deliveryStatus,
-					message: null,
-					last_event_at: null,
-					updated_at: new Date().toISOString(),
+					delivery_status: "failed",
+					message: rejections.get(recipient.address.toLowerCase()) ?? null,
 				},
 			});
-			if (recipientsUpdateRes.error) return recipientsUpdateRes;
-
-			for (const recipient of emailRes.data.recipients.filter(isRejected)) {
-				const rejectedRes = await EmailRecipients.updateMultiple({
-					where: [
-						{ key: "email_id", operator: "=", value: emailRes.data.id },
-						{ key: "address", operator: "=", value: recipient.address },
-					],
-					data: {
-						delivery_status: "failed",
-						message: rejections.get(recipient.address.toLowerCase()) ?? null,
-					},
-				});
-				if (rejectedRes.error) return rejectedRes;
-			}
+			if (rejectedRes.error) return rejectedRes;
 		}
+	}
 
-		const [updateRes, emailTransactionRes] = await Promise.all([
-			Emails.updateSingle({
-				where: [
-					{
-						key: "id",
-						operator: "=",
-						value: emailRes.data.id,
-					},
-				],
-				data: {
-					...(newestRes.data && { current_status: emailStatus }),
-					attempt_count: (emailRes.data.attempt_count ?? 0) + 1,
-					last_attempted_at: new Date().toISOString(),
-					updated_at: new Date().toISOString(),
-					...(cleanedData !== undefined ? { data: cleanedData } : {}),
+	const [updateRes, emailTransactionRes] = await Promise.all([
+		Emails.updateSingle({
+			where: [
+				{
+					key: "id",
+					operator: "=",
+					value: emailRes.data.id,
 				},
-			}),
-			EmailTransactions.updateSingle({
-				where: [
-					{
-						key: "id",
-						operator: "=",
-						value: input.transactionId,
-					},
-				],
-				data: {
-					delivery_status: result.deliveryStatus,
-					message: result.success
-						? null
-						: (context.translate.english(result.message) ?? null),
-					adapter_data: result.data,
-					external_message_id: result.externalMessageId ?? null,
-					updated_at: new Date().toISOString(),
+			],
+			data: {
+				...(newestRes.data && { current_status: emailStatus }),
+				attempt_count: (emailRes.data.attempt_count ?? 0) + 1,
+				last_attempted_at: new Date().toISOString(),
+				updated_at: new Date().toISOString(),
+				...(cleanedData !== undefined ? { data: cleanedData } : {}),
+			},
+		}),
+		EmailTransactions.updateSingle({
+			where: [
+				{
+					key: "id",
+					operator: "=",
+					value: input.transactionId,
 				},
-			}),
-		]);
+			],
+			data: {
+				delivery_status: result.deliveryStatus,
+				message: result.success
+					? null
+					: (context.translate.english(result.message) ?? null),
+				adapter_data: result.data,
+				external_message_id: result.externalMessageId ?? null,
+				updated_at: new Date().toISOString(),
+			},
+		}),
+	]);
 
-		if (updateRes.error) return updateRes;
-		if (emailTransactionRes.error) return emailTransactionRes;
+	if (updateRes.error) return updateRes;
+	if (emailTransactionRes.error) return emailTransactionRes;
 
-		return {
-			error: undefined,
-			data: undefined,
-		};
-	});
+	await tx.commit();
+	return { error: undefined, data: undefined };
 };
 
 export const sendEmailJob = defineJob({

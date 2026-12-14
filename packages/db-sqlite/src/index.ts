@@ -94,7 +94,6 @@ export class SqliteAdapter extends DatabaseAdapter {
 			tableNameByteLimit: null,
 			support: {
 				alterColumn: false,
-				transaction: true,
 				sharedRowLocks: false,
 				multipleAlterTables: false,
 				boolean: false,

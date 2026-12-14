@@ -5,6 +5,7 @@ import { MediaRepository } from "../../libs/repositories/index.js";
 import type { MediaOrigin } from "../../types/response.js";
 import type { MediaActor } from "../../utils/media/index.js";
 import serviceWrapper from "../../utils/services/service-wrapper.js";
+import { afterRollback } from "../../utils/services/transactions/index.js";
 import type { ServiceFn } from "../../utils/services/types.js";
 import createSingle from "./create-single.js";
 import deletePendingUpload from "./helpers/delete-pending-upload.js";
@@ -88,7 +89,7 @@ const uploadSingle: ServiceFn<
 	const { key, adapterKey } = stored.data;
 
 	//* the pending upload's row rolls back with the caller's transaction, which leaves nothing to clean the file up later
-	context.db.afterRollback(async () => {
+	afterRollback(context, async (context) => {
 		const deleted = await context.mediaStorage
 			.find((adapter) => adapter.key === adapterKey)
 			?.delete(context, { key });

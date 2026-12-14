@@ -1,3 +1,4 @@
+import { afterCommit } from "../../utils/services/transactions/index.js";
 import type { ServiceContext } from "../../utils/services/types.js";
 import {
 	getNamespaceTokens,
@@ -29,7 +30,7 @@ export const getHttpCacheNamespaceTokens = async (
 
 /** Rotate the cache tag after commit so pre-commit reads use the old namespace. */
 export const invalidateHttpCacheTag = (context: ServiceContext, tag: string) =>
-	context.db.afterCommit(() =>
+	afterCommit(context, (context) =>
 		invalidateNamespace(context, toHttpNamespace(tag)),
 	);
 
@@ -38,6 +39,6 @@ export const invalidateHttpCacheTags = (
 	context: ServiceContext,
 	tags: string[],
 ) =>
-	context.db.afterCommit(() =>
+	afterCommit(context, (context) =>
 		invalidateNamespaces(context, tags.map(toHttpNamespace)),
 	);

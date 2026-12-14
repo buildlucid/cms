@@ -7,6 +7,7 @@ import {
 	LocalesRepository,
 } from "../../../libs/repositories/index.js";
 import { LucidError } from "../../../utils/errors/index.js";
+import { afterCommit } from "../../../utils/services/transactions/index.js";
 
 const input = z.object({ localeCode: z.string().min(1) });
 
@@ -64,7 +65,7 @@ const deleteLocale: JobService<z.infer<typeof input>> = async ({
 	});
 	if (removedReferences.error) return removedReferences;
 
-	await context.db.afterCommit(() =>
+	await afterCommit(context, (context) =>
 		context.kv.delete(context, {
 			key: cacheKeys.http.static.contentLocales,
 			hash: true,

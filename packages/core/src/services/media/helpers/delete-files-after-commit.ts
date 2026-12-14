@@ -1,5 +1,6 @@
 import constants from "../../../constants/constants.js";
 import logger from "../../../libs/logger/index.js";
+import { afterCommit } from "../../../utils/services/transactions/index.js";
 import type { ServiceContext } from "../../../utils/services/types.js";
 
 /**
@@ -12,7 +13,7 @@ const deleteFilesAfterCommit = async (
 ) => {
 	if (files.length === 0) return;
 
-	await context.db.afterCommit(async () => {
+	await afterCommit(context, async (context) => {
 		const keysByAdapter = Map.groupBy(files, (file) => file.adapterKey);
 
 		await Promise.all(

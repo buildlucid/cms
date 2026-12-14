@@ -1,5 +1,6 @@
 import { afterAll, beforeAll, expect, test, vi } from "vitest";
 import createServiceContext from "../../utils/services/create-service-context.js";
+import { startTransaction } from "../../utils/services/transactions/index.js";
 import type { ServiceContext } from "../../utils/services/types.js";
 import withTransaction from "../../utils/services/with-transaction.js";
 import getTestConfig from "../../utils/test-helpers/get-test-config.js";
@@ -92,4 +93,22 @@ test("purges the broader tag instead once a transaction passes the limit, or pur
 		["media"],
 		["media"],
 	]);
+});
+
+test("a failed savepoint contributes no tags to a later purge", async () => {
+	purge.mockClear();
+	await using parent = await startTransaction(context);
+	{
+		await using discarded = await startTransaction(parent.context);
+		await purgeSharedCache(discarded.context, ["discarded"]);
+	}
+	await using kept = await startTransaction(parent.context);
+	await purgeSharedCache(kept.context, ["kept"]);
+	await kept.commit();
+	await purgeSharedCache(parent.context, ["parent"]);
+	expect(purge).not.toHaveBeenCalled();
+	await parent.commit();
+	expect(purge).toHaveBeenCalledExactlyOnceWith(context, {
+		tags: ["kept", "parent"],
+	});
 });

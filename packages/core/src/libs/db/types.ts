@@ -192,10 +192,6 @@ export type DatabaseConfig = {
 		 * Whether the database supports the ALTER COLUMN statement.
 		 */
 		alterColumn: boolean;
-		/**
-		 * Lucid runs its work in transactions and relies on rollback, so every database adapter must support them.
-		 */
-		transaction: true;
 		/** Whether SELECT FOR SHARE can protect referenced rows until transaction commit. */
 		sharedRowLocks: boolean;
 		/**

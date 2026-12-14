@@ -87,7 +87,7 @@ const executeEffectHooks = async <
 					handler({ ...args, context, toolkit: createToolkit(context) }),
 				),
 			//* a failed hook's queued work goes with it: its commit work is dropped and its undo runs
-			{ isolate: true, ownCallbacks: true },
+			{ isolate: true },
 		);
 		if (result.error) onError(result.error);
 	}

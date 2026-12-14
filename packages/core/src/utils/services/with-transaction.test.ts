@@ -1,8 +1,11 @@
+import { sql } from "kysely";
 import { afterAll, beforeAll, expect, test } from "vitest";
 import QueryCountPlugin from "../../libs/db/client/query/count-plugin.js";
 import { copy, createTranslationStore } from "../../libs/i18n/index.js";
 import getTestConfig from "../test-helpers/get-test-config.js";
 import createServiceContext from "./create-service-context.js";
+import { startTransaction } from "./transactions/index.js";
+import { afterCommit, afterRollback } from "./transactions/index.js";
 import type { ServiceContext } from "./types.js";
 import withTransaction from "./with-transaction.js";
 
@@ -138,19 +141,19 @@ test("work queued after commit waits for the commit, and is dropped on rollback"
 	const ran: string[] = [];
 
 	await withTransaction(context, async (transaction) => {
-		await transaction.db.afterCommit(async () => {
+		await afterCommit(transaction, async () => {
 			ran.push("committed");
 		});
 		expect(ran).toEqual([]);
 		return { error: undefined, data: undefined };
 	});
 	await withTransaction(context, async (transaction) => {
-		await transaction.db.afterCommit(async () => {
+		await afterCommit(transaction, async () => {
 			ran.push("rolled back");
 		});
 		return { error: failure, data: undefined };
 	});
-	await context.db.afterCommit(async () => {
+	await afterCommit(context, async () => {
 		ran.push("no transaction");
 	});
 
@@ -161,8 +164,8 @@ test("work queued by work running after the commit runs too", async () => {
 	const ran: string[] = [];
 
 	await withTransaction(context, async (transaction) => {
-		await transaction.db.afterCommit(async () => {
-			await transaction.db.afterCommit(async () => {
+		await afterCommit(transaction, async () => {
+			await afterCommit(transaction, async () => {
 				ran.push("queued after commit");
 			});
 		});
@@ -176,18 +179,18 @@ test("work queued for a rollback runs only when the transaction rolls back", asy
 	const ran: string[] = [];
 
 	await withTransaction(context, async (transaction) => {
-		transaction.db.afterRollback(async () => {
+		afterRollback(transaction, async () => {
 			ran.push("committed");
 		});
 		return { error: undefined, data: undefined };
 	});
 	await withTransaction(context, async (transaction) => {
-		transaction.db.afterRollback(async () => {
+		afterRollback(transaction, async () => {
 			ran.push("rolled back");
 		});
 		return { error: failure, data: undefined };
 	});
-	context.db.afterRollback(async () => {
+	afterRollback(context, async () => {
 		ran.push("no transaction");
 	});
 
@@ -199,7 +202,7 @@ test("work queued for a rollback runs newest first, undoing in reverse", async (
 
 	await withTransaction(context, async (transaction) => {
 		for (const step of ["stored", "moved"]) {
-			transaction.db.afterRollback(async () => {
+			afterRollback(transaction, async () => {
 				ran.push(`undo ${step}`);
 			});
 		}
@@ -216,18 +219,18 @@ test("queued work that fails doesn't stop the work queued with it", async () => 
 	};
 
 	await withTransaction(context, async (transaction) => {
-		await transaction.db.afterCommit(failing);
-		await transaction.db.afterCommit(async () => {
+		await afterCommit(transaction, failing);
+		await afterCommit(transaction, async () => {
 			ran.push("after commit");
 		});
 		return { error: undefined, data: undefined };
 	});
 	await withTransaction(context, async (transaction) => {
-		transaction.db.afterRollback(async () => {
+		afterRollback(transaction, async () => {
 			ran.push("after rollback");
 		});
 		//* queued last, so it runs first
-		transaction.db.afterRollback(failing);
+		afterRollback(transaction, failing);
 		return { error: failure, data: undefined };
 	});
 
@@ -247,14 +250,16 @@ test.each(["committed", "rolled back"])(
 					kept = transaction;
 					return { error: undefined, data: undefined };
 				},
-				{ isolate: true, ownCallbacks: true },
+				{ isolate: true },
 			);
-			await kept?.db.afterCommit(async () => {
-				ran.push("committed");
-			});
-			kept?.db.afterRollback(async () => {
-				ran.push("rolled back");
-			});
+			if (kept)
+				await afterCommit(kept, async () => {
+					ran.push("committed");
+				});
+			if (kept)
+				afterRollback(kept, async () => {
+					ran.push("rolled back");
+				});
 			return outcome === "committed"
 				? { error: undefined, data: undefined }
 				: { error: failure, data: undefined };
@@ -270,11 +275,14 @@ test.each(["committed", "rolled back"])(
 		const ran: string[] = [];
 
 		await withTransaction(context, async (transaction) => {
-			const counted = transaction.db.withPlugin(new QueryCountPlugin());
-			await counted.afterCommit(async () => {
+			const counted = {
+				...transaction,
+				db: transaction.db.withPlugin(new QueryCountPlugin()),
+			};
+			await afterCommit(counted, async () => {
 				ran.push("committed");
 			});
-			counted.afterRollback(async () => {
+			afterRollback(counted, async () => {
 				ran.push("rolled back");
 			});
 			return outcome === "committed"
@@ -285,3 +293,25 @@ test.each(["committed", "rolled back"])(
 		expect(ran).toEqual([outcome]);
 	},
 );
+
+test("a failed commit undoes queued work and releases the connection", async () => {
+	const ran: string[] = [];
+	await sql`create table deferred_child (id text references lucid_collections(key) deferrable initially deferred)`.execute(
+		context.db.kysely,
+	);
+	await using tx = await startTransaction(context);
+	await sql`insert into deferred_child values (-1)`.execute(
+		tx.context.db.kysely,
+	);
+	afterRollback(tx.context, async () => {
+		ran.push("rollback");
+	});
+	await afterCommit(tx.context, async () => {
+		ran.push("commit");
+	});
+	await expect(tx.commit()).rejects.toThrow();
+	expect(ran).toEqual(["rollback"]);
+	expect(
+		(await sql`select * from deferred_child`.execute(context.db.kysely)).rows,
+	).toEqual([]);
+});

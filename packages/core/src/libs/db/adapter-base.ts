@@ -13,6 +13,7 @@ import logger from "../logger/index.js";
 import type { PackageInfo } from "../package-updates/types.js";
 import type { EnvironmentVariables } from "../runtime/types.js";
 import createToolkit from "../toolkit/create-toolkit.js";
+import createLucidDatabase from "./create-lucid-database.js";
 // Migrations
 import Migration00000001 from "./migrations/00000001-locales.js";
 import Migration00000002 from "./migrations/00000002-options.js";
@@ -379,7 +380,11 @@ export default abstract class DatabaseAdapter {
 					return this.runExternalMigration(db as KyselyDb, (database) => {
 						const scoped: ServiceContext = {
 							...migrationContext,
-							db: migrationContext.db.withKysely(database),
+							db: createLucidDatabase({
+								client: database,
+								adapter: this,
+								registry: migrationContext.db.tables,
+							}),
 						};
 						return migration.up({
 							context: scoped,
@@ -399,7 +404,11 @@ export default abstract class DatabaseAdapter {
 							return this.runExternalMigration(db as KyselyDb, (database) => {
 								const scoped: ServiceContext = {
 									...migrationContext,
-									db: migrationContext.db.withKysely(database),
+									db: createLucidDatabase({
+										client: database,
+										adapter: this,
+										registry: migrationContext.db.tables,
+									}),
 								};
 								return down({
 									context: scoped,

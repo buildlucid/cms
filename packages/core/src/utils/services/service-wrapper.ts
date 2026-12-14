@@ -41,7 +41,6 @@ const serviceWrapper =
 			const result = wrapperConfig.transaction
 				? await withTransaction(service, (context) => fn(context, ...args), {
 						isolate: wrapperConfig.isolate,
-						ownCallbacks: wrapperConfig.isolate,
 					})
 				: await fn(service, ...args);
 			if (result.error) {

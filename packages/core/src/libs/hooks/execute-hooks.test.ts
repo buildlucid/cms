@@ -2,6 +2,10 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import type { InternalCollectionDocument } from "../../exports/types.js";
 import { LucidError } from "../../utils/errors/index.js";
 import createServiceContext from "../../utils/services/create-service-context.js";
+import {
+	afterCommit,
+	afterRollback,
+} from "../../utils/services/transactions/index.js";
 import type { ServiceContext } from "../../utils/services/types.js";
 import withTransaction from "../../utils/services/with-transaction.js";
 import getTestConfig from "../../utils/test-helpers/get-test-config.js";
@@ -255,10 +259,10 @@ describe("execute hooks", () => {
 		const ran: string[] = [];
 		const errors: unknown[] = [];
 		const queueWork = (hookContext: ServiceContext, name: string) => {
-			hookContext.db.afterRollback(async () => {
+			afterRollback(hookContext, async () => {
 				ran.push(`${name} undone`);
 			});
-			return hookContext.db.afterCommit(async () => {
+			return afterCommit(hookContext, async () => {
 				ran.push(`${name} committed`);
 			});
 		};

@@ -4,6 +4,7 @@ import {
 	AgentConversationsRepository,
 	AgentRunsRepository,
 } from "../../../../libs/repositories/index.js";
+import { afterCommit } from "../../../../utils/services/transactions/index.js";
 import type { ServiceFn } from "../../../../utils/services/types.js";
 import withTransaction from "../../../../utils/services/with-transaction.js";
 import enqueueRun from "../enqueue-run.js";
@@ -19,9 +20,7 @@ const wakeParent: ServiceFn<[{ conversationId: string }], undefined> = async (
 	context,
 	input,
 ) => {
-	const committed = { ...context, db: context.db.outsideTransaction };
-
-	await context.db.afterCommit(async () => {
+	await afterCommit(context, async (committed) => {
 		const woken = await withTransaction(committed, async (context) => {
 			const Conversations = new AgentConversationsRepository(context.db);
 			const Runs = new AgentRunsRepository(context.db);

@@ -2,6 +2,7 @@ import {
 	getNamespaceToken,
 	invalidateNamespace,
 } from "../../../libs/kv/namespaces.js";
+import { afterCommit } from "../../../utils/services/transactions/index.js";
 import type { ServiceContext } from "../../../utils/services/types.js";
 
 const AUTH_NAMESPACE = "auth:user";
@@ -15,4 +16,6 @@ export const getAuthCacheNamespaceToken = (context: ServiceContext) =>
 
 /** Invalidates auth caches after commit so concurrent requests cannot cache uncommitted state. */
 export const invalidateAuthCache = (context: ServiceContext) =>
-	context.db.afterCommit(() => invalidateNamespace(context, AUTH_NAMESPACE));
+	afterCommit(context, (context) =>
+		invalidateNamespace(context, AUTH_NAMESPACE),
+	);

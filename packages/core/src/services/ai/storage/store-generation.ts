@@ -4,6 +4,7 @@ import logger from "../../../libs/logger/index.js";
 import type { CmsAiGenerateCompletedData } from "../../../libs/lucid-remote/schema/ai.js";
 import { AiGenerationsRepository } from "../../../libs/repositories/index.js";
 import type { AiUsageSessionType } from "../../../types/response.js";
+import { afterTransaction } from "../../../utils/services/transactions/index.js";
 import type { ServiceFn } from "../../../utils/services/types.js";
 import getRequestDurationMs from "../helpers/get-request-duration-ms.js";
 
@@ -57,9 +58,8 @@ const storeGeneration: ServiceFn<
 	if (createRes.error) return createRes;
 
 	if (context.db.isTransaction) {
-		const { rootTransaction, outsideTransaction } = context.db;
-		const Committed = new AiGenerationsRepository(outsideTransaction);
-		const restore = async () => {
+		await afterTransaction(context, async (context) => {
+			const Committed = new AiGenerationsRepository(context.db);
 			const restored = await Committed.createIfRequestAbsent({ data });
 			if (restored.error) {
 				logger.warn({
@@ -68,9 +68,7 @@ const storeGeneration: ServiceFn<
 					data: { requestId: data.request_id },
 				});
 			}
-		};
-		await rootTransaction.afterCommit(restore);
-		rootTransaction.afterRollback(restore);
+		});
 	}
 
 	return {

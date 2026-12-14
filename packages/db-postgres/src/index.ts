@@ -98,7 +98,6 @@ export class PostgresAdapter extends DatabaseAdapter {
 			tableNameByteLimit: 63,
 			support: {
 				alterColumn: true,
-				transaction: true,
 				sharedRowLocks: true,
 				multipleAlterTables: true,
 				autoIncrement: false,

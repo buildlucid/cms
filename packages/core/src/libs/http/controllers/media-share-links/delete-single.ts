@@ -2,7 +2,7 @@ import { createFactory } from "hono/factory";
 import { controllerSchemas } from "../../../../schemas/media-share-links.js";
 import { mediaShareLinkServices } from "../../../../services/index.js";
 import { LucidError } from "../../../../utils/errors/index.js";
-import serviceWrapper from "../../../../utils/services/service-wrapper.js";
+import handleServiceResult from "../../../../utils/services/handle-service-result.js";
 import { copy } from "../../../i18n/index.js";
 import { Permissions } from "../../../permission/definitions.js";
 import authenticate from "../../middleware/authenticate.js";
@@ -33,10 +33,12 @@ const deleteSingleController = factory.createHandlers(
 		const { id, linkId } = c.req.valid("param");
 		const context = createServiceContext(c);
 
-		const deleteRes = await serviceWrapper(
-			mediaShareLinkServices.deleteSingle,
+		const deleteRes = await handleServiceResult(
+			mediaShareLinkServices.deleteSingle(context, {
+				mediaId: Number.parseInt(id, 10),
+				linkId: Number.parseInt(linkId, 10),
+			}),
 			{
-				transaction: true,
 				defaultError: {
 					type: "basic",
 					name: copy("server:core.routes.media.share.links.delete.error.name"),
@@ -45,10 +47,7 @@ const deleteSingleController = factory.createHandlers(
 					),
 				},
 			},
-		)(context, {
-			mediaId: Number.parseInt(id, 10),
-			linkId: Number.parseInt(linkId, 10),
-		});
+		);
 		if (deleteRes.error) throw new LucidError(deleteRes.error);
 
 		c.status(204);

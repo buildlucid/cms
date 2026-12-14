@@ -5,7 +5,7 @@ import { controllerSchemas } from "../../../../schemas/share.js";
 import { mediaShareLinkServices } from "../../../../services/index.js";
 import { LucidError } from "../../../../utils/errors/index.js";
 import { isRequestSecure } from "../../../../utils/helpers/index.js";
-import serviceWrapper from "../../../../utils/services/service-wrapper.js";
+import handleServiceResult from "../../../../utils/services/handle-service-result.js";
 import createAuthCookieName from "../../../../utils/share-link/auth-cookie.js";
 import rateLimiter from "../../middleware/rate-limiter.js";
 import validate from "../../middleware/validate.js";
@@ -45,14 +45,13 @@ const authorizeStreamController = factory.createHandlers(
 		const { password } = c.req.valid("json");
 		const context = createServiceContext(c);
 
-		const authorizeRes = await serviceWrapper(
-			mediaShareLinkServices.authorizeShare,
-			{ transaction: false },
-		)(context, {
-			token,
-			providedPassword: password,
-			address: getClientAddress(c),
-		});
+		const authorizeRes = await handleServiceResult(
+			mediaShareLinkServices.authorizeShare(context, {
+				token,
+				providedPassword: password,
+				address: getClientAddress(c),
+			}),
+		);
 		if (authorizeRes.error) throw new LucidError(authorizeRes.error);
 
 		//* links without a password, or with a session already, have nothing to store

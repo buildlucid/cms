@@ -2,7 +2,7 @@ import { createFactory } from "hono/factory";
 import { controllerSchemas } from "../../../../schemas/users.js";
 import { userServices } from "../../../../services/index.js";
 import { LucidError } from "../../../../utils/errors/index.js";
-import serviceWrapper from "../../../../utils/services/service-wrapper.js";
+import handleServiceResult from "../../../../utils/services/handle-service-result.js";
 import { copy } from "../../../i18n/index.js";
 import { Permissions } from "../../../permission/definitions.js";
 import authenticate from "../../middleware/authenticate.js";
@@ -39,20 +39,19 @@ const deleteMultiplePermanentlyController = factory.createHandlers(
 		const auth = c.get("auth");
 		const context = createServiceContext(c);
 
-		const deleteMultiplePermanently = await serviceWrapper(
-			userServices.deleteMultiplePermanently,
+		const deleteMultiplePermanently = await handleServiceResult(
+			userServices.deleteMultiplePermanently(context, {
+				ids,
+				auth,
+			}),
 			{
-				transaction: true,
 				defaultError: {
 					type: "basic",
 					name: copy("server:core.routes.user.delete.error.name"),
 					message: copy("server:core.routes.user.delete.error.message"),
 				},
 			},
-		)(context, {
-			ids,
-			auth,
-		});
+		);
 		if (deleteMultiplePermanently.error)
 			throw new LucidError(deleteMultiplePermanently.error);
 

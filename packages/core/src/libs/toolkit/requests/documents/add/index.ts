@@ -26,27 +26,26 @@ const add = <K extends CollectionDocumentKey>(
 		handler: async ({ actor, ...data }) => {
 			const [
 				{ default: resolveActorUser },
-				{ default: serviceWrapper },
+				{ startTransaction },
 				{ default: addDocuments },
 			] = await Promise.all([
 				import("../../../../../services/users/helpers/resolve-actor-user.js"),
-				import("../../../../../utils/services/service-wrapper.js"),
+				import("../../../../../utils/services/transactions/index.js"),
 				import("../../../../../services/requests/add-documents.js"),
 			]);
 
-			return serviceWrapper(
-				async (context: ServiceContext): ServiceResponse<undefined> => {
-					const userRes = await resolveActorUser(context, { actor });
-					if (userRes.error) return userRes;
+			await using tx = await startTransaction(context);
 
-					return addDocuments(context, {
-						...data,
-						user: userRes.data,
-						agentRunId: actor.agentRunId,
-					});
-				},
-				{ transaction: true },
-			)(context);
+			const userRes = await resolveActorUser(tx.context, { actor });
+			if (userRes.error) return userRes;
+
+			const result = await addDocuments(tx.context, {
+				...data,
+				user: userRes.data,
+				agentRunId: actor.agentRunId,
+			});
+			if (!result.error) await tx.commit();
+			return result;
 		},
 		name: { key: "core.toolkit.requests.documents.add.error.name" },
 		message: { key: "core.toolkit.requests.documents.add.error.message" },

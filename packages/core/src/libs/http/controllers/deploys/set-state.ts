@@ -3,7 +3,7 @@ import constants from "../../../../constants/constants.js";
 import { controllerSchemas } from "../../../../schemas/deploys.js";
 import { deployServices } from "../../../../services/index.js";
 import { LucidError } from "../../../../utils/errors/index.js";
-import serviceWrapper from "../../../../utils/services/service-wrapper.js";
+import handleServiceResult from "../../../../utils/services/handle-service-result.js";
 import { copy } from "../../../i18n/index.js";
 import { getDeployPermission } from "../../../permission/deploy-permissions.js";
 import authenticate from "../../middleware/authenticate.js";
@@ -45,17 +45,19 @@ const setStateController = factory.createHandlers(
 		const body = c.req.valid("json");
 		const context = createServiceContext(c);
 
-		const result = await serviceWrapper(deployServices.setState, {
-			transaction: true,
-			defaultError: {
-				type: "basic",
-				message: copy("server:core.deploys.state.failed"),
+		const result = await handleServiceResult(
+			deployServices.setState(context, {
+				key,
+				enabled: body.enabled,
+				userId: c.get("auth").id,
+			}),
+			{
+				defaultError: {
+					type: "basic",
+					message: copy("server:core.deploys.state.failed"),
+				},
 			},
-		})(context, {
-			key,
-			enabled: body.enabled,
-			userId: c.get("auth").id,
-		});
+		);
 		if (result.error) throw new LucidError(result.error);
 
 		c.status(204);

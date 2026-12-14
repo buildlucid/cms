@@ -1,5 +1,4 @@
 import { MediaFoldersRepository } from "../../../../libs/repositories/index.js";
-import serviceWrapper from "../../../../utils/services/service-wrapper.js";
 import type { ServiceFn } from "../../../../utils/services/types.js";
 import createFolder from "../../../media-folders/create-single.js";
 
@@ -30,9 +29,11 @@ const resolveTransferFolder: ServiceFn<
 			continue;
 		}
 
-		const createdRes = await serviceWrapper(createFolder, {
-			transaction: true,
-		})(context, { title, parentFolderId: parentId, userId: data.userId });
+		const createdRes = await createFolder(context, {
+			title,
+			parentFolderId: parentId,
+			userId: data.userId,
+		});
 		if (createdRes.error) return createdRes;
 
 		parentId = createdRes.data;

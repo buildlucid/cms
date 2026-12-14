@@ -2,7 +2,7 @@ import { createFactory } from "hono/factory";
 import { controllerSchemas } from "../../../../schemas/diagnostics.js";
 import { diagnosticServices } from "../../../../services/index.js";
 import { LucidError } from "../../../../utils/errors/index.js";
-import serviceWrapper from "../../../../utils/services/service-wrapper.js";
+import handleServiceResult from "../../../../utils/services/handle-service-result.js";
 import { copy } from "../../../i18n/index.js";
 import { Permissions } from "../../../permission/definitions.js";
 import authenticate from "../../middleware/authenticate.js";
@@ -28,14 +28,16 @@ const getPackageUpdatesController = factory.createHandlers(
 	async (c) => {
 		const context = createServiceContext(c);
 
-		const updates = await serviceWrapper(diagnosticServices.getPackageUpdates, {
-			transaction: false,
-			defaultError: {
-				type: "basic",
-				name: copy("server:core.routes.diagnostics.updates.error.name"),
-				message: copy("server:core.routes.diagnostics.updates.error.message"),
+		const updates = await handleServiceResult(
+			diagnosticServices.getPackageUpdates(context),
+			{
+				defaultError: {
+					type: "basic",
+					name: copy("server:core.routes.diagnostics.updates.error.name"),
+					message: copy("server:core.routes.diagnostics.updates.error.message"),
+				},
 			},
-		})(context);
+		);
 		if (updates.error) throw new LucidError(updates.error);
 
 		c.header("Cache-Control", "private, no-store");

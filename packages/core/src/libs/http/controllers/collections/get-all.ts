@@ -2,7 +2,7 @@ import { createFactory } from "hono/factory";
 import { controllerSchemas } from "../../../../schemas/collections.js";
 import { collectionServices } from "../../../../services/index.js";
 import { LucidError } from "../../../../utils/errors/index.js";
-import serviceWrapper from "../../../../utils/services/service-wrapper.js";
+import handleServiceResult from "../../../../utils/services/handle-service-result.js";
 import { copy } from "../../../i18n/index.js";
 import hasAccess from "../../../permission/has-access.js";
 import authenticate from "../../middleware/authenticate.js";
@@ -25,19 +25,21 @@ const getAllController = factory.createHandlers(
 	authenticate(),
 	async (c): Promise<Response> => {
 		const context = createServiceContext(c);
-		const collectionsRes = await serviceWrapper(collectionServices.getAll, {
-			transaction: false,
-			defaultError: {
-				type: "basic",
-				name: copy("server:core.routes.collection.fetch.error.name"),
-				message: copy("server:core.routes.collection.fetch.error.message"),
+		const collectionsRes = await handleServiceResult(
+			collectionServices.getAll(context, {
+				includeDocumentId: true,
+				includeBricks: c.req.query("include")?.split(",").includes("bricks"),
+				includeFields: c.req.query("include")?.split(",").includes("fields"),
+				user: c.get("auth"),
+			}),
+			{
+				defaultError: {
+					type: "basic",
+					name: copy("server:core.routes.collection.fetch.error.name"),
+					message: copy("server:core.routes.collection.fetch.error.message"),
+				},
 			},
-		})(context, {
-			includeDocumentId: true,
-			includeBricks: c.req.query("include")?.split(",").includes("bricks"),
-			includeFields: c.req.query("include")?.split(",").includes("fields"),
-			user: c.get("auth"),
-		});
+		);
 		if (collectionsRes.error) throw new LucidError(collectionsRes.error);
 
 		c.status(200);

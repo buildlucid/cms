@@ -2,7 +2,7 @@ import { createFactory } from "hono/factory";
 import { controllerSchemas } from "../../../../schemas/media-folders.js";
 import { mediaFolderServices } from "../../../../services/index.js";
 import { LucidError } from "../../../../utils/errors/index.js";
-import serviceWrapper from "../../../../utils/services/service-wrapper.js";
+import handleServiceResult from "../../../../utils/services/handle-service-result.js";
 import { copy } from "../../../i18n/index.js";
 import { Permissions } from "../../../permission/definitions.js";
 import authenticate from "../../middleware/authenticate.js";
@@ -35,10 +35,13 @@ const createSingleController = factory.createHandlers(
 		const body = c.req.valid("json");
 		const context = createServiceContext(c);
 
-		const mediaFolderIdRes = await serviceWrapper(
-			mediaFolderServices.createSingle,
+		const mediaFolderIdRes = await handleServiceResult(
+			mediaFolderServices.createSingle(context, {
+				title: body.title,
+				parentFolderId: body.parentFolderId,
+				userId: c.get("auth").id,
+			}),
 			{
-				transaction: true,
 				defaultError: {
 					type: "basic",
 					name: copy("server:core.routes.media.folders.create.error.name"),
@@ -47,11 +50,7 @@ const createSingleController = factory.createHandlers(
 					),
 				},
 			},
-		)(context, {
-			title: body.title,
-			parentFolderId: body.parentFolderId,
-			userId: c.get("auth").id,
-		});
+		);
 		if (mediaFolderIdRes.error) throw new LucidError(mediaFolderIdRes.error);
 
 		c.status(204);

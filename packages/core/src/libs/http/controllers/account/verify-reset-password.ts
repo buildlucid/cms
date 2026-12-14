@@ -3,7 +3,7 @@ import constants from "../../../../constants/constants.js";
 import { controllerSchemas } from "../../../../schemas/account.js";
 import { userTokenServices } from "../../../../services/index.js";
 import { LucidError } from "../../../../utils/errors/index.js";
-import serviceWrapper from "../../../../utils/services/service-wrapper.js";
+import handleServiceResult from "../../../../utils/services/handle-service-result.js";
 import { copy } from "../../../i18n/index.js";
 import validate from "../../middleware/validate.js";
 import openApi from "../../openapi/index.js";
@@ -26,17 +26,21 @@ const verifyResetPasswordController = factory.createHandlers(
 		const { token } = c.req.valid("param");
 		const context = createServiceContext(c);
 
-		const tokenResult = await serviceWrapper(userTokenServices.getSingle, {
-			transaction: false,
-			defaultError: {
-				type: "basic",
-				name: copy("server:core.routes.verify.password.reset.error.name"),
-				message: copy("server:core.routes.verify.password.reset.error.message"),
+		const tokenResult = await handleServiceResult(
+			userTokenServices.getSingle(context, {
+				tokenType: constants.userTokens.passwordReset,
+				token: token,
+			}),
+			{
+				defaultError: {
+					type: "basic",
+					name: copy("server:core.routes.verify.password.reset.error.name"),
+					message: copy(
+						"server:core.routes.verify.password.reset.error.message",
+					),
+				},
 			},
-		})(context, {
-			tokenType: constants.userTokens.passwordReset,
-			token: token,
-		});
+		);
 
 		if (tokenResult.error) throw new LucidError(tokenResult.error);
 

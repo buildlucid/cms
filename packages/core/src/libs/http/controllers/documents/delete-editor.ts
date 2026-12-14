@@ -2,7 +2,7 @@ import { createFactory } from "hono/factory";
 import { controllerSchemas } from "../../../../schemas/documents.js";
 import { documentEditorServices } from "../../../../services/index.js";
 import { LucidError } from "../../../../utils/errors/index.js";
-import serviceWrapper from "../../../../utils/services/service-wrapper.js";
+import handleServiceResult from "../../../../utils/services/handle-service-result.js";
 import { copy } from "../../../i18n/index.js";
 import authenticate from "../../middleware/authenticate.js";
 import collectionPermissions from "../../middleware/collection-permissions.js";
@@ -35,19 +35,21 @@ const deleteEditorController = factory.createHandlers(
 		const { collectionKey, id, tabId } = c.req.valid("param");
 		const context = createServiceContext(c);
 
-		const left = await serviceWrapper(documentEditorServices.leave, {
-			transaction: false,
-			defaultError: {
-				type: "basic",
-				name: copy("server:core.routes.document.editors.error.name"),
-				message: copy("server:core.routes.document.editors.error.message"),
+		const left = await handleServiceResult(
+			documentEditorServices.leave(context, {
+				collectionKey,
+				documentId: Number.parseInt(id, 10),
+				tabId,
+				userId: c.get("auth").id,
+			}),
+			{
+				defaultError: {
+					type: "basic",
+					name: copy("server:core.routes.document.editors.error.name"),
+					message: copy("server:core.routes.document.editors.error.message"),
+				},
 			},
-		})(context, {
-			collectionKey,
-			documentId: Number.parseInt(id, 10),
-			tabId,
-			userId: c.get("auth").id,
-		});
+		);
 		if (left.error) throw new LucidError(left.error);
 
 		c.status(204);

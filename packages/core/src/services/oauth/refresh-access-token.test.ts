@@ -2,7 +2,7 @@ import { afterAll, beforeAll, expect, test, vi } from "vitest";
 import { createTranslationStore } from "../../libs/i18n/index.js";
 import { OAuthRefreshTokensRepository } from "../../libs/repositories/index.js";
 import createServiceContext from "../../utils/services/create-service-context.js";
-import serviceWrapper from "../../utils/services/service-wrapper.js";
+import handleServiceResult from "../../utils/services/handle-service-result.js";
 import type { ServiceContext } from "../../utils/services/types.js";
 import getTestConfig from "../../utils/test-helpers/get-test-config.js";
 import { hashOAuthRefreshToken } from "./helpers/security.js";
@@ -57,10 +57,10 @@ const issueFirstTokens = async () => {
 
 /** Refreshes as the token endpoint does. */
 const refresh = (refreshToken: string) =>
-	serviceWrapper(refreshAccessToken, {
-		transaction: false,
-		defaultError: { type: "authorization" },
-	})(context, { refreshToken, clientId, resource });
+	handleServiceResult(
+		refreshAccessToken(context, { refreshToken, clientId, resource }),
+		{ defaultError: { type: "authorization" } },
+	);
 
 test("reusing a rotated refresh token stops the token that replaced it", async () => {
 	const first = await issueFirstTokens();

@@ -1,4 +1,3 @@
-import { serviceWrapper } from "@lucidcms/core";
 import type { ServiceFn } from "@lucidcms/core/types";
 import type {
 	SeoIndexNowOptionsInternal,
@@ -15,10 +14,7 @@ const sendChanges: ServiceFn<
 	[{ options: SeoPluginOptionsInternal; indexNow: SeoIndexNowOptionsInternal }],
 	{ urlCount: number }
 > = async (context, data) => {
-	const markRes = await serviceWrapper(markChanges, { transaction: true })(
-		context,
-		{ options: data.options },
-	);
+	const markRes = await markChanges(context, { options: data.options });
 	if (markRes.error) return markRes;
 
 	return sendPending(context, {

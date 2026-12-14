@@ -10,7 +10,7 @@ import {
 import { authServices } from "../../../../../services/index.js";
 import { LucidError } from "../../../../../utils/errors/index.js";
 import { getBaseUrl } from "../../../../../utils/helpers/index.js";
-import serviceWrapper from "../../../../../utils/services/service-wrapper.js";
+import handleServiceResult from "../../../../../utils/services/handle-service-result.js";
 import { copy } from "../../../../i18n/index.js";
 import rateLimiter from "../../../middleware/rate-limiter.js";
 import softAuthenticate from "../../../middleware/soft-authenticate.js";
@@ -61,23 +61,22 @@ const providerInitiateController = factory.createHandlers(
 			if (recentRes.error) throw new LucidError(recentRes.error);
 		}
 
-		const initiateAuthRes = await serviceWrapper(
-			authServices.providers.initiate,
+		const initiateAuthRes = await handleServiceResult(
+			authServices.providers.initiate(context, {
+				providerKey,
+				invitationToken,
+				redirectPath,
+				actionType,
+				authenticatedUserId: auth?.id,
+			}),
 			{
-				transaction: true,
 				defaultError: {
 					type: "basic",
 					name: copy("server:core.routes.initiate.auth.error.name"),
 					message: copy("server:core.routes.initiate.auth.error.message"),
 				},
 			},
-		)(context, {
-			providerKey,
-			invitationToken,
-			redirectPath,
-			actionType,
-			authenticatedUserId: auth?.id,
-		});
+		);
 		if (initiateAuthRes.error) throw new LucidError(initiateAuthRes.error);
 
 		const state = new URL(initiateAuthRes.data.redirectUrl).searchParams.get(

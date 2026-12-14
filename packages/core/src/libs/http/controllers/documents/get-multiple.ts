@@ -5,7 +5,7 @@ import {
 } from "../../../../schemas/documents.js";
 import { documentServices } from "../../../../services/index.js";
 import { LucidError } from "../../../../utils/errors/index.js";
-import serviceWrapper from "../../../../utils/services/service-wrapper.js";
+import handleServiceResult from "../../../../utils/services/handle-service-result.js";
 import { copy } from "../../../i18n/index.js";
 import authenticate from "../../middleware/authenticate.js";
 import collectionPermissions from "../../middleware/collection-permissions.js";
@@ -45,19 +45,21 @@ const getMultipleController = factory.createHandlers(
 			controllerSchemas.getMultiple.query.formatted,
 		);
 
-		const documents = await serviceWrapper(documentServices.getMultiple, {
-			transaction: false,
-			defaultError: {
-				type: "basic",
-				name: copy("server:core.routes.document.fetch.error.name"),
-				message: copy("server:core.routes.document.fetch.error.message"),
+		const documents = await handleServiceResult(
+			documentServices.getMultiple(context, {
+				collectionKey,
+				version,
+				query: formattedQuery,
+				user: c.get("auth"),
+			}),
+			{
+				defaultError: {
+					type: "basic",
+					name: copy("server:core.routes.document.fetch.error.name"),
+					message: copy("server:core.routes.document.fetch.error.message"),
+				},
 			},
-		})(context, {
-			collectionKey,
-			version,
-			query: formattedQuery,
-			user: c.get("auth"),
-		});
+		);
 		if (documents.error) throw new LucidError(documents.error);
 
 		c.status(200);

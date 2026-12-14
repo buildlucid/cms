@@ -2,7 +2,7 @@ import { createFactory } from "hono/factory";
 import { controllerSchemas } from "../../../../schemas/media-folders.js";
 import { mediaFolderServices } from "../../../../services/index.js";
 import { LucidError } from "../../../../utils/errors/index.js";
-import serviceWrapper from "../../../../utils/services/service-wrapper.js";
+import handleServiceResult from "../../../../utils/services/handle-service-result.js";
 import { copy } from "../../../i18n/index.js";
 import authenticate from "../../middleware/authenticate.js";
 import openApi from "../../openapi/index.js";
@@ -24,14 +24,16 @@ const getAllController = factory.createHandlers(
 	async (c) => {
 		const context = createServiceContext(c);
 
-		const folders = await serviceWrapper(mediaFolderServices.getHierarchy, {
-			transaction: false,
-			defaultError: {
-				type: "basic",
-				name: copy("server:core.routes.media.folders.fetch.error.name"),
-				message: copy("server:core.routes.media.folders.fetch.error.message"),
+		const folders = await handleServiceResult(
+			mediaFolderServices.getHierarchy(context),
+			{
+				defaultError: {
+					type: "basic",
+					name: copy("server:core.routes.media.folders.fetch.error.name"),
+					message: copy("server:core.routes.media.folders.fetch.error.message"),
+				},
 			},
-		})(context);
+		);
 		if (folders.error) throw new LucidError(folders.error);
 
 		c.status(200);

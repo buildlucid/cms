@@ -2,7 +2,7 @@ import { createFactory } from "hono/factory";
 import { controllerSchemas } from "../../../../schemas/account.js";
 import { accountServices } from "../../../../services/index.js";
 import { LucidError } from "../../../../utils/errors/index.js";
-import serviceWrapper from "../../../../utils/services/service-wrapper.js";
+import handleServiceResult from "../../../../utils/services/handle-service-result.js";
 import { copy } from "../../../i18n/index.js";
 import authenticate from "../../middleware/authenticate.js";
 import validateCsrf from "../../middleware/validate-csrf.js";
@@ -38,10 +38,14 @@ const createProfilePictureUploadSessionController = factory.createHandlers(
 		const body = c.req.valid("json");
 		const context = createServiceContext(c);
 
-		const uploadSession = await serviceWrapper(
-			accountServices.createProfilePictureUploadSession,
+		const uploadSession = await handleServiceResult(
+			accountServices.createProfilePictureUploadSession(context, {
+				fileName: body.fileName,
+				mimeType: body.mimeType,
+				size: body.size,
+				userId: c.get("auth").id,
+			}),
 			{
-				transaction: false,
 				defaultError: {
 					type: "basic",
 					name: copy(
@@ -52,12 +56,7 @@ const createProfilePictureUploadSessionController = factory.createHandlers(
 					),
 				},
 			},
-		)(context, {
-			fileName: body.fileName,
-			mimeType: body.mimeType,
-			size: body.size,
-			userId: c.get("auth").id,
-		});
+		);
 		if (uploadSession.error) throw new LucidError(uploadSession.error);
 
 		c.status(200);

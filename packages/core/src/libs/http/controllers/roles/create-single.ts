@@ -2,7 +2,7 @@ import { createFactory } from "hono/factory";
 import { controllerSchemas } from "../../../../schemas/roles.js";
 import { roleServices } from "../../../../services/index.js";
 import { LucidError } from "../../../../utils/errors/index.js";
-import serviceWrapper from "../../../../utils/services/service-wrapper.js";
+import handleServiceResult from "../../../../utils/services/handle-service-result.js";
 import { copy } from "../../../i18n/index.js";
 import { Permissions } from "../../../permission/definitions.js";
 import authenticate from "../../middleware/authenticate.js";
@@ -41,32 +41,36 @@ const createSingleController = factory.createHandlers(
 		const body = c.req.valid("json");
 		const context = createServiceContext(c);
 
-		const roleId = await serviceWrapper(roleServices.createSingle, {
-			transaction: true,
-			defaultError: {
-				type: "basic",
-				name: copy("server:core.routes.roles.create.error.name"),
-				message: copy("server:core.routes.roles.create.error.message"),
+		const roleId = await handleServiceResult(
+			roleServices.createSingle(context, {
+				name: body.name,
+				description: body.description,
+				requireTwoFactor: body.requireTwoFactor,
+				permissions: body.permissions,
+				auth: c.get("auth"),
+			}),
+			{
+				defaultError: {
+					type: "basic",
+					name: copy("server:core.routes.roles.create.error.name"),
+					message: copy("server:core.routes.roles.create.error.message"),
+				},
 			},
-		})(context, {
-			name: body.name,
-			description: body.description,
-			requireTwoFactor: body.requireTwoFactor,
-			permissions: body.permissions,
-			auth: c.get("auth"),
-		});
+		);
 		if (roleId.error) throw new LucidError(roleId.error);
 
-		const role = await serviceWrapper(roleServices.getSingle, {
-			transaction: false,
-			defaultError: {
-				type: "basic",
-				name: copy("server:core.routes.roles.fetch.error.name"),
-				message: copy("server:core.routes.roles.fetch.error.message"),
+		const role = await handleServiceResult(
+			roleServices.getSingle(context, {
+				id: roleId.data,
+			}),
+			{
+				defaultError: {
+					type: "basic",
+					name: copy("server:core.routes.roles.fetch.error.name"),
+					message: copy("server:core.routes.roles.fetch.error.message"),
+				},
 			},
-		})(context, {
-			id: roleId.data,
-		});
+		);
 		if (role.error) throw new LucidError(role.error);
 
 		c.status(201);

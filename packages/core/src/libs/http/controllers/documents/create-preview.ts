@@ -2,7 +2,7 @@ import { createFactory } from "hono/factory";
 import { controllerSchemas } from "../../../../schemas/documents.js";
 import { previewSessionServices } from "../../../../services/index.js";
 import { LucidError } from "../../../../utils/errors/index.js";
-import serviceWrapper from "../../../../utils/services/service-wrapper.js";
+import handleServiceResult from "../../../../utils/services/handle-service-result.js";
 import { copy } from "../../../i18n/index.js";
 import authenticate from "../../middleware/authenticate.js";
 import collectionPermissions from "../../middleware/collection-permissions.js";
@@ -39,23 +39,25 @@ const createPreviewController = factory.createHandlers(
 		const { locale, mode, versionType, versionId } = c.req.valid("json");
 		const context = createServiceContext(c);
 
-		const previewRes = await serviceWrapper(previewSessionServices.create, {
-			transaction: true,
-			logError: true,
-			defaultError: {
-				type: "basic",
-				name: copy("server:core.routes.document.fetch.error.name"),
-				message: copy("server:core.routes.document.fetch.error.message"),
+		const previewRes = await handleServiceResult(
+			previewSessionServices.create(context, {
+				collectionKey,
+				documentId: Number.parseInt(id, 10),
+				versionType,
+				versionId,
+				mode,
+				locale,
+				creator: c.get("auth"),
+			}),
+			{
+				logError: true,
+				defaultError: {
+					type: "basic",
+					name: copy("server:core.routes.document.fetch.error.name"),
+					message: copy("server:core.routes.document.fetch.error.message"),
+				},
 			},
-		})(context, {
-			collectionKey,
-			documentId: Number.parseInt(id, 10),
-			versionType,
-			versionId,
-			mode,
-			locale,
-			creator: c.get("auth"),
-		});
+		);
 		if (previewRes.error) throw new LucidError(previewRes.error);
 
 		c.header("Cache-Control", "private, no-store");

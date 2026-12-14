@@ -2,7 +2,7 @@ import { createFactory } from "hono/factory";
 import { controllerSchemas } from "../../../../schemas/users.js";
 import { userServices } from "../../../../services/index.js";
 import { LucidError } from "../../../../utils/errors/index.js";
-import serviceWrapper from "../../../../utils/services/service-wrapper.js";
+import handleServiceResult from "../../../../utils/services/handle-service-result.js";
 import { copy } from "../../../i18n/index.js";
 import { Permissions } from "../../../permission/definitions.js";
 import authenticate from "../../middleware/authenticate.js";
@@ -39,22 +39,24 @@ const updateSingleController = factory.createHandlers(
 		const auth = c.get("auth");
 		const context = createServiceContext(c);
 
-		const updateUser = await serviceWrapper(userServices.updateSingle, {
-			transaction: true,
-			defaultError: {
-				type: "basic",
-				name: copy("server:core.routes.user.update.error.name"),
-				message: copy("server:core.routes.user.update.error.message"),
+		const updateUser = await handleServiceResult(
+			userServices.updateSingle(context, {
+				auth,
+				userId: Number.parseInt(id, 10),
+				roleIds: body.roleIds,
+				superAdmin: body.superAdmin,
+				triggerPasswordReset: body.triggerPasswordReset,
+				isDeleted: body.isDeleted,
+				isLocked: body.isLocked,
+			}),
+			{
+				defaultError: {
+					type: "basic",
+					name: copy("server:core.routes.user.update.error.name"),
+					message: copy("server:core.routes.user.update.error.message"),
+				},
 			},
-		})(context, {
-			auth,
-			userId: Number.parseInt(id, 10),
-			roleIds: body.roleIds,
-			superAdmin: body.superAdmin,
-			triggerPasswordReset: body.triggerPasswordReset,
-			isDeleted: body.isDeleted,
-			isLocked: body.isLocked,
-		});
+		);
 		if (updateUser.error) throw new LucidError(updateUser.error);
 
 		c.status(204);

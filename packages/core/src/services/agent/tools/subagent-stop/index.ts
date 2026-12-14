@@ -1,7 +1,6 @@
 import { copy } from "../../../../libs/i18n/index.js";
 import { defineCoreTool } from "../../../../libs/tools/define-tool.js";
 import { LucidError } from "../../../../utils/errors/index.js";
-import serviceWrapper from "../../../../utils/services/service-wrapper.js";
 import stopRun from "../../helpers/stop-run.js";
 import resolveSubagent from "../../helpers/subagents/resolve-subagent.js";
 import { subagentStopToolKey } from "./constants.js";
@@ -29,9 +28,7 @@ export const subagentStopAgentTool = () =>
 
 			const runId = subagent.data.active_run_id;
 			const stopped = runId
-				? await serviceWrapper(stopRun, {
-						transaction: true,
-					})(context, {
+				? await stopRun(context, {
 						runId,
 						conversationId: subagent.data.id,
 						tellParent: false,

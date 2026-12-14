@@ -3,7 +3,7 @@ import constants from "../../../../../constants/constants.js";
 import { controllerSchemas } from "../../../../../schemas/auth.js";
 import { authServices } from "../../../../../services/index.js";
 import { LucidError } from "../../../../../utils/errors/index.js";
-import serviceWrapper from "../../../../../utils/services/service-wrapper.js";
+import handleServiceResult from "../../../../../utils/services/handle-service-result.js";
 import { copy } from "../../../../i18n/index.js";
 import rateLimiter from "../../../middleware/rate-limiter.js";
 import validateCsrf from "../../../middleware/validate-csrf.js";
@@ -48,16 +48,18 @@ const setupTwoFactorChallengeController = factory.createHandlers(
 			});
 		}
 
-		const setupRes = await serviceWrapper(authServices.twoFactor.createSecret, {
-			transaction: false,
-			defaultError: {
-				type: "basic",
-				name: copy("server:core.routes.two.factor.error.name"),
-				message: copy("server:core.routes.two.factor.error.message"),
+		const setupRes = await handleServiceResult(
+			authServices.twoFactor.createSecret(context, {
+				userId: challengeRes.data.userId,
+			}),
+			{
+				defaultError: {
+					type: "basic",
+					name: copy("server:core.routes.two.factor.error.name"),
+					message: copy("server:core.routes.two.factor.error.message"),
+				},
 			},
-		})(context, {
-			userId: challengeRes.data.userId,
-		});
+		);
 		if (setupRes.error) throw new LucidError(setupRes.error);
 
 		c.header("Cache-Control", "private, no-store");

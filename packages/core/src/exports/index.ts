@@ -36,4 +36,3 @@ export { default as defineTool } from "../libs/tools/define-tool.js";
 export { default as defineTransfer } from "../libs/transfer/define-transfer.js";
 export { agentTools, mcpTools } from "../libs/tools/lucid-tools.js";
 export { LucidError } from "../utils/errors/index.js";
-export { default as serviceWrapper } from "../utils/services/service-wrapper.js";

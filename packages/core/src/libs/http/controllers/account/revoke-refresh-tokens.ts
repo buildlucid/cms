@@ -2,7 +2,7 @@ import { createFactory } from "hono/factory";
 import constants from "../../../../constants/constants.js";
 import { accountServices, authServices } from "../../../../services/index.js";
 import { LucidError } from "../../../../utils/errors/index.js";
-import serviceWrapper from "../../../../utils/services/service-wrapper.js";
+import handleServiceResult from "../../../../utils/services/handle-service-result.js";
 import { copy } from "../../../i18n/index.js";
 import authenticate from "../../middleware/authenticate.js";
 import validateCsrf from "../../middleware/validate-csrf.js";
@@ -30,19 +30,18 @@ const revokeRefreshTokensController = factory.createHandlers(
 		const context = createServiceContext(c);
 		const auth = c.get("auth");
 
-		const revokeAllRes = await serviceWrapper(
-			accountServices.revokeAllRefreshTokens,
+		const revokeAllRes = await handleServiceResult(
+			accountServices.revokeAllRefreshTokens(context, {
+				userId: auth.id,
+			}),
 			{
-				transaction: false,
 				defaultError: {
 					type: "basic",
 					name: copy("server:core.routes.user.me.update.error.name"),
 					message: copy("server:core.routes.user.me.update.error.message"),
 				},
 			},
-		)(context, {
-			userId: auth.id,
-		});
+		);
 		if (revokeAllRes.error) throw new LucidError(revokeAllRes.error);
 
 		const [refreshRes, accessRes, csrfRes] = await Promise.all([

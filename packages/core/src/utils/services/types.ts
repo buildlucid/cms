@@ -88,21 +88,6 @@ export type ServiceProps<T> = {
 	[key: string]: unknown;
 };
 
-/** Error handling and transaction options for `serviceWrapper`. */
-export type ServiceWrapperConfig = {
-	/** Start a transaction when supported. Existing transactions are reused. */
-	transaction: boolean;
-	/**
-	 * Inside an existing transaction, runs in a savepoint, so a failure undoes this service's work
-	 * and its `afterRollback` work runs, even when the caller carries on and commits. Defaults to false.
-	 */
-	isolate?: boolean;
-	/** Fallback error details merged with service errors. */
-	defaultError?: Omit<Partial<LucidErrorData>, "issues" | "errors">;
-	/** Log caught exceptions. Defaults to false. */
-	logError?: boolean;
-};
-
 /** An async result with either data or an error. Check `error` before using `data`. */
 export type ServiceResponse<T> = Promise<
 	{ error: LucidErrorData; data: undefined } | { error: undefined; data: T }

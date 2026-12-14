@@ -2,7 +2,7 @@ import { createFactory } from "hono/factory";
 import { controllerSchemas } from "../../../../schemas/notifications.js";
 import { notificationServices } from "../../../../services/index.js";
 import { LucidError } from "../../../../utils/errors/index.js";
-import serviceWrapper from "../../../../utils/services/service-wrapper.js";
+import handleServiceResult from "../../../../utils/services/handle-service-result.js";
 import { copy } from "../../../i18n/index.js";
 import authenticate from "../../middleware/authenticate.js";
 import validate from "../../middleware/validate.js";
@@ -35,17 +35,19 @@ const getMultipleController = factory.createHandlers(
 		);
 		const context = createServiceContext(c);
 
-		const result = await serviceWrapper(notificationServices.getMultiple, {
-			transaction: false,
-			defaultError: {
-				type: "basic",
-				name: copy("server:core.routes.notifications.error.name"),
-				message: copy("server:core.routes.notifications.error.message"),
+		const result = await handleServiceResult(
+			notificationServices.getMultiple(context, {
+				userId: c.get("auth").id,
+				query: formattedQuery,
+			}),
+			{
+				defaultError: {
+					type: "basic",
+					name: copy("server:core.routes.notifications.error.name"),
+					message: copy("server:core.routes.notifications.error.message"),
+				},
 			},
-		})(context, {
-			userId: c.get("auth").id,
-			query: formattedQuery,
-		});
+		);
 		if (result.error) throw new LucidError(result.error);
 
 		c.status(200);

@@ -2,7 +2,7 @@ import { createFactory } from "hono/factory";
 import { controllerSchemas } from "../../../../schemas/documents.js";
 import { previewSessionServices } from "../../../../services/index.js";
 import { LucidError } from "../../../../utils/errors/index.js";
-import serviceWrapper from "../../../../utils/services/service-wrapper.js";
+import handleServiceResult from "../../../../utils/services/handle-service-result.js";
 import { copy } from "../../../i18n/index.js";
 import authenticate from "../../middleware/authenticate.js";
 import collectionPermissions from "../../middleware/collection-permissions.js";
@@ -37,22 +37,24 @@ const updatePreviewDraftController = factory.createHandlers(
 		const { token, revision, draft } = c.req.valid("json");
 		const context = createServiceContext(c);
 
-		const draftRes = await serviceWrapper(previewSessionServices.updateDraft, {
-			transaction: false,
-			defaultError: {
-				type: "basic",
-				name: copy("server:core.routes.document.update.error.name"),
-				message: copy("server:core.routes.document.update.error.message"),
+		const draftRes = await handleServiceResult(
+			previewSessionServices.updateDraft(context, {
+				token,
+				collectionKey,
+				documentId: Number.parseInt(id, 10),
+				versionId: Number.parseInt(versionId, 10),
+				revision,
+				draft,
+				user: c.get("auth"),
+			}),
+			{
+				defaultError: {
+					type: "basic",
+					name: copy("server:core.routes.document.update.error.name"),
+					message: copy("server:core.routes.document.update.error.message"),
+				},
 			},
-		})(context, {
-			token,
-			collectionKey,
-			documentId: Number.parseInt(id, 10),
-			versionId: Number.parseInt(versionId, 10),
-			revision,
-			draft,
-			user: c.get("auth"),
-		});
+		);
 		if (draftRes.error) throw new LucidError(draftRes.error);
 
 		c.header("Cache-Control", "private, no-store");

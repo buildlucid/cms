@@ -1,6 +1,6 @@
 import z from "zod";
 import triggerSchedule from "../../../services/jobs/trigger-schedule.js";
-import serviceWrapper from "../../../utils/services/service-wrapper.js";
+import handleServiceResult from "../../../utils/services/handle-service-result.js";
 import cliLogger from "../../cli/logger.js";
 import { copy } from "../../i18n/index.js";
 import {
@@ -26,13 +26,15 @@ const jobsScheduleTask = defineRuntimeTask({
 			await context.connect(),
 		);
 
-		const result = await serviceWrapper(triggerSchedule, {
-			transaction: true,
-			defaultError: {
-				type: "basic",
-				message: copy("server:core.jobs.schedule.trigger.failed"),
+		const result = await handleServiceResult(
+			triggerSchedule(serviceContext, { scheduleKey: schedule.key }),
+			{
+				defaultError: {
+					type: "basic",
+					message: copy("server:core.jobs.schedule.trigger.failed"),
+				},
 			},
-		})(serviceContext, { scheduleKey: schedule.key });
+		);
 		if (result.error) {
 			return {
 				status: "failed",

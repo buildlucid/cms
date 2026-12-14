@@ -1,4 +1,5 @@
-import { copy, defineRoute, LucidError, serviceWrapper } from "@lucidcms/core";
+import { copy, defineRoute, LucidError } from "@lucidcms/core";
+import { handleServiceResult } from "@lucidcms/core/extension";
 import {
 	buildDownloadContentDisposition,
 	toWebReadable,
@@ -21,24 +22,26 @@ const routes = () => [
 		handler: async ({ hono, context, input }) => {
 			const query = input.query;
 
-			const downloadMedia = await serviceWrapper(downloadSingle, {
-				transaction: false,
-				defaultError: {
-					type: "basic",
-					name: copy(
-						"server:plugin.filesystem.media.routes.download.error.name",
-					),
-					message: copy(
-						"server:plugin.filesystem.media.routes.download.error.message",
-					),
+			const downloadMedia = await handleServiceResult(
+				downloadSingle(context, {
+					key: query.key,
+					token: query.token,
+					timestamp: query.timestamp,
+					fileName: query.fileName,
+					extension: query.extension,
+				}),
+				{
+					defaultError: {
+						type: "basic",
+						name: copy(
+							"server:plugin.filesystem.media.routes.download.error.name",
+						),
+						message: copy(
+							"server:plugin.filesystem.media.routes.download.error.message",
+						),
+					},
 				},
-			})(context, {
-				key: query.key,
-				token: query.token,
-				timestamp: query.timestamp,
-				fileName: query.fileName,
-				extension: query.extension,
-			});
+			);
 			if (downloadMedia.error) throw new LucidError(downloadMedia.error);
 
 			const contentDisposition = buildDownloadContentDisposition({
@@ -78,25 +81,29 @@ const routes = () => [
 		handler: async ({ hono, context, input }) => {
 			const query = input.query;
 
-			const uploadMedia = await serviceWrapper(uploadSingle, {
-				transaction: false,
-				defaultError: {
-					type: "basic",
-					name: copy("server:plugin.filesystem.media.routes.upload.error.name"),
-					message: copy(
-						"server:plugin.filesystem.media.routes.upload.error.message",
-					),
+			const uploadMedia = await handleServiceResult(
+				uploadSingle(context, {
+					body: hono.req.raw.body,
+					signal: hono.req.raw.signal,
+					key: query.key,
+					mimeType: query.mimeType,
+					extension: query.extension,
+					size: Number(query.size),
+					token: query.token,
+					timestamp: query.timestamp,
+				}),
+				{
+					defaultError: {
+						type: "basic",
+						name: copy(
+							"server:plugin.filesystem.media.routes.upload.error.name",
+						),
+						message: copy(
+							"server:plugin.filesystem.media.routes.upload.error.message",
+						),
+					},
 				},
-			})(context, {
-				body: hono.req.raw.body,
-				signal: hono.req.raw.signal,
-				key: query.key,
-				mimeType: query.mimeType,
-				extension: query.extension,
-				size: Number(query.size),
-				token: query.token,
-				timestamp: query.timestamp,
-			});
+			);
 			if (uploadMedia.error) throw new LucidError(uploadMedia.error);
 
 			hono.status(204);

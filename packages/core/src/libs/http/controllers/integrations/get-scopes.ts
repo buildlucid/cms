@@ -2,7 +2,7 @@ import { createFactory } from "hono/factory";
 import { controllerSchemas } from "../../../../schemas/integrations.js";
 import { integrationServices } from "../../../../services/index.js";
 import { LucidError } from "../../../../utils/errors/index.js";
-import serviceWrapper from "../../../../utils/services/service-wrapper.js";
+import handleServiceResult from "../../../../utils/services/handle-service-result.js";
 import { copy } from "../../../i18n/index.js";
 import { Permissions } from "../../../permission/definitions.js";
 import authenticate from "../../middleware/authenticate.js";
@@ -26,14 +26,16 @@ const getScopesController = factory.createHandlers(
 	permissions([Permissions.IntegrationsRead]),
 	async (c) => {
 		const context = createServiceContext(c);
-		const getScopesRes = await serviceWrapper(integrationServices.getScopes, {
-			transaction: false,
-			defaultError: {
-				type: "basic",
-				name: copy("server:core.routes.integrations.fetch.error.name"),
-				message: copy("server:core.routes.integrations.fetch.error.message"),
+		const getScopesRes = await handleServiceResult(
+			integrationServices.getScopes(context, {}),
+			{
+				defaultError: {
+					type: "basic",
+					name: copy("server:core.routes.integrations.fetch.error.name"),
+					message: copy("server:core.routes.integrations.fetch.error.message"),
+				},
 			},
-		})(context, {});
+		);
 		if (getScopesRes.error) throw new LucidError(getScopesRes.error);
 
 		c.status(200);

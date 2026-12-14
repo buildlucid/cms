@@ -2,7 +2,7 @@ import { createFactory } from "hono/factory";
 import { controllerSchemas } from "../../../../schemas/connection.js";
 import { connectionServices } from "../../../../services/index.js";
 import { LucidError } from "../../../../utils/errors/index.js";
-import serviceWrapper from "../../../../utils/services/service-wrapper.js";
+import handleServiceResult from "../../../../utils/services/handle-service-result.js";
 import { copy } from "../../../i18n/index.js";
 import { Permissions } from "../../../permission/definitions.js";
 import authenticate from "../../middleware/authenticate.js";
@@ -32,14 +32,16 @@ const verifyController = factory.createHandlers(
 	permissions([Permissions.ConnectionUpdate]),
 	async (c) => {
 		const context = createServiceContext(c);
-		const result = await serviceWrapper(connectionServices.verify, {
-			transaction: false,
-			defaultError: {
-				type: "basic",
-				name: copy("server:core.connection.error.name"),
-				message: copy("server:core.connection.failed"),
+		const result = await handleServiceResult(
+			connectionServices.verify(context, {}),
+			{
+				defaultError: {
+					type: "basic",
+					name: copy("server:core.connection.error.name"),
+					message: copy("server:core.connection.failed"),
+				},
 			},
-		})(context, {});
+		);
 		if (result.error) throw new LucidError(result.error);
 
 		c.header("Cache-Control", "private, no-store");

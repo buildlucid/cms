@@ -22,13 +22,10 @@ const link = (
 		schema: inputSchema,
 		input,
 		handler: async (data) => {
-			const [{ default: register }, { default: serviceWrapper }] =
-				await Promise.all([
-					import("../../../../../services/agent/references/register.js"),
-					import("../../../../../utils/services/service-wrapper.js"),
-				]);
+			const { default: register } =
+				await import("../../../../../services/agent/references/register.js");
 
-			return serviceWrapper(register, { transaction: true })(context, {
+			return register(context, {
 				conversationId: data.conversationId,
 				references: data.references,
 				source: { type: "tool", toolKey: data.toolKey },

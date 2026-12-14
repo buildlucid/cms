@@ -2,7 +2,7 @@ import { createFactory } from "hono/factory";
 import { controllerSchemas } from "../../../../schemas/agent-memories.js";
 import { agentServices } from "../../../../services/index.js";
 import { LucidError } from "../../../../utils/errors/index.js";
-import serviceWrapper from "../../../../utils/services/service-wrapper.js";
+import handleServiceResult from "../../../../utils/services/handle-service-result.js";
 import { copy } from "../../../i18n/index.js";
 import agentAccess from "../../middleware/agent-access.js";
 import authenticate from "../../middleware/authenticate.js";
@@ -39,19 +39,21 @@ const updateMemoryController = factory.createHandlers(
 		const body = c.req.valid("json");
 		const param = c.req.valid("param");
 
-		const memory = await serviceWrapper(agentServices.saveMemory, {
-			transaction: true,
-			defaultError: {
-				type: "basic",
-				name: copy("server:core.routes.agent.error.name"),
-				message: copy("server:core.routes.agent.error.message"),
+		const memory = await handleServiceResult(
+			agentServices.saveMemory(context, {
+				userId: c.get("auth").id,
+				scope: body.scope,
+				content: body.content,
+				replaces: [param.id],
+			}),
+			{
+				defaultError: {
+					type: "basic",
+					name: copy("server:core.routes.agent.error.name"),
+					message: copy("server:core.routes.agent.error.message"),
+				},
 			},
-		})(context, {
-			userId: c.get("auth").id,
-			scope: body.scope,
-			content: body.content,
-			replaces: [param.id],
-		});
+		);
 		if (memory.error) throw new LucidError(memory.error);
 
 		c.status(200);

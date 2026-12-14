@@ -2,7 +2,7 @@ import { createFactory } from "hono/factory";
 import { controllerSchemas } from "../../../../schemas/users.js";
 import { userServices } from "../../../../services/index.js";
 import { LucidError } from "../../../../utils/errors/index.js";
-import serviceWrapper from "../../../../utils/services/service-wrapper.js";
+import handleServiceResult from "../../../../utils/services/handle-service-result.js";
 import { copy } from "../../../i18n/index.js";
 import { Permissions } from "../../../permission/definitions.js";
 import authenticate from "../../middleware/authenticate.js";
@@ -35,17 +35,19 @@ const revokeRefreshTokensController = factory.createHandlers(
 		const { id } = c.req.valid("param");
 		const context = createServiceContext(c);
 
-		const revokeRes = await serviceWrapper(userServices.revokeRefreshTokens, {
-			transaction: false,
-			defaultError: {
-				type: "basic",
-				name: copy("server:core.routes.user.update.error.name"),
-				message: copy("server:core.routes.user.update.error.message"),
+		const revokeRes = await handleServiceResult(
+			userServices.revokeRefreshTokens(context, {
+				userId: Number.parseInt(id, 10),
+				auth: c.get("auth"),
+			}),
+			{
+				defaultError: {
+					type: "basic",
+					name: copy("server:core.routes.user.update.error.name"),
+					message: copy("server:core.routes.user.update.error.message"),
+				},
 			},
-		})(context, {
-			userId: Number.parseInt(id, 10),
-			auth: c.get("auth"),
-		});
+		);
 		if (revokeRes.error) throw new LucidError(revokeRes.error);
 
 		c.status(204);

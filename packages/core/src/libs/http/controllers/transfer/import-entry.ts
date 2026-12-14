@@ -2,7 +2,7 @@ import { createFactory } from "hono/factory";
 import { controllerSchemas } from "../../../../schemas/transfer.js";
 import { transferServices } from "../../../../services/index.js";
 import { LucidError } from "../../../../utils/errors/index.js";
-import serviceWrapper from "../../../../utils/services/service-wrapper.js";
+import handleServiceResult from "../../../../utils/services/handle-service-result.js";
 import { copy } from "../../../i18n/index.js";
 import authenticate from "../../middleware/authenticate.js";
 import validateCsrf from "../../middleware/validate-csrf.js";
@@ -38,26 +38,28 @@ const importEntryController = factory.createHandlers(
 		const upload = body.upload;
 
 		//* entries save in their own transactions, so a file downloaded from the source site holds none open
-		const resultRes = await serviceWrapper(transferServices.importEntry, {
-			transaction: false,
-			defaultError: {
-				type: "basic",
-				name: copy("server:core.routes.transfer.import.error.name"),
-				message: copy("server:core.routes.transfer.import.error.message"),
+		const resultRes = await handleServiceResult(
+			transferServices.importEntry(context, {
+				actor: { type: "user", userId: c.get("auth").id },
+				source: body.source,
+				resource: body.resource,
+				entry: body.entry,
+				mode: body.mode,
+				pending: body.pending,
+				final: body.final,
+				file: upload
+					? async () => ({ type: "upload", key: upload.key })
+					: undefined,
+				dryRun: false,
+			}),
+			{
+				defaultError: {
+					type: "basic",
+					name: copy("server:core.routes.transfer.import.error.name"),
+					message: copy("server:core.routes.transfer.import.error.message"),
+				},
 			},
-		})(context, {
-			actor: { type: "user", userId: c.get("auth").id },
-			source: body.source,
-			resource: body.resource,
-			entry: body.entry,
-			mode: body.mode,
-			pending: body.pending,
-			final: body.final,
-			file: upload
-				? async () => ({ type: "upload", key: upload.key })
-				: undefined,
-			dryRun: false,
-		});
+		);
 		if (resultRes.error) throw new LucidError(resultRes.error);
 
 		c.status(200);

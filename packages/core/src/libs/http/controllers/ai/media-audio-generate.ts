@@ -6,7 +6,7 @@ import {
 } from "../../../../schemas/ai.js";
 import { aiServices } from "../../../../services/index.js";
 import { LucidError } from "../../../../utils/errors/index.js";
-import serviceWrapper from "../../../../utils/services/service-wrapper.js";
+import handleServiceResult from "../../../../utils/services/handle-service-result.js";
 import { copy } from "../../../i18n/index.js";
 import { Permissions } from "../../../permission/definitions.js";
 import authenticate from "../../middleware/authenticate.js";
@@ -45,21 +45,23 @@ const mediaAudioGenerateController = factory.createHandlers(
 		const body = c.req.valid("json") as MediaAudioGenerateBody;
 		const context = createServiceContext(c);
 
-		const generateRes = await serviceWrapper(aiServices.mediaAudioGenerate, {
-			transaction: false,
-			defaultError: {
-				type: "basic",
-				name: copy("server:core.routes.ai.generate.error.name"),
-				message: copy("server:core.routes.ai.generate.error.message"),
+		const generateRes = await handleServiceResult(
+			aiServices.mediaAudioGenerate(context, {
+				sessionId: body.sessionId,
+				script: body.script,
+				instructions: body.instructions,
+				generation: body.generation,
+				idempotencyKey: c.req.header(constants.headers.idempotencyKey),
+				userId: c.get("auth").id,
+			}),
+			{
+				defaultError: {
+					type: "basic",
+					name: copy("server:core.routes.ai.generate.error.name"),
+					message: copy("server:core.routes.ai.generate.error.message"),
+				},
 			},
-		})(context, {
-			sessionId: body.sessionId,
-			script: body.script,
-			instructions: body.instructions,
-			generation: body.generation,
-			idempotencyKey: c.req.header(constants.headers.idempotencyKey),
-			userId: c.get("auth").id,
-		});
+		);
 		if (generateRes.error) throw new LucidError(generateRes.error);
 
 		c.status(202);

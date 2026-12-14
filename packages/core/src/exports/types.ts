@@ -825,5 +825,4 @@ export type {
 	ServiceContext,
 	ServiceFn,
 	ServiceResponse,
-	ServiceWrapperConfig,
 } from "../utils/services/types.js";

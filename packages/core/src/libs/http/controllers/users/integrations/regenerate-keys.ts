@@ -6,7 +6,7 @@ import {
 } from "../../../../../schemas/integrations.js";
 import { integrationServices } from "../../../../../services/index.js";
 import { LucidError } from "../../../../../utils/errors/index.js";
-import serviceWrapper from "../../../../../utils/services/service-wrapper.js";
+import handleServiceResult from "../../../../../utils/services/handle-service-result.js";
 import { copy } from "../../../../i18n/index.js";
 import authenticate from "../../../middleware/authenticate.js";
 import rateLimiter from "../../../middleware/rate-limiter.js";
@@ -54,20 +54,19 @@ const regenerateKeysController = factory.createHandlers(
 		}
 		const context = createServiceContext(c);
 
-		const regenerateKeysRes = await serviceWrapper(
-			integrationServices.regenerateKeys,
+		const regenerateKeysRes = await handleServiceResult(
+			integrationServices.regenerateKeys(context, {
+				id,
+				userId,
+			}),
 			{
-				transaction: true,
 				defaultError: {
 					type: "basic",
 					name: copy("server:core.routes.integrations.update.error.name"),
 					message: copy("server:core.routes.integrations.update.error.message"),
 				},
 			},
-		)(context, {
-			id,
-			userId,
-		});
+		);
 		if (regenerateKeysRes.error) throw new LucidError(regenerateKeysRes.error);
 
 		c.status(200);

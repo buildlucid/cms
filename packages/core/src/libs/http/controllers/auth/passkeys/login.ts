@@ -6,7 +6,7 @@ import {
 	userLoginServices,
 } from "../../../../../services/index.js";
 import { LucidError } from "../../../../../utils/errors/index.js";
-import serviceWrapper from "../../../../../utils/services/service-wrapper.js";
+import handleServiceResult from "../../../../../utils/services/handle-service-result.js";
 import { copy } from "../../../../i18n/index.js";
 import rateLimiter from "../../../middleware/rate-limiter.js";
 import validateCsrf from "../../../middleware/validate-csrf.js";
@@ -43,17 +43,19 @@ const passkeyLoginController = factory.createHandlers(
 		const body = c.req.valid("json");
 		const context = createServiceContext(c);
 
-		const userRes = await serviceWrapper(authServices.passkeys.login, {
-			transaction: false,
-			defaultError: {
-				type: "basic",
-				code: "login",
-				name: copy("server:core.routes.login.error.name"),
-				message: copy("server:core.routes.login.error.message"),
+		const userRes = await handleServiceResult(
+			authServices.passkeys.login(context, {
+				response: body,
+			}),
+			{
+				defaultError: {
+					type: "basic",
+					code: "login",
+					name: copy("server:core.routes.login.error.name"),
+					message: copy("server:core.routes.login.error.message"),
+				},
 			},
-		})(context, {
-			response: body,
-		});
+		);
 		if (userRes.error) throw new LucidError(userRes.error);
 
 		//* a passkey with user verification is already two factors, like a provider's own checks, so there's no challenge step
@@ -66,23 +68,22 @@ const passkeyLoginController = factory.createHandlers(
 
 		const userAgent = c.req.header("user-agent") || null;
 
-		const userLoginTrackRes = await serviceWrapper(
-			userLoginServices.createSingle,
+		const userLoginTrackRes = await handleServiceResult(
+			userLoginServices.createSingle(context, {
+				userId: userRes.data.id,
+				tokenId: refreshRes.data.tokenId,
+				authMethod: constants.passkeys.authMethod,
+				ipAddress: getClientAddress(c),
+				userAgent: userAgent,
+			}),
 			{
-				transaction: false,
 				defaultError: {
 					type: "basic",
 					name: copy("server:core.routes.login.error.name"),
 					message: copy("server:core.routes.login.error.message"),
 				},
 			},
-		)(context, {
-			userId: userRes.data.id,
-			tokenId: refreshRes.data.tokenId,
-			authMethod: constants.passkeys.authMethod,
-			ipAddress: getClientAddress(c),
-			userAgent: userAgent,
-		});
+		);
 		if (userLoginTrackRes.error) throw new LucidError(userLoginTrackRes.error);
 
 		c.status(204);

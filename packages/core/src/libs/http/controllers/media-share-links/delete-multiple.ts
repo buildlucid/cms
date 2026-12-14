@@ -2,7 +2,7 @@ import { createFactory } from "hono/factory";
 import { controllerSchemas } from "../../../../schemas/media-share-links.js";
 import { mediaShareLinkServices } from "../../../../services/index.js";
 import { LucidError } from "../../../../utils/errors/index.js";
-import serviceWrapper from "../../../../utils/services/service-wrapper.js";
+import handleServiceResult from "../../../../utils/services/handle-service-result.js";
 import { copy } from "../../../i18n/index.js";
 import { Permissions } from "../../../permission/definitions.js";
 import authenticate from "../../middleware/authenticate.js";
@@ -33,10 +33,11 @@ const deleteMultipleController = factory.createHandlers(
 		const { id } = c.req.valid("param");
 		const context = createServiceContext(c);
 
-		const deleteRes = await serviceWrapper(
-			mediaShareLinkServices.deleteMultiple,
+		const deleteRes = await handleServiceResult(
+			mediaShareLinkServices.deleteMultiple(context, {
+				mediaId: Number.parseInt(id, 10),
+			}),
 			{
-				transaction: true,
 				defaultError: {
 					type: "basic",
 					name: copy(
@@ -47,9 +48,7 @@ const deleteMultipleController = factory.createHandlers(
 					),
 				},
 			},
-		)(context, {
-			mediaId: Number.parseInt(id, 10),
-		});
+		);
 		if (deleteRes.error) throw new LucidError(deleteRes.error);
 
 		c.status(204);

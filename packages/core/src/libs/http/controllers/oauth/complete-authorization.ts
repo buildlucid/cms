@@ -3,7 +3,7 @@ import constants from "../../../../constants/constants.js";
 import { oauthSchemas } from "../../../../schemas/oauth.js";
 import { oauthServices } from "../../../../services/index.js";
 import { LucidError } from "../../../../utils/errors/index.js";
-import serviceWrapper from "../../../../utils/services/service-wrapper.js";
+import handleServiceResult from "../../../../utils/services/handle-service-result.js";
 import { Permissions } from "../../../permission/definitions.js";
 import hasAccess from "../../../permission/has-access.js";
 import authenticate from "../../middleware/authenticate.js";
@@ -39,24 +39,24 @@ const completeAuthorizationController = factory.createHandlers(
 		const auth = c.get("auth");
 		const context = createServiceContext(c);
 
-		const result = await serviceWrapper(oauthServices.completeAuthorization, {
-			transaction: true,
-			defaultError: { type: "basic" },
-		})(context, {
-			requestId,
-			decision: body.decision,
-			principalType: body.principalType,
-			actor: {
-				userId: auth.id,
-				superAdmin: auth.superAdmin,
-				permissions: auth.permissions,
-				authTime: auth.authTime,
-				canConnectAsSystem: hasAccess({
-					user: auth,
-					requiredPermissions: [Permissions.IntegrationsCreate],
-				}),
-			},
-		});
+		const result = await handleServiceResult(
+			oauthServices.completeAuthorization(context, {
+				requestId,
+				decision: body.decision,
+				principalType: body.principalType,
+				actor: {
+					userId: auth.id,
+					superAdmin: auth.superAdmin,
+					permissions: auth.permissions,
+					authTime: auth.authTime,
+					canConnectAsSystem: hasAccess({
+						user: auth,
+						requiredPermissions: [Permissions.IntegrationsCreate],
+					}),
+				},
+			}),
+			{ defaultError: { type: "basic" } },
+		);
 		if (result.error) throw new LucidError(result.error);
 
 		c.header("Cache-Control", "no-store");

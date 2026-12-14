@@ -2,7 +2,7 @@ import { createFactory } from "hono/factory";
 import { controllerSchemas } from "../../../../schemas/email.js";
 import { emailServices } from "../../../../services/index.js";
 import { LucidError } from "../../../../utils/errors/index.js";
-import serviceWrapper from "../../../../utils/services/service-wrapper.js";
+import handleServiceResult from "../../../../utils/services/handle-service-result.js";
 import { copy } from "../../../i18n/index.js";
 import { Permissions } from "../../../permission/definitions.js";
 import authenticate from "../../middleware/authenticate.js";
@@ -38,17 +38,19 @@ const getMultipleController = factory.createHandlers(
 			controllerSchemas.getMultiple.query.formatted,
 		);
 
-		const emails = await serviceWrapper(emailServices.getMultiple, {
-			transaction: false,
-			defaultError: {
-				type: "basic",
-				name: copy("server:core.routes.email.fetch.error.name"),
-				message: copy("server:core.routes.email.fetch.error.message"),
+		const emails = await handleServiceResult(
+			emailServices.getMultiple(context, {
+				query: formattedQuery,
+				authUser: c.get("auth"),
+			}),
+			{
+				defaultError: {
+					type: "basic",
+					name: copy("server:core.routes.email.fetch.error.name"),
+					message: copy("server:core.routes.email.fetch.error.message"),
+				},
 			},
-		})(context, {
-			query: formattedQuery,
-			authUser: c.get("auth"),
-		});
+		);
 		if (emails.error) throw new LucidError(emails.error);
 
 		c.status(200);

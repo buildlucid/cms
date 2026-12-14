@@ -3,7 +3,7 @@ import constants from "../../../../constants/constants.js";
 import { controllerSchemas } from "../../../../schemas/email.js";
 import { emailServices } from "../../../../services/index.js";
 import { LucidError } from "../../../../utils/errors/index.js";
-import serviceWrapper from "../../../../utils/services/service-wrapper.js";
+import handleServiceResult from "../../../../utils/services/handle-service-result.js";
 import { copy } from "../../../i18n/index.js";
 import { Permissions } from "../../../permission/definitions.js";
 import authenticate from "../../middleware/authenticate.js";
@@ -46,17 +46,19 @@ const resendSingleController = factory.createHandlers(
 		const { id } = c.req.valid("param");
 		const context = createServiceContext(c);
 
-		const emailRes = await serviceWrapper(emailServices.resendSingle, {
-			transaction: true,
-			defaultError: {
-				type: "basic",
-				name: copy("server:core.routes.email.resend.error.name"),
-				message: copy("server:core.routes.email.resend.error.message"),
+		const emailRes = await handleServiceResult(
+			emailServices.resendSingle(context, {
+				id: Number.parseInt(id, 10),
+				authUser: c.get("auth"),
+			}),
+			{
+				defaultError: {
+					type: "basic",
+					name: copy("server:core.routes.email.resend.error.name"),
+					message: copy("server:core.routes.email.resend.error.message"),
+				},
 			},
-		})(context, {
-			id: Number.parseInt(id, 10),
-			authUser: c.get("auth"),
-		});
+		);
 		if (emailRes.error) throw new LucidError(emailRes.error);
 
 		c.status(200);

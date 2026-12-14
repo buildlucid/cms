@@ -11,7 +11,6 @@ import {
 	getUploadLimit,
 	type MediaActor,
 } from "../../../utils/media/index.js";
-import serviceWrapper from "../../../utils/services/service-wrapper.js";
 import type { ServiceFn } from "../../../utils/services/types.js";
 import resolveActorUser from "../../users/helpers/resolve-actor-user.js";
 import createMedia from "../create-single.js";
@@ -146,9 +145,7 @@ const importMedia: ServiceFn<
 	};
 
 	if (file?.type === "upload") {
-		const createdRes = await serviceWrapper(createMedia, {
-			transaction: true,
-		})(context, {
+		const createdRes = await createMedia(context, {
 			...details,
 			key: file.key,
 			fileName: entry.fileName,

@@ -5,8 +5,8 @@ import {
 	LucidError,
 	middleware,
 	openApi,
-	serviceWrapper,
 } from "@lucidcms/core";
+import { handleServiceResult } from "@lucidcms/core/extension";
 import {
 	EXPORT_PATH,
 	EXPORT_RATE_LIMIT,
@@ -42,14 +42,16 @@ const exportRoute = () =>
 			}),
 		},
 		handler: async ({ hono, context, input }) => {
-			const csv = await serviceWrapper(exportRecords, {
-				transaction: false,
-				defaultError: {
-					type: "basic",
-					name: copy("server:plugin.cookies.export.error.name"),
-					message: copy("server:plugin.cookies.export.error.message"),
+			const csv = await handleServiceResult(
+				exportRecords(context, { days: input.query.days }),
+				{
+					defaultError: {
+						type: "basic",
+						name: copy("server:plugin.cookies.export.error.name"),
+						message: copy("server:plugin.cookies.export.error.message"),
+					},
 				},
-			})(context, { days: input.query.days });
+			);
 			if (csv.error) throw new LucidError(csv.error);
 
 			return hono.json(

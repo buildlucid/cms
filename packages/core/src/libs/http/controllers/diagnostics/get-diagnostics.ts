@@ -2,7 +2,7 @@ import { createFactory } from "hono/factory";
 import { controllerSchemas } from "../../../../schemas/diagnostics.js";
 import { diagnosticServices } from "../../../../services/index.js";
 import { LucidError } from "../../../../utils/errors/index.js";
-import serviceWrapper from "../../../../utils/services/service-wrapper.js";
+import handleServiceResult from "../../../../utils/services/handle-service-result.js";
 import { copy } from "../../../i18n/index.js";
 import { Permissions } from "../../../permission/definitions.js";
 import authenticate from "../../middleware/authenticate.js";
@@ -28,17 +28,16 @@ const getDiagnosticsController = factory.createHandlers(
 	async (c) => {
 		const context = createServiceContext(c);
 
-		const diagnostics = await serviceWrapper(
-			diagnosticServices.getDiagnostics,
+		const diagnostics = await handleServiceResult(
+			diagnosticServices.getDiagnostics(context),
 			{
-				transaction: false,
 				defaultError: {
 					type: "basic",
 					name: copy("server:core.routes.diagnostics.fetch.error.name"),
 					message: copy("server:core.routes.diagnostics.fetch.error.message"),
 				},
 			},
-		)(context);
+		);
 		if (diagnostics.error) throw new LucidError(diagnostics.error);
 
 		c.header("Cache-Control", "private, no-store");

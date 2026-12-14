@@ -5,7 +5,6 @@ import {
 } from "../../../../libs/permission/readable-collections.js";
 import { defineCoreTool } from "../../../../libs/tools/define-tool.js";
 import { LucidError } from "../../../../utils/errors/index.js";
-import serviceWrapper from "../../../../utils/services/service-wrapper.js";
 import updateRequest from "./handler.js";
 import { inputSchema, outputSchema } from "./schema.js";
 
@@ -24,9 +23,7 @@ export const updateRequestAgentTool = (options: CollectionToolOptions = {}) =>
 			permissions: [],
 		},
 		handler: async ({ context, input, execution }) => {
-			const result = await serviceWrapper(updateRequest, {
-				transaction: true,
-			})(context, {
+			const result = await updateRequest(context, {
 				...input,
 				actor: execution.actor,
 				allowedCollectionKeys: getPermittedCollectionKeys(

@@ -2,7 +2,7 @@ import { createFactory } from "hono/factory";
 import { controllerSchemas } from "../../../../schemas/deploys.js";
 import { deployServices } from "../../../../services/index.js";
 import { LucidError } from "../../../../utils/errors/index.js";
-import serviceWrapper from "../../../../utils/services/service-wrapper.js";
+import handleServiceResult from "../../../../utils/services/handle-service-result.js";
 import { copy } from "../../../i18n/index.js";
 import authenticate from "../../middleware/authenticate.js";
 import validateCsrf from "../../middleware/validate-csrf.js";
@@ -32,13 +32,18 @@ const cancelRunController = factory.createHandlers(
 		const context = createServiceContext(c);
 
 		//* the service opens its own transaction once the host has answered
-		const result = await serviceWrapper(deployServices.cancelRun, {
-			transaction: false,
-			defaultError: {
-				type: "basic",
-				message: copy("server:core.deploys.run.cancel.failed"),
+		const result = await handleServiceResult(
+			deployServices.cancelRun(context, {
+				id: Number.parseInt(id, 10),
+				actor: c.get("auth"),
+			}),
+			{
+				defaultError: {
+					type: "basic",
+					message: copy("server:core.deploys.run.cancel.failed"),
+				},
 			},
-		})(context, { id: Number.parseInt(id, 10), actor: c.get("auth") });
+		);
 		if (result.error) throw new LucidError(result.error);
 
 		c.status(204);

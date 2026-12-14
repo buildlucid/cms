@@ -1,5 +1,6 @@
 import { Readable } from "node:stream";
-import { copy, defineRoute, LucidError, serviceWrapper } from "@lucidcms/core";
+import { copy, defineRoute, LucidError } from "@lucidcms/core";
+import { handleServiceResult } from "@lucidcms/core/extension";
 import { buildDownloadContentDisposition } from "@lucidcms/core/extension";
 import { stream } from "hono/streaming";
 import { STORAGE_DOWNLOAD_ROUTE, STORAGE_UPLOAD_ROUTE } from "../constants.js";
@@ -26,10 +27,15 @@ const routes = (pluginOptions: PluginOptions) => [
 		handler: async ({ hono, context, input }) => {
 			const query = input.query;
 
-			const downloadMedia = await serviceWrapper(
-				storageDownload(pluginOptions),
+			const downloadMedia = await handleServiceResult(
+				storageDownload(pluginOptions)(context, {
+					key: query.key,
+					token: query.token,
+					timestamp: query.timestamp,
+					fileName: query.fileName,
+					extension: query.extension,
+				}),
 				{
-					transaction: false,
 					defaultError: {
 						type: "basic",
 						name: copy(
@@ -40,13 +46,7 @@ const routes = (pluginOptions: PluginOptions) => [
 						),
 					},
 				},
-			)(context, {
-				key: query.key,
-				token: query.token,
-				timestamp: query.timestamp,
-				fileName: query.fileName,
-				extension: query.extension,
-			});
+			);
 			if (downloadMedia.error) throw new LucidError(downloadMedia.error);
 			if (!downloadMedia.data) {
 				throw new LucidError({
@@ -101,29 +101,31 @@ const routes = (pluginOptions: PluginOptions) => [
 		handler: async ({ hono, context, input }) => {
 			const query = input.query;
 
-			const uploadMedia = await serviceWrapper(storageUpload(pluginOptions), {
-				transaction: false,
-				defaultError: {
-					type: "basic",
-					name: copy(
-						"server:plugin.cloudflare.r2.routes.storage.upload.error.name",
-					),
-					message: copy(
-						"server:plugin.cloudflare.r2.routes.storage.upload.error.message",
-					),
+			const uploadMedia = await handleServiceResult(
+				storageUpload(pluginOptions)(context, {
+					key: query.key,
+					token: query.token,
+					timestamp: query.timestamp,
+					extension: query.extension,
+					size: Number(query.size),
+					contentType: hono.req.header("content-type") ?? undefined,
+					contentLength: hono.req.header("content-length")
+						? Number.parseInt(hono.req.header("content-length") as string, 10)
+						: undefined,
+					body: hono.req.raw.body,
+				}),
+				{
+					defaultError: {
+						type: "basic",
+						name: copy(
+							"server:plugin.cloudflare.r2.routes.storage.upload.error.name",
+						),
+						message: copy(
+							"server:plugin.cloudflare.r2.routes.storage.upload.error.message",
+						),
+					},
 				},
-			})(context, {
-				key: query.key,
-				token: query.token,
-				timestamp: query.timestamp,
-				extension: query.extension,
-				size: Number(query.size),
-				contentType: hono.req.header("content-type") ?? undefined,
-				contentLength: hono.req.header("content-length")
-					? Number.parseInt(hono.req.header("content-length") as string, 10)
-					: undefined,
-				body: hono.req.raw.body,
-			});
+			);
 			if (uploadMedia.error) throw new LucidError(uploadMedia.error);
 
 			hono.status(204);

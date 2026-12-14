@@ -2,7 +2,7 @@ import { createFactory } from "hono/factory";
 import { controllerSchemas } from "../../../../schemas/email.js";
 import { emailServices } from "../../../../services/index.js";
 import { LucidError } from "../../../../utils/errors/index.js";
-import serviceWrapper from "../../../../utils/services/service-wrapper.js";
+import handleServiceResult from "../../../../utils/services/handle-service-result.js";
 import { copy } from "../../../i18n/index.js";
 import { Permissions } from "../../../permission/definitions.js";
 import authenticate from "../../middleware/authenticate.js";
@@ -42,18 +42,20 @@ const getTransactionsController = factory.createHandlers(
 		);
 		const context = createServiceContext(c);
 
-		const transactions = await serviceWrapper(emailServices.getTransactions, {
-			transaction: false,
-			defaultError: {
-				type: "basic",
-				name: copy("server:core.routes.email.fetch.error.name"),
-				message: copy("server:core.routes.email.fetch.error.message"),
+		const transactions = await handleServiceResult(
+			emailServices.getTransactions(context, {
+				emailId: Number.parseInt(id, 10),
+				query: formattedQuery,
+				authUser: c.get("auth"),
+			}),
+			{
+				defaultError: {
+					type: "basic",
+					name: copy("server:core.routes.email.fetch.error.name"),
+					message: copy("server:core.routes.email.fetch.error.message"),
+				},
 			},
-		})(context, {
-			emailId: Number.parseInt(id, 10),
-			query: formattedQuery,
-			authUser: c.get("auth"),
-		});
+		);
 		if (transactions.error) throw new LucidError(transactions.error);
 
 		c.status(200);

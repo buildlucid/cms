@@ -1,7 +1,6 @@
 import z from "zod";
 import sendTestEmail from "../../../services/email/cli/send-test.js";
 import { LucidError } from "../../../utils/errors/index.js";
-import serviceWrapper from "../../../utils/services/service-wrapper.js";
 import isEmailSimulated from "../../email/is-simulated.js";
 import { EmailTransactionsRepository } from "../../repositories/index.js";
 import createTaskServiceContext from "./create-task-service-context.js";
@@ -16,9 +15,7 @@ const emailTestTask = defineRuntimeTask({
 			await context.connect(),
 		);
 
-		const sent = await serviceWrapper(sendTestEmail, {
-			transaction: true,
-		})(serviceContext, { to: input.to });
+		const sent = await sendTestEmail(serviceContext, { to: input.to });
 		if (sent.error) {
 			throw new LucidError({
 				message:

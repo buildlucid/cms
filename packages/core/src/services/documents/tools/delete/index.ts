@@ -3,7 +3,6 @@ import { getCollectionPermission } from "../../../../libs/permission/collection-
 import { getPermittedCollectionKeys } from "../../../../libs/permission/readable-collections.js";
 import { defineCoreTool } from "../../../../libs/tools/define-tool.js";
 import { LucidError } from "../../../../utils/errors/index.js";
-import serviceWrapper from "../../../../utils/services/service-wrapper.js";
 import writeChanges from "../helpers/write-changes.js";
 import type { DocumentWriteToolOptions } from "../types.js";
 import deleteDocument from "./handler.js";
@@ -42,9 +41,7 @@ export const deleteDocumentAgentTool = (
 			],
 		},
 		handler: async ({ context, input, execution }) => {
-			const result = await serviceWrapper(deleteDocument, {
-				transaction: true,
-			})(context, {
+			const result = await deleteDocument(context, {
 				input,
 				actor: execution.actor,
 				conversationId: execution.run.conversationId,

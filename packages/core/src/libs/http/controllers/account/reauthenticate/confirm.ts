@@ -6,7 +6,7 @@ import {
 	authServices,
 } from "../../../../../services/index.js";
 import { LucidError } from "../../../../../utils/errors/index.js";
-import serviceWrapper from "../../../../../utils/services/service-wrapper.js";
+import handleServiceResult from "../../../../../utils/services/handle-service-result.js";
 import { copy } from "../../../../i18n/index.js";
 import authenticate from "../../../middleware/authenticate.js";
 import rateLimiter from "../../../middleware/rate-limiter.js";
@@ -44,20 +44,19 @@ const reauthenticateController = factory.createHandlers(
 		const auth = c.get("auth");
 		const context = createServiceContext(c);
 
-		const reauthenticateRes = await serviceWrapper(
-			accountServices.reauthenticate,
+		const reauthenticateRes = await handleServiceResult(
+			accountServices.reauthenticate(context, {
+				userId: auth.id,
+				proof: proof,
+			}),
 			{
-				transaction: false,
 				defaultError: {
 					type: "basic",
 					name: copy("server:core.routes.reauthenticate.error.name"),
 					message: copy("server:core.routes.reauthenticate.error.message"),
 				},
 			},
-		)(context, {
-			userId: auth.id,
-			proof: proof,
-		});
+		);
 		if (reauthenticateRes.error) throw new LucidError(reauthenticateRes.error);
 
 		const [refreshRes, accessRes] = await Promise.all([

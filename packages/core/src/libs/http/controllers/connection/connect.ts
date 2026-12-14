@@ -9,7 +9,7 @@ import {
 import { getConnectionUrls } from "../../../../services/connection/helpers/urls.js";
 import { connectionServices } from "../../../../services/index.js";
 import { LucidError } from "../../../../utils/errors/index.js";
-import serviceWrapper from "../../../../utils/services/service-wrapper.js";
+import handleServiceResult from "../../../../utils/services/handle-service-result.js";
 import { copy } from "../../../i18n/index.js";
 import { Permissions } from "../../../permission/definitions.js";
 import authenticate from "../../middleware/authenticate.js";
@@ -41,14 +41,16 @@ const connectController = factory.createHandlers(
 		const context = createServiceContext(c);
 		const browserBinding = crypto.randomBytes(32).toString("base64url");
 
-		const result = await serviceWrapper(connectionServices.connect, {
-			transaction: false,
-			defaultError: {
-				type: "basic",
-				name: copy("server:core.connection.error.name"),
-				message: copy("server:core.connection.failed"),
+		const result = await handleServiceResult(
+			connectionServices.connect(context, { browserBinding }),
+			{
+				defaultError: {
+					type: "basic",
+					name: copy("server:core.connection.error.name"),
+					message: copy("server:core.connection.failed"),
+				},
 			},
-		})(context, { browserBinding });
+		);
 		if (result.error) throw new LucidError(result.error);
 
 		const callbackUrl = new URL(getConnectionUrls(context).callbackUrl);

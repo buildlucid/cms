@@ -1,7 +1,7 @@
 import { createFactory } from "hono/factory";
 import { mediaShareLinkServices } from "../../../../services/index.js";
 import { LucidError } from "../../../../utils/errors/index.js";
-import serviceWrapper from "../../../../utils/services/service-wrapper.js";
+import handleServiceResult from "../../../../utils/services/handle-service-result.js";
 import { copy } from "../../../i18n/index.js";
 import { Permissions } from "../../../permission/definitions.js";
 import authenticate from "../../middleware/authenticate.js";
@@ -25,18 +25,20 @@ const deleteAllController = factory.createHandlers(
 	async (c) => {
 		const context = createServiceContext(c);
 
-		const deleteRes = await serviceWrapper(mediaShareLinkServices.deleteAll, {
-			transaction: true,
-			defaultError: {
-				type: "basic",
-				name: copy(
-					"server:core.routes.media.share.links.delete.all.system.error.message",
-				),
-				message: copy(
-					"server:core.routes.media.share.links.delete.all.system.error.message",
-				),
+		const deleteRes = await handleServiceResult(
+			mediaShareLinkServices.deleteAll(context),
+			{
+				defaultError: {
+					type: "basic",
+					name: copy(
+						"server:core.routes.media.share.links.delete.all.system.error.message",
+					),
+					message: copy(
+						"server:core.routes.media.share.links.delete.all.system.error.message",
+					),
+				},
 			},
-		})(context);
+		);
 		if (deleteRes.error) throw new LucidError(deleteRes.error);
 
 		c.status(204);

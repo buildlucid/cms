@@ -2,7 +2,7 @@ import { createFactory } from "hono/factory";
 import { controllerSchemas } from "../../../../schemas/agent.js";
 import { agentServices } from "../../../../services/index.js";
 import { LucidError } from "../../../../utils/errors/index.js";
-import serviceWrapper from "../../../../utils/services/service-wrapper.js";
+import handleServiceResult from "../../../../utils/services/handle-service-result.js";
 import { copy } from "../../../i18n/index.js";
 import agentAccess from "../../middleware/agent-access.js";
 import authenticate from "../../middleware/authenticate.js";
@@ -45,25 +45,27 @@ const sendMessageController = factory.createHandlers(
 		const streaming =
 			c.req.header("accept")?.includes("text/event-stream") === true;
 
-		const run = await serviceWrapper(agentServices.submitInput, {
-			transaction: false,
-			defaultError: {
-				type: "basic",
-				name: copy("server:core.routes.agent.error.name"),
-				message: copy("server:core.routes.agent.error.message"),
+		const run = await handleServiceResult(
+			agentServices.submitInput(context, {
+				conversationId: param.id,
+				userId: c.get("auth").id,
+				auth: c.get("auth"),
+				dispatch: !streaming,
+				text: body.text,
+				references: body.references,
+				screen: body.screen,
+				timezone: body.timezone,
+				delivery: body.delivery,
+				inputId: body.inputId,
+			}),
+			{
+				defaultError: {
+					type: "basic",
+					name: copy("server:core.routes.agent.error.name"),
+					message: copy("server:core.routes.agent.error.message"),
+				},
 			},
-		})(context, {
-			conversationId: param.id,
-			userId: c.get("auth").id,
-			auth: c.get("auth"),
-			dispatch: !streaming,
-			text: body.text,
-			references: body.references,
-			screen: body.screen,
-			timezone: body.timezone,
-			delivery: body.delivery,
-			inputId: body.inputId,
-		});
+		);
 		if (run.error) throw new LucidError(run.error);
 
 		const runId = run.data.runId;

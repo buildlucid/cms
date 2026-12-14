@@ -2,7 +2,7 @@ import { createFactory } from "hono/factory";
 import { controllerSchemas } from "../../../../schemas/agent.js";
 import { agentServices } from "../../../../services/index.js";
 import { LucidError } from "../../../../utils/errors/index.js";
-import serviceWrapper from "../../../../utils/services/service-wrapper.js";
+import handleServiceResult from "../../../../utils/services/handle-service-result.js";
 import { copy } from "../../../i18n/index.js";
 import agentAccess from "../../middleware/agent-access.js";
 import authenticate from "../../middleware/authenticate.js";
@@ -36,18 +36,20 @@ const updateInputController = factory.createHandlers(
 		const body = c.req.valid("json");
 		const param = c.req.valid("param");
 
-		const result = await serviceWrapper(agentServices.updateInput, {
-			transaction: false,
-			defaultError: {
-				type: "basic",
-				name: copy("server:core.routes.agent.error.name"),
-				message: copy("server:core.routes.agent.error.message"),
+		const result = await handleServiceResult(
+			agentServices.updateInput(context, {
+				conversationId: param.id,
+				userId: c.get("auth").id,
+				action: body,
+			}),
+			{
+				defaultError: {
+					type: "basic",
+					name: copy("server:core.routes.agent.error.name"),
+					message: copy("server:core.routes.agent.error.message"),
+				},
 			},
-		})(context, {
-			conversationId: param.id,
-			userId: c.get("auth").id,
-			action: body,
-		});
+		);
 		if (result.error) throw new LucidError(result.error);
 
 		return c.body(null, 204);

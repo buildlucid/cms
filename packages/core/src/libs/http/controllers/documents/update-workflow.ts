@@ -2,7 +2,7 @@ import { createFactory } from "hono/factory";
 import { controllerSchemas } from "../../../../schemas/documents.js";
 import { documentWorkflowServices } from "../../../../services/index.js";
 import { LucidError } from "../../../../utils/errors/index.js";
-import serviceWrapper from "../../../../utils/services/service-wrapper.js";
+import handleServiceResult from "../../../../utils/services/handle-service-result.js";
 import { copy } from "../../../i18n/index.js";
 import authenticate from "../../middleware/authenticate.js";
 import collectionPermissions from "../../middleware/collection-permissions.js";
@@ -38,10 +38,16 @@ const updateWorkflowController = factory.createHandlers(
 		const { stage, assigneeIds, versionId } = c.req.valid("json");
 		const context = createServiceContext(c);
 
-		const workflow = await serviceWrapper(
-			documentWorkflowServices.updateSingle,
+		const workflow = await handleServiceResult(
+			documentWorkflowServices.updateSingle(context, {
+				collectionKey,
+				documentId: Number.parseInt(id, 10),
+				versionId,
+				stage,
+				assigneeIds,
+				user: c.get("auth"),
+			}),
 			{
-				transaction: true,
 				defaultError: {
 					type: "basic",
 					name: copy("server:core.routes.document.workflow.update.error.name"),
@@ -50,14 +56,7 @@ const updateWorkflowController = factory.createHandlers(
 					),
 				},
 			},
-		)(context, {
-			collectionKey,
-			documentId: Number.parseInt(id, 10),
-			versionId,
-			stage,
-			assigneeIds,
-			user: c.get("auth"),
-		});
+		);
 		if (workflow.error) throw new LucidError(workflow.error);
 
 		c.status(204);

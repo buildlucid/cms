@@ -4,7 +4,7 @@ import constants from "../../../../constants/constants.js";
 import { controllerSchemas } from "../../../../schemas/share.js";
 import { mediaShareLinkServices } from "../../../../services/index.js";
 import { LucidError } from "../../../../utils/errors/index.js";
-import serviceWrapper from "../../../../utils/services/service-wrapper.js";
+import handleServiceResult from "../../../../utils/services/handle-service-result.js";
 import createAuthCookieName from "../../../../utils/share-link/auth-cookie.js";
 import rateLimiter from "../../middleware/rate-limiter.js";
 import validate from "../../middleware/validate.js";
@@ -39,15 +39,12 @@ const getShareAccessController = factory.createHandlers(
 		const context = createServiceContext(c);
 		const sessionCookie = getCookie(c, createAuthCookieName(token));
 
-		const accessRes = await serviceWrapper(
-			mediaShareLinkServices.getShareAccess,
-			{
-				transaction: false,
-			},
-		)(context, {
-			token,
-			sessionCookie,
-		});
+		const accessRes = await handleServiceResult(
+			mediaShareLinkServices.getShareAccess(context, {
+				token,
+				sessionCookie,
+			}),
+		);
 		if (accessRes.error) throw new LucidError(accessRes.error);
 
 		c.status(200);

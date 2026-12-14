@@ -2,7 +2,7 @@ import { createFactory } from "hono/factory";
 import { controllerSchemas } from "../../../../schemas/media.js";
 import { mediaServices } from "../../../../services/index.js";
 import { LucidError } from "../../../../utils/errors/index.js";
-import serviceWrapper from "../../../../utils/services/service-wrapper.js";
+import handleServiceResult from "../../../../utils/services/handle-service-result.js";
 import { copy } from "../../../i18n/index.js";
 import authenticate from "../../middleware/authenticate.js";
 import validate from "../../middleware/validate.js";
@@ -38,17 +38,19 @@ const getMultipleController = factory.createHandlers(
 			},
 		);
 
-		const media = await serviceWrapper(mediaServices.getMultiple, {
-			transaction: false,
-			defaultError: {
-				type: "basic",
-				name: copy("server:core.routes.media.fetch.error.name"),
-				message: copy("server:core.routes.media.fetch.error.message"),
+		const media = await handleServiceResult(
+			mediaServices.getMultiple(context, {
+				query: formattedQuery,
+				actor: { type: "user", user: c.get("auth") },
+			}),
+			{
+				defaultError: {
+					type: "basic",
+					name: copy("server:core.routes.media.fetch.error.name"),
+					message: copy("server:core.routes.media.fetch.error.message"),
+				},
 			},
-		})(context, {
-			query: formattedQuery,
-			actor: { type: "user", user: c.get("auth") },
-		});
+		);
 		if (media.error) throw new LucidError(media.error);
 
 		c.status(200);

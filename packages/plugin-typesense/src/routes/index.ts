@@ -5,8 +5,8 @@ import {
 	LucidError,
 	middleware,
 	openApi,
-	serviceWrapper,
 } from "@lucidcms/core";
+import { handleServiceResult } from "@lucidcms/core/extension";
 import {
 	REBUILD_RATE_LIMIT,
 	REBUILD_RATE_LIMIT_WINDOW_MS,
@@ -48,19 +48,21 @@ const routes = (options: ResolvedOptions, job: SyncJob) => [
 			parameters: openApi.parameters({ headers: { csrf: true } }),
 		},
 		handler: async ({ hono, context, toolkit }) => {
-			const queued = await serviceWrapper(queueRebuilds, {
-				transaction: false,
-				defaultError: {
-					type: "basic",
-					name: copy("server:plugin.typesense.rebuild.error.name"),
-					message: copy("server:plugin.typesense.rebuild.error.message"),
+			const queued = await handleServiceResult(
+				queueRebuilds(context, {
+					options,
+					job,
+					toolkit,
+					actor: { type: "user", userId: hono.get("auth").id },
+				}),
+				{
+					defaultError: {
+						type: "basic",
+						name: copy("server:plugin.typesense.rebuild.error.name"),
+						message: copy("server:plugin.typesense.rebuild.error.message"),
+					},
 				},
-			})(context, {
-				options,
-				job,
-				toolkit,
-				actor: { type: "user", userId: hono.get("auth").id },
-			});
+			);
 			if (queued.error) throw new LucidError(queued.error);
 
 			hono.status(202);
@@ -85,14 +87,16 @@ const routes = (options: ResolvedOptions, job: SyncJob) => [
 			}),
 		},
 		handler: async ({ hono, context }) => {
-			const statuses = await serviceWrapper(getStatuses, {
-				transaction: false,
-				defaultError: {
-					type: "basic",
-					name: copy("server:plugin.typesense.status.error.name"),
-					message: copy("server:plugin.typesense.status.error.message"),
+			const statuses = await handleServiceResult(
+				getStatuses(context, { options }),
+				{
+					defaultError: {
+						type: "basic",
+						name: copy("server:plugin.typesense.status.error.name"),
+						message: copy("server:plugin.typesense.status.error.message"),
+					},
 				},
-			})(context, { options });
+			);
 			if (statuses.error) throw new LucidError(statuses.error);
 
 			return hono.json(formatApiResponse(hono, { data: statuses.data }));

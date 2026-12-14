@@ -2,7 +2,7 @@ import { createFactory } from "hono/factory";
 import { controllerSchemas } from "../../../../schemas/documents.js";
 import { documentServices } from "../../../../services/index.js";
 import { LucidError } from "../../../../utils/errors/index.js";
-import serviceWrapper from "../../../../utils/services/service-wrapper.js";
+import handleServiceResult from "../../../../utils/services/handle-service-result.js";
 import { copy } from "../../../i18n/index.js";
 import authenticate from "../../middleware/authenticate.js";
 import collectionPermissions from "../../middleware/collection-permissions.js";
@@ -35,21 +35,20 @@ const deleteSinglePermanentlyController = factory.createHandlers(
 		const { collectionKey, id } = c.req.valid("param");
 		const context = createServiceContext(c);
 
-		const deleteSinglePermanently = await serviceWrapper(
-			documentServices.deleteSinglePermanently,
+		const deleteSinglePermanently = await handleServiceResult(
+			documentServices.deleteSinglePermanently(context, {
+				id: Number.parseInt(id, 10),
+				collectionKey: collectionKey,
+				userId: c.get("auth").id,
+			}),
 			{
-				transaction: true,
 				defaultError: {
 					type: "basic",
 					name: copy("server:core.routes.document.delete.error.name"),
 					message: copy("server:core.routes.document.delete.error.message"),
 				},
 			},
-		)(context, {
-			id: Number.parseInt(id, 10),
-			collectionKey: collectionKey,
-			userId: c.get("auth").id,
-		});
+		);
 		if (deleteSinglePermanently.error)
 			throw new LucidError(deleteSinglePermanently.error);
 

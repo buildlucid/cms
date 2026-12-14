@@ -3,7 +3,7 @@ import constants from "../../../../constants/constants.js";
 import { controllerSchemas } from "../../../../schemas/account.js";
 import { accountServices } from "../../../../services/index.js";
 import { LucidError } from "../../../../utils/errors/index.js";
-import serviceWrapper from "../../../../utils/services/service-wrapper.js";
+import handleServiceResult from "../../../../utils/services/handle-service-result.js";
 import { copy } from "../../../i18n/index.js";
 import rateLimiter from "../../middleware/rate-limiter.js";
 import softAuthenticate from "../../middleware/soft-authenticate.js";
@@ -47,19 +47,18 @@ const sendResetPasswordController = factory.createHandlers(
 		const { email } = c.req.valid("json");
 		const context = createServiceContext(c);
 
-		const resetPassword = await serviceWrapper(
-			accountServices.sendResetPassword,
+		const resetPassword = await handleServiceResult(
+			accountServices.sendResetPassword(context, {
+				email: email,
+			}),
 			{
-				transaction: true,
 				defaultError: {
 					type: "basic",
 					name: copy("server:core.routes.send.password.reset.error.name"),
 					message: copy("server:core.routes.send.password.reset.error.message"),
 				},
 			},
-		)(context, {
-			email: email,
-		});
+		);
 
 		if (resetPassword.error) throw new LucidError(resetPassword.error);
 

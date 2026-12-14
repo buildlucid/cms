@@ -2,7 +2,7 @@ import { createFactory } from "hono/factory";
 import { controllerSchemas } from "../../../../schemas/account.js";
 import { accountServices } from "../../../../services/index.js";
 import { LucidError } from "../../../../utils/errors/index.js";
-import serviceWrapper from "../../../../utils/services/service-wrapper.js";
+import handleServiceResult from "../../../../utils/services/handle-service-result.js";
 import { copy } from "../../../i18n/index.js";
 import validateCsrf from "../../middleware/validate-csrf.js";
 import validate from "../../middleware/validate.js";
@@ -30,10 +30,11 @@ const confirmEmailChangeController = factory.createHandlers(
 		const { token } = c.req.valid("param");
 		const context = createServiceContext(c);
 
-		const confirmEmailChange = await serviceWrapper(
-			accountServices.confirmEmailChange,
+		const confirmEmailChange = await handleServiceResult(
+			accountServices.confirmEmailChange(context, {
+				token,
+			}),
 			{
-				transaction: true,
 				defaultError: {
 					type: "basic",
 					name: copy("server:core.routes.confirm.email.change.error.name"),
@@ -42,9 +43,7 @@ const confirmEmailChangeController = factory.createHandlers(
 					),
 				},
 			},
-		)(context, {
-			token,
-		});
+		);
 
 		if (confirmEmailChange.error) {
 			throw new LucidError(confirmEmailChange.error);

@@ -2,7 +2,7 @@ import { createFactory } from "hono/factory";
 import { controllerSchemas } from "../../../../schemas/deploys.js";
 import { deployServices } from "../../../../services/index.js";
 import { LucidError } from "../../../../utils/errors/index.js";
-import serviceWrapper from "../../../../utils/services/service-wrapper.js";
+import handleServiceResult from "../../../../utils/services/handle-service-result.js";
 import { copy } from "../../../i18n/index.js";
 import authenticate from "../../middleware/authenticate.js";
 import openApi from "../../openapi/index.js";
@@ -25,13 +25,15 @@ const getMultipleController = factory.createHandlers(
 	async (c) => {
 		const context = createServiceContext(c);
 
-		const deploys = await serviceWrapper(deployServices.getMultiple, {
-			transaction: false,
-			defaultError: {
-				type: "basic",
-				message: copy("server:core.deploys.fetch.failed"),
+		const deploys = await handleServiceResult(
+			deployServices.getMultiple(context, { actor: c.get("auth") }),
+			{
+				defaultError: {
+					type: "basic",
+					message: copy("server:core.deploys.fetch.failed"),
+				},
 			},
-		})(context, { actor: c.get("auth") });
+		);
 		if (deploys.error) throw new LucidError(deploys.error);
 
 		c.status(200);

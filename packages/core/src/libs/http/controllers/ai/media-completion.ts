@@ -2,7 +2,7 @@ import { createFactory } from "hono/factory";
 import { controllerSchemas } from "../../../../schemas/ai.js";
 import { aiServices } from "../../../../services/index.js";
 import { LucidError } from "../../../../utils/errors/index.js";
-import serviceWrapper from "../../../../utils/services/service-wrapper.js";
+import handleServiceResult from "../../../../utils/services/handle-service-result.js";
 import { mediaGenerationPermissions } from "../../../config/ai-features.js";
 import { copy } from "../../../i18n/index.js";
 import authenticate from "../../middleware/authenticate.js";
@@ -34,17 +34,19 @@ const mediaCompletionController = factory.createHandlers(
 		const params = c.req.valid("param");
 		const context = createServiceContext(c);
 
-		const completionRes = await serviceWrapper(aiServices.mediaCompletion, {
-			transaction: false,
-			defaultError: {
-				type: "basic",
-				name: copy("server:core.routes.ai.generate.error.name"),
-				message: copy("server:core.routes.ai.generate.error.message"),
+		const completionRes = await handleServiceResult(
+			aiServices.mediaCompletion(context, {
+				requestId: params.id,
+				user: c.get("auth"),
+			}),
+			{
+				defaultError: {
+					type: "basic",
+					name: copy("server:core.routes.ai.generate.error.name"),
+					message: copy("server:core.routes.ai.generate.error.message"),
+				},
 			},
-		})(context, {
-			requestId: params.id,
-			user: c.get("auth"),
-		});
+		);
 		if (completionRes.error) throw new LucidError(completionRes.error);
 
 		const isPending =

@@ -2,7 +2,7 @@ import { createFactory } from "hono/factory";
 import { controllerSchemas } from "../../../../schemas/documents.js";
 import { documentServices } from "../../../../services/index.js";
 import { LucidError } from "../../../../utils/errors/index.js";
-import serviceWrapper from "../../../../utils/services/service-wrapper.js";
+import handleServiceResult from "../../../../utils/services/handle-service-result.js";
 import { copy } from "../../../i18n/index.js";
 import authenticate from "../../middleware/authenticate.js";
 import collectionPermissions from "../../middleware/collection-permissions.js";
@@ -41,21 +41,23 @@ const getEditorRefsController = factory.createHandlers(
 		const { collectionKey } = c.req.valid("param");
 		const context = createServiceContext(c);
 
-		const refsRes = await serviceWrapper(documentServices.getEditorRefs, {
-			transaction: false,
-			defaultError: {
-				type: "basic",
-				name: copy("server:core.routes.document.fetch.error.name"),
-				message: copy("server:core.routes.document.fetch.error.message"),
+		const refsRes = await handleServiceResult(
+			documentServices.getEditorRefs(context, {
+				collectionKey,
+				user: c.get("auth"),
+				documents: body.documents ?? [],
+				media: body.media ?? [],
+				users: body.users ?? [],
+				emails: body.emails ?? [],
+			}),
+			{
+				defaultError: {
+					type: "basic",
+					name: copy("server:core.routes.document.fetch.error.name"),
+					message: copy("server:core.routes.document.fetch.error.message"),
+				},
 			},
-		})(context, {
-			collectionKey,
-			user: c.get("auth"),
-			documents: body.documents ?? [],
-			media: body.media ?? [],
-			users: body.users ?? [],
-			emails: body.emails ?? [],
-		});
+		);
 		if (refsRes.error) throw new LucidError(refsRes.error);
 
 		c.status(200);

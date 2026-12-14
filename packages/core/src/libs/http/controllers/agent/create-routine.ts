@@ -2,7 +2,7 @@ import { createFactory } from "hono/factory";
 import { controllerSchemas } from "../../../../schemas/agent.js";
 import { agentServices } from "../../../../services/index.js";
 import { LucidError } from "../../../../utils/errors/index.js";
-import serviceWrapper from "../../../../utils/services/service-wrapper.js";
+import handleServiceResult from "../../../../utils/services/handle-service-result.js";
 import { copy } from "../../../i18n/index.js";
 import agentAccess from "../../middleware/agent-access.js";
 import authenticate from "../../middleware/authenticate.js";
@@ -34,25 +34,27 @@ const createRoutineController = factory.createHandlers(
 		const context = createServiceContext(c);
 		const body = c.req.valid("json");
 
-		const routine = await serviceWrapper(agentServices.createRoutine, {
-			transaction: true,
-			defaultError: {
-				type: "basic",
-				name: copy("server:core.routes.agent.error.name"),
-				message: copy("server:core.routes.agent.error.message"),
+		const routine = await handleServiceResult(
+			agentServices.createRoutine(context, {
+				userId: c.get("auth").id,
+				agentKey: body.agentKey,
+				label: body.label,
+				instructions: body.instructions,
+				schedule: body.schedule,
+				events: body.events,
+				enabled: body.enabled,
+				toolSettings: body.toolSettings,
+				modelSelection: body.modelSelection,
+				conversationMode: body.conversationMode,
+			}),
+			{
+				defaultError: {
+					type: "basic",
+					name: copy("server:core.routes.agent.error.name"),
+					message: copy("server:core.routes.agent.error.message"),
+				},
 			},
-		})(context, {
-			userId: c.get("auth").id,
-			agentKey: body.agentKey,
-			label: body.label,
-			instructions: body.instructions,
-			schedule: body.schedule,
-			events: body.events,
-			enabled: body.enabled,
-			toolSettings: body.toolSettings,
-			modelSelection: body.modelSelection,
-			conversationMode: body.conversationMode,
-		});
+		);
 		if (routine.error) throw new LucidError(routine.error);
 
 		c.status(201);

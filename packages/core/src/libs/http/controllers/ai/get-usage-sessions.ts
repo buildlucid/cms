@@ -2,7 +2,7 @@ import { createFactory } from "hono/factory";
 import { controllerSchemas } from "../../../../schemas/ai.js";
 import { aiServices } from "../../../../services/index.js";
 import { LucidError } from "../../../../utils/errors/index.js";
-import serviceWrapper from "../../../../utils/services/service-wrapper.js";
+import handleServiceResult from "../../../../utils/services/handle-service-result.js";
 import { copy } from "../../../i18n/index.js";
 import { Permissions } from "../../../permission/definitions.js";
 import authenticate from "../../middleware/authenticate.js";
@@ -39,17 +39,19 @@ const getUsageSessionsController = factory.createHandlers(
 		);
 		const context = createServiceContext(c);
 
-		const sessions = await serviceWrapper(aiServices.getUsageSessions, {
-			transaction: false,
-			defaultError: {
-				type: "basic",
-				name: copy("server:core.routes.ai.usage.fetch.error.name"),
-				message: copy("server:core.routes.ai.usage.fetch.error.message"),
+		const sessions = await handleServiceResult(
+			aiServices.getUsageSessions(context, {
+				query: formattedQuery,
+				viewerId: c.get("auth").id,
+			}),
+			{
+				defaultError: {
+					type: "basic",
+					name: copy("server:core.routes.ai.usage.fetch.error.name"),
+					message: copy("server:core.routes.ai.usage.fetch.error.message"),
+				},
 			},
-		})(context, {
-			query: formattedQuery,
-			viewerId: c.get("auth").id,
-		});
+		);
 		if (sessions.error) throw new LucidError(sessions.error);
 
 		c.status(200);

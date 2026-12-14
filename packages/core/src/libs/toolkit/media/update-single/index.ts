@@ -22,15 +22,11 @@ const updateSingle = (
 		schema: inputSchema,
 		input,
 		handler: async ({ actor, ...data }) => {
-			const [
-				{ default: resolveActorUser },
-				{ default: serviceWrapper },
-				{ default: updateSingleMedia },
-			] = await Promise.all([
-				import("../../../../services/users/helpers/resolve-actor-user.js"),
-				import("../../../../utils/services/service-wrapper.js"),
-				import("../../../../services/media/update-single.js"),
-			]);
+			const [{ default: resolveActorUser }, { default: updateSingleMedia }] =
+				await Promise.all([
+					import("../../../../services/users/helpers/resolve-actor-user.js"),
+					import("../../../../services/media/update-single.js"),
+				]);
 
 			const userRes = await resolveActorUser(context, { actor });
 			if (userRes.error) return userRes;
@@ -51,9 +47,7 @@ const updateSingle = (
 
 			const user = userRes.data;
 
-			const result = await serviceWrapper(updateSingleMedia, {
-				transaction: true,
-			})(context, {
+			const result = await updateSingleMedia(context, {
 				...data,
 				actor: user.id === null ? { type: "internal" } : { type: "user", user },
 				userId: user.id,

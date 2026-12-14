@@ -2,7 +2,6 @@ import { copy } from "../../../../libs/i18n/index.js";
 import { Permissions } from "../../../../libs/permission/definitions.js";
 import { defineCoreTool } from "../../../../libs/tools/define-tool.js";
 import { LucidError } from "../../../../utils/errors/index.js";
-import serviceWrapper from "../../../../utils/services/service-wrapper.js";
 import { addMediaToLibraryToolKey } from "./constants.js";
 import addMediaToLibrary from "./handler.js";
 import { inputSchema, outputSchema } from "./schema.js";
@@ -27,9 +26,10 @@ export const addMediaToLibraryAgentTool = () =>
 				),
 		},
 		handler: async ({ context, input, execution }) => {
-			const result = await serviceWrapper(addMediaToLibrary, {
-				transaction: true,
-			})(context, { input, authority: execution.authority });
+			const result = await addMediaToLibrary(context, {
+				input,
+				authority: execution.authority,
+			});
 			if (result.error) throw new LucidError(result.error);
 
 			return {

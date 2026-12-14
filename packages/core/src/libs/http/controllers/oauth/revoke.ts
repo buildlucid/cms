@@ -7,7 +7,7 @@ import {
 } from "../../../../schemas/oauth.js";
 import { oauthServices } from "../../../../services/index.js";
 import type { LucidHonoContext } from "../../../../types/hono.js";
-import serviceWrapper from "../../../../utils/services/service-wrapper.js";
+import handleServiceResult from "../../../../utils/services/handle-service-result.js";
 import { oauthFormatter } from "../../../formatters/index.js";
 import rateLimiter from "../../middleware/rate-limiter.js";
 import openApi from "../../openapi/index.js";
@@ -118,10 +118,10 @@ const revokeController = factory.createHandlers(
 			);
 		}
 
-		const clientRes = await serviceWrapper(oauthServices.authenticateClient, {
-			transaction: false,
-			defaultError: { type: "authorization" },
-		})(context, credentials);
+		const clientRes = await handleServiceResult(
+			oauthServices.authenticateClient(context, credentials),
+			{ defaultError: { type: "authorization" } },
+		);
 		if (clientRes.error) {
 			c.header("Cache-Control", "no-store");
 			c.header("Pragma", "no-cache");
@@ -136,13 +136,13 @@ const revokeController = factory.createHandlers(
 			);
 		}
 
-		const result = await serviceWrapper(oauthServices.revokeToken, {
-			transaction: true,
-			defaultError: { type: "basic" },
-		})(context, {
-			token: parsed.data.token,
-			clientId: clientRes.data.clientId,
-		});
+		const result = await handleServiceResult(
+			oauthServices.revokeToken(context, {
+				token: parsed.data.token,
+				clientId: clientRes.data.clientId,
+			}),
+			{ defaultError: { type: "basic" } },
+		);
 		if (result.error) {
 			c.header("Cache-Control", "no-store");
 			c.header("Pragma", "no-cache");

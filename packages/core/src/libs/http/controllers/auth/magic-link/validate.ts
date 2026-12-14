@@ -3,7 +3,7 @@ import constants from "../../../../../constants/constants.js";
 import { controllerSchemas } from "../../../../../schemas/auth.js";
 import { authServices } from "../../../../../services/index.js";
 import { LucidError } from "../../../../../utils/errors/index.js";
-import serviceWrapper from "../../../../../utils/services/service-wrapper.js";
+import handleServiceResult from "../../../../../utils/services/handle-service-result.js";
 import { copy } from "../../../../i18n/index.js";
 import rateLimiter from "../../../middleware/rate-limiter.js";
 import validate from "../../../middleware/validate.js";
@@ -39,16 +39,18 @@ const validateMagicLinkController = factory.createHandlers(
 		c.header("Cache-Control", "private, no-store");
 		c.header("Referrer-Policy", "no-referrer");
 
-		const validateRes = await serviceWrapper(authServices.magicLink.validate, {
-			transaction: false,
-			defaultError: {
-				type: "basic",
-				name: copy("server:core.errors.default.name"),
-				message: copy("server:core.errors.default.message"),
+		const validateRes = await handleServiceResult(
+			authServices.magicLink.validate(context, {
+				token: token,
+			}),
+			{
+				defaultError: {
+					type: "basic",
+					name: copy("server:core.errors.default.name"),
+					message: copy("server:core.errors.default.message"),
+				},
 			},
-		})(context, {
-			token: token,
-		});
+		);
 		if (validateRes.error) throw new LucidError(validateRes.error);
 
 		c.status(200);

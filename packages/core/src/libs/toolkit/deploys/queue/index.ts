@@ -17,13 +17,10 @@ const queue = (
 		schema: inputSchema,
 		input,
 		handler: async ({ key }) => {
-			const [{ default: serviceWrapper }, { default: queueDeploy }] =
-				await Promise.all([
-					import("../../../../utils/services/service-wrapper.js"),
-					import("../../../../services/deploys/queue.js"),
-				]);
+			const { default: queueDeploy } =
+				await import("../../../../services/deploys/queue.js");
 
-			return serviceWrapper(queueDeploy, { transaction: true })(context, {
+			return queueDeploy(context, {
 				key,
 			});
 		},

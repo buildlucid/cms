@@ -5,7 +5,7 @@ import {
 import type { AgentRunStart } from "../../../libs/agent/types.js";
 import { copy } from "../../../libs/i18n/index.js";
 import LucidError from "../../../utils/errors/lucid-error.js";
-import serviceWrapper from "../../../utils/services/service-wrapper.js";
+import handleServiceResult from "../../../utils/services/handle-service-result.js";
 import type { ServiceContext } from "../../../utils/services/types.js";
 import executeRunSlice from "./execute-run-slice.js";
 
@@ -20,15 +20,15 @@ const executeHostedRun = async (
 		: startRunStream(context.config, input.runId);
 
 	try {
-		const result = await serviceWrapper(executeRunSlice, {
-			transaction: false,
-			logError: true,
-		})(context, {
-			...input,
-			emit: async (event) => {
-				stream.publish(event);
-			},
-		});
+		const result = await handleServiceResult(
+			executeRunSlice(context, {
+				...input,
+				emit: async (event) => {
+					stream.publish(event);
+				},
+			}),
+			{ logError: true },
+		);
 		if (!result.error) return;
 
 		const message = context.translate(

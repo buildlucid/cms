@@ -1,4 +1,4 @@
-import { copy, serviceWrapper } from "@lucidcms/core";
+import { copy } from "@lucidcms/core";
 import { createToolkit } from "@lucidcms/core/toolkit";
 import type { ServiceFn } from "@lucidcms/core/types";
 import { spam } from "../../constants.js";
@@ -117,10 +117,7 @@ const submitForm: ServiceFn<
 	if (before.error) return before;
 
 	//* isolated, so a failure undoes all of it even inside a transaction the caller goes on to commit
-	return serviceWrapper(storeSubmission, {
-		transaction: true,
-		isolate: true,
-	})(context, {
+	return storeSubmission(context, {
 		form,
 		values: before.data.values,
 		accepted: files.accepted,

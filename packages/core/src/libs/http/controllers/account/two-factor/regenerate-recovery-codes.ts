@@ -3,7 +3,7 @@ import constants from "../../../../../constants/constants.js";
 import { controllerSchemas } from "../../../../../schemas/account.js";
 import { accountServices } from "../../../../../services/index.js";
 import { LucidError } from "../../../../../utils/errors/index.js";
-import serviceWrapper from "../../../../../utils/services/service-wrapper.js";
+import handleServiceResult from "../../../../../utils/services/handle-service-result.js";
 import { copy } from "../../../../i18n/index.js";
 import authenticate from "../../../middleware/authenticate.js";
 import rateLimiter from "../../../middleware/rate-limiter.js";
@@ -47,20 +47,19 @@ const regenerateRecoveryCodesController = factory.createHandlers(
 		const auth = c.get("auth");
 		const context = createServiceContext(c);
 
-		const regenerateRes = await serviceWrapper(
-			accountServices.regenerateRecoveryCodes,
+		const regenerateRes = await handleServiceResult(
+			accountServices.regenerateRecoveryCodes(context, {
+				userId: auth.id,
+				proof: proof,
+			}),
 			{
-				transaction: true,
 				defaultError: {
 					type: "basic",
 					name: copy("server:core.routes.two.factor.error.name"),
 					message: copy("server:core.routes.two.factor.error.message"),
 				},
 			},
-		)(context, {
-			userId: auth.id,
-			proof: proof,
-		});
+		);
 		if (regenerateRes.error) throw new LucidError(regenerateRes.error);
 
 		c.header("Cache-Control", "private, no-store");

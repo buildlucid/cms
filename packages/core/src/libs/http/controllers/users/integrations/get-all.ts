@@ -5,7 +5,7 @@ import {
 } from "../../../../../schemas/integrations.js";
 import { integrationServices } from "../../../../../services/index.js";
 import { LucidError } from "../../../../../utils/errors/index.js";
-import serviceWrapper from "../../../../../utils/services/service-wrapper.js";
+import handleServiceResult from "../../../../../utils/services/handle-service-result.js";
 import { copy } from "../../../../i18n/index.js";
 import { Permissions } from "../../../../permission/definitions.js";
 import hasAccess from "../../../../permission/has-access.js";
@@ -52,17 +52,19 @@ const getAllController = factory.createHandlers(
 			controllerSchemas.getAll.query.formatted,
 		);
 		const context = createServiceContext(c);
-		const getAllRes = await serviceWrapper(integrationServices.getAll, {
-			transaction: false,
-			defaultError: {
-				type: "basic",
-				name: copy("server:core.routes.integrations.fetch.error.name"),
-				message: copy("server:core.routes.integrations.fetch.error.message"),
+		const getAllRes = await handleServiceResult(
+			integrationServices.getAll(context, {
+				query: formattedQuery,
+				userId,
+			}),
+			{
+				defaultError: {
+					type: "basic",
+					name: copy("server:core.routes.integrations.fetch.error.name"),
+					message: copy("server:core.routes.integrations.fetch.error.message"),
+				},
 			},
-		})(context, {
-			query: formattedQuery,
-			userId,
-		});
+		);
 		if (getAllRes.error) throw new LucidError(getAllRes.error);
 
 		c.status(200);

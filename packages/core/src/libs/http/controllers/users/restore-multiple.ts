@@ -2,7 +2,7 @@ import { createFactory } from "hono/factory";
 import { controllerSchemas } from "../../../../schemas/users.js";
 import { userServices } from "../../../../services/index.js";
 import { LucidError } from "../../../../utils/errors/index.js";
-import serviceWrapper from "../../../../utils/services/service-wrapper.js";
+import handleServiceResult from "../../../../utils/services/handle-service-result.js";
 import { copy } from "../../../i18n/index.js";
 import { Permissions } from "../../../permission/definitions.js";
 import authenticate from "../../middleware/authenticate.js";
@@ -35,14 +35,16 @@ const restoreMultipleController = factory.createHandlers(
 		const { ids } = c.req.valid("json");
 		const context = createServiceContext(c);
 
-		const restoreRes = await serviceWrapper(userServices.restoreMultiple, {
-			transaction: true,
-			defaultError: {
-				type: "basic",
-				name: copy("server:core.routes.user.update.error.name"),
-				message: copy("server:core.routes.user.update.error.message"),
+		const restoreRes = await handleServiceResult(
+			userServices.restoreMultiple(context, { ids, auth: c.get("auth") }),
+			{
+				defaultError: {
+					type: "basic",
+					name: copy("server:core.routes.user.update.error.name"),
+					message: copy("server:core.routes.user.update.error.message"),
+				},
 			},
-		})(context, { ids, auth: c.get("auth") });
+		);
 		if (restoreRes.error) throw new LucidError(restoreRes.error);
 
 		c.status(204);

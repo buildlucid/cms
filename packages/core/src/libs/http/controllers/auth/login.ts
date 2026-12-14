@@ -3,7 +3,7 @@ import constants from "../../../../constants/constants.js";
 import { controllerSchemas } from "../../../../schemas/auth.js";
 import { authServices, userLoginServices } from "../../../../services/index.js";
 import { LucidError } from "../../../../utils/errors/index.js";
-import serviceWrapper from "../../../../utils/services/service-wrapper.js";
+import handleServiceResult from "../../../../utils/services/handle-service-result.js";
 import { copy } from "../../../i18n/index.js";
 import rateLimiter from "../../middleware/rate-limiter.js";
 import validateCsrf from "../../middleware/validate-csrf.js";
@@ -46,19 +46,21 @@ const loginController = factory.createHandlers(
 		const { usernameOrEmail, password } = c.req.valid("json");
 		const context = createServiceContext(c);
 
-		const userRes = await serviceWrapper(authServices.login, {
-			transaction: false,
-			defaultError: {
-				type: "basic",
-				code: "login",
-				name: copy("server:core.routes.login.error.name"),
-				message: copy("server:core.routes.login.error.message"),
+		const userRes = await handleServiceResult(
+			authServices.login(context, {
+				usernameOrEmail: usernameOrEmail,
+				password: password,
+				address: getClientAddress(c),
+			}),
+			{
+				defaultError: {
+					type: "basic",
+					code: "login",
+					name: copy("server:core.routes.login.error.name"),
+					message: copy("server:core.routes.login.error.message"),
+				},
 			},
-		})(context, {
-			usernameOrEmail: usernameOrEmail,
-			password: password,
-			address: getClientAddress(c),
-		});
+		);
 		if (userRes.error) throw new LucidError(userRes.error);
 
 		const challengeRes = await authServices.twoFactor.startChallenge(c, {
@@ -84,23 +86,22 @@ const loginController = factory.createHandlers(
 
 		const userAgent = c.req.header("user-agent") || null;
 
-		const userLoginTrackRes = await serviceWrapper(
-			userLoginServices.createSingle,
+		const userLoginTrackRes = await handleServiceResult(
+			userLoginServices.createSingle(context, {
+				userId: userRes.data.id,
+				tokenId: refreshRes.data.tokenId,
+				authMethod: "password",
+				ipAddress: getClientAddress(c),
+				userAgent: userAgent,
+			}),
 			{
-				transaction: false,
 				defaultError: {
 					type: "basic",
 					name: copy("server:core.routes.login.error.name"),
 					message: copy("server:core.routes.login.error.message"),
 				},
 			},
-		)(context, {
-			userId: userRes.data.id,
-			tokenId: refreshRes.data.tokenId,
-			authMethod: "password",
-			ipAddress: getClientAddress(c),
-			userAgent: userAgent,
-		});
+		);
 		if (userLoginTrackRes.error) throw new LucidError(userLoginTrackRes.error);
 
 		c.status(200);

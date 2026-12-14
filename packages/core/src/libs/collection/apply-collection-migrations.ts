@@ -1,6 +1,6 @@
 import type { ServiceFn } from "../../exports/types.js";
 import syncReferenceSchema from "../../services/document-references/sync-schema.js";
-import serviceWrapper from "../../utils/services/service-wrapper.js";
+import { transactional } from "../../utils/services/transactions/index.js";
 import { CollectionMigrationsRepository } from "../repositories/index.js";
 import buildMigrations from "./migration/build-migrations.js";
 import type {
@@ -19,36 +19,31 @@ type CollectionMigrationBatch = {
 	};
 };
 
-/**
- * Applies one collection's planned table operations and persists its resulting
- * schema snapshot atomically when the configured database supports transactions.
- */
-const applyCollectionMigrationBatch = serviceWrapper<
-	[CollectionMigrationBatch],
-	undefined
->(
-	async (context, data) => {
-		const migrationRes = await buildMigrations(context, {
-			migrationPlan: [data.migrationPlan],
-		});
-		if (migrationRes.error) return migrationRes;
+/** Saves a collection's schema with its table changes. */
+const applyBatch: ServiceFn<[CollectionMigrationBatch], undefined> = async (
+	context,
+	data,
+) => {
+	const migrationRes = await buildMigrations(context, {
+		migrationPlan: [data.migrationPlan],
+	});
+	if (migrationRes.error) return migrationRes;
 
-		const CollectionMigrations = new CollectionMigrationsRepository(context.db);
-		const migrationEntryRes = await CollectionMigrations.createSingle({
-			data: data.migrationEntry,
-		});
-		if (migrationEntryRes.error) return migrationEntryRes;
+	const CollectionMigrations = new CollectionMigrationsRepository(context.db);
+	const migrationEntryRes = await CollectionMigrations.createSingle({
+		data: data.migrationEntry,
+	});
+	if (migrationEntryRes.error) return migrationEntryRes;
 
-		const references = await syncReferenceSchema(
-			context,
-			data.migrationEntry.collection_schema,
-		);
-		if (references.error) return references;
+	const references = await syncReferenceSchema(
+		context,
+		data.migrationEntry.collection_schema,
+	);
+	if (references.error) return references;
 
-		return { data: undefined, error: undefined };
-	},
-	{ transaction: true },
-);
+	return { data: undefined, error: undefined };
+};
+const applyCollectionMigrationBatch = transactional(applyBatch);
 
 /**
  * Applies a collection migration plan exactly as provided and records

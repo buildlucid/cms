@@ -5,7 +5,7 @@ import {
 } from "../../../../schemas/oauth.js";
 import { oauthServices, userServices } from "../../../../services/index.js";
 import { LucidError } from "../../../../utils/errors/index.js";
-import serviceWrapper from "../../../../utils/services/service-wrapper.js";
+import handleServiceResult from "../../../../utils/services/handle-service-result.js";
 import { Permissions } from "../../../permission/definitions.js";
 import { canManageOAuthConnection } from "../../../permission/oauth-connections.js";
 import authenticate from "../../middleware/authenticate.js";
@@ -40,10 +40,10 @@ const updateConnectionController = factory.createHandlers(
 		const { name } = c.req.valid("json");
 		const context = createServiceContext(c);
 
-		const current = await serviceWrapper(oauthServices.getConnection, {
-			transaction: false,
-			defaultError: { type: "basic" },
-		})(context, { id });
+		const current = await handleServiceResult(
+			oauthServices.getConnection(context, { id }),
+			{ defaultError: { type: "basic" } },
+		);
 		if (current.error) throw new LucidError(current.error);
 
 		if (
@@ -69,10 +69,10 @@ const updateConnectionController = factory.createHandlers(
 			if (userAccessRes.error) throw new LucidError(userAccessRes.error);
 		}
 
-		const result = await serviceWrapper(oauthServices.updateConnection, {
-			transaction: true,
-			defaultError: { type: "basic" },
-		})(context, { id, name });
+		const result = await handleServiceResult(
+			oauthServices.updateConnection(context, { id, name }),
+			{ defaultError: { type: "basic" } },
+		);
 		if (result.error) throw new LucidError(result.error);
 
 		return c.json(formatApiResponse(c, { data: result.data }));

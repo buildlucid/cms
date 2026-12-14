@@ -1,7 +1,6 @@
 import { copy } from "../../../../libs/i18n/index.js";
 import { defineCoreTool } from "../../../../libs/tools/define-tool.js";
 import { LucidError } from "../../../../utils/errors/index.js";
-import serviceWrapper from "../../../../utils/services/service-wrapper.js";
 import runDeployTool from "./handler.js";
 import { inputSchema, outputSchema } from "./schema.js";
 
@@ -23,9 +22,7 @@ export const runDeployAgentTool = () =>
 				}),
 		},
 		handler: async ({ context, input, execution }) => {
-			const result = await serviceWrapper(runDeployTool, {
-				transaction: true,
-			})(context, {
+			const result = await runDeployTool(context, {
 				input,
 				actor: execution.actor,
 				agentRunId: execution.run.id,

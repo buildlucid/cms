@@ -4,7 +4,7 @@ import type { PreviewResolution } from "../../../../../exports/types.js";
 import { controllerSchemas } from "../../../../../schemas/previews.js";
 import { previewSessionServices } from "../../../../../services/index.js";
 import { LucidError } from "../../../../../utils/errors/index.js";
-import serviceWrapper from "../../../../../utils/services/service-wrapper.js";
+import handleServiceResult from "../../../../../utils/services/handle-service-result.js";
 import { copy } from "../../../../i18n/index.js";
 import externalAuthentication from "../../../middleware/external-authenticate.js";
 import rateLimiter from "../../../middleware/rate-limiter.js";
@@ -39,14 +39,16 @@ const resolvePreviewController = factory.createHandlers(
 		const { token } = c.req.valid("json");
 		const context = createServiceContext(c);
 
-		const preview = await serviceWrapper(previewSessionServices.resolve, {
-			transaction: false,
-			defaultError: {
-				type: "basic",
-				name: copy("server:core.routes.preview.resolve.error.name"),
-				message: copy("server:core.routes.preview.resolve.error.message"),
+		const preview = await handleServiceResult(
+			previewSessionServices.resolve(context, { token }),
+			{
+				defaultError: {
+					type: "basic",
+					name: copy("server:core.routes.preview.resolve.error.name"),
+					message: copy("server:core.routes.preview.resolve.error.message"),
+				},
 			},
-		})(context, { token });
+		);
 		if (preview.error) throw new LucidError(preview.error);
 
 		c.header("Cache-Control", "private, no-store");

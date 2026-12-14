@@ -2,7 +2,7 @@ import { createFactory } from "hono/factory";
 import { controllerSchemas } from "../../../../schemas/media.js";
 import { processedImageServices } from "../../../../services/index.js";
 import { LucidError } from "../../../../utils/errors/index.js";
-import serviceWrapper from "../../../../utils/services/service-wrapper.js";
+import handleServiceResult from "../../../../utils/services/handle-service-result.js";
 import { copy } from "../../../i18n/index.js";
 import { Permissions } from "../../../permission/definitions.js";
 import authenticate from "../../middleware/authenticate.js";
@@ -36,10 +36,11 @@ const clearSingleProcessedController = factory.createHandlers(
 		const { id } = c.req.valid("param");
 		const context = createServiceContext(c);
 
-		const clearProcessed = await serviceWrapper(
-			processedImageServices.clearSingle,
+		const clearProcessed = await handleServiceResult(
+			processedImageServices.clearSingle(context, {
+				id: Number.parseInt(id, 10),
+			}),
 			{
-				transaction: true,
 				defaultError: {
 					type: "basic",
 					name: copy("server:core.routes.media.clear.processed.error.name"),
@@ -48,9 +49,7 @@ const clearSingleProcessedController = factory.createHandlers(
 					),
 				},
 			},
-		)(context, {
-			id: Number.parseInt(id, 10),
-		});
+		);
 		if (clearProcessed.error) throw new LucidError(clearProcessed.error);
 
 		c.status(204);

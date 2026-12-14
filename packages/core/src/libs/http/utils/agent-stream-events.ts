@@ -6,7 +6,7 @@ import resolveSliceStart from "../../../services/agent/helpers/resolve-slice-sta
 import { agentServices } from "../../../services/index.js";
 import type { LucidHonoGeneric } from "../../../types/hono.js";
 import { LucidError } from "../../../utils/errors/index.js";
-import serviceWrapper from "../../../utils/services/service-wrapper.js";
+import handleServiceResult from "../../../utils/services/handle-service-result.js";
 import type {
 	ServiceContext,
 	ServiceResponse,
@@ -83,34 +83,38 @@ export const streamRun = async (
 		c.header(constants.headers.agentRunId, input.runId);
 
 		return streamEvents(c, (viewer) =>
-			serviceWrapper(runner.watch, {
-				transaction: false,
-			})(context, {
-				runId: input.runId,
-				cursor: started.data.cursor,
-				...viewer,
-			}),
+			handleServiceResult(
+				runner.watch(context, {
+					runId: input.runId,
+					cursor: started.data.cursor,
+					...viewer,
+				}),
+			),
 		);
 	}
 
 	const stream = startRunStream(context.config, input.runId);
 
-	const execution = serviceWrapper(agentServices.executeRun, {
-		transaction: false,
-		logError: true,
-	})(context, { ...input, start: checked?.data, stream });
+	const execution = handleServiceResult(
+		agentServices.executeRun(context, {
+			...input,
+			start: checked?.data,
+			stream,
+		}),
+		{ logError: true },
+	);
 
 	c.get("ctx")?.waitUntil(execution);
 	c.header(constants.headers.agentRunId, input.runId);
 
 	return streamEvents(c, (viewer) =>
-		serviceWrapper(agentServices.watchRun, {
-			transaction: false,
-		})(context, {
-			runId: input.runId,
-			cursor: stream.initialCursor,
-			...viewer,
-		}),
+		handleServiceResult(
+			agentServices.watchRun(context, {
+				runId: input.runId,
+				cursor: stream.initialCursor,
+				...viewer,
+			}),
+		),
 	);
 };
 

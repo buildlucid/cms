@@ -3,7 +3,7 @@ import constants from "../../../../constants/constants.js";
 import { controllerSchemas } from "../../../../schemas/diagnostics.js";
 import { diagnosticServices } from "../../../../services/index.js";
 import { LucidError } from "../../../../utils/errors/index.js";
-import serviceWrapper from "../../../../utils/services/service-wrapper.js";
+import handleServiceResult from "../../../../utils/services/handle-service-result.js";
 import { copy } from "../../../i18n/index.js";
 import { Permissions } from "../../../permission/definitions.js";
 import authenticate from "../../middleware/authenticate.js";
@@ -47,17 +47,19 @@ const runChecksController = factory.createHandlers(
 		const body = c.req.valid("json");
 		const context = createServiceContext(c);
 
-		const results = await serviceWrapper(diagnosticServices.runChecks, {
-			transaction: false,
-			defaultError: {
-				type: "basic",
-				name: copy("server:core.routes.diagnostics.checks.error.name"),
-				message: copy("server:core.routes.diagnostics.checks.error.message"),
+		const results = await handleServiceResult(
+			diagnosticServices.runChecks(context, {
+				checks: body.checks,
+				authUser: c.get("auth"),
+			}),
+			{
+				defaultError: {
+					type: "basic",
+					name: copy("server:core.routes.diagnostics.checks.error.name"),
+					message: copy("server:core.routes.diagnostics.checks.error.message"),
+				},
 			},
-		})(context, {
-			checks: body.checks,
-			authUser: c.get("auth"),
-		});
+		);
 		if (results.error) throw new LucidError(results.error);
 
 		c.status(200);

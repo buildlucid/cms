@@ -1,7 +1,6 @@
 import { copy } from "../../../../libs/i18n/index.js";
 import { defineCoreTool } from "../../../../libs/tools/define-tool.js";
 import { LucidError } from "../../../../utils/errors/index.js";
-import serviceWrapper from "../../../../utils/services/service-wrapper.js";
 import { subagentWaitToolKey } from "../subagent-wait/constants.js";
 import { subagentMessageToolKey } from "./constants.js";
 import handler from "./handler.js";
@@ -20,13 +19,10 @@ export const subagentMessageAgentTool = () =>
 			available: ({ mode }) => mode !== "subagent",
 		},
 		handler: async ({ context, input, execution }) => {
-			const result = await serviceWrapper(handler, { transaction: true })(
-				context,
-				{
-					input,
-					execution,
-				},
-			);
+			const result = await handler(context, {
+				input,
+				execution,
+			});
 			if (result.error) throw new LucidError(result.error);
 			return result.data;
 		},

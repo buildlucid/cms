@@ -1,7 +1,7 @@
 import { createFactory } from "hono/factory";
 import { connectionServices } from "../../../../services/index.js";
 import { LucidError } from "../../../../utils/errors/index.js";
-import serviceWrapper from "../../../../utils/services/service-wrapper.js";
+import handleServiceResult from "../../../../utils/services/handle-service-result.js";
 import { copy } from "../../../i18n/index.js";
 import { Permissions } from "../../../permission/definitions.js";
 import authenticate from "../../middleware/authenticate.js";
@@ -29,14 +29,16 @@ const resetController = factory.createHandlers(
 	async (c) => {
 		const context = createServiceContext(c);
 
-		const result = await serviceWrapper(connectionServices.reset, {
-			transaction: false,
-			defaultError: {
-				type: "basic",
-				name: copy("server:core.connection.error.name"),
-				message: copy("server:core.connection.retryable"),
+		const result = await handleServiceResult(
+			connectionServices.reset(context),
+			{
+				defaultError: {
+					type: "basic",
+					name: copy("server:core.connection.error.name"),
+					message: copy("server:core.connection.retryable"),
+				},
 			},
-		})(context);
+		);
 		if (result.error) throw new LucidError(result.error);
 
 		c.header("Cache-Control", "private, no-store");

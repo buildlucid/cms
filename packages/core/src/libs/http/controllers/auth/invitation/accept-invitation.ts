@@ -6,7 +6,7 @@ import {
 	userLoginServices,
 } from "../../../../../services/index.js";
 import { LucidError } from "../../../../../utils/errors/index.js";
-import serviceWrapper from "../../../../../utils/services/service-wrapper.js";
+import handleServiceResult from "../../../../../utils/services/handle-service-result.js";
 import { copy } from "../../../../i18n/index.js";
 import rateLimiter from "../../../middleware/rate-limiter.js";
 import validateCsrf from "../../../middleware/validate-csrf.js";
@@ -52,20 +52,19 @@ const acceptInvitationController = factory.createHandlers(
 		const { password } = c.req.valid("json");
 		const context = createServiceContext(c);
 
-		const acceptInvitation = await serviceWrapper(
-			authServices.invitation.acceptInvitation,
+		const acceptInvitation = await handleServiceResult(
+			authServices.invitation.acceptInvitation(context, {
+				token: token,
+				password: password,
+			}),
 			{
-				transaction: false,
 				defaultError: {
 					type: "basic",
 					name: copy("server:core.routes.accept.invitation.error.name"),
 					message: copy("server:core.routes.accept.invitation.error.message"),
 				},
 			},
-		)(context, {
-			token: token,
-			password: password,
-		});
+		);
 
 		if (acceptInvitation.error) throw new LucidError(acceptInvitation.error);
 
@@ -94,23 +93,22 @@ const acceptInvitationController = factory.createHandlers(
 
 			const userAgent = c.req.header("user-agent") || null;
 
-			const userLoginTrackRes = await serviceWrapper(
-				userLoginServices.createSingle,
+			const userLoginTrackRes = await handleServiceResult(
+				userLoginServices.createSingle(context, {
+					userId: acceptInvitation.data.id,
+					tokenId: refreshRes.data.tokenId,
+					authMethod: "invitation",
+					ipAddress: getClientAddress(c),
+					userAgent: userAgent,
+				}),
 				{
-					transaction: false,
 					defaultError: {
 						type: "basic",
 						name: copy("server:core.routes.login.error.name"),
 						message: copy("server:core.routes.login.error.message"),
 					},
 				},
-			)(context, {
-				userId: acceptInvitation.data.id,
-				tokenId: refreshRes.data.tokenId,
-				authMethod: "invitation",
-				ipAddress: getClientAddress(c),
-				userAgent: userAgent,
-			});
+			);
 			if (userLoginTrackRes.error)
 				throw new LucidError(userLoginTrackRes.error);
 		}

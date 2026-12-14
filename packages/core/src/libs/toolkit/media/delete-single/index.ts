@@ -20,17 +20,13 @@ const deleteSingle = (
 		schema: inputSchema,
 		input,
 		handler: async ({ actor, hard, id }) => {
-			const [
-				{ default: resolveActorUser },
-				{ default: serviceWrapper },
-				{ default: deleteMedia },
-			] = await Promise.all([
-				import("../../../../services/users/helpers/resolve-actor-user.js"),
-				import("../../../../utils/services/service-wrapper.js"),
-				hard
-					? import("../../../../services/media/delete-single-permanently.js")
-					: import("../../../../services/media/delete-single.js"),
-			]);
+			const [{ default: resolveActorUser }, { default: deleteMedia }] =
+				await Promise.all([
+					import("../../../../services/users/helpers/resolve-actor-user.js"),
+					hard
+						? import("../../../../services/media/delete-single-permanently.js")
+						: import("../../../../services/media/delete-single.js"),
+				]);
 
 			const userRes = await resolveActorUser(context, { actor });
 			if (userRes.error) return userRes;
@@ -51,7 +47,7 @@ const deleteSingle = (
 
 			const user = userRes.data;
 
-			return serviceWrapper(deleteMedia, { transaction: true })(context, {
+			return deleteMedia(context, {
 				id,
 				actor: user.id === null ? { type: "internal" } : { type: "user", user },
 				userId: user.id,

@@ -7,7 +7,7 @@ import {
 	userLoginServices,
 } from "../../../../../services/index.js";
 import { LucidError } from "../../../../../utils/errors/index.js";
-import serviceWrapper from "../../../../../utils/services/service-wrapper.js";
+import handleServiceResult from "../../../../../utils/services/handle-service-result.js";
 import { copy } from "../../../../i18n/index.js";
 import rateLimiter from "../../../middleware/rate-limiter.js";
 import validateCsrf from "../../../middleware/validate-csrf.js";
@@ -59,21 +59,20 @@ const confirmTwoFactorChallengeController = factory.createHandlers(
 			});
 		}
 
-		const confirmRes = await serviceWrapper(
-			authServices.twoFactor.confirmChallenge,
+		const confirmRes = await handleServiceResult(
+			authServices.twoFactor.confirmChallenge(context, {
+				challengeId: challengeRes.data.id,
+				userId: challengeRes.data.userId,
+				code: code,
+			}),
 			{
-				transaction: true,
 				defaultError: {
 					type: "basic",
 					name: copy("server:core.routes.two.factor.error.name"),
 					message: copy("server:core.routes.two.factor.error.message"),
 				},
 			},
-		)(context, {
-			challengeId: challengeRes.data.id,
-			userId: challengeRes.data.userId,
-			code: code,
-		});
+		);
 		if (confirmRes.error) throw new LucidError(confirmRes.error);
 
 		deleteCookie(c, constants.cookies.twoFactorChallenge, { path: "/" });
@@ -87,23 +86,22 @@ const confirmTwoFactorChallengeController = factory.createHandlers(
 
 		const userAgent = c.req.header("user-agent") || null;
 
-		const userLoginTrackRes = await serviceWrapper(
-			userLoginServices.createSingle,
+		const userLoginTrackRes = await handleServiceResult(
+			userLoginServices.createSingle(context, {
+				userId: challengeRes.data.userId,
+				tokenId: refreshRes.data.tokenId,
+				authMethod: challengeRes.data.authMethod,
+				ipAddress: getClientAddress(c),
+				userAgent: userAgent,
+			}),
 			{
-				transaction: false,
 				defaultError: {
 					type: "basic",
 					name: copy("server:core.routes.login.error.name"),
 					message: copy("server:core.routes.login.error.message"),
 				},
 			},
-		)(context, {
-			userId: challengeRes.data.userId,
-			tokenId: refreshRes.data.tokenId,
-			authMethod: challengeRes.data.authMethod,
-			ipAddress: getClientAddress(c),
-			userAgent: userAgent,
-		});
+		);
 		if (userLoginTrackRes.error) throw new LucidError(userLoginTrackRes.error);
 
 		c.header("Cache-Control", "private, no-store");

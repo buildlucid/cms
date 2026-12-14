@@ -2,7 +2,7 @@ import { createFactory } from "hono/factory";
 import { controllerSchemas } from "../../../../schemas/documents.js";
 import { documentVersionServices } from "../../../../services/index.js";
 import { LucidError } from "../../../../utils/errors/index.js";
-import serviceWrapper from "../../../../utils/services/service-wrapper.js";
+import handleServiceResult from "../../../../utils/services/handle-service-result.js";
 import { copy } from "../../../i18n/index.js";
 import authenticate from "../../middleware/authenticate.js";
 import collectionPermissions from "../../middleware/collection-permissions.js";
@@ -42,27 +42,26 @@ const updateVersionController = factory.createHandlers(
 		const { collectionKey, id, versionId } = c.req.valid("param");
 		const context = createServiceContext(c);
 
-		const updateRes = await serviceWrapper(
-			documentVersionServices.updateSingle,
+		const updateRes = await handleServiceResult(
+			documentVersionServices.updateSingle(context, {
+				collectionKey,
+				userId: c.get("auth").id,
+				authUser: c.get("auth"),
+				documentId: Number.parseInt(id, 10),
+				versionId: Number.parseInt(versionId, 10),
+				bricks,
+				fields,
+				baseContentId,
+				editorTabId,
+			}),
 			{
-				transaction: true,
 				defaultError: {
 					type: "basic",
 					name: copy("server:core.routes.document.update.error.name"),
 					message: copy("server:core.routes.document.update.error.message"),
 				},
 			},
-		)(context, {
-			collectionKey,
-			userId: c.get("auth").id,
-			authUser: c.get("auth"),
-			documentId: Number.parseInt(id, 10),
-			versionId: Number.parseInt(versionId, 10),
-			bricks,
-			fields,
-			baseContentId,
-			editorTabId,
-		});
+		);
 		if (updateRes.error) throw new LucidError(updateRes.error);
 
 		c.status(200);

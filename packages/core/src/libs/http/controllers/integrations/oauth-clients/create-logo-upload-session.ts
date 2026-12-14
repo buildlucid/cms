@@ -2,7 +2,7 @@ import { createFactory } from "hono/factory";
 import { oauthClientSchemas } from "../../../../../schemas/oauth-clients.js";
 import { oauthClientServices } from "../../../../../services/index.js";
 import { LucidError } from "../../../../../utils/errors/index.js";
-import serviceWrapper from "../../../../../utils/services/service-wrapper.js";
+import handleServiceResult from "../../../../../utils/services/handle-service-result.js";
 import { Permissions } from "../../../../permission/definitions.js";
 import authenticate from "../../../middleware/authenticate.js";
 import permissions from "../../../middleware/permissions.js";
@@ -38,18 +38,17 @@ const createLogoUploadSessionController = factory.createHandlers(
 	async (c) => {
 		const body = c.req.valid("json");
 		const context = createServiceContext(c);
-		const uploadRes = await serviceWrapper(
-			oauthClientServices.createLogoUploadSession,
+		const uploadRes = await handleServiceResult(
+			oauthClientServices.createLogoUploadSession(context, {
+				...body,
+				userId: c.get("auth").id,
+			}),
 			{
-				transaction: false,
 				defaultError: {
 					type: "basic",
 				},
 			},
-		)(context, {
-			...body,
-			userId: c.get("auth").id,
-		});
+		);
 		if (uploadRes.error) throw new LucidError(uploadRes.error);
 
 		c.status(200);

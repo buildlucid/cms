@@ -6,7 +6,7 @@ import {
 } from "../../../../schemas/oauth.js";
 import { oauthServices } from "../../../../services/index.js";
 import { LucidError } from "../../../../utils/errors/index.js";
-import serviceWrapper from "../../../../utils/services/service-wrapper.js";
+import handleServiceResult from "../../../../utils/services/handle-service-result.js";
 import { Permissions } from "../../../permission/definitions.js";
 import authenticate from "../../middleware/authenticate.js";
 import permissions from "../../middleware/permissions.js";
@@ -35,13 +35,13 @@ const getUserConnectionsController = factory.createHandlers(
 	async (c) => {
 		const context = createServiceContext(c);
 		const { userId } = c.req.valid("param");
-		const result = await serviceWrapper(oauthServices.getConnections, {
-			transaction: false,
-			defaultError: { type: "basic" },
-		})(context, {
-			principalType: "user",
-			userId,
-		});
+		const result = await handleServiceResult(
+			oauthServices.getConnections(context, {
+				principalType: "user",
+				userId,
+			}),
+			{ defaultError: { type: "basic" } },
+		);
 		if (result.error) throw new LucidError(result.error);
 
 		return c.json(formatApiResponse(c, { data: result.data }));

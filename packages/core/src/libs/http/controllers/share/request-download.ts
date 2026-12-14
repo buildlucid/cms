@@ -7,7 +7,7 @@ import {
 	mediaShareLinkServices,
 } from "../../../../services/index.js";
 import { LucidError } from "../../../../utils/errors/index.js";
-import serviceWrapper from "../../../../utils/services/service-wrapper.js";
+import handleServiceResult from "../../../../utils/services/handle-service-result.js";
 import createAuthCookieName from "../../../../utils/share-link/auth-cookie.js";
 import rateLimiter from "../../middleware/rate-limiter.js";
 import validate from "../../middleware/validate.js";
@@ -42,24 +42,23 @@ const requestDownloadController = factory.createHandlers(
 		const context = createServiceContext(c);
 		const sessionCookie = getCookie(c, createAuthCookieName(token));
 
-		const authorizeRes = await serviceWrapper(
-			mediaShareLinkServices.authorizeShare,
-			{ transaction: false },
-		)(context, {
-			token,
-			sessionCookie,
-			enforcePasswordSession: true,
-		});
+		const authorizeRes = await handleServiceResult(
+			mediaShareLinkServices.authorizeShare(context, {
+				token,
+				sessionCookie,
+				enforcePasswordSession: true,
+			}),
+		);
 		if (authorizeRes.error) throw new LucidError(authorizeRes.error);
 
-		const downloadRes = await serviceWrapper(mediaServices.requestDownload, {
-			transaction: false,
-		})(context, {
-			target: {
-				type: "key",
-				key: authorizeRes.data.media.key,
-			},
-		});
+		const downloadRes = await handleServiceResult(
+			mediaServices.requestDownload(context, {
+				target: {
+					type: "key",
+					key: authorizeRes.data.media.key,
+				},
+			}),
+		);
 		if (downloadRes.error) throw new LucidError(downloadRes.error);
 
 		c.status(200);

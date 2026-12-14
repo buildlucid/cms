@@ -14,7 +14,7 @@ import {
 	userLoginServices,
 } from "../../../../../services/index.js";
 import urlAddPath from "../../../../../utils/helpers/url-add-path.js";
-import serviceWrapper from "../../../../../utils/services/service-wrapper.js";
+import handleServiceResult from "../../../../../utils/services/handle-service-result.js";
 import { copy } from "../../../../i18n/index.js";
 import rateLimiter from "../../../middleware/rate-limiter.js";
 import validate from "../../../middleware/validate.js";
@@ -83,20 +83,19 @@ const providerCallbackController = factory.createHandlers(
 
 		const AuthStates = new AuthStatesRepository(context.db);
 
-		const errorRedirectUrlRes = await serviceWrapper(
-			authServices.providers.errorRedirectUrl,
+		const errorRedirectUrlRes = await handleServiceResult(
+			authServices.providers.errorRedirectUrl(context, {
+				providerKey,
+				state,
+			}),
 			{
-				transaction: false,
 				defaultError: {
 					type: "basic",
 					name: copy("server:core.routes.callback.auth.error.name"),
 					message: copy("server:core.routes.callback.auth.error.message"),
 				},
 			},
-		)(context, {
-			providerKey,
-			state,
-		});
+		);
 		if (errorRedirectUrlRes.error) {
 			const baseRedirectUrl = urlAddPath(
 				getRequestBaseUrl(c),
@@ -112,17 +111,16 @@ const providerCallbackController = factory.createHandlers(
 			);
 		}
 
-		const authStateRes = await serviceWrapper(
-			authServices.providers.consumeState,
+		const authStateRes = await handleServiceResult(
+			authServices.providers.consumeState(context, { providerKey, state }),
 			{
-				transaction: false,
 				defaultError: {
 					type: "basic",
 					name: copy("server:core.routes.callback.auth.error.name"),
 					message: copy("server:core.routes.callback.auth.error.message"),
 				},
 			},
-		)(context, { providerKey, state });
+		);
 		if (authStateRes.error) {
 			await AuthStates.scrubInvitationToken({ state, providerKey });
 			return c.redirect(
@@ -150,21 +148,20 @@ const providerCallbackController = factory.createHandlers(
 			);
 		}
 
-		const callbackAuthRes = await serviceWrapper(
-			authServices.providers.callback,
+		const callbackAuthRes = await handleServiceResult(
+			authServices.providers.callback(context, {
+				providerKey,
+				code: query.code,
+				authState: authStateRes.data,
+			}),
 			{
-				transaction: true,
 				defaultError: {
 					type: "basic",
 					name: copy("server:core.routes.callback.auth.error.name"),
 					message: copy("server:core.routes.callback.auth.error.message"),
 				},
 			},
-		)(context, {
-			providerKey,
-			code: query.code,
-			authState: authStateRes.data,
-		});
+		);
 		if (callbackAuthRes.error) {
 			await AuthStates.scrubInvitationToken({ state, providerKey });
 			return c.redirect(
@@ -243,23 +240,22 @@ const providerCallbackController = factory.createHandlers(
 
 			const userAgent = c.req.header("user-agent") || null;
 
-			const userLoginTrackRes = await serviceWrapper(
-				userLoginServices.createSingle,
+			const userLoginTrackRes = await handleServiceResult(
+				userLoginServices.createSingle(context, {
+					userId: callbackAuthRes.data.userId,
+					tokenId: refreshRes.data.tokenId,
+					authMethod: providerKey,
+					ipAddress: getClientAddress(c),
+					userAgent: userAgent,
+				}),
 				{
-					transaction: false,
 					defaultError: {
 						type: "basic",
 						name: copy("server:core.routes.login.error.name"),
 						message: copy("server:core.routes.login.error.message"),
 					},
 				},
-			)(context, {
-				userId: callbackAuthRes.data.userId,
-				tokenId: refreshRes.data.tokenId,
-				authMethod: providerKey,
-				ipAddress: getClientAddress(c),
-				userAgent: userAgent,
-			});
+			);
 			if (userLoginTrackRes.error) {
 				await AuthStates.scrubInvitationToken({ state, providerKey });
 				return c.redirect(

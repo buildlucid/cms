@@ -2,7 +2,7 @@ import { createFactory } from "hono/factory";
 import { controllerSchemas } from "../../../../schemas/i18n.js";
 import { i18nServices } from "../../../../services/index.js";
 import { LucidError } from "../../../../utils/errors/index.js";
-import serviceWrapper from "../../../../utils/services/service-wrapper.js";
+import handleServiceResult from "../../../../utils/services/handle-service-result.js";
 import { copy } from "../../../i18n/index.js";
 import authenticate from "../../middleware/authenticate.js";
 import validate from "../../middleware/validate.js";
@@ -30,17 +30,16 @@ const getAdminTranslationsController = factory.createHandlers(
 		const { locale } = c.req.valid("param");
 		const context = createServiceContext(c);
 
-		const translations = await serviceWrapper(
-			i18nServices.getAdminTranslations,
+		const translations = await handleServiceResult(
+			i18nServices.getAdminTranslations(context, { locale }),
 			{
-				transaction: false,
 				defaultError: {
 					type: "basic",
 					name: copy("server:core.errors.default.name"),
 					message: copy("server:core.errors.default.message"),
 				},
 			},
-		)(context, { locale });
+		);
 		if (translations.error) throw new LucidError(translations.error);
 
 		c.status(200);

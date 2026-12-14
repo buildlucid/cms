@@ -3,7 +3,7 @@ import constants from "../../../../../constants/constants.js";
 import { controllerSchemas } from "../../../../../schemas/account.js";
 import { authServices } from "../../../../../services/index.js";
 import { LucidError } from "../../../../../utils/errors/index.js";
-import serviceWrapper from "../../../../../utils/services/service-wrapper.js";
+import handleServiceResult from "../../../../../utils/services/handle-service-result.js";
 import { copy } from "../../../../i18n/index.js";
 import authenticate from "../../../middleware/authenticate.js";
 import rateLimiter from "../../../middleware/rate-limiter.js";
@@ -41,19 +41,18 @@ const reauthenticateOptionsController = factory.createHandlers(
 		const auth = c.get("auth");
 		const context = createServiceContext(c);
 
-		const optionsRes = await serviceWrapper(
-			authServices.passkeys.createLoginOptions,
+		const optionsRes = await handleServiceResult(
+			authServices.passkeys.createLoginOptions(context, {
+				userId: auth.id,
+			}),
 			{
-				transaction: false,
 				defaultError: {
 					type: "basic",
 					name: copy("server:core.routes.reauthenticate.error.name"),
 					message: copy("server:core.routes.reauthenticate.error.message"),
 				},
 			},
-		)(context, {
-			userId: auth.id,
-		});
+		);
 		if (optionsRes.error) throw new LucidError(optionsRes.error);
 
 		c.header("Cache-Control", "private, no-store");

@@ -27,13 +27,10 @@ const refreshFile = (
 		schema: inputSchema,
 		input,
 		handler: async (data) => {
-			const [{ default: serviceWrapper }, { default: refresh }] =
-				await Promise.all([
-					import("../../../../utils/services/service-wrapper.js"),
-					import("../../../../services/media/refresh-file.js"),
-				]);
+			const { default: refresh } =
+				await import("../../../../services/media/refresh-file.js");
 
-			return serviceWrapper(refresh, { transaction: true })(context, data);
+			return refresh(context, data);
 		},
 		name: {
 			key: "core.toolkit.media.refresh-file.error.name",

@@ -1,7 +1,6 @@
 import z from "zod";
 import grantSuperAdmin from "../../../services/users/cli/grant-super-admin.js";
 import { LucidError } from "../../../utils/errors/index.js";
-import serviceWrapper from "../../../utils/services/service-wrapper.js";
 import createTaskServiceContext from "./create-task-service-context.js";
 import defineRuntimeTask from "./define-runtime-task.js";
 
@@ -13,9 +12,9 @@ const usersSuperAdminTask = defineRuntimeTask({
 			await context.connect(),
 		);
 
-		const result = await serviceWrapper(grantSuperAdmin, {
-			transaction: true,
-		})(serviceContext, { email: input.email });
+		const result = await grantSuperAdmin(serviceContext, {
+			email: input.email,
+		});
 		if (result.error) {
 			throw new LucidError({
 				message:

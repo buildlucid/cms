@@ -6,9 +6,8 @@ import {
 	formatApiResponse,
 	LucidError,
 	middleware,
-	serviceWrapper,
 } from "@lucidcms/core";
-import { consumeJob } from "@lucidcms/core/extension";
+import { consumeJob, startTransaction } from "@lucidcms/core/extension";
 import { setupJobScheduler } from "@lucidcms/core/runtime";
 import { createToolkit } from "@lucidcms/core/toolkit";
 import type {
@@ -403,40 +402,28 @@ export const harnessJobs = (
 					probes[slowRetry ? "slow" : "quick"][
 						transaction ? "transactional" : "plain"
 					];
-				const jobIds: string[] = [];
-
-				const enqueued = await serviceWrapper(
-					async (context: ServiceContext) => {
-						const receipt = await createToolkit(context).jobs.enqueueSingle({
-							job,
-							payload,
-							actor: { type: "user", userId: hono.get("auth").id },
-							options: {
-								runAt: runAt ? new Date(runAt) : undefined,
-								idempotencyKey,
-							},
-						});
-						if (receipt.error) {
-							return receipt;
-						}
-						jobIds.push(receipt.data.jobId);
-						if (rollback) {
-							return {
-								error: { message: copy.literal("Rolled back on purpose.") },
-								data: undefined,
-							};
-						}
-						return receipt;
+				await using tx = rollback ? await startTransaction(context) : undefined;
+				const enqueued = await createToolkit(
+					tx?.context ?? context,
+				).jobs.enqueueSingle({
+					job,
+					payload,
+					actor: { type: "user", userId: hono.get("auth").id },
+					options: {
+						runAt: runAt ? new Date(runAt) : undefined,
+						idempotencyKey,
 					},
-					{ transaction: rollback === true },
-				)(context);
+				});
 				if (enqueued.error && !rollback) {
 					throw new LucidError({ ...enqueued.error, status: 400 });
 				}
 
 				return hono.json(
 					formatApiResponse(hono, {
-						data: { jobId: jobIds[0] ?? null, rolledBack: rollback === true },
+						data: {
+							jobId: enqueued.data?.jobId ?? null,
+							rolledBack: rollback === true,
+						},
 					}),
 				);
 			},

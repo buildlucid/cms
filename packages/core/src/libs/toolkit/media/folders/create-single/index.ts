@@ -20,15 +20,11 @@ const createSingle = (
 		schema: inputSchema,
 		input,
 		handler: async ({ actor, ...data }) => {
-			const [
-				{ default: resolveActorUser },
-				{ default: serviceWrapper },
-				{ default: createFolder },
-			] = await Promise.all([
-				import("../../../../../services/users/helpers/resolve-actor-user.js"),
-				import("../../../../../utils/services/service-wrapper.js"),
-				import("../../../../../services/media-folders/create-single.js"),
-			]);
+			const [{ default: resolveActorUser }, { default: createFolder }] =
+				await Promise.all([
+					import("../../../../../services/users/helpers/resolve-actor-user.js"),
+					import("../../../../../services/media-folders/create-single.js"),
+				]);
 
 			const userRes = await resolveActorUser(context, { actor });
 			if (userRes.error) return userRes;
@@ -47,9 +43,10 @@ const createSingle = (
 				};
 			}
 
-			const result = await serviceWrapper(createFolder, {
-				transaction: true,
-			})(context, { ...data, userId: userRes.data.id });
+			const result = await createFolder(context, {
+				...data,
+				userId: userRes.data.id,
+			});
 			if (result.error) return result;
 
 			return { error: undefined, data: { id: result.data } };

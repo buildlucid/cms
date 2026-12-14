@@ -3,7 +3,7 @@ import constants from "../../../../../constants/constants.js";
 import { controllerSchemas } from "../../../../../schemas/account.js";
 import { authServices } from "../../../../../services/index.js";
 import { LucidError } from "../../../../../utils/errors/index.js";
-import serviceWrapper from "../../../../../utils/services/service-wrapper.js";
+import handleServiceResult from "../../../../../utils/services/handle-service-result.js";
 import { copy } from "../../../../i18n/index.js";
 import authenticate from "../../../middleware/authenticate.js";
 import rateLimiter from "../../../middleware/rate-limiter.js";
@@ -47,17 +47,19 @@ const createPasskeyController = factory.createHandlers(
 		const auth = c.get("auth");
 		const context = createServiceContext(c);
 
-		const passkeyRes = await serviceWrapper(authServices.passkeys.register, {
-			transaction: false,
-			defaultError: {
-				type: "basic",
-				name: copy("server:core.routes.passkeys.error.name"),
-				message: copy("server:core.routes.passkeys.error.message"),
+		const passkeyRes = await handleServiceResult(
+			authServices.passkeys.register(context, {
+				userId: auth.id,
+				response: body,
+			}),
+			{
+				defaultError: {
+					type: "basic",
+					name: copy("server:core.routes.passkeys.error.name"),
+					message: copy("server:core.routes.passkeys.error.message"),
+				},
 			},
-		})(context, {
-			userId: auth.id,
-			response: body,
-		});
+		);
 		if (passkeyRes.error) throw new LucidError(passkeyRes.error);
 
 		c.status(200);

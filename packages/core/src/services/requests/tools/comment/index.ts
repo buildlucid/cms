@@ -5,7 +5,6 @@ import {
 } from "../../../../libs/permission/readable-collections.js";
 import { defineCoreTool } from "../../../../libs/tools/define-tool.js";
 import { LucidError } from "../../../../utils/errors/index.js";
-import serviceWrapper from "../../../../utils/services/service-wrapper.js";
 import commentOnRequest from "./handler.js";
 import { inputSchema, outputSchema } from "./schema.js";
 
@@ -26,9 +25,7 @@ export const commentOnRequestAgentTool = (
 			permissions: [],
 		},
 		handler: async ({ context, input, execution }) => {
-			const result = await serviceWrapper(commentOnRequest, {
-				transaction: true,
-			})(context, {
+			const result = await commentOnRequest(context, {
 				...input,
 				actor: execution.actor,
 				allowedCollectionKeys: getPermittedCollectionKeys(

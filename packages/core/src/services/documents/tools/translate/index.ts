@@ -7,7 +7,6 @@ import { defineCoreTool } from "../../../../libs/tools/define-tool.js";
 import type { AgentResource } from "../../../../types/response.js";
 import { LucidError } from "../../../../utils/errors/index.js";
 import dedent from "../../../../utils/helpers/dedent.js";
-import serviceWrapper from "../../../../utils/services/service-wrapper.js";
 import type { DocumentWriteToolOptions } from "../types.js";
 import translateDocumentsTool from "./handler.js";
 import { inputSchema, outputSchema } from "./schema.js";
@@ -46,9 +45,7 @@ export const translateDocumentAgentTool = (
 		},
 		//* translating calls Lucid AI for a while, so requests open in their own transactions
 		handler: async ({ context, input, execution }) => {
-			const result = await serviceWrapper(translateDocumentsTool, {
-				transaction: false,
-			})(context, {
+			const result = await translateDocumentsTool(context, {
 				input,
 				actor: execution.actor,
 				conversationId: execution.run.conversationId,

@@ -2,7 +2,7 @@ import { createFactory } from "hono/factory";
 import { controllerSchemas } from "../../../../schemas/users.js";
 import { accountServices } from "../../../../services/index.js";
 import { LucidError } from "../../../../utils/errors/index.js";
-import serviceWrapper from "../../../../utils/services/service-wrapper.js";
+import handleServiceResult from "../../../../utils/services/handle-service-result.js";
 import { copy } from "../../../i18n/index.js";
 import { Permissions } from "../../../permission/definitions.js";
 import authenticate from "../../middleware/authenticate.js";
@@ -40,10 +40,27 @@ const updateProfilePictureController = factory.createHandlers(
 		const body = c.req.valid("json");
 		const context = createServiceContext(c);
 
-		const updateProfilePicture = await serviceWrapper(
-			accountServices.updateProfilePicture,
+		const updateProfilePicture = await handleServiceResult(
+			accountServices.updateProfilePicture(context, {
+				targetUserId: Number.parseInt(id, 10),
+				actorUserId: c.get("auth").id,
+				key: body.key,
+				fileName: body.fileName,
+				width: body.width,
+				height: body.height,
+				focalPoint: body.focalPoint,
+				blurHash: body.blurHash,
+				averageColor: body.averageColor,
+				base64: body.base64,
+				isDark: body.isDark,
+				isLight: body.isLight,
+				origin: body.origin,
+				aiGenerationRequestId: body.aiGenerationRequestId,
+				title: body.title,
+				alt: body.alt,
+				crop: body.crop,
+			}),
 			{
-				transaction: true,
 				defaultError: {
 					type: "basic",
 					name: copy(
@@ -54,25 +71,7 @@ const updateProfilePictureController = factory.createHandlers(
 					),
 				},
 			},
-		)(context, {
-			targetUserId: Number.parseInt(id, 10),
-			actorUserId: c.get("auth").id,
-			key: body.key,
-			fileName: body.fileName,
-			width: body.width,
-			height: body.height,
-			focalPoint: body.focalPoint,
-			blurHash: body.blurHash,
-			averageColor: body.averageColor,
-			base64: body.base64,
-			isDark: body.isDark,
-			isLight: body.isLight,
-			origin: body.origin,
-			aiGenerationRequestId: body.aiGenerationRequestId,
-			title: body.title,
-			alt: body.alt,
-			crop: body.crop,
-		});
+		);
 		if (updateProfilePicture.error) {
 			throw new LucidError(updateProfilePicture.error);
 		}

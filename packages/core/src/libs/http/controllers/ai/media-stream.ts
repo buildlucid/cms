@@ -3,7 +3,7 @@ import { stream } from "hono/streaming";
 import { controllerSchemas } from "../../../../schemas/ai.js";
 import { aiServices } from "../../../../services/index.js";
 import { LucidError } from "../../../../utils/errors/index.js";
-import serviceWrapper from "../../../../utils/services/service-wrapper.js";
+import handleServiceResult from "../../../../utils/services/handle-service-result.js";
 import { mediaGenerationPermissions } from "../../../config/ai-features.js";
 import { copy } from "../../../i18n/index.js";
 import authenticate from "../../middleware/authenticate.js";
@@ -31,20 +31,22 @@ const mediaStreamController = factory.createHandlers(
 		const { key } = c.req.valid("param");
 		const context = createServiceContext(c);
 
-		const mediaRes = await serviceWrapper(aiServices.mediaStream, {
-			transaction: false,
-			defaultError: {
-				type: "basic",
-				name: copy("server:core.routes.ai.generate.error.name"),
-				message: copy("server:core.routes.ai.generate.error.message"),
+		const mediaRes = await handleServiceResult(
+			aiServices.mediaStream(context, {
+				storageKey: key,
+				//* only simple byte ranges are forwarded, which is what players send to seek
+				range: c.req.header("range")?.match(/^bytes=\d+-\d*$/)?.[0],
+				signal: c.req.raw.signal,
+				user: c.get("auth"),
+			}),
+			{
+				defaultError: {
+					type: "basic",
+					name: copy("server:core.routes.ai.generate.error.name"),
+					message: copy("server:core.routes.ai.generate.error.message"),
+				},
 			},
-		})(context, {
-			storageKey: key,
-			//* only simple byte ranges are forwarded, which is what players send to seek
-			range: c.req.header("range")?.match(/^bytes=\d+-\d*$/)?.[0],
-			signal: c.req.raw.signal,
-			user: c.get("auth"),
-		});
+		);
 		if (mediaRes.error) throw new LucidError(mediaRes.error);
 
 		c.header("Content-Type", mediaRes.data.contentType);

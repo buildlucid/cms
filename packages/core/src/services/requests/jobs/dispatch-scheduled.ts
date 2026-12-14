@@ -2,7 +2,6 @@ import z from "zod";
 import defineJob from "../../../libs/jobs/define-job.js";
 import { RequestsRepository } from "../../../libs/repositories/index.js";
 import { LucidError } from "../../../utils/errors/index.js";
-import serviceWrapper from "../../../utils/services/service-wrapper.js";
 import scheduleRequest, {
 	QUEUE_WINDOW_MS,
 } from "../helpers/schedule-request.js";
@@ -39,9 +38,7 @@ export const dispatchScheduledRequestsJob = defineJob({
 		if (requestsRes.error) throw new LucidError(requestsRes.error);
 
 		for (const request of requestsRes.data ?? []) {
-			const scheduleRes = await serviceWrapper(scheduleRequest, {
-				transaction: true,
-			})(context, { id: request.id });
+			const scheduleRes = await scheduleRequest(context, { id: request.id });
 			if (scheduleRes.error) throw new LucidError(scheduleRes.error);
 		}
 	},

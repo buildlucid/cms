@@ -2,7 +2,7 @@ import { createFactory } from "hono/factory";
 import { controllerSchemas } from "../../../../schemas/media-share-links.js";
 import { mediaShareLinkServices } from "../../../../services/index.js";
 import { LucidError } from "../../../../utils/errors/index.js";
-import serviceWrapper from "../../../../utils/services/service-wrapper.js";
+import handleServiceResult from "../../../../utils/services/handle-service-result.js";
 import { copy } from "../../../i18n/index.js";
 import authenticate from "../../middleware/authenticate.js";
 import validate from "../../middleware/validate.js";
@@ -38,19 +38,21 @@ const getMultipleController = factory.createHandlers(
 			controllerSchemas.getMultiple.query.formatted,
 		);
 
-		const linksRes = await serviceWrapper(mediaShareLinkServices.getMultiple, {
-			transaction: false,
-			defaultError: {
-				type: "basic",
-				name: copy("server:core.routes.media.share.links.fetch.error.name"),
-				message: copy(
-					"server:core.routes.media.share.links.fetch.error.message",
-				),
+		const linksRes = await handleServiceResult(
+			mediaShareLinkServices.getMultiple(context, {
+				mediaId: Number.parseInt(id, 10),
+				query: formattedQuery,
+			}),
+			{
+				defaultError: {
+					type: "basic",
+					name: copy("server:core.routes.media.share.links.fetch.error.name"),
+					message: copy(
+						"server:core.routes.media.share.links.fetch.error.message",
+					),
+				},
 			},
-		})(context, {
-			mediaId: Number.parseInt(id, 10),
-			query: formattedQuery,
-		});
+		);
 		if (linksRes.error) throw new LucidError(linksRes.error);
 
 		c.status(200);

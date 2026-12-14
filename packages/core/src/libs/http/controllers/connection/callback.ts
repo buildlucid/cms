@@ -5,7 +5,7 @@ import { getConnectionFlowCookieName } from "../../../../services/connection/hel
 import { connectionServices } from "../../../../services/index.js";
 import type { LucidHonoGeneric } from "../../../../types/hono.js";
 import { getBaseUrl } from "../../../../utils/helpers/index.js";
-import serviceWrapper from "../../../../utils/services/service-wrapper.js";
+import handleServiceResult from "../../../../utils/services/handle-service-result.js";
 import { copy } from "../../../i18n/index.js";
 import openApi from "../../openapi/index.js";
 import createServiceContext from "../../utils/create-service-context.js";
@@ -28,21 +28,23 @@ const callbackController = factory.createHandlers(
 			context,
 			parameters.state,
 		);
-		const result = await serviceWrapper(connectionServices.callback, {
-			transaction: false,
-			defaultError: {
-				type: "basic",
-				name: copy("server:core.connection.error.name"),
-				message: copy("server:core.connection.failed"),
+		const result = await handleServiceResult(
+			connectionServices.callback(context, {
+				state: parameters.state,
+				issuer: parameters.issuer,
+				code: parameters.code,
+				error: parameters.error,
+				browserBinding: getCookie(c, flowCookieName),
+				parametersValid: parameters.valid,
+			}),
+			{
+				defaultError: {
+					type: "basic",
+					name: copy("server:core.connection.error.name"),
+					message: copy("server:core.connection.failed"),
+				},
 			},
-		})(context, {
-			state: parameters.state,
-			issuer: parameters.issuer,
-			code: parameters.code,
-			error: parameters.error,
-			browserBinding: getCookie(c, flowCookieName),
-			parametersValid: parameters.valid,
-		});
+		);
 
 		deleteCookie(c, flowCookieName, {
 			path: "/api/v1/connection/callback",

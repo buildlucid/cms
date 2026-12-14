@@ -1,18 +1,10 @@
 import constants from "../../constants/constants.js";
-import serviceWrapper from "../../utils/services/service-wrapper.js";
+import handleServiceResult from "../../utils/services/handle-service-result.js";
 import type { ServiceFn } from "../../utils/services/types.js";
 import { copy } from "../i18n/index.js";
 import { maintainJobQueue } from "../jobs/maintenance.js";
 import runJobScheduler from "../jobs/scheduler/index.js";
 import logger from "../logger/index.js";
-
-const maintainQueue = serviceWrapper(maintainJobQueue, {
-	transaction: false,
-	logError: true,
-	defaultError: {
-		message: copy("server:core.jobs.maintenance.failed"),
-	},
-});
 
 const runScheduler: ServiceFn<
 	[options?: { scheduledAt?: Date }],
@@ -35,10 +27,19 @@ const runScheduler: ServiceFn<
 		scope: constants.logScopes.scheduler,
 	});
 
-	const maintenance = await maintainQueue(schedulerContext);
-	const schedules = await runJobScheduler(
-		schedulerContext,
-		options.scheduledAt ?? new Date(),
+	const maintenance = await handleServiceResult(
+		maintainJobQueue(schedulerContext),
+		{
+			logError: true,
+			defaultError: { message: copy("server:core.jobs.maintenance.failed") },
+		},
+	);
+	const schedules = await handleServiceResult(
+		runJobScheduler(schedulerContext, options.scheduledAt ?? new Date()),
+		{
+			logError: true,
+			defaultError: { message: copy("server:core.jobs.scheduler.failed") },
+		},
 	);
 
 	if (maintenance.error || schedules.error) {

@@ -4,7 +4,7 @@ import { controllerSchemas } from "../../../../schemas/cdn.js";
 import { cdnServices } from "../../../../services/index.js";
 import { LucidError } from "../../../../utils/errors/index.js";
 import { getBaseUrl } from "../../../../utils/helpers/index.js";
-import serviceWrapper from "../../../../utils/services/service-wrapper.js";
+import handleServiceResult from "../../../../utils/services/handle-service-result.js";
 import { copy } from "../../../i18n/index.js";
 import cacheKeys from "../../../kv/cache-keys.js";
 import rateLimiter from "../../middleware/rate-limiter.js";
@@ -175,19 +175,19 @@ const streamSingleController = factory.createHandlers(
 		//* Only adapters can resolve named sources.
 		const streaming =
 			media && !query.source
-				? serviceWrapper(cdnServices.streamMedia, {
-						transaction: false,
-					})(context, {
-						key: media.key,
-						adapterKey: media.storage.adapterKey,
-						mimeType: media.mimeType,
-						focalPoint: media.focalPoint,
-						hdr: media.hdr,
-						query: query,
-						accept: c.req.header("accept"),
-						ifNoneMatch: !range ? ifNoneMatch : undefined,
-						range,
-					})
+				? handleServiceResult(
+						cdnServices.streamMedia(context, {
+							key: media.key,
+							adapterKey: media.storage.adapterKey,
+							mimeType: media.mimeType,
+							focalPoint: media.focalPoint,
+							hdr: media.hdr,
+							query: query,
+							accept: c.req.header("accept"),
+							ifNoneMatch: !range ? ifNoneMatch : undefined,
+							range,
+						}),
+					)
 				: undefined;
 		//* requests for a variant being made wait on this one, so it finishes even if its client leaves
 		if (streaming) c.get("ctx")?.waitUntil(streaming);
@@ -209,16 +209,13 @@ const streamSingleController = factory.createHandlers(
 		if (response.error) {
 			//* A missing file may become available later.
 			c.header("Cache-Control", "private, no-store");
-			const streamFallbackMedia = await serviceWrapper(
-				cdnServices.streamFallbackMedia,
-				{
-					transaction: false,
-				},
-			)(context, {
-				fallback: query?.fallback ? Boolean(query?.fallback) : undefined,
-				secFetchDest: c.req.header("sec-fetch-dest"),
-				error: response.error,
-			});
+			const streamFallbackMedia = await handleServiceResult(
+				cdnServices.streamFallbackMedia(context, {
+					fallback: query?.fallback ? Boolean(query?.fallback) : undefined,
+					secFetchDest: c.req.header("sec-fetch-dest"),
+					error: response.error,
+				}),
+			);
 			if (streamFallbackMedia.error)
 				throw new LucidError(streamFallbackMedia.error);
 

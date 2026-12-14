@@ -2,7 +2,7 @@ import { createFactory } from "hono/factory";
 import { controllerSchemas } from "../../../../schemas/jobs.js";
 import { jobServices } from "../../../../services/index.js";
 import { LucidError } from "../../../../utils/errors/index.js";
-import serviceWrapper from "../../../../utils/services/service-wrapper.js";
+import handleServiceResult from "../../../../utils/services/handle-service-result.js";
 import { copy } from "../../../i18n/index.js";
 import { Permissions } from "../../../permission/definitions.js";
 import authenticate from "../../middleware/authenticate.js";
@@ -38,16 +38,18 @@ const getMultipleController = factory.createHandlers(
 			controllerSchemas.getMultiple.query.formatted,
 		);
 
-		const jobs = await serviceWrapper(jobServices.getMultiple, {
-			transaction: false,
-			defaultError: {
-				type: "basic",
-				name: copy("server:core.routes.job.fetch.error.name"),
-				message: copy("server:core.routes.job.fetch.error.message"),
+		const jobs = await handleServiceResult(
+			jobServices.getMultiple(context, {
+				query: formattedQuery,
+			}),
+			{
+				defaultError: {
+					type: "basic",
+					name: copy("server:core.routes.job.fetch.error.name"),
+					message: copy("server:core.routes.job.fetch.error.message"),
+				},
 			},
-		})(context, {
-			query: formattedQuery,
-		});
+		);
 		if (jobs.error) throw new LucidError(jobs.error);
 
 		c.status(200);

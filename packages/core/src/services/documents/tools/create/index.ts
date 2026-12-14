@@ -3,7 +3,6 @@ import { getCollectionPermission } from "../../../../libs/permission/collection-
 import { getPermittedCollectionKeys } from "../../../../libs/permission/readable-collections.js";
 import { defineCoreTool } from "../../../../libs/tools/define-tool.js";
 import { LucidError } from "../../../../utils/errors/index.js";
-import serviceWrapper from "../../../../utils/services/service-wrapper.js";
 import requiresReview from "../../helpers/requires-review.js";
 import writeChanges from "../helpers/write-changes.js";
 import type { DocumentWriteToolOptions } from "../types.js";
@@ -40,9 +39,7 @@ export const createDocumentAgentTool = (
 			],
 		},
 		handler: async ({ context, input, execution }) => {
-			const result = await serviceWrapper(createDocument, {
-				transaction: true,
-			})(context, {
+			const result = await createDocument(context, {
 				input,
 				actor: execution.actor,
 				conversationId: execution.run.conversationId,

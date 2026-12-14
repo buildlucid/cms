@@ -6,7 +6,7 @@ import {
 } from "../../../../schemas/oauth.js";
 import { oauthServices } from "../../../../services/index.js";
 import type { LucidHonoContext } from "../../../../types/hono.js";
-import serviceWrapper from "../../../../utils/services/service-wrapper.js";
+import handleServiceResult from "../../../../utils/services/handle-service-result.js";
 import { oauthFormatter } from "../../../formatters/index.js";
 import openApi from "../../openapi/index.js";
 import createServiceContext from "../../utils/create-service-context.js";
@@ -42,10 +42,12 @@ const contentProtectedResourceMetadataController = factory.createHandlers(
 	async (c: LucidHonoContext) => {
 		const context = createServiceContext(c);
 
-		const result = await serviceWrapper(
-			oauthServices.getProtectedResourceMetadata,
-			{ transaction: false, defaultError: { type: "basic" } },
-		)(context, { resource: "content" });
+		const result = await handleServiceResult(
+			oauthServices.getProtectedResourceMetadata(context, {
+				resource: "content",
+			}),
+			{ defaultError: { type: "basic" } },
+		);
 		if (result.error) {
 			c.header("Cache-Control", "no-store");
 			c.header("Pragma", "no-cache");

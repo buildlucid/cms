@@ -4,7 +4,7 @@ import { controllerSchemas } from "../../../../../schemas/auth.js";
 import { authServices } from "../../../../../services/index.js";
 import type { LucidHonoContext } from "../../../../../types/hono.js";
 import { LucidError } from "../../../../../utils/errors/index.js";
-import serviceWrapper from "../../../../../utils/services/service-wrapper.js";
+import handleServiceResult from "../../../../../utils/services/handle-service-result.js";
 import { copy } from "../../../../i18n/index.js";
 import rateLimiter from "../../../middleware/rate-limiter.js";
 import openApi from "../../../openapi/index.js";
@@ -30,17 +30,16 @@ const getProvidersController = factory.createHandlers(
 	}),
 	async (c: LucidHonoContext) => {
 		const context = createServiceContext(c);
-		const providersRes = await serviceWrapper(
-			authServices.providers.getProviders,
+		const providersRes = await handleServiceResult(
+			authServices.providers.getProviders(context),
 			{
-				transaction: false,
 				defaultError: {
 					type: "basic",
 					name: copy("server:core.routes.providers.error.name"),
 					message: copy("server:core.routes.providers.error.message"),
 				},
 			},
-		)(context);
+		);
 		if (providersRes.error) throw new LucidError(providersRes.error);
 
 		c.status(200);

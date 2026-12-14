@@ -1,7 +1,6 @@
 import constants from "../../../constants/constants.js";
-import serviceWrapper from "../../../utils/services/service-wrapper.js";
+import { transactional } from "../../../utils/services/transactions/index.js";
 import type { ServiceFn } from "../../../utils/services/types.js";
-import { copy } from "../../i18n/index.js";
 import logger from "../../logger/index.js";
 import { JobsRepository } from "../../repositories/index.js";
 import { enqueueJob } from "../enqueue.js";
@@ -91,11 +90,4 @@ const runDueSchedules: ServiceFn<[scheduledAt: Date], undefined> = async (
 	return { error: undefined, data: undefined };
 };
 
-/** Evaluates registered schedules and enqueues each due job once. */
-const runJobScheduler = serviceWrapper(runDueSchedules, {
-	transaction: true,
-	logError: true,
-	defaultError: { message: copy("server:core.jobs.scheduler.failed") },
-});
-
-export default runJobScheduler;
+export default transactional(runDueSchedules);

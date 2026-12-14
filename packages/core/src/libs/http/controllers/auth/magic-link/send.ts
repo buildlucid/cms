@@ -3,7 +3,7 @@ import constants from "../../../../../constants/constants.js";
 import { controllerSchemas } from "../../../../../schemas/auth.js";
 import { authServices } from "../../../../../services/index.js";
 import { LucidError } from "../../../../../utils/errors/index.js";
-import serviceWrapper from "../../../../../utils/services/service-wrapper.js";
+import handleServiceResult from "../../../../../utils/services/handle-service-result.js";
 import { copy } from "../../../../i18n/index.js";
 import rateLimiter from "../../../middleware/rate-limiter.js";
 import validateCsrf from "../../../middleware/validate-csrf.js";
@@ -42,17 +42,19 @@ const sendMagicLinkController = factory.createHandlers(
 		const { email, redirectPath } = c.req.valid("json");
 		const context = createServiceContext(c);
 
-		const sendRes = await serviceWrapper(authServices.magicLink.send, {
-			transaction: true,
-			defaultError: {
-				type: "basic",
-				name: copy("server:core.routes.magic.link.send.error.name"),
-				message: copy("server:core.routes.magic.link.send.error.message"),
+		const sendRes = await handleServiceResult(
+			authServices.magicLink.send(context, {
+				email: email,
+				redirectPath: redirectPath,
+			}),
+			{
+				defaultError: {
+					type: "basic",
+					name: copy("server:core.routes.magic.link.send.error.name"),
+					message: copy("server:core.routes.magic.link.send.error.message"),
+				},
 			},
-		})(context, {
-			email: email,
-			redirectPath: redirectPath,
-		});
+		);
 		if (sendRes.error) throw new LucidError(sendRes.error);
 
 		c.status(204);

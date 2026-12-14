@@ -13,7 +13,7 @@ import type {
 import { LucidError } from "../../../utils/errors/index.js";
 import { createWritePause } from "../../../utils/helpers/index.js";
 import { integrationApiKeyPrefix } from "../../../utils/integrations/encode-api-key.js";
-import serviceWrapper from "../../../utils/services/service-wrapper.js";
+import handleServiceResult from "../../../utils/services/handle-service-result.js";
 import type { ServiceContext } from "../../../utils/services/types.js";
 import { copy } from "../../i18n/index.js";
 import { ExternalScopes } from "../../permission/external-scopes.js";
@@ -127,19 +127,18 @@ const externalAuthentication = (options?: ExternalAuthenticationOptions) =>
 		let externalAuth: LucidExternalAuth;
 		let lastUsedAt: Date | string | null;
 		if (integrationCredential) {
-			const verifyApiKey = await serviceWrapper(
-				integrationServices.verifyApiKey,
+			const verifyApiKey = await handleServiceResult(
+				integrationServices.verifyApiKey(context, {
+					apiKey: integrationCredential,
+				}),
 				{
-					transaction: false,
 					defaultError: {
 						type: "authorization",
 						message: copy("server:core.integrations.error"),
 						status: 401,
 					},
 				},
-			)(context, {
-				apiKey: integrationCredential,
-			});
+			);
 			if (verifyApiKey.error) {
 				throw new LucidError({
 					type: "authorization",
@@ -150,17 +149,19 @@ const externalAuthentication = (options?: ExternalAuthenticationOptions) =>
 			}
 			({ lastUsedAt, ...externalAuth } = verifyApiKey.data);
 		} else if (oauthCredential) {
-			const verifyAccessToken = await serviceWrapper(
-				oauthServices.verifyAccessToken,
+			const verifyAccessToken = await handleServiceResult(
+				oauthServices.verifyAccessToken(context, {
+					accessToken: oauthCredential,
+					resource,
+				}),
 				{
-					transaction: false,
 					defaultError: {
 						type: "authorization",
 						code: "invalid_token",
 						status: 401,
 					},
 				},
-			)(context, { accessToken: oauthCredential, resource });
+			);
 			if (verifyAccessToken.error) {
 				setOAuthBearerChallenge(c, context, "invalid_token", resource);
 				throw new LucidError(verifyAccessToken.error);

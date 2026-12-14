@@ -2,7 +2,7 @@ import { createFactory } from "hono/factory";
 import { controllerSchemas } from "../../../../schemas/integrations.js";
 import { integrationServices } from "../../../../services/index.js";
 import { LucidError } from "../../../../utils/errors/index.js";
-import serviceWrapper from "../../../../utils/services/service-wrapper.js";
+import handleServiceResult from "../../../../utils/services/handle-service-result.js";
 import { copy } from "../../../i18n/index.js";
 import { Permissions } from "../../../permission/definitions.js";
 import authenticate from "../../middleware/authenticate.js";
@@ -38,25 +38,24 @@ const updateSingleController = factory.createHandlers(
 		const { id } = c.req.valid("param");
 		const context = createServiceContext(c);
 
-		const updateSingleRes = await serviceWrapper(
-			integrationServices.updateSingle,
+		const updateSingleRes = await handleServiceResult(
+			integrationServices.updateSingle(context, {
+				id: Number.parseInt(id, 10),
+				name,
+				description,
+				enabled,
+				expiry,
+				scopes,
+				userId: null,
+			}),
 			{
-				transaction: true,
 				defaultError: {
 					type: "basic",
 					name: copy("server:core.routes.integrations.update.error.name"),
 					message: copy("server:core.routes.integrations.update.error.message"),
 				},
 			},
-		)(context, {
-			id: Number.parseInt(id, 10),
-			name,
-			description,
-			enabled,
-			expiry,
-			scopes,
-			userId: null,
-		});
+		);
 		if (updateSingleRes.error) throw new LucidError(updateSingleRes.error);
 
 		c.status(204);

@@ -4,7 +4,7 @@ import { controllerSchemas } from "../../../../schemas/agent.js";
 import getAccessibleRun from "../../../../services/agent/helpers/get-accessible-run.js";
 import { agentServices } from "../../../../services/index.js";
 import { LucidError } from "../../../../utils/errors/index.js";
-import serviceWrapper from "../../../../utils/services/service-wrapper.js";
+import handleServiceResult from "../../../../utils/services/handle-service-result.js";
 import { copy } from "../../../i18n/index.js";
 import agentAccess from "../../middleware/agent-access.js";
 import authenticate from "../../middleware/authenticate.js";
@@ -33,17 +33,19 @@ const watchRunController = factory.createHandlers(
 		const context = createServiceContext(c);
 		const param = c.req.valid("param");
 
-		const run = await serviceWrapper(getAccessibleRun, {
-			transaction: false,
-			defaultError: {
-				type: "basic",
-				name: copy("server:core.routes.agent.error.name"),
-				message: copy("server:core.routes.agent.error.message"),
+		const run = await handleServiceResult(
+			getAccessibleRun(context, {
+				runId: param.id,
+				userId: c.get("auth").id,
+			}),
+			{
+				defaultError: {
+					type: "basic",
+					name: copy("server:core.routes.agent.error.name"),
+					message: copy("server:core.routes.agent.error.message"),
+				},
 			},
-		})(context, {
-			runId: param.id,
-			userId: c.get("auth").id,
-		});
+		);
 		if (run.error) throw new LucidError(run.error);
 		c.header(constants.headers.agentRunId, run.data.id);
 
@@ -51,18 +53,20 @@ const watchRunController = factory.createHandlers(
 		const watch = context.agentRunner?.watch ?? agentServices.watchRun;
 
 		return streamEvents(c, (stream) =>
-			serviceWrapper(watch, {
-				transaction: false,
-				defaultError: {
-					type: "basic",
-					name: copy("server:core.routes.agent.error.name"),
-					message: copy("server:core.routes.agent.error.message"),
+			handleServiceResult(
+				watch(context, {
+					runId: run.data.id,
+					cursor: c.req.header("Last-Event-ID"),
+					...stream,
+				}),
+				{
+					defaultError: {
+						type: "basic",
+						name: copy("server:core.routes.agent.error.name"),
+						message: copy("server:core.routes.agent.error.message"),
+					},
 				},
-			})(context, {
-				runId: run.data.id,
-				cursor: c.req.header("Last-Event-ID"),
-				...stream,
-			}),
+			),
 		);
 	},
 );

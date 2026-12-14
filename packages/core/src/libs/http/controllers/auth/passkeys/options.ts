@@ -3,7 +3,7 @@ import constants from "../../../../../constants/constants.js";
 import { controllerSchemas } from "../../../../../schemas/auth.js";
 import { authServices } from "../../../../../services/index.js";
 import { LucidError } from "../../../../../utils/errors/index.js";
-import serviceWrapper from "../../../../../utils/services/service-wrapper.js";
+import handleServiceResult from "../../../../../utils/services/handle-service-result.js";
 import { copy } from "../../../../i18n/index.js";
 import rateLimiter from "../../../middleware/rate-limiter.js";
 import validateCsrf from "../../../middleware/validate-csrf.js";
@@ -38,17 +38,16 @@ const passkeyLoginOptionsController = factory.createHandlers(
 	async (c) => {
 		const context = createServiceContext(c);
 
-		const optionsRes = await serviceWrapper(
-			authServices.passkeys.createLoginOptions,
+		const optionsRes = await handleServiceResult(
+			authServices.passkeys.createLoginOptions(context, {}),
 			{
-				transaction: false,
 				defaultError: {
 					type: "basic",
 					name: copy("server:core.routes.passkeys.error.name"),
 					message: copy("server:core.routes.passkeys.error.message"),
 				},
 			},
-		)(context, {});
+		);
 		if (optionsRes.error) throw new LucidError(optionsRes.error);
 
 		c.header("Cache-Control", "private, no-store");

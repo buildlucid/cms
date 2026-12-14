@@ -2,7 +2,7 @@ import { createFactory } from "hono/factory";
 import { controllerSchemas } from "../../../../schemas/integrations.js";
 import { integrationServices } from "../../../../services/index.js";
 import { LucidError } from "../../../../utils/errors/index.js";
-import serviceWrapper from "../../../../utils/services/service-wrapper.js";
+import handleServiceResult from "../../../../utils/services/handle-service-result.js";
 import { copy } from "../../../i18n/index.js";
 import { Permissions } from "../../../permission/definitions.js";
 import authenticate from "../../middleware/authenticate.js";
@@ -33,17 +33,19 @@ const getSingleController = factory.createHandlers(
 		const { id } = c.req.valid("param");
 		const context = createServiceContext(c);
 
-		const getSingleRes = await serviceWrapper(integrationServices.getSingle, {
-			transaction: false,
-			defaultError: {
-				type: "basic",
-				name: copy("server:core.routes.integrations.fetch.error.name"),
-				message: copy("server:core.routes.integrations.fetch.error.message"),
+		const getSingleRes = await handleServiceResult(
+			integrationServices.getSingle(context, {
+				id: Number.parseInt(id, 10),
+				userId: null,
+			}),
+			{
+				defaultError: {
+					type: "basic",
+					name: copy("server:core.routes.integrations.fetch.error.name"),
+					message: copy("server:core.routes.integrations.fetch.error.message"),
+				},
 			},
-		})(context, {
-			id: Number.parseInt(id, 10),
-			userId: null,
-		});
+		);
 		if (getSingleRes.error) throw new LucidError(getSingleRes.error);
 
 		c.status(200);

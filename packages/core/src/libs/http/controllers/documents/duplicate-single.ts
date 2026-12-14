@@ -2,7 +2,7 @@ import { createFactory } from "hono/factory";
 import { controllerSchemas } from "../../../../schemas/documents.js";
 import { documentServices } from "../../../../services/index.js";
 import { LucidError } from "../../../../utils/errors/index.js";
-import serviceWrapper from "../../../../utils/services/service-wrapper.js";
+import handleServiceResult from "../../../../utils/services/handle-service-result.js";
 import { copy } from "../../../i18n/index.js";
 import authenticate from "../../middleware/authenticate.js";
 import collectionPermissions from "../../middleware/collection-permissions.js";
@@ -41,19 +41,21 @@ const duplicateSingleController = factory.createHandlers(
 		const { collectionKey, id } = c.req.valid("param");
 		const context = createServiceContext(c);
 
-		const duplicated = await serviceWrapper(documentServices.duplicateSingle, {
-			transaction: true,
-			defaultError: {
-				type: "basic",
-				name: copy("server:core.routes.document.duplicate.error.name"),
-				message: copy("server:core.routes.document.duplicate.error.message"),
+		const duplicated = await handleServiceResult(
+			documentServices.duplicateSingle(context, {
+				collectionKey,
+				documentId: Number.parseInt(id, 10),
+				user: c.get("auth"),
+				request: body?.request,
+			}),
+			{
+				defaultError: {
+					type: "basic",
+					name: copy("server:core.routes.document.duplicate.error.name"),
+					message: copy("server:core.routes.document.duplicate.error.message"),
+				},
 			},
-		})(context, {
-			collectionKey,
-			documentId: Number.parseInt(id, 10),
-			user: c.get("auth"),
-			request: body?.request,
-		});
+		);
 		if (duplicated.error) throw new LucidError(duplicated.error);
 
 		c.status(200);

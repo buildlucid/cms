@@ -2,7 +2,7 @@ import { createFactory } from "hono/factory";
 import { controllerSchemas } from "../../../../schemas/account.js";
 import { accountServices } from "../../../../services/index.js";
 import { LucidError } from "../../../../utils/errors/index.js";
-import serviceWrapper from "../../../../utils/services/service-wrapper.js";
+import handleServiceResult from "../../../../utils/services/handle-service-result.js";
 import { copy } from "../../../i18n/index.js";
 import authenticate from "../../middleware/authenticate.js";
 import validateCsrf from "../../middleware/validate-csrf.js";
@@ -31,19 +31,21 @@ const updatePreferencesController = factory.createHandlers(
 		const preferences = c.req.valid("json");
 		const context = createServiceContext(c);
 
-		const result = await serviceWrapper(accountServices.updatePreferences, {
-			transaction: true,
-			defaultError: {
-				type: "basic",
-				name: copy("server:core.routes.user.preferences.update.error.name"),
-				message: copy(
-					"server:core.routes.user.preferences.update.error.message",
-				),
+		const result = await handleServiceResult(
+			accountServices.updatePreferences(context, {
+				userId: c.get("auth").id,
+				preferences,
+			}),
+			{
+				defaultError: {
+					type: "basic",
+					name: copy("server:core.routes.user.preferences.update.error.name"),
+					message: copy(
+						"server:core.routes.user.preferences.update.error.message",
+					),
+				},
 			},
-		})(context, {
-			userId: c.get("auth").id,
-			preferences,
-		});
+		);
 		if (result.error) throw new LucidError(result.error);
 
 		c.status(204);

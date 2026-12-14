@@ -1,7 +1,6 @@
 import { copy } from "../../../../libs/i18n/index.js";
 import { defineCoreTool } from "../../../../libs/tools/define-tool.js";
 import { LucidError } from "../../../../utils/errors/index.js";
-import serviceWrapper from "../../../../utils/services/service-wrapper.js";
 import updateMedia from "./handler.js";
 import { inputSchema, outputSchema } from "./schema.js";
 
@@ -25,9 +24,7 @@ export const updateMediaAgentTool = () =>
 				}),
 		},
 		handler: async ({ context, input, execution }) => {
-			const result = await serviceWrapper(updateMedia, {
-				transaction: true,
-			})(context, {
+			const result = await updateMedia(context, {
 				input,
 				actor: execution.actor,
 				authority: execution.authority,

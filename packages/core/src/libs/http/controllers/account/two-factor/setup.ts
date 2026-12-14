@@ -3,7 +3,7 @@ import constants from "../../../../../constants/constants.js";
 import { controllerSchemas } from "../../../../../schemas/account.js";
 import { accountServices } from "../../../../../services/index.js";
 import { LucidError } from "../../../../../utils/errors/index.js";
-import serviceWrapper from "../../../../../utils/services/service-wrapper.js";
+import handleServiceResult from "../../../../../utils/services/handle-service-result.js";
 import { copy } from "../../../../i18n/index.js";
 import authenticate from "../../../middleware/authenticate.js";
 import rateLimiter from "../../../middleware/rate-limiter.js";
@@ -47,22 +47,24 @@ const startTwoFactorSetupController = factory.createHandlers(
 		const auth = c.get("auth");
 		const context = createServiceContext(c);
 
-		const setupRes = await serviceWrapper(accountServices.startTwoFactorSetup, {
-			transaction: false,
-			defaultError: {
-				type: "basic",
-				name: copy("server:core.routes.two.factor.error.name"),
-				message: copy("server:core.routes.two.factor.error.message"),
+		const setupRes = await handleServiceResult(
+			accountServices.startTwoFactorSetup(context, {
+				auth: auth,
+				proof:
+					recoveryCode !== undefined
+						? { recoveryCode }
+						: code !== undefined
+							? { code }
+							: undefined,
+			}),
+			{
+				defaultError: {
+					type: "basic",
+					name: copy("server:core.routes.two.factor.error.name"),
+					message: copy("server:core.routes.two.factor.error.message"),
+				},
 			},
-		})(context, {
-			auth: auth,
-			proof:
-				recoveryCode !== undefined
-					? { recoveryCode }
-					: code !== undefined
-						? { code }
-						: undefined,
-		});
+		);
 		if (setupRes.error) throw new LucidError(setupRes.error);
 
 		c.header("Cache-Control", "private, no-store");

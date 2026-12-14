@@ -17,7 +17,7 @@ import type { LucidUser } from "../../types/hono.js";
 import type { RequestDetails } from "../../types/response.js";
 import { LucidError } from "../../utils/errors/index.js";
 import createServiceContext from "../../utils/services/create-service-context.js";
-import serviceWrapper from "../../utils/services/service-wrapper.js";
+import { transactional } from "../../utils/services/transactions/index.js";
 import type { ServiceContext } from "../../utils/services/types.js";
 import { createTestQueueAdapter } from "../../utils/test-helpers/create-jobs-context.js";
 import getTestConfig from "../../utils/test-helpers/get-test-config.js";
@@ -434,7 +434,7 @@ test("scheduled dispatch commits the request link before notifying a consumer", 
 	});
 	expect(
 		(
-			await serviceWrapper(scheduleRequest, { transaction: true })(
+			await transactional(scheduleRequest)(
 				{ ...context, queue },
 				{ id: request.id },
 			)
@@ -1361,7 +1361,7 @@ test("the addable filter checks the document being added, not only those already
 	expect(listed.data.data.map((row) => row.id)).not.toContain(request.id);
 	expect(
 		(
-			await serviceWrapper(addDocuments, { transaction: true })(context, {
+			await transactional(addDocuments)(context, {
 				id: request.id,
 				user,
 				documents: [{ collectionKey: "request-articles", documentId: article }],

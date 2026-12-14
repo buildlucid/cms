@@ -2,7 +2,7 @@ import { createFactory } from "hono/factory";
 import { controllerSchemas } from "../../../../schemas/ai.js";
 import { aiServices } from "../../../../services/index.js";
 import { LucidError } from "../../../../utils/errors/index.js";
-import serviceWrapper from "../../../../utils/services/service-wrapper.js";
+import handleServiceResult from "../../../../utils/services/handle-service-result.js";
 import { copy } from "../../../i18n/index.js";
 import { Permissions } from "../../../permission/definitions.js";
 import authenticate from "../../middleware/authenticate.js";
@@ -28,14 +28,13 @@ const getCreditsController = factory.createHandlers(
 	async (c) => {
 		const context = createServiceContext(c);
 
-		const credits = await serviceWrapper(aiServices.getCredits, {
-			transaction: false,
+		const credits = await handleServiceResult(aiServices.getCredits(context), {
 			defaultError: {
 				type: "basic",
 				name: copy("server:core.routes.ai.credits.fetch.error.name"),
 				message: copy("server:core.routes.ai.credits.fetch.error.message"),
 			},
-		})(context);
+		});
 		if (credits.error) throw new LucidError(credits.error);
 
 		c.status(200);

@@ -8,7 +8,6 @@ import type {
 } from "../../libs/email/types.js";
 import { copy } from "../../libs/i18n/index.js";
 import type { Email } from "../../types/response.js";
-import serviceWrapper from "../../utils/services/service-wrapper.js";
 import type { ServiceFn } from "../../utils/services/types.js";
 import sendEmail from "./send-email.js";
 
@@ -53,9 +52,7 @@ const sendExternal: ServiceFn<
 		};
 	}
 
-	return serviceWrapper(sendEmail, {
-		transaction: true,
-	})(context, {
+	return sendEmail(context, {
 		type: "external",
 		to: data.to,
 		subject: data.subject,

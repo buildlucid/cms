@@ -5,7 +5,7 @@ import {
 } from "../../../../schemas/documents.js";
 import { documentServices } from "../../../../services/index.js";
 import { LucidError } from "../../../../utils/errors/index.js";
-import serviceWrapper from "../../../../utils/services/service-wrapper.js";
+import handleServiceResult from "../../../../utils/services/handle-service-result.js";
 import type { DocumentVersionType } from "../../../db/tables/index.js";
 import { copy } from "../../../i18n/index.js";
 import authenticate from "../../middleware/authenticate.js";
@@ -46,21 +46,25 @@ const getSingleController = factory.createHandlers(
 
 		const isVersionId = !Number.isNaN(Number(versionOrId));
 
-		const document = await serviceWrapper(documentServices.getSingle, {
-			transaction: false,
-			defaultError: {
-				type: "basic",
-				name: copy("server:core.routes.document.fetch.error.name"),
-				message: copy("server:core.routes.document.fetch.error.message"),
+		const document = await handleServiceResult(
+			documentServices.getSingle(context, {
+				authUser: c.get("auth"),
+				id: Number.parseInt(id, 10),
+				version: !isVersionId
+					? (versionOrId as DocumentVersionType)
+					: undefined,
+				versionId: isVersionId ? Number.parseInt(versionOrId, 10) : undefined,
+				collectionKey,
+				query: formattedQuery,
+			}),
+			{
+				defaultError: {
+					type: "basic",
+					name: copy("server:core.routes.document.fetch.error.name"),
+					message: copy("server:core.routes.document.fetch.error.message"),
+				},
 			},
-		})(context, {
-			authUser: c.get("auth"),
-			id: Number.parseInt(id, 10),
-			version: !isVersionId ? (versionOrId as DocumentVersionType) : undefined,
-			versionId: isVersionId ? Number.parseInt(versionOrId, 10) : undefined,
-			collectionKey,
-			query: formattedQuery,
-		});
+		);
 		if (document.error) throw new LucidError(document.error);
 
 		c.status(200);

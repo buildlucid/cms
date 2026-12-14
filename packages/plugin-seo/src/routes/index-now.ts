@@ -5,8 +5,8 @@ import {
 	LucidError,
 	middleware,
 	openApi,
-	serviceWrapper,
 } from "@lucidcms/core";
+import { handleServiceResult } from "@lucidcms/core/extension";
 import { indexNow } from "../constants.js";
 import type { SendIndexNowJob } from "../jobs/send-index-now.js";
 import { controllerSchemas } from "../schema/index-now.js";
@@ -72,14 +72,13 @@ const indexNowRoutes = (job: SendIndexNowJob) => [
 			}),
 		},
 		handler: async ({ hono, context }) => {
-			const status = await serviceWrapper(getStatus, {
-				transaction: false,
+			const status = await handleServiceResult(getStatus(context), {
 				defaultError: {
 					type: "basic",
 					name: copy("server:plugin.seo.index.now.status.error.name"),
 					message: copy("server:plugin.seo.index.now.status.error.message"),
 				},
-			})(context);
+			});
 			if (status.error) throw new LucidError(status.error);
 
 			return hono.json(formatApiResponse(hono, { data: status.data }));

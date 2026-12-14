@@ -17,13 +17,10 @@ const unlink = (
 		schema: inputSchema,
 		input,
 		handler: async (data) => {
-			const [{ default: unlinkReferences }, { default: serviceWrapper }] =
-				await Promise.all([
-					import("../../../../../services/agent/references/unlink.js"),
-					import("../../../../../utils/services/service-wrapper.js"),
-				]);
+			const { default: unlinkReferences } =
+				await import("../../../../../services/agent/references/unlink.js");
 
-			return serviceWrapper(unlinkReferences, { transaction: true })(context, {
+			return unlinkReferences(context, {
 				conversationId: data.conversationId,
 				references: data.references,
 			});

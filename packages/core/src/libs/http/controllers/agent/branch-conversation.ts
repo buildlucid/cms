@@ -2,7 +2,7 @@ import { createFactory } from "hono/factory";
 import { controllerSchemas } from "../../../../schemas/agent.js";
 import { agentServices } from "../../../../services/index.js";
 import { LucidError } from "../../../../utils/errors/index.js";
-import serviceWrapper from "../../../../utils/services/service-wrapper.js";
+import handleServiceResult from "../../../../utils/services/handle-service-result.js";
 import { copy } from "../../../i18n/index.js";
 import agentAccess from "../../middleware/agent-access.js";
 import authenticate from "../../middleware/authenticate.js";
@@ -38,21 +38,20 @@ const branchConversationController = factory.createHandlers(
 	async (c) => {
 		const context = createServiceContext(c);
 
-		const conversation = await serviceWrapper(
-			agentServices.branchConversation,
+		const conversation = await handleServiceResult(
+			agentServices.branchConversation(context, {
+				conversationId: c.req.valid("param").id,
+				messageId: c.req.valid("json").messageId,
+				userId: c.get("auth").id,
+			}),
 			{
-				transaction: true,
 				defaultError: {
 					type: "basic",
 					name: copy("server:core.routes.agent.error.name"),
 					message: copy("server:core.routes.agent.error.message"),
 				},
 			},
-		)(context, {
-			conversationId: c.req.valid("param").id,
-			messageId: c.req.valid("json").messageId,
-			userId: c.get("auth").id,
-		});
+		);
 		if (conversation.error) throw new LucidError(conversation.error);
 
 		c.status(201);

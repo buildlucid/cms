@@ -7,7 +7,7 @@ import {
 } from "../../../../schemas/oauth.js";
 import { oauthServices } from "../../../../services/index.js";
 import type { LucidHonoContext } from "../../../../types/hono.js";
-import serviceWrapper from "../../../../utils/services/service-wrapper.js";
+import handleServiceResult from "../../../../utils/services/handle-service-result.js";
 import { oauthFormatter } from "../../../formatters/index.js";
 import rateLimiter from "../../middleware/rate-limiter.js";
 import openApi from "../../openapi/index.js";
@@ -146,10 +146,10 @@ const tokenController = factory.createHandlers(
 			);
 		}
 
-		const clientRes = await serviceWrapper(oauthServices.authenticateClient, {
-			transaction: false,
-			defaultError: { type: "authorization" },
-		})(context, credentials);
+		const clientRes = await handleServiceResult(
+			oauthServices.authenticateClient(context, credentials),
+			{ defaultError: { type: "authorization" } },
+		);
 		if (clientRes.error) {
 			c.header("Cache-Control", "no-store");
 			c.header("Pragma", "no-cache");
@@ -167,25 +167,25 @@ const tokenController = factory.createHandlers(
 		const result =
 			parsed.data.grant_type === "authorization_code"
 				? //* the service owns its transaction so revoking a reused code's connection isn't rolled back
-					await serviceWrapper(oauthServices.exchangeAuthorizationCode, {
-						transaction: false,
-						defaultError: { type: "authorization" },
-					})(context, {
-						code: parsed.data.code,
-						clientId: clientRes.data.clientId,
-						redirectUri: parsed.data.redirect_uri,
-						resource: parsed.data.resource,
-						codeVerifier: parsed.data.code_verifier,
-					})
+					await handleServiceResult(
+						oauthServices.exchangeAuthorizationCode(context, {
+							code: parsed.data.code,
+							clientId: clientRes.data.clientId,
+							redirectUri: parsed.data.redirect_uri,
+							resource: parsed.data.resource,
+							codeVerifier: parsed.data.code_verifier,
+						}),
+						{ defaultError: { type: "authorization" } },
+					)
 				: //* the service owns its transaction so reuse revocation isn't rolled back
-					await serviceWrapper(oauthServices.refreshAccessToken, {
-						transaction: false,
-						defaultError: { type: "authorization" },
-					})(context, {
-						refreshToken: parsed.data.refresh_token,
-						clientId: clientRes.data.clientId,
-						resource: parsed.data.resource,
-					});
+					await handleServiceResult(
+						oauthServices.refreshAccessToken(context, {
+							refreshToken: parsed.data.refresh_token,
+							clientId: clientRes.data.clientId,
+							resource: parsed.data.resource,
+						}),
+						{ defaultError: { type: "authorization" } },
+					);
 		if (result.error) {
 			c.header("Cache-Control", "no-store");
 			c.header("Pragma", "no-cache");

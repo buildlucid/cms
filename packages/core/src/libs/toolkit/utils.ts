@@ -11,6 +11,7 @@ import type {
 } from "../../types/query-params.js";
 import type { ContentPagination } from "../../types/response.js";
 import decodeError from "../../utils/errors/decode-error.js";
+import LucidError from "../../utils/errors/lucid-error.js";
 import getLastPage from "../../utils/helpers/get-last-page.js";
 import type { ServiceResponse } from "../../utils/services/types.js";
 import parseFormattedQuery from "../http/utils/parse-formatted-query.js";
@@ -180,6 +181,8 @@ export const runToolkitService = async <T, TInput = never>(
 
 		return await options.handler();
 	} catch (error) {
+		if (error instanceof LucidError)
+			return { error: { ...error.error }, data: undefined };
 		if (error instanceof Error) {
 			const decodedError = decodeError(error);
 

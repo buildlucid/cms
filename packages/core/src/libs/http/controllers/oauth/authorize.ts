@@ -7,7 +7,7 @@ import {
 } from "../../../../schemas/oauth.js";
 import { oauthServices } from "../../../../services/index.js";
 import type { LucidHonoContext } from "../../../../types/hono.js";
-import serviceWrapper from "../../../../utils/services/service-wrapper.js";
+import handleServiceResult from "../../../../utils/services/handle-service-result.js";
 import { oauthFormatter } from "../../../formatters/index.js";
 import rateLimiter from "../../middleware/rate-limiter.js";
 import openApi from "../../openapi/index.js";
@@ -65,19 +65,19 @@ const authorizeController = factory.createHandlers(
 		}
 
 		// Avoid holding a connection during metadata fetches back to this server, since the service only writes one row.
-		const result = await serviceWrapper(oauthServices.startAuthorization, {
-			transaction: false,
-			defaultError: { type: "basic" },
-		})(context, {
-			clientId: parsed.data.client_id,
-			redirectUri: parsed.data.redirect_uri,
-			responseType: parsed.data.response_type,
-			resource: parsed.data.resource,
-			scope: parsed.data.scope,
-			state: parsed.data.state,
-			codeChallenge: parsed.data.code_challenge,
-			codeChallengeMethod: parsed.data.code_challenge_method,
-		});
+		const result = await handleServiceResult(
+			oauthServices.startAuthorization(context, {
+				clientId: parsed.data.client_id,
+				redirectUri: parsed.data.redirect_uri,
+				responseType: parsed.data.response_type,
+				resource: parsed.data.resource,
+				scope: parsed.data.scope,
+				state: parsed.data.state,
+				codeChallenge: parsed.data.code_challenge,
+				codeChallengeMethod: parsed.data.code_challenge_method,
+			}),
+			{ defaultError: { type: "basic" } },
+		);
 		if (result.error) {
 			c.header("Cache-Control", "no-store");
 			c.header("Pragma", "no-cache");

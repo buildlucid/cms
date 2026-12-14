@@ -1,7 +1,6 @@
 import z from "zod";
 import resetPasskeys from "../../../services/users/cli/reset-passkeys.js";
 import { LucidError } from "../../../utils/errors/index.js";
-import serviceWrapper from "../../../utils/services/service-wrapper.js";
 import createTaskServiceContext from "./create-task-service-context.js";
 import defineRuntimeTask from "./define-runtime-task.js";
 
@@ -13,9 +12,7 @@ const usersResetPasskeysTask = defineRuntimeTask({
 			await context.connect(),
 		);
 
-		const result = await serviceWrapper(resetPasskeys, {
-			transaction: true,
-		})(serviceContext, { email: input.email });
+		const result = await resetPasskeys(serviceContext, { email: input.email });
 		if (result.error) {
 			throw new LucidError({
 				message:

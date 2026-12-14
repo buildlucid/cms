@@ -9,7 +9,7 @@ import {
 } from "vitest";
 import z from "zod";
 import { LucidError } from "../../utils/errors/index.js";
-import serviceWrapper from "../../utils/services/service-wrapper.js";
+import { transactional } from "../../utils/services/transactions/index.js";
 import type { ServiceContext, ServiceFn } from "../../utils/services/types.js";
 import {
 	createJobsContext,
@@ -194,9 +194,7 @@ describe("enqueueing durable jobs", () => {
 			};
 		};
 
-		const result = await serviceWrapper(enqueueThenFail, {
-			transaction: true,
-		})(context);
+		const result = await transactional(enqueueThenFail)(context);
 		expect(result.error).toBeDefined();
 		expect(publish).not.toHaveBeenCalled();
 		expect(jobId).toBeDefined();
@@ -230,7 +228,7 @@ describe("enqueueing durable jobs", () => {
 			}
 			return { error: undefined, data: undefined };
 		};
-		await serviceWrapper(enqueueThree, { transaction: true })(context);
+		await transactional(enqueueThree)(context);
 		expect(publish).toHaveBeenCalledOnce();
 		expect(publish).toHaveBeenCalledWith(
 			expect.anything(),
@@ -246,7 +244,7 @@ describe("enqueueing durable jobs", () => {
 			await service.db.kysely.selectFrom("lucid_jobs").select("id").execute();
 			return { error: undefined, data: undefined };
 		};
-		await serviceWrapper(readOnly, { transaction: true })(context);
+		await transactional(readOnly)(context);
 		expect(queries.count - before).toBe(1);
 	});
 
@@ -282,9 +280,7 @@ describe("enqueueing durable jobs", () => {
 			return result.error ? result : { error: undefined, data: undefined };
 		};
 
-		const result = await serviceWrapper(enqueue, {
-			transaction: true,
-		})(context);
+		const result = await transactional(enqueue)(context);
 		expect(result.error).toBeUndefined();
 		expect(publish).toHaveBeenCalledOnce();
 	});
@@ -329,9 +325,7 @@ describe("enqueueing durable jobs", () => {
 					{ service: "media", event: "afterRestore", config: context.config },
 					{ meta: { actor: { type: "system" } }, data: { ids: [1] } },
 				);
-			const result = await serviceWrapper(restore, { transaction: true })(
-				context,
-			);
+			const result = await transactional(restore)(context);
 
 			expect(Boolean(result.error)).toBe(rollback);
 			expect(jobId).toBeDefined();

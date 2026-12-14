@@ -2,7 +2,6 @@ import z from "zod";
 import defineJob from "../../../libs/jobs/define-job.js";
 import { actorSchema } from "../../../libs/permission/actor.js";
 import LucidError from "../../../utils/errors/lucid-error.js";
-import serviceWrapper from "../../../utils/services/service-wrapper.js";
 import execute from "../execute.js";
 import RequestExecutionError from "../helpers/execution-error.js";
 import recordFailure from "../helpers/record-failure.js";
@@ -32,9 +31,7 @@ export const executeRequestJob = defineJob({
 	},
 	onPermanentFailure: async ({ context, failure }) => {
 		const diagnostics = failure.error?.cause;
-		const failureRes = await serviceWrapper(recordFailure, {
-			transaction: true,
-		})(context, {
+		const failureRes = await recordFailure(context, {
 			id: failure.input.requestId,
 			jobId: failure.jobId,
 			revision: failure.input.revision,

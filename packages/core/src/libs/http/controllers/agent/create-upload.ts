@@ -2,7 +2,7 @@ import { createFactory } from "hono/factory";
 import { controllerSchemas } from "../../../../schemas/agent.js";
 import { agentServices } from "../../../../services/index.js";
 import { LucidError } from "../../../../utils/errors/index.js";
-import serviceWrapper from "../../../../utils/services/service-wrapper.js";
+import handleServiceResult from "../../../../utils/services/handle-service-result.js";
 import { copy } from "../../../i18n/index.js";
 import agentAccess from "../../middleware/agent-access.js";
 import authenticate from "../../middleware/authenticate.js";
@@ -35,24 +35,26 @@ const createUploadController = factory.createHandlers(
 		const context = createServiceContext(c);
 		const body = c.req.valid("json");
 
-		const media = await serviceWrapper(agentServices.createUpload, {
-			transaction: true,
-			defaultError: {
-				type: "basic",
-				name: copy("server:core.routes.agent.error.name"),
-				message: copy("server:core.routes.agent.error.message"),
+		const media = await handleServiceResult(
+			agentServices.createUpload(context, {
+				agentKey: body.agentKey,
+				key: body.key,
+				fileName: body.fileName,
+				width: body.width,
+				height: body.height,
+				posterId: body.posterId,
+				origin: body.origin,
+				aiGenerationRequestId: body.aiGenerationRequestId,
+				user: c.get("auth"),
+			}),
+			{
+				defaultError: {
+					type: "basic",
+					name: copy("server:core.routes.agent.error.name"),
+					message: copy("server:core.routes.agent.error.message"),
+				},
 			},
-		})(context, {
-			agentKey: body.agentKey,
-			key: body.key,
-			fileName: body.fileName,
-			width: body.width,
-			height: body.height,
-			posterId: body.posterId,
-			origin: body.origin,
-			aiGenerationRequestId: body.aiGenerationRequestId,
-			user: c.get("auth"),
-		});
+		);
 		if (media.error) throw new LucidError(media.error);
 
 		c.status(201);

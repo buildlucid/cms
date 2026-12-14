@@ -2,7 +2,7 @@ import { createFactory } from "hono/factory";
 import { controllerSchemas } from "../../../../schemas/agent-memories.js";
 import { agentServices } from "../../../../services/index.js";
 import { LucidError } from "../../../../utils/errors/index.js";
-import serviceWrapper from "../../../../utils/services/service-wrapper.js";
+import handleServiceResult from "../../../../utils/services/handle-service-result.js";
 import { copy } from "../../../i18n/index.js";
 import agentAccess from "../../middleware/agent-access.js";
 import authenticate from "../../middleware/authenticate.js";
@@ -31,14 +31,19 @@ const deleteMemoriesController = factory.createHandlers(
 		const context = createServiceContext(c);
 		const body = c.req.valid("json");
 
-		const deleted = await serviceWrapper(agentServices.deleteMemories, {
-			transaction: true,
-			defaultError: {
-				type: "basic",
-				name: copy("server:core.routes.agent.error.name"),
-				message: copy("server:core.routes.agent.error.message"),
+		const deleted = await handleServiceResult(
+			agentServices.deleteMemories(context, {
+				userId: c.get("auth").id,
+				ids: body.ids,
+			}),
+			{
+				defaultError: {
+					type: "basic",
+					name: copy("server:core.routes.agent.error.name"),
+					message: copy("server:core.routes.agent.error.message"),
+				},
 			},
-		})(context, { userId: c.get("auth").id, ids: body.ids });
+		);
 		if (deleted.error) throw new LucidError(deleted.error);
 
 		c.status(204);

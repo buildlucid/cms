@@ -2,7 +2,7 @@ import { createFactory } from "hono/factory";
 import { controllerSchemas } from "../../../../schemas/account.js";
 import { accountServices, authServices } from "../../../../services/index.js";
 import { LucidError } from "../../../../utils/errors/index.js";
-import serviceWrapper from "../../../../utils/services/service-wrapper.js";
+import handleServiceResult from "../../../../utils/services/handle-service-result.js";
 import { copy } from "../../../i18n/index.js";
 import authenticate from "../../middleware/authenticate.js";
 import validateCsrf from "../../middleware/validate-csrf.js";
@@ -41,23 +41,25 @@ const updateMeController = factory.createHandlers(
 		const context = createServiceContext(c);
 
 		//* the service owns its transaction so a wrong current password stays counted
-		const updateMe = await serviceWrapper(accountServices.updateMe, {
-			transaction: false,
-			defaultError: {
-				type: "basic",
-				name: copy("server:core.routes.user.me.update.error.name"),
-				message: copy("server:core.routes.user.me.update.error.message"),
+		const updateMe = await handleServiceResult(
+			accountServices.updateMe(context, {
+				auth: c.get("auth"),
+				firstName,
+				lastName,
+				username,
+				email,
+				currentPassword,
+				newPassword,
+				passwordConfirmation,
+			}),
+			{
+				defaultError: {
+					type: "basic",
+					name: copy("server:core.routes.user.me.update.error.name"),
+					message: copy("server:core.routes.user.me.update.error.message"),
+				},
 			},
-		})(context, {
-			auth: c.get("auth"),
-			firstName,
-			lastName,
-			username,
-			email,
-			currentPassword,
-			newPassword,
-			passwordConfirmation,
-		});
+		);
 
 		if (updateMe.error) throw new LucidError(updateMe.error);
 

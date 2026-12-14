@@ -2,7 +2,7 @@ import { createFactory } from "hono/factory";
 import { controllerSchemas } from "../../../../schemas/media.js";
 import { mediaServices } from "../../../../services/index.js";
 import { LucidError } from "../../../../utils/errors/index.js";
-import serviceWrapper from "../../../../utils/services/service-wrapper.js";
+import handleServiceResult from "../../../../utils/services/handle-service-result.js";
 import { copy } from "../../../i18n/index.js";
 import authenticate from "../../middleware/authenticate.js";
 import validateCsrf from "../../middleware/validate-csrf.js";
@@ -30,17 +30,21 @@ const abortUploadSessionController = factory.createHandlers(
 		const params = c.req.valid("param");
 		const context = createServiceContext(c);
 
-		const aborted = await serviceWrapper(mediaServices.abortUploadSession, {
-			transaction: true,
-			defaultError: {
-				type: "basic",
-				name: copy("server:core.routes.media.upload.session.error.name"),
-				message: copy("server:core.routes.media.upload.session.error.message"),
+		const aborted = await handleServiceResult(
+			mediaServices.abortUploadSession(context, {
+				sessionId: params.sessionId,
+				userId: c.get("auth").id,
+			}),
+			{
+				defaultError: {
+					type: "basic",
+					name: copy("server:core.routes.media.upload.session.error.name"),
+					message: copy(
+						"server:core.routes.media.upload.session.error.message",
+					),
+				},
 			},
-		})(context, {
-			sessionId: params.sessionId,
-			userId: c.get("auth").id,
-		});
+		);
 		if (aborted.error) throw new LucidError(aborted.error);
 
 		c.status(200);

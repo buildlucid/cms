@@ -2,7 +2,7 @@ import { createFactory } from "hono/factory";
 import { oauthSchemas } from "../../../../schemas/oauth.js";
 import { oauthServices, userServices } from "../../../../services/index.js";
 import { LucidError } from "../../../../utils/errors/index.js";
-import serviceWrapper from "../../../../utils/services/service-wrapper.js";
+import handleServiceResult from "../../../../utils/services/handle-service-result.js";
 import { Permissions } from "../../../permission/definitions.js";
 import { canManageOAuthConnection } from "../../../permission/oauth-connections.js";
 import authenticate from "../../middleware/authenticate.js";
@@ -30,10 +30,10 @@ const revokeConnectionController = factory.createHandlers(
 	async (c) => {
 		const { id, userId } = c.req.valid("param");
 		const context = createServiceContext(c);
-		const current = await serviceWrapper(oauthServices.getConnection, {
-			transaction: false,
-			defaultError: { type: "basic" },
-		})(context, { id });
+		const current = await handleServiceResult(
+			oauthServices.getConnection(context, { id }),
+			{ defaultError: { type: "basic" } },
+		);
 		if (current.error) throw new LucidError(current.error);
 		if (
 			userId !== undefined &&
@@ -59,10 +59,10 @@ const revokeConnectionController = factory.createHandlers(
 			if (userAccessRes.error) throw new LucidError(userAccessRes.error);
 		}
 
-		const result = await serviceWrapper(oauthServices.revokeConnection, {
-			transaction: true,
-			defaultError: { type: "basic" },
-		})(context, { id });
+		const result = await handleServiceResult(
+			oauthServices.revokeConnection(context, { id }),
+			{ defaultError: { type: "basic" } },
+		);
 		if (result.error) throw new LucidError(result.error);
 
 		return c.body(null, 204);

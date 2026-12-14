@@ -2,7 +2,7 @@ import { createFactory } from "hono/factory";
 import { controllerSchemas } from "../../../../schemas/agent.js";
 import { agentServices } from "../../../../services/index.js";
 import { LucidError } from "../../../../utils/errors/index.js";
-import serviceWrapper from "../../../../utils/services/service-wrapper.js";
+import handleServiceResult from "../../../../utils/services/handle-service-result.js";
 import { copy } from "../../../i18n/index.js";
 import agentAccess from "../../middleware/agent-access.js";
 import authenticate from "../../middleware/authenticate.js";
@@ -38,14 +38,16 @@ const getRoutinesController = factory.createHandlers(
 			controllerSchemas.getMultipleRoutines.query.formatted,
 		);
 
-		const routines = await serviceWrapper(agentServices.getRoutines, {
-			transaction: false,
-			defaultError: {
-				type: "basic",
-				name: copy("server:core.routes.agent.error.name"),
-				message: copy("server:core.routes.agent.error.message"),
+		const routines = await handleServiceResult(
+			agentServices.getRoutines(context, { userId: c.get("auth").id, query }),
+			{
+				defaultError: {
+					type: "basic",
+					name: copy("server:core.routes.agent.error.name"),
+					message: copy("server:core.routes.agent.error.message"),
+				},
 			},
-		})(context, { userId: c.get("auth").id, query });
+		);
 		if (routines.error) throw new LucidError(routines.error);
 
 		c.status(200);

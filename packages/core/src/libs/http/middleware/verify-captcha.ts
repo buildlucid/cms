@@ -4,7 +4,7 @@ import constants from "../../../constants/constants.js";
 import { captchaServices } from "../../../services/index.js";
 import type { LucidHonoContext } from "../../../types/hono.js";
 import { LucidError } from "../../../utils/errors/index.js";
-import serviceWrapper from "../../../utils/services/service-wrapper.js";
+import handleServiceResult from "../../../utils/services/handle-service-result.js";
 import getCaptchaForms from "../../captcha/get-forms.js";
 import createServiceContext from "../utils/create-service-context.js";
 
@@ -14,12 +14,12 @@ const verifyCaptcha = (form: CaptchaForm) =>
 		const policy = getCaptchaForms(c.get("config").captcha)[form];
 		if (!policy.enabled || c.get("auth")) return await next();
 
-		const verifyRes = await serviceWrapper(captchaServices.verify, {
-			transaction: false,
-		})(createServiceContext(c), {
-			token: c.req.header(constants.headers.captcha),
-			action: policy.action,
-		});
+		const verifyRes = await handleServiceResult(
+			captchaServices.verify(createServiceContext(c), {
+				token: c.req.header(constants.headers.captcha),
+				action: policy.action,
+			}),
+		);
 		if (verifyRes.error) throw new LucidError(verifyRes.error);
 
 		return await next();

@@ -4,7 +4,7 @@ import { controllerSchemas } from "../../../../schemas/captcha.js";
 import { captchaServices } from "../../../../services/index.js";
 import type { LucidHonoContext } from "../../../../types/hono.js";
 import { LucidError } from "../../../../utils/errors/index.js";
-import serviceWrapper from "../../../../utils/services/service-wrapper.js";
+import handleServiceResult from "../../../../utils/services/handle-service-result.js";
 import { copy } from "../../../i18n/index.js";
 import rateLimiter from "../../middleware/rate-limiter.js";
 import openApi from "../../openapi/index.js";
@@ -31,14 +31,16 @@ const getSettingsController = factory.createHandlers(
 	}),
 	async (c: LucidHonoContext) => {
 		const context = createServiceContext(c);
-		const settingsRes = await serviceWrapper(captchaServices.getSettings, {
-			transaction: false,
-			defaultError: {
-				type: "basic",
-				name: copy("server:core.routes.captcha.settings.error.name"),
-				message: copy("server:core.routes.captcha.settings.error.message"),
+		const settingsRes = await handleServiceResult(
+			captchaServices.getSettings(context),
+			{
+				defaultError: {
+					type: "basic",
+					name: copy("server:core.routes.captcha.settings.error.name"),
+					message: copy("server:core.routes.captcha.settings.error.message"),
+				},
 			},
-		})(context);
+		);
 		if (settingsRes.error) throw new LucidError(settingsRes.error);
 
 		c.status(200);

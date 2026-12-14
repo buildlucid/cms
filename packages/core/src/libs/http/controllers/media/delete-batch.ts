@@ -2,7 +2,7 @@ import { createFactory } from "hono/factory";
 import { controllerSchemas } from "../../../../schemas/media.js";
 import { mediaServices } from "../../../../services/index.js";
 import { LucidError } from "../../../../utils/errors/index.js";
-import serviceWrapper from "../../../../utils/services/service-wrapper.js";
+import handleServiceResult from "../../../../utils/services/handle-service-result.js";
 import { copy } from "../../../i18n/index.js";
 import { Permissions } from "../../../permission/definitions.js";
 import authenticate from "../../middleware/authenticate.js";
@@ -35,20 +35,22 @@ const deleteBatchController = factory.createHandlers(
 		const { folderIds, mediaIds, recursiveMedia } = c.req.valid("json");
 		const context = createServiceContext(c);
 
-		const deleteBatch = await serviceWrapper(mediaServices.deleteBatch, {
-			transaction: true,
-			defaultError: {
-				type: "basic",
-				name: copy("server:core.routes.media.delete.batch.error.name"),
-				message: copy("server:core.routes.media.delete.batch.error.message"),
+		const deleteBatch = await handleServiceResult(
+			mediaServices.deleteBatch(context, {
+				folderIds,
+				mediaIds,
+				recursiveMedia,
+				actor: { type: "user", user: c.get("auth") },
+				userId: c.get("auth").id,
+			}),
+			{
+				defaultError: {
+					type: "basic",
+					name: copy("server:core.routes.media.delete.batch.error.name"),
+					message: copy("server:core.routes.media.delete.batch.error.message"),
+				},
 			},
-		})(context, {
-			folderIds,
-			mediaIds,
-			recursiveMedia,
-			actor: { type: "user", user: c.get("auth") },
-			userId: c.get("auth").id,
-		});
+		);
 		if (deleteBatch.error) throw new LucidError(deleteBatch.error);
 
 		c.status(204);

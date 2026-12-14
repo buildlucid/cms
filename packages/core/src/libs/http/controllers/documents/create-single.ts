@@ -2,7 +2,7 @@ import { createFactory } from "hono/factory";
 import { controllerSchemas } from "../../../../schemas/documents.js";
 import { documentServices } from "../../../../services/index.js";
 import { LucidError } from "../../../../utils/errors/index.js";
-import serviceWrapper from "../../../../utils/services/service-wrapper.js";
+import handleServiceResult from "../../../../utils/services/handle-service-result.js";
 import { copy } from "../../../i18n/index.js";
 import authenticate from "../../middleware/authenticate.js";
 import collectionPermissions from "../../middleware/collection-permissions.js";
@@ -41,20 +41,22 @@ const createSingleController = factory.createHandlers(
 		const { collectionKey } = c.req.valid("param");
 		const context = createServiceContext(c);
 
-		const documentId = await serviceWrapper(documentServices.upsertSingle, {
-			transaction: true,
-			defaultError: {
-				type: "basic",
-				name: copy("server:core.routes.document.create.error.name"),
-				message: copy("server:core.routes.document.create.error.message"),
+		const documentId = await handleServiceResult(
+			documentServices.upsertSingle(context, {
+				collectionKey,
+				userId: c.get("auth").id,
+				authUser: c.get("auth"),
+				bricks,
+				fields,
+			}),
+			{
+				defaultError: {
+					type: "basic",
+					name: copy("server:core.routes.document.create.error.name"),
+					message: copy("server:core.routes.document.create.error.message"),
+				},
 			},
-		})(context, {
-			collectionKey,
-			userId: c.get("auth").id,
-			authUser: c.get("auth"),
-			bricks,
-			fields,
-		});
+		);
 		if (documentId.error) throw new LucidError(documentId.error);
 
 		c.status(201);

@@ -4,7 +4,7 @@ import constants from "../../../../constants/constants.js";
 import { controllerSchemas } from "../../../../schemas/share.js";
 import { mediaShareLinkServices } from "../../../../services/index.js";
 import { LucidError } from "../../../../utils/errors/index.js";
-import serviceWrapper from "../../../../utils/services/service-wrapper.js";
+import handleServiceResult from "../../../../utils/services/handle-service-result.js";
 import createAuthCookieName from "../../../../utils/share-link/auth-cookie.js";
 import { copy } from "../../../i18n/index.js";
 import rateLimiter from "../../middleware/rate-limiter.js";
@@ -49,20 +49,18 @@ const streamMediaController = factory.createHandlers(
 		const cookieName = createAuthCookieName(token);
 		const sessionCookie = getCookie(c, cookieName);
 
-		const authorizeRes = await serviceWrapper(
-			mediaShareLinkServices.authorizeShare,
-			{ transaction: false },
-		)(context, {
-			token,
-			sessionCookie,
-			enforcePasswordSession: true,
-		});
+		const authorizeRes = await handleServiceResult(
+			mediaShareLinkServices.authorizeShare(context, {
+				token,
+				sessionCookie,
+				enforcePasswordSession: true,
+			}),
+		);
 		if (authorizeRes.error) throw new LucidError(authorizeRes.error);
 
-		const shareAccessRes = await serviceWrapper(
-			mediaShareLinkServices.getShareAccess,
-			{ transaction: false },
-		)(context, { token, sessionCookie });
+		const shareAccessRes = await handleServiceResult(
+			mediaShareLinkServices.getShareAccess(context, { token, sessionCookie }),
+		);
 		if (shareAccessRes.error) throw new LucidError(shareAccessRes.error);
 
 		if (shareAccessRes.data.passwordRequired) {
@@ -90,9 +88,13 @@ const streamMediaController = factory.createHandlers(
 				? authorizeRes.data.poster
 				: authorizeRes.data.media;
 
-		const response = await serviceWrapper(mediaShareLinkServices.streamMedia, {
-			transaction: false,
-		})(context, { key: file.key, adapterKey: file.adapterKey, range });
+		const response = await handleServiceResult(
+			mediaShareLinkServices.streamMedia(context, {
+				key: file.key,
+				adapterKey: file.adapterKey,
+				range,
+			}),
+		);
 		if (response.error) throw new LucidError(response.error);
 
 		applyRangeHeaders(c, {

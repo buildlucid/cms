@@ -2,7 +2,7 @@ import { createFactory } from "hono/factory";
 import { controllerSchemas } from "../../../../schemas/media.js";
 import { mediaServices } from "../../../../services/index.js";
 import { LucidError } from "../../../../utils/errors/index.js";
-import serviceWrapper from "../../../../utils/services/service-wrapper.js";
+import handleServiceResult from "../../../../utils/services/handle-service-result.js";
 import { copy } from "../../../i18n/index.js";
 import authenticate from "../../middleware/authenticate.js";
 import validateCsrf from "../../middleware/validate-csrf.js";
@@ -36,18 +36,22 @@ const getUploadPartUrlsController = factory.createHandlers(
 		const body = c.req.valid("json");
 		const context = createServiceContext(c);
 
-		const urls = await serviceWrapper(mediaServices.getUploadPartUrls, {
-			transaction: false,
-			defaultError: {
-				type: "basic",
-				name: copy("server:core.routes.media.upload.session.error.name"),
-				message: copy("server:core.routes.media.upload.session.error.message"),
+		const urls = await handleServiceResult(
+			mediaServices.getUploadPartUrls(context, {
+				sessionId: params.sessionId,
+				userId: c.get("auth").id,
+				partNumbers: body.partNumbers,
+			}),
+			{
+				defaultError: {
+					type: "basic",
+					name: copy("server:core.routes.media.upload.session.error.name"),
+					message: copy(
+						"server:core.routes.media.upload.session.error.message",
+					),
+				},
 			},
-		})(context, {
-			sessionId: params.sessionId,
-			userId: c.get("auth").id,
-			partNumbers: body.partNumbers,
-		});
+		);
 		if (urls.error) throw new LucidError(urls.error);
 
 		c.status(200);

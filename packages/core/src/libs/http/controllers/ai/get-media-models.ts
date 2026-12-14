@@ -2,7 +2,7 @@ import { createFactory } from "hono/factory";
 import { controllerSchemas } from "../../../../schemas/ai.js";
 import { aiServices } from "../../../../services/index.js";
 import { LucidError } from "../../../../utils/errors/index.js";
-import serviceWrapper from "../../../../utils/services/service-wrapper.js";
+import handleServiceResult from "../../../../utils/services/handle-service-result.js";
 import { mediaGenerationPermissions } from "../../../config/ai-features.js";
 import { copy } from "../../../i18n/index.js";
 import authenticate from "../../middleware/authenticate.js";
@@ -34,14 +34,16 @@ const getMediaModelsController = factory.createHandlers(
 		const { type } = c.req.valid("param");
 		const context = createServiceContext(c);
 
-		const models = await serviceWrapper(aiServices.getMediaModelOptions, {
-			transaction: false,
-			defaultError: {
-				type: "basic",
-				name: copy("server:core.routes.ai.generate.error.name"),
-				message: copy("server:core.ai.models.unavailable"),
+		const models = await handleServiceResult(
+			aiServices.getMediaModelOptions(context, { type }),
+			{
+				defaultError: {
+					type: "basic",
+					name: copy("server:core.routes.ai.generate.error.name"),
+					message: copy("server:core.ai.models.unavailable"),
+				},
 			},
-		})(context, { type });
+		);
 		if (models.error) throw new LucidError(models.error);
 
 		c.status(200);

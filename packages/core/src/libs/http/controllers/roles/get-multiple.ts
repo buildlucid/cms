@@ -2,7 +2,7 @@ import { createFactory } from "hono/factory";
 import { controllerSchemas } from "../../../../schemas/roles.js";
 import { roleServices } from "../../../../services/index.js";
 import { LucidError } from "../../../../utils/errors/index.js";
-import serviceWrapper from "../../../../utils/services/service-wrapper.js";
+import handleServiceResult from "../../../../utils/services/handle-service-result.js";
 import { copy } from "../../../i18n/index.js";
 import { RoleReadRequirement } from "../../../permission/definitions.js";
 import authenticate from "../../middleware/authenticate.js";
@@ -38,16 +38,18 @@ const getMultipleController = factory.createHandlers(
 		);
 		const context = createServiceContext(c);
 
-		const role = await serviceWrapper(roleServices.getMultiple, {
-			transaction: false,
-			defaultError: {
-				type: "basic",
-				name: copy("server:core.routes.roles.fetch.error.name"),
-				message: copy("server:core.routes.roles.fetch.error.message"),
+		const role = await handleServiceResult(
+			roleServices.getMultiple(context, {
+				query: formattedQuery,
+			}),
+			{
+				defaultError: {
+					type: "basic",
+					name: copy("server:core.routes.roles.fetch.error.name"),
+					message: copy("server:core.routes.roles.fetch.error.message"),
+				},
 			},
-		})(context, {
-			query: formattedQuery,
-		});
+		);
 		if (role.error) throw new LucidError(role.error);
 
 		c.status(200);

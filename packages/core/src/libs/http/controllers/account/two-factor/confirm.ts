@@ -3,7 +3,7 @@ import constants from "../../../../../constants/constants.js";
 import { controllerSchemas } from "../../../../../schemas/account.js";
 import { authServices } from "../../../../../services/index.js";
 import { LucidError } from "../../../../../utils/errors/index.js";
-import serviceWrapper from "../../../../../utils/services/service-wrapper.js";
+import handleServiceResult from "../../../../../utils/services/handle-service-result.js";
 import { copy } from "../../../../i18n/index.js";
 import authenticate from "../../../middleware/authenticate.js";
 import rateLimiter from "../../../middleware/rate-limiter.js";
@@ -45,20 +45,19 @@ const confirmTwoFactorController = factory.createHandlers(
 		const auth = c.get("auth");
 		const context = createServiceContext(c);
 
-		const confirmRes = await serviceWrapper(
-			authServices.twoFactor.activateSecret,
+		const confirmRes = await handleServiceResult(
+			authServices.twoFactor.activateSecret(context, {
+				userId: auth.id,
+				code: code,
+			}),
 			{
-				transaction: true,
 				defaultError: {
 					type: "basic",
 					name: copy("server:core.routes.two.factor.error.name"),
 					message: copy("server:core.routes.two.factor.error.message"),
 				},
 			},
-		)(context, {
-			userId: auth.id,
-			code: code,
-		});
+		);
 		if (confirmRes.error) throw new LucidError(confirmRes.error);
 
 		c.header("Cache-Control", "private, no-store");

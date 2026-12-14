@@ -2,7 +2,7 @@ import { createFactory } from "hono/factory";
 import { oauthClientSchemas } from "../../../../../schemas/oauth-clients.js";
 import { oauthClientServices } from "../../../../../services/index.js";
 import { LucidError } from "../../../../../utils/errors/index.js";
-import serviceWrapper from "../../../../../utils/services/service-wrapper.js";
+import handleServiceResult from "../../../../../utils/services/handle-service-result.js";
 import { copy } from "../../../../i18n/index.js";
 import { Permissions } from "../../../../permission/definitions.js";
 import authenticate from "../../../middleware/authenticate.js";
@@ -27,14 +27,16 @@ const getAllController = factory.createHandlers(
 	async (c) => {
 		const context = createServiceContext(c);
 
-		const getAllRes = await serviceWrapper(oauthClientServices.getAll, {
-			transaction: false,
-			defaultError: {
-				type: "basic",
-				name: copy("server:core.routes.integrations.fetch.error.name"),
-				message: copy("server:core.routes.integrations.fetch.error.message"),
+		const getAllRes = await handleServiceResult(
+			oauthClientServices.getAll(context),
+			{
+				defaultError: {
+					type: "basic",
+					name: copy("server:core.routes.integrations.fetch.error.name"),
+					message: copy("server:core.routes.integrations.fetch.error.message"),
+				},
 			},
-		})(context);
+		);
 		if (getAllRes.error) throw new LucidError(getAllRes.error);
 
 		c.status(200);

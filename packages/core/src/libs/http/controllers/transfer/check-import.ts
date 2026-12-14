@@ -2,7 +2,7 @@ import { createFactory } from "hono/factory";
 import { controllerSchemas } from "../../../../schemas/transfer.js";
 import { transferServices } from "../../../../services/index.js";
 import { LucidError } from "../../../../utils/errors/index.js";
-import serviceWrapper from "../../../../utils/services/service-wrapper.js";
+import handleServiceResult from "../../../../utils/services/handle-service-result.js";
 import { copy } from "../../../i18n/index.js";
 import authenticate from "../../middleware/authenticate.js";
 import validateCsrf from "../../middleware/validate-csrf.js";
@@ -36,18 +36,20 @@ const checkImportController = factory.createHandlers(
 		const body = c.req.valid("json");
 		const context = createServiceContext(c);
 
-		const checkRes = await serviceWrapper(transferServices.checkImport, {
-			transaction: false,
-			defaultError: {
-				type: "basic",
-				name: copy("server:core.routes.transfer.check.error.name"),
-				message: copy("server:core.routes.transfer.check.error.message"),
+		const checkRes = await handleServiceResult(
+			transferServices.checkImport(context, {
+				actor: { type: "user", userId: c.get("auth").id },
+				file: body.file,
+				mode: body.mode,
+			}),
+			{
+				defaultError: {
+					type: "basic",
+					name: copy("server:core.routes.transfer.check.error.name"),
+					message: copy("server:core.routes.transfer.check.error.message"),
+				},
 			},
-		})(context, {
-			actor: { type: "user", userId: c.get("auth").id },
-			file: body.file,
-			mode: body.mode,
-		});
+		);
 		if (checkRes.error) throw new LucidError(checkRes.error);
 
 		c.status(200);

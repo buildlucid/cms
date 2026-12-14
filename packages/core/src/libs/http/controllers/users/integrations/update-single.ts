@@ -8,7 +8,7 @@ import {
 	userServices,
 } from "../../../../../services/index.js";
 import { LucidError } from "../../../../../utils/errors/index.js";
-import serviceWrapper from "../../../../../utils/services/service-wrapper.js";
+import handleServiceResult from "../../../../../utils/services/handle-service-result.js";
 import { copy } from "../../../../i18n/index.js";
 import { Permissions } from "../../../../permission/definitions.js";
 import hasAccess from "../../../../permission/has-access.js";
@@ -59,25 +59,24 @@ const updateSingleController = factory.createHandlers(
 		});
 		if (userAccessRes.error) throw new LucidError(userAccessRes.error);
 
-		const updateSingleRes = await serviceWrapper(
-			integrationServices.updateSingle,
+		const updateSingleRes = await handleServiceResult(
+			integrationServices.updateSingle(context, {
+				id,
+				name,
+				description,
+				enabled,
+				expiry,
+				scopes,
+				userId,
+			}),
 			{
-				transaction: true,
 				defaultError: {
 					type: "basic",
 					name: copy("server:core.routes.integrations.update.error.name"),
 					message: copy("server:core.routes.integrations.update.error.message"),
 				},
 			},
-		)(context, {
-			id,
-			name,
-			description,
-			enabled,
-			expiry,
-			scopes,
-			userId,
-		});
+		);
 		if (updateSingleRes.error) throw new LucidError(updateSingleRes.error);
 
 		c.status(204);

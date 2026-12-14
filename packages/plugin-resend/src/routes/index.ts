@@ -1,10 +1,5 @@
-import {
-	copy,
-	defineRoute,
-	LucidError,
-	openApi,
-	serviceWrapper,
-} from "@lucidcms/core";
+import { copy, defineRoute, LucidError, openApi } from "@lucidcms/core";
+import { handleServiceResult } from "@lucidcms/core/extension";
 import { controllerSchemas } from "../schema/webhook.js";
 import webhook from "../services/webhook.js";
 import type { PluginOptions } from "../types/types.js";
@@ -23,18 +18,20 @@ const routes = (pluginOptions: PluginOptions) => [
 		handler: async ({ hono, context }) => {
 			const rawBody = await hono.req.text();
 
-			const webhookRes = await serviceWrapper(webhook, {
-				transaction: true,
-				defaultError: {
-					type: "basic",
-					name: copy("server:plugin.resend.routes.webhook.error.name"),
-					message: copy("server:plugin.resend.routes.webhook.error.message"),
+			const webhookRes = await handleServiceResult(
+				webhook(context, {
+					rawBody: rawBody,
+					headers: hono.req.header(),
+					pluginOptions: pluginOptions,
+				}),
+				{
+					defaultError: {
+						type: "basic",
+						name: copy("server:plugin.resend.routes.webhook.error.name"),
+						message: copy("server:plugin.resend.routes.webhook.error.message"),
+					},
 				},
-			})(context, {
-				rawBody: rawBody,
-				headers: hono.req.header(),
-				pluginOptions: pluginOptions,
-			});
+			);
 			if (webhookRes.error) throw new LucidError(webhookRes.error);
 
 			hono.status(200);

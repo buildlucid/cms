@@ -2,7 +2,7 @@ import { createFactory } from "hono/factory";
 import { controllerSchemas } from "../../../../schemas/documents.js";
 import { documentServices } from "../../../../services/index.js";
 import { LucidError } from "../../../../utils/errors/index.js";
-import serviceWrapper from "../../../../utils/services/service-wrapper.js";
+import handleServiceResult from "../../../../utils/services/handle-service-result.js";
 import { copy } from "../../../i18n/index.js";
 import authenticate from "../../middleware/authenticate.js";
 import collectionPermissions from "../../middleware/collection-permissions.js";
@@ -42,22 +42,24 @@ const proposeSingleController = factory.createHandlers(
 		const { collectionKey, id } = c.req.valid("param");
 		const context = createServiceContext(c);
 
-		const result = await serviceWrapper(documentServices.proposeSingle, {
-			transaction: true,
-			defaultError: {
-				type: "basic",
-				name: copy("server:core.routes.document.propose.error.name"),
-				message: copy("server:core.routes.document.propose.error.message"),
+		const result = await handleServiceResult(
+			documentServices.proposeSingle(context, {
+				collectionKey,
+				documentId: Number.parseInt(id, 10),
+				user: c.get("auth"),
+				request: body.request,
+				bricks: body.bricks,
+				fields: body.fields,
+				baseContentId: body.baseContentId,
+			}),
+			{
+				defaultError: {
+					type: "basic",
+					name: copy("server:core.routes.document.propose.error.name"),
+					message: copy("server:core.routes.document.propose.error.message"),
+				},
 			},
-		})(context, {
-			collectionKey,
-			documentId: Number.parseInt(id, 10),
-			user: c.get("auth"),
-			request: body.request,
-			bricks: body.bricks,
-			fields: body.fields,
-			baseContentId: body.baseContentId,
-		});
+		);
 		if (result.error) throw new LucidError(result.error);
 
 		c.status(201);

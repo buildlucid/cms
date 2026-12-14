@@ -2,7 +2,7 @@ import { createFactory } from "hono/factory";
 import { controllerSchemas } from "../../../../schemas/documents.js";
 import { documentVersionServices } from "../../../../services/index.js";
 import { LucidError } from "../../../../utils/errors/index.js";
-import serviceWrapper from "../../../../utils/services/service-wrapper.js";
+import handleServiceResult from "../../../../utils/services/handle-service-result.js";
 import { copy } from "../../../i18n/index.js";
 import authenticate from "../../middleware/authenticate.js";
 import collectionPermissions from "../../middleware/collection-permissions.js";
@@ -41,10 +41,16 @@ const restoreRevisionController = factory.createHandlers(
 		const { collectionKey, id, versionId } = c.req.valid("param");
 		const context = createServiceContext(c);
 
-		const restoreRevisionRes = await serviceWrapper(
-			documentVersionServices.restoreRevision,
+		const restoreRevisionRes = await handleServiceResult(
+			documentVersionServices.restoreRevision(context, {
+				versionId: Number.parseInt(versionId, 10),
+				userId: c.get("auth").id,
+				authUser: c.get("auth"),
+				documentId: Number.parseInt(id, 10),
+				collectionKey,
+				request: body?.request,
+			}),
 			{
-				transaction: true,
 				defaultError: {
 					type: "basic",
 					name: copy("server:core.routes.document.restore.revision.error.name"),
@@ -53,14 +59,7 @@ const restoreRevisionController = factory.createHandlers(
 					),
 				},
 			},
-		)(context, {
-			versionId: Number.parseInt(versionId, 10),
-			userId: c.get("auth").id,
-			authUser: c.get("auth"),
-			documentId: Number.parseInt(id, 10),
-			collectionKey,
-			request: body?.request,
-		});
+		);
 		if (restoreRevisionRes.error)
 			throw new LucidError(restoreRevisionRes.error);
 

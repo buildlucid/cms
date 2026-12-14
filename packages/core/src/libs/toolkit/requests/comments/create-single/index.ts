@@ -22,28 +22,27 @@ const createSingle = (
 		handler: async ({ actor, replyTo, ...data }) => {
 			const [
 				{ default: resolveActorUser },
-				{ default: serviceWrapper },
+				{ startTransaction },
 				{ default: createComment },
 			] = await Promise.all([
 				import("../../../../../services/users/helpers/resolve-actor-user.js"),
-				import("../../../../../utils/services/service-wrapper.js"),
+				import("../../../../../utils/services/transactions/index.js"),
 				import("../../../../../services/requests/create-comment.js"),
 			]);
 
-			return serviceWrapper(
-				async (context: ServiceContext): ServiceResponse<{ id: number }> => {
-					const userRes = await resolveActorUser(context, { actor });
-					if (userRes.error) return userRes;
+			await using tx = await startTransaction(context);
 
-					return createComment(context, {
-						...data,
-						parentId: replyTo,
-						user: userRes.data,
-						agentRunId: actor.agentRunId,
-					});
-				},
-				{ transaction: true },
-			)(context);
+			const userRes = await resolveActorUser(tx.context, { actor });
+			if (userRes.error) return userRes;
+
+			const result = await createComment(tx.context, {
+				...data,
+				parentId: replyTo,
+				user: userRes.data,
+				agentRunId: actor.agentRunId,
+			});
+			if (!result.error) await tx.commit();
+			return result;
 		},
 		name: { key: "core.toolkit.requests.comments.create-single.error.name" },
 		message: {

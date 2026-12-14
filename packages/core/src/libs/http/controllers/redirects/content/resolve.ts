@@ -2,7 +2,7 @@ import { createFactory } from "hono/factory";
 import { controllerSchemas } from "../../../../../schemas/redirects.js";
 import { redirectServices } from "../../../../../services/index.js";
 import { LucidError } from "../../../../../utils/errors/index.js";
-import serviceWrapper from "../../../../../utils/services/service-wrapper.js";
+import handleServiceResult from "../../../../../utils/services/handle-service-result.js";
 import { copy } from "../../../../i18n/index.js";
 import { ExternalScopes } from "../../../../permission/external-scopes.js";
 import externalAuthentication from "../../../middleware/external-authenticate.js";
@@ -35,14 +35,16 @@ const resolveController = factory.createHandlers(
 		const query = c.req.valid("query");
 		const context = createServiceContext(c);
 
-		const redirect = await serviceWrapper(redirectServices.resolve, {
-			transaction: false,
-			defaultError: {
-				type: "basic",
-				name: copy("server:core.routes.redirect.resolve.error.name"),
-				message: copy("server:core.routes.redirect.resolve.error.message"),
+		const redirect = await handleServiceResult(
+			redirectServices.resolve(context, query),
+			{
+				defaultError: {
+					type: "basic",
+					name: copy("server:core.routes.redirect.resolve.error.name"),
+					message: copy("server:core.routes.redirect.resolve.error.message"),
+				},
 			},
-		})(context, query);
+		);
 		if (redirect.error) throw new LucidError(redirect.error);
 
 		c.status(200);

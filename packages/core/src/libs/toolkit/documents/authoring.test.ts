@@ -18,7 +18,7 @@ import syncLocales from "../../../services/sync/sync-locales.js";
 import { LucidError } from "../../../utils/errors/index.js";
 import isPlainObject from "../../../utils/helpers/is-plain-object.js";
 import createServiceContext from "../../../utils/services/create-service-context.js";
-import serviceWrapper from "../../../utils/services/service-wrapper.js";
+import { transactional } from "../../../utils/services/transactions/index.js";
 import type { ServiceContext } from "../../../utils/services/types.js";
 import getTestConfig from "../../../utils/test-helpers/get-test-config.js";
 import applyCollectionMigrations from "../../collection/apply-collection-migrations.js";
@@ -216,14 +216,12 @@ describe("document authoring toolkit", () => {
 			const savedCount = saves.mock.calls.length;
 			expect(
 				(
-					await serviceWrapper(
-						async (tx) =>
-							createToolkit(tx).documents.notifyChange({
-								collectionKey: collection.key,
-								ids: [created.data.id, created.data.id],
-								actor: { type: "system" },
-							}),
-						{ transaction: true },
+					await transactional(async (tx) =>
+						createToolkit(tx).documents.notifyChange({
+							collectionKey: collection.key,
+							ids: [created.data.id, created.data.id],
+							actor: { type: "system" },
+						}),
 					)(context)
 				).error,
 			).toBeUndefined();
@@ -449,7 +447,7 @@ describe("document authoring toolkit", () => {
 
 		expect(
 			(
-				await serviceWrapper(restoreMultiple, { transaction: true })(context, {
+				await transactional(restoreMultiple)(context, {
 					collectionKey: collection.key,
 					ids: [targetId],
 					userId: null,
@@ -519,9 +517,7 @@ describe("document authoring toolkit", () => {
 			},
 		];
 		try {
-			const result = await serviceWrapper(restoreMultiple, {
-				transaction: true,
-			})(context, {
+			const result = await transactional(restoreMultiple)(context, {
 				collectionKey: collection.key,
 				ids: [target.id],
 				userId: null,
@@ -1029,15 +1025,13 @@ describe("document authoring toolkit", () => {
 			},
 		];
 		try {
-			const result = await serviceWrapper(
-				async (context) =>
-					createToolkit(context).documents.deleteMultiple({
-						collectionKey: collection.key,
-						ids: [firstId, secondId],
-						actor,
-						hard: true,
-					}),
-				{ transaction: true },
+			const result = await transactional(async (context) =>
+				createToolkit(context).documents.deleteMultiple({
+					collectionKey: collection.key,
+					ids: [firstId, secondId],
+					actor,
+					hard: true,
+				}),
 			)(context);
 			expect(result.data).toMatchObject([
 				{ id: firstId, status: "failed", error: { status: 500 } },
@@ -1089,24 +1083,21 @@ describe("document authoring toolkit", () => {
 				},
 			];
 			try {
-				const outer = await serviceWrapper(
-					async (context) => {
-						const toolkit = createToolkit(context);
-						const failed = await toolkit.documents.updateSingle({
-							...target,
-							actor,
-							data: { fields: { featured: true } },
-						});
-						//* a reported failure keeps its status; anything else becomes a 500
-						expect(failed.error?.status).toBe(
-							failure === "unexpected" ? 500 : 400,
-						);
+				const outer = await transactional(async (context) => {
+					const toolkit = createToolkit(context);
+					const failed = await toolkit.documents.updateSingle({
+						...target,
+						actor,
+						data: { fields: { featured: true } },
+					});
+					//* a reported failure keeps its status; anything else becomes a 500
+					expect(failed.error?.status).toBe(
+						failure === "unexpected" ? 500 : 400,
+					);
 
-						// The caller deliberately handles the error and commits its own transaction.
-						return { error: undefined, data: undefined };
-					},
-					{ transaction: true },
-				)(context);
+					// The caller deliberately handles the error and commits its own transaction.
+					return { error: undefined, data: undefined };
+				})(context);
 				expect(outer.error).toBeUndefined();
 			} finally {
 				context.config.hooks = hooks;

@@ -5,7 +5,6 @@ import {
 } from "../../../../libs/permission/readable-collections.js";
 import { defineCoreTool } from "../../../../libs/tools/define-tool.js";
 import { LucidError } from "../../../../utils/errors/index.js";
-import serviceWrapper from "../../../../utils/services/service-wrapper.js";
 import scheduleRequest from "./handler.js";
 import { inputSchema, outputSchema } from "./schema.js";
 
@@ -25,9 +24,7 @@ export const scheduleRequestAgentTool = (options: CollectionToolOptions = {}) =>
 			requiresConfirmation: true,
 		},
 		handler: async ({ context, input, execution }) => {
-			const result = await serviceWrapper(scheduleRequest, {
-				transaction: true,
-			})(context, {
+			const result = await scheduleRequest(context, {
 				...input,
 				actor: execution.actor,
 				allowedCollectionKeys: getPermittedCollectionKeys(

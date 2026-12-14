@@ -5,7 +5,6 @@ import {
 } from "../../../../libs/permission/readable-collections.js";
 import { defineCoreTool } from "../../../../libs/tools/define-tool.js";
 import { LucidError } from "../../../../utils/errors/index.js";
-import serviceWrapper from "../../../../utils/services/service-wrapper.js";
 import completeRequest from "./handler.js";
 import { inputSchema, outputSchema } from "./schema.js";
 
@@ -27,9 +26,7 @@ export const completeRequestAgentTool = (options: CollectionToolOptions = {}) =>
 			requiresConfirmation: true,
 		},
 		handler: async ({ context, input, execution }) => {
-			const result = await serviceWrapper(completeRequest, {
-				transaction: true,
-			})(context, {
+			const result = await completeRequest(context, {
 				...input,
 				actor: execution.actor,
 				allowedCollectionKeys: getPermittedCollectionKeys(

@@ -2,7 +2,7 @@ import { createFactory } from "hono/factory";
 import { oauthClientSchemas } from "../../../../../schemas/oauth-clients.js";
 import { oauthClientServices } from "../../../../../services/index.js";
 import { LucidError } from "../../../../../utils/errors/index.js";
-import serviceWrapper from "../../../../../utils/services/service-wrapper.js";
+import handleServiceResult from "../../../../../utils/services/handle-service-result.js";
 import { copy } from "../../../../i18n/index.js";
 import { Permissions } from "../../../../permission/definitions.js";
 import authenticate from "../../../middleware/authenticate.js";
@@ -33,14 +33,16 @@ const getSingleController = factory.createHandlers(
 		const { id } = c.req.valid("param");
 		const context = createServiceContext(c);
 
-		const getSingleRes = await serviceWrapper(oauthClientServices.getSingle, {
-			transaction: false,
-			defaultError: {
-				type: "basic",
-				name: copy("server:core.routes.integrations.fetch.error.name"),
-				message: copy("server:core.routes.integrations.fetch.error.message"),
+		const getSingleRes = await handleServiceResult(
+			oauthClientServices.getSingle(context, { id }),
+			{
+				defaultError: {
+					type: "basic",
+					name: copy("server:core.routes.integrations.fetch.error.name"),
+					message: copy("server:core.routes.integrations.fetch.error.message"),
+				},
 			},
-		})(context, { id });
+		);
 		if (getSingleRes.error) throw new LucidError(getSingleRes.error);
 
 		c.status(200);

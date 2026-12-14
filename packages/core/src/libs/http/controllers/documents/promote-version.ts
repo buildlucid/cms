@@ -2,7 +2,7 @@ import { createFactory } from "hono/factory";
 import { controllerSchemas } from "../../../../schemas/documents.js";
 import publish from "../../../../services/documents/publish.js";
 import { LucidError } from "../../../../utils/errors/index.js";
-import serviceWrapper from "../../../../utils/services/service-wrapper.js";
+import handleServiceResult from "../../../../utils/services/handle-service-result.js";
 import { copy } from "../../../i18n/index.js";
 import authenticate from "../../middleware/authenticate.js";
 import collectionPermissions from "../../middleware/collection-permissions.js";
@@ -37,22 +37,24 @@ const promoteVersionController = factory.createHandlers(
 		const { collectionKey, id, versionId } = c.req.valid("param");
 		const context = createServiceContext(c);
 
-		const publishRes = await serviceWrapper(publish, {
-			transaction: true,
-			defaultError: {
-				type: "basic",
-				name: copy("server:core.routes.document.promote.version.error.name"),
-				message: copy(
-					"server:core.routes.document.promote.version.error.message",
-				),
+		const publishRes = await handleServiceResult(
+			publish(context, {
+				sourceVersionId: Number.parseInt(versionId, 10),
+				user: c.get("auth"),
+				documentId: Number.parseInt(id, 10),
+				collectionKey,
+				environment: versionType,
+			}),
+			{
+				defaultError: {
+					type: "basic",
+					name: copy("server:core.routes.document.promote.version.error.name"),
+					message: copy(
+						"server:core.routes.document.promote.version.error.message",
+					),
+				},
 			},
-		})(context, {
-			sourceVersionId: Number.parseInt(versionId, 10),
-			user: c.get("auth"),
-			documentId: Number.parseInt(id, 10),
-			collectionKey,
-			environment: versionType,
-		});
+		);
 		if (publishRes.error) {
 			throw new LucidError(publishRes.error);
 		}

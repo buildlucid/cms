@@ -3,7 +3,6 @@ import { copy } from "../../../../libs/i18n/index.js";
 import { defineCoreTool } from "../../../../libs/tools/define-tool.js";
 import { LucidError } from "../../../../utils/errors/index.js";
 import dedent from "../../../../utils/helpers/dedent.js";
-import serviceWrapper from "../../../../utils/services/service-wrapper.js";
 import saveMemory from "../../save-memory.js";
 import { saveMemoryToolKey } from "./constants.js";
 import prepareMemoryReview from "./prepare.js";
@@ -62,9 +61,7 @@ export const saveMemoryAgentTool = () =>
 				});
 			}
 
-			const saved = await serviceWrapper(saveMemory, {
-				transaction: true,
-			})(context, {
+			const saved = await saveMemory(context, {
 				userId: principal.userId,
 				runId: execution.run.id,
 				scope: response.scope,

@@ -2,7 +2,7 @@ import { createFactory } from "hono/factory";
 import { controllerSchemas } from "../../../../schemas/locales.js";
 import { localeServices } from "../../../../services/index.js";
 import { LucidError } from "../../../../utils/errors/index.js";
-import serviceWrapper from "../../../../utils/services/service-wrapper.js";
+import handleServiceResult from "../../../../utils/services/handle-service-result.js";
 import { copy } from "../../../i18n/index.js";
 import authenticate from "../../middleware/authenticate.js";
 import validate from "../../middleware/validate.js";
@@ -30,16 +30,18 @@ const getSingleController = factory.createHandlers(
 		const { code } = c.req.valid("param");
 		const context = createServiceContext(c);
 
-		const localeRes = await serviceWrapper(localeServices.getSingle, {
-			transaction: false,
-			defaultError: {
-				type: "basic",
-				name: copy("server:core.routes.locale.fetch.error.name"),
-				message: copy("server:core.routes.locale.fetch.error.message"),
+		const localeRes = await handleServiceResult(
+			localeServices.getSingle(context, {
+				code,
+			}),
+			{
+				defaultError: {
+					type: "basic",
+					name: copy("server:core.routes.locale.fetch.error.name"),
+					message: copy("server:core.routes.locale.fetch.error.message"),
+				},
 			},
-		})(context, {
-			code,
-		});
+		);
 		if (localeRes.error) throw new LucidError(localeRes.error);
 
 		c.status(200);

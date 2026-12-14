@@ -4,7 +4,7 @@ import { controllerSchemas } from "../../../../schemas/auth.js";
 import { authServices } from "../../../../services/index.js";
 import type { LucidHonoContext } from "../../../../types/hono.js";
 import { LucidError } from "../../../../utils/errors/index.js";
-import serviceWrapper from "../../../../utils/services/service-wrapper.js";
+import handleServiceResult from "../../../../utils/services/handle-service-result.js";
 import { copy } from "../../../i18n/index.js";
 import rateLimiter from "../../middleware/rate-limiter.js";
 import openApi from "../../openapi/index.js";
@@ -31,14 +31,16 @@ const setupRequiredController = factory.createHandlers(
 	}),
 	async (c: LucidHonoContext) => {
 		const context = createServiceContext(c);
-		const setupRequiredRes = await serviceWrapper(authServices.setupRequired, {
-			transaction: false,
-			defaultError: {
-				type: "basic",
-				name: copy("server:core.routes.setup.required.error.name"),
-				message: copy("server:core.routes.setup.required.error.message"),
+		const setupRequiredRes = await handleServiceResult(
+			authServices.setupRequired(context),
+			{
+				defaultError: {
+					type: "basic",
+					name: copy("server:core.routes.setup.required.error.name"),
+					message: copy("server:core.routes.setup.required.error.message"),
+				},
 			},
-		})(context);
+		);
 		if (setupRequiredRes.error) throw new LucidError(setupRequiredRes.error);
 
 		c.status(200);

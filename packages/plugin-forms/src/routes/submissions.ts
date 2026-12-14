@@ -5,8 +5,8 @@ import {
 	LucidError,
 	middleware,
 	openApi,
-	serviceWrapper,
 } from "@lucidcms/core";
+import { handleServiceResult } from "@lucidcms/core/extension";
 import {
 	routes,
 	SUBMISSIONS_READ_PERMISSION,
@@ -45,14 +45,16 @@ const submissionsRoutes = () => [
 			}),
 		},
 		handler: async ({ hono, context, input }) => {
-			const csv = await serviceWrapper(exportSubmissions, {
-				transaction: false,
-				defaultError: {
-					type: "basic",
-					name: copy("server:plugin.forms.export.error.name"),
-					message: copy("server:plugin.forms.export.error.message"),
+			const csv = await handleServiceResult(
+				exportSubmissions(context, { form: input.query.form }),
+				{
+					defaultError: {
+						type: "basic",
+						name: copy("server:plugin.forms.export.error.name"),
+						message: copy("server:plugin.forms.export.error.message"),
+					},
 				},
-			})(context, { form: input.query.form });
+			);
 			if (csv.error) throw new LucidError(csv.error);
 
 			return hono.json(
@@ -85,17 +87,19 @@ const submissionsRoutes = () => [
 			parameters: openApi.parameters({ headers: { csrf: true } }),
 		},
 		handler: async ({ hono, context, input }) => {
-			const download = await serviceWrapper(getFileDownload, {
-				transaction: false,
-				defaultError: {
-					type: "basic",
-					name: copy("server:plugin.forms.file.error.name"),
-					message: copy("server:plugin.forms.file.not.found"),
+			const download = await handleServiceResult(
+				getFileDownload(context, {
+					submissionId: input.params.id,
+					mediaId: input.params.mediaId,
+				}),
+				{
+					defaultError: {
+						type: "basic",
+						name: copy("server:plugin.forms.file.error.name"),
+						message: copy("server:plugin.forms.file.not.found"),
+					},
 				},
-			})(context, {
-				submissionId: input.params.id,
-				mediaId: input.params.mediaId,
-			});
+			);
 			if (download.error) throw new LucidError(download.error);
 
 			return hono.json(formatApiResponse(hono, { data: download.data }));

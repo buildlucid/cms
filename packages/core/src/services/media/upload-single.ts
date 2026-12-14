@@ -4,7 +4,6 @@ import logger from "../../libs/logger/index.js";
 import { MediaRepository } from "../../libs/repositories/index.js";
 import type { MediaOrigin } from "../../types/response.js";
 import type { MediaActor } from "../../utils/media/index.js";
-import serviceWrapper from "../../utils/services/service-wrapper.js";
 import { afterRollback } from "../../utils/services/transactions/index.js";
 import type { ServiceFn } from "../../utils/services/types.js";
 import createSingle from "./create-single.js";
@@ -105,32 +104,26 @@ const uploadSingle: ServiceFn<
 	let registered = false;
 	try {
 		if (input.id !== undefined) {
-			const result = await serviceWrapper(updateSingle, { transaction: true })(
-				context,
-				{
-					...input,
-					id: input.id,
-					key,
-					fileName: file.fileName,
-					expectedSize: file.size,
-				},
-			);
+			const result = await updateSingle(context, {
+				...input,
+				id: input.id,
+				key,
+				fileName: file.fileName,
+				expectedSize: file.size,
+			});
 			if (result.error) return result;
 
 			registered = true;
 			return { error: undefined, data: { id: result.data } };
 		}
 
-		const result = await serviceWrapper(createSingle, { transaction: true })(
-			context,
-			{
-				...input,
-				key,
-				fileName: file.fileName,
-				expectedSize: file.size,
-				origin: input.origin ?? "human",
-			},
-		);
+		const result = await createSingle(context, {
+			...input,
+			key,
+			fileName: file.fileName,
+			expectedSize: file.size,
+			origin: input.origin ?? "human",
+		});
 		if (result.error) return result;
 
 		registered = true;

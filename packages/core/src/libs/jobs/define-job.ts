@@ -1,6 +1,6 @@
 import { LucidError } from "../../utils/errors/index.js";
 import { isJsonObject } from "../../utils/helpers/is-json-object.js";
-import serviceWrapper from "../../utils/services/service-wrapper.js";
+import { transactional } from "../../utils/services/transactions/index.js";
 import type { ServiceFn } from "../../utils/services/types.js";
 import { copy } from "../i18n/index.js";
 import validateSchema from "../standard-schema/validate-schema.js";
@@ -83,17 +83,7 @@ const defineJob = <const Key extends string, Input extends JobPayload | null>(
 		return { error: undefined, data: undefined };
 	};
 
-	const handler = options.transaction
-		? serviceWrapper(execute, {
-				transaction: options.transaction,
-				logError: true,
-				defaultError: {
-					type: "basic",
-					name: copy("server:core.jobs.execution.error.name"),
-					message: copy("server:core.jobs.execution.failed"),
-				},
-			})
-		: execute;
+	const handler = options.transaction ? transactional(execute) : execute;
 
 	const parse = async (input: unknown) => {
 		const result = await validateSchema(options.input, input);

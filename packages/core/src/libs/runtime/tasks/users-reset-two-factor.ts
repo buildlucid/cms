@@ -1,7 +1,6 @@
 import z from "zod";
 import resetTwoFactor from "../../../services/users/cli/reset-two-factor.js";
 import { LucidError } from "../../../utils/errors/index.js";
-import serviceWrapper from "../../../utils/services/service-wrapper.js";
 import createTaskServiceContext from "./create-task-service-context.js";
 import defineRuntimeTask from "./define-runtime-task.js";
 
@@ -13,9 +12,7 @@ const usersResetTwoFactorTask = defineRuntimeTask({
 			await context.connect(),
 		);
 
-		const result = await serviceWrapper(resetTwoFactor, {
-			transaction: true,
-		})(serviceContext, { email: input.email });
+		const result = await resetTwoFactor(serviceContext, { email: input.email });
 		if (result.error) {
 			throw new LucidError({
 				message:

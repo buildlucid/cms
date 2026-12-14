@@ -2,7 +2,7 @@ import { createFactory } from "hono/factory";
 import { controllerSchemas } from "../../../../schemas/media.js";
 import { mediaServices } from "../../../../services/index.js";
 import { LucidError } from "../../../../utils/errors/index.js";
-import serviceWrapper from "../../../../utils/services/service-wrapper.js";
+import handleServiceResult from "../../../../utils/services/handle-service-result.js";
 import { copy } from "../../../i18n/index.js";
 import { Permissions } from "../../../permission/definitions.js";
 import authenticate from "../../middleware/authenticate.js";
@@ -38,19 +38,21 @@ const moveFolderController = factory.createHandlers(
 		const body = c.req.valid("json");
 		const context = createServiceContext(c);
 
-		const updateMedia = await serviceWrapper(mediaServices.moveFolder, {
-			transaction: true,
-			defaultError: {
-				type: "basic",
-				name: copy("server:core.routes.media.update.error.name"),
-				message: copy("server:core.routes.media.update.error.message"),
+		const updateMedia = await handleServiceResult(
+			mediaServices.moveFolder(context, {
+				id: Number.parseInt(id, 10),
+				folderId: body.folderId,
+				actor: { type: "user", user: c.get("auth") },
+				userId: c.get("auth").id,
+			}),
+			{
+				defaultError: {
+					type: "basic",
+					name: copy("server:core.routes.media.update.error.name"),
+					message: copy("server:core.routes.media.update.error.message"),
+				},
 			},
-		})(context, {
-			id: Number.parseInt(id, 10),
-			folderId: body.folderId,
-			actor: { type: "user", user: c.get("auth") },
-			userId: c.get("auth").id,
-		});
+		);
 		if (updateMedia.error) throw new LucidError(updateMedia.error);
 
 		c.status(204);

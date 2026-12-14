@@ -61,3 +61,4 @@ export {
 	afterCommit,
 	afterRollback,
 } from "../utils/services/transactions/index.js";
+export { default as handleServiceResult } from "../utils/services/handle-service-result.js";

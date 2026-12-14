@@ -25,45 +25,44 @@ const run = (
 		handler: async ({ actor, key }) => {
 			const [
 				{ default: resolveActorUser },
-				{ default: serviceWrapper },
+				{ startTransaction },
 				{ default: runDeploy },
 			] = await Promise.all([
 				import("../../../../services/users/helpers/resolve-actor-user.js"),
-				import("../../../../utils/services/service-wrapper.js"),
+				import("../../../../utils/services/transactions/index.js"),
 				import("../../../../services/deploys/run.js"),
 			]);
 
-			return serviceWrapper(
-				async (context: ServiceContext): ServiceResponse<{ id: number }> => {
-					if (actor.type === "user") {
-						const user = await resolveActorUser(context, { actor });
-						if (user.error) return user;
-						if (
-							!hasAccess({
-								user: user.data,
-								requiredPermissions: [getDeployPermission(key, "run")],
-							})
-						) {
-							return {
-								error: {
-									type: "authorization",
-									status: 403,
-									message: copy("server:core.deploys.run.forbidden"),
-								},
-								data: undefined,
-							};
-						}
-					}
+			await using tx = await startTransaction(context);
 
-					return runDeploy(context, {
-						key,
-						source: "toolkit",
-						userId: actor.type === "user" ? actor.userId : null,
-						agentRunId: actor.agentRunId,
-					});
-				},
-				{ transaction: true },
-			)(context);
+			if (actor.type === "user") {
+				const user = await resolveActorUser(tx.context, { actor });
+				if (user.error) return user;
+				if (
+					!hasAccess({
+						user: user.data,
+						requiredPermissions: [getDeployPermission(key, "run")],
+					})
+				) {
+					return {
+						error: {
+							type: "authorization",
+							status: 403,
+							message: copy("server:core.deploys.run.forbidden"),
+						},
+						data: undefined,
+					};
+				}
+			}
+
+			const result = await runDeploy(tx.context, {
+				key,
+				source: "toolkit",
+				userId: actor.type === "user" ? actor.userId : null,
+				agentRunId: actor.agentRunId,
+			});
+			if (!result.error) await tx.commit();
+			return result;
 		},
 		name: { key: "core.toolkit.deploys.error.name" },
 		message: { key: "core.toolkit.deploys.run.error.message" },

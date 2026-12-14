@@ -1,7 +1,6 @@
 import isEmailSimulated from "../../../libs/email/is-simulated.js";
 import { EmailTransactionsRepository } from "../../../libs/repositories/index.js";
 import type { LucidAuth } from "../../../types/hono.js";
-import serviceWrapper from "../../../utils/services/service-wrapper.js";
 import type { ServiceFn } from "../../../utils/services/types.js";
 import sendTestEmail from "../../email/cli/send-test.js";
 import type { DiagnosticCheckOutcome } from "./types.js";
@@ -14,10 +13,7 @@ const emailCheck: ServiceFn<
 	const adapter = context.email.key;
 
 	//* commits before reading the status, so an inline queue has already tried to deliver it
-	const sent = await serviceWrapper(sendTestEmail, { transaction: true })(
-		context,
-		{ to: data.authUser.email },
-	);
+	const sent = await sendTestEmail(context, { to: data.authUser.email });
 	if (sent.error) {
 		return {
 			error: undefined,

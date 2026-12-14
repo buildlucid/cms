@@ -2,7 +2,7 @@ import { createFactory } from "hono/factory";
 import { controllerSchemas } from "../../../../schemas/integrations.js";
 import { integrationServices } from "../../../../services/index.js";
 import { LucidError } from "../../../../utils/errors/index.js";
-import serviceWrapper from "../../../../utils/services/service-wrapper.js";
+import handleServiceResult from "../../../../utils/services/handle-service-result.js";
 import { copy } from "../../../i18n/index.js";
 import { Permissions } from "../../../permission/definitions.js";
 import authenticate from "../../middleware/authenticate.js";
@@ -35,20 +35,19 @@ const deleteSingleController = factory.createHandlers(
 		const { id } = c.req.valid("param");
 		const context = createServiceContext(c);
 
-		const deleteSingleRes = await serviceWrapper(
-			integrationServices.deleteSingle,
+		const deleteSingleRes = await handleServiceResult(
+			integrationServices.deleteSingle(context, {
+				id: Number.parseInt(id, 10),
+				userId: null,
+			}),
 			{
-				transaction: true,
 				defaultError: {
 					type: "basic",
 					name: copy("server:core.routes.integrations.delete.error.name"),
 					message: copy("server:core.routes.integrations.delete.error.message"),
 				},
 			},
-		)(context, {
-			id: Number.parseInt(id, 10),
-			userId: null,
-		});
+		);
 		if (deleteSingleRes.error) throw new LucidError(deleteSingleRes.error);
 
 		c.status(204);

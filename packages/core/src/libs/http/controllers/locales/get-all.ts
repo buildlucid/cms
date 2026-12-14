@@ -2,7 +2,7 @@ import { createFactory } from "hono/factory";
 import { controllerSchemas } from "../../../../schemas/locales.js";
 import { localeServices } from "../../../../services/index.js";
 import { LucidError } from "../../../../utils/errors/index.js";
-import serviceWrapper from "../../../../utils/services/service-wrapper.js";
+import handleServiceResult from "../../../../utils/services/handle-service-result.js";
 import { copy } from "../../../i18n/index.js";
 import authenticate from "../../middleware/authenticate.js";
 import openApi from "../../openapi/index.js";
@@ -24,14 +24,13 @@ const getAllController = factory.createHandlers(
 	async (c) => {
 		const context = createServiceContext(c);
 
-		const locales = await serviceWrapper(localeServices.getAll, {
-			transaction: false,
+		const locales = await handleServiceResult(localeServices.getAll(context), {
 			defaultError: {
 				type: "basic",
 				name: copy("server:core.routes.locale.fetch.error.name"),
 				message: copy("server:core.routes.locale.fetch.error.message"),
 			},
-		})(context);
+		});
 		if (locales.error) throw new LucidError(locales.error);
 
 		c.status(200);

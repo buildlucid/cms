@@ -2,7 +2,7 @@ import { createFactory } from "hono/factory";
 import { oauthClientSchemas } from "../../../../../schemas/oauth-clients.js";
 import { oauthClientServices } from "../../../../../services/index.js";
 import { LucidError } from "../../../../../utils/errors/index.js";
-import serviceWrapper from "../../../../../utils/services/service-wrapper.js";
+import handleServiceResult from "../../../../../utils/services/handle-service-result.js";
 import { copy } from "../../../../i18n/index.js";
 import { Permissions } from "../../../../permission/definitions.js";
 import authenticate from "../../../middleware/authenticate.js";
@@ -41,18 +41,20 @@ const updateSingleController = factory.createHandlers(
 		const body = c.req.valid("json");
 		const context = createServiceContext(c);
 
-		const updateRes = await serviceWrapper(oauthClientServices.updateSingle, {
-			transaction: true,
-			defaultError: {
-				type: "basic",
-				name: copy("server:core.routes.integrations.update.error.name"),
-				message: copy("server:core.routes.integrations.update.error.message"),
+		const updateRes = await handleServiceResult(
+			oauthClientServices.updateSingle(context, {
+				id,
+				...body,
+				userId: c.get("auth").id,
+			}),
+			{
+				defaultError: {
+					type: "basic",
+					name: copy("server:core.routes.integrations.update.error.name"),
+					message: copy("server:core.routes.integrations.update.error.message"),
+				},
 			},
-		})(context, {
-			id,
-			...body,
-			userId: c.get("auth").id,
-		});
+		);
 		if (updateRes.error) throw new LucidError(updateRes.error);
 
 		c.status(200);

@@ -2,7 +2,6 @@ import { copy } from "../../../../libs/i18n/index.js";
 import { Permissions } from "../../../../libs/permission/definitions.js";
 import { defineCoreTool } from "../../../../libs/tools/define-tool.js";
 import { LucidError } from "../../../../utils/errors/index.js";
-import serviceWrapper from "../../../../utils/services/service-wrapper.js";
 import runSchedule from "./handler.js";
 import { inputSchema, outputSchema } from "./schema.js";
 
@@ -24,13 +23,10 @@ export const runJobScheduleAgentTool = () =>
 		},
 		handler: async ({ context, input, execution }) => {
 			const { principal } = execution.authority;
-			const result = await serviceWrapper(runSchedule, { transaction: true })(
-				context,
-				{
-					...input,
-					userId: principal.type === "user" ? principal.userId : null,
-				},
-			);
+			const result = await runSchedule(context, {
+				...input,
+				userId: principal.type === "user" ? principal.userId : null,
+			});
 			if (result.error) throw new LucidError(result.error);
 
 			return {

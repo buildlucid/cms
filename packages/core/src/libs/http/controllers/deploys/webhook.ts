@@ -3,7 +3,7 @@ import constants from "../../../../constants/constants.js";
 import { controllerSchemas } from "../../../../schemas/deploys.js";
 import { deployServices } from "../../../../services/index.js";
 import { LucidError } from "../../../../utils/errors/index.js";
-import serviceWrapper from "../../../../utils/services/service-wrapper.js";
+import handleServiceResult from "../../../../utils/services/handle-service-result.js";
 import { copy } from "../../../i18n/index.js";
 import rateLimiter from "../../middleware/rate-limiter.js";
 import validate from "../../middleware/validate.js";
@@ -34,13 +34,15 @@ const webhookController = factory.createHandlers(
 		const { key } = c.req.valid("param");
 		const context = createServiceContext(c);
 
-		const result = await serviceWrapper(deployServices.receiveWebhook, {
-			transaction: false,
-			defaultError: {
-				type: "basic",
-				message: copy("server:core.deploys.webhook.failed"),
+		const result = await handleServiceResult(
+			deployServices.receiveWebhook(context, { key, request: c.req.raw }),
+			{
+				defaultError: {
+					type: "basic",
+					message: copy("server:core.deploys.webhook.failed"),
+				},
 			},
-		})(context, { key, request: c.req.raw });
+		);
 		if (result.error) throw new LucidError(result.error);
 
 		c.status(204);

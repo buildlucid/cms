@@ -3,7 +3,7 @@ import constants from "../../../../constants/constants.js";
 import { controllerSchemas } from "../../../../schemas/auth.js";
 import { userServices } from "../../../../services/index.js";
 import { LucidError } from "../../../../utils/errors/index.js";
-import serviceWrapper from "../../../../utils/services/service-wrapper.js";
+import handleServiceResult from "../../../../utils/services/handle-service-result.js";
 import { copy } from "../../../i18n/index.js";
 import rateLimiter from "../../middleware/rate-limiter.js";
 import validateCsrf from "../../middleware/validate-csrf.js";
@@ -43,23 +43,22 @@ const setupController = factory.createHandlers(
 			c.req.valid("json");
 		const context = createServiceContext(c);
 
-		const createAdminRes = await serviceWrapper(
-			userServices.createInitialAdmin,
+		const createAdminRes = await handleServiceResult(
+			userServices.createInitialAdmin(context, {
+				email,
+				username,
+				firstName,
+				lastName,
+				password,
+			}),
 			{
-				transaction: true,
 				defaultError: {
 					type: "basic",
 					name: copy("server:core.routes.user.create.error.name"),
 					message: copy("server:core.routes.user.create.error.message"),
 				},
 			},
-		)(context, {
-			email,
-			username,
-			firstName,
-			lastName,
-			password,
-		});
+		);
 		if (createAdminRes.error) throw new LucidError(createAdminRes.error);
 
 		c.status(204);

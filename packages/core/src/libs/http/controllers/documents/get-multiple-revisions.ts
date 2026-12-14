@@ -2,7 +2,7 @@ import { createFactory } from "hono/factory";
 import { controllerSchemas } from "../../../../schemas/documents.js";
 import { documentServices } from "../../../../services/index.js";
 import { LucidError } from "../../../../utils/errors/index.js";
-import serviceWrapper from "../../../../utils/services/service-wrapper.js";
+import handleServiceResult from "../../../../utils/services/handle-service-result.js";
 import { copy } from "../../../i18n/index.js";
 import authenticate from "../../middleware/authenticate.js";
 import collectionPermissions from "../../middleware/collection-permissions.js";
@@ -41,10 +41,13 @@ const getMultipleRevisionsController = factory.createHandlers(
 			controllerSchemas.getMultipleRevisions.query.formatted,
 		);
 
-		const documentRevisions = await serviceWrapper(
-			documentServices.getMultipleRevisions,
+		const documentRevisions = await handleServiceResult(
+			documentServices.getMultipleRevisions(context, {
+				collectionKey,
+				documentId: Number.parseInt(id, 10),
+				query: formattedQuery,
+			}),
 			{
-				transaction: false,
 				defaultError: {
 					type: "basic",
 					name: copy("server:core.routes.document.revision.fetch.error.name"),
@@ -53,11 +56,7 @@ const getMultipleRevisionsController = factory.createHandlers(
 					),
 				},
 			},
-		)(context, {
-			collectionKey,
-			documentId: Number.parseInt(id, 10),
-			query: formattedQuery,
-		});
+		);
 		if (documentRevisions.error) throw new LucidError(documentRevisions.error);
 
 		c.status(200);

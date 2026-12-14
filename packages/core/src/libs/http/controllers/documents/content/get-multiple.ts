@@ -2,7 +2,7 @@ import { createFactory } from "hono/factory";
 import { controllerSchemas } from "../../../../../schemas/documents.js";
 import { documentServices } from "../../../../../services/index.js";
 import { LucidError } from "../../../../../utils/errors/index.js";
-import serviceWrapper from "../../../../../utils/services/service-wrapper.js";
+import handleServiceResult from "../../../../../utils/services/handle-service-result.js";
 import { copy } from "../../../../i18n/index.js";
 import contentCacheTags from "../../../../kv/content-cache-tags.js";
 import { ExternalScopes } from "../../../../permission/external-scopes.js";
@@ -90,30 +90,29 @@ const getMultipleController = factory.createHandlers(
 			controllerSchemas.content.getMultiple.query.formatted,
 		);
 
-		const documents = await serviceWrapper(
-			documentServices.content.getMultiple,
+		const documents = await handleServiceResult(
+			documentServices.content.getMultiple(context, {
+				collectionKey,
+				versionType: version,
+				preview,
+				locale,
+				fallbackLocale,
+				depth,
+				query: formattedQuery,
+				allowedCollectionKeys: getScopedCollectionKeys(
+					context.config,
+					c.get("externalAuth").scopes,
+				),
+				actor: c.get("externalAuth").principal,
+			}),
 			{
-				transaction: false,
 				defaultError: {
 					type: "basic",
 					name: copy("server:core.routes.document.fetch.error.name"),
 					message: copy("server:core.routes.document.fetch.error.message"),
 				},
 			},
-		)(context, {
-			collectionKey,
-			versionType: version,
-			preview,
-			locale,
-			fallbackLocale,
-			depth,
-			query: formattedQuery,
-			allowedCollectionKeys: getScopedCollectionKeys(
-				context.config,
-				c.get("externalAuth").scopes,
-			),
-			actor: c.get("externalAuth").principal,
-		});
+		);
 		if (documents.error) throw new LucidError(documents.error);
 
 		if (preview !== undefined) {

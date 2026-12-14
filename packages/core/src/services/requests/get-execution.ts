@@ -3,7 +3,6 @@ import { copy } from "../../libs/i18n/index.js";
 import { RequestsRepository } from "../../libs/repositories/index.js";
 import type { LucidUser } from "../../types/hono.js";
 import type { RequestExecution } from "../../types/response.js";
-import serviceWrapper from "../../utils/services/service-wrapper.js";
 import type { ServiceFn } from "../../utils/services/types.js";
 import getListAccess from "./helpers/get-list-access.js";
 import recordFailure from "./helpers/record-failure.js";
@@ -39,9 +38,7 @@ const getExecution: ServiceFn<
 		(execution.status === "failed" || execution.status === "canceled") &&
 		execution.failure === null
 	) {
-		const failureRes = await serviceWrapper(recordFailure, {
-			transaction: true,
-		})(context, {
+		const failureRes = await recordFailure(context, {
 			id: data.id,
 			jobId: execution.job_id,
 			revision: execution.revision,

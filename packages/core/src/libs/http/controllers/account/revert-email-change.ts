@@ -2,7 +2,7 @@ import { createFactory } from "hono/factory";
 import { controllerSchemas } from "../../../../schemas/account.js";
 import { accountServices } from "../../../../services/index.js";
 import { LucidError } from "../../../../utils/errors/index.js";
-import serviceWrapper from "../../../../utils/services/service-wrapper.js";
+import handleServiceResult from "../../../../utils/services/handle-service-result.js";
 import { copy } from "../../../i18n/index.js";
 import validateCsrf from "../../middleware/validate-csrf.js";
 import validate from "../../middleware/validate.js";
@@ -30,19 +30,18 @@ const revertEmailChangeController = factory.createHandlers(
 		const { token } = c.req.valid("param");
 		const context = createServiceContext(c);
 
-		const revertEmailChange = await serviceWrapper(
-			accountServices.revertEmailChange,
+		const revertEmailChange = await handleServiceResult(
+			accountServices.revertEmailChange(context, {
+				token,
+			}),
 			{
-				transaction: true,
 				defaultError: {
 					type: "basic",
 					name: copy("server:core.routes.revert.email.change.error.name"),
 					message: copy("server:core.routes.revert.email.change.error.message"),
 				},
 			},
-		)(context, {
-			token,
-		});
+		);
 
 		if (revertEmailChange.error) throw new LucidError(revertEmailChange.error);
 

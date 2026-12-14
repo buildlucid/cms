@@ -2,7 +2,7 @@ import { createFactory } from "hono/factory";
 import { controllerSchemas } from "../../../../schemas/translations.js";
 import { translationServices } from "../../../../services/index.js";
 import { LucidError } from "../../../../utils/errors/index.js";
-import serviceWrapper from "../../../../utils/services/service-wrapper.js";
+import handleServiceResult from "../../../../utils/services/handle-service-result.js";
 import { copy } from "../../../i18n/index.js";
 import { Permissions } from "../../../permission/definitions.js";
 import authenticate from "../../middleware/authenticate.js";
@@ -40,27 +40,26 @@ const translateDocumentsController = factory.createHandlers(
 		const body = c.req.valid("json");
 		const context = createServiceContext(c);
 
-		const result = await serviceWrapper(
-			translationServices.translateDocuments,
+		const result = await handleServiceResult(
+			translationServices.translateDocuments(context, {
+				collectionKey,
+				documentIds: body.documentIds,
+				targetLocales: body.targetLocales,
+				overwrite: body.overwrite,
+				instructions: body.instructions,
+				delivery: body.delivery,
+				content: body.content,
+				queue: true,
+				user: c.get("auth"),
+			}),
 			{
-				transaction: false,
 				defaultError: {
 					type: "basic",
 					name: copy("server:core.routes.translations.error.name"),
 					message: copy("server:core.routes.translations.error.message"),
 				},
 			},
-		)(context, {
-			collectionKey,
-			documentIds: body.documentIds,
-			targetLocales: body.targetLocales,
-			overwrite: body.overwrite,
-			instructions: body.instructions,
-			delivery: body.delivery,
-			content: body.content,
-			queue: true,
-			user: c.get("auth"),
-		});
+		);
 		if (result.error) throw new LucidError(result.error);
 
 		c.status(200);

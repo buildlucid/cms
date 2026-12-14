@@ -2,7 +2,7 @@ import { createFactory } from "hono/factory";
 import { controllerSchemas } from "../../../../schemas/media-share-links.js";
 import { mediaShareLinkServices } from "../../../../services/index.js";
 import { LucidError } from "../../../../utils/errors/index.js";
-import serviceWrapper from "../../../../utils/services/service-wrapper.js";
+import handleServiceResult from "../../../../utils/services/handle-service-result.js";
 import { copy } from "../../../i18n/index.js";
 import { Permissions } from "../../../permission/definitions.js";
 import authenticate from "../../middleware/authenticate.js";
@@ -36,10 +36,17 @@ const updateSingleController = factory.createHandlers(
 		const body = c.req.valid("json");
 		const context = createServiceContext(c);
 
-		const updateRes = await serviceWrapper(
-			mediaShareLinkServices.updateSingle,
+		const updateRes = await handleServiceResult(
+			mediaShareLinkServices.updateSingle(context, {
+				mediaId: Number.parseInt(id, 10),
+				linkId: Number.parseInt(linkId, 10),
+				name: body.name,
+				description: body.description,
+				password: body.password,
+				expiresAt: body.expiresAt,
+				userId: c.get("auth").id,
+			}),
 			{
-				transaction: true,
 				defaultError: {
 					type: "basic",
 					name: copy("server:core.routes.media.share.links.update.error.name"),
@@ -48,15 +55,7 @@ const updateSingleController = factory.createHandlers(
 					),
 				},
 			},
-		)(context, {
-			mediaId: Number.parseInt(id, 10),
-			linkId: Number.parseInt(linkId, 10),
-			name: body.name,
-			description: body.description,
-			password: body.password,
-			expiresAt: body.expiresAt,
-			userId: c.get("auth").id,
-		});
+		);
 		if (updateRes.error) throw new LucidError(updateRes.error);
 
 		c.status(204);

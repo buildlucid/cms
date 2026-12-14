@@ -2,7 +2,7 @@ import { createFactory } from "hono/factory";
 import { controllerSchemas } from "../../../../schemas/email.js";
 import { emailServices } from "../../../../services/index.js";
 import { LucidError } from "../../../../utils/errors/index.js";
-import serviceWrapper from "../../../../utils/services/service-wrapper.js";
+import handleServiceResult from "../../../../utils/services/handle-service-result.js";
 import { copy } from "../../../i18n/index.js";
 import { Permissions } from "../../../permission/definitions.js";
 import authenticate from "../../middleware/authenticate.js";
@@ -35,17 +35,19 @@ const deleteSingleController = factory.createHandlers(
 		const { id } = c.req.valid("param");
 		const context = createServiceContext(c);
 
-		const deleteSingle = await serviceWrapper(emailServices.deleteSingle, {
-			transaction: true,
-			defaultError: {
-				type: "basic",
-				name: copy("server:core.routes.email.delete.error.name"),
-				message: copy("server:core.routes.email.delete.error.message"),
+		const deleteSingle = await handleServiceResult(
+			emailServices.deleteSingle(context, {
+				id: Number.parseInt(id, 10),
+				authUser: c.get("auth"),
+			}),
+			{
+				defaultError: {
+					type: "basic",
+					name: copy("server:core.routes.email.delete.error.name"),
+					message: copy("server:core.routes.email.delete.error.message"),
+				},
 			},
-		})(context, {
-			id: Number.parseInt(id, 10),
-			authUser: c.get("auth"),
-		});
+		);
 		if (deleteSingle.error) throw new LucidError(deleteSingle.error);
 
 		c.status(204);

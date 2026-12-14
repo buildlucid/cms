@@ -2,7 +2,7 @@ import { createFactory } from "hono/factory";
 import { controllerSchemas } from "../../../../schemas/settings.js";
 import { settingServices } from "../../../../services/index.js";
 import { LucidError } from "../../../../utils/errors/index.js";
-import serviceWrapper from "../../../../utils/services/service-wrapper.js";
+import handleServiceResult from "../../../../utils/services/handle-service-result.js";
 import { copy } from "../../../i18n/index.js";
 import authenticate from "../../middleware/authenticate.js";
 import validate from "../../middleware/validate.js";
@@ -35,17 +35,19 @@ const getSettingsController = factory.createHandlers(
 		);
 		const context = createServiceContext(c);
 
-		const settings = await serviceWrapper(settingServices.getSettings, {
-			transaction: false,
-			defaultError: {
-				type: "basic",
-				name: copy("server:core.routes.settings.fetch.error.name"),
-				message: copy("server:core.routes.settings.fetch.error.message"),
+		const settings = await handleServiceResult(
+			settingServices.getSettings(context, {
+				includes: formattedQuery.include,
+				authUser: c.get("auth"),
+			}),
+			{
+				defaultError: {
+					type: "basic",
+					name: copy("server:core.routes.settings.fetch.error.name"),
+					message: copy("server:core.routes.settings.fetch.error.message"),
+				},
 			},
-		})(context, {
-			includes: formattedQuery.include,
-			authUser: c.get("auth"),
-		});
+		);
 		if (settings.error) throw new LucidError(settings.error);
 
 		c.status(200);

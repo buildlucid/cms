@@ -1,7 +1,7 @@
 import { createFactory } from "hono/factory";
 import { accountServices } from "../../../../services/index.js";
 import { LucidError } from "../../../../utils/errors/index.js";
-import serviceWrapper from "../../../../utils/services/service-wrapper.js";
+import handleServiceResult from "../../../../utils/services/handle-service-result.js";
 import { copy } from "../../../i18n/index.js";
 import authenticate from "../../middleware/authenticate.js";
 import validateCsrf from "../../middleware/validate-csrf.js";
@@ -27,10 +27,13 @@ const deleteProfilePictureController = factory.createHandlers(
 	async (c) => {
 		const context = createServiceContext(c);
 
-		const deleteProfilePicture = await serviceWrapper(
-			accountServices.deleteProfilePicture,
+		const deleteProfilePicture = await handleServiceResult(
+			accountServices.deleteProfilePicture(context, {
+				targetUserId: c.get("auth").id,
+				actorUserId: c.get("auth").id,
+				allowSelf: true,
+			}),
 			{
-				transaction: true,
 				defaultError: {
 					type: "basic",
 					name: copy("server:core.routes.profile.picture.delete.error.name"),
@@ -39,11 +42,7 @@ const deleteProfilePictureController = factory.createHandlers(
 					),
 				},
 			},
-		)(context, {
-			targetUserId: c.get("auth").id,
-			actorUserId: c.get("auth").id,
-			allowSelf: true,
-		});
+		);
 		if (deleteProfilePicture.error) {
 			throw new LucidError(deleteProfilePicture.error);
 		}

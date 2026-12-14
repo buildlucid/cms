@@ -2,7 +2,7 @@ import { createFactory } from "hono/factory";
 import { controllerSchemas } from "../../../../../schemas/account.js";
 import { accountServices } from "../../../../../services/index.js";
 import { LucidError } from "../../../../../utils/errors/index.js";
-import serviceWrapper from "../../../../../utils/services/service-wrapper.js";
+import handleServiceResult from "../../../../../utils/services/handle-service-result.js";
 import { copy } from "../../../../i18n/index.js";
 import authenticate from "../../../middleware/authenticate.js";
 import validateCsrf from "../../../middleware/validate-csrf.js";
@@ -34,18 +34,20 @@ const deletePasskeyController = factory.createHandlers(
 		const auth = c.get("auth");
 		const context = createServiceContext(c);
 
-		const deleteRes = await serviceWrapper(accountServices.deletePasskey, {
-			transaction: true,
-			defaultError: {
-				type: "basic",
-				name: copy("server:core.routes.passkeys.error.name"),
-				message: copy("server:core.routes.passkeys.error.message"),
+		const deleteRes = await handleServiceResult(
+			accountServices.deletePasskey(context, {
+				userId: auth.id,
+				superAdmin: auth.superAdmin,
+				passkeyId: Number.parseInt(id, 10),
+			}),
+			{
+				defaultError: {
+					type: "basic",
+					name: copy("server:core.routes.passkeys.error.name"),
+					message: copy("server:core.routes.passkeys.error.message"),
+				},
 			},
-		})(context, {
-			userId: auth.id,
-			superAdmin: auth.superAdmin,
-			passkeyId: Number.parseInt(id, 10),
-		});
+		);
 		if (deleteRes.error) throw new LucidError(deleteRes.error);
 
 		c.status(204);

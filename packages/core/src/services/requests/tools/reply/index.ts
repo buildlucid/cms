@@ -5,7 +5,6 @@ import {
 } from "../../../../libs/permission/readable-collections.js";
 import { defineCoreTool } from "../../../../libs/tools/define-tool.js";
 import { LucidError } from "../../../../utils/errors/index.js";
-import serviceWrapper from "../../../../utils/services/service-wrapper.js";
 import commentOnRequest from "../comment/handler.js";
 import { outputSchema } from "../comment/schema.js";
 import { inputSchema } from "./schema.js";
@@ -25,9 +24,7 @@ export const replyToRequestAgentTool = (options: CollectionToolOptions = {}) =>
 			permissions: [],
 		},
 		handler: async ({ context, input, execution }) => {
-			const result = await serviceWrapper(commentOnRequest, {
-				transaction: true,
-			})(context, {
+			const result = await commentOnRequest(context, {
 				requestId: input.requestId,
 				body: input.body,
 				replyTo: input.commentId,

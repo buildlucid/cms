@@ -2,7 +2,6 @@ import constants from "../../../../constants/constants.js";
 import { copy } from "../../../../libs/i18n/index.js";
 import { defineCoreTool } from "../../../../libs/tools/define-tool.js";
 import { LucidError } from "../../../../utils/errors/index.js";
-import serviceWrapper from "../../../../utils/services/service-wrapper.js";
 import deleteMemories from "../../delete-memories.js";
 import { saveMemoryToolKey } from "../memory-save/constants.js";
 import { deleteMemoryToolKey } from "./constants.js";
@@ -57,9 +56,7 @@ export const deleteMemoryAgentTool = () =>
 			}
 
 			const memoryIds = data.memories.map((memory) => memory.id);
-			const deleted = await serviceWrapper(deleteMemories, {
-				transaction: true,
-			})(context, {
+			const deleted = await deleteMemories(context, {
 				userId: principal.userId,
 				ids: memoryIds,
 				reviewed: data.memories,

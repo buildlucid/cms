@@ -1,8 +1,14 @@
 import isPlainObject from "../../../utils/helpers/is-plain-object.js";
 import type { LucidPluginDefinition } from "../../plugins/types.js";
-import type { CoreToolkit } from "../../toolkit/types.js";
+import type {
+	ToolkitTransaction,
+	ToolkitServices,
+} from "../../toolkit/types.js";
 
 const coreToolkitKeys = {
+	startTransaction: true,
+	commit: true,
+	rollback: true,
 	agent: true,
 	ai: true,
 	auth: true,
@@ -20,7 +26,10 @@ const coreToolkitKeys = {
 	requests: true,
 	transfer: true,
 	users: true,
-} satisfies Record<keyof CoreToolkit, true>;
+} satisfies Record<
+	Exclude<keyof ToolkitTransaction, keyof ToolkitServices | symbol>,
+	true
+>;
 const unsafeToolkitKeys = new Set(["__proto__", "constructor", "prototype"]);
 const toolkitKeyPattern = /^[A-Za-z_$][A-Za-z0-9_$]*$/;
 

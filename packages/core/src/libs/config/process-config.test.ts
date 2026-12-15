@@ -117,30 +117,33 @@ test("applies plugin transforms during fresh config processing", async () => {
 	expect(processed.brand.name).toBe("Configured by plugin");
 });
 
-test("rejects toolkit services that conflict with core services", async () => {
-	await expect(
-		processConfig(
-			{
-				...config,
-				url: "http://localhost:6543",
-				secrets: "a".repeat(64),
-				plugins: [
-					{
-						key: "documents-plugin",
-						toolkit: defineToolkit({
-							key: "documents",
-							create: () => ({}),
-						}),
-						configure: () => undefined,
-					},
-				],
-			},
-			{ resolvedDb: createAdapter("request") },
-		),
-	).rejects.toThrow(
-		'Toolkit service key "documents" from plugin "documents-plugin" is reserved by Lucid.',
-	);
-});
+test.each(["documents", "startTransaction", "commit", "rollback"])(
+	"reserves the toolkit key %s",
+	async (key) => {
+		await expect(
+			processConfig(
+				{
+					...config,
+					url: "http://localhost:6543",
+					secrets: "a".repeat(64),
+					plugins: [
+						{
+							key: "documents-plugin",
+							toolkit: defineToolkit({
+								key,
+								create: () => ({}),
+							}),
+							configure: () => undefined,
+						},
+					],
+				},
+				{ resolvedDb: createAdapter("request") },
+			),
+		).rejects.toThrow(
+			`Toolkit service key "${key}" from plugin "documents-plugin" is reserved by Lucid.`,
+		);
+	},
+);
 
 test("rejects duplicate plugin toolkit service keys", async () => {
 	const toolkit = defineToolkit({

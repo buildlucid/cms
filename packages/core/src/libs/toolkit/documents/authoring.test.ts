@@ -18,7 +18,6 @@ import syncLocales from "../../../services/sync/sync-locales.js";
 import { LucidError } from "../../../utils/errors/index.js";
 import isPlainObject from "../../../utils/helpers/is-plain-object.js";
 import createServiceContext from "../../../utils/services/create-service-context.js";
-import { transactional } from "../../../utils/services/transactions/index.js";
 import type { ServiceContext } from "../../../utils/services/types.js";
 import getTestConfig from "../../../utils/test-helpers/get-test-config.js";
 import applyCollectionMigrations from "../../collection/apply-collection-migrations.js";
@@ -214,17 +213,14 @@ describe("document authoring toolkit", () => {
 				[created.data.id],
 			]);
 			const savedCount = saves.mock.calls.length;
-			expect(
-				(
-					await transactional(async (tx) =>
-						createToolkit(tx).documents.notifyChange({
-							collectionKey: collection.key,
-							ids: [created.data.id, created.data.id],
-							actor: { type: "system" },
-						}),
-					)(context)
-				).error,
-			).toBeUndefined();
+			await using tx = await toolkit.startTransaction();
+			const notified = await tx.documents.notifyChange({
+				collectionKey: collection.key,
+				ids: [created.data.id, created.data.id],
+				actor: { type: "system" },
+			});
+			expect(notified.error).toBeUndefined();
+			await tx.commit();
 			expect(changed.at(-1)).toEqual([created.data.id]);
 			expect(saves).toHaveBeenCalledTimes(savedCount);
 
@@ -447,7 +443,7 @@ describe("document authoring toolkit", () => {
 
 		expect(
 			(
-				await transactional(restoreMultiple)(context, {
+				await restoreMultiple(context, {
 					collectionKey: collection.key,
 					ids: [targetId],
 					userId: null,
@@ -517,7 +513,7 @@ describe("document authoring toolkit", () => {
 			},
 		];
 		try {
-			const result = await transactional(restoreMultiple)(context, {
+			const result = await restoreMultiple(context, {
 				collectionKey: collection.key,
 				ids: [target.id],
 				userId: null,
@@ -1025,14 +1021,14 @@ describe("document authoring toolkit", () => {
 			},
 		];
 		try {
-			const result = await transactional(async (context) =>
-				createToolkit(context).documents.deleteMultiple({
-					collectionKey: collection.key,
-					ids: [firstId, secondId],
-					actor,
-					hard: true,
-				}),
-			)(context);
+			await using tx = await toolkit.startTransaction();
+			const result = await tx.documents.deleteMultiple({
+				collectionKey: collection.key,
+				ids: [firstId, secondId],
+				actor,
+				hard: true,
+			});
+			await tx.commit();
 			expect(result.data).toMatchObject([
 				{ id: firstId, status: "failed", error: { status: 500 } },
 				{ id: secondId, status: "deleted" },
@@ -1083,22 +1079,17 @@ describe("document authoring toolkit", () => {
 				},
 			];
 			try {
-				const outer = await transactional(async (context) => {
-					const toolkit = createToolkit(context);
-					const failed = await toolkit.documents.updateSingle({
-						...target,
-						actor,
-						data: { fields: { featured: true } },
-					});
-					//* a reported failure keeps its status; anything else becomes a 500
-					expect(failed.error?.status).toBe(
-						failure === "unexpected" ? 500 : 400,
-					);
+				await using tx = await toolkit.startTransaction();
+				const failed = await tx.documents.updateSingle({
+					...target,
+					actor,
+					data: { fields: { featured: true } },
+				});
+				//* a reported failure keeps its status; anything else becomes a 500
+				expect(failed.error?.status).toBe(failure === "unexpected" ? 500 : 400);
 
-					// The caller deliberately handles the error and commits its own transaction.
-					return { error: undefined, data: undefined };
-				})(context);
-				expect(outer.error).toBeUndefined();
+				//* The caller can handle the failure and still commit its own work.
+				await tx.commit();
 			} finally {
 				context.config.hooks = hooks;
 			}

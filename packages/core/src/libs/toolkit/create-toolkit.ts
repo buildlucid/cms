@@ -1,3 +1,4 @@
+import { startTransaction } from "../../utils/services/transactions/index.js";
 import createAgentToolkit from "./agent/index.js";
 import createAiToolkit from "./ai/index.js";
 import createAuthToolkit from "./auth/index.js";
@@ -53,7 +54,23 @@ const createToolkit = (context: ToolkitContext): Toolkit => {
 		transfer: createTransferToolkit(context),
 		users: createUsersToolkit(context),
 	};
-	const toolkit: Toolkit = { ...core };
+	const toolkit: Toolkit = {
+		...core,
+		async startTransaction() {
+			const tx = await startTransaction(context);
+			try {
+				return {
+					...createToolkit(tx.context),
+					commit: tx.commit,
+					rollback: tx.rollback,
+					[Symbol.asyncDispose]: tx[Symbol.asyncDispose],
+				};
+			} catch (error) {
+				await tx.rollback();
+				throw error;
+			}
+		},
+	};
 
 	for (const plugin of context.config.plugins) {
 		if (!plugin.toolkit) continue;

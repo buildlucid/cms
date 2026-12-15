@@ -706,6 +706,7 @@ export type {
 	ToolkitRequestsUpdateSingleInput,
 	ToolkitRequestTarget,
 	ToolkitServices,
+	ToolkitTransaction,
 	ToolkitTransfer,
 	ToolkitTransferExportInput,
 	ToolkitTransferImportInput,

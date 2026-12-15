@@ -91,7 +91,20 @@ export type CoreToolkit = {
 export interface ToolkitServices {}
 
 /** Core helpers and any configured plugin services bound to a service context. */
-export type Toolkit = CoreToolkit & Partial<ToolkitServices>;
+export type Toolkit = CoreToolkit &
+	Partial<ToolkitServices> & {
+		/** Starts a transaction or savepoint. Use `await using` and commit only after checking each result. */
+		startTransaction(): Promise<ToolkitTransaction>;
+	};
+
+/** A toolkit whose writes share one transaction. Disposal rolls back uncommitted work. */
+export type ToolkitTransaction = Toolkit &
+	AsyncDisposable & {
+		/** Saves the changes, or passes them to the parent transaction. */
+		commit(): Promise<void>;
+		/** Discards the changes immediately. */
+		rollback(): Promise<void>;
+	};
 
 /** A named service factory registered by a plugin. */
 export type ToolkitDefinitionInput<

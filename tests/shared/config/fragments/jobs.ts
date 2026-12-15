@@ -7,9 +7,8 @@ import {
 	LucidError,
 	middleware,
 } from "@lucidcms/core";
-import { consumeJob, startTransaction } from "@lucidcms/core/extension";
+import { consumeJob } from "@lucidcms/core/extension";
 import { setupJobScheduler } from "@lucidcms/core/runtime";
-import { createToolkit } from "@lucidcms/core/toolkit";
 import type {
 	JobExecution,
 	LucidPluginDefinition,
@@ -389,7 +388,7 @@ export const harnessJobs = (
 			},
 			middleware: guarded,
 			docs: docs("Enqueue a probe job"),
-			handler: async ({ hono, context, input }) => {
+			handler: async ({ hono, toolkit, input }) => {
 				const {
 					transaction,
 					slowRetry,
@@ -402,10 +401,10 @@ export const harnessJobs = (
 					probes[slowRetry ? "slow" : "quick"][
 						transaction ? "transactional" : "plain"
 					];
-				await using tx = rollback ? await startTransaction(context) : undefined;
-				const enqueued = await createToolkit(
-					tx?.context ?? context,
-				).jobs.enqueueSingle({
+				await using tx = rollback
+					? await toolkit.startTransaction()
+					: undefined;
+				const enqueued = await (tx ?? toolkit).jobs.enqueueSingle({
 					job,
 					payload,
 					actor: { type: "user", userId: hono.get("auth").id },

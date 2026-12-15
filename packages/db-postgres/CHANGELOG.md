@@ -5,6 +5,7 @@
 ### Features:
 
 - Added the `bigint` column type, read as numbers, which Lucid uses for file sizes over 2 GiB.
+- Diagnostics and failed query logs now show how many connections are in use, how many are idle and how many requests are waiting.
 
 ### Breaking Changes:
 

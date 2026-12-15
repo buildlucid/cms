@@ -639,6 +639,7 @@
 	"core.routes.diagnostics.bug.report.too.large": "This bug report is too large. Remove an image or use smaller ones.",
 	"core.routes.diagnostics.bug.report.empty": "Describe what went wrong before sending.",
 	"core.routes.diagnostics.bug.report.too.long": "This message is too long. Shorten it and try again.",
+	"core.diagnostics.checks.database.pool": "Local connection pool ({{active}} in use, {{idle}} idle, {{waiting}} waiting).",
 	"core.diagnostics.checks.kv.passthrough": "No KV adapter is configured, so nothing is cached.",
 	"core.diagnostics.checks.kv.mismatch": "The value read back doesn't match the value written.",
 	"core.diagnostics.checks.email.failed": "The email adapter couldn't send the test email.",

@@ -29,3 +29,45 @@ test("an unused Postgres client cannot connect after it is destroyed", async () 
 		code: "CONNECTION_ENDED",
 	});
 });
+
+const postgresUrl = process.env.LUCID_TEST_POSTGRES_URL;
+
+test.runIf(postgresUrl)(
+	"reports pool pressure and recovers after a wait times out",
+	async () => {
+		if (!postgresUrl) throw new Error("Missing test database URL");
+		const connection = await new PostgresAdapter({
+			url: postgresUrl,
+			max: 1,
+			queue_timeout: 0.5,
+		}).connect();
+		try {
+			const tx = await connection.client.startTransaction().execute();
+			try {
+				const waiting = expect(
+					sql`select 1`.execute(connection.client),
+				).rejects.toMatchObject({
+					code: "QUEUE_TIMEOUT",
+				});
+				await expect
+					.poll(() => connection.getPoolStats?.())
+					.toEqual({
+						active: 1,
+						idle: 0,
+						waiting: 1,
+					});
+				await waiting;
+			} finally {
+				await tx.rollback().execute();
+			}
+			await sql`select 1`.execute(connection.client);
+			expect(connection.getPoolStats?.()).toEqual({
+				active: 0,
+				idle: 1,
+				waiting: 0,
+			});
+		} finally {
+			await connection.destroy();
+		}
+	},
+);

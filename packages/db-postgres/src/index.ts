@@ -99,6 +99,10 @@ export class PostgresAdapter extends DatabaseAdapter {
 
 		return {
 			client,
+			getPoolStats: () => {
+				const { connections, idle, waiting } = pool.stats;
+				return { active: connections - idle, idle, waiting };
+			},
 			destroy: async () => {
 				//* Kysely skips unused drivers. End the pool first to bound the wait for outstanding leases.
 				await pool.end({ timeout: 5 });

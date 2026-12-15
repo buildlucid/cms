@@ -3,10 +3,11 @@ import type TableRegistry from "./client/table/registry.js";
 import createLucidTableRegistry, {
 	type CreateLucidTableRegistryOptions,
 } from "./create-lucid-table-registry.js";
-import type { KyselyDb } from "./types.js";
+import type { DatabaseConnection, KyselyDb } from "./types.js";
 
 export type CreateLucidDatabaseOptions = {
 	client: KyselyDb;
+	getPoolStats?: DatabaseConnection["getPoolStats"];
 } & (
 	| (CreateLucidTableRegistryOptions & { registry?: never })
 	| {
@@ -20,6 +21,7 @@ export type CreateLucidDatabaseOptions = {
 const createLucidDatabase = (options: CreateLucidDatabaseOptions) =>
 	LucidDatabase.create({
 		client: options.client,
+		getPoolStats: options.getPoolStats,
 		adapter: options.adapter,
 		registry: options.registry ?? createLucidTableRegistry(options),
 	});

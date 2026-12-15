@@ -6,7 +6,7 @@ import logger from "../../../logger/index.js";
 import type { StandardSchemaV1 } from "../../../standard-schema/types.js";
 import validateSchemaArray from "../../../standard-schema/validate-schema-array.js";
 import validateSchema from "../../../standard-schema/validate-schema.js";
-import type { KyselyDb } from "../../types.js";
+import type { DatabaseConnection, KyselyDb } from "../../types.js";
 import logValidationFailure from "./log-validation-failure.js";
 import { captureQueryTableName } from "./metadata.js";
 
@@ -199,6 +199,7 @@ export type QueryFactory<Output> = (db: KyselyDb) => Executable<Output>;
 export const executeManagedQuery = async <T>(
 	execute: () => Promise<T>,
 	options: QueryExecutionOptions,
+	getPoolStats?: DatabaseConnection["getPoolStats"],
 ): Promise<ManagedExecution<T>> => {
 	const startedAt = performance.now();
 
@@ -235,6 +236,7 @@ export const executeManagedQuery = async <T>(
 				table: options.tableName ?? "unknown",
 				method: options.method,
 				executionTime: elapsed,
+				pool: getPoolStats?.(),
 				errorMessage:
 					error instanceof Error ? error.message : "An unknown error occurred",
 			},

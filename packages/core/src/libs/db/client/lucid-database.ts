@@ -1,6 +1,6 @@
 import type { KyselyPlugin } from "kysely";
 import type DatabaseAdapter from "../adapter-base.js";
-import type { KyselyDb } from "../types.js";
+import type { DatabaseConnection, KyselyDb } from "../types.js";
 import { codecs } from "./codecs/index.js";
 import {
 	executeManagedQuery,
@@ -19,6 +19,7 @@ import TableRegistry from "./table/registry.js";
 
 export type LucidDatabaseOptions = {
 	client: KyselyDb;
+	getPoolStats?: DatabaseConnection["getPoolStats"];
 	adapter: DatabaseAdapter;
 } & (
 	| { tables?: readonly TableDefinition[]; registry?: never }
@@ -40,9 +41,11 @@ export default class LucidDatabase {
 	readonly adapter: DatabaseAdapter;
 	readonly fn: LucidDatabaseFunctions;
 	readonly kysely: KyselyDb;
+	readonly getPoolStats?: DatabaseConnection["getPoolStats"];
 	readonly tables: TableRegistry;
 	private constructor(options: LucidDatabaseOptions, pluginsApplied = false) {
 		this.adapter = options.adapter;
+		this.getPoolStats = options.getPoolStats;
 		this.tables =
 			options.registry ?? new TableRegistry(options.adapter, options.tables);
 		this.fn = new LucidDatabaseFunctions(options.adapter);
@@ -93,7 +96,12 @@ export default class LucidDatabase {
 			.getExecutor()
 			.plugins.some((plugin) => plugin instanceof LucidQueryPlugin);
 		return new LucidDatabase(
-			{ client, adapter: this.adapter, registry: this.tables },
+			{
+				client,
+				adapter: this.adapter,
+				registry: this.tables,
+				getPoolStats: this.getPoolStats,
+			},
 			managed,
 		);
 	}
@@ -126,7 +134,7 @@ export default class LucidDatabase {
 				method,
 				tableName: options.tableName,
 			},
-			run: executeManagedQuery,
+			run: (execute, options) => this.execute(execute, options),
 		});
 	}
 	/** Executes arbitrary repository work through the shared Lucid envelope. */
@@ -134,7 +142,7 @@ export default class LucidDatabase {
 		execute: () => Promise<T>,
 		options: QueryExecutionOptions,
 	): Promise<ManagedExecution<T>> {
-		return executeManagedQuery(execute, options);
+		return executeManagedQuery(execute, options, this.getPoolStats);
 	}
 }
 

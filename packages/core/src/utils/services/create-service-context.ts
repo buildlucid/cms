@@ -21,6 +21,7 @@ const createServiceContext = (
 			options.db ??
 			createLucidDatabase({
 				client: options.database.client,
+				getPoolStats: options.database.getPoolStats,
 				adapter: options.config.db,
 				collections: options.config.collections,
 				tables: options.config.tables,

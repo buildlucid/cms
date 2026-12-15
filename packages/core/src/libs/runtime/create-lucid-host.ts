@@ -217,6 +217,7 @@ const createLucidHost = async (
 
 		return createLucidDatabase({
 			client: database.client,
+			getPoolStats: database.getPoolStats,
 			adapter: resolved.config.db,
 			registry: tableRegistry,
 		});

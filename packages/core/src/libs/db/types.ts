@@ -123,6 +123,8 @@ export type DatabaseConnection = {
 	client: Kysely<LucidDb>;
 	/** Optional driver-native resource used by adapter-specific maintenance tasks. */
 	native?: unknown;
+	/** Current connections in use, idle connections and requests waiting on this pool. */
+	getPoolStats?: () => { active: number; idle: number; waiting: number };
 	/** Releases every resource owned by this connection. */
 	destroy: () => Promise<void>;
 };

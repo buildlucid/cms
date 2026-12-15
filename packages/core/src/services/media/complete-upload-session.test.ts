@@ -12,6 +12,8 @@ import type { ServiceContext } from "../../utils/services/types.js";
 import getTestConfig from "../../utils/test-helpers/get-test-config.js";
 import abortUploadSession from "./abort-upload-session.js";
 import completeUploadSession from "./complete-upload-session.js";
+import getUploadPartUrls from "./get-upload-part-urls.js";
+import getUploadSession from "./get-upload-session.js";
 
 const fixture = getTestConfig();
 let context: ServiceContext;
@@ -66,6 +68,7 @@ const createSession = async (protocol: "http" | "multipart-parts" = "http") => {
 			key: sessionId,
 			adapter_key: storage.key,
 			adapter_upload_id: protocol === "http" ? null : "upload-id",
+			part_size: protocol === "http" ? null : 5,
 			public: false,
 			protocol,
 			status: "active",
@@ -109,6 +112,58 @@ test("keeps the database free during verification while excluding competing comp
 	});
 	expect(pending.data?.adapter_key).toBe(storage.key);
 	expect((await abortUploadSession(context, input)).error?.status).toBe(404);
+});
+
+test("only the owner can resume a stalled completion before the upload expires", async () => {
+	const input = await createSession("multipart-parts");
+	const adapter: ResolvedMediaStorageAdapter = {
+		...storage,
+		completeUploadSession: unused,
+		listUploadParts: async () => ({
+			error: undefined,
+			data: { uploadedParts: [{ partNumber: 1, etag: "first" }] },
+		}),
+		getUploadPartUrls: async () => ({
+			error: undefined,
+			data: { parts: [{ partNumber: 2, url: "https://example.test/part-2" }] },
+		}),
+	};
+	const ctx = { ...context, mediaStorage: [adapter] };
+	const Sessions = new MediaUploadSessionsRepository(context.db);
+	const now = Date.now();
+	const claim = await Sessions.claim({
+		...input,
+		status: "completing",
+		now: new Date(now).toISOString(),
+	});
+	expect(claim.data?.key).toBe(input.sessionId);
+	const parts = { ...input, partNumbers: [2] };
+	expect((await getUploadSession(ctx, input)).error?.status).toBe(404);
+	expect((await getUploadPartUrls(ctx, parts)).error?.status).toBe(404);
+
+	vi.useFakeTimers({ toFake: ["Date"] });
+	try {
+		vi.setSystemTime(now + 16 * 60_000);
+		const other = { ...parts, userId: userId + 1 };
+		expect((await getUploadSession(ctx, other)).error?.status).toBe(404);
+		expect((await getUploadPartUrls(ctx, other)).error?.status).toBe(404);
+		expect((await getUploadSession(ctx, input)).data?.canResume).toBe(true);
+		expect(
+			(await getUploadPartUrls(ctx, parts)).data?.parts[0]?.partNumber,
+		).toBe(2);
+		const session = await Sessions.selectSingle({
+			select: ["status", "updated_at"],
+			where: [{ key: "session_id", operator: "=", value: input.sessionId }],
+		});
+		expect(session.data?.status).toBe("completing");
+		expect(session.data?.updated_at).toBe(new Date(now).toISOString());
+
+		vi.setSystemTime(now + 61 * 60_000);
+		expect((await getUploadSession(ctx, input)).error?.status).toBe(404);
+		expect((await getUploadPartUrls(ctx, parts)).error?.status).toBe(404);
+	} finally {
+		vi.useRealTimers();
+	}
 });
 
 test("accepts a multipart upload the provider already finished on an earlier attempt", async () => {

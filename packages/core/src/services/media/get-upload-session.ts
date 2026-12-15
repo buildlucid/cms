@@ -15,32 +15,7 @@ const getUploadSession: ServiceFn<
 	UploadSessionStateResponse
 > = async (context, data) => {
 	const MediaUploadSessions = new MediaUploadSessionsRepository(context.db);
-	const sessionRes = await MediaUploadSessions.selectSingle({
-		select: [
-			"session_id",
-			"key",
-			"adapter_key",
-			"adapter_upload_id",
-			"protocol",
-			"client_data",
-			"part_size",
-			"expires_at",
-			"status",
-		],
-		where: [
-			{ key: "session_id", operator: "=", value: data.sessionId },
-			{ key: "status", operator: "=", value: "active" },
-			//* a provider refuses an expired session's signed requests
-			{ key: "expires_at", operator: ">", value: new Date().toISOString() },
-			{ key: "created_by", operator: "=", value: data.userId },
-		],
-		validation: {
-			enabled: true,
-			defaultError: {
-				status: 404,
-			},
-		},
-	});
+	const sessionRes = await MediaUploadSessions.selectForResume(data);
 	if (sessionRes.error) return sessionRes;
 
 	const storage = context.mediaStorage.find(

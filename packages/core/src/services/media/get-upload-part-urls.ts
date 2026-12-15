@@ -22,29 +22,7 @@ const getUploadPartUrls: ServiceFn<
 	}
 > = async (context, data) => {
 	const MediaUploadSessions = new MediaUploadSessionsRepository(context.db);
-	const sessionRes = await MediaUploadSessions.selectSingle({
-		select: [
-			"key",
-			"adapter_key",
-			"adapter_upload_id",
-			"protocol",
-			"expires_at",
-			"status",
-		],
-		where: [
-			{ key: "session_id", operator: "=", value: data.sessionId },
-			{ key: "status", operator: "=", value: "active" },
-			//* a provider refuses an expired session's signed requests
-			{ key: "expires_at", operator: ">", value: new Date().toISOString() },
-			{ key: "created_by", operator: "=", value: data.userId },
-		],
-		validation: {
-			enabled: true,
-			defaultError: {
-				status: 404,
-			},
-		},
-	});
+	const sessionRes = await MediaUploadSessions.selectForResume(data);
 	if (sessionRes.error) return sessionRes;
 
 	const storageRes = await checkHasMediaStorage(context, {
@@ -84,9 +62,7 @@ const getUploadPartUrls: ServiceFn<
 		key: sessionRes.data.key,
 		uploadId: sessionRes.data.adapter_upload_id,
 		partNumbers: data.partNumbers,
-		expiresAt: new Date(
-			sessionRes.data.expires_at as string | Date,
-		).toISOString(),
+		expiresAt: new Date(sessionRes.data.expires_at).toISOString(),
 	});
 	if (urlsRes.error) return urlsRes;
 

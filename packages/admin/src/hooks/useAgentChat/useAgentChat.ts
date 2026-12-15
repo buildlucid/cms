@@ -25,7 +25,12 @@ import {
 	snapshot,
 	untrack,
 } from "solid-js";
-import api from "@/services/api";
+import { submitInput, updateInput } from "@/services/api/agent/input";
+import streamRun, { runStreamUrls } from "@/services/api/agent/stream-run";
+import useCancelRun from "@/services/api/agent/useCancelRun";
+import useGetConversation from "@/services/api/agent/useGetConversation";
+import useGetMessages from "@/services/api/agent/useGetMessages";
+import useGetSubagents from "@/services/api/agent/useGetSubagents";
 import { queryKeys } from "@/services/query-keys";
 import T from "@/translations";
 import { refreshAgentChanges } from "@/utils/agent-changes";
@@ -103,7 +108,7 @@ export const useAgentChat = (
 
 	// ----------------------------------------
 	// Queries & Mutations
-	const conversation = api.agent.useGetConversation({
+	const conversation = useGetConversation({
 		id: conversationId,
 		poll: (data) => {
 			if (!untrack(streaming) && awaitsDelivery(data)) return 1_000;
@@ -112,7 +117,7 @@ export const useAgentChat = (
 			return data.titleStatus === "generating" ? 4_000 : false;
 		},
 	});
-	const subagents = api.agent.useGetSubagents({ id: conversationId });
+	const subagents = useGetSubagents({ id: conversationId });
 	const data = createMemo(() =>
 		conversation.isSuccess ? conversation.data?.data : undefined,
 	);
@@ -120,9 +125,9 @@ export const useAgentChat = (
 	const background = createMemo(
 		() => !streaming() && isRunWorking(latestRun()?.status),
 	);
-	const messageHistory = api.agent.useGetMessages({ id: conversationId });
+	const messageHistory = useGetMessages({ id: conversationId });
 	const history = messageHistory.query;
-	const cancelRun = api.agent.useCancelRun();
+	const cancelRun = useCancelRun();
 
 	// ----------------------------------------
 	// Memos
@@ -255,7 +260,7 @@ export const useAgentChat = (
 
 		void (async () => {
 			try {
-				await api.agent.streamRun({
+				await streamRun({
 					url: url(id),
 					body: options.body,
 					signal: current.signal,
@@ -392,7 +397,7 @@ export const useAgentChat = (
 			],
 		}));
 		try {
-			await api.agent.submitInput({ conversationId: id, ...pending });
+			await submitInput({ conversationId: id, ...pending });
 			//* sending counts as reviewing a routine run, which resolves its notification
 			void queryClient.invalidateQueries({
 				queryKey: queryKeys.notifications.summary(),
@@ -452,7 +457,7 @@ export const useAgentChat = (
 			//* a failed watch waits for the next message rather than retrying in a loop
 			const run = untrack(latestRun);
 			if (!watch || !run || untrack(error)) return;
-			void untrack(() => stream(() => api.agent.runStreamUrls.watch(run.id)));
+			void untrack(() => stream(() => runStreamUrls.watch(run.id)));
 		},
 	);
 	//* a background run can finish between fetches, before a watch stream opens
@@ -489,12 +494,12 @@ export const useAgentChat = (
 		context: createMemo(() => liveContext() ?? data()?.context),
 		compactions: createMemo(() => data()?.compactions ?? []),
 		compact: () =>
-			stream(api.agent.runStreamUrls.compact, {
+			stream(runStreamUrls.compact, {
 				body: { runId: crypto.randomUUID() },
 			}),
 		/** Answers again after the latest run failed, without sending a new message. */
 		retry: () =>
-			stream(api.agent.runStreamUrls.retry, {
+			stream(runStreamUrls.retry, {
 				body: { runId: crypto.randomUUID() },
 			}),
 		history,
@@ -567,7 +572,7 @@ export const useAgentChat = (
 				(data()?.inputs?.length ?? 0) > 0;
 			const accepted = queued
 				? await submit(id, pending)
-				: await stream(api.agent.runStreamUrls.send, {
+				: await stream(runStreamUrls.send, {
 						body: pending,
 						prepare: (messages) => [
 							...messages,
@@ -601,7 +606,7 @@ export const useAgentChat = (
 			setResponding(true);
 			try {
 				const accepted = await stream(
-					() => api.agent.runStreamUrls.respond(interaction.runId),
+					() => runStreamUrls.respond(interaction.runId),
 					{
 						body: { interactionId: interaction.id, response, action },
 						interactionId: interaction.id,
@@ -644,7 +649,7 @@ export const useAgentChat = (
 				}),
 			}));
 			try {
-				await api.agent.updateInput({ conversationId: id, action });
+				await updateInput({ conversationId: id, action });
 				await refreshConversation(id);
 				return true;
 			} catch (cause) {

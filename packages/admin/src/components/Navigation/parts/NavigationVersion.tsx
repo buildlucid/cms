@@ -1,7 +1,7 @@
 import packageJson from "@lucidcms/admin/package.json" with { type: "json" };
 import { type Component, createMemo, Show } from "solid-js";
 import StatusIndicator from "@/components/StatusIndicator/StatusIndicator";
-import api from "@/services/api";
+import useGetPackageUpdates from "@/services/api/diagnostics/useGetPackageUpdates";
 import T from "@/translations";
 
 /** Shows the admin version and links to available updates for diagnostics users. */
@@ -11,7 +11,7 @@ export const NavigationVersion: Component<{
 }> = (props) => {
 	// ----------------------------------------
 	// Queries & Mutations
-	const updates = api.diagnostics.useGetPackageUpdates({
+	const updates = useGetPackageUpdates({
 		queryParams: {},
 		enabled: () => props.checkUpdates,
 	});

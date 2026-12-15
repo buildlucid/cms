@@ -19,7 +19,8 @@ import NotificationList from "@/components/NotificationList/NotificationList";
 import ReadAllNotificationsModal from "@/components/ReadAllNotificationsModal/ReadAllNotificationsModal";
 import ViewAllLink from "@/components/ViewAllLink/ViewAllLink";
 import useRowTarget from "@/hooks/useRowTarget/useRowTarget";
-import api from "@/services/api";
+import useGetNotifications from "@/services/api/notifications/useGetMultiple";
+import useGetNotificationSummary from "@/services/api/notifications/useGetSummary";
 import T from "@/translations";
 import {
 	getNavigationActionClasses,
@@ -44,8 +45,8 @@ const NotificationBell: Component<NotificationBellProps> = (props) => {
 
 	// ----------------------------------------
 	// Queries & Mutations
-	const summary = api.notifications.useGetSummary();
-	const notifications = api.notifications.useGetMultiple({
+	const summary = useGetNotificationSummary();
+	const notifications = useGetNotifications({
 		queryParams: {
 			filters: { status: () => "inbox" },
 			perPage: 8,

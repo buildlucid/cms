@@ -1,6 +1,6 @@
 import { type Component, createEffect } from "solid-js";
 import Modal from "@/components/Modal/Modal";
-import api from "@/services/api";
+import useUpdateNotifications from "@/services/api/notifications/useUpdateMultiple";
 import T from "@/translations";
 
 /** Confirms marking every notification as read, for the notifications page and bell. */
@@ -12,7 +12,7 @@ const ReadAllNotificationsModal: Component<{
 }> = (props) => {
 	// ----------------------------------------
 	// Queries & Mutations
-	const update = api.notifications.useUpdateMultiple({
+	const update = useUpdateNotifications({
 		onSuccess: () => props.state.setOpen(false),
 	});
 

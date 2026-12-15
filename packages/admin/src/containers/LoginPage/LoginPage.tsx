@@ -25,7 +25,11 @@ import constants from "@/constants";
 import type { MagicLinkPageState } from "@/containers/MagicLinkPage/MagicLinkPage";
 import { usePageTitle } from "@/hooks/usePageTitle/usePageTitle";
 import { usePasskeyAutofill } from "@/hooks/usePasskeyAutofill/usePasskeyAutofill";
-import api from "@/services/api";
+import useGetAuthProviders from "@/services/api/auth/useGetProviders";
+import useInitiateProvider from "@/services/api/auth/useInitiateProvider";
+import usePasskeyLogin from "@/services/api/auth/usePasskeyLogin";
+import useSetupRequired from "@/services/api/auth/useSetupRequired";
+import useGetCaptchaSettings from "@/services/api/captcha/useGetSettings";
 import T from "@/translations";
 import { getPostLoginPath } from "@/utils/passkeys";
 import spawnToast from "@/utils/spawn-toast";
@@ -41,16 +45,16 @@ const LoginPage: Component = () => {
 
 	// ----------------------------------------
 	// Queries
-	const setupRequired = api.auth.useSetupRequired({
+	const setupRequired = useSetupRequired({
 		queryParams: {},
 	});
-	const providers = api.auth.useGetProviders({
+	const providers = useGetAuthProviders({
 		queryParams: {},
 	});
 	//* pages with captcha forms wait for its settings, so the widget's space is there from the first paint
-	const captchaSettings = api.captcha.useGetSettings();
-	const initiateProvider = api.auth.useInitiateProvider();
-	const passkeyLogin = api.auth.usePasskeyLogin();
+	const captchaSettings = useGetCaptchaSettings();
+	const initiateProvider = useInitiateProvider();
+	const passkeyLogin = usePasskeyLogin();
 
 	// ----------------------------------------
 	// Memos

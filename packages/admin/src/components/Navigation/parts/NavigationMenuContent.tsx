@@ -9,7 +9,9 @@ import CollectionNavLink, {
 import { NavigationLink } from "@/components/NavigationLink/NavigationLink";
 import constants from "@/constants";
 import { Permissions } from "@/constants/permissions";
-import api from "@/services/api";
+import useLogout from "@/services/api/auth/useLogout";
+import useGetCollections from "@/services/api/collections/useGetAll";
+import useGetDeploys from "@/services/api/deploys/useGetMultiple";
 import siteStore from "@/store/siteStore/siteStore";
 import userStore from "@/store/userStore/userStore";
 import T from "@/translations";
@@ -42,12 +44,12 @@ export const NavigationMenuContent: Component<{
 	// ----------------------------------
 	// State & Hooks
 	const location = useLocation();
-	const logout = api.auth.useLogout();
-	const collections = api.collections.useGetAll({
+	const logout = useLogout();
+	const collections = useGetCollections({
 		queryParams: {},
 		staleTime: constants.configStaleTime,
 	});
-	const deploys = api.deploys.useGetMultiple({
+	const deploys = useGetDeploys({
 		enabled: canViewDeploys,
 	});
 

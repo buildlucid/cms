@@ -17,7 +17,9 @@ import constants from "@/constants";
 import { AgentSessionProvider } from "@/hooks/useAgentSession/useAgentSession";
 import { useInterfaceDirection } from "@/hooks/useInterfaceDirection/useInterfaceDirection";
 import { useMediaQuery } from "@/hooks/useMediaQuery/useMediaQuery";
-import api from "@/services/api";
+import useGetConnectionStatus from "@/services/api/connection/useGetStatus";
+import useGetLocales from "@/services/api/locales/useGetMultiple";
+import useGetSettings from "@/services/api/settings/useGetSettings";
 import aiModalsStore from "@/store/aiModalsStore/aiModalsStore";
 import navigationStore from "@/store/navigationStore/navigationStore";
 import siteStore from "@/store/siteStore/siteStore";
@@ -42,14 +44,14 @@ const NavigationShell: Component<{
 
 	// ----------------------------------
 	// Mutations & Queries
-	const locales = api.locales.useGetMultiple({
+	const locales = useGetLocales({
 		queryParams: {},
 		staleTime: constants.configStaleTime,
 	});
-	const connection = api.connection.useGetStatus({
+	const connection = useGetConnectionStatus({
 		queryParams: {},
 	});
-	const settings = api.settings.useGetSettings({
+	const settings = useGetSettings({
 		queryParams: {
 			include: {
 				ai: true,

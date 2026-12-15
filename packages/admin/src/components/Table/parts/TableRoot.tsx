@@ -136,8 +136,8 @@ const TableRoot = <TRow extends { id: TableRowId }>(
 			overflowRef?.setAttribute("data-overflowing", "false");
 		}
 	};
-	const restoreScrollPosition = () => {
-		const scrollLeft = tableScrollPositions.get(props.id);
+	const restoreScrollPosition = (id: string) => {
+		const scrollLeft = tableScrollPositions.get(id);
 		if (scrollLeft === undefined) return;
 
 		requestAnimationFrame(() => {
@@ -296,13 +296,9 @@ const TableRoot = <TRow extends { id: TableRowId }>(
 		},
 	);
 	createEffect(
-		() => {
-			props.id;
-			props.rowCount;
-			props.loading;
-		},
-		() => {
-			restoreScrollPosition();
+		() => [props.id, props.rowCount, props.loading] as const,
+		([id]) => {
+			restoreScrollPosition(id);
 		},
 	);
 	//* loading rows match the height real rows had, so the lines don't move when

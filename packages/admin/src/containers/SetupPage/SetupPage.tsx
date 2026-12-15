@@ -7,7 +7,8 @@ import Link from "@/components/Link/Link";
 import SetupForm from "@/components/SetupForm/SetupForm";
 import ThemeLogoIcon from "@/components/ThemeLogoIcon/ThemeLogoIcon";
 import { usePageTitle } from "@/hooks/usePageTitle/usePageTitle";
-import api from "@/services/api";
+import useSetupRequired from "@/services/api/auth/useSetupRequired";
+import useGetCaptchaSettings from "@/services/api/captcha/useGetSettings";
 import T from "@/translations";
 
 const SetupPage: Component = () => {
@@ -18,11 +19,11 @@ const SetupPage: Component = () => {
 
 	// ----------------------------------------
 	// Queries
-	const setupRequired = api.auth.useSetupRequired({
+	const setupRequired = useSetupRequired({
 		queryParams: {},
 	});
 	//* pages with captcha forms wait for its settings, so the widget's space is there from the first paint
-	const captchaSettings = api.captcha.useGetSettings();
+	const captchaSettings = useGetCaptchaSettings();
 
 	// ----------------------------------------
 	// Effects

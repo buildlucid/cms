@@ -14,7 +14,8 @@ import type { HomeWidgetSize } from "@/components/HomeWidgets/types";
 import RequestQueues from "@/components/RequestQueues/RequestQueues";
 import SkeletonListItems from "@/components/SkeletonListItems/SkeletonListItems";
 import StatusIndicator from "@/components/StatusIndicator/StatusIndicator";
-import api from "@/services/api";
+import useGetRequests from "@/services/api/requests/useGetMultiple";
+import useGetRequestOverview from "@/services/api/requests/useGetOverview";
 import T from "@/translations";
 import dateHelpers from "@/utils/date-helpers";
 import homeMemory from "@/utils/home-memory";
@@ -31,8 +32,8 @@ const ReviewWidget: Component<{ size: HomeWidgetSize }> = () => {
 
 	// ----------------------------------------
 	// Queries
-	const overview = api.requests.useGetOverview({ queryParams: {} });
-	const requests = api.requests.useGetMultiple({
+	const overview = useGetRequestOverview({ queryParams: {} });
+	const requests = useGetRequests({
 		queryParams: {
 			filters: {
 				status: () => "open",

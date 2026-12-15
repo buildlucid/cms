@@ -8,7 +8,6 @@ import {
 	createMemo,
 	createSignal,
 	For,
-	onSettled,
 	Show,
 } from "solid-js";
 import AgentComposer, {
@@ -20,7 +19,8 @@ import AgentUnavailableNotice from "@/components/AgentUnavailableNotice/AgentUna
 import QueryBoundary from "@/components/QueryBoundary/QueryBoundary";
 import { useAgentSession } from "@/hooks/useAgentSession/useAgentSession";
 import useFirstPaint from "@/hooks/useFirstPaint/useFirstPaint";
-import api from "@/services/api";
+import useGetAgentDefinitions from "@/services/api/agent/useGetDefinitions";
+import useGetAgentModels from "@/services/api/agent/useGetModels";
 import userPreferencesStore from "@/store/userPreferencesStore/userPreferencesStore";
 import T, { translateAdminCopy } from "@/translations";
 import {
@@ -54,7 +54,7 @@ const AgentHome: Component<{
 	const [composerBlank, setComposerBlank] = createSignal(true);
 	const [composer, setComposer] = createSignal<AgentComposerHandle>();
 	const painted = useFirstPaint();
-	const definitions = api.agent.useGetDefinitions();
+	const definitions = useGetAgentDefinitions();
 
 	// ----------------------------------------
 	// Memos
@@ -87,7 +87,7 @@ const AgentHome: Component<{
 	const shownSuggestions = createMemo<Agent["suggestions"]>((previous = []) =>
 		hasSuggestions() ? (agent()?.suggestions ?? []) : previous,
 	);
-	const models = api.agent.useGetModels({ agentKey: () => agent()?.key });
+	const models = useGetAgentModels({ agentKey: () => agent()?.key });
 	const modelSelection = createMemo(() => {
 		const key = agent()?.key;
 		if (!key || !models.isSuccess) return null;
@@ -239,11 +239,15 @@ const AgentHome: Component<{
 
 	// ----------------------------------------
 	// Effects
-	onSettled(() => {
-		if (!panel()) {
-			void import("@/containers/AgentConversationPage/AgentConversationPage");
-		}
-	});
+	//* Preload the conversation as the user composes the first message.
+	createEffect(
+		() => !panel() && !composerBlank(),
+		(composing) => {
+			if (composing) {
+				void import("@/containers/AgentConversationPage/AgentConversationPage");
+			}
+		},
+	);
 	createEffect(
 		() => [session.attached(), composer()] as const,
 		([references, handle]) => {

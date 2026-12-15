@@ -1,8 +1,8 @@
-import { type Component, createMemo, Show } from "solid-js";
+import { type Component, createMemo } from "solid-js";
 import HomeCard from "@/components/HomeCard/HomeCard";
 import type { HomeWidgetSize } from "@/components/HomeWidgets/types";
 import ProgressBar from "@/components/ProgressBar/ProgressBar";
-import api from "@/services/api";
+import useGetSettings from "@/services/api/settings/useGetSettings";
 import T from "@/translations";
 import helpers from "@/utils/helpers";
 import { getStorageUsage } from "@/utils/media-storage";
@@ -10,13 +10,17 @@ import { getStorageUsage } from "@/utils/media-storage";
 const StorageWidget: Component<{ size: HomeWidgetSize }> = () => {
 	// ----------------------------------------
 	// Queries
-	const settings = api.settings.useGetSettings({
+	const settings = useGetSettings({
 		queryParams: { include: { media: true } },
 	});
 
 	// ----------------------------------------
 	// Memos
 	const storage = createMemo(() => settings.data?.data.media?.storage);
+	const used = createMemo(() => {
+		const current = storage();
+		return current ? helpers.bytesToSize(current.used) : "-";
+	});
 	const usage = createMemo(() => getStorageUsage(storage()));
 	const labels = createMemo(() => {
 		if (settings.isError) return { start: T()("home.widget.storage.error") };
@@ -41,11 +45,7 @@ const StorageWidget: Component<{ size: HomeWidgetSize }> = () => {
 			padding="md"
 		>
 			<div class="flex grow flex-col justify-end gap-1.5">
-				<p class="text-2xl tabular-nums text-title">
-					<Show when={storage()} fallback="-">
-						{(current) => helpers.bytesToSize(current().used)}
-					</Show>
-				</p>
+				<p class="text-2xl tabular-nums text-title">{used()}</p>
 				<ProgressBar
 					value={usage().percent}
 					size="sm"

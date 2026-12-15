@@ -2,7 +2,7 @@ import type { Deploy } from "@types";
 import { type Component, createMemo, Show } from "solid-js";
 import Alert from "@/components/Alert/Alert";
 import Modal from "@/components/Modal/Modal";
-import api from "@/services/api";
+import useRunDeploy from "@/services/api/deploys/useRun";
 import T from "@/translations";
 
 /** Confirms running a deploy, and says when it waits behind a run already going. */
@@ -13,7 +13,7 @@ const RunDeployModal: Component<{
 }> = (props) => {
 	// ----------------------------------------
 	// Mutations
-	const run = api.deploys.useRun();
+	const run = useRunDeploy();
 
 	// ----------------------------------------
 	// Memos

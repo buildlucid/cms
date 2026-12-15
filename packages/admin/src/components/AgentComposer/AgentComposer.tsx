@@ -192,18 +192,18 @@ const AgentComposer: Component<AgentComposerProps> = (props) => {
 				),
 			),
 		);
-	const updateBlank = (instance: Editor) => {
-		const value = isBlank(instance) && references().length === 0;
-		setBlank(value);
-		props.onBlankChange?.(value);
-	};
 	//* the key is taken when the save is scheduled, so switching chats never mixes drafts
 	const saveDraft = debounce(writeDraft, 300);
-	const scheduleDraft = (key: string | undefined, instance: Editor) =>
-		saveDraft(key, {
-			text: instance.getMarkdown(),
-			references: references(),
-		});
+	const updateDraft = (
+		instance: Editor,
+		key: string | undefined,
+		current: AgentReferenceItem[],
+	) => {
+		const empty = isBlank(instance) && current.length === 0;
+		setBlank(empty);
+		untrack(() => props.onBlankChange?.(empty));
+		saveDraft(key, { text: instance.getMarkdown(), references: current });
+	};
 
 	const submit = async (mode: "send" | "steer") => {
 		const instance = editor();
@@ -265,7 +265,7 @@ const AgentComposer: Component<AgentComposerProps> = (props) => {
 		const instance = new Editor({
 			element: container,
 			extensions: composerExtensions({
-				placeholder: () => props.placeholder,
+				placeholder: () => untrack(() => props.placeholder),
 				keys: {
 					submit: (mode) => void submit(mode),
 					editLast: () =>
@@ -287,12 +287,10 @@ const AgentComposer: Component<AgentComposerProps> = (props) => {
 				},
 			},
 			onUpdate: ({ editor: updated }) => {
-				updateBlank(updated);
-				scheduleDraft(props.draftKey, updated);
+				updateDraft(updated, props.draftKey, references());
 			},
 		});
 		setEditor(instance);
-		updateBlank(instance);
 		props.ref?.({
 			insert: (markdown, added = []) => {
 				addReferences(added);
@@ -345,15 +343,15 @@ const AgentComposer: Component<AgentComposerProps> = (props) => {
 			setReferences(restored.references);
 			instance.commands.setContent(restored.text, {
 				contentType: "markdown",
+				emitUpdate: false,
 			});
-			updateBlank(instance);
 		},
 		{ defer: true },
 	);
 	createEffect(
 		() => props.disabled,
 		(disabled) => {
-			untrack(editor)?.setEditable(!disabled);
+			untrack(editor)?.setEditable(!disabled, false);
 		},
 		{ defer: true },
 	);
@@ -378,14 +376,9 @@ const AgentComposer: Component<AgentComposerProps> = (props) => {
 	});
 	onCleanup(() => props.onReferencesChange?.(undefined));
 	createEffect(
-		() => {
-			references();
-			return [editor(), props.draftKey] as const;
-		},
-		([instance, key]) => {
-			if (!instance) return;
-			updateBlank(instance);
-			scheduleDraft(key, instance);
+		() => [editor(), props.draftKey, references()] as const,
+		([instance, key, current]) => {
+			if (instance) updateDraft(instance, key, current);
 		},
 	);
 

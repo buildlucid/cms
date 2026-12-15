@@ -15,7 +15,7 @@ import EmptyState from "@/components/EmptyState/EmptyState";
 import type { HomeWidgetSize } from "@/components/HomeWidgets/types";
 import type { HomeWidget } from "@/components/HomeWidgets/widgets";
 import { homeWidgets } from "@/components/HomeWidgets/widgets";
-import api from "@/services/api";
+import useGetCollections from "@/services/api/collections/useGetAll";
 import userPreferencesStore from "@/store/userPreferencesStore/userPreferencesStore";
 import T from "@/translations";
 import { type HomeLayoutItem, resolveHomeLayout } from "@/utils/home-layout";
@@ -49,7 +49,7 @@ const HomeOverview: Component<{
 
 	// ----------------------------------------
 	// Queries
-	const collections = api.collections.useGetAll({ queryParams: {} });
+	const collections = useGetCollections({ queryParams: {} });
 
 	// ----------------------------------------
 	// Memos

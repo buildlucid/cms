@@ -32,7 +32,8 @@ import useAgentChat, {
 	type AgentChat,
 } from "@/hooks/useAgentChat/useAgentChat";
 import { useMediaQuery } from "@/hooks/useMediaQuery/useMediaQuery";
-import api from "@/services/api";
+import useCreateConversation from "@/services/api/agent/useCreateConversation";
+import useGetAgentDefinitions from "@/services/api/agent/useGetDefinitions";
 import userPreferencesStore from "@/store/userPreferencesStore/userPreferencesStore";
 import { getAgentAccess } from "@/utils/agent-access";
 import {
@@ -193,8 +194,8 @@ export const AgentSessionProvider: ParentComponent = (props) => {
 
 	// ----------------------------------------
 	// Queries & Mutations
-	const createConversation = api.agent.useCreateConversation();
-	const definitions = api.agent.useGetDefinitions({ enabled: canOpenChats });
+	const createConversation = useCreateConversation();
+	const definitions = useGetAgentDefinitions({ enabled: canOpenChats });
 	const chat = useAgentChat(
 		() => {
 			const id = conversationId();

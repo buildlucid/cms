@@ -10,7 +10,7 @@ import {
 	onCleanup,
 	onSettled,
 } from "solid-js";
-import api from "@/services/api";
+import usePasskeyLogin from "@/services/api/auth/usePasskeyLogin";
 import { LucidError } from "@/utils/error-handling";
 
 /** Retries only cancellations and expired or unknown credentials, avoiding persistent error loops. */
@@ -38,7 +38,7 @@ export const usePasskeyAutofill = (props: {
 }) => {
 	// ----------------------------------------
 	// State & Hooks
-	const login = api.auth.usePasskeyLogin();
+	const login = usePasskeyLogin();
 	const [supported, setSupported] = createSignal(false);
 	const [running, setRunning] = createSignal(false);
 	const [stopped, setStopped] = createSignal(false);

@@ -12,7 +12,7 @@ import type { HomeWidgetSize } from "@/components/HomeWidgets/types";
 import Pill from "@/components/Pill/Pill";
 import SkeletonListItems from "@/components/SkeletonListItems/SkeletonListItems";
 import StatusIndicator from "@/components/StatusIndicator/StatusIndicator";
-import api from "@/services/api";
+import useGetConversations from "@/services/api/agent/useGetConversations";
 import T from "@/translations";
 import { getAgentLabel } from "@/utils/agent-access";
 import { getAgentRunDisplay, isRunBusy } from "@/utils/agent-chat";
@@ -29,7 +29,7 @@ const AgentActivityWidget: Component<{ size: HomeWidgetSize }> = () => {
 
 	// ----------------------------------------
 	// Queries
-	const conversations = api.agent.useGetConversations({
+	const conversations = useGetConversations({
 		queryParams: { perPage: 6 },
 	});
 

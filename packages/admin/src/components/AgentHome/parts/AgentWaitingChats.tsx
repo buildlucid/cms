@@ -1,7 +1,7 @@
 import classnames from "classnames";
 import { TbOutlineArrowRight } from "solid-icons/tb";
 import { type Component, createMemo, For, Show } from "solid-js";
-import api from "@/services/api";
+import useGetConversations from "@/services/api/agent/useGetConversations";
 import T from "@/translations";
 import dateHelpers from "@/utils/date-helpers";
 
@@ -13,7 +13,7 @@ const AgentWaitingChats: Component<{
 }> = (props) => {
 	// ----------------------------------------
 	// Queries
-	const waiting = api.agent.useGetConversations({
+	const waiting = useGetConversations({
 		queryParams: {
 			//* a chat waiting on its sub-agents needs nothing from the person yet
 			filters: {

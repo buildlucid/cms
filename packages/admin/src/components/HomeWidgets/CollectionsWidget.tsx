@@ -12,7 +12,7 @@ import {
 import { getCollectionNavigationHref } from "@/components/CollectionNavLink/CollectionNavLink";
 import HomeCard from "@/components/HomeCard/HomeCard";
 import type { HomeWidgetSize } from "@/components/HomeWidgets/types";
-import api from "@/services/api";
+import useGetCollections from "@/services/api/collections/useGetAll";
 import T from "@/translations";
 import helpers from "@/utils/helpers";
 import homeMemory from "@/utils/home-memory";
@@ -37,7 +37,7 @@ const CollectionsWidget: Component<{ size: HomeWidgetSize }> = () => {
 
 	// ----------------------------------------
 	// Queries
-	const collections = api.collections.useGetAll({ queryParams: {} });
+	const collections = useGetCollections({ queryParams: {} });
 
 	// ----------------------------------------
 	// Memos

@@ -1,3 +1,4 @@
+import { untrack } from "solid-js";
 import userStore from "@/store/userStore/userStore";
 
 const STORAGE_KEY = "lucid_home_overview";
@@ -51,14 +52,11 @@ const restore = (): HomeMemory | undefined => {
 		} catch {}
 	}
 
-	return memory?.userId === userId ? memory : undefined;
+	return memory?.userId === userId ? memory : { userId, rows: {} };
 };
 
-const remember = (update: (current: HomeMemory) => HomeMemory) => {
-	const userId = userStore.get.user?.id;
-	if (userId === undefined) return;
-
-	memory = update(restore() ?? { userId, rows: {} });
+const remember = (next: HomeMemory) => {
+	memory = next;
 	try {
 		localStorage.setItem(STORAGE_KEY, JSON.stringify(memory));
 	} catch {}
@@ -67,25 +65,28 @@ const remember = (update: (current: HomeMemory) => HomeMemory) => {
 /** Remembers visible widgets and row counts per user to size the next loading state. */
 const homeMemory = {
 	/** How many rows a widget's list held last time, or undefined on a first visit. */
-	rows: (widgetKey: string) => restore()?.rows[widgetKey],
+	rows: (widgetKey: string) => untrack(restore)?.rows[widgetKey],
 	rememberRows: (widgetKey: string, count: number) => {
-		if (restore()?.rows[widgetKey] === count) return;
-		remember((current) => ({
+		const current = untrack(restore);
+		if (!current || current.rows[widgetKey] === count) return;
+		remember({
 			...current,
 			rows: { ...current.rows, [widgetKey]: count },
-		}));
+		});
 	},
 	/** The widgets that were available last time, or undefined on a first visit. */
 	widgets: () => restore()?.widgets,
 	rememberWidgets: (keys: string[]) => {
-		const widgets = restore()?.widgets;
+		const current = untrack(restore);
+		if (!current) return;
+		const { widgets } = current;
 		if (
 			widgets?.length === keys.length &&
 			widgets.every((key, index) => key === keys[index])
 		) {
 			return;
 		}
-		remember((current) => ({ ...current, widgets: keys }));
+		remember({ ...current, widgets: keys });
 	},
 };
 

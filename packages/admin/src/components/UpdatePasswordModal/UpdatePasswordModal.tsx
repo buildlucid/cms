@@ -3,7 +3,7 @@ import Button from "@/components/Button/Button";
 import ErrorMessage from "@/components/ErrorMessage/ErrorMessage";
 import Input from "@/components/Input/Input";
 import Modal from "@/components/Modal/Modal";
-import api from "@/services/api";
+import useUpdateMe from "@/services/api/account/useUpdateMe";
 import T from "@/translations";
 import { getBodyError } from "@/utils/error-helpers";
 
@@ -29,7 +29,7 @@ const UpdatePasswordModal: Component<UpdatePasswordModalProps> = (props) => {
 
 	// ----------------------------------------
 	// Mutations
-	const updateMe = api.account.useUpdateMe({
+	const updateMe = useUpdateMe({
 		onSuccess: () => {
 			setCurrentPassword("");
 			setNewPassword("");

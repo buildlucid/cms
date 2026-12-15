@@ -9,7 +9,7 @@ import {
 	Show,
 } from "solid-js";
 import ModelPicker from "@/components/ModelPicker/ModelPicker";
-import api from "@/services/api";
+import useGetAgentModels from "@/services/api/agent/useGetModels";
 import T from "@/translations";
 import { resolveModelSelection, selectModel } from "@/utils/agent-models";
 
@@ -25,7 +25,7 @@ const AgentModelPicker: Component<{
 }> = (props) => {
 	// ----------------------------------------
 	// State & Hooks
-	const query = api.agent.useGetModels({
+	const query = useGetAgentModels({
 		agentKey: () => props.agentKey,
 		routineId: () => props.routineId,
 	});

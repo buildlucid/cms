@@ -4,7 +4,8 @@ import HomeCard from "@/components/HomeCard/HomeCard";
 import type { HomeWidgetSize } from "@/components/HomeWidgets/types";
 import NotificationList from "@/components/NotificationList/NotificationList";
 import useRowTarget from "@/hooks/useRowTarget/useRowTarget";
-import api from "@/services/api";
+import useGetNotifications from "@/services/api/notifications/useGetMultiple";
+import useGetNotificationSummary from "@/services/api/notifications/useGetSummary";
 import T from "@/translations";
 import homeMemory from "@/utils/home-memory";
 import { getNotificationsListKey } from "@/utils/notifications";
@@ -19,13 +20,13 @@ const NotificationsWidget: Component<{ size: HomeWidgetSize }> = () => {
 
 	// ----------------------------------------
 	// Queries & Mutations
-	const summary = api.notifications.useGetSummary();
-	const attention = api.notifications.useGetMultiple({
+	const summary = useGetNotificationSummary();
+	const attention = useGetNotifications({
 		queryParams: { filters: { status: () => "actionRequired" }, perPage: 5 },
 		key: () => getNotificationsListKey(summary.data?.data),
 		enabled: () => summary.data !== undefined,
 	});
-	const unread = api.notifications.useGetMultiple({
+	const unread = useGetNotifications({
 		queryParams: { filters: { status: () => "unread" }, perPage: 6 },
 		key: () => getNotificationsListKey(summary.data?.data),
 		enabled: () => summary.data !== undefined,

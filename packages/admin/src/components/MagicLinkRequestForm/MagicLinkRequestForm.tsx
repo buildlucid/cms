@@ -4,7 +4,7 @@ import CaptchaWidget from "@/components/CaptchaWidget/CaptchaWidget";
 import { Form } from "@/components/Form/Form";
 import { InsetLabelInput } from "@/components/InsetLabelInput/InsetLabelInput";
 import { useCaptcha } from "@/hooks/useCaptcha/useCaptcha";
-import api from "@/services/api";
+import useSendMagicLink from "@/services/api/auth/useSendMagicLink";
 import T from "@/translations";
 import { getBodyError } from "@/utils/error-helpers";
 import { getLoginReturnPath } from "@/utils/login-route";
@@ -26,7 +26,7 @@ const MagicLinkRequestForm: Component<MagicLinkRequestFormProps> = (props) => {
 
 	// ----------------------------------------
 	// Mutations
-	const sendMagicLink = api.auth.useSendMagicLink({
+	const sendMagicLink = useSendMagicLink({
 		onSuccess: (params) => {
 			props.onSent(params.email);
 		},

@@ -11,27 +11,24 @@ const mocks = vi.hoisted(() => ({
 vi.mock("@tanstack/solid-query", () => ({
 	useQueryClient: () => ({ invalidateQueries: mocks.refresh }),
 }));
-vi.mock("@/services/api", async () => ({
-	default: {
-		agent: {
-			runStreamUrls: (
-				await vi.importActual<typeof import("@/services/api/agent/stream-run")>(
-					"@/services/api/agent/stream-run",
-				)
-			).runStreamUrls,
-			useGetConversation: () => ({
-				isSuccess: true,
-				data: { data: conversation },
-			}),
-			useGetMessages: () => ({
-				query: { isSuccess: true, data: { pages: [{ data: [message] }] } },
-				refreshLatest: mocks.refresh,
-			}),
-			useGetSubagents: () => ({ data: undefined }),
-			useCancelRun: () => ({ action: { mutate: vi.fn() } }),
-			streamRun: mocks.stream,
-		},
-	},
+vi.mock("@/services/api/agent/stream-run", async (importOriginal) => ({
+	...(await importOriginal<typeof import("@/services/api/agent/stream-run")>()),
+	default: mocks.stream,
+}));
+vi.mock("@/services/api/agent/useGetConversation", () => ({
+	default: () => ({ isSuccess: true, data: { data: conversation } }),
+}));
+vi.mock("@/services/api/agent/useGetMessages", () => ({
+	default: () => ({
+		query: { isSuccess: true, data: { pages: [{ data: [message] }] } },
+		refreshLatest: mocks.refresh,
+	}),
+}));
+vi.mock("@/services/api/agent/useGetSubagents", () => ({
+	default: () => ({ data: undefined }),
+}));
+vi.mock("@/services/api/agent/useCancelRun", () => ({
+	default: () => ({ action: { mutate: vi.fn() } }),
 }));
 
 const conversation: AgentConversation = {

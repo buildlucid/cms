@@ -1,14 +1,14 @@
 import type { CaptchaForm } from "@types";
 import { createMemo, createSignal } from "solid-js";
 import type { CaptchaWidgetHandle } from "@/components/CaptchaWidget/types";
-import api from "@/services/api";
+import useGetCaptchaSettings from "@/services/api/captcha/useGetSettings";
 
 /** One protected form's captcha state. Render it with CaptchaWidget and send requests through `submit`. */
 export type CaptchaState = ReturnType<typeof useCaptcha>;
 
 /** Holds a form's captcha widget and gets a fresh token for each submission. */
 export const useCaptcha = (form: CaptchaForm) => {
-	const settingsQuery = api.captcha.useGetSettings();
+	const settingsQuery = useGetCaptchaSettings();
 	const [handle, setHandle] = createSignal<CaptchaWidgetHandle>();
 	const [failed, setFailed] = createSignal(false);
 	const [submitting, setSubmitting] = createSignal(false);

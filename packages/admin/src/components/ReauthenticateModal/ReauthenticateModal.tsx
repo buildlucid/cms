@@ -18,7 +18,9 @@ import TwoFactorProofField, {
 	type TwoFactorProofMethod,
 	toTwoFactorProof,
 } from "@/components/TwoFactorProofField/TwoFactorProofField";
-import api from "@/services/api";
+import useReauthenticate from "@/services/api/account/useReauthenticate";
+import useGetAuthProviders from "@/services/api/auth/useGetProviders";
+import useLogout from "@/services/api/auth/useLogout";
 import reauthenticationStore from "@/store/reauthenticationStore/reauthenticationStore";
 import userStore from "@/store/userStore/userStore";
 import T from "@/translations";
@@ -44,16 +46,16 @@ const ReauthenticateModal: Component = () => {
 
 	// ----------------------------------------
 	// Queries
-	const providers = api.auth.useGetProviders({
+	const providers = useGetAuthProviders({
 		queryParams: {},
 	});
 
 	// ----------------------------------------
 	// Mutations
-	const reauthenticate = api.account.useReauthenticate({
+	const reauthenticate = useReauthenticate({
 		onSuccess: () => reauthenticationStore.finish(true),
 	});
-	const logout = api.auth.useLogout({
+	const logout = useLogout({
 		loginPath: () =>
 			getLoginRedirectUrl(`${location.pathname}${location.search}`),
 	});

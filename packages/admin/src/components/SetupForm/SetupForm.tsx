@@ -3,7 +3,7 @@ import CaptchaWidget from "@/components/CaptchaWidget/CaptchaWidget";
 import { Form } from "@/components/Form/Form";
 import { InsetLabelInput } from "@/components/InsetLabelInput/InsetLabelInput";
 import { useCaptcha } from "@/hooks/useCaptcha/useCaptcha";
-import api from "@/services/api";
+import useSetup from "@/services/api/auth/useSetup";
 import T from "@/translations";
 import { getBodyError } from "@/utils/error-helpers";
 
@@ -20,7 +20,7 @@ const SetupForm: Component = () => {
 
 	// ----------------------------------------
 	// Mutations
-	const setup = api.auth.useSetup();
+	const setup = useSetup();
 
 	// ----------------------------------------
 	// Render

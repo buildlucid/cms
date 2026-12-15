@@ -22,6 +22,8 @@ export type AdminViteOptions = {
 	configPath: string;
 	admin?: AdminConfig;
 	clientConfig: AdminClientConfig;
+	/** When the standalone server can serve requests, start transforming the admin in the background. */
+	serverReady?: Promise<boolean>;
 };
 
 const inClient = (environment: { name: string }) =>
@@ -60,9 +62,21 @@ const createAdminVite = (options: AdminViteOptions) => {
 			name: "lucid:admin-config",
 			// Register the admin entry and icons because the dev HTML links them directly.
 			configureServer(server) {
+				const { client } = server.environments;
 				for (const file of [adminEntry, ...Object.values(adminIconFiles)]) {
-					server.environments.client.addSafeModule(normalizePath(file));
+					client.addSafeModule(normalizePath(file));
 				}
+
+				// Vite's startup warmup competes with migrations and can delay the ready message.
+				void options.serverReady?.then((ready) => {
+					if (!ready) return;
+					// Vite takes an internal URL without the public base.
+					const url = devUrl(
+						{ root: client.config.root, base: "/" },
+						adminEntry,
+					);
+					return client.warmupRequest(url);
+				});
 			},
 			configEnvironment(name) {
 				if (name !== "client") return;

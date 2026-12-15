@@ -1,5 +1,6 @@
 import { type Component, createEffect, untrack } from "solid-js";
-import api from "@/services/api";
+import useGetRequestExecution from "@/services/api/requests/useGetExecution";
+import useGetRequest from "@/services/api/requests/useGetSingle";
 
 //* completions further off than this, such as schedules, are left to the request page
 const watchWindow = 60_000;
@@ -15,11 +16,11 @@ const AgentRequestWatcher: Component<{
 }> = (props) => {
 	// ----------------------------------------
 	// Queries
-	const request = api.requests.useGetSingle({
+	const request = useGetRequest({
 		queryParams: { location: { id: () => props.requestId } },
 	});
 	//* refreshes requests, documents and review once the attempt finishes
-	const execution = api.requests.useGetExecution({
+	const execution = useGetRequestExecution({
 		id: () => props.requestId,
 		jobId: () => request.data?.data.executionJobId,
 	});

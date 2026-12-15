@@ -7,6 +7,7 @@ import {
 	createStore,
 	reconcile,
 	runWithOwner,
+	untrack,
 } from "solid-js";
 // locales
 import en from "./en";
@@ -190,13 +191,28 @@ export const loadAdminTranslations = async (
 	}
 };
 
-/** Loads translations if not ready, preferring the supplied locale over local storage. */
+let initialLoad:
+	| { locale: string | null; request: Promise<boolean> }
+	| undefined;
+
+/** The app and the authenticated shell can request the same locale while the session loads. */
 export const initAdminTranslations = async (locale?: string) => {
-	if (getReady()) return true;
+	if (untrack(getReady)) return true;
 	const preferredLocale = locale ?? getStoredLocale();
-	return loadAdminTranslations(preferredLocale ?? undefined, {
+	// An initial request can fail before the session refreshes, so let the shell retry it.
+	if (initialLoad?.locale === preferredLocale && (await initialLoad.request)) {
+		return true;
+	}
+
+	const request = loadAdminTranslations(preferredLocale ?? undefined, {
 		persist: preferredLocale !== null,
 	});
+	initialLoad = { locale: preferredLocale, request };
+	try {
+		return await request;
+	} finally {
+		if (initialLoad?.request === request) initialLoad = undefined;
+	}
 };
 
 export const setLocale = (locale: SupportedLocales) => {

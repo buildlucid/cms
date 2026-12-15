@@ -3,7 +3,7 @@ import CaptchaWidget from "@/components/CaptchaWidget/CaptchaWidget";
 import { Form } from "@/components/Form/Form";
 import { InsetLabelInput } from "@/components/InsetLabelInput/InsetLabelInput";
 import { useCaptcha } from "@/hooks/useCaptcha/useCaptcha";
-import api from "@/services/api";
+import useLogin from "@/services/api/auth/useLogin";
 import T from "@/translations";
 import { getBodyError } from "@/utils/error-helpers";
 
@@ -22,7 +22,7 @@ const LoginForm: Component<LoginFormProps> = (props) => {
 
 	// ----------------------------------------
 	// Mutations
-	const login = api.auth.useLogin();
+	const login = useLogin();
 
 	// ----------------------------------------
 	// Render

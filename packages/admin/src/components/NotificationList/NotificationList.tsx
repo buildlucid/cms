@@ -2,7 +2,7 @@ import type { Notification } from "@types";
 import { type Component, createMemo, For, Match, Switch } from "solid-js";
 import NotificationRow from "@/components/NotificationRow/NotificationRow";
 import SkeletonListItems from "@/components/SkeletonListItems/SkeletonListItems";
-import api from "@/services/api";
+import useUpdateNotifications from "@/services/api/notifications/useUpdateMultiple";
 import T from "@/translations";
 
 /** Notification rows with their loading, error and empty states, for the bell and the Home widget. */
@@ -19,7 +19,7 @@ const NotificationList: Component<{
 }> = (props) => {
 	// ----------------------------------------
 	// Queries & Mutations
-	const update = api.notifications.useUpdateMultiple();
+	const update = useUpdateNotifications();
 
 	// ----------------------------------------
 	// Memos

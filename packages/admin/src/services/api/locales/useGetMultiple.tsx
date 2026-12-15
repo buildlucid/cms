@@ -1,5 +1,5 @@
 import type { Locale, ResponseBody } from "@types";
-import { type Accessor, createEffect, createMemo } from "solid-js";
+import { type Accessor, createEffect, createMemo, untrack } from "solid-js";
 import { useQuery } from "@/hooks/useQuery/useQuery";
 import { queryKeys } from "@/services/query-keys";
 import contentLocaleStore from "@/store/contentLocaleStore/contentLocaleStore";
@@ -36,7 +36,7 @@ const useGetAll = (params: QueryHook<QueryParams>) => {
 		() => (query.isSuccess ? query.data.data : undefined),
 		(locales) => {
 			if (!locales) return;
-			contentLocaleStore.get.syncContentLocale(locales);
+			untrack(() => contentLocaleStore.get.syncContentLocale(locales));
 			contentLocaleStore.set((state) => {
 				state.locales = locales;
 			});

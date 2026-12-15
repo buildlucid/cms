@@ -2,7 +2,7 @@ import { useLocation, useNavigate } from "@solidjs/router";
 import type { JSX } from "@solidjs/web";
 import { type Component, createEffect } from "solid-js";
 import AuthShell from "@/components/AuthShell/AuthShell";
-import api from "@/services/api";
+import useGetAuthenticatedUser from "@/services/api/account/useGetAuthenticatedUser";
 import { getLoginReturnPath } from "@/utils/login-route";
 
 interface AuthRoutesProps {
@@ -17,7 +17,7 @@ const AuthRoutes: Component<AuthRoutesProps> = (props) => {
 
 	// ----------------------------------
 	// Mutations & Queries
-	const authenticatedUser = api.account.useGetAuthenticatedUser(
+	const authenticatedUser = useGetAuthenticatedUser(
 		{
 			queryParams: {},
 		},

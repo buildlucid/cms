@@ -2,7 +2,7 @@ import { type Component, createMemo, Show } from "solid-js";
 import HomeCard from "@/components/HomeCard/HomeCard";
 import type { HomeWidgetSize } from "@/components/HomeWidgets/types";
 import ProgressBar from "@/components/ProgressBar/ProgressBar";
-import api from "@/services/api";
+import useGetCredits from "@/services/api/ai/useGetCredits";
 import T from "@/translations";
 import {
 	aiCreditsWarningPercent,
@@ -16,7 +16,7 @@ const AiCreditsWidget: Component<{ size: HomeWidgetSize }> = () => {
 	// ----------------------------------------
 	// Queries
 	//* Home is opened often, so a failed load shows here rather than as a toast
-	const credits = api.ai.useGetCredits({ displayErrorToast: false });
+	const credits = useGetCredits({ displayErrorToast: false });
 
 	// ----------------------------------------
 	// Memos

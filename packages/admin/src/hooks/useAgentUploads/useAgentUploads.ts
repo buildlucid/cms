@@ -1,5 +1,8 @@
 import { type Accessor, createMemo, createSignal, onCleanup } from "solid-js";
-import api from "@/services/api";
+import {
+	createUploadReq,
+	createUploadSessionReq,
+} from "@/services/api/agent/uploads";
 import { mediaSaveReq } from "@/services/api/ai/useMediaSave";
 import type { MediaGenerationFileMeta } from "@/store/aiModalsStore/aiModalsStore";
 import T from "@/translations";
@@ -52,7 +55,7 @@ const useAgentUploads = (props: {
 			file,
 			scope: `agent-upload:${agentKey}`,
 			start: () =>
-				api.agent.createUploadSessionReq({
+				createUploadSessionReq({
 					agentKey,
 					fileName: file.name,
 					mimeType: file.type || "application/octet-stream",
@@ -74,7 +77,7 @@ const useAgentUploads = (props: {
 		if (uploaded.error) return undefined;
 
 		try {
-			const media = await api.agent.createUploadReq({
+			const media = await createUploadReq({
 				agentKey,
 				key: uploaded.data,
 				fileName: poster.name,
@@ -131,7 +134,7 @@ const useAgentUploads = (props: {
 					: undefined;
 			if (controller.signal.aborted) return;
 
-			const media = await api.agent.createUploadReq({
+			const media = await createUploadReq({
 				agentKey,
 				key,
 				fileName: file.name,

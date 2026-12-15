@@ -9,7 +9,7 @@ import {
 import FullPageLoading from "@/components/FullPageLoading/FullPageLoading";
 import ReauthenticateModal from "@/components/ReauthenticateModal/ReauthenticateModal";
 import UpdatePasswordModal from "@/components/UpdatePasswordModal/UpdatePasswordModal";
-import api from "@/services/api";
+import useGetAuthenticatedUser from "@/services/api/account/useGetAuthenticatedUser";
 import userPreferencesStore from "@/store/userPreferencesStore/userPreferencesStore";
 import {
 	getLocale,
@@ -30,7 +30,7 @@ const AuthenticatedRoutes: ParentComponent = (props) => {
 
 	// ----------------------------------
 	// Queries
-	const authenticatedUser = api.account.useGetAuthenticatedUser({
+	const authenticatedUser = useGetAuthenticatedUser({
 		queryParams: {},
 	});
 

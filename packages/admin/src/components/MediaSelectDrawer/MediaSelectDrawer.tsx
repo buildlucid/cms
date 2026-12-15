@@ -7,6 +7,7 @@ import {
 	For,
 	Repeat,
 	Show,
+	untrack,
 } from "solid-js";
 import Button from "@/components/Button/Button";
 import ClearProcessedImagesModal from "@/components/ClearProcessedImagesModal/ClearProcessedImagesModal";
@@ -120,13 +121,9 @@ interface SelectMediaContentProps {
 const SelectMediaContent: Component<SelectMediaContentProps> = (props) => {
 	// ------------------------------
 	// Hooks
-	const validationFilterSchema = buildMediaSelectorFilterSchema({
-		extensions: props.extensions,
-		type: props.type,
-		types: props.types,
-		width: props.width,
-		height: props.height,
-	});
+	const validationFilterSchema = untrack(() =>
+		buildMediaSelectorFilterSchema(props),
+	);
 	const rowTarget = useRowTarget({
 		triggers: {
 			restore: false,
@@ -184,7 +181,7 @@ const SelectMediaContent: Component<SelectMediaContentProps> = (props) => {
 			queryString: searchParams.queryString,
 			filters: {
 				isDeleted: showingDeleted,
-				public: props.publicOnly === false ? undefined : 1,
+				public: () => (props.publicOnly === false ? undefined : 1),
 				status: "ready",
 				ownerId: () =>
 					searchParams.getFilter("ownership")?.value === "user"

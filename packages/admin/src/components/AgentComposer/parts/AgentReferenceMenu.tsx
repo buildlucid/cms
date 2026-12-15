@@ -10,11 +10,8 @@ import {
 } from "solid-icons/tb";
 import { type Component, createMemo, createSignal, Show } from "solid-js";
 import { composerTriggerClasses } from "@/components/ComposerTriggerLabel/classes";
-import DocumentSelectDrawer from "@/components/DocumentSelectDrawer/DocumentSelectDrawer";
-import MediaSelectDrawer from "@/components/MediaSelectDrawer/MediaSelectDrawer";
 import Menu from "@/components/Menu/Menu";
-import RequestSelectDrawer from "@/components/RequestSelectDrawer/RequestSelectDrawer";
-import api from "@/services/api";
+import useGetCollections from "@/services/api/collections/useGetAll";
 import contentLocaleStore from "@/store/contentLocaleStore/contentLocaleStore";
 import userStore from "@/store/userStore/userStore";
 import T from "@/translations";
@@ -25,6 +22,17 @@ import {
 	selectedMediaItems,
 } from "@/utils/agent-references";
 import { getDocumentPreviewLabel } from "@/utils/document-table-helpers";
+import lazyPage, { LazyPageFallback } from "@/utils/lazy-page";
+
+const DocumentSelectDrawer = lazyPage(
+	() => import("@/components/DocumentSelectDrawer/DocumentSelectDrawer"),
+);
+const MediaSelectDrawer = lazyPage(
+	() => import("@/components/MediaSelectDrawer/MediaSelectDrawer"),
+);
+const RequestSelectDrawer = lazyPage(
+	() => import("@/components/RequestSelectDrawer/RequestSelectDrawer"),
+);
 
 const AgentReferenceMenu: Component<{
 	features?: Agent["features"];
@@ -44,7 +52,7 @@ const AgentReferenceMenu: Component<{
 	const [mediaOpen, setMediaOpen] = createSignal(false);
 	const [documentsOpen, setDocumentsOpen] = createSignal(false);
 	const [requestsOpen, setRequestsOpen] = createSignal(false);
-	const collections = api.collections.useGetAll({
+	const collections = useGetCollections({
 		queryParams: { include: { fields: true } },
 		enabled: () => props.features?.documents.attach === true,
 	});
@@ -110,7 +118,7 @@ const AgentReferenceMenu: Component<{
 	// ----------------------------------------
 	// Render
 	return (
-		<>
+		<LazyPageFallback value={() => null}>
 			<Show
 				when={
 					props.onUpload ||
@@ -296,7 +304,7 @@ const AgentReferenceMenu: Component<{
 					}}
 				/>
 			</Show>
-		</>
+		</LazyPageFallback>
 	);
 };
 

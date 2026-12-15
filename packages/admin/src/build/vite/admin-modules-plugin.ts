@@ -47,6 +47,14 @@ const createAdminModules = () => {
 
 			return resolved;
 		},
+		// The icon pack ships plain JS. Vite's fallback map for it adds 11 MB to the first page load.
+		transform: {
+			filter: { id: /\/solid-icons\/tb\/index\.js(?:\?|$)/ },
+			handler(code, id) {
+				if (this.environment.mode !== "dev" || !isAdminModule(id)) return;
+				return { code, map: { mappings: "" } };
+			},
+		},
 	};
 
 	return { plugin, isAdminModule };

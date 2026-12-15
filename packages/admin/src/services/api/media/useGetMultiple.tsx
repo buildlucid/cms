@@ -19,7 +19,7 @@ interface QueryParams {
 		type?: Accessor<string | string[]>;
 		folderId?: Accessor<number | string | undefined>;
 		isDeleted?: Accessor<1 | 0> | 0 | 1;
-		public?: Accessor<1 | 0> | 0 | 1;
+		public?: Accessor<1 | 0 | undefined> | 0 | 1;
 		/** Library media unless set. Personal and system media only lists for those who can see it. */
 		ownership?: Accessor<
 			MediaOwnership["type"] | MediaOwnership["type"][] | undefined

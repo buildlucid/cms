@@ -19,6 +19,7 @@ import type { LucidViteOptions, LucidViteProject } from "./types.js";
 /** Hosts compile the admin separately. Content deployments only need the preview scripts. */
 const createClientPlugins = async (
 	project: LucidViteProject,
+	serverReady: Promise<boolean>,
 	options?: LucidViteOptions,
 ) => {
 	const host = options?.host;
@@ -40,6 +41,7 @@ const createClientPlugins = async (
 		configPath: project.configPath,
 		admin: project.config.admin,
 		clientConfig: createAdminClientConfig(project.config),
+		serverReady: host ? undefined : serverReady,
 	});
 	if (!host) return admin;
 
@@ -116,9 +118,8 @@ export const createLucidPlugins = async (
 	}
 	const props = { project, token, host };
 
-	const admin = await createClientPlugins(project, options);
-
 	const ready = Promise.withResolvers<boolean>();
+	const admin = await createClientPlugins(project, ready.promise, options);
 
 	return [
 		lucidConfigPlugin({

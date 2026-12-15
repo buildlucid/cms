@@ -14,7 +14,7 @@ const handleHostRequest = async (
 
 	try {
 		const response = await invocation.handle(request);
-		return withResponseCleanup(response, () => invocation.destroy(), {
+		return await withResponseCleanup(response, () => invocation.destroy(), {
 			waitUntil: parseExecutionContext(request.executionContext)?.waitUntil,
 			signal: request.request.signal,
 		});

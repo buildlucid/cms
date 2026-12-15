@@ -16,6 +16,7 @@ import logger from "../logger/index.js";
 import { ExternalScopes } from "../permission/external-scopes.js";
 import type { QueueAdapterInstance } from "../queue/types.js";
 import createLucidHost from "./create-lucid-host.js";
+import handleHostRequest from "./handle-host-request.js";
 import withResponseCleanup from "./with-response-cleanup.js";
 
 const runtimeContext = {
@@ -213,6 +214,68 @@ describe("createLucidHost database ownership", () => {
 
 		await host.destroy();
 		expect(fixture.connections[0]?.destroy).toHaveBeenCalledOnce();
+	});
+
+	test.each(["runtime", "invocation"] as const)(
+		"reports a failed %s database cleanup once",
+		async (databaseScope) => {
+			const fixture = createFixture();
+			const host = await createLucidHost({
+				definition: fixture.definition,
+				runtimeContext,
+				databaseScope,
+			});
+			const report = vi
+				.spyOn(logger, "error")
+				.mockImplementation(() => undefined);
+			try {
+				const invocation = host.createInvocation();
+				await invocation.getServiceContext();
+				const failure = new Error("Failed to close");
+				const connection = fixture.connections[0];
+				if (!connection) throw new Error("Missing database connection");
+				vi.mocked(connection.destroy).mockRejectedValueOnce(failure);
+				await invocation.destroy();
+				await host.destroy();
+				expect(connection.destroy).toHaveBeenCalledOnce();
+				expect(report).toHaveBeenCalledWith(
+					expect.objectContaining({
+						event: "runtime.database.destroy.failed",
+						error: failure,
+						data: { adapter: fixture.adapter.adapter, scope: databaseScope },
+					}),
+				);
+			} finally {
+				report.mockRestore();
+				await host.destroy();
+			}
+		},
+	);
+
+	test("releases the invocation when the response body is already locked", async () => {
+		const fixture = createFixture();
+		const response = new Response("body");
+		const reader = response.body?.getReader();
+		const host = await createLucidHost({
+			definition: fixture.definition,
+			runtimeContext,
+			databaseScope: "invocation",
+		});
+		try {
+			const invocation = host.createInvocation();
+			await invocation.getServiceContext();
+			vi.spyOn(invocation, "handle").mockResolvedValue(response);
+			vi.spyOn(host, "createInvocation").mockReturnValue(invocation);
+			await expect(
+				handleHostRequest(host, {
+					request: new Request("http://localhost/locked"),
+				}),
+			).rejects.toThrow(/locked/i);
+			expect(fixture.connections[0]?.destroy).toHaveBeenCalledOnce();
+		} finally {
+			reader?.releaseLock();
+			await host.destroy();
+		}
 	});
 
 	test("uses and manages a queue adapter override", async () => {
@@ -414,6 +477,35 @@ describe("createLucidHost database ownership", () => {
 		expect(fixture.selectNoFrom).toHaveBeenCalledOnce();
 		expect(fixture.healthCheck).toHaveBeenCalledOnce();
 		await host.destroy();
+	});
+
+	test("stops waiting for a busy database when a health probe disconnects", async () => {
+		const host = await createLucidHost({
+			definition: {
+				...createFixture().definition,
+				db: new SqliteAdapter({ database: ":memory:" }),
+			},
+			runtimeContext,
+			databaseScope: "runtime",
+		});
+		const invocation = host.createInvocation();
+		const { db } = await invocation.getServiceContext();
+		const tx = await db.kysely.startTransaction().execute();
+		try {
+			const select = vi.spyOn(db.kysely, "selectNoFrom");
+			const controller = new AbortController();
+			const probe = invocation.handle({
+				request: new Request("http://localhost/api/health", {
+					signal: controller.signal,
+				}),
+			});
+			await vi.waitFor(() => expect(select).toHaveBeenCalled());
+			controller.abort();
+			expect((await probe).status).toBe(503);
+		} finally {
+			await tx.rollback().execute();
+			await host.destroy();
+		}
 	});
 
 	test("reports unhealthy when the database cannot be queried", async () => {

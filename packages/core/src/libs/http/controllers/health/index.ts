@@ -39,7 +39,12 @@ const healthController = factory.createHandlers(
 			await c
 				.get("db")
 				.kysely.selectNoFrom((eb) => eb.val(1).as("health"))
-				.executeTakeFirstOrThrow();
+				.executeTakeFirstOrThrow({
+					signal: AbortSignal.any([
+						c.req.raw.signal,
+						AbortSignal.timeout(10_000),
+					]),
+				});
 
 			c.status(200);
 			return c.json({

@@ -207,6 +207,25 @@ const createLucidHost = async (
 	const createDatabase = (env?: EnvironmentVariables) =>
 		resolved.config.db.connect(env ?? {});
 
+	const destroyDatabase = async (pending?: Promise<DatabaseConnection>) => {
+		//* The caller has already received any error opening the connection.
+		const database = await pending?.catch(() => undefined);
+		if (!database) return;
+		try {
+			await database.destroy();
+		} catch (error) {
+			logger.error({
+				event: "runtime.database.destroy.failed",
+				message: "Failed to close the database connection",
+				data: {
+					adapter: resolved.config.db.adapter,
+					scope: options.databaseScope,
+				},
+				error,
+			});
+		}
+	};
+
 	//* Share table metadata across per-request connections.
 	const bindLucidDatabase = (database: DatabaseConnection) => {
 		tableRegistry ??= createLucidTableRegistry({
@@ -418,18 +437,7 @@ const createLucidHost = async (
 
 							invocationDestroyed = true;
 
-							if (
-								options.databaseScope === "invocation" &&
-								invocationDatabasePromise
-							) {
-								const result = await Promise.allSettled([
-									invocationDatabasePromise,
-								]);
-								const connection = result[0];
-								if (connection?.status === "fulfilled") {
-									await Promise.allSettled([connection.value.destroy()]);
-								}
-							}
+							await destroyDatabase(invocationDatabasePromise);
 						} finally {
 							activeInvocations.delete(invocation);
 						}
@@ -450,19 +458,12 @@ const createLucidHost = async (
 					Array.from(activeInvocations, (invocation) => invocation.destroy()),
 				);
 
-				const [databaseResult] = await Promise.allSettled([
-					runtimeDatabasePromise,
-				]);
-				const database =
-					databaseResult.status === "fulfilled"
-						? databaseResult.value
-						: undefined;
-
-				await Promise.allSettled([
-					app.destroy(),
+				await Promise.all([
 					adapters.destroy(),
-					database?.destroy(),
+					destroyDatabase(runtimeDatabasePromise),
 				]);
+				//* The app owns the logger used to report cleanup failures.
+				await app.destroy();
 			})();
 
 			return destroyPromise;

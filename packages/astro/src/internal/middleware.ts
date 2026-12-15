@@ -27,7 +27,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
 		if (!page && !hasRequestInvocation(context.locals)) return response;
 
 		const { cfContext } = context.locals as CloudflareLocals;
-		return withResponseCleanup(
+		return await withResponseCleanup(
 			response,
 			// A response without a body may still be replaced by Astro's error page, which shares the locals.
 			() =>

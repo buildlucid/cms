@@ -18,6 +18,7 @@ import {
 import type { EmailAdapterInstance } from "../email/types.js";
 import { destroyKvAdapter, getInitializedKvAdapter } from "../kv/lifecycle.js";
 import type { KvAdapterInstance } from "../kv/types.js";
+import logger from "../logger/index.js";
 import combineMediaDelivery from "../media-delivery/combine-delivery.js";
 import {
 	destroyMediaDeliveryAdapter,
@@ -101,8 +102,8 @@ const createLucidAdapters = async (
 		env: options.env,
 		runtimeContext: options.runtimeContext,
 	};
-	const destroyInstances = () =>
-		Promise.allSettled([
+	const destroyInstances = async () => {
+		const results = await Promise.allSettled([
 			destroyQueueAdapter(queue, {
 				config: options.config,
 				...lifecycleOptions,
@@ -132,6 +133,16 @@ const createLucidAdapters = async (
 				...lifecycleOptions,
 			}),
 		]);
+		for (const result of results) {
+			if (result.status === "rejected") {
+				logger.error({
+					event: "runtime.adapter.destroy.failed",
+					message: "Failed to close a Lucid adapter",
+					error: result.reason,
+				});
+			}
+		}
+	};
 
 	try {
 		kv = await getInitializedKvAdapter(options.config, {
@@ -197,7 +208,7 @@ const createLucidAdapters = async (
 				: (options.defaults?.agentRunner ?? null),
 		},
 		destroy: () => {
-			destroyPromise ??= destroyInstances().then(() => undefined);
+			destroyPromise ??= destroyInstances();
 			return destroyPromise;
 		},
 	};

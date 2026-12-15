@@ -21,15 +21,29 @@ const normalizeSqliteConfig = async (config: SqliteAdapterOptions) => {
 			"This SQLite database is already in use. Pass a file path or a factory that opens a new database for each connection.",
 		);
 	}
+	const inTransaction = () =>
+		"inTransaction" in database && database.inTransaction === true;
+	if (typeof source !== "function" && inTransaction()) {
+		throw new Error(
+			"Finish the open SQLite transaction before connecting Lucid.",
+		);
+	}
 	activeDatabases.add(database);
+	let closed = false;
 
 	return {
 		...config,
 		database: {
-			prepare: (sql) => database.prepare(sql),
+			prepare(sql) {
+				if (closed) throw new Error("This SQLite connection has closed.");
+				return database.prepare(sql);
+			},
 			close() {
+				if (closed) return;
+				closed = true;
 				activeDatabases.delete(database);
 				if (typeof source === "function") database.close();
+				else if (inTransaction()) database.prepare("rollback").run([]);
 			},
 		} satisfies SqliteDatabase,
 	};

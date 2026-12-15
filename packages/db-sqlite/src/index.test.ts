@@ -44,6 +44,32 @@ test("a supplied handle stays open and can serve one connection at a time", asyn
 	}
 });
 
+test("returns a supplied SQLite handle without handing over an open transaction", async () => {
+	const database = new Database(":memory:");
+	const adapter = new SqliteAdapter({ database });
+	try {
+		database.exec("begin");
+		await expect(adapter.connect()).rejects.toThrow("open SQLite transaction");
+		expect(database.inTransaction).toBe(true);
+		database.exec("rollback");
+
+		const first = await adapter.connect();
+		const abandoned = await first.client.startTransaction().execute();
+		await first.destroy();
+		expect(database.inTransaction).toBe(false);
+
+		const second = await adapter.connect();
+		try {
+			await expect(sql`select 1`.execute(abandoned)).rejects.toThrow("closed");
+			await sql`select 1`.execute(second.client);
+		} finally {
+			await second.destroy();
+		}
+	} finally {
+		database.close();
+	}
+});
+
 test("failed initialization releases supplied handles and closes factory handles", async () => {
 	const database = new Database(":memory:");
 	const onCreateConnection = async () => {

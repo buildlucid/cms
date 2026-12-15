@@ -306,3 +306,20 @@ test("a failed commit undoes queued work and releases the connection", async () 
 		(await sql`select * from deferred_child`.execute(context.db.kysely)).rows,
 	).toEqual([]);
 });
+
+test("a parent cannot commit an unfinished child and a closed child cannot write", async () => {
+	await using parent = await startTransaction(context);
+	await using child = await startTransaction(parent.context);
+	await insert(child.context, "child_unfinished");
+	await expect(parent.commit()).rejects.toThrow("open savepoint");
+	await expect(startTransaction(parent.context)).rejects.toThrow(
+		"open savepoint",
+	);
+	await child.rollback();
+	await expect(insert(child.context, "child_closed")).rejects.toThrow(
+		"no longer open",
+	);
+	await parent.commit();
+	expect(await exists("child_unfinished")).toBe(false);
+	expect(await exists("child_closed")).toBe(false);
+});

@@ -13,7 +13,8 @@ export class TransactionScope {
 	private readonly parent?: TransactionScope;
 	private readonly commits: Callback[] = [];
 	private readonly rollbacks: Callback[] = [];
-	private state: "open" | "committed" | "rolledBack" = "open";
+	private child?: TransactionScope;
+	private state: "open" | "closing" | "committed" | "rolledBack" = "open";
 
 	constructor(
 		readonly outside: ScopedContext,
@@ -21,7 +22,32 @@ export class TransactionScope {
 	) {
 		this.parent = outside[scope];
 		this.root = this.parent?.root ?? this;
+		if (this.parent) {
+			this.parent.assertAvailable();
+			this.parent.child = this;
+			//* Kysely closes root transactions, but a released savepoint still shares its parent's connection.
+			db = db.withPlugin({
+				transformQuery: ({ node }) => {
+					if (!this.open) throw new Error("The savepoint is no longer open.");
+					return node;
+				},
+				transformResult: async ({ result }) => result,
+			});
+		}
 		this.context = { ...outside, db, [scope]: this };
+	}
+
+	get open() {
+		return this.state === "open";
+	}
+
+	assertAvailable() {
+		if (!this.open) throw new Error("The transaction is no longer open.");
+		if (this.child) throw new Error("Finish the open savepoint first.");
+	}
+
+	close() {
+		this.state = "closing";
 	}
 
 	get owner(): TransactionScope {
@@ -37,8 +63,10 @@ export class TransactionScope {
 		if (this.state === "open") this.rollbacks.push(callback);
 	}
 
-	async settle(committed: boolean) {
+	async settle(committed: boolean, outside = this.outside) {
 		this.state = committed ? "committed" : "rolledBack";
+		if (this.parent) this.parent.child = undefined;
+		if (!committed && this.child) await this.child.settle(false, outside);
 		if (committed && this.parent) {
 			this.parent.commits.push(...this.commits);
 			this.parent.rollbacks.push(...this.rollbacks);
@@ -46,7 +74,7 @@ export class TransactionScope {
 			const callbacks = committed ? this.commits : this.rollbacks.reverse();
 			for (const callback of callbacks) {
 				try {
-					await callback(this.outside);
+					await callback(outside);
 				} catch (error) {
 					logger.error({
 						error,

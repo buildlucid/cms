@@ -62,9 +62,8 @@ export class PostgresAdapter extends DatabaseAdapter {
 			);
 		}
 
-		const { url, ...postgresOptions } = config;
 		//* Leave explicit URL and PG environment settings to postgres.js, including zero.
-		const params = new URLSearchParams(url.split("?", 2)[1]);
+		const params = new URLSearchParams(config.url.split("?", 2)[1]);
 		const timeout = (
 			key: "queue_timeout" | "connect_timeout" | "idle_timeout",
 			seconds: number,
@@ -73,10 +72,17 @@ export class PostgresAdapter extends DatabaseAdapter {
 				? undefined
 				: seconds;
 
+		const {
+			url,
+			queue_timeout = timeout("queue_timeout", 5),
+			connect_timeout = timeout("connect_timeout", 10),
+			idle_timeout = timeout("idle_timeout", 60),
+			...postgresOptions
+		} = config;
 		const pool = postgresClient(url, {
-			queue_timeout: timeout("queue_timeout", 5),
-			connect_timeout: timeout("connect_timeout", 10),
-			idle_timeout: timeout("idle_timeout", 60),
+			queue_timeout,
+			connect_timeout,
+			idle_timeout,
 			//* Skip the array type lookup on each connection to avoid a round trip per Hyperdrive request.
 			fetch_types: false,
 			//* 64-bit integers, such as byte sizes and counts, are read as numbers, which stay exact to 8 PiB

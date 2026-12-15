@@ -63,31 +63,47 @@ export class PostgresAdapter extends DatabaseAdapter {
 		}
 
 		const { url, ...postgresOptions } = config;
+		//* Leave explicit URL and PG environment settings to postgres.js, including zero.
+		const params = new URLSearchParams(url.split("?", 2)[1]);
+		const timeout = (
+			key: "queue_timeout" | "connect_timeout" | "idle_timeout",
+			seconds: number,
+		) =>
+			params.has(key) || process.env[`PG${key.toUpperCase()}`]
+				? undefined
+				: seconds;
+
+		const pool = postgresClient(url, {
+			queue_timeout: timeout("queue_timeout", 5),
+			connect_timeout: timeout("connect_timeout", 10),
+			idle_timeout: timeout("idle_timeout", 60),
+			//* Skip the array type lookup on each connection to avoid a round trip per Hyperdrive request.
+			fetch_types: false,
+			//* 64-bit integers, such as byte sizes and counts, are read as numbers, which stay exact to 8 PiB
+			types: {
+				bigint: {
+					to: 20,
+					from: [20],
+					serialize: (value: number) => String(value),
+					parse: (value: string) => Number(value),
+				},
+			},
+			...postgresOptions,
+			//* sent on connect, so every pooled connection uses UTC
+			connection: { ...postgresOptions.connection, TimeZone: "UTC" },
+			onnotice: () => {},
+		});
 		const client = new Kysely<LucidDb>({
-			dialect: new PostgresJSDialect({
-				postgres: postgresClient(url, {
-					//* Skip the array type lookup on each connection to avoid a round trip per Hyperdrive request.
-					fetch_types: false,
-					//* 64-bit integers, such as byte sizes and counts, are read as numbers, which stay exact to 8 PiB
-					types: {
-						bigint: {
-							to: 20,
-							from: [20],
-							serialize: (value: number) => String(value),
-							parse: (value: string) => Number(value),
-						},
-					},
-					...postgresOptions,
-					//* sent on connect, so every pooled connection uses UTC
-					connection: { ...postgresOptions.connection, TimeZone: "UTC" },
-					onnotice: () => {},
-				}),
-			}),
+			dialect: new PostgresJSDialect({ postgres: pool }),
 		});
 
 		return {
 			client,
-			destroy: () => client.destroy(),
+			destroy: async () => {
+				//* Kysely skips unused drivers. End the pool first to bound the wait for outstanding leases.
+				await pool.end({ timeout: 5 });
+				await client.destroy();
+			},
 		};
 	}
 	get jsonArrayFrom() {

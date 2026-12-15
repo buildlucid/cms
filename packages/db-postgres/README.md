@@ -42,9 +42,15 @@ The no-call `db: postgres` form reads `DATABASE_URL` from Lucid's resolved env. 
 
 This uses the [Postgres](https://github.com/porsager/postgres) library under the hood, so every property other than `url` is passed directly through as a Postgres client option.
 
+## Timeouts
+
+Lucid waits up to 5 seconds for a pooled connection (`queue_timeout`), allows 10 seconds to establish a connection (`connect_timeout`) and closes idle connections after 60 seconds (`idle_timeout`). The queue wait includes time spent opening a connection. Override these values in seconds in your adapter options or database URL.
+
+These limits do not stop a running query. Set PostgreSQL's `statement_timeout` for your application role if you need a query deadline. Allow migrations enough time to finish.
+
 ## Connection poolers
 
-Queries run as named prepared statements. Poolers in transaction mode, such as PgBouncer or Supabase's pooler on port 6543, can't keep those between transactions, so turn them off:
+Leave named prepared statements enabled with [Cloudflare Hyperdrive](https://developers.cloudflare.com/hyperdrive/examples/connect-to-postgres/postgres-drivers-and-libraries/postgres-js/) and with PgBouncer when [`max_prepared_statements`](https://www.pgbouncer.org/config.html#max_prepared_statements) is greater than zero. If your pooler does not support named prepared statements, disable them in the adapter.
 
 ```ts
 db: postgres((env) => ({

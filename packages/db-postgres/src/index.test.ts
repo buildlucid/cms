@@ -18,3 +18,14 @@ test("keeps NOW() as an expression for timestamptz column defaults", () => {
 		sql.raw("NOW()").toOperationNode(),
 	);
 });
+
+test("an unused Postgres client cannot connect after it is destroyed", async () => {
+	const connection = await new PostgresAdapter({
+		url: "postgres://localhost:1/unused",
+	}).connect();
+
+	await connection.destroy();
+	await expect(sql`select 1`.execute(connection.client)).rejects.toMatchObject({
+		code: "CONNECTION_ENDED",
+	});
+});

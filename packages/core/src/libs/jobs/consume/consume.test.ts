@@ -18,6 +18,7 @@ import {
 } from "../../../utils/test-helpers/create-jobs-context.js";
 import getTestConfig from "../../../utils/test-helpers/get-test-config.js";
 import { copy } from "../../i18n/index.js";
+import type { ToolkitTransaction } from "../../toolkit/types.js";
 import { cancelJob } from "../cancel.js";
 import defineJob from "../define-job.js";
 import { enqueueJob } from "../enqueue.js";
@@ -107,7 +108,7 @@ describe("consuming durable jobs", () => {
 
 	test("rolls back a transactional handler before recording permanent failure", async () => {
 		const cause = new Error("Expected diagnostic context");
-		let failureHandled = false;
+		let abandoned: ToolkitTransaction | undefined;
 		const job = defineJob({
 			key: "test:transaction-handler-failure",
 			version: 1,
@@ -125,7 +126,7 @@ describe("consuming durable jobs", () => {
 					cause,
 				});
 			},
-			onPermanentFailure: async ({ context, failure }) => {
+			onPermanentFailure: async ({ context, failure, toolkit }) => {
 				expect(failure.error?.cause).toBe(cause);
 				expect(context.db.isTransaction).toBe(false);
 				const stored = await context.db.kysely
@@ -134,7 +135,7 @@ describe("consuming durable jobs", () => {
 					.where("job_id", "=", failure.jobId)
 					.executeTakeFirstOrThrow();
 				expect(stored).toEqual({ status: "failed", display_data: null });
-				failureHandled = true;
+				abandoned = await toolkit.startTransaction();
 			},
 		});
 		const context = await createJobsContext(testConfig, {
@@ -147,7 +148,7 @@ describe("consuming durable jobs", () => {
 		expect(await consumeJob(context, { jobId: enqueued.data.jobId })).toEqual({
 			type: "failed",
 		});
-		expect(failureHandled).toBe(true);
+		await expect(abandoned?.commit()).rejects.toThrow("no longer open");
 	});
 
 	test("rolls back transactional work when the completion write fails", async () => {
@@ -263,7 +264,7 @@ describe("consuming durable jobs", () => {
 		});
 		expect(onPermanentFailure).toHaveBeenCalledOnce();
 		expect(onPermanentFailure).toHaveBeenCalledWith({
-			context,
+			context: expect.objectContaining(context),
 			failure: {
 				jobId: enqueued.data.jobId,
 				input: { value: 1 },

@@ -204,8 +204,13 @@ const defineJob = <const Key extends string, Input extends JobPayload | null>(
 								);
 								if (parsed.issues) return;
 
+								await using transactions = new TransactionOwner();
+								const jobContext = {
+									...context,
+									[transactionOwner]: transactions,
+								};
 								await options.onPermanentFailure?.({
-									context,
+									context: jobContext,
 									failure: {
 										jobId: failure.jobId,
 										input: parsed.value,
@@ -213,7 +218,7 @@ const defineJob = <const Key extends string, Input extends JobPayload | null>(
 										errorMessage: failure.errorMessage,
 										...(failure.error ? { error: failure.error } : {}),
 									},
-									toolkit: createToolkit(context),
+									toolkit: createToolkit(jobContext),
 								});
 							},
 						}

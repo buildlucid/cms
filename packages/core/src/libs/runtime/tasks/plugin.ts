@@ -1,5 +1,9 @@
 import z from "zod";
 import { LucidError } from "../../../utils/errors/index.js";
+import {
+	TransactionOwner,
+	transactionOwner,
+} from "../../../utils/services/transactions/owner.js";
 import describeIssues from "../../standard-schema/describe-issues.js";
 import validateSchema from "../../standard-schema/validate-schema.js";
 import createToolkit from "../../toolkit/create-toolkit.js";
@@ -37,7 +41,9 @@ const pluginTask = defineRuntimeTask({
 			await context.connect(),
 		);
 
-		return task.run({
+		await using transactions = new TransactionOwner();
+		serviceContext[transactionOwner] = transactions;
+		return await task.run({
 			context: serviceContext,
 			toolkit: createToolkit(serviceContext),
 			input: taskInput.value,

@@ -2,6 +2,10 @@ import { LucidError } from "../../utils/errors/index.js";
 import { isJsonObject } from "../../utils/helpers/is-json-object.js";
 import handleServiceResult from "../../utils/services/handle-service-result.js";
 import { transactional } from "../../utils/services/transactions/index.js";
+import {
+	TransactionOwner,
+	transactionOwner,
+} from "../../utils/services/transactions/owner.js";
 import type { ServiceFn } from "../../utils/services/types.js";
 import { copy } from "../i18n/index.js";
 import validateSchema from "../standard-schema/validate-schema.js";
@@ -66,12 +70,15 @@ const defineJob = <const Key extends string, Input extends JobPayload | null>(
 		[input: Input, execution: JobExecution],
 		undefined
 	> = async (context, input, execution) => {
+		//* Concurrent jobs share a worker connection pool. Clean up before recording the job's outcome.
+		await using transactions = new TransactionOwner();
+		const jobContext = { ...context, [transactionOwner]: transactions };
 		try {
 			await options.handler({
-				context,
+				context: jobContext,
 				input,
 				execution,
-				toolkit: createToolkit(context),
+				toolkit: createToolkit(jobContext),
 			});
 		} catch (error) {
 			//* a thrown LucidError is the handler reporting a failure; anything else is left for the consumer to log

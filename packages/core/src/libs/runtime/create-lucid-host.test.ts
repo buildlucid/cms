@@ -8,10 +8,12 @@ import z from "zod";
 import testingConstants from "../../constants/testing-constants.js";
 import { integrationServices, syncServices } from "../../services/index.js";
 import type { ResolvedLucidConfig } from "../../types/config.js";
+import { startTransaction } from "../../utils/services/transactions/index.js";
 import type { AgentRunnerInstance } from "../agent/types.js";
 import type DatabaseAdapter from "../db/adapter-base.js";
 import { defineTable } from "../db/client/table/definition.js";
 import type { DatabaseConnection } from "../db/types.js";
+import createHttpServiceContext from "../http/utils/create-service-context.js";
 import logger from "../logger/index.js";
 import { ExternalScopes } from "../permission/external-scopes.js";
 import type { QueueAdapterInstance } from "../queue/types.js";
@@ -214,6 +216,101 @@ describe("createLucidHost database ownership", () => {
 
 		await host.destroy();
 		expect(fixture.connections[0]?.destroy).toHaveBeenCalledOnce();
+	});
+
+	test("releases abandoned and queued toolkit transactions only for the closing invocation", async () => {
+		const host = await createLucidHost({
+			definition: {
+				...createFixture().definition,
+				db: new SqliteAdapter({ database: ":memory:" }),
+			},
+			runtimeContext,
+			databaseScope: "runtime",
+		});
+		try {
+			const invocation = host.createInvocation();
+			const toolkit = await invocation.getToolkit();
+			const tx = await toolkit.startTransaction();
+			await host.createInvocation().destroy();
+			const child = await tx.startTransaction();
+			const pending = expect(toolkit.startTransaction()).rejects.toThrow(
+				"already closed",
+			);
+			await invocation.destroy();
+			await pending;
+			await expect(child.commit()).rejects.toThrow("no longer open");
+			await expect(tx.commit()).rejects.toThrow("no longer open");
+			await expect(toolkit.startTransaction()).rejects.toThrow(
+				"already closed",
+			);
+
+			const next = await host.createInvocation().getToolkit();
+			await using nextTx = await next.startTransaction();
+			await nextTx.commit();
+		} finally {
+			await host.destroy();
+		}
+	});
+
+	test("rolls back uncommitted HTTP writes after registered background work finishes", async () => {
+		const resume = Promise.withResolvers<void>();
+		const host = await createLucidHost({
+			definition: {
+				...createFixture().definition,
+				db: new SqliteAdapter({ database: ":memory:" }),
+			},
+			runtimeContext,
+			databaseScope: "runtime",
+			http: {
+				extensions: [
+					{
+						key: "http-transactions",
+						phase: "afterSetup",
+						register: (app) => {
+							app.get("/write", async (c) => {
+								const context = createHttpServiceContext(c);
+								const tx = await startTransaction(context);
+								await tx.context.db.kysely.executeQuery(
+									CompiledQuery.raw("insert into writes values (1)"),
+								);
+								c.get("ctx")?.waitUntil(
+									resume.promise.then(async () => {
+										await tx.commit();
+										const abandoned = await startTransaction(context);
+										await abandoned.context.db.kysely.executeQuery(
+											CompiledQuery.raw("insert into writes values (2)"),
+										);
+									}),
+								);
+								return c.text("ok");
+							});
+						},
+					},
+				],
+			},
+		});
+		try {
+			const invocation = host.createInvocation();
+			const { db } = await invocation.getServiceContext();
+			await db.kysely.executeQuery(
+				CompiledQuery.raw("create table writes (id integer)"),
+			);
+			const response = await invocation.handle({
+				request: new Request("http://localhost/write"),
+			});
+			expect(response.status).toBe(200);
+			const closing = invocation.destroy();
+			resume.resolve();
+			await closing;
+			const next = await host.createInvocation().getServiceContext();
+			const result = await next.db.kysely.executeQuery(
+				CompiledQuery.raw("select id from writes"),
+			);
+			expect(result.rows).toEqual([{ id: 1 }]);
+		} finally {
+			resume.resolve();
+			await host.destroy();
+		}
 	});
 
 	test.each(["runtime", "invocation"] as const)(

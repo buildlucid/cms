@@ -1,5 +1,6 @@
 import constants from "../../../constants/constants.js";
 import type { LucidHonoContext } from "../../../types/hono.js";
+import { transactionOwner } from "../../../utils/services/transactions/owner.js";
 import type { ServiceContext } from "../../../utils/services/types.js";
 import { createTranslator, resolveInterfaceLocale } from "../../i18n/index.js";
 import getClientAddress from "./get-client-address.js";
@@ -23,6 +24,7 @@ const createServiceContext = (c: LucidHonoContext): ServiceContext => {
 	};
 
 	return {
+		[transactionOwner]: c.get("ctx")?.[transactionOwner],
 		db,
 		config,
 		queue: c.get("queue"),

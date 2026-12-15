@@ -15,6 +15,10 @@ import type {
 } from "../../libs/runtime/types.js";
 import type { ResolvedLucidConfig } from "../../types/config.js";
 import type { LucidErrorData } from "../../types/errors.js";
+import type {
+	TransactionOwner,
+	transactionOwner,
+} from "./transactions/owner.js";
 
 /** Inputs for building a service context from resolved Lucid runtime values. */
 export type CreateServiceContextOptions = {
@@ -55,6 +59,8 @@ export type CreateServiceContextOptions = {
 
 /** Database, adapters and request information passed to custom services, hooks and jobs. Use the supplied context for work in the current transaction. */
 export type ServiceContext = {
+	/** @internal */
+	[transactionOwner]?: TransactionOwner;
 	db: LucidDatabase;
 	config: ResolvedLucidConfig;
 	env: EnvironmentVariables | null;

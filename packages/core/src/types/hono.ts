@@ -20,6 +20,10 @@ import type {
 	AdapterRuntimeContext,
 	SharedCachePolicy,
 } from "../libs/runtime/types.js";
+import type {
+	TransactionOwner,
+	transactionOwner,
+} from "../utils/services/transactions/owner.js";
 
 /** Authenticated admin identity and permissions set by `middleware.authenticate`. */
 export type LucidUser = {
@@ -102,6 +106,8 @@ export type LucidLocale = {
 };
 
 export type LucidExecutionContext = {
+	/** @internal */
+	[transactionOwner]?: TransactionOwner;
 	waitUntil: (promise: Promise<unknown>) => void;
 	passThroughOnException?: () => void;
 };

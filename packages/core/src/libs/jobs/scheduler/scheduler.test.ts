@@ -108,7 +108,7 @@ describe("job schedules", () => {
 
 		await consumeJob(context, { jobId: stored.job_id });
 		expect(handler).toHaveBeenCalledWith({
-			context,
+			context: expect.objectContaining(context),
 			input: { value: 42 },
 			execution: expect.objectContaining({
 				trigger: {

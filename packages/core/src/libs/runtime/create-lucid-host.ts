@@ -1,6 +1,10 @@
 import type { ResolvedLucidConfig } from "../../types/config.js";
 import { LucidError } from "../../utils/errors/index.js";
 import createServiceContext from "../../utils/services/create-service-context.js";
+import {
+	TransactionOwner,
+	transactionOwner,
+} from "../../utils/services/transactions/owner.js";
 import type {
 	CreateServiceContextOptions,
 	ServiceContext,
@@ -302,6 +306,7 @@ const createLucidHost = async (
 			let invocationDestroyed = false;
 			let invocationDestroyPromise: Promise<void> | undefined;
 			const backgroundTasks = new Set<Promise<void>>();
+			const transactions = new TransactionOwner();
 
 			const getDatabase = () => {
 				//* host destruction waits for this invocation's background work, so only its own state is checked
@@ -354,7 +359,7 @@ const createLucidHost = async (
 					getLucidDatabase(),
 				]);
 
-				return createServiceContext({
+				const context = createServiceContext({
 					config: resolved.config,
 					database,
 					db,
@@ -371,6 +376,8 @@ const createLucidHost = async (
 					agentRunner: adapters.instances.agentRunner,
 					request,
 				});
+				context[transactionOwner] = transactions;
+				return context;
 			};
 
 			/** Tracks work that outlives a response, so destroy waits for it before releasing resources. */
@@ -423,6 +430,7 @@ const createLucidHost = async (
 						env,
 						executionContext: {
 							...platformContext,
+							[transactionOwner]: transactions,
 							waitUntil: (promise) => waitUntil(promise, platformContext),
 						},
 						requestBindings: handleOptions.requestBindings,
@@ -436,7 +444,7 @@ const createLucidHost = async (
 							}
 
 							invocationDestroyed = true;
-
+							await transactions[Symbol.asyncDispose]();
 							await destroyDatabase(invocationDatabasePromise);
 						} finally {
 							activeInvocations.delete(invocation);

@@ -21,6 +21,30 @@ afterEach(async () => {
 afterAll(() => testConfig.destroy());
 
 describe("job pools", () => {
+	test("releases an abandoned transaction before the worker records completion", async () => {
+		const job = defineJob({
+			key: "test:abandoned-transaction",
+			version: 1,
+			input: z.object({}),
+			handler: async ({ toolkit }) => {
+				await toolkit.startTransaction();
+			},
+		});
+		const context = await createJobsContext(testConfig, {
+			jobs: [job],
+			adapter: createTestQueueAdapter(),
+		});
+		const pool = createJobPool({ maxConcurrentJobs: 1, batchSize: 1 });
+		await enqueueJob(context, { job, payload: {} });
+		expect((await pool.fill(context)).data).toEqual({ started: 1 });
+		await pool.settle();
+		const stored = await context.db.kysely
+			.selectFrom("lucid_jobs")
+			.select("status")
+			.executeTakeFirstOrThrow();
+		expect(stored.status).toBe("completed");
+	});
+
 	test("keeps no more jobs running than its limit, filling slots as jobs end", async () => {
 		let active = 0;
 		let maximumActive = 0;

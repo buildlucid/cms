@@ -70,6 +70,10 @@ export class LibsqlAdapter extends DatabaseAdapter {
 				await client.destroy();
 				throw error;
 			}
+		} else {
+			//* Initialize the driver without sending SQL. Kysely skips destroy on an unused driver,
+			//* even when creating the libSQL client already opened a WebSocket.
+			await client.connection().execute(async () => undefined);
 		}
 
 		return {

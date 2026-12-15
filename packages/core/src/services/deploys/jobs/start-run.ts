@@ -112,17 +112,19 @@ const failRun: JobPermanentFailureHandler<StartRunInput> = async ({
 		select: ["id", "deploy_key", "status"],
 		where: [{ key: "id", operator: "=", value: failure.input.runId }],
 	});
+	if (runRes.error) throw new LucidError(runRes.error);
 	const run = runRes.data;
 	if (run?.status !== "starting") return;
 
 	const deploy = getDeploy(context.config, run.deploy_key);
 	if (!deploy) return;
 
-	await applyRunUpdate(context, {
+	const result = await applyRunUpdate(context, {
 		deploy,
 		runId: run.id,
 		update: { status: "failed", message: failure.errorMessage },
 	});
+	if (result.error) throw new LucidError(result.error);
 };
 
 export const startDeployRunJob = defineJob({

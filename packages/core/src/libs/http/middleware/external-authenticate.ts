@@ -194,9 +194,8 @@ const externalAuthentication = (options?: ExternalAuthenticationOptions) =>
 			}
 		}
 		c.set("externalAuth", externalAuth);
-		const response = await next();
 
-		//* busy credentials record their use once a minute, not on every request
+		//* Record use at most once a minute, before the route can reserve SQLite's connection.
 		const recordUse =
 			lastUsedAt === null ||
 			Date.now() - new Date(lastUsedAt).getTime() >= LAST_USED_INTERVAL_MS;
@@ -223,7 +222,7 @@ const externalAuthentication = (options?: ExternalAuthenticationOptions) =>
 			c.get("ctx")?.waitUntil(recorded);
 		}
 
-		return response;
+		return next();
 	});
 
 export default externalAuthentication;

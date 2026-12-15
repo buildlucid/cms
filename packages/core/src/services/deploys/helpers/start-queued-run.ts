@@ -1,6 +1,7 @@
 import type { DeployDefinition } from "../../../libs/deploys/types.js";
 import { enqueueJob } from "../../../libs/jobs/enqueue.js";
 import { DeployRunsRepository } from "../../../libs/repositories/index.js";
+import { transactional } from "../../../utils/services/transactions/index.js";
 import type { ServiceFn } from "../../../utils/services/types.js";
 import { startDeployRunJob } from "../jobs/start-run.js";
 
@@ -45,4 +46,4 @@ const startQueuedRun: ServiceFn<
 	return { error: undefined, data: undefined };
 };
 
-export default startQueuedRun;
+export default transactional(startQueuedRun);

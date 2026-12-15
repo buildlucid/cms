@@ -1,7 +1,6 @@
 import { getDeploy } from "../../libs/deploys/registry.js";
 import { DeployRunsRepository } from "../../libs/repositories/index.js";
 import type { ServiceFn } from "../../utils/services/types.js";
-import withTransaction from "../../utils/services/with-transaction.js";
 import applyRunUpdate from "./helpers/apply-run-update.js";
 import checkRunStatus from "./helpers/check-run-status.js";
 
@@ -26,9 +25,11 @@ const checkRuns: ServiceFn<[], undefined> = async (context) => {
 		const update = await checkRunStatus(context, { deploy, run });
 		if (!update) continue;
 
-		const applied = await withTransaction(context, (context) =>
-			applyRunUpdate(context, { deploy, runId: run.id, update }),
-		);
+		const applied = await applyRunUpdate(context, {
+			deploy,
+			runId: run.id,
+			update,
+		});
 		if (applied.error) return applied;
 	}
 

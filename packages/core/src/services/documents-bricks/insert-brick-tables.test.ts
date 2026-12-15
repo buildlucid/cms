@@ -8,8 +8,8 @@ import { createTranslationStore } from "../../libs/i18n/index.js";
 import type { BrickInputSchema } from "../../schemas/collection-bricks.js";
 import type { FieldInputSchema } from "../../schemas/collection-fields.js";
 import createServiceContext from "../../utils/services/create-service-context.js";
+import { transactional } from "../../utils/services/transactions/index.js";
 import type { ServiceContext } from "../../utils/services/types.js";
-import withTransaction from "../../utils/services/with-transaction.js";
 import getTestConfig from "../../utils/test-helpers/get-test-config.js";
 import cloneVersion from "../documents-versions/clone-version.js";
 import readVersionContent from "../documents-versions/helpers/read-version-content.js";
@@ -165,7 +165,7 @@ test("large localized content survives parameter-bounded inserts and version cop
 		),
 	).toEqual(content);
 	const fromVersionId = source.data.id;
-	const copied = await withTransaction(context, (transaction) =>
+	const copied = await transactional((transaction) =>
 		cloneVersion(transaction, {
 			collectionKey: collection.key,
 			documentId,
@@ -173,7 +173,7 @@ test("large localized content survives parameter-bounded inserts and version cop
 			toVersionType: "proposal",
 			userId,
 		}),
-	);
+	)(context);
 	assert(copied.data, JSON.stringify(copied.error));
 	const destination = await readVersionContent(context, {
 		collectionKey: collection.key,
@@ -184,7 +184,7 @@ test("large localized content survives parameter-bounded inserts and version cop
 	expect(destination.data.content).toEqual(source.data.content);
 
 	let rolledBackVersionId: number | undefined;
-	const rolledBack = await withTransaction(context, async (transaction) => {
+	const rolledBack = await transactional(async (transaction) => {
 		const copy = await cloneVersion(transaction, {
 			collectionKey: collection.key,
 			documentId,
@@ -201,7 +201,7 @@ test("large localized content survives parameter-bounded inserts and version cop
 			},
 			data: undefined,
 		};
-	});
+	})(context);
 	expect(rolledBack.error?.status).toBe(409);
 	assert(rolledBackVersionId);
 	const removed = await readVersionContent(context, {

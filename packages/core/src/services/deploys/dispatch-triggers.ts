@@ -5,8 +5,8 @@ import {
 	DeployRunsRepository,
 	DeployTriggersRepository,
 } from "../../libs/repositories/index.js";
+import { startTransaction } from "../../utils/services/transactions/index.js";
 import type { ServiceFn } from "../../utils/services/types.js";
-import withTransaction from "../../utils/services/with-transaction.js";
 import startQueuedRun from "./helpers/start-queued-run.js";
 
 /** Queues triggers after debounce or maximum wait. Drops triggers for disabled or removed deploys. */
@@ -44,32 +44,29 @@ const dispatchTriggers: ServiceFn<[], undefined> = async (context) => {
 			deploy.maxWaitSeconds * 1000;
 		if (Math.min(quietAt, waitedAt) > now) continue;
 
-		const queued = await withTransaction(context, async (context) => {
-			const DeployTriggers = new DeployTriggersRepository(context.db);
-			const DeployRuns = new DeployRunsRepository(context.db);
-
-			//* a manual run may have claimed these triggers since they were read
-			const claimed = await DeployTriggers.claimThrough({
-				deployKey: deploy.key,
-				lastId: Number(group.last_id),
-			});
-			if (claimed.error) return claimed;
-			if (claimed.data.length === 0) {
-				return { error: undefined, data: undefined };
-			}
-
-			const run = await DeployRuns.upsertQueued({
-				deployKey: deploy.key,
-				source: "trigger",
-				triggerCount: claimed.data.length,
-				startedByUserId: null,
-				agentRunId: null,
-			});
-			if (run.error) return run;
-
-			return startQueuedRun(context, { deploy });
+		await using tx = await startTransaction(context);
+		const Triggers = new DeployTriggersRepository(tx.context.db);
+		const DeployRuns = new DeployRunsRepository(tx.context.db);
+		//* A manual run may have claimed these triggers since they were read.
+		const claimed = await Triggers.claimThrough({
+			deployKey: deploy.key,
+			lastId: Number(group.last_id),
 		});
+		if (claimed.error) return claimed;
+		if (claimed.data.length === 0) continue;
+
+		const run = await DeployRuns.upsertQueued({
+			deployKey: deploy.key,
+			source: "trigger",
+			triggerCount: claimed.data.length,
+			startedByUserId: null,
+			agentRunId: null,
+		});
+		if (run.error) return run;
+
+		const queued = await startQueuedRun(tx.context, { deploy });
 		if (queued.error) return queued;
+		await tx.commit();
 	}
 
 	return { error: undefined, data: undefined };

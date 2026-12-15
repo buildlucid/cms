@@ -35,8 +35,8 @@ import type {
 	MediaType,
 } from "../../../types/response.js";
 import createServiceContext from "../../../utils/services/create-service-context.js";
+import { transactional } from "../../../utils/services/transactions/index.js";
 import type { ServiceContext } from "../../../utils/services/types.js";
-import withTransaction from "../../../utils/services/with-transaction.js";
 import getTestConfig from "../../../utils/test-helpers/get-test-config.js";
 import { startDeployRunJob } from "../../deploys/jobs/start-run.js";
 import runDeployTool from "../../deploys/tools/run/handler.js";
@@ -544,7 +544,7 @@ test("linking is not blocked while a document is being edited, but revision clea
 	const conversationId = await createChat();
 	const document = await createDocument();
 	const references = documentReferences(document);
-	const guarded = await withTransaction(context, async (context) => {
+	const guarded = await transactional(async (context) => {
 		const acquired = await acquireDocumentWrites(context, {
 			collectionKey: collection.key,
 			ids: [document.id],
@@ -575,7 +575,7 @@ test("linking is not blocked while a document is being edited, but revision clea
 		);
 		expect(expired).toMatchObject({ type: "failed", error: { status: 409 } });
 		return { error: undefined, data: undefined };
-	});
+	})(context);
 	expect(guarded.error).toBeUndefined();
 	expect(await documentLinks(conversationId)).toHaveLength(3);
 });
@@ -1574,14 +1574,14 @@ test("agents run deploys people can run, credited to the agent and linked into t
 	const conversationId = await createChat();
 	const agentRunId = randomUUID();
 	const runAs = (userId: number) =>
-		withTransaction(context, (context) =>
+		transactional((context) =>
 			runDeployTool(context, {
 				input: { key: production.key },
 				actor: { type: "user", userId },
 				agentRunId,
 				conversationId,
 			}),
-		);
+		)(context);
 
 	const viewer = await createReader(["deploys:production:read"]);
 	expect((await runAs(viewer)).error?.status).toBe(403);

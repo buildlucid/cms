@@ -5,6 +5,7 @@ import type { JobService } from "../../../libs/jobs/types.js";
 import logger from "../../../libs/logger/index.js";
 import { MediaRepository } from "../../../libs/repositories/index.js";
 import { LucidError } from "../../../utils/errors/index.js";
+import handleServiceResult from "../../../utils/services/handle-service-result.js";
 import refreshFile from "../refresh-file.js";
 
 /**
@@ -24,11 +25,13 @@ const refreshProcessing: JobService = async ({ context }) => {
 	if (processingRes.error) return processingRes;
 
 	for (const media of processingRes.data) {
-		const refreshed = await refreshFile(context, {
-			adapterKey: media.storage_adapter_key,
-			key: media.key,
-			actor: { type: "system" },
-		});
+		const refreshed = await handleServiceResult(
+			refreshFile(context, {
+				adapterKey: media.storage_adapter_key,
+				key: media.key,
+				actor: { type: "system" },
+			}),
+		);
 		//* recorded whatever the answer, so a file that keeps erroring doesn't hold up the rest
 		const checked = await Media.updateSingle({
 			where: [

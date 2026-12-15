@@ -3,6 +3,7 @@ import type { ResolvedCollectionLocalization } from "../../../libs/collection/he
 import applyTranslationChanges from "../../../libs/translations/apply-translation-changes.js";
 import type { LucidActor } from "../../../types/hono.js";
 import type { TranslationChange } from "../../../types/response.js";
+import { transactional } from "../../../utils/services/transactions/index.js";
 import type { ServiceFn } from "../../../utils/services/types.js";
 import checkNotHeld from "../../document-editors/check-not-held.js";
 import updateVersion from "../../documents-versions/update-single.js";
@@ -75,4 +76,4 @@ const saveTranslatedProposals: ServiceFn<
 	return { error: undefined, data: undefined };
 };
 
-export default saveTranslatedProposals;
+export default transactional(saveTranslatedProposals);

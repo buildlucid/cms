@@ -15,7 +15,6 @@ import type {
 	ServiceContext,
 	ServiceResponse,
 } from "../../utils/services/types.js";
-import withTransaction from "../../utils/services/with-transaction.js";
 import checkFeatureEnabled from "../ai/checks/check-feature-enabled.js";
 import getLatestAccess from "../documents/helpers/get-latest-access.js";
 import readDocumentContent from "../documents/helpers/read-document-content.js";
@@ -288,21 +287,19 @@ async function translateDocuments(
 	}
 
 	if (requestId !== undefined && proposals) {
-		const savedRes = await withTransaction(context, (context) =>
-			saveTranslatedProposals(context, {
-				collection,
-				localization,
-				proposals: proposals.proposals,
-				changes,
-				overwrite: data.overwrite ?? false,
-				user: data.user,
-				agentRunId: data.agentRunId,
-				editorHolds: data.editorHolds && {
-					requestId,
-					userId: data.editorHolds.userId,
-				},
-			}),
-		);
+		const savedRes = await saveTranslatedProposals(context, {
+			collection,
+			localization,
+			proposals: proposals.proposals,
+			changes,
+			overwrite: data.overwrite ?? false,
+			user: data.user,
+			agentRunId: data.agentRunId,
+			editorHolds: data.editorHolds && {
+				requestId,
+				userId: data.editorHolds.userId,
+			},
+		});
 		if (savedRes.error) return savedRes;
 
 		return {

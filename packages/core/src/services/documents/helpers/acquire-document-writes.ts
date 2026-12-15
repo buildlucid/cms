@@ -9,7 +9,7 @@ import type { ServiceFn } from "../../../utils/services/types.js";
 
 /**
  * Claims documents in ID order. Use `await using` to release every claim on return or failure.
- * Call inside withTransaction so releasing claims happens before commit or rollback.
+ * Release the claims before committing or rolling back the transaction.
  */
 const acquireDocumentWrites: ServiceFn<
 	[{ collectionKey: string; ids: number[] }],

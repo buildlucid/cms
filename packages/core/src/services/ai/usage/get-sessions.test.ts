@@ -4,8 +4,8 @@ import defineAgent from "../../../libs/agent/define-agent.js";
 import Migration00000014 from "../../../libs/db/migrations/00000014-agent.js";
 import { copy, createTranslationStore } from "../../../libs/i18n/index.js";
 import createServiceContext from "../../../utils/services/create-service-context.js";
+import { transactional } from "../../../utils/services/transactions/index.js";
 import type { ServiceContext } from "../../../utils/services/types.js";
-import withTransaction from "../../../utils/services/with-transaction.js";
 import getTestConfig from "../../../utils/test-helpers/get-test-config.js";
 import insertConversation from "../../agent/helpers/insert-conversation.js";
 import startRun from "../../agent/helpers/start-run.js";
@@ -222,7 +222,7 @@ test("groups requests into sessions and links chats only for their owner", async
 
 test("keeps a charged generation's record when its transaction rolls back", async () => {
 	const sessionId = randomUUID();
-	const result = await withTransaction(context, async (transaction) => {
+	const result = await transactional(async (transaction) => {
 		await storeImage(sessionId, "6", transaction);
 		return {
 			error: {
@@ -231,7 +231,7 @@ test("keeps a charged generation's record when its transaction rolls back", asyn
 			},
 			data: undefined,
 		};
-	});
+	})(context);
 	expect(result.error).toBeDefined();
 
 	const session = await getSession(context, {

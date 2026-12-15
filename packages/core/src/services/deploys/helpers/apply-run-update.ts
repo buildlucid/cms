@@ -2,6 +2,7 @@ import type { DeployDefinition } from "../../../libs/deploys/types.js";
 import type { Actor } from "../../../libs/permission/actor.js";
 import { DeployRunsRepository } from "../../../libs/repositories/index.js";
 import type { DeployRunStatus } from "../../../types/response.js";
+import { transactional } from "../../../utils/services/transactions/index.js";
 import type { ServiceFn } from "../../../utils/services/types.js";
 import executeRunFinishedHooks, {
 	runHookColumns,
@@ -153,4 +154,4 @@ const applyRunUpdate: ServiceFn<
 	return startQueuedRun(context, { deploy: data.deploy });
 };
 
-export default applyRunUpdate;
+export default transactional(applyRunUpdate);

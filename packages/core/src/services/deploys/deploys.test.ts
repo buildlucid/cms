@@ -14,7 +14,6 @@ import systemActor from "../../libs/permission/system-actor.js";
 import type { LucidUser } from "../../types/hono.js";
 import createServiceContext from "../../utils/services/create-service-context.js";
 import type { ServiceContext } from "../../utils/services/types.js";
-import withTransaction from "../../utils/services/with-transaction.js";
 import getTestConfig from "../../utils/test-helpers/get-test-config.js";
 import callback from "./callback.js";
 import cancelRun from "./cancel-run.js";
@@ -164,14 +163,8 @@ beforeEach(async () => {
 	await context.db.kysely.deleteFrom("lucid_notifications").execute();
 });
 
-const queue = () =>
-	withTransaction(context, (context) =>
-		queueDeploy(context, { key: "production" }),
-	);
-const run = () =>
-	withTransaction(context, (context) =>
-		runDeploy(context, { key: "production", source: "manual" }),
-	);
+const queue = () => queueDeploy(context, { key: "production" });
+const run = () => runDeploy(context, { key: "production", source: "manual" });
 const runs = () =>
 	context.db.kysely
 		.selectFrom("lucid_deploy_runs")
@@ -179,15 +172,13 @@ const runs = () =>
 		.orderBy("id")
 		.execute();
 const report = (id: number, status: "succeeded" | "failed") =>
-	withTransaction(context, (context) =>
-		callback(context, {
-			id,
-			token:
-				new URL(getDeployCallbackUrl(context, id)).searchParams.get("token") ??
-				"",
-			update: { status },
-		}),
-	);
+	callback(context, {
+		id,
+		token:
+			new URL(getDeployCallbackUrl(context, id)).searchParams.get("token") ??
+			"",
+		update: { status },
+	});
 const backdateTriggers = (seconds: number) =>
 	context.db.kysely
 		.updateTable("lucid_deploy_triggers")
@@ -252,13 +243,11 @@ test("runs wait behind the active run, merge into one queued run and start when 
 	});
 	expect(rejected.error?.status).toBe(401);
 
-	await withTransaction(context, (context) =>
-		callback(context, {
-			id: firstId,
-			token: token ?? "",
-			update: { status: "succeeded" },
-		}),
-	);
+	await callback(context, {
+		id: firstId,
+		token: token ?? "",
+		update: { status: "succeeded" },
+	});
 
 	expect(await runs()).toMatchObject([
 		{ status: "succeeded" },
@@ -272,9 +261,7 @@ test("turning a deploy off drops its waiting triggers and queued run", async () 
 	await queue();
 	await run();
 
-	await withTransaction(context, (context) =>
-		setState(context, { key: "production", enabled: false }),
-	);
+	await setState(context, { key: "production", enabled: false });
 
 	expect(await runs()).toMatchObject([
 		{ status: "running" },
@@ -313,16 +300,14 @@ test("timed out runs free the deploy, and a late result still replaces the timeo
 	]);
 
 	const firstId = first.data?.id ?? 0;
-	await withTransaction(context, (context) =>
-		callback(context, {
-			id: firstId,
-			token:
-				new URL(getDeployCallbackUrl(context, firstId)).searchParams.get(
-					"token",
-				) ?? "",
-			update: { status: "succeeded" },
-		}),
-	);
+	await callback(context, {
+		id: firstId,
+		token:
+			new URL(getDeployCallbackUrl(context, firstId)).searchParams.get(
+				"token",
+			) ?? "",
+		update: { status: "succeeded" },
+	});
 	expect(await runs()).toMatchObject([
 		{ status: "succeeded" },
 		{ status: "running" },
@@ -394,15 +379,13 @@ test("running runs fire deploys.afterRunStart once, and a hook that throws leave
 	}));
 	const first = await run();
 	const id = first.data?.id ?? 0;
-	await withTransaction(context, (context) =>
-		callback(context, {
-			id,
-			token:
-				new URL(getDeployCallbackUrl(context, id)).searchParams.get("token") ??
-				"",
-			update: { status: "running", message: "Building" },
-		}),
-	);
+	await callback(context, {
+		id,
+		token:
+			new URL(getDeployCallbackUrl(context, id)).searchParams.get("token") ??
+			"",
+		update: { status: "running", message: "Building" },
+	});
 
 	expect(await runs()).toMatchObject([{ status: "running" }]);
 	expect(

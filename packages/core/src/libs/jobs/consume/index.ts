@@ -1,7 +1,7 @@
 import constants from "../../../constants/constants.js";
 import resolveFailure from "../../../services/jobs/helpers/resolve-failure.js";
+import { startTransaction } from "../../../utils/services/transactions/index.js";
 import type { ServiceContext } from "../../../utils/services/types.js";
-import withTransaction from "../../../utils/services/with-transaction.js";
 import { copy } from "../../i18n/index.js";
 import logger from "../../logger/index.js";
 import { JobsRepository } from "../../repositories/index.js";
@@ -27,62 +27,36 @@ import {
 } from "./outcomes.js";
 
 type JobRuntime = ReturnType<typeof getJobDefinitionRuntime>;
-type JobTransactionFailure =
-	| Exclude<Awaited<ReturnType<JobRuntime["execute"]>>, { type: "success" }>
-	| { type: "lease-lost" }
-	| { type: "retry-transport" };
 
-/** Carries a failed attempt out of its transaction after all work rolls back. */
-class JobTransactionError extends Error {
-	constructor(readonly result: JobTransactionFailure) {
-		super("The job transaction did not complete.");
-	}
-}
-
-/** Holds ownership and commits the handler's writes with its completion. */
+/** Saves a job's writes and completion together while it owns the lease. */
 const executeTransactionalJob = async (
 	context: ServiceContext,
 	job: ClaimedJob,
 	runtime: JobRuntime,
 	execution: JobExecution,
-): Promise<JobConsumptionResult> => {
-	const result = await withTransaction(
-		context,
-		async (context) => {
-			//* The write holds the owned job row until this transaction finishes.
-			const renewed = await renewJobLease(context, job);
-			if (renewed.error) {
-				throw new JobTransactionError({ type: "retry-transport" });
-			}
-			if (!renewed.data) {
-				throw new JobTransactionError({ type: "lease-lost" });
-			}
+): Promise<
+	| Awaited<ReturnType<JobRuntime["execute"]>>
+	| { type: "lease-lost" }
+	| { type: "retry-transport" }
+> => {
+	await using tx = await startTransaction(context);
+	const renewed = await renewJobLease(tx.context, job);
+	if (renewed.error) return { type: "retry-transport" };
+	if (!renewed.data) return { type: "lease-lost" };
 
-			const handled = await runtime.execute(context, job.payload, execution);
-			if (handled.type !== "success") throw new JobTransactionError(handled);
+	const handled = await runtime.execute(tx.context, job.payload, execution);
+	if (handled.type !== "success") return handled;
 
-			const Jobs = new JobsRepository(context.db);
-			const completed = await Jobs.completeClaimed({
-				jobId: job.job_id,
-				leaseToken: job.lease_token,
-				now: new Date().toISOString(),
-			});
-			if (completed.error) {
-				throw new JobTransactionError({ type: "retry-transport" });
-			}
-			if (!completed.data) {
-				throw new JobTransactionError({ type: "lease-lost" });
-			}
-
-			return { error: undefined, data: { type: "completed" } as const };
-		},
-		{ isolate: true },
-	);
-	if (result.error) return { type: "retry-transport" };
-
-	await resolveFailure(context, job);
-
-	return result.data;
+	const Jobs = new JobsRepository(tx.context.db);
+	const completed = await Jobs.completeClaimed({
+		jobId: job.job_id,
+		leaseToken: job.lease_token,
+		now: new Date().toISOString(),
+	});
+	if (completed.error) return { type: "retry-transport" };
+	if (!completed.data) return { type: "lease-lost" };
+	await tx.commit();
+	return handled;
 };
 
 /** Rebuilds the trigger metadata stored against a durable job. */
@@ -150,12 +124,16 @@ export const consumeJob = async (
 		? undefined
 		: startLeaseHeartbeat(context, job, abortController);
 	try {
-		if (runtime.transaction) {
-			return await executeTransactionalJob(context, job, runtime, execution);
+		const result = runtime.transaction
+			? await executeTransactionalJob(context, job, runtime, execution)
+			: await runtime.execute(context, job.payload, execution);
+		if (result.type === "retry-transport") return result;
+		if (result.type === "lease-lost") return finishCancellation(context, job);
+		if (result.type === "success") {
+			if (!runtime.transaction) return completeJob(context, job);
+			await resolveFailure(context, job);
+			return { type: "completed" };
 		}
-
-		const result = await runtime.execute(context, job.payload, execution);
-		if (result.type === "success") return completeJob(context, job);
 
 		return handleFailure(context, job, {
 			message: toErrorMessage(context, result.error),
@@ -164,20 +142,6 @@ export const consumeJob = async (
 			permanent: result.type === "invalid-payload",
 		});
 	} catch (error) {
-		if (error instanceof JobTransactionError) {
-			if (error.result.type === "retry-transport") return error.result;
-			if (error.result.type === "lease-lost") {
-				return finishCancellation(context, job);
-			}
-
-			return handleFailure(context, job, {
-				message: toErrorMessage(context, error.result.error),
-				stack: toErrorStack(error.result.error),
-				error: error.result.error,
-				permanent: error.result.type === "invalid-payload",
-			});
-		}
-
 		logger.error({
 			error,
 			event: "jobs.execution.failed",

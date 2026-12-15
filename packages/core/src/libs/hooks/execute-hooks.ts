@@ -1,11 +1,11 @@
 import { createDraft, enableMapSet, finishDraft } from "immer";
 import type { LucidErrorData } from "../../types/errors.js";
 import runHandler from "../../utils/services/run-handler.js";
+import { startTransaction } from "../../utils/services/transactions/index.js";
 import type {
 	ServiceContext,
 	ServiceResponse,
 } from "../../utils/services/types.js";
-import withTransaction from "../../utils/services/with-transaction.js";
 import { copy } from "../i18n/index.js";
 import createToolkit from "../toolkit/create-toolkit.js";
 import type { Toolkit } from "../toolkit/types.js";
@@ -60,36 +60,40 @@ const getOrderedHooks = <
 		);
 };
 
-/**
- * Runs effects in order, stopping on failure. With `onError`, isolates each hook in a savepoint
- * and continues after reporting errors. Successful hooks merge callbacks into the caller's
- * transaction.
- */
+/** Runs effects in order. With onError, each hook can fail independently. */
 const executeEffectHooks = async <
 	S extends keyof HookServiceHandlers,
 	E extends keyof HookServiceHandlers[S],
 >(
 	hooks: MatchingHookHandler<S, E>[],
-	args: HookArguments<S, E>,
+	context: ServiceContext,
+	payload: HookPayload<S, E>,
 	onError?: (error: LucidErrorData) => void,
 ): ServiceResponse<HookData<S, E>> => {
+	const shared = onError
+		? undefined
+		: { ...payload, context, toolkit: createToolkit(context) };
 	for (const handler of hooks) {
-		if (!onError) {
-			const result = await runHandler(() => handler(args));
+		if (shared) {
+			const result = await runHandler(() => handler(shared));
 			if (result.error) return result;
 			continue;
 		}
 
-		const result = await withTransaction(
-			args.context,
-			(context) =>
-				runHandler(() =>
-					handler({ ...args, context, toolkit: createToolkit(context) }),
-				),
-			//* a failed hook's queued work goes with it: its commit work is dropped and its undo runs
-			{ isolate: true },
+		await using tx = await startTransaction(context);
+		const result = await runHandler(() =>
+			handler({
+				...payload,
+				context: tx.context,
+				toolkit: createToolkit(tx.context),
+			}),
 		);
-		if (result.error) onError(result.error);
+		if (result.error) {
+			await tx.rollback();
+			onError?.(result.error);
+		} else {
+			await tx.commit();
+		}
 	}
 
 	return {
@@ -169,17 +173,19 @@ const executeHooks = async <
 		};
 	}
 
-	const args = { ...payload, context, toolkit: createToolkit(context) };
-
 	if (executionKind === "transform") {
+		const args = { ...payload, context, toolkit: createToolkit(context) };
 		return executeTransformHooks(hooks, args) as ServiceResponse<
 			ExecuteHookData<S, E>
 		>;
 	}
 
-	return executeEffectHooks(hooks, args, options.onError) as ServiceResponse<
-		ExecuteHookData<S, E>
-	>;
+	return executeEffectHooks(
+		hooks,
+		context,
+		payload,
+		options.onError,
+	) as ServiceResponse<ExecuteHookData<S, E>>;
 };
 
 export default executeHooks;

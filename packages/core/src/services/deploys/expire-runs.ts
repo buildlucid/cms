@@ -2,7 +2,6 @@ import { getDeploy } from "../../libs/deploys/registry.js";
 import { copy } from "../../libs/i18n/index.js";
 import { DeployRunsRepository } from "../../libs/repositories/index.js";
 import type { ServiceFn } from "../../utils/services/types.js";
-import withTransaction from "../../utils/services/with-transaction.js";
 import applyRunUpdate from "./helpers/apply-run-update.js";
 import checkRunStatus from "./helpers/check-run-status.js";
 import executeRunFinishedHooks, {
@@ -50,16 +49,14 @@ const expireRuns: ServiceFn<[], undefined> = async (context) => {
 		}
 
 		const last = await checkRunStatus(context, { deploy, run });
-		const applied = await withTransaction(context, (context) =>
-			applyRunUpdate(context, {
-				deploy,
-				runId: run.id,
-				update:
-					last && last.status !== "running"
-						? last
-						: { status: "timed-out", message },
-			}),
-		);
+		const applied = await applyRunUpdate(context, {
+			deploy,
+			runId: run.id,
+			update:
+				last && last.status !== "running"
+					? last
+					: { status: "timed-out", message },
+		});
 		if (applied.error) return applied;
 	}
 

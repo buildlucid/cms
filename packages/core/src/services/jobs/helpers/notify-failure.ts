@@ -1,11 +1,13 @@
 import constants from "../../../constants/constants.js";
 import logger from "../../../libs/logger/index.js";
+import { transactional } from "../../../utils/services/transactions/index.js";
 import type { ServiceContext } from "../../../utils/services/types.js";
-import withTransaction from "../../../utils/services/with-transaction.js";
 import upsertNotification from "../../notifications/upsert.js";
 import { jobFailedNotification } from "../notifications/job-failed.js";
 import { jobNotificationKeys } from "../notifications/keys.js";
 import notifiesOnFailure from "./notifies-on-failure.js";
+
+const notify = transactional(upsertNotification, { isolate: true });
 
 /**
  * Notifies job readers of permanent failure, refreshing an existing notification for the same job name.
@@ -20,20 +22,15 @@ const notifyFailure = async (
 ) => {
 	if (!notifiesOnFailure(context, props.job)) return;
 
-	const notified = await withTransaction(
-		context,
-		(context) =>
-			upsertNotification(context, {
-				definition: jobFailedNotification,
-				key: jobNotificationKeys.failed(props.job.job_key),
-				data: {
-					jobId: props.job.job_id,
-					jobKey: props.job.job_key,
-					errorMessage: props.errorMessage,
-				},
-			}),
-		{ isolate: true },
-	).catch((error: unknown) => ({ error, data: undefined }));
+	const notified = await notify(context, {
+		definition: jobFailedNotification,
+		key: jobNotificationKeys.failed(props.job.job_key),
+		data: {
+			jobId: props.job.job_id,
+			jobKey: props.job.job_key,
+			errorMessage: props.errorMessage,
+		},
+	}).catch((error: unknown) => ({ error, data: undefined }));
 	if (notified.error) {
 		logger.error({
 			error: notified.error,

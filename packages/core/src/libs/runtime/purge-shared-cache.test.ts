@@ -1,8 +1,10 @@
 import { afterAll, beforeAll, expect, test, vi } from "vitest";
 import createServiceContext from "../../utils/services/create-service-context.js";
-import { startTransaction } from "../../utils/services/transactions/index.js";
+import {
+	startTransaction,
+	transactional,
+} from "../../utils/services/transactions/index.js";
 import type { ServiceContext } from "../../utils/services/types.js";
-import withTransaction from "../../utils/services/with-transaction.js";
 import getTestConfig from "../../utils/test-helpers/get-test-config.js";
 import { copy, createTranslationStore } from "../i18n/index.js";
 import logger from "../logger/index.js";
@@ -35,13 +37,13 @@ beforeAll(async () => {
 afterAll(() => fixture.destroy());
 
 test("purges a transaction's tags together once it commits, and none when it rolls back", async () => {
-	await withTransaction(context, async (transaction) => {
+	await transactional(async (transaction) => {
 		await purgeSharedCache(transaction, ["content-media"]);
 		await purgeSharedCache(transaction, ["content-media", "pages"]);
 		expect(purge).not.toHaveBeenCalled();
 		return { error: undefined, data: undefined };
-	});
-	await withTransaction(context, async (transaction) => {
+	})(context);
+	await transactional(async (transaction) => {
 		await purgeSharedCache(transaction, ["rolled-back"]);
 		return {
 			error: {
@@ -50,7 +52,7 @@ test("purges a transaction's tags together once it commits, and none when it rol
 			},
 			data: undefined,
 		};
-	});
+	})(context);
 
 	expect(purge).toHaveBeenCalledExactlyOnceWith(expect.anything(), {
 		tags: ["content-media", "pages"],
@@ -71,7 +73,7 @@ test("logs a purge the cache refuses without failing the change", async () => {
 
 test("purges the broader tag instead once a transaction passes the limit, or purges it itself", async () => {
 	purge.mockClear();
-	await withTransaction(context, async (transaction) => {
+	await transactional(async (transaction) => {
 		for (const id of [1, 2, 3]) {
 			await purgeSharedCache(transaction, [`media-${id}`], {
 				coveredBy: "media",
@@ -79,15 +81,15 @@ test("purges the broader tag instead once a transaction passes the limit, or pur
 			});
 		}
 		return { error: undefined, data: undefined };
-	});
-	await withTransaction(context, async (transaction) => {
+	})(context);
+	await transactional(async (transaction) => {
 		await purgeSharedCache(transaction, ["media-1"], {
 			coveredBy: "media",
 			limit: 2,
 		});
 		await purgeSharedCache(transaction, ["media"]);
 		return { error: undefined, data: undefined };
-	});
+	})(context);
 
 	expect(purge.mock.calls.map(([, params]) => params.tags)).toEqual([
 		["media"],

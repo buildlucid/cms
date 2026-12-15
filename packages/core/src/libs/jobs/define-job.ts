@@ -1,5 +1,6 @@
 import { LucidError } from "../../utils/errors/index.js";
 import { isJsonObject } from "../../utils/helpers/is-json-object.js";
+import handleServiceResult from "../../utils/services/handle-service-result.js";
 import { transactional } from "../../utils/services/transactions/index.js";
 import type { ServiceFn } from "../../utils/services/types.js";
 import { copy } from "../i18n/index.js";
@@ -131,7 +132,17 @@ const defineJob = <const Key extends string, Input extends JobPayload | null>(
 						return { type: "invalid-payload", error: parsed.error };
 					}
 
-					const result = await handler(context, parsed.data, execution);
+					const attempt = handler(context, parsed.data, execution);
+					const result = options.transaction
+						? await handleServiceResult(attempt, {
+								logError: true,
+								defaultError: {
+									type: "basic",
+									name: copy("server:core.jobs.execution.error.name"),
+									message: copy("server:core.jobs.execution.failed"),
+								},
+							})
+						: await attempt;
 					if (result.error) return { type: "failed", error: result.error };
 					return { type: "success" };
 				},

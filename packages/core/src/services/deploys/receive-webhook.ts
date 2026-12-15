@@ -5,7 +5,6 @@ import { copy } from "../../libs/i18n/index.js";
 import logger from "../../libs/logger/index.js";
 import { DeployRunsRepository } from "../../libs/repositories/index.js";
 import type { ServiceFn } from "../../utils/services/types.js";
-import withTransaction from "../../utils/services/with-transaction.js";
 import applyRunUpdate from "./helpers/apply-run-update.js";
 
 /**
@@ -66,9 +65,7 @@ const receiveWebhook: ServiceFn<
 	const found = run.data;
 	if (!found) return { error: undefined, data: undefined };
 
-	return withTransaction(context, (context) =>
-		applyRunUpdate(context, { deploy, runId: found.id, update }),
-	);
+	return applyRunUpdate(context, { deploy, runId: found.id, update });
 };
 
 export default receiveWebhook;

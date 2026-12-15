@@ -5,9 +5,9 @@ import createServiceContext from "../../utils/services/create-service-context.js
 import {
 	afterCommit,
 	afterRollback,
+	transactional,
 } from "../../utils/services/transactions/index.js";
 import type { ServiceContext } from "../../utils/services/types.js";
-import withTransaction from "../../utils/services/with-transaction.js";
 import getTestConfig from "../../utils/test-helpers/get-test-config.js";
 import defineCollection from "../collection/define-collection.js";
 import { copy, createTranslationStore } from "../i18n/index.js";
@@ -267,7 +267,7 @@ describe("execute hooks", () => {
 			});
 		};
 
-		const result = await withTransaction(context, async (transaction) => {
+		const result = await transactional(async (transaction) => {
 			await executeHooks(
 				transaction,
 				{
@@ -300,7 +300,7 @@ describe("execute hooks", () => {
 			);
 			expect(ran).toEqual(["failed undone"]);
 			return { error: undefined, data: undefined };
-		});
+		})(context);
 
 		expect(result.error).toBeUndefined();
 		expect(errors).toHaveLength(1);

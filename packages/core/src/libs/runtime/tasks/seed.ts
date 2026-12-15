@@ -1,6 +1,6 @@
 import z from "zod";
 import { LucidError } from "../../../utils/errors/index.js";
-import withTransaction from "../../../utils/services/with-transaction.js";
+import { startTransaction } from "../../../utils/services/transactions/index.js";
 import cliLogger from "../../cli/logger.js";
 import assessMigrationPlans from "../../collection/migration/assess-migration-plan.js";
 import planCollectionMigrations from "../../collection/plan-collection-migrations.js";
@@ -85,13 +85,12 @@ const seedTask = defineRuntimeTask({
 		try {
 			for (const { key, seed } of selected) {
 				cliLogger.info(`Running seed "${key}"...`);
-				await withTransaction(serviceContext, async (transactionContext) => {
-					await seed.run({
-						context: transactionContext,
-						toolkit: createToolkit(transactionContext),
-					});
-					return { error: undefined, data: undefined };
+				await using tx = await startTransaction(serviceContext);
+				await seed.run({
+					context: tx.context,
+					toolkit: createToolkit(tx.context),
 				});
+				await tx.commit();
 
 				cliLogger.success(
 					`Seed "${key}" completed`,

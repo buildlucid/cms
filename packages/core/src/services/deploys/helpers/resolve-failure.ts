@@ -1,25 +1,22 @@
 import constants from "../../../constants/constants.js";
 import logger from "../../../libs/logger/index.js";
+import { transactional } from "../../../utils/services/transactions/index.js";
 import type { ServiceContext } from "../../../utils/services/types.js";
-import withTransaction from "../../../utils/services/with-transaction.js";
 import resolveNotification from "../../notifications/resolve.js";
 import { deployFailedNotification } from "../notifications/deploy-failed.js";
 import { deployNotificationKeys } from "../notifications/keys.js";
+
+const notify = transactional(resolveNotification, { isolate: true });
 
 /**
  * Resolves a deploy's failure notification once a run gets through, so the next failure notifies again.
  * @remarks Notification errors only log.
  */
 const resolveFailure = async (context: ServiceContext, deployKey: string) => {
-	const resolved = await withTransaction(
-		context,
-		(context) =>
-			resolveNotification(context, {
-				definition: deployFailedNotification,
-				key: deployNotificationKeys.failed(deployKey),
-			}),
-		{ isolate: true },
-	).catch((error: unknown) => ({ error, data: undefined }));
+	const resolved = await notify(context, {
+		definition: deployFailedNotification,
+		key: deployNotificationKeys.failed(deployKey),
+	}).catch((error: unknown) => ({ error, data: undefined }));
 	if (resolved.error) {
 		logger.error({
 			error: resolved.error,

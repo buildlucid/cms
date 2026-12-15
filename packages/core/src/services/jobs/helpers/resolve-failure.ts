@@ -1,11 +1,13 @@
 import constants from "../../../constants/constants.js";
 import logger from "../../../libs/logger/index.js";
+import { transactional } from "../../../utils/services/transactions/index.js";
 import type { ServiceContext } from "../../../utils/services/types.js";
-import withTransaction from "../../../utils/services/with-transaction.js";
 import resolveNotification from "../../notifications/resolve.js";
 import { jobFailedNotification } from "../notifications/job-failed.js";
 import { jobNotificationKeys } from "../notifications/keys.js";
 import notifiesOnFailure from "./notifies-on-failure.js";
+
+const notify = transactional(resolveNotification, { isolate: true });
 
 /**
  * Resolves failure notifications for a completed job name so later failures notify users again.
@@ -17,15 +19,10 @@ const resolveFailure = async (
 ) => {
 	if (!notifiesOnFailure(context, job)) return;
 
-	const resolved = await withTransaction(
-		context,
-		(context) =>
-			resolveNotification(context, {
-				definition: jobFailedNotification,
-				key: jobNotificationKeys.failed(job.job_key),
-			}),
-		{ isolate: true },
-	).catch((error: unknown) => ({ error, data: undefined }));
+	const resolved = await notify(context, {
+		definition: jobFailedNotification,
+		key: jobNotificationKeys.failed(job.job_key),
+	}).catch((error: unknown) => ({ error, data: undefined }));
 	if (resolved.error) {
 		logger.error({
 			error: resolved.error,

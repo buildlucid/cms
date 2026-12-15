@@ -13,7 +13,6 @@ import {
 	DeployRunsRepository,
 } from "../../../libs/repositories/index.js";
 import { LucidError } from "../../../utils/errors/index.js";
-import withTransaction from "../../../utils/services/with-transaction.js";
 import applyRunUpdate from "../helpers/apply-run-update.js";
 import executeRunFinishedHooks, {
 	runHookColumns,
@@ -64,14 +63,12 @@ const startRun: JobService<StartRunInput> = async ({ context, input }) => {
 	if (override.error) return override;
 	//* the deploy was disabled while the run waited, so the system cancels it
 	if (override.data) {
-		return withTransaction(context, (context) =>
-			applyRunUpdate(context, {
-				deploy,
-				runId: run.id,
-				update: { status: "canceled" },
-				actor: { type: "system" },
-			}),
-		);
+		return applyRunUpdate(context, {
+			deploy,
+			runId: run.id,
+			update: { status: "canceled" },
+			actor: { type: "system" },
+		});
 	}
 
 	let result: DeployTriggerResult;
@@ -98,13 +95,11 @@ const startRun: JobService<StartRunInput> = async ({ context, input }) => {
 		};
 	}
 
-	return withTransaction(context, (context) =>
-		applyRunUpdate(context, {
-			deploy,
-			runId: run.id,
-			update: result,
-		}),
-	);
+	return applyRunUpdate(context, {
+		deploy,
+		runId: run.id,
+		update: result,
+	});
 };
 
 /** Fails a run whose provider kept throwing, so its slot frees up for the next run. */
@@ -123,13 +118,11 @@ const failRun: JobPermanentFailureHandler<StartRunInput> = async ({
 	const deploy = getDeploy(context.config, run.deploy_key);
 	if (!deploy) return;
 
-	await withTransaction(context, (context) =>
-		applyRunUpdate(context, {
-			deploy,
-			runId: run.id,
-			update: { status: "failed", message: failure.errorMessage },
-		}),
-	);
+	await applyRunUpdate(context, {
+		deploy,
+		runId: run.id,
+		update: { status: "failed", message: failure.errorMessage },
+	});
 };
 
 export const startDeployRunJob = defineJob({

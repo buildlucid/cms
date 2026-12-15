@@ -7,7 +7,6 @@ import hasAccess from "../../libs/permission/has-access.js";
 import { DeployRunsRepository } from "../../libs/repositories/index.js";
 import type { LucidActor } from "../../types/hono.js";
 import type { ServiceFn } from "../../utils/services/types.js";
-import withTransaction from "../../utils/services/with-transaction.js";
 import applyRunUpdate from "./helpers/apply-run-update.js";
 
 /**
@@ -105,23 +104,21 @@ const cancelRun: ServiceFn<
 	}
 
 	const runId = run.data.id;
-	return withTransaction(context, (context) =>
-		applyRunUpdate(context, {
-			deploy,
-			runId,
-			actor: getActor({ userId: data.actor.id, agentRunId: data.agentRunId }),
-			update: {
-				status: "canceled",
-				message: context.translate(
-					status === "queued"
-						? copy("server:core.deploys.run.canceled.queued")
-						: cancel && externalId !== null
-							? copy("server:core.deploys.run.canceled.host")
-							: copy("server:core.deploys.run.canceled.waiting"),
-				),
-			},
-		}),
-	);
+	return applyRunUpdate(context, {
+		deploy,
+		runId,
+		actor: getActor({ userId: data.actor.id, agentRunId: data.agentRunId }),
+		update: {
+			status: "canceled",
+			message: context.translate(
+				status === "queued"
+					? copy("server:core.deploys.run.canceled.queued")
+					: cancel && externalId !== null
+						? copy("server:core.deploys.run.canceled.host")
+						: copy("server:core.deploys.run.canceled.waiting"),
+			),
+		},
+	});
 };
 
 export default cancelRun;

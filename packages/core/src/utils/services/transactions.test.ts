@@ -4,10 +4,13 @@ import QueryCountPlugin from "../../libs/db/client/query/count-plugin.js";
 import { copy, createTranslationStore } from "../../libs/i18n/index.js";
 import getTestConfig from "../test-helpers/get-test-config.js";
 import createServiceContext from "./create-service-context.js";
-import { startTransaction } from "./transactions/index.js";
-import { afterCommit, afterRollback } from "./transactions/index.js";
+import {
+	startTransaction,
+	afterCommit,
+	afterRollback,
+	transactional,
+} from "./transactions/index.js";
 import type { ServiceContext } from "./types.js";
-import withTransaction from "./with-transaction.js";
 
 const fixture = getTestConfig();
 let context: ServiceContext;
@@ -45,20 +48,20 @@ beforeAll(async () => {
 afterAll(() => fixture.destroy());
 
 test("commits a new transaction and returns the operation's data", async () => {
-	const result = await withTransaction(context, async (transaction) => {
+	const result = await transactional(async (transaction) => {
 		expect(transaction.db.isTransaction).toBe(true);
 		await insert(transaction, "tx_commit");
 		return { error: undefined, data: { key: "tx_commit" } };
-	});
+	})(context);
 	expect(result.data).toEqual({ key: "tx_commit" });
 	expect(await exists("tx_commit")).toBe(true);
 });
 
 test("rolls back a returned error without throwing it", async () => {
-	const result = await withTransaction(context, async (transaction) => {
+	const result = await transactional(async (transaction) => {
 		await insert(transaction, "tx_return_error");
 		return { error: failure, data: undefined };
-	});
+	})(context);
 	expect(result.error).toBe(failure);
 	expect(await exists("tx_return_error")).toBe(false);
 });
@@ -66,24 +69,24 @@ test("rolls back a returned error without throwing it", async () => {
 test("rolls back an unexpected exception and rethrows the same error", async () => {
 	const error = new Error("Unexpected transaction failure.");
 	await expect(
-		withTransaction(context, async (transaction) => {
+		transactional(async (transaction) => {
 			await insert(transaction, "tx_throw");
 			throw error;
-		}),
+		})(context),
 	).rejects.toBe(error);
 	expect(await exists("tx_throw")).toBe(false);
 });
 
 test("reuses the caller's transaction unless isolation is requested", async () => {
-	const result = await withTransaction(context, async (parent) => {
-		const child = await withTransaction(parent, async (transaction) => {
+	const result = await transactional(async (parent) => {
+		const child = await transactional(async (transaction) => {
 			expect(transaction).toBe(parent);
 			await insert(transaction, "tx_reused");
 			return { error: failure, data: undefined };
-		});
+		})(parent);
 		expect(child.error).toBe(failure);
 		return { error: undefined, data: undefined };
-	});
+	})(context);
 	expect(result.error).toBeUndefined();
 	expect(await exists("tx_reused")).toBe(true);
 });
@@ -93,10 +96,9 @@ test.each(["returned", "thrown"])(
 	async (mode) => {
 		const key = `tx_isolated_${mode}`;
 		const error = new Error("Unexpected savepoint failure.");
-		const result = await withTransaction(context, async (parent) => {
+		const result = await transactional(async (parent) => {
 			await insert(parent, `${key}_before`);
-			const child = withTransaction(
-				parent,
+			const child = transactional(
 				async (transaction) => {
 					await insert(transaction, key);
 					if (mode === "thrown") throw error;
@@ -104,7 +106,7 @@ test.each(["returned", "thrown"])(
 					return { error: failure, data: undefined };
 				},
 				{ isolate: true },
-			);
+			)(parent);
 			if (mode === "thrown") {
 				await expect(child).rejects.toBe(error);
 			} else {
@@ -112,7 +114,7 @@ test.each(["returned", "thrown"])(
 			}
 			await insert(parent, `${key}_after`);
 			return { error: undefined, data: undefined };
-		});
+		})(context);
 		expect(result.error).toBeUndefined();
 		expect(await exists(key)).toBe(false);
 		expect(await exists(`${key}_before`)).toBe(true);
@@ -121,18 +123,17 @@ test.each(["returned", "thrown"])(
 );
 
 test("an isolated success still rolls back when the caller's transaction fails", async () => {
-	const result = await withTransaction(context, async (parent) => {
-		const child = await withTransaction(
-			parent,
+	const result = await transactional(async (parent) => {
+		const child = await transactional(
 			async (transaction) => {
 				await insert(transaction, "tx_child_success");
 				return { error: undefined, data: undefined };
 			},
 			{ isolate: true },
-		);
+		)(parent);
 		expect(child.error).toBeUndefined();
 		return { error: failure, data: undefined };
-	});
+	})(context);
 	expect(result.error).toBe(failure);
 	expect(await exists("tx_child_success")).toBe(false);
 });
@@ -140,19 +141,19 @@ test("an isolated success still rolls back when the caller's transaction fails",
 test("work queued after commit waits for the commit, and is dropped on rollback", async () => {
 	const ran: string[] = [];
 
-	await withTransaction(context, async (transaction) => {
+	await transactional(async (transaction) => {
 		await afterCommit(transaction, async () => {
 			ran.push("committed");
 		});
 		expect(ran).toEqual([]);
 		return { error: undefined, data: undefined };
-	});
-	await withTransaction(context, async (transaction) => {
+	})(context);
+	await transactional(async (transaction) => {
 		await afterCommit(transaction, async () => {
 			ran.push("rolled back");
 		});
 		return { error: failure, data: undefined };
-	});
+	})(context);
 	await afterCommit(context, async () => {
 		ran.push("no transaction");
 	});
@@ -163,14 +164,14 @@ test("work queued after commit waits for the commit, and is dropped on rollback"
 test("work queued by work running after the commit runs too", async () => {
 	const ran: string[] = [];
 
-	await withTransaction(context, async (transaction) => {
+	await transactional(async (transaction) => {
 		await afterCommit(transaction, async () => {
 			await afterCommit(transaction, async () => {
 				ran.push("queued after commit");
 			});
 		});
 		return { error: undefined, data: undefined };
-	});
+	})(context);
 
 	expect(ran).toEqual(["queued after commit"]);
 });
@@ -178,18 +179,18 @@ test("work queued by work running after the commit runs too", async () => {
 test("work queued for a rollback runs only when the transaction rolls back", async () => {
 	const ran: string[] = [];
 
-	await withTransaction(context, async (transaction) => {
+	await transactional(async (transaction) => {
 		afterRollback(transaction, async () => {
 			ran.push("committed");
 		});
 		return { error: undefined, data: undefined };
-	});
-	await withTransaction(context, async (transaction) => {
+	})(context);
+	await transactional(async (transaction) => {
 		afterRollback(transaction, async () => {
 			ran.push("rolled back");
 		});
 		return { error: failure, data: undefined };
-	});
+	})(context);
 	afterRollback(context, async () => {
 		ran.push("no transaction");
 	});
@@ -200,14 +201,14 @@ test("work queued for a rollback runs only when the transaction rolls back", asy
 test("work queued for a rollback runs newest first, undoing in reverse", async () => {
 	const ran: string[] = [];
 
-	await withTransaction(context, async (transaction) => {
+	await transactional(async (transaction) => {
 		for (const step of ["stored", "moved"]) {
 			afterRollback(transaction, async () => {
 				ran.push(`undo ${step}`);
 			});
 		}
 		return { error: failure, data: undefined };
-	});
+	})(context);
 
 	expect(ran).toEqual(["undo moved", "undo stored"]);
 });
@@ -218,21 +219,21 @@ test("queued work that fails doesn't stop the work queued with it", async () => 
 		throw new Error("Queued work failed");
 	};
 
-	await withTransaction(context, async (transaction) => {
+	await transactional(async (transaction) => {
 		await afterCommit(transaction, failing);
 		await afterCommit(transaction, async () => {
 			ran.push("after commit");
 		});
 		return { error: undefined, data: undefined };
-	});
-	await withTransaction(context, async (transaction) => {
+	})(context);
+	await transactional(async (transaction) => {
 		afterRollback(transaction, async () => {
 			ran.push("after rollback");
 		});
 		//* queued last, so it runs first
 		afterRollback(transaction, failing);
 		return { error: failure, data: undefined };
-	});
+	})(context);
 
 	expect(ran).toEqual(["after commit", "after rollback"]);
 });
@@ -241,29 +242,19 @@ test.each(["committed", "rolled back"])(
 	"a kept savepoint's work queued after it returns still runs when the caller's transaction is %s",
 	async (outcome) => {
 		const ran: string[] = [];
-		let kept: ServiceContext | undefined;
-
-		await withTransaction(context, async (parent) => {
-			await withTransaction(
-				parent,
-				async (transaction) => {
-					kept = transaction;
-					return { error: undefined, data: undefined };
-				},
-				{ isolate: true },
-			);
-			if (kept)
-				await afterCommit(kept, async () => {
-					ran.push("committed");
-				});
-			if (kept)
-				afterRollback(kept, async () => {
-					ran.push("rolled back");
-				});
+		await transactional(async (parent) => {
+			await using child = await startTransaction(parent);
+			await child.commit();
+			await afterCommit(child.context, async () => {
+				ran.push("committed");
+			});
+			afterRollback(child.context, async () => {
+				ran.push("rolled back");
+			});
 			return outcome === "committed"
 				? { error: undefined, data: undefined }
 				: { error: failure, data: undefined };
-		});
+		})(context);
 
 		expect(ran).toEqual([outcome]);
 	},
@@ -274,7 +265,7 @@ test.each(["committed", "rolled back"])(
 	async (outcome) => {
 		const ran: string[] = [];
 
-		await withTransaction(context, async (transaction) => {
+		await transactional(async (transaction) => {
 			const counted = {
 				...transaction,
 				db: transaction.db.withPlugin(new QueryCountPlugin()),
@@ -288,7 +279,7 @@ test.each(["committed", "rolled back"])(
 			return outcome === "committed"
 				? { error: undefined, data: undefined }
 				: { error: failure, data: undefined };
-		});
+		})(context);
 
 		expect(ran).toEqual([outcome]);
 	},

@@ -68,10 +68,7 @@ function createSingle(
 function createSingle(
 	context: ServiceContext,
 	data: CreateDocumentRequestInput | ChangeDocumentsRequestInput,
-): ServiceResponse<{
-	id: number;
-	document?: { id: number; versionId: number };
-}> {
+) {
 	return createRequest(context, data);
 }
 

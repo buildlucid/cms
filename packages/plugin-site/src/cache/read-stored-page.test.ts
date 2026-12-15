@@ -130,6 +130,28 @@ describe("stored pages", () => {
 		await expect(readStoredPage(request(), "video")).resolves.toBeNull();
 	});
 
+	test("tracks reads through a transaction on the supplied toolkit", async () => {
+		const dispose = vi.fn(async () => {});
+		const tracked = await trackContentReads(
+			{
+				...toolkit,
+				startTransaction: async () => ({
+					...toolkit,
+					commit: async () => {},
+					rollback: dispose,
+					[Symbol.asyncDispose]: dispose,
+				}),
+			},
+			request(),
+		);
+		{
+			await using tx = await tracked.toolkit.startTransaction();
+			await tx.media.getSingle({ id: 7 });
+		}
+		expect(dispose).toHaveBeenCalledOnce();
+		expect(await tracked.tokens()).toHaveProperty("content-media");
+	});
+
 	test("go stale when the site cache is cleared, even without content reads", async () => {
 		const tracked = await trackContentReads(toolkit, request());
 		store.set("robots", {

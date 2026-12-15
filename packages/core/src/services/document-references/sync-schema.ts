@@ -13,9 +13,7 @@ const isBrickTableName = (name: string): name is LucidBrickTableName =>
 	name.split("__").length >= 3 &&
 	!name.endsWith("__ver");
 
-/** Schema changes can drop fields, tables or change how existing values are read.
- * Rebuild only at this boundary; mark new edges before removing the old generation.
- * A failed nontransactional migration keeps conservative old edges for a retry. */
+/** Rebuilds references after a schema change before removing the previous generation. */
 const syncSchema: ServiceFn<[CollectionSchema], undefined> = async (
 	context,
 	schema,

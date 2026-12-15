@@ -133,7 +133,7 @@ export type MigrationFn = (adapter: DatabaseAdapter) => Migration;
 export type ExternalMigration = {
 	/** Apply the migration. Throw on failure. */
 	up: (args: { context: ServiceContext; toolkit: Toolkit }) => Promise<void>;
-	/** Reverse the migration when rollback is supported. */
+	/** Reverses the migration when provided. */
 	down?: (args: { context: ServiceContext; toolkit: Toolkit }) => Promise<void>;
 };
 

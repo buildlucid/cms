@@ -93,7 +93,18 @@ export interface ToolkitServices {}
 /** Core helpers and any configured plugin services bound to a service context. */
 export type Toolkit = CoreToolkit &
 	Partial<ToolkitServices> & {
-		/** Starts a transaction or savepoint. Use `await using` and commit only after checking each result. */
+		/**
+		 * Starts a transaction or savepoint. Use only the returned toolkit until it closes.
+		 * With `await using`, returning early rolls back uncommitted writes.
+		 *
+		 * @example
+		 * ```ts
+		 * await using tx = await toolkit.startTransaction();
+		 * const saved = await tx.documents.createSingle(input);
+		 * if (saved.error) return saved;
+		 * await tx.commit();
+		 * ```
+		 */
 		startTransaction(): Promise<ToolkitTransaction>;
 	};
 

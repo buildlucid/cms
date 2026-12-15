@@ -35,7 +35,7 @@ const startRoot = async (context: ServiceContext) => {
 	};
 };
 
-/** Starts a transaction or savepoint. Use `await using` to roll back on early return. */
+/** Use `tx.context` until commit or rollback. With `await using`, an early return rolls back. */
 export const startTransaction = async (context: ServiceContext) => {
 	const transaction = context.db.isTransaction
 		? await startSavepoint(context)

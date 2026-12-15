@@ -2,9 +2,9 @@ import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, expect, test } from "vitest";
 import defineAgent from "../../../libs/agent/define-agent.js";
 import Migration00000014 from "../../../libs/db/migrations/00000014-agent.js";
-import { copy, createTranslationStore } from "../../../libs/i18n/index.js";
+import { createTranslationStore } from "../../../libs/i18n/index.js";
 import createServiceContext from "../../../utils/services/create-service-context.js";
-import { transactional } from "../../../utils/services/transactions/index.js";
+import { startTransaction } from "../../../utils/services/transactions/index.js";
 import type { ServiceContext } from "../../../utils/services/types.js";
 import getTestConfig from "../../../utils/test-helpers/get-test-config.js";
 import insertConversation from "../../agent/helpers/insert-conversation.js";
@@ -220,24 +220,26 @@ test("groups requests into sessions and links chats only for their owner", async
 	);
 });
 
-test("keeps a charged generation's record when its transaction rolls back", async () => {
-	const sessionId = randomUUID();
-	const result = await transactional(async (transaction) => {
-		await storeImage(sessionId, "6", transaction);
-		return {
-			error: {
-				status: 400,
-				message: copy("server:core.errors.default.message"),
-			},
-			data: undefined,
-		};
-	})(context);
-	expect(result.error).toBeDefined();
+test.each(["transaction", "savepoint"])(
+	"keeps a charged generation when a %s rolls back",
+	async (scope) => {
+		const sessionId = randomUUID();
+		await using tx = await startTransaction(context);
+		if (scope === "savepoint") {
+			await using child = await startTransaction(tx.context);
+			await storeImage(sessionId, "6", child.context);
+			await child.rollback();
+			await tx.commit();
+		} else {
+			await storeImage(sessionId, "6", tx.context);
+			await tx.rollback();
+		}
 
-	const session = await getSession(context, {
-		type: "media-image",
-		id: sessionId,
-		viewerId: ownerId,
-	});
-	expect(session.data).toMatchObject({ credits: 6, requests: { total: 1 } });
-});
+		const session = await getSession(context, {
+			type: "media-image",
+			id: sessionId,
+			viewerId: ownerId,
+		});
+		expect(session.data).toMatchObject({ credits: 6, requests: { total: 1 } });
+	},
+);

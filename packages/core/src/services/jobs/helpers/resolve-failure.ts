@@ -7,7 +7,7 @@ import { jobFailedNotification } from "../notifications/job-failed.js";
 import { jobNotificationKeys } from "../notifications/keys.js";
 import notifiesOnFailure from "./notifies-on-failure.js";
 
-const notify = transactional(resolveNotification, { isolate: true });
+const resolve = transactional(resolveNotification, { isolate: true });
 
 /**
  * Resolves failure notifications for a completed job name so later failures notify users again.
@@ -19,7 +19,7 @@ const resolveFailure = async (
 ) => {
 	if (!notifiesOnFailure(context, job)) return;
 
-	const resolved = await notify(context, {
+	const resolved = await resolve(context, {
 		definition: jobFailedNotification,
 		key: jobNotificationKeys.failed(job.job_key),
 	}).catch((error: unknown) => ({ error, data: undefined }));

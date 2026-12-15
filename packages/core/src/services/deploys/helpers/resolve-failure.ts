@@ -6,14 +6,14 @@ import resolveNotification from "../../notifications/resolve.js";
 import { deployFailedNotification } from "../notifications/deploy-failed.js";
 import { deployNotificationKeys } from "../notifications/keys.js";
 
-const notify = transactional(resolveNotification, { isolate: true });
+const resolve = transactional(resolveNotification, { isolate: true });
 
 /**
  * Resolves a deploy's failure notification once a run gets through, so the next failure notifies again.
  * @remarks Notification errors only log.
  */
 const resolveFailure = async (context: ServiceContext, deployKey: string) => {
-	const resolved = await notify(context, {
+	const resolved = await resolve(context, {
 		definition: deployFailedNotification,
 		key: deployNotificationKeys.failed(deployKey),
 	}).catch((error: unknown) => ({ error, data: undefined }));

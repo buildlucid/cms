@@ -1,10 +1,13 @@
-import { afterAll, beforeAll, expect, test, vi } from "vitest";
+import { afterAll, assert, beforeAll, expect, test, vi } from "vitest";
 import z from "zod";
+import { LucidError } from "../../utils/errors/index.js";
 import {
 	createJobsContext,
 	createTestQueueAdapter,
 } from "../../utils/test-helpers/create-jobs-context.js";
+import createMemoryStorage from "../../utils/test-helpers/create-memory-storage.js";
 import getTestConfig from "../../utils/test-helpers/get-test-config.js";
+import defineHook from "../hooks/define-hook.js";
 import defineJob from "../jobs/define-job.js";
 import createToolkit from "./create-toolkit.js";
 import defineToolkit from "./define-toolkit.js";
@@ -77,6 +80,59 @@ test("plugin writes and jobs commit together and uncommitted work rolls back", a
 		.select("job_id")
 		.execute();
 	expect(jobs).toHaveLength(1);
+});
+
+test("rejected uploads and replacements leave the original file intact when other work commits", async () => {
+	const context = await createJobsContext(fixture, {
+		jobs: [],
+		adapter: createTestQueueAdapter(),
+	});
+	const storage = createMemoryStorage();
+	const actor = { type: "system" } as const;
+	const file = {
+		fileName: "original.txt",
+		mimeType: "text/plain",
+		body: new TextEncoder().encode("original"),
+	};
+	const original = await createToolkit({
+		...context,
+		mediaStorage: [storage],
+	}).media.uploadFile({ actor, file });
+	assert(original.data, JSON.stringify(original.error));
+	const row = await context.db.kysely
+		.selectFrom("lucid_media")
+		.select("key")
+		.executeTakeFirstOrThrow();
+
+	const reject = () => {
+		throw new LucidError({ status: 409, message: "Rejected by hook" });
+	};
+	const toolkit = createToolkit({
+		...context,
+		mediaStorage: [storage],
+		config: {
+			...context.config,
+			hooks: [
+				defineHook({ service: "media", event: "afterCreate", handler: reject }),
+				defineHook({ service: "media", event: "afterUpdate", handler: reject }),
+			],
+		},
+	});
+	await using tx = await toolkit.startTransaction();
+	const upload = await tx.media.uploadFile({ actor, file });
+	expect(upload.error?.status).toBe(409);
+	const replacement = await tx.media.replaceFile({
+		actor,
+		file,
+		id: original.data.id,
+	});
+	expect(replacement.error?.status).toBe(409);
+	await tx.commit();
+
+	expect(
+		await context.db.kysely.selectFrom("lucid_media").select("key").execute(),
+	).toEqual([row]);
+	expect((await storage.getMeta(context, row)).error).toBeUndefined();
 });
 
 test("a plugin factory failure releases the transaction", async () => {

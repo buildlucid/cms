@@ -611,4 +611,4 @@ const updateSingle: ServiceFn<
 	};
 };
 
-export default transactional(updateSingle);
+export default transactional(updateSingle, { isolate: true });

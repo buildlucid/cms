@@ -95,4 +95,4 @@ const createSingle: ServiceFn<
 	}
 };
 
-export default transactional(createSingle);
+export default transactional(createSingle, { isolate: true });

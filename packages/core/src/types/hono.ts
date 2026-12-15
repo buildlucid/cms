@@ -115,6 +115,8 @@ export type LucidExecutionContext = {
 export type LucidHonoVariables = {
 	config: ResolvedLucidConfig;
 	db: LucidDatabase;
+	/** The same connection without the request's Server-Timing counter. */
+	untimedDb?: LucidDatabase;
 	translationStore: TranslationStore;
 	runtimeContext: AdapterRuntimeContext;
 	queue: QueueAdapterInstance;

@@ -200,14 +200,16 @@ const externalAuthentication = (options?: ExternalAuthenticationOptions) =>
 			lastUsedAt === null ||
 			Date.now() - new Date(lastUsedAt).getTime() >= LAST_USED_INTERVAL_MS;
 		if (recordUse && !lastUsedWrites.isPaused()) {
+			//* Background writes don't contribute to the response's query count.
+			const background = { ...context, db: c.get("untimedDb") ?? context.db };
 			const lastUsed =
 				externalAuth.credential.type === "api-key"
-					? integrationServices.updateLastUsed(context, {
+					? integrationServices.updateLastUsed(background, {
 							id: externalAuth.credential.integrationId,
 							ipAddress: getClientAddress(c),
 							userAgent,
 						})
-					: oauthServices.updateLastUsed(context, {
+					: oauthServices.updateLastUsed(background, {
 							id: externalAuth.credential.grantId,
 							ipAddress: getClientAddress(c),
 							userAgent,

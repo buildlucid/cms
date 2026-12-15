@@ -13,7 +13,9 @@ const serverTiming = createMiddleware(async (c: LucidHonoContext, next) => {
 	}
 
 	const queries = new QueryCountPlugin();
-	c.set("db", c.get("db").withPlugin(queries));
+	const db = c.get("db");
+	c.set("untimedDb", db);
+	c.set("db", db.withPlugin(queries));
 	await next();
 	if (c.get("sharedCachePolicy")) return;
 

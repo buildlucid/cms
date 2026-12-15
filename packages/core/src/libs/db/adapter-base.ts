@@ -3,7 +3,7 @@ import type { jsonArrayFrom } from "kysely/helpers/sqlite";
 import {
 	type Migration,
 	type MigrationResultSet,
-	Migrator,
+	type Migrator,
 } from "kysely/migration";
 import constants from "../../constants/constants.js";
 import { LucidError } from "../../utils/errors/index.js";
@@ -12,8 +12,7 @@ import { translate } from "../i18n/index.js";
 import logger from "../logger/index.js";
 import type { PackageInfo } from "../package-updates/types.js";
 import type { EnvironmentVariables } from "../runtime/types.js";
-import createToolkit from "../toolkit/create-toolkit.js";
-import createLucidDatabase from "./create-lucid-database.js";
+import LucidMigrator from "./lucid-migrator.js";
 // Migrations
 import Migration00000001 from "./migrations/00000001-locales.js";
 import Migration00000002 from "./migrations/00000002-options.js";
@@ -237,20 +236,17 @@ export default abstract class DatabaseAdapter {
 		context?: ServiceContext,
 	): Promise<Migrator> {
 		const status = await this.getMigrationStatus(connection.client);
-		const migrations = this.createMigrations(status.retired, context);
-
-		return new Migrator({
-			db: connection.client,
-			provider: {
-				async getMigrations() {
-					return migrations;
-				},
-			},
-			migrationTableName: constants.db.migrationTable,
-			migrationLockTableName: constants.db.migrationLockTable,
-			//* a future core migration is allowed to sort before an already executed external migration
-			allowUnorderedMigrations: true,
-		});
+		const migrations = this.coreMigrations;
+		//* Keep retired migrations in the history so installing a plugin again doesn't rerun them.
+		for (const name of status.retired) {
+			migrations[name] = { up: async () => {} };
+		}
+		return new LucidMigrator(
+			connection,
+			migrations,
+			this.externalMigrations,
+			context,
+		);
 	}
 
 	private handleMigrationResult({ error, results }: MigrationResultSet) {
@@ -349,89 +345,6 @@ export default abstract class DatabaseAdapter {
 				constants.db.externalMigrationKeyRegex.test(name),
 			),
 		};
-	}
-
-	/**
-	 * Builds Kysely migrations from core definitions and the context-aware
-	 * external definitions registered for this config. Retired migrations get
-	 * an empty placeholder, so removing a plugin doesn't break the history and
-	 * adding it back doesn't run its migrations twice.
-	 */
-	private createMigrations(
-		retired: string[],
-		context?: ServiceContext,
-	): Record<string, Migration> {
-		const migrations = this.coreMigrations;
-		for (const name of retired) {
-			migrations[name] = { up: async () => {} };
-		}
-
-		for (const [name, migration] of Object.entries(this.externalMigrations)) {
-			const down = migration.down;
-			migrations[name] = {
-				up: async (db) => {
-					if (!context) {
-						throw new LucidError({
-							message: `A service context is required to execute external migration "${name}".`,
-						});
-					}
-					const migrationContext = context;
-
-					return this.runExternalMigration(db as KyselyDb, (database) => {
-						const scoped: ServiceContext = {
-							...migrationContext,
-							db: createLucidDatabase({
-								client: database,
-								adapter: this,
-								registry: migrationContext.db.tables,
-							}),
-						};
-						return migration.up({
-							context: scoped,
-							toolkit: createToolkit(scoped),
-						});
-					});
-				},
-				down: down
-					? async (db) => {
-							if (!context) {
-								throw new LucidError({
-									message: `A service context is required to execute external migration "${name}".`,
-								});
-							}
-							const migrationContext = context;
-
-							return this.runExternalMigration(db as KyselyDb, (database) => {
-								const scoped: ServiceContext = {
-									...migrationContext,
-									db: createLucidDatabase({
-										client: database,
-										adapter: this,
-										registry: migrationContext.db.tables,
-									}),
-								};
-								return down({
-									context: scoped,
-									toolkit: createToolkit(scoped),
-								});
-							});
-						}
-					: undefined,
-			};
-		}
-
-		return migrations;
-	}
-
-	/**
-	 * Ensures external migrations are transactional, including SQLite and libSQL where Kysely does
-	 * not open a transaction.
-	 */
-	private runExternalMigration(
-		db: KyselyDb,
-		run: (database: KyselyDb) => Promise<void>,
-	): Promise<void> {
-		return db.isTransaction ? run(db) : db.transaction().execute(run);
 	}
 
 	/** Core migration definitions keyed in their fixed execution order. */

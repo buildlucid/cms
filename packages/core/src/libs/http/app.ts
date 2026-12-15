@@ -21,7 +21,7 @@ import {
 import type LucidDatabase from "../db/client/lucid-database.js";
 import { createTranslator, resolveInterfaceLocale } from "../i18n/index.js";
 import type { TranslationStore } from "../i18n/types.js";
-import logger, { destroyLogger } from "../logger/index.js";
+import logger from "../logger/index.js";
 import requestIdStorage from "../logger/request-id-storage.js";
 import type { LucidAdapterInstances } from "../runtime/create-lucid-adapters.js";
 import type { AdapterRuntimeContext } from "../runtime/types.js";
@@ -34,9 +34,7 @@ import serverTiming from "./middleware/server-timing.js";
 import createDocumentHandler from "./openapi/create-document-handler.js";
 import contentRoleRoutes from "./routes/content-role.js";
 import routes from "./routes/index.js";
-import type { HttpExtension } from "./types.js";
-import contentRoleChecks from "./utils/content-role-checks.js";
-import featureSupportChecks from "./utils/feature-support-checks.js";
+import type { HttpExtension, HttpExtensionPhase } from "./types.js";
 import getSecurityHeaders from "./utils/get-security-headers.js";
 import registerCustomRoutes from "./utils/register-custom-routes.js";
 import runHttpExtensions from "./utils/run-http-extensions.js";
@@ -74,20 +72,29 @@ const createInvocationBindings = (
 	return bindings;
 };
 
-/**
- * The entry point for creating the Hono app.
- */
+/** Registers the host's HTTP routes once, on its first request. */
 const createApp = async (props: {
 	config: ResolvedLucidConfig;
 	translationStore: TranslationStore;
 	runtimeContext: AdapterRuntimeContext;
 	adapters: LucidAdapterInstances;
-	env?: EnvironmentVariables;
 	http?: {
 		extensions?: HttpExtension[];
 	};
 }) => {
 	const app = new Hono<LucidHonoGeneric>();
+	const runtimeExtensions = props.http?.extensions ?? [];
+	const projectExtensions = props.config.http.extensions;
+	const register = (phase: HttpExtensionPhase) =>
+		runHttpExtensions({
+			app,
+			config: props.config,
+			phase,
+			extensions:
+				phase === "beforeMiddleware"
+					? [...runtimeExtensions, ...projectExtensions]
+					: [...projectExtensions, ...runtimeExtensions],
+		});
 	app
 		.use(
 			requestId({
@@ -98,15 +105,7 @@ const createApp = async (props: {
 		//* before extensions, so a response one sends early still gets it
 		.use(defaultCacheControl);
 
-	await runHttpExtensions({
-		app,
-		config: props.config,
-		phase: "beforeMiddleware",
-		extensions: [
-			...(props.http?.extensions ?? []),
-			...props.config.http.extensions,
-		],
-	});
+	await register("beforeMiddleware");
 
 	app
 		.use(logRoute)
@@ -254,121 +253,62 @@ const createApp = async (props: {
 			return c.text(translate("server:core.pages.not.found"));
 		});
 
-	//* HTTP extensions
-	try {
-		registerCustomRoutes(app, props.config.http.routes);
+	registerCustomRoutes(app, props.config.http.routes);
+	await register("afterRoutes");
 
-		await runHttpExtensions({
-			app,
-			config: props.config,
-			phase: "afterRoutes",
-			extensions: [
-				...props.config.http.extensions,
-				...(props.http?.extensions ?? []),
-			],
-		});
-
-		if (props.config.http.docs?.enabled) {
-			app.get(
-				`${constants.paths.api}/openapi`,
-				createDocumentHandler(app, props.config),
-			);
-			app.get(
-				constants.openApiDocsRoute,
-				Scalar({
-					url: `${constants.paths.api}/openapi`,
-					pageTitle: "Lucid CMS API",
-					//* pinned, so a new Scalar release can't change the docs without an update here
-					bundle:
-						"https://cdn.jsdelivr.net/npm/@scalar/api-reference@1.78.0/esm.js",
-					theme: "saturn",
-					showDeveloperTools: "never",
-					defaultHttpClient: {
-						targetKey: "node",
-						clientKey: "fetch",
-					},
-				}),
-			);
-		}
-
-		await runHttpExtensions({
-			app,
-			config: props.config,
-			phase: "afterSetup",
-			extensions: [
-				...props.config.http.extensions,
-				...(props.http?.extensions ?? []),
-			],
-		});
-
-		await runHttpExtensions({
-			app,
-			config: props.config,
-			phase: "fallback",
-			extensions: [
-				...props.config.http.extensions,
-				...(props.http?.extensions ?? []),
-			],
-		});
-	} catch (error) {
-		await destroyLogger();
-		throw error;
+	if (props.config.http.docs?.enabled) {
+		app.get(
+			`${constants.paths.api}/openapi`,
+			createDocumentHandler(app, props.config),
+		);
+		app.get(
+			constants.openApiDocsRoute,
+			Scalar({
+				url: `${constants.paths.api}/openapi`,
+				pageTitle: "Lucid CMS API",
+				//* pinned, so a new Scalar release can't change the docs without an update here
+				bundle:
+					"https://cdn.jsdelivr.net/npm/@scalar/api-reference@1.78.0/esm.js",
+				theme: "saturn",
+				showDeveloperTools: "never",
+				defaultHttpClient: {
+					targetKey: "node",
+					clientKey: "fetch",
+				},
+			}),
+		);
 	}
 
-	const supportChecksRes = featureSupportChecks(
-		{
-			queue: props.adapters.queue.key,
-			kv: props.adapters.kv.key,
-			mediaStorage: props.adapters.mediaStorage.map((adapter) => adapter.key),
-			mediaDelivery: props.adapters.mediaDelivery.key,
-			email: props.adapters.email.key,
-			database: props.config.db.adapter,
-			cdn: props.adapters.cdn?.key ?? null,
-			captcha: props.adapters.captcha?.key ?? null,
-		},
-		props.runtimeContext.support,
-	);
-	contentRoleChecks(props.config, props.adapters);
+	await register("afterSetup");
+	await register("fallback");
 
-	let destroyPromise: Promise<void> | undefined;
-
-	return {
-		handle: (options: {
-			request: Request;
-			db: LucidDatabase;
-			env?: EnvironmentVariables;
-			executionContext: LucidExecutionContext & {
-				props?: unknown;
-				exports?: unknown;
-			};
-			requestBindings?: object;
-		}) =>
-			app.fetch(
-				options.request,
-				createInvocationBindings(
-					{
-						db: options.db,
-						env: options.env,
-						executionContext: options.executionContext,
-					},
-					options.requestBindings,
-				),
+	return (options: {
+		request: Request;
+		db: LucidDatabase;
+		env?: EnvironmentVariables;
+		executionContext: LucidExecutionContext & {
+			props?: unknown;
+			exports?: unknown;
+		};
+		requestBindings?: object;
+	}) =>
+		app.fetch(
+			options.request,
+			createInvocationBindings(
 				{
-					...options.executionContext,
-					passThroughOnException:
-						options.executionContext.passThroughOnException ?? (() => {}),
-					props: options.executionContext.props,
+					db: options.db,
+					env: options.env,
+					executionContext: options.executionContext,
 				},
+				options.requestBindings,
 			),
-		issues: supportChecksRes.issues,
-		destroy: () => {
-			destroyPromise ??= (async () => {
-				await destroyLogger();
-			})();
-
-			return destroyPromise;
-		},
-	};
+			{
+				...options.executionContext,
+				passThroughOnException:
+					options.executionContext.passThroughOnException ?? (() => {}),
+				props: options.executionContext.props,
+			},
+		);
 };
 
 export default createApp;

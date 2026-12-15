@@ -2,6 +2,7 @@ import { afterEach, expect, test, vi } from "vitest";
 import logger, {
 	destroyLogger,
 	initializeLogger,
+	registerHostLogger,
 	startLoggerBuffering,
 	stopLoggerBuffering,
 } from "./index.js";
@@ -25,6 +26,22 @@ test("buffered entries keep the configured level after the transport is destroye
 
 	expect(warn).not.toHaveBeenCalled();
 	expect(error).toHaveBeenCalledTimes(1);
+});
+
+test("closing a previous host preserves the live logger and shared transports", async () => {
+	const first = { write: vi.fn(), destroy: vi.fn() };
+	const next = { write: vi.fn(), destroy: vi.fn() };
+	const closeFirst = registerHostLogger({ transport: first });
+	const closeNext = registerHostLogger({ transport: next });
+	await closeFirst();
+	logger.info({ message: "Ready" });
+	expect(first.destroy).toHaveBeenCalledOnce();
+	expect(next.write).toHaveBeenCalledOnce();
+	const closeShared = registerHostLogger({ transport: next });
+	await closeShared();
+	expect(next.destroy).not.toHaveBeenCalled();
+	await closeNext();
+	expect(next.destroy).toHaveBeenCalledOnce();
 });
 
 test("entries logged while a request is handled carry its ID", async () => {

@@ -10,26 +10,27 @@ import type {
 	ServiceContext,
 } from "../../utils/services/types.js";
 import { resolveConfigDefinition } from "../config/resolve-config-definition.js";
-import type LucidDatabase from "../db/client/lucid-database.js";
 import type TableRegistry from "../db/client/table/registry.js";
 import createLucidDatabase from "../db/create-lucid-database.js";
 import createLucidTableRegistry from "../db/create-lucid-table-registry.js";
 import type { DatabaseConnection } from "../db/types.js";
-import createApp from "../http/app.js";
 import type { HttpExtension } from "../http/types.js";
 import prepareTranslations from "../i18n/prepare-translations.js";
 import { setProjectTranslations } from "../i18n/translate.js";
 import type { TranslationBundles, TranslationStore } from "../i18n/types.js";
-import logger from "../logger/index.js";
+import logger, { registerHostLogger } from "../logger/index.js";
 import type { LoggerOverride } from "../logger/types.js";
 import type { StandardSchemaV1 } from "../standard-schema/types.js";
 import createToolkit from "../toolkit/create-toolkit.js";
 import type { Toolkit } from "../toolkit/types.js";
+import contentRoleChecks from "./content-role-checks.js";
 import createLucidAdapters, {
 	type LucidAdapterDefaults,
 	type LucidAdapterInstances,
 	type LucidAdapterOverrides,
+	type LucidAdapters,
 } from "./create-lucid-adapters.js";
+import featureSupportChecks from "./feature-support-checks.js";
 import parseEnv from "./parse-env.js";
 import parseExecutionContext from "./parse-execution-context.js";
 import type {
@@ -52,7 +53,7 @@ type CreateLucidHostSharedOptions = {
 	};
 	/** Determines who owns live database connections created by this host. */
 	databaseScope: DatabaseConnectionScope;
-	/** Replaces the config's logger when this host resolves its config. */
+	/** Overrides the logger for the lifetime of this host. */
 	logger?: LoggerOverride;
 };
 
@@ -97,19 +98,23 @@ export type LucidInvocation = {
 export type LucidHost = {
 	config: ResolvedLucidConfig;
 	env?: EnvironmentVariables;
+	/** Parses event bindings once for tasks and invocations sharing the same environment. */
+	resolveEnv(
+		rawEnv?: Record<string, unknown>,
+	): EnvironmentVariables | undefined;
 	runtimeContext: AdapterRuntimeContext;
 	adapterKeys: AdapterKeys;
 	/** The host's initialized adapters, which it destroys with itself. */
 	adapters: LucidAdapterInstances;
 	translationStore: TranslationStore;
-	issues: Awaited<ReturnType<typeof createApp>>["issues"];
+	issues: ReturnType<typeof featureSupportChecks>["issues"];
 	createInvocation(options?: {
 		env?: Record<string, unknown>;
 	}): LucidInvocation;
 	destroy(): Promise<void>;
 };
 
-/** Creates a fully initialized application host with explicit invocation lifecycles. */
+/** Initializes the project's adapters and leaves HTTP setup to the first request. */
 const createLucidHost = async (
 	options: CreateLucidHostOptions,
 ): Promise<LucidHost> => {
@@ -125,10 +130,7 @@ const createLucidHost = async (
 					envSchema: options.envSchema,
 					env: options.env,
 					meta: options.meta,
-					processConfigOptions: {
-						skipValidation: true,
-						logger: options.logger,
-					},
+					processConfigOptions: { skipValidation: true },
 				});
 
 	//* a server only reports on external migrations, so it needs their keys and not their code
@@ -147,9 +149,7 @@ const createLucidHost = async (
 		if (resolved.rawEnv) invocationEnvs.set(resolved.rawEnv, resolved.env);
 	}
 
-	const resolveInvocationEnv = (
-		rawEnv: Record<string, unknown> | undefined,
-	) => {
+	const resolveEnv = (rawEnv?: Record<string, unknown>) => {
 		if (!rawEnv) return resolved.env;
 
 		const cached = invocationEnvs.get(rawEnv);
@@ -176,45 +176,65 @@ const createLucidHost = async (
 						bundles: options.translationBundles,
 					})
 				).translationStore;
-	setProjectTranslations(translationStore);
-
-	const adapters = await createLucidAdapters({
-		config: resolved.config,
-		env: resolved.env,
-		runtimeContext: options.runtimeContext,
-		overrides: options.adapterOverrides,
-		defaults: options.adapterDefaults,
+	const releaseTranslations = setProjectTranslations(translationStore);
+	const releaseLogger = registerHostLogger({
+		transport: options.logger?.transport ?? resolved.config.logger.transport,
+		level: options.logger?.level ?? resolved.config.logger.level,
 	});
-	let app: Awaited<ReturnType<typeof createApp>>;
 
+	let adapters: LucidAdapters | undefined;
+	let adapterKeys: AdapterKeys;
+	let issues: LucidHost["issues"];
 	try {
-		app = await createApp({
+		adapters = await createLucidAdapters({
+			config: resolved.config,
+			env: resolved.env,
+			runtimeContext: options.runtimeContext,
+			overrides: options.adapterOverrides,
+			defaults: options.adapterDefaults,
+		});
+		adapterKeys = {
+			queue: adapters.instances.queue.key,
+			kv: adapters.instances.kv.key,
+			mediaStorage: adapters.instances.mediaStorage.map(
+				(adapter) => adapter.key,
+			),
+			mediaDelivery: adapters.instances.mediaDelivery.key,
+			email: adapters.instances.email.key,
+			database: resolved.config.db.adapter,
+			cdn: adapters.instances.cdn?.key ?? null,
+			captcha: adapters.instances.captcha?.key ?? null,
+		};
+		issues = featureSupportChecks(
+			adapterKeys,
+			options.runtimeContext.support,
+		).issues;
+		contentRoleChecks(resolved.config, adapters.instances);
+	} catch (error) {
+		await adapters?.destroy();
+		releaseTranslations();
+		await releaseLogger();
+		throw error;
+	}
+
+	const loadApp = async () => {
+		const { default: createApp } = await import("../http/app.js");
+		return createApp({
 			config: resolved.config,
 			translationStore,
-			env: resolved.env,
 			runtimeContext: options.runtimeContext,
 			adapters: adapters.instances,
 			http: options.http,
 		});
-	} catch (error) {
-		await adapters.destroy();
-		throw error;
-	}
+	};
 
-	let runtimeDatabasePromise: Promise<DatabaseConnection> | undefined;
-	let runtimeLucidDatabasePromise: Promise<LucidDatabase> | undefined;
+	let app: ReturnType<typeof loadApp> | undefined;
 	let tableRegistry: TableRegistry | undefined;
 	let destroyed = false;
 	let destroyPromise: Promise<void> | undefined;
 	const activeInvocations = new Set<LucidInvocation>();
 
-	const createDatabase = (env?: EnvironmentVariables) =>
-		resolved.config.db.connect(env ?? {});
-
-	const destroyDatabase = async (pending?: Promise<DatabaseConnection>) => {
-		//* The caller has already received any error opening the connection.
-		const database = await pending?.catch(() => undefined);
-		if (!database) return;
+	const closeDatabase = async (database: DatabaseConnection) => {
 		try {
 			await database.destroy();
 		} catch (error) {
@@ -230,67 +250,62 @@ const createLucidHost = async (
 		}
 	};
 
-	//* Share table metadata across per-request connections.
-	const bindLucidDatabase = (database: DatabaseConnection) => {
+	/** Connections share table metadata, but each has its own bound query client. */
+	const openDatabase = async (env?: EnvironmentVariables) => {
 		tableRegistry ??= createLucidTableRegistry({
 			adapter: resolved.config.db,
 			collections: resolved.config.collections,
 			tables: resolved.config.tables,
 		});
 
-		return createLucidDatabase({
-			client: database.client,
-			getPoolStats: database.getPoolStats,
-			adapter: resolved.config.db,
-			registry: tableRegistry,
-		});
-	};
-
-	const getRuntimeDatabase = () => {
-		if (!runtimeDatabasePromise) {
-			runtimeDatabasePromise = Promise.resolve(
-				createDatabase(resolved.env),
-			).catch((error) => {
-				runtimeDatabasePromise = undefined;
-				throw error;
+		const database = await resolved.config.db.connect(env ?? {});
+		try {
+			const db = createLucidDatabase({
+				client: database.client,
+				getPoolStats: database.getPoolStats,
+				adapter: resolved.config.db,
+				registry: tableRegistry,
 			});
+			return { database, db };
+		} catch (error) {
+			await closeDatabase(database);
+			throw error;
 		}
-
-		return runtimeDatabasePromise;
 	};
 
-	const getRuntimeLucidDatabase = () => {
-		if (!runtimeLucidDatabasePromise) {
-			runtimeLucidDatabasePromise = getRuntimeDatabase()
-				.then(bindLucidDatabase)
-				.catch((error) => {
-					runtimeLucidDatabasePromise = undefined;
+	/** The host or invocation that owns this scope shares one opening attempt across callers. */
+	const createDatabaseScope = (env?: EnvironmentVariables) => {
+		let pending: ReturnType<typeof openDatabase> | undefined;
+		return {
+			get: () => {
+				pending ??= openDatabase(env).catch((error) => {
+					pending = undefined;
 					throw error;
 				});
-		}
-
-		return runtimeLucidDatabasePromise;
+				return pending;
+			},
+			destroy: async () => {
+				// The caller already received any error opening the connection.
+				const opened = await pending?.catch(() => undefined);
+				if (opened) await closeDatabase(opened.database);
+			},
+		};
 	};
+
+	const runtimeDatabase =
+		options.databaseScope === "runtime"
+			? createDatabaseScope(resolved.env)
+			: undefined;
 
 	return {
 		config: resolved.config,
 		env: resolved.env,
+		resolveEnv,
 		runtimeContext: options.runtimeContext,
-		adapterKeys: {
-			queue: adapters.instances.queue.key,
-			kv: adapters.instances.kv.key,
-			mediaStorage: adapters.instances.mediaStorage.map(
-				(adapter) => adapter.key,
-			),
-			mediaDelivery: adapters.instances.mediaDelivery.key,
-			email: adapters.instances.email.key,
-			database: resolved.config.db.adapter,
-			cdn: adapters.instances.cdn?.key ?? null,
-			captcha: adapters.instances.captcha?.key ?? null,
-		},
+		adapterKeys,
 		adapters: adapters.instances,
 		translationStore,
-		issues: app.issues,
+		issues,
 		createInvocation: (invocationOptions?: {
 			env?: Record<string, unknown>;
 		}): LucidInvocation => {
@@ -300,9 +315,8 @@ const createLucidHost = async (
 				});
 			}
 
-			const env = resolveInvocationEnv(invocationOptions?.env);
-			let invocationDatabasePromise: Promise<DatabaseConnection> | undefined;
-			let invocationLucidDatabasePromise: Promise<LucidDatabase> | undefined;
+			const env = resolveEnv(invocationOptions?.env);
+			const databaseScope = runtimeDatabase ?? createDatabaseScope(env);
 			let invocationDestroyed = false;
 			let invocationDestroyPromise: Promise<void> | undefined;
 			const backgroundTasks = new Set<Promise<void>>();
@@ -318,46 +332,13 @@ const createLucidHost = async (
 					});
 				}
 
-				if (options.databaseScope === "runtime") {
-					return getRuntimeDatabase();
-				}
-
-				if (!invocationDatabasePromise) {
-					invocationDatabasePromise = Promise.resolve(
-						createDatabase(env),
-					).catch((error) => {
-						invocationDatabasePromise = undefined;
-						throw error;
-					});
-				}
-
-				return invocationDatabasePromise;
-			};
-
-			const getLucidDatabase = () => {
-				if (options.databaseScope === "runtime") {
-					return getRuntimeLucidDatabase();
-				}
-
-				if (!invocationLucidDatabasePromise) {
-					invocationLucidDatabasePromise = getDatabase()
-						.then(bindLucidDatabase)
-						.catch((error) => {
-							invocationLucidDatabasePromise = undefined;
-							throw error;
-						});
-				}
-
-				return invocationLucidDatabasePromise;
+				return databaseScope.get();
 			};
 
 			const getServiceContext = async (
 				request?: CreateServiceContextOptions["request"],
 			): Promise<ServiceContext> => {
-				const [database, db] = await Promise.all([
-					getDatabase(),
-					getLucidDatabase(),
-				]);
+				const { database, db } = await getDatabase();
 
 				const context = createServiceContext({
 					config: resolved.config,
@@ -419,12 +400,21 @@ const createLucidHost = async (
 						});
 					}
 
-					const db = await getLucidDatabase();
 					const platformContext = parseExecutionContext(
 						handleOptions.executionContext,
 					);
+					if (!app) {
+						app = loadApp().catch((error) => {
+							app = undefined;
+							throw error;
+						});
+						// Shared setup must finish even if the first client disconnects. The request reports failures.
+						platformContext?.waitUntil(Promise.allSettled([app]));
+					}
+					const handle = await app;
+					const { db } = await getDatabase();
 
-					return app.handle({
+					return handle({
 						request: handleOptions.request,
 						db,
 						env,
@@ -445,7 +435,7 @@ const createLucidHost = async (
 
 							invocationDestroyed = true;
 							await transactions[Symbol.asyncDispose]();
-							await destroyDatabase(invocationDatabasePromise);
+							if (!runtimeDatabase) await databaseScope.destroy();
 						} finally {
 							activeInvocations.delete(invocation);
 						}
@@ -462,16 +452,16 @@ const createLucidHost = async (
 			destroyPromise ??= (async () => {
 				destroyed = true;
 
-				await Promise.allSettled(
-					Array.from(activeInvocations, (invocation) => invocation.destroy()),
-				);
-
-				await Promise.all([
-					adapters.destroy(),
-					destroyDatabase(runtimeDatabasePromise),
+				await Promise.allSettled([
+					app,
+					...Array.from(activeInvocations, (invocation) =>
+						invocation.destroy(),
+					),
 				]);
-				//* The app owns the logger used to report cleanup failures.
-				await app.destroy();
+
+				await Promise.all([adapters.destroy(), runtimeDatabase?.destroy()]);
+				releaseTranslations();
+				await releaseLogger();
 			})();
 
 			return destroyPromise;

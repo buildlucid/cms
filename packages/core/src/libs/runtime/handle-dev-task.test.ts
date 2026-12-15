@@ -13,6 +13,7 @@ const host = {} as unknown as LucidHost;
 const dev = { token: "task-token", migrations: [], seeds: [] };
 // Enough of a host for a task that doesn't connect to the database.
 const taskHost = {
+	resolveEnv: () => ({ port: 1234 }),
 	config: {
 		db: { registerExternalMigrations: () => {} },
 		migrations: [],
@@ -48,7 +49,10 @@ test("rejects task names Lucid doesn't have", async () => {
 	});
 });
 
-test("returns an empty result once the task's work is done", async () => {
+test("runs sync with the host's parsed environment without importing migrations", async () => {
+	const load = vi.fn(async () => {
+		throw new Error("Broken migration");
+	});
 	const response = await handleDevTask({
 		request: new Request(`http://localhost${constants.dev.taskPath}sync`, {
 			method: "POST",
@@ -56,10 +60,15 @@ test("returns an empty result once the task's work is done", async () => {
 			body: "{}",
 		}),
 		host: taskHost,
-		dev,
+		env: { port: "1234" },
+		dev: { ...dev, migrations: [{ path: "migration.ts", load }] },
 	});
 
-	expect(runSync).toHaveBeenCalledOnce();
+	expect(load).not.toHaveBeenCalled();
+	expect(runSync).toHaveBeenCalledWith(
+		expect.objectContaining({ env: { port: 1234 } }),
+		{},
+	);
 	expect(response?.status).toBe(200);
 	await expect(response?.json()).resolves.toEqual({});
 });

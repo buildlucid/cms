@@ -41,12 +41,8 @@ const verifyRegistration: ServiceFn<
 		};
 	}
 
-	// Defer WebAuthn loading until needed.
-	const [{ verifyRegistrationResponse }, { decodeClientDataJSON }] =
-		await Promise.all([
-			import("@simplewebauthn/server"),
-			import("@simplewebauthn/server/helpers"),
-		]);
+	const { verifyRegistrationResponse, decodeClientDataJSON } =
+		await import("./helpers/webauthn.js");
 
 	const PasskeyChallenges = new PasskeyChallengesRepository(context.db);
 	const Passkeys = new UserPasskeysRepository(context.db);

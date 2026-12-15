@@ -11,20 +11,6 @@ import type {
 export const node = (options?: NodeRuntimeOptionsValue): NodeRuntimeAdapter => {
 	let resolvedOptions: NodeRuntimeOptions | undefined =
 		typeof options === "function" ? undefined : options;
-	let optionsResolved = typeof options !== "function";
-
-	const resolveOptions = async (env: EnvironmentVariables) => {
-		if (optionsResolved) {
-			return;
-		}
-		if (typeof options !== "function") {
-			optionsResolved = true;
-			return;
-		}
-
-		resolvedOptions = await options(env);
-		optionsResolved = true;
-	};
 
 	return {
 		key: ADAPTER_KEY,
@@ -34,15 +20,14 @@ export const node = (options?: NodeRuntimeOptionsValue): NodeRuntimeAdapter => {
 		getEnvVars: async ({ logger }) => {
 			const { default: getEnvVars } =
 				await import("./services/get-env-vars.js");
-			const env = await getEnvVars({
-				logger,
-			});
-
-			await resolveOptions(env);
-			return env;
+			return getEnvVars({ logger });
 		},
 		getOptions: () => resolvedOptions,
-		resolveOptions,
+		resolveOptions: async (env: EnvironmentVariables) => {
+			if (typeof options === "function" && !resolvedOptions) {
+				resolvedOptions = await options(env);
+			}
+		},
 	};
 };
 

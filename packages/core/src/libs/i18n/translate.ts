@@ -13,15 +13,16 @@ const coreTranslationStore = createTranslationStore({
 	defaultLocale: "en",
 	bundles: {},
 });
-/** The running project's translations, plugins' included, once Lucid has started. */
-let projectTranslationStore: TranslationStore | undefined;
+const projects: { store: TranslationStore }[] = [];
 
-/**
- * Lets `translate` read the running project's translations, plugins' included, so their errors and
- * log messages read as text instead of keys. Lucid calls it once its runtime store is ready.
- */
+/** Global errors and logs use the most recently started host that's still running. */
 export const setProjectTranslations = (store: TranslationStore) => {
-	projectTranslationStore = store;
+	const project = { store };
+	projects.push(project);
+	return () => {
+		const index = projects.indexOf(project);
+		if (index !== -1) projects.splice(index, 1);
+	};
 };
 
 /**
@@ -95,7 +96,7 @@ export function translate(
 	value: string | TranslatableCopy | undefined,
 	options?: TranslateCopyOptions,
 ) {
-	return (projectTranslationStore ?? coreTranslationStore).copy(value, {
+	return (projects.at(-1)?.store ?? coreTranslationStore).copy(value, {
 		locale: options?.locale ?? "en",
 		options: {
 			data: options?.data,

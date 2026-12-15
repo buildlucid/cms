@@ -32,13 +32,8 @@ const createRegistrationOptions: ServiceFn<
 		};
 	}
 
-	// Defer WebAuthn loading until needed.
-	const [{ generateRegistrationOptions }, { isoBase64URL }] = await Promise.all(
-		[
-			import("@simplewebauthn/server"),
-			import("@simplewebauthn/server/helpers"),
-		],
-	);
+	const { generateRegistrationOptions, isoBase64URL } =
+		await import("./helpers/webauthn.js");
 
 	const Users = new UsersRepository(context.db);
 	const Passkeys = new UserPasskeysRepository(context.db);

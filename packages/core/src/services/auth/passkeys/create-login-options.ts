@@ -60,9 +60,8 @@ const createLoginOptions: ServiceFn<
 		};
 	}
 
-	// Defer WebAuthn loading until needed.
 	const { generateAuthenticationOptions } =
-		await import("@simplewebauthn/server");
+		await import("./helpers/webauthn.js");
 	const expiresInMs = constants.passkeys.challengeExpirationMinutes * 60_000;
 	const options = await generateAuthenticationOptions({
 		rpID: getRelyingParty(context).id,

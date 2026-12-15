@@ -32,16 +32,19 @@ const handleDevTask = async (props: {
 	}
 
 	const { config } = props.host;
-	const env = props.env ?? props.host.env;
 	let database: Promise<DatabaseConnection> | undefined;
 
 	try {
-		config.db.registerExternalMigrations(
-			collectExternalMigrations({
-				definitions: config.migrations,
-				modules: await loadDevModules(props.dev.migrations),
-			}),
-		);
+		const env = props.host.resolveEnv(props.env);
+		// Other tasks, including seed checks, only need the migration names registered by the host.
+		if (name === "migrate" || name.startsWith("migrate:")) {
+			config.db.registerExternalMigrations(
+				collectExternalMigrations({
+					definitions: config.migrations,
+					modules: await loadDevModules(props.dev.migrations),
+				}),
+			);
+		}
 
 		const result = await runtimeTasks[name].execute(
 			{

@@ -39,14 +39,8 @@ const login: ServiceFn<
 		};
 	}
 
-	// Defer WebAuthn loading until needed.
-	const [
-		{ verifyAuthenticationResponse },
-		{ decodeClientDataJSON, isoBase64URL },
-	] = await Promise.all([
-		import("@simplewebauthn/server"),
-		import("@simplewebauthn/server/helpers"),
-	]);
+	const { verifyAuthenticationResponse, decodeClientDataJSON, isoBase64URL } =
+		await import("./helpers/webauthn.js");
 
 	const PasskeyChallenges = new PasskeyChallengesRepository(context.db);
 	const Passkeys = new UserPasskeysRepository(context.db);

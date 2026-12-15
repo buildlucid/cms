@@ -1,10 +1,19 @@
 import { LucidError } from "@lucidcms/core/runtime";
-import type { LucidInvocation } from "@lucidcms/core/types";
+import type {
+	HostedLucid,
+	LucidInvocation,
+	Toolkit,
+} from "@lucidcms/core/types";
+import type { LucidAstroContext } from "../types.js";
 
 const invocationSymbol = Symbol.for("@lucidcms/astro:invocation");
 
 type InvocationLocals = {
-	[invocationSymbol]?: Promise<LucidInvocation>;
+	[invocationSymbol]?: {
+		invocation: Promise<LucidInvocation>;
+		/** Astro rewrites can replace the request while retaining the same locals. */
+		toolkits: WeakMap<Request, Promise<Toolkit>>;
+	};
 };
 
 /** Finished requests cannot start new invocations. */
@@ -18,14 +27,11 @@ const dropped =
 			})
 		: undefined;
 
-/** Creates or reuses the toolkit invocation on `Astro.locals`, keeping live resources within the current request. */
-export const getRequestInvocation = (
-	locals: object,
-	create: () => Promise<LucidInvocation>,
+/** Shares an invocation on Astro's locals and a toolkit between components reading the same request. */
+export const getRequestToolkit = (
+	{ locals, request }: LucidAstroContext,
+	host: Pick<HostedLucid, "createInvocation">,
 ) => {
-	const target = locals as InvocationLocals;
-	const existing = target[invocationSymbol];
-	if (existing) return existing;
 	if (finished.has(locals)) {
 		return Promise.reject(
 			new LucidError({
@@ -35,19 +41,32 @@ export const getRequestInvocation = (
 		);
 	}
 
-	const invocation = create();
-	Object.defineProperty(target, invocationSymbol, {
-		value: invocation,
-		configurable: true,
-	});
-	dropped?.register(locals, invocation, locals);
-	// A failed start isn't kept, so a later call in the request can try again.
-	invocation.catch(() => {
-		dropped?.unregister(locals);
-		delete target[invocationSymbol];
-	});
+	const target: InvocationLocals = locals;
+	let state = target[invocationSymbol];
+	if (!state) {
+		const invocation = host.createInvocation();
+		state = { invocation, toolkits: new WeakMap() };
+		Object.defineProperty(target, invocationSymbol, {
+			value: state,
+			configurable: true,
+		});
+		dropped?.register(locals, invocation, locals);
+		// A failed start can be retried, including by Astro's error page.
+		invocation.catch(() => {
+			if (target[invocationSymbol]?.invocation !== invocation) return;
+			dropped?.unregister(locals);
+			delete target[invocationSymbol];
+		});
+	}
 
-	return invocation;
+	const { invocation, toolkits } = state;
+	const existing = toolkits.get(request);
+	if (existing) return existing;
+
+	const toolkit = invocation.then((current) => current.getToolkit(request));
+	toolkits.set(request, toolkit);
+	toolkit.catch(() => toolkits.delete(request));
+	return toolkit;
 };
 
 /** Returns whether the current Astro request created an invocation. */
@@ -56,13 +75,13 @@ export const hasRequestInvocation = (locals: object) =>
 
 /** Destroys the invocation the current Astro request created, if any. */
 export const destroyRequestInvocation = async (locals: object) => {
-	const target = locals as InvocationLocals;
-	const invocation = target[invocationSymbol];
-	if (!invocation) return;
+	const target: InvocationLocals = locals;
+	const state = target[invocationSymbol];
+	if (!state) return;
 
 	dropped?.unregister(locals);
 	delete target[invocationSymbol];
-	await (await invocation.catch(() => undefined))?.destroy();
+	await (await state.invocation.catch(() => undefined))?.destroy();
 };
 
 /** Destroys the request's invocation once its response has finished, and stops components still rendering from starting another. */

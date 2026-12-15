@@ -6,6 +6,8 @@ import type { TranslationBundles, TranslationStore } from "./types.js";
 
 export type PrepareTranslationsResult = {
 	translationStore: TranslationStore;
+	/** Project and plugin overrides, without the core translations already in the runtime. */
+	translationBundles: TranslationBundles;
 };
 
 /** Loads or accepts merged translation bundles and creates the runtime store. */
@@ -14,17 +16,14 @@ const prepareTranslations = async (props: {
 	files?: ResourceFile[];
 	bundles?: TranslationBundles;
 }): Promise<PrepareTranslationsResult> => {
-	const translationStore = createTranslationStore({
-		defaultLocale: props.config.translations.defaultLocale,
-		bundles:
-			props.bundles ??
-			(await loadTranslationSources({
-				files: props.files,
-			})),
-	});
-
+	const translationBundles =
+		props.bundles ?? (await loadTranslationSources({ files: props.files }));
 	return {
-		translationStore,
+		translationBundles,
+		translationStore: createTranslationStore({
+			defaultLocale: props.config.translations.defaultLocale,
+			bundles: translationBundles,
+		}),
 	};
 };
 

@@ -14,6 +14,8 @@ import type DatabaseAdapter from "../db/adapter-base.js";
 import { defineTable } from "../db/client/table/definition.js";
 import type { DatabaseConnection } from "../db/types.js";
 import createHttpServiceContext from "../http/utils/create-service-context.js";
+import { translate } from "../i18n/index.js";
+import passthroughKvAdapter from "../kv/adapters/passthrough.js";
 import logger from "../logger/index.js";
 import { ExternalScopes } from "../permission/external-scopes.js";
 import type { QueueAdapterInstance } from "../queue/types.js";
@@ -26,6 +28,13 @@ const runtimeContext = {
 	compiled: false,
 	buildModule: null,
 	getConnectionInfo: () => ({}),
+};
+
+const runtimeWithNotice = {
+	...runtimeContext,
+	support: {
+		notices: { databaseAdapter: [{ key: "test", message: "Test adapter" }] },
+	},
 };
 
 type PluginMetadataRow = {
@@ -132,6 +141,7 @@ describe("createLucidHost database ownership", () => {
 
 			const nextBinding = { fetch: vi.fn() };
 			const nextEnv = { PORT: "6544", BINDING: nextBinding };
+			const taskEnv = host.resolveEnv(nextEnv);
 			const next = await host
 				.createInvocation({ env: nextEnv })
 				.getServiceContext();
@@ -139,6 +149,7 @@ describe("createLucidHost database ownership", () => {
 				.createInvocation({ env: nextEnv })
 				.getServiceContext();
 			expect(next.env?.PORT).toBe(6544);
+			expect(taskEnv).toBe(next.env);
 			expect(next.env?.BINDING).toBe(nextBinding);
 			expect(repeated.env).toBe(next.env);
 			expect(transform).toHaveBeenCalledTimes(2);
@@ -147,6 +158,32 @@ describe("createLucidHost database ownership", () => {
 		} finally {
 			await host.destroy();
 		}
+	});
+
+	test("closes a connection that failed to bind and retries on the next use", async () => {
+		const fixture = createFixture();
+		const failed = await fixture.connect();
+		vi.mocked(failed.client.withPlugin).mockImplementationOnce(() => {
+			throw new Error("Failed to bind");
+		});
+		fixture.connect.mockResolvedValueOnce(failed);
+		const host = await createLucidHost({
+			definition: fixture.definition,
+			runtimeContext,
+			databaseScope: "runtime",
+		});
+		try {
+			const invocation = host.createInvocation();
+			await expect(invocation.getServiceContext()).rejects.toThrow(
+				"Failed to bind",
+			);
+			expect(failed.destroy).toHaveBeenCalledOnce();
+			await expect(invocation.getServiceContext()).resolves.toBeDefined();
+		} finally {
+			await host.destroy();
+		}
+		expect(failed.destroy).toHaveBeenCalledOnce();
+		expect(fixture.connections[1]?.destroy).toHaveBeenCalledOnce();
 	});
 
 	test("creates and releases one database connection per invocation", async () => {
@@ -469,6 +506,80 @@ describe("createLucidHost database ownership", () => {
 		await expect(invocation.getToolkit()).rejects.toThrow(
 			"Cannot use a Lucid host after it has been destroyed.",
 		);
+	});
+
+	test.each(["primary", "content"] as const)(
+		"releases host resources when a %s adapter check fails",
+		async (role) => {
+			const { definition } = createFixture();
+			const destroy = vi.fn();
+			const transport = { write: vi.fn(), destroy: vi.fn() };
+			const warn = vi.spyOn(logger, "warn").mockImplementationOnce(() => {
+				throw new Error(translate("server:test.startup"));
+			});
+			try {
+				await expect(
+					createLucidHost({
+						definition: {
+							...definition,
+							config: () => ({ ...definition.config(), role }),
+						},
+						runtimeContext:
+							role === "primary" ? runtimeWithNotice : runtimeContext,
+						databaseScope: "runtime",
+						logger: { transport },
+						translationBundles: {
+							en: { server: { "test.startup": "Startup failed" } },
+						},
+						adapterOverrides: {
+							kv: {
+								...passthroughKvAdapter(),
+								local: true,
+								lifecycle: { destroy },
+							},
+						},
+					}),
+				).rejects.toThrow("Startup failed");
+				expect(destroy).toHaveBeenCalledOnce();
+				expect(transport.destroy).toHaveBeenCalledOnce();
+				expect(
+					translate("server:test.startup", { defaultMessage: "Closed" }),
+				).toBe("Closed");
+			} finally {
+				warn.mockRestore();
+			}
+		},
+	);
+
+	test("checks adapters before serving HTTP and shares route setup across concurrent requests", async () => {
+		const fixture = createFixture();
+		const register = vi
+			.fn()
+			.mockRejectedValueOnce(new Error("Failed to register"));
+		const host = await createLucidHost({
+			definition: fixture.definition,
+			databaseScope: "invocation",
+			runtimeContext: runtimeWithNotice,
+			http: { extensions: [{ key: "test", phase: "afterRoutes", register }] },
+		});
+		try {
+			expect(host.issues).toContainEqual(
+				expect.objectContaining({ key: "test", level: "notice" }),
+			);
+			await host.createInvocation().getToolkit();
+			expect(register).not.toHaveBeenCalled();
+
+			const request = () =>
+				host.createInvocation().handle({
+					request: new Request("http://localhost/api/health"),
+				});
+			await expect(request()).rejects.toThrow("Failed to register");
+			const responses = await Promise.all([request(), request()]);
+			expect(responses.map((response) => response.status)).toEqual([200, 200]);
+			expect(register).toHaveBeenCalledTimes(2);
+		} finally {
+			await host.destroy();
+		}
 	});
 
 	test("preserves request binding descriptors when handling a request", async () => {
@@ -934,8 +1045,13 @@ describe("createLucidHost background work", () => {
 				propsPreserved: true,
 				exportsPreserved: true,
 			});
-			expect(platformContext.waitUntil).toHaveBeenCalledOnce();
-			expect(platformContext.waitUntil.mock.contexts[0]).toBe(platformContext);
+			// The first request keeps shared HTTP registration alive independently of its own background work.
+			expect(platformContext.waitUntil).toHaveBeenCalledTimes(2);
+			expect(platformContext.waitUntil.mock.contexts).toEqual([
+				platformContext,
+				platformContext,
+			]);
+			await platformContext.waitUntil.mock.calls[0]?.[0];
 			expect(platformContext.passThroughOnException).toHaveBeenCalledOnce();
 			expect(platformContext.passThroughOnException.mock.contexts[0]).toBe(
 				platformContext,
@@ -946,7 +1062,7 @@ describe("createLucidHost background work", () => {
 			resume.resolve();
 			await destruction;
 			await expect(
-				platformContext.waitUntil.mock.calls[0]?.[0],
+				platformContext.waitUntil.mock.calls[1]?.[0],
 			).resolves.toBeUndefined();
 			expect(fixture.connections[0]?.destroy).toHaveBeenCalledOnce();
 		} finally {

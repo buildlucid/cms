@@ -17,8 +17,6 @@ import type DatabaseAdapter from "../db/adapter-base.js";
 import createDeployTriggerHooks from "../deploys/trigger-hooks.js";
 import getHookKind from "../hooks/get-hook-kind.js";
 import { getJobRegistry } from "../jobs/registry.js";
-import { initializeLogger } from "../logger/index.js";
-import type { LoggerOverride } from "../logger/types.js";
 import { getCapabilityRegistry } from "../permission/capabilities.js";
 import type { ConfigTransform } from "../runtime/types.js";
 import checkAdminRoutes from "./checks/check-admin-routes.js";
@@ -63,7 +61,6 @@ const processConfig = async (
 		mode?: "runtime" | "build";
 		resolvedDb?: DatabaseAdapter;
 		configure?: ConfigTransform;
-		logger?: LoggerOverride;
 	},
 ): Promise<ResolvedLucidConfig> => {
 	if (Object.hasOwn(config, "db")) {
@@ -249,11 +246,6 @@ const processConfig = async (
 
 		checkCollectionEnvironmentVersionMap(configRes);
 	}
-
-	await initializeLogger({
-		transport: options?.logger?.transport ?? configRes.logger.transport,
-		level: options?.logger?.level ?? configRes.logger.level,
-	});
 
 	return configRes;
 };

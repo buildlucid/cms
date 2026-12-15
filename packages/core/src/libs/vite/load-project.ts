@@ -19,9 +19,8 @@ const loadProject = async (configPath?: string, mode?: string) => {
 		path: resolvedPath,
 		collectConfigDependencies: true,
 		validateEnvSchema: false,
-		// Node only reads the config here, so secrets may only exist in the runtime, and warnings from plugins setting
-		// up are left to the runtime to report.
-		processConfigOptions: { mode: "build", logger: { level: "error" } },
+		// Some secrets are only available at runtime.
+		processConfigOptions: { mode: "build" },
 		loadEnv: async (adapter) => {
 			integration = await loadRuntimeIntegration(adapter, projectRoot);
 			return integration.loadEnv?.({
@@ -42,7 +41,7 @@ const loadProject = async (configPath?: string, mode?: string) => {
 
 	const project: LucidViteProject = {
 		...loaded,
-		translationStore: translations.translationStore,
+		...translations,
 		envVariables: listEnvVariables(loaded.envSchema),
 		artifacts: await collectRuntimeArtifacts({
 			loaded,

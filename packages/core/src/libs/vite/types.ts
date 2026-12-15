@@ -1,6 +1,6 @@
 import type { InlineConfig, PluginOption, ViteDevServer } from "vite";
 import type { LoadConfigResult } from "../config/load-config-file.js";
-import type { TranslationStore } from "../i18n/types.js";
+import type { PrepareTranslationsResult } from "../i18n/prepare-translations.js";
 import type {
 	RuntimeAdapter,
 	RuntimeArtifactCustom,
@@ -34,19 +34,19 @@ export type LucidViteOptions = {
 
 /** The project Lucid's Vite plugin loaded in Node, which runtime integrations configure Vite from. */
 export type LucidViteProject<Adapter extends RuntimeAdapter = RuntimeAdapter> =
-	Omit<LoadConfigResult, "adapter"> & {
-		adapter: Adapter;
-		translationStore: TranslationStore;
-		/** Variables the project's `env` schema declares, for runtimes that declare them too, such as Cloudflare's secrets. */
-		envVariables: Array<{ name: string; required: boolean }>;
-		/** Runtime artifacts from the database adapter and plugins, limited to the types the runtime adapter declares. */
-		artifacts: {
-			/** Platform requirements, such as Cloudflare bindings. */
-			prepare: RuntimeArtifactCustom[];
-			/** Server additions, such as Cloudflare Worker event handlers. */
-			build: RuntimeArtifactCustom[];
+	Omit<LoadConfigResult, "adapter"> &
+		PrepareTranslationsResult & {
+			adapter: Adapter;
+			/** Variables the project's `env` schema declares, for runtimes that declare them too, such as Cloudflare's secrets. */
+			envVariables: Array<{ name: string; required: boolean }>;
+			/** Runtime artifacts from the database adapter and plugins, limited to the types the runtime adapter declares. */
+			artifacts: {
+				/** Platform requirements, such as Cloudflare bindings. */
+				prepare: RuntimeArtifactCustom[];
+				/** Server additions, such as Cloudflare Worker event handlers. */
+				build: RuntimeArtifactCustom[];
+			};
 		};
-	};
 
 /** What Lucid's Vite plugin exposes through its `api`, for tools that drive Vite, such as Lucid's CLI. */
 export type LucidViteApi = {

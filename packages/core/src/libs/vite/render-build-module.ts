@@ -28,7 +28,7 @@ const renderBuildModule = (props: {
 	];
 	const host = [
 		"definition",
-		`translationBundles: ${json(project.translationStore.bundles)}`,
+		`translationBundles: ${json(project.translationBundles)}`,
 		`meta: { ${meta.join(", ")} }`,
 		...(dev
 			? [

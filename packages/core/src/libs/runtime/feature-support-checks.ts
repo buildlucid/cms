@@ -1,5 +1,5 @@
-import logger from "../../logger/index.js";
-import type { AdapterKeys, RuntimeSupport } from "../../runtime/types.js";
+import logger from "../logger/index.js";
+import type { AdapterKeys, RuntimeSupport } from "./types.js";
 
 const featureSupportChecks = (
 	adapterKeys: AdapterKeys,

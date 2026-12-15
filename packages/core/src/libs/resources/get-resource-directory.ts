@@ -18,8 +18,7 @@ export const getResourceDirectory = async (kind: ResourceKind) => {
 		definition: await loader.import<unknown>(configPath, { default: true }),
 		validateEnvSchema: false,
 		loadEnv: loadIntegrationEnv(projectRoot),
-		// Only the resource directories are read, so warnings from plugins setting up are left to the runtime to report.
-		processConfigOptions: { mode: "build", logger: { level: "error" } },
+		processConfigOptions: { mode: "build" },
 	});
 	const directory = config.directories[kind];
 	if (directory === false)

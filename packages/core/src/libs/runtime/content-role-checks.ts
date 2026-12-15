@@ -1,6 +1,6 @@
-import type { ResolvedLucidConfig } from "../../../exports/types.js";
-import logger from "../../logger/index.js";
-import type { LucidAdapterInstances } from "../../runtime/create-lucid-adapters.js";
+import type { ResolvedLucidConfig } from "../../types/config.js";
+import logger from "../logger/index.js";
+import type { LucidAdapterInstances } from "./create-lucid-adapters.js";
 
 /** Warns when local adapters prevent a content deployment from sharing cache updates or uploads. */
 const contentRoleChecks = (

@@ -1,14 +1,10 @@
 import type { Toolkit } from "@lucidcms/core/types";
 import lucid from "lucid:hosted";
-import { getRequestInvocation } from "./internal/request-invocation.js";
+import { getRequestToolkit } from "./internal/request-invocation.js";
 import type { LucidAstroContext } from "./types.js";
 
 /** Returns the Lucid toolkit for the current Astro request, in an Astro project using the Lucid integration. */
-const getToolkit = async (context: LucidAstroContext): Promise<Toolkit> => {
-	const invocation = await getRequestInvocation(context.locals, () =>
-		lucid.createInvocation(),
-	);
-	return invocation.getToolkit(context.request);
-};
+const getToolkit = (context: LucidAstroContext): Promise<Toolkit> =>
+	getRequestToolkit(context, lucid);
 
 export default getToolkit;

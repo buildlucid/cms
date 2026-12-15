@@ -24,8 +24,7 @@ const savePasskey: ServiceFn<
 		name: string;
 	}
 > = async (context, data) => {
-	// Defer WebAuthn loading until needed.
-	const { isoBase64URL } = await import("@simplewebauthn/server/helpers");
+	const { isoBase64URL } = await import("./helpers/webauthn.js");
 	const Users = new UsersRepository(context.db);
 	const Passkeys = new UserPasskeysRepository(context.db);
 	const { credential, aaguid, credentialBackedUp } = data.passkey;

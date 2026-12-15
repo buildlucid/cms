@@ -157,7 +157,7 @@ test("global translate reads the running project's translations once set, in Eng
 	const failed = copy("server:plugin.tests.failed", { data: { status: 401 } });
 	expect(translate(failed)).toBe("plugin.tests.failed");
 
-	setProjectTranslations(
+	const release = setProjectTranslations(
 		createTranslationStore({
 			defaultLocale: "fr",
 			bundles: {
@@ -167,4 +167,6 @@ test("global translate reads the running project's translations once set, in Eng
 		}),
 	);
 	expect(translate(failed)).toBe("Failed with 401");
+	release();
+	expect(translate(failed)).toBe("plugin.tests.failed");
 });

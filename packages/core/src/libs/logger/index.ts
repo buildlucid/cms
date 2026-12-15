@@ -5,6 +5,7 @@ import type {
 	LogEntryLevel,
 	LogInput,
 	LogLevel,
+	LoggerOverride,
 	LogTransport,
 	LucidLogger,
 } from "./types.js";
@@ -102,40 +103,21 @@ const safelyRunTransportLifecycle = async (
 	}
 };
 
-/**
- * Binds logger methods to one state so replaced transports remain isolated.
- */
-const createLogger = (state: LoggerState): LucidLogger => ({
-	get level() {
-		return state.level;
-	},
-	error: (log: LogInput) => {
-		writeLog(state, "error", log);
-	},
-	warn: (log: LogInput) => {
-		writeLog(state, "warn", log);
-	},
-	info: (log: LogInput) => {
-		writeLog(state, "info", log);
-	},
-	debug: (log: LogInput) => {
-		writeLog(state, "debug", log);
-	},
-	flush: () => safelyRunTransportLifecycle(state, "flush"),
-});
-
-/**
- * Creates the default process logger backed by the human-readable console transport.
- */
-const createDefaultState = (): LoggerState => ({
+const createLoggerState = ({
+	level = "info",
+	transport = createConsoleTransport({ verbose: level === "debug" }),
+}: LoggerOverride = {}): LoggerState => ({
 	emittedKeys: new Set(),
 	destroyed: false,
-	level: "info",
-	transport: createConsoleTransport(),
+	level,
+	transport,
 });
 
-let loggerState = createDefaultState();
-let logger = createLogger(loggerState);
+let processLogger = createLoggerState();
+const hosts: LoggerState[] = [];
+
+/** During a restart the replacement can start before the previous host closes. */
+const activeState = () => hosts.at(-1) ?? processLogger;
 
 /**
  * Creates the structured entry before buffering or delivering it.
@@ -171,29 +153,31 @@ const closeLoggerTransport = async (state: LoggerState) => {
 	state.destroyed = true;
 };
 
-/**
- * Replaces the active process logger after cleanly closing its previous transport.
- */
-export const initializeLogger = async (props?: {
-	transport?: LogTransport;
-	level?: LogLevel;
-}) => {
-	await closeLoggerTransport(loggerState);
+/** Configures logging in processes that run without an application host, such as job workers. */
+export const initializeLogger = async (props?: LoggerOverride) => {
+	await destroyLogger();
+	const state = createLoggerState(props);
+	processLogger = state;
+	return createLogger(() => state);
+};
 
-	const level = props?.level ?? "info";
-	loggerState = {
-		emittedKeys: new Set(),
-		destroyed: false,
-		level,
-		transport:
-			props?.transport ??
-			createConsoleTransport({
-				verbose: level === "debug",
-			}),
+/** A host releases only its own transport, including when startup fails or hosts close out of order. */
+export const registerHostLogger = (props: LoggerOverride) => {
+	const state = createLoggerState(props);
+	hosts.push(state);
+
+	return async () => {
+		const index = hosts.indexOf(state);
+		if (index < 0) return;
+		hosts.splice(index, 1);
+		if (
+			hosts.some((host) => host.transport === state.transport) ||
+			processLogger.transport === state.transport
+		) {
+			return;
+		}
+		await closeLoggerTransport(state);
 	};
-	logger = createLogger(loggerState);
-
-	return logger;
 };
 
 /**
@@ -217,11 +201,10 @@ export const stopLoggerBuffering = async () => {
 	const bufferedEntries = logBuffer;
 	logBuffer = [];
 
-	// A destroyed transport is replaced, but the process keeps the level it last configured for the buffered entries.
-	if (loggerState.destroyed) {
-		loggerState = { ...createDefaultState(), level: loggerState.level };
-		logger = createLogger(loggerState);
+	if (processLogger.destroyed) {
+		processLogger = createLoggerState({ level: processLogger.level });
 	}
+	const loggerState = activeState();
 
 	for (const entry of bufferedEntries) {
 		if (typeof entry === "function") {
@@ -241,24 +224,21 @@ export const stopLoggerBuffering = async () => {
  * Flushes and closes the process transport while preserving CLI reload buffers.
  */
 export const destroyLogger = async () => {
-	await closeLoggerTransport(loggerState);
+	if (!hosts.some((host) => host.transport === processLogger.transport)) {
+		await closeLoggerTransport(processLogger);
+	}
 };
 
-/**
- * Returns the active process logger used by the stable public proxy.
- */
-const getLogger = (): LucidLogger => logger;
-
-/** Shared Lucid logger. Uses the configured level and transport and adds the active request ID when available. */
-const loggerProxy: LucidLogger = {
+/** Public imports follow the active host, while an explicitly initialized logger keeps its own state. */
+const createLogger = (state: () => LoggerState): LucidLogger => ({
 	get level() {
-		return getLogger().level;
+		return state().level;
 	},
-	error: (log: LogInput) => getLogger().error(log),
-	warn: (log: LogInput) => getLogger().warn(log),
-	info: (log: LogInput) => getLogger().info(log),
-	debug: (log: LogInput) => getLogger().debug(log),
-	flush: () => getLogger().flush(),
-};
+	error: (log) => writeLog(state(), "error", log),
+	warn: (log) => writeLog(state(), "warn", log),
+	info: (log) => writeLog(state(), "info", log),
+	debug: (log) => writeLog(state(), "debug", log),
+	flush: () => safelyRunTransportLifecycle(state(), "flush"),
+});
 
-export default loggerProxy;
+export default createLogger(activeState);

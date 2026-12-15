@@ -173,6 +173,7 @@ const executeHooks = async <
 		};
 	}
 
+	//* The runtime hook kind determines the return type, but TypeScript can't narrow the generic event.
 	if (executionKind === "transform") {
 		const args = { ...payload, context, toolkit: createToolkit(context) };
 		return executeTransformHooks(hooks, args) as ServiceResponse<

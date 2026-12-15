@@ -6,7 +6,6 @@ import {
 import { documentServices } from "../../../../services/index.js";
 import { LucidError } from "../../../../utils/errors/index.js";
 import handleServiceResult from "../../../../utils/services/handle-service-result.js";
-import type { DocumentVersionType } from "../../../db/tables/index.js";
 import { copy } from "../../../i18n/index.js";
 import authenticate from "../../middleware/authenticate.js";
 import collectionPermissions from "../../middleware/collection-permissions.js";
@@ -50,9 +49,7 @@ const getSingleController = factory.createHandlers(
 			documentServices.getSingle(context, {
 				authUser: c.get("auth"),
 				id: Number.parseInt(id, 10),
-				version: !isVersionId
-					? (versionOrId as DocumentVersionType)
-					: undefined,
+				version: isVersionId ? undefined : versionOrId,
 				versionId: isVersionId ? Number.parseInt(versionOrId, 10) : undefined,
 				collectionKey,
 				query: formattedQuery,

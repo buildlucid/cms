@@ -5,7 +5,7 @@ import { transactional } from "../../../utils/services/transactions/index.js";
 import type { ServiceFn } from "../../../utils/services/types.js";
 import activateSecret from "./activate-secret.js";
 
-/** Run in a transaction so an invalid code leaves the setup challenge open. */
+/** Activates two-factor authentication and leaves the challenge open if the code is invalid. */
 const confirmChallenge: ServiceFn<
 	[
 		{

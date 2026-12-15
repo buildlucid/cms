@@ -101,6 +101,7 @@ const routes = (pluginOptions: PluginOptions) => [
 		handler: async ({ hono, context, input }) => {
 			const query = input.query;
 
+			const contentLength = hono.req.header("content-length");
 			const uploadMedia = await handleServiceResult(
 				storageUpload(pluginOptions)(context, {
 					key: query.key,
@@ -109,8 +110,8 @@ const routes = (pluginOptions: PluginOptions) => [
 					extension: query.extension,
 					size: Number(query.size),
 					contentType: hono.req.header("content-type") ?? undefined,
-					contentLength: hono.req.header("content-length")
-						? Number.parseInt(hono.req.header("content-length") as string, 10)
+					contentLength: contentLength
+						? Number.parseInt(contentLength, 10)
 						: undefined,
 					body: hono.req.raw.body,
 				}),

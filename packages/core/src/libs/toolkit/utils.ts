@@ -181,8 +181,9 @@ export const runToolkitService = async <T, TInput = never>(
 
 		return await options.handler();
 	} catch (error) {
-		if (error instanceof LucidError)
+		if (error instanceof LucidError) {
 			return { error: { ...error.error }, data: undefined };
+		}
 		if (error instanceof Error) {
 			const decodedError = decodeError(error);
 

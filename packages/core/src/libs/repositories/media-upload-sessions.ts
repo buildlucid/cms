@@ -1,8 +1,8 @@
-import type { ExpressionBuilder } from "kysely";
 import type { LucidDatabase } from "../db/client/index.js";
 import { mediaUploadSessionsTable } from "../db/tables/media-upload-sessions.js";
-import type { LucidDb } from "../db/types.js";
 import StaticRepository from "./parents/static-repository.js";
+
+const COMPLETION_TIMEOUT_MS = 15 * 60_000;
 
 export default class MediaUploadSessionsRepository extends StaticRepository<"lucid_media_upload_sessions"> {
 	constructor(db: LucidDatabase) {
@@ -11,7 +11,8 @@ export default class MediaUploadSessionsRepository extends StaticRepository<"luc
 
 	/** Reading a resumable session must not extend or release an interrupted claim. */
 	async selectForResume(props: { sessionId: string; userId: number }) {
-		const now = new Date().toISOString();
+		const now = Date.now();
+		const stale = new Date(now - COMPLETION_TIMEOUT_MS).toISOString();
 		const query = this.db
 			.selectFrom("lucid_media_upload_sessions")
 			.select([
@@ -26,14 +27,35 @@ export default class MediaUploadSessionsRepository extends StaticRepository<"luc
 			])
 			.where("session_id", "=", props.sessionId)
 			.where("created_by", "=", props.userId)
-			.where("expires_at", ">", now)
-			.where((eb) => this.resumableStatus(eb, now));
+			.where("expires_at", ">", new Date(now).toISOString())
+			.where((eb) =>
+				eb.or([
+					eb("status", "=", "active"),
+					eb.and([
+						eb("status", "=", "completing"),
+						eb("updated_at", "<", stale),
+					]),
+				]),
+			);
 
 		const exec = await this.executeQuery(() => query.executeTakeFirst(), {
 			method: "selectForResume",
 		});
 		if (exec.response.error) return exec.response;
-		return this.validateResponse(exec, { enabled: true, mode: "single" });
+		return this.validateResponse(exec, {
+			enabled: true,
+			mode: "single",
+			select: [
+				"session_id",
+				"key",
+				"adapter_key",
+				"adapter_upload_id",
+				"protocol",
+				"client_data",
+				"part_size",
+				"expires_at",
+			],
+		});
 	}
 
 	/** Reserves a session while storage is contacted. A retry can recover an interrupted completion. */
@@ -43,17 +65,27 @@ export default class MediaUploadSessionsRepository extends StaticRepository<"luc
 			| { status: "aborted"; userId: number | null }
 		),
 	) {
+		const stale = new Date(
+			Date.parse(props.now) - COMPLETION_TIMEOUT_MS,
+		).toISOString();
 		let query = this.db
 			.updateTable("lucid_media_upload_sessions")
 			.set({ status: props.status, updated_at: props.now })
 			.where("session_id", "=", props.sessionId)
-			.where((eb) => {
-				const resumable = this.resumableStatus(eb, props.now);
-				//* Once cleanup starts, only another cleanup can retry it.
-				return props.status === "aborted"
-					? eb.or([resumable, eb("status", "=", "aborted")])
-					: resumable;
-			});
+			.where((eb) =>
+				eb.or([
+					//* Once cleanup starts, only another cleanup can retry it.
+					eb(
+						"status",
+						"in",
+						props.status === "aborted" ? ["active", "aborted"] : ["active"],
+					),
+					eb.and([
+						eb("status", "=", "completing"),
+						eb("updated_at", "<", stale),
+					]),
+				]),
+			);
 		if (props.userId === null) {
 			query = query.where("expires_at", "<", props.now);
 		} else {
@@ -75,16 +107,5 @@ export default class MediaUploadSessionsRepository extends StaticRepository<"luc
 			method: "claim",
 		});
 		return exec.response;
-	}
-
-	private resumableStatus(
-		eb: ExpressionBuilder<LucidDb, "lucid_media_upload_sessions">,
-		now: string,
-	) {
-		const stale = new Date(Date.parse(now) - 15 * 60_000).toISOString();
-		return eb.or([
-			eb("status", "=", "active"),
-			eb.and([eb("status", "=", "completing"), eb("updated_at", "<", stale)]),
-		]);
 	}
 }

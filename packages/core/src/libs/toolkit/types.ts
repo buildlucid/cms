@@ -94,8 +94,8 @@ export interface ToolkitServices {}
 export type Toolkit = CoreToolkit &
 	Partial<ToolkitServices> & {
 		/**
-		 * Starts a transaction or savepoint. Use only the returned toolkit until it closes.
-		 * With `await using`, returning early rolls back uncommitted writes.
+		 * Starts a transaction. Use the returned toolkit and finish one nested savepoint at a time.
+		 * A service error leaves the transaction open. With `await using`, returning early rolls it back.
 		 *
 		 * @example
 		 * ```ts

@@ -20,11 +20,7 @@ import sendEmails from "./send-emails.js";
 import uploadFiles from "./upload-files.js";
 import type { AcceptedFiles } from "./validate-files.js";
 
-/**
- * Stores validated files and submission data, queues emails and records them on the submission,
- * notifies recipients and runs `afterSubmit`. Run transactionally to roll back failures and avoid
- * sending emails for unsaved submissions.
- */
+/** Saves the submission, files and queued emails together so a failed submission sends nothing. */
 const storeSubmission: ServiceFn<
 	[{ form: FormSettings; values: FormValues; accepted: AcceptedFiles[] }],
 	FormSubmitResult

@@ -10,6 +10,7 @@ import {
 	type QueryFactory,
 } from "./query/executor.js";
 import LucidDatabaseFunctions from "./query/expressions.js";
+import QueryGuardPlugin from "./query/guard-plugin.js";
 import LucidQueryPlugin from "./query/plugin.js";
 import type {
 	ResolvedTableDefinition,
@@ -107,7 +108,12 @@ export default class LucidDatabase {
 	}
 	/** Adds a query plugin to a copy of this client. */
 	withPlugin(plugin: KyselyPlugin): LucidDatabase {
-		return this.withKysely(this.kysely.withPlugin(plugin));
+		const client = this.kysely.withPlugin(plugin);
+		const guard = client
+			.getExecutor()
+			.plugins.find((item) => item instanceof QueryGuardPlugin);
+		guard?.guardCompiledQueries(client);
+		return this.withKysely(client);
 	}
 	/**
 	 * Builds a managed Kysely query. Finish with `many()` or `first()` to execute

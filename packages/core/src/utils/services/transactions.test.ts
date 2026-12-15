@@ -312,6 +312,7 @@ test("a parent cannot commit an unfinished child and a closed child cannot write
 	await using child = await startTransaction(parent.context);
 	await insert(child.context, "child_unfinished");
 	const client = child.context.db.kysely;
+	const counted = child.context.db.withPlugin(new QueryCountPlugin());
 	const query = CompiledQuery.raw(
 		"insert into lucid_collections (key) values ('wrong_scope')",
 	);
@@ -327,6 +328,9 @@ test("a parent cannot commit an unfinished child and a closed child cannot write
 	);
 	await child.rollback();
 	await expect(client.executeQuery(query)).rejects.toThrow("no longer open");
+	await expect(counted.kysely.executeQuery(query)).rejects.toThrow(
+		"no longer open",
+	);
 	await expect(insert(child.context, "child_closed")).rejects.toThrow(
 		"no longer open",
 	);

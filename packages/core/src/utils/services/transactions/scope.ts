@@ -1,4 +1,5 @@
 import constants from "../../../constants/constants.js";
+import QueryGuardPlugin from "../../../libs/db/client/query/guard-plugin.js";
 import logger from "../../../libs/logger/index.js";
 import type { ServiceContext } from "../types.js";
 
@@ -38,20 +39,9 @@ export class TransactionScope {
 			this.parent.child = this;
 		}
 		//* Only the innermost scope can issue queries on the shared connection.
-		const guarded = this.connection.withPlugin({
-			transformQuery: ({ node }) => {
-				this.assertAvailable();
-				return node;
-			},
-			transformResult: async ({ result }) => result,
-		});
-		//* Compiled queries skip transformQuery. Guard only this scope's copy of the client.
-		const client = guarded.kysely;
-		const execute = client.executeQuery.bind(client);
-		client.executeQuery = async (query, options) => {
-			this.assertAvailable();
-			return execute(query, options);
-		};
+		const guarded = this.connection.withPlugin(
+			new QueryGuardPlugin(() => this.assertAvailable()),
+		);
 		const scoped: ScopedContext = { ...outside, db: guarded, [scope]: this };
 		this.context = scoped;
 	}

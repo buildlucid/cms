@@ -45,6 +45,13 @@ export class TransactionScope {
 			},
 			transformResult: async ({ result }) => result,
 		});
+		//* Compiled queries skip transformQuery. Guard only this scope's copy of the client.
+		const client = guarded.kysely;
+		const execute = client.executeQuery.bind(client);
+		client.executeQuery = async (query, options) => {
+			this.assertAvailable();
+			return execute(query, options);
+		};
 		const scoped: ScopedContext = { ...outside, db: guarded, [scope]: this };
 		this.context = scoped;
 	}

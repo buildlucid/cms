@@ -1,4 +1,4 @@
-import { sql } from "kysely";
+import { CompiledQuery, sql } from "kysely";
 import { afterAll, beforeAll, expect, test } from "vitest";
 import QueryCountPlugin from "../../libs/db/client/query/count-plugin.js";
 import { copy, createTranslationStore } from "../../libs/i18n/index.js";
@@ -311,7 +311,14 @@ test("a parent cannot commit an unfinished child and a closed child cannot write
 	await using parent = await startTransaction(context);
 	await using child = await startTransaction(parent.context);
 	await insert(child.context, "child_unfinished");
+	const client = child.context.db.kysely;
+	const query = CompiledQuery.raw(
+		"insert into lucid_collections (key) values ('wrong_scope')",
+	);
 	await expect(parent.commit()).rejects.toThrow("open savepoint");
+	await expect(parent.context.db.kysely.executeQuery(query)).rejects.toThrow(
+		"open savepoint",
+	);
 	await expect(insert(parent.context, "wrong_scope")).rejects.toThrow(
 		"open savepoint",
 	);
@@ -319,6 +326,7 @@ test("a parent cannot commit an unfinished child and a closed child cannot write
 		"open savepoint",
 	);
 	await child.rollback();
+	await expect(client.executeQuery(query)).rejects.toThrow("no longer open");
 	await expect(insert(child.context, "child_closed")).rejects.toThrow(
 		"no longer open",
 	);

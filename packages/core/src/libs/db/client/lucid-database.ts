@@ -87,11 +87,14 @@ export default class LucidDatabase {
 		if (!Array.isArray(decodedRows)) return [];
 		return decodedRows.map((row) => this.decodeTableRow(tableName, row));
 	}
-	/** Reuses the table registry with a client derived from this one. */
+	/** Reuses the table registry and installs Lucid's codecs only on raw clients. */
 	withKysely(client: KyselyDb): LucidDatabase {
+		const managed = client
+			.getExecutor()
+			.plugins.some((plugin) => plugin instanceof LucidQueryPlugin);
 		return new LucidDatabase(
 			{ client, adapter: this.adapter, registry: this.tables },
-			true,
+			managed,
 		);
 	}
 	/** Adds a query plugin to a copy of this client. */

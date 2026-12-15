@@ -5,10 +5,12 @@ import type { ServiceContext } from "../types.js";
 type Callback = (context: ServiceContext) => Promise<unknown>;
 const scope = Symbol.for("@lucidcms/core/transaction");
 type ScopedContext = ServiceContext & { [scope]?: TransactionScope };
+const currentScope = (context: ScopedContext) => context[scope]?.owner;
 
 /** Keeps work local to a savepoint until its parent accepts it. */
 export class TransactionScope {
-	readonly context: ScopedContext;
+	readonly context: ServiceContext;
+	readonly connection: ServiceContext["db"];
 	readonly root: TransactionScope;
 	private readonly parent?: TransactionScope;
 	private readonly commits: Callback[] = [];
@@ -22,19 +24,29 @@ export class TransactionScope {
 	) {
 		this.parent = outside[scope];
 		this.root = this.parent?.root ?? this;
+		this.connection = this.parent?.connection ?? db;
 		if (this.parent) {
 			this.parent.assertAvailable();
+			//* Keep query plugins added to a copy of the parent client.
+			if (db !== this.parent.context.db) {
+				const inherited =
+					this.parent.context.db.kysely.getExecutor().plugins.length;
+				for (const plugin of db.kysely.getExecutor().plugins.slice(inherited)) {
+					this.connection = this.connection.withPlugin(plugin);
+				}
+			}
 			this.parent.child = this;
-			//* Kysely closes root transactions, but a released savepoint still shares its parent's connection.
-			db = db.withPlugin({
-				transformQuery: ({ node }) => {
-					if (!this.open) throw new Error("The savepoint is no longer open.");
-					return node;
-				},
-				transformResult: async ({ result }) => result,
-			});
 		}
-		this.context = { ...outside, db, [scope]: this };
+		//* Only the innermost scope can issue queries on the shared connection.
+		const guarded = this.connection.withPlugin({
+			transformQuery: ({ node }) => {
+				this.assertAvailable();
+				return node;
+			},
+			transformResult: async ({ result }) => result,
+		});
+		const scoped: ScopedContext = { ...outside, db: guarded, [scope]: this };
+		this.context = scoped;
 	}
 
 	get open() {
@@ -96,25 +108,25 @@ export class TransactionScope {
 
 /** Runs after commit with a usable context, or immediately outside a transaction. */
 export const afterCommit = async (
-	context: ScopedContext,
+	context: ServiceContext,
 	callback: Callback,
 ) => {
-	const current = context[scope]?.owner;
+	const current = currentScope(context);
 	if (current) await current.afterCommit(callback);
 	else await callback(context);
 };
 
 /** Undoes work if the current savepoint or a parent transaction rolls back. */
-export const afterRollback = (context: ScopedContext, callback: Callback) => {
-	context[scope]?.owner.afterRollback(callback);
+export const afterRollback = (context: ServiceContext, callback: Callback) => {
+	currentScope(context)?.afterRollback(callback);
 };
 
 /** Runs once the outer transaction ends, even if this savepoint rolls back. */
 export const afterTransaction = (
-	context: ScopedContext,
+	context: ServiceContext,
 	callback: Callback,
 ) => {
-	const root = context[scope]?.root;
+	const root = currentScope(context)?.root;
 	if (!root) return;
 	root.afterRollback(callback);
 	return root.afterCommit(callback);
@@ -125,8 +137,8 @@ export const batchAfterCommit = <T>(
 	run: (context: ServiceContext, items: T[]) => Promise<void>,
 ) => {
 	const batches = new WeakMap<TransactionScope, Set<{ value: T }>>();
-	return async (context: ScopedContext, value: T) => {
-		const current = context[scope]?.owner;
+	return async (context: ServiceContext, value: T) => {
+		const current = currentScope(context);
 		if (!current) return run(context, [value]);
 
 		const root = current.root;

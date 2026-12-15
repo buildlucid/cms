@@ -92,6 +92,7 @@ describe("LucidDatabase codecs", () => {
 
 	test("encodes nested subquery values exactly once and decodes their path", async () => {
 		const inserted = await database
+			.withKysely(connection.client)
 			.query("test.codec.insert", (db) =>
 				db
 					.$extendTables<{ test_codec: CodecTable }>()
@@ -105,6 +106,7 @@ describe("LucidDatabase codecs", () => {
 		encodeCount = 0;
 		decodeCount = 0;
 		const selected = await database
+			.withKysely(database.kysely)
 			.query("test.codec.select", (db) =>
 				db.selectNoFrom(() => [
 					database.fn

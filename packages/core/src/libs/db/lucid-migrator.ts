@@ -8,7 +8,6 @@ import { LucidError } from "../../utils/errors/index.js";
 import { TransactionScope } from "../../utils/services/transactions/scope.js";
 import type { ServiceContext } from "../../utils/services/types.js";
 import createToolkit from "../toolkit/create-toolkit.js";
-import createLucidDatabase from "./create-lucid-database.js";
 import type {
 	DatabaseConnection,
 	ExternalMigration,
@@ -59,14 +58,7 @@ export default class LucidMigrator extends Migrator {
 		}
 
 		const createScope = (client: KyselyDb) =>
-			new TransactionScope(
-				context,
-				createLucidDatabase({
-					client,
-					adapter: context.db.adapter,
-					registry: context.db.tables,
-				}),
-			);
+			new TransactionScope(context, context.db.withKysely(client));
 		const run = async (scope: TransactionScope) => {
 			await handler({
 				context: scope.context,

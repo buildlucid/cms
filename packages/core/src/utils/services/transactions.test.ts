@@ -312,6 +312,9 @@ test("a parent cannot commit an unfinished child and a closed child cannot write
 	await using child = await startTransaction(parent.context);
 	await insert(child.context, "child_unfinished");
 	await expect(parent.commit()).rejects.toThrow("open savepoint");
+	await expect(insert(parent.context, "wrong_scope")).rejects.toThrow(
+		"open savepoint",
+	);
 	await expect(startTransaction(parent.context)).rejects.toThrow(
 		"open savepoint",
 	);

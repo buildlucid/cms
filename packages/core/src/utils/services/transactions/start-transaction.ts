@@ -5,9 +5,9 @@ import { TransactionScope } from "./scope.js";
 
 /** Savepoint SQL also works with libSQL and Kysely's migration clients. */
 const startSavepoint = async (context: ServiceContext) => {
-	const db = context.db.kysely;
 	const name = sql.id(`lucid_${randomUUID().replaceAll("-", "")}`);
 	const scope = new TransactionScope(context, context.db);
+	const db = scope.connection.kysely;
 	try {
 		await sql`savepoint ${name}`.execute(db);
 	} catch (error) {
@@ -42,8 +42,7 @@ export const startTransaction = async (context: ServiceContext) => {
 		: await startRoot(context);
 	const { scope } = transaction;
 
-	const rollback = async () => {
-		if (!scope.open) return;
+	const discard = async () => {
 		scope.close();
 		try {
 			await transaction.rollback();
@@ -52,20 +51,18 @@ export const startTransaction = async (context: ServiceContext) => {
 		}
 	};
 
-	const scoped: ServiceContext = scope.context;
+	const rollback = async () => {
+		if (scope.open) await discard();
+	};
 	return {
-		context: scoped,
+		context: scope.context,
 		async commit() {
 			scope.assertAvailable();
 			scope.close();
 			try {
 				await transaction.commit();
 			} catch (error) {
-				try {
-					await transaction.rollback();
-				} finally {
-					await scope.settle(false);
-				}
+				await discard();
 				throw error;
 			}
 			await scope.settle(true);

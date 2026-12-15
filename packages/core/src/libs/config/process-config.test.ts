@@ -117,7 +117,7 @@ test("applies plugin transforms during fresh config processing", async () => {
 	expect(processed.brand.name).toBe("Configured by plugin");
 });
 
-test.each(["documents", "startTransaction", "commit", "rollback"])(
+test.each(["documents", "startTransaction", "commit", "rollback", "then"])(
 	"reserves the toolkit key %s",
 	async (key) => {
 		await expect(

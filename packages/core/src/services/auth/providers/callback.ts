@@ -5,17 +5,12 @@ import { copy } from "../../../libs/i18n/index.js";
 import { AuthStatesRepository } from "../../../libs/repositories/index.js";
 import { getBaseUrl } from "../../../utils/helpers/index.js";
 import runHandler from "../../../utils/services/run-handler.js";
-import { transactional } from "../../../utils/services/transactions/index.js";
+import { startTransaction } from "../../../utils/services/transactions/index.js";
 import type { ServiceFn } from "../../../utils/services/types.js";
 import type { ConsumedProviderState } from "./consume-state.js";
 import processProviderAuth from "./process-provider-auth.js";
 
-/**
- * Handles the callback for configured OAuth 2.0 and OIDC providers.
- *
- * Verifies the provider and state key, then proceeds to authenticate / link the provider to the user based on the
- * states action type.
- */
+/** Verifies the provider identity before reserving a connection for the account changes. */
 const callback: ServiceFn<
 	[
 		{
@@ -30,9 +25,6 @@ const callback: ServiceFn<
 		grantAuthentication: boolean;
 	}
 > = async (context, data) => {
-	const AuthStates = new AuthStatesRepository(context.db);
-
-	//* get provider config
 	const availableProviders = getAvailableProviders(context.config);
 	const provider = availableProviders.providers.find(
 		(p) => p.key === data.providerKey,
@@ -49,7 +41,6 @@ const callback: ServiceFn<
 		};
 	}
 
-	//* get provider adapter and use the adapter to handle callback and get user info
 	const userInfoRes = await runHandler(() =>
 		getAuthProviderAdapter(provider).handleCallback(context, {
 			code: data.code,
@@ -63,32 +54,27 @@ const callback: ServiceFn<
 	);
 	if (userInfoRes.error) return userInfoRes;
 
-	//* process authentication & cleanup
-	const [processAuthRes] = await Promise.all([
-		processProviderAuth(context, {
-			providerKey: data.providerKey,
-			providerUserId: userInfoRes.data.userId,
-			firstName: userInfoRes.data.firstName,
-			lastName: userInfoRes.data.lastName,
-			invitationTokenId: data.authState.invitationTokenId ?? undefined,
-			redirectPath: data.authState.redirectPath ?? undefined,
-			actionType: data.authState.actionType,
-			authenticatedUserId: data.authState.authenticatedUserId ?? undefined,
-		}),
-		AuthStates.deleteSingle({
-			where: [{ key: "id", operator: "=", value: data.authState.id }],
-		}),
-	]);
+	await using tx = await startTransaction(context);
+	const processAuthRes = await processProviderAuth(tx.context, {
+		providerKey: data.providerKey,
+		providerUserId: userInfoRes.data.userId,
+		firstName: userInfoRes.data.firstName,
+		lastName: userInfoRes.data.lastName,
+		invitationTokenId: data.authState.invitationTokenId ?? undefined,
+		redirectPath: data.authState.redirectPath ?? undefined,
+		actionType: data.authState.actionType,
+		authenticatedUserId: data.authState.authenticatedUserId ?? undefined,
+	});
 	if (processAuthRes.error) return processAuthRes;
 
-	return {
-		error: undefined,
-		data: {
-			userId: processAuthRes.data.userId,
-			redirectUrl: processAuthRes.data.redirectUrl,
-			grantAuthentication: processAuthRes.data.grantAuthentication,
-		},
-	};
+	const AuthStates = new AuthStatesRepository(tx.context.db);
+	const deleted = await AuthStates.deleteSingle({
+		where: [{ key: "id", operator: "=", value: data.authState.id }],
+	});
+	if (deleted.error) return deleted;
+
+	await tx.commit();
+	return processAuthRes;
 };
 
-export default transactional(callback);
+export default callback;

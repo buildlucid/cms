@@ -1,7 +1,7 @@
 import type { WorkerConfig } from "@cloudflare/config";
 import type { WorkerConfig as ParsedWorkerConfig } from "@cloudflare/vite-plugin";
 import { LucidError } from "@lucidcms/core/runtime";
-import type { LucidRole, RuntimeArtifactCustom } from "@lucidcms/core/types";
+import type { LucidRole } from "@lucidcms/core/types";
 import constants, {
 	AGENT_RUNS_BINDING,
 	AGENT_RUNS_EXPORT,
@@ -11,12 +11,8 @@ import type {
 	CloudflareQueueBindingOptions,
 	CloudflareRuntimeOptions,
 } from "../types.js";
-import {
-	mergeCloudflareBindings,
-	normalizeCloudflareBindings,
-} from "../utils/bindings.js";
+import { normalizeCloudflareBindings } from "../utils/bindings.js";
 import defaultResourceName from "../utils/default-resource-name.js";
-import getArtifactBindings from "../utils/get-artifact-bindings.js";
 
 type WorkerEnv = NonNullable<ParsedWorkerConfig["env"]>;
 /** The Durable Object exports Lucid declares, which suit both the Vite plugin's config and `cloudflare.config.ts`. */
@@ -44,7 +40,6 @@ const createWorkerConfig = (props: {
 	entrypoint: string;
 	role: LucidRole;
 	options?: CloudflareRuntimeOptions;
-	artifacts: RuntimeArtifactCustom[];
 	/** Env variable names to declare as secrets, which Cloudflare requires at deploy. */
 	secrets: string[];
 	/** The Worker's own settings, from `cloudflare.config.ts` or the Cloudflare plugin's defaults. */
@@ -66,12 +61,7 @@ const createWorkerConfig = (props: {
 	}
 
 	const dev = props.remote ? { dev: { remote: true } } : {};
-	const bindings = normalizeCloudflareBindings(
-		mergeCloudflareBindings(
-			getArtifactBindings(props.artifacts),
-			props.options?.bindings,
-		),
-	);
+	const bindings = normalizeCloudflareBindings(props.options?.bindings);
 
 	const workerEnv = props.worker?.env ?? {};
 	const env: WorkerEnv = {};

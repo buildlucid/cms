@@ -1,18 +1,11 @@
-import {
-	createAdminDocumentExtension,
-	handleDevTask,
-	handleHostRequest,
-} from "@lucidcms/core/runtime";
 import type { EnvironmentVariables, LucidBuild } from "@lucidcms/core/types";
-import adminShellExtension from "./services/admin-shell-extension.js";
 import createAgentRunObject from "./services/create-agent-run-object.js";
-import createHostCache, {
-	runtimeHostKeys,
-} from "./services/create-host-cache.js";
-import createHostGetter from "./services/create-host-getter.js";
-import createScheduledHandler from "./services/create-scheduled-handler.js";
+import createScheduledHandler, {
+	type ScheduleOwner,
+	type WorkerScheduled,
+} from "./services/create-scheduled-handler.js";
+import createWorkerHost from "./services/create-worker-host.js";
 import keepOutOfSharedCache from "./services/keep-out-of-shared-cache.js";
-import platformContextExtension from "./services/platform-context-extension.js";
 import wrapWorkerHandlers from "./services/wrap-worker-handlers.js";
 import type {
 	CloudflareExecutionContext,
@@ -21,9 +14,6 @@ import type {
 	QueueBatch,
 } from "./types.js";
 import getQueueRoute from "./utils/get-queue-route.js";
-
-/** The generated Worker's hosts, which its handlers and Durable Objects share for the isolate's lifetime. */
-const workerHosts = createHostCache();
 
 /** Settings the generated Worker entry passes from the runtime's options. */
 type WorkerOptions = {
@@ -44,85 +34,46 @@ type WorkerQueue = (
 	ctx: CloudflareExecutionContext,
 ) => unknown;
 
-/** Creates the generated project Worker's Lucid `fetch`, `scheduled` and plugin handlers, using build-carried admin documents and Vite tasks during development and static admin assets in builds. */
+/** Creates the Worker and agent run Durable Object for the project's generated entry. */
 export const createWorker = (
 	build: LucidBuild,
 	handlers: Record<string, CloudflareWorkerHandler> = {},
 	options: WorkerOptions = {},
 ) => {
-	const getHost = createHostGetter(build, workerHosts, options);
-
-	const httpExtensions = [
-		platformContextExtension,
-		build.admin
-			? createAdminDocumentExtension(build.admin.html)
-			: adminShellExtension,
-	];
-
-	const createBackgroundInvocation = async (
-		env: EnvironmentVariables,
-		ctx: CloudflareExecutionContext,
-	) => {
-		const host = await getHost(runtimeHostKeys.background, env, ctx);
-		return host.createInvocation({ env });
-	};
+	const host = createWorkerHost(build, options);
 
 	return {
-		...wrapWorkerHandlers(handlers, createBackgroundInvocation),
-		fetch: async (
-			request: Request,
-			env: EnvironmentVariables,
-			ctx: CloudflareExecutionContext,
-		) => {
-			const host = await getHost(
-				runtimeHostKeys.http,
-				env,
-				ctx,
-				httpExtensions,
-			);
-
-			if (build.dev) {
-				const task = await handleDevTask({
-					request,
-					host,
-					dev: build.dev,
-					env,
-				});
-				if (task) return task;
-			}
-
-			const response = await handleHostRequest(host, {
-				request,
-				executionContext: ctx,
-				env,
-			});
-			return options.cache ? keepOutOfSharedCache(request, response) : response;
+		worker: {
+			...wrapWorkerHandlers(handlers, host.createInvocation),
+			fetch: async (
+				request: Request,
+				env: EnvironmentVariables,
+				ctx: CloudflareExecutionContext,
+			) => {
+				const response = await host.handle(request, env, ctx);
+				return options.cache
+					? keepOutOfSharedCache(request, response)
+					: response;
+			},
+			scheduled: createScheduledHandler(host.createInvocation),
 		},
-		scheduled: createScheduledHandler(createBackgroundInvocation),
+		agentRuns: createAgentRunObject(host.createInvocation),
 	};
-};
-
-/** Creates the generated project Worker's agent run Durable Object class, which shares the Worker's Lucid host. */
-export const createAgentRuns = (
-	build: LucidBuild,
-	options: WorkerOptions = {},
-) => {
-	const getHost = createHostGetter(build, workerHosts, options);
-
-	return createAgentRunObject(async (env, ctx) => {
-		const host = await getHost(runtimeHostKeys.background, env, ctx);
-		return host.createInvocation({ env });
-	});
 };
 
 /**
- * Adds Lucid's scheduled and plugin handlers while preserving the host's own queues.
+ * Adds Lucid's scheduled and plugin handlers while preserving the host's own queues and schedules.
  * Runs the host's fetch with the platform context Lucid uses for forwarded requests.
  */
 export const createHostedWorker = (
 	lucid: CloudflareHostedLucid,
-	hostWorker: { fetch: WorkerFetch; queue?: WorkerQueue },
+	hostWorker: {
+		fetch: WorkerFetch;
+		queue?: WorkerQueue;
+		scheduled?: WorkerScheduled;
+	},
 	handlers: Record<string, CloudflareWorkerHandler> = {},
+	schedule: ScheduleOwner = "lucid",
 ) => {
 	const createInvocation = (
 		env: EnvironmentVariables,
@@ -156,7 +107,10 @@ export const createHostedWorker = (
 			lucid.withPlatform({ env, ctx }, () =>
 				hostWorker.fetch(request, env, ctx),
 			),
-		scheduled: createScheduledHandler(createInvocation),
+		scheduled: createScheduledHandler(createInvocation, {
+			worker: hostWorker,
+			schedule,
+		}),
 	};
 };
 

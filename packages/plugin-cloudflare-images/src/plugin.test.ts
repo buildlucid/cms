@@ -54,9 +54,8 @@ describe("Cloudflare Images plugin", () => {
 		expect(adapter.key).toBe("cloudflare-images");
 	});
 
-	it("requests the default and custom Images binding in prepare artifacts", async () => {
+	it("requests the default and custom Images binding in runtime artifacts", async () => {
 		const defaultResult = await plugin().hooks?.runtime?.({
-			phase: "prepare",
 			env: {},
 			paths: { configPath: "/tmp/lucid.config.ts", projectRoot: "/tmp" },
 			definition: {} as never,
@@ -64,7 +63,6 @@ describe("Cloudflare Images plugin", () => {
 		const customResult = await plugin({
 			binding: "CUSTOM_IMAGES",
 		}).hooks?.runtime?.({
-			phase: "prepare",
 			env: {},
 			paths: { configPath: "/tmp/lucid.config.ts", projectRoot: "/tmp" },
 			definition: {} as never,

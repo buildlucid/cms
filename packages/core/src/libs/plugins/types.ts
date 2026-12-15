@@ -20,25 +20,11 @@ export type LucidPluginRuntimeHookResult = {
 };
 
 export type LucidPluginHookInit = () => void | Promise<void>;
-export type LucidPluginRuntimeHookContext =
-	| {
-			phase: "prepare";
-			env: EnvironmentVariables;
-			definition: LucidConfigDefinition;
-			paths: {
-				configPath: string;
-				projectRoot: string;
-			};
-	  }
-	| {
-			phase: "build";
-			definition: LucidConfigDefinition;
-			paths: {
-				configPath: string;
-			};
-	  };
-export type LucidPluginRuntimeHookPhase =
-	LucidPluginRuntimeHookContext["phase"];
+export type LucidPluginRuntimeHookContext = {
+	env: EnvironmentVariables;
+	definition: LucidConfigDefinition;
+	paths: { configPath: string; projectRoot: string };
+};
 export type LucidPluginHookRuntime = (
 	props: LucidPluginRuntimeHookContext,
 ) => LucidPluginRuntimeHookResult | Promise<LucidPluginRuntimeHookResult>;
@@ -48,7 +34,7 @@ export type LucidPluginHooks = {
 	 * Runs while loading configuration. Throw a LucidError to stop initialization.
 	 */
 	init?: LucidPluginHookInit;
-	/** Supplies runtime artifacts for preparation or builds according to `phase`. Throw to fail. */
+	/** Declares the plugin's runtime requirements once per project load. Throw to fail. */
 	runtime?: LucidPluginHookRuntime;
 };
 

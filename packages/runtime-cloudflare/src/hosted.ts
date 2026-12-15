@@ -1,58 +1,28 @@
 import { AsyncLocalStorage } from "node:async_hooks";
-import {
-	createAdminDocumentExtension,
-	handleDevTask,
-	handleHostRequest,
-} from "@lucidcms/core/runtime";
 import type { LucidBuild } from "@lucidcms/core/types";
 import { env as workerEnv } from "cloudflare:workers";
-import adminShellExtension from "./services/admin-shell-extension.js";
-import createHostCache, {
-	runtimeHostKeys,
-} from "./services/create-host-cache.js";
-import createHostGetter from "./services/create-host-getter.js";
-import platformContextExtension from "./services/platform-context-extension.js";
+import createWorkerHost from "./services/create-worker-host.js";
 import type { CloudflareHostedLucid, CloudflarePlatform } from "./types.js";
 
-/** Runs Lucid inside a host's Worker, which `lucid:hosted` creates from the project's build, with one host for the host's requests and the Worker's events. */
+/** Runs Lucid in a framework's Worker, forwarding the current platform to its host. */
 export const createHostedLucid = (build: LucidBuild): CloudflareHostedLucid => {
-	const hosts = createHostCache();
-	const getHost = createHostGetter(build, hosts);
+	const host = createWorkerHost(build);
 	const platforms = new AsyncLocalStorage<CloudflarePlatform>();
-	const extensions = [
-		platformContextExtension,
-		build.admin
-			? createAdminDocumentExtension(build.admin.html)
-			: adminShellExtension,
-	];
 
-	/** The current Worker event, or the Worker's bindings alone, such as while the host prerenders pages. */
+	/** Prerendered pages have bindings without an active request. */
 	const resolvePlatform = (platform?: CloudflarePlatform) =>
 		platform ?? platforms.getStore() ?? { env: workerEnv };
 
 	return {
-		handle: async (request) => {
+		handle: (request) => {
 			const { env, ctx } = resolvePlatform();
-			const host = await getHost(runtimeHostKeys.http, env, ctx, extensions);
-
-			if (build.dev) {
-				const task = await handleDevTask({
-					request,
-					host,
-					dev: build.dev,
-					env,
-				});
-				if (task) return task;
-			}
-
-			return handleHostRequest(host, { request, executionContext: ctx, env });
+			return host.handle(request, env, ctx);
 		},
-		createInvocation: async (platform) => {
+		createInvocation: (platform) => {
 			const { env, ctx } = resolvePlatform(platform);
-			const host = await getHost(runtimeHostKeys.http, env, ctx, extensions);
-			return host.createInvocation({ env });
+			return host.createInvocation(env, ctx);
 		},
 		withPlatform: (platform, run) => platforms.run(platform, run),
-		destroy: () => hosts.destroy(),
+		destroy: host.destroy,
 	};
 };

@@ -30,26 +30,19 @@ const plugin = (pluginOptions?: PluginOptions): LucidPluginDefinition => {
 		key: PLUGIN_KEY,
 		package: PACKAGE_INFO,
 		hooks: {
-			runtime: async ({ phase }) => {
-				if (phase === "prepare") {
-					return {
-						artifacts: [createBindingsArtifact(resolvedOptions)],
-					};
-				}
-
-				return {
-					artifacts: [
-						{
-							type: "cloudflare:worker-handler",
-							custom: {
-								event: "queue",
-								module: "@lucidcms/cloudflare-queues/worker",
-								queue: "jobs",
-							},
-						} satisfies CloudflareWorkerHandlerArtifact,
-					],
-				};
-			},
+			runtime: () => ({
+				artifacts: [
+					createBindingsArtifact(resolvedOptions),
+					{
+						type: "cloudflare:worker-handler",
+						custom: {
+							event: "queue",
+							module: "@lucidcms/cloudflare-queues/worker",
+							queue: "jobs",
+						},
+					} satisfies CloudflareWorkerHandlerArtifact,
+				],
+			}),
 		},
 		checkCompatibility: ({ runtimeContext }) => {
 			if (runtimeContext.runtime !== SUPPORTED_RUNTIME_ADAPTER_KEY) {

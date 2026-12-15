@@ -17,10 +17,7 @@ const plugin = (
 		key: PLUGIN_KEY,
 		package: PACKAGE_INFO,
 		hooks: {
-			runtime: async ({ phase }) => ({
-				artifacts:
-					phase === "prepare" ? [createBindingsArtifact(pluginOptions)] : [],
-			}),
+			runtime: () => ({ artifacts: [createBindingsArtifact(pluginOptions)] }),
 		},
 		checkCompatibility: ({ runtimeContext }) => {
 			if (runtimeContext.runtime !== SUPPORTED_RUNTIME_ADAPTER_KEY) {

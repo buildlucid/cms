@@ -40,12 +40,7 @@ export type LucidViteProject<Adapter extends RuntimeAdapter = RuntimeAdapter> =
 			/** Variables the project's `env` schema declares, for runtimes that declare them too, such as Cloudflare's secrets. */
 			envVariables: Array<{ name: string; required: boolean }>;
 			/** Runtime artifacts from the database adapter and plugins, limited to the types the runtime adapter declares. */
-			artifacts: {
-				/** Platform requirements, such as Cloudflare bindings. */
-				prepare: RuntimeArtifactCustom[];
-				/** Server additions, such as Cloudflare Worker event handlers. */
-				build: RuntimeArtifactCustom[];
-			};
+			artifacts: RuntimeArtifactCustom[];
 		};
 
 /** What Lucid's Vite plugin exposes through its `api`, for tools that drive Vite, such as Lucid's CLI. */

@@ -14,20 +14,14 @@ test("declares the entry, secrets, bindings, exports and triggers Lucid needs", 
 		compatibilityDate: DEFAULT_COMPATIBILITY_DATE,
 		entrypoint: "virtual:lucid/cloudflare-worker",
 		role: "primary",
-		options: { bindings: { kv: { namespaceId: "kv-id" } } },
-		artifacts: [
-			{
-				type: constants.BINDINGS_ARTIFACT_TYPE,
-				custom: {
-					bindings: {
-						queues: { queueName: "jobs", consumer: { maxBatchSize: 10 } },
-						email: { allowedSenderAddresses: ["hello@example.com"] },
-						consumers: { EMAIL_EVENTS: { consumer: { maxRetries: 5 } } },
-					},
-				},
+		options: {
+			bindings: {
+				kv: { namespaceId: "kv-id" },
+				queues: { queueName: "jobs", consumer: { maxBatchSize: 10 } },
+				email: { allowedSenderAddresses: ["hello@example.com"] },
+				consumers: { EMAIL_EVENTS: { consumer: { maxRetries: 5 } } },
 			},
-			{ type: "other", custom: { bindings: { r2: true } } },
-		],
+		},
 		secrets: ["COOKIE_SECRET", "LUCID_KV"],
 	});
 
@@ -76,7 +70,6 @@ test("leaves out the Worker's own bindings and flags, and binds its queue to the
 		options: {
 			bindings: { r2: true, queues: { consumer: { maxRetries: 0 } } },
 		},
-		artifacts: [],
 		secrets: ["COOKIE_SECRET"],
 		worker: {
 			compatibilityFlags: ["nodejs_compat"],
@@ -118,7 +111,6 @@ test.each([
 		compatibilityDate: date,
 		entrypoint: "virtual:lucid/cloudflare-worker",
 		role: "primary",
-		artifacts: [],
 		secrets: [],
 		worker: { compatibilityFlags: flags },
 	});
@@ -133,7 +125,6 @@ test("connects the Worker's own declarations of Lucid's bindings for --remote", 
 		entrypoint: "virtual:lucid/cloudflare-worker",
 		role: "primary",
 		options: { bindings: { kv: true, r2: true, email: true } },
-		artifacts: [],
 		secrets: [],
 		remote: true,
 		worker: {
@@ -166,7 +157,6 @@ test("leaves out triggers the Worker declares itself", () => {
 		entrypoint: "virtual:lucid/cloudflare-worker",
 		role: "primary",
 		options: { bindings: { queues: { queueName: "my-jobs" } } },
-		artifacts: [],
 		secrets: [],
 		worker: {
 			triggers: [
@@ -186,7 +176,6 @@ test("leaves out the scheduler and queue consumer for content role Workers", () 
 		entrypoint: "virtual:lucid/cloudflare-worker",
 		role: "content",
 		options: { bindings: { queues: { queueName: "my-jobs" } } },
-		artifacts: [],
 		secrets: [],
 	});
 
@@ -202,7 +191,6 @@ test("rejects a content role Worker that declares Lucid's queue consumer", () =>
 			entrypoint: "virtual:lucid/cloudflare-worker",
 			role: "content",
 			options: { bindings: { queues: { queueName: "my-jobs" } } },
-			artifacts: [],
 			secrets: [],
 			worker: { triggers: [{ type: "queue", name: "my-jobs" }] },
 		}),
@@ -214,7 +202,6 @@ test("rejects a content role Worker that declares Lucid's queue consumer", () =>
 			entrypoint: "virtual:lucid/cloudflare-worker",
 			role: "content",
 			options: { bindings: { consumers: { EVENTS: { queueName: "events" } } } },
-			artifacts: [],
 			secrets: [],
 			worker: { triggers: [{ type: "queue", name: "events" }] },
 		}),
@@ -227,7 +214,6 @@ test("rejects queues the Worker couldn't route", () => {
 		compatibilityDate: DEFAULT_COMPATIBILITY_DATE,
 		entrypoint: "virtual:lucid/cloudflare-worker",
 		role: "primary" as const,
-		artifacts: [],
 		secrets: [],
 	};
 
@@ -267,7 +253,6 @@ test("leaves out the agent run Durable Object when the Worker declares it", () =
 		compatibilityDate: DEFAULT_COMPATIBILITY_DATE,
 		entrypoint: "virtual:lucid/cloudflare-worker",
 		role: "primary",
-		artifacts: [],
 		secrets: [],
 		worker: {
 			env: {
@@ -293,7 +278,6 @@ test("turns on Workers Cache with the cache option, keeping the Worker's other c
 		compatibilityDate: DEFAULT_COMPATIBILITY_DATE,
 		entrypoint: "virtual:lucid/cloudflare-worker",
 		role: "primary",
-		artifacts: [],
 		secrets: [],
 		worker: { cache: { enabled: false, crossVersionCache: true } },
 	} satisfies Parameters<typeof createWorkerConfig>[0];
@@ -312,7 +296,6 @@ test("rejects the cache option on content role Workers", () => {
 			entrypoint: "virtual:lucid/cloudflare-worker",
 			role: "content",
 			options: { cache: true },
-			artifacts: [],
 			secrets: [],
 		}),
 	).toThrow("isn't supported on content Workers");

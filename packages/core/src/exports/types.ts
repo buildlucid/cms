@@ -523,7 +523,6 @@ export type {
 	LucidPluginHookRuntime,
 	LucidPluginHooks,
 	LucidPluginRuntimeHookContext,
-	LucidPluginRuntimeHookPhase,
 	LucidPluginRuntimeHookResult,
 	LucidPluginTask,
 	LucidPluginTaskResult,

@@ -13,31 +13,21 @@ export const cloudflare = (
 ): CloudflareRuntimeAdapter => {
 	let resolvedOptions: CloudflareRuntimeOptions | undefined =
 		typeof options === "function" ? undefined : options;
-	let optionsResolved = typeof options !== "function";
-
-	const resolveOptions = async (env: EnvironmentVariables) => {
-		if (optionsResolved) {
-			return;
-		}
-		if (typeof options !== "function") {
-			optionsResolved = true;
-			return;
-		}
-
-		resolvedOptions = await options(env);
-		optionsResolved = true;
-	};
 
 	return {
 		key: ADAPTER_KEY,
 		package: PACKAGE_INFO,
 		vite: "@lucidcms/cloudflare/vite",
-		config: {
-			customBuildArtifacts: [constants.WORKER_HANDLER_ARTIFACT_TYPE],
-			customPrepareArtifacts: [constants.BINDINGS_ARTIFACT_TYPE],
-		},
+		artifactTypes: [
+			constants.BINDINGS_ARTIFACT_TYPE,
+			constants.WORKER_HANDLER_ARTIFACT_TYPE,
+		],
 		adaptConfig,
 		getOptions: () => resolvedOptions,
-		resolveOptions,
+		resolveOptions: async (env: EnvironmentVariables) => {
+			if (typeof options === "function" && !resolvedOptions) {
+				resolvedOptions = await options(env);
+			}
+		},
 	};
 };

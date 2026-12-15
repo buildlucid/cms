@@ -15,8 +15,17 @@ import inspectorPortLogsPlugin from "./services/inspector-port-logs-plugin.js";
 import listOptimizeEntries from "./services/list-optimize-entries.js";
 import loadDevEnv from "./services/load-dev-env.js";
 import mergeWorkerConfig from "./services/merge-worker-config.js";
-import renderWorkerHandlers from "./services/render-worker-handlers.js";
+import resolveWorkerArtifacts from "./services/resolve-worker-artifacts.js";
 import type { CloudflareRuntimeAdapter } from "./types.js";
+
+// Keep Zod's cyclic dependencies in one chunk in both standalone and hosted builds.
+const rolldownOptions = {
+	output: {
+		codeSplitting: {
+			groups: [{ name: "zod", test: /[/\\]node_modules[/\\]zod[/\\]/ }],
+		},
+	},
+};
 
 const workerEntryId = "virtual:lucid/cloudflare-worker";
 const hostedWorkerPattern = new RegExp(
@@ -58,12 +67,15 @@ const cloudflareVite: RuntimeViteIntegration<CloudflareRuntimeAdapter> = {
 		return hostname && `https://${hostname}`;
 	},
 	plugins: (project, { remote, preview, tunnel }) => {
-		const options = project.adapter.getOptions();
+		const { options, handlers } = resolveWorkerArtifacts(
+			project.artifacts,
+			project.adapter.getOptions(),
+			project.config.role,
+		);
 		// A project's own `cloudflare.config.ts` names its Worker and sets the compatibility date.
 		const ownsWorker = existsSync(
 			path.join(project.projectRoot, constants.CONFIG_FILE),
 		);
-		const handlers = renderWorkerHandlers(project.artifacts.build);
 		// Set by this plugin's `config` hook, which runs before the Cloudflare plugin asks for the Worker's settings. Builds
 		// for `lucidcms preview` are only previewed locally.
 		let deploy = false;
@@ -73,11 +85,12 @@ const cloudflareVite: RuntimeViteIntegration<CloudflareRuntimeAdapter> = {
 				cache: deploy && options?.cache === true,
 			});
 			return `import build from "${buildModuleId}";
-import { createAgentRuns, createWorker } from "@lucidcms/cloudflare/entry";
+import { createWorker } from "@lucidcms/cloudflare/entry";
 ${handlers.imports}
 
-export default createWorker(build, ${handlers.handlers}, ${workerOptions});
-export const ${AGENT_RUNS_EXPORT} = createAgentRuns(build, ${workerOptions});
+const { worker, agentRuns } = createWorker(build, ${handlers.handlers}, ${workerOptions});
+export default worker;
+export const ${AGENT_RUNS_EXPORT} = agentRuns;
 `;
 		};
 
@@ -89,11 +102,12 @@ export const ${AGENT_RUNS_EXPORT} = createAgentRuns(build, ${workerOptions});
 					return {
 						environments: {
 							ssr: {
+								// Start transforming imports before the Worker requests each module over its Vite connection.
+								dev: { preTransformRequests: true },
 								build: {
 									// Vite leaves server builds unminified, but the Worker's size counts towards Cloudflare's upload limit.
 									minify: true,
-									// One module keeps cyclic dependencies, such as Zod's, initializing in order in the Worker.
-									rolldownOptions: { output: { codeSplitting: false } },
+									rolldownOptions,
 								},
 								optimizeDeps: {
 									entries: listOptimizeEntries(project, [
@@ -138,7 +152,6 @@ export const ${AGENT_RUNS_EXPORT} = createAgentRuns(build, ${workerOptions});
 							entrypoint: workerEntryId,
 							role: project.config.role,
 							options,
-							artifacts: project.artifacts.prepare,
 							secrets: getWorkerSecrets(project, { deploy }),
 							worker: loaded.worker,
 							remote,
@@ -158,7 +171,11 @@ export const ${AGENT_RUNS_EXPORT} = createAgentRuns(build, ${workerOptions});
 				});
 			}
 
-			const handlers = renderWorkerHandlers(project.artifacts.build);
+			const { handlers } = resolveWorkerArtifacts(
+				project.artifacts,
+				project.adapter.getOptions(),
+				project.config.role,
+			);
 			const serverEnvironment = {
 				optimizeDeps: {
 					entries: listOptimizeEntries(project, [
@@ -169,18 +186,7 @@ export const ${AGENT_RUNS_EXPORT} = createAgentRuns(build, ${workerOptions});
 					// Late optimization restarts the Worker while its initial modules are loading.
 					include: ["kysely/migration"],
 				},
-				build: {
-					rolldownOptions: {
-						output: {
-							codeSplitting: {
-								// Zod's cyclic modules must initialize together in the Worker.
-								groups: [
-									{ name: "zod", test: /[/\\]node_modules[/\\]zod[/\\]/ },
-								],
-							},
-						},
-					},
-				},
+				build: { rolldownOptions },
 			};
 
 			return [
@@ -201,9 +207,8 @@ export const ${AGENT_RUNS_EXPORT} = createAgentRuns(build, ${workerOptions});
 						filter: { id: resolvedHostedWorkerPattern },
 						handler: (id) => {
 							// A custom Worker named in `withLucid`'s `entrypoint`, or else the host's own.
-							const entry =
-								new URLSearchParams(id.split("?")[1]).get("entry") ??
-								workerEntry;
+							const params = new URLSearchParams(id.split("?")[1]);
+							const entry = params.get("entry") ?? workerEntry;
 							if (!entry) {
 								throw new LucidError({
 									message:
@@ -211,12 +216,18 @@ export const ${AGENT_RUNS_EXPORT} = createAgentRuns(build, ${workerOptions});
 								});
 							}
 
+							const schedule =
+								project.config.role === "content"
+									? "host"
+									: params.has("sharedCron")
+										? "shared"
+										: "lucid";
 							return `import lucid from "${hostedModuleId}";
 import hostWorker from ${JSON.stringify(entry)};
 import { createHostedAgentRuns, createHostedWorker } from "@lucidcms/cloudflare/entry";
 ${handlers.imports}
 
-export default createHostedWorker(lucid, hostWorker, ${handlers.handlers});
+export default createHostedWorker(lucid, hostWorker, ${handlers.handlers}, ${JSON.stringify(schedule)});
 export const ${AGENT_RUNS_EXPORT} = createHostedAgentRuns(lucid);
 `;
 						},

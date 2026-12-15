@@ -1,6 +1,7 @@
 import { expect, test } from "vitest";
 import constants from "../constants.js";
 import renderWorkerHandlers from "./render-worker-handlers.js";
+import resolveWorkerArtifacts from "./resolve-worker-artifacts.js";
 
 const handlerArtifact = (event: string, module: string, queue?: string) => ({
 	type: constants.WORKER_HANDLER_ARTIFACT_TYPE,
@@ -52,4 +53,28 @@ test("rejects events and queues that already have a handler, and unnamed queues"
 	).toThrow(
 		`The "queue" handler in "@example/a/worker" doesn't name the queue it handles.`,
 	);
+});
+
+test("checks queue routes after merging plugin bindings with project overrides", () => {
+	const bindings = {
+		type: constants.BINDINGS_ARTIFACT_TYPE,
+		custom: { bindings: { queues: { queueName: "jobs" } } },
+	};
+	const handler = handlerArtifact("queue", "@example/jobs/worker", "jobs");
+	const { options } = resolveWorkerArtifacts(
+		[bindings, handler],
+		{ bindings: { queues: { queueName: "custom" } } },
+		"primary",
+	);
+	expect(options.bindings?.queues).toEqual({ queueName: "custom" });
+	expect(() =>
+		resolveWorkerArtifacts([bindings], undefined, "primary"),
+	).toThrow('The "jobs" queue has no Worker handler');
+	expect(() => resolveWorkerArtifacts([handler], undefined, "primary")).toThrow(
+		'The "jobs" queue handler has no matching consumer',
+	);
+	// Content Workers can publish jobs but never consume them.
+	expect(() =>
+		resolveWorkerArtifacts([bindings], undefined, "content"),
+	).not.toThrow();
 });

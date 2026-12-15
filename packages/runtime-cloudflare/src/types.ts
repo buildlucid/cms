@@ -64,7 +64,7 @@ export type AgentRunWatchLine =
 	| { event: Parameters<AgentRunWatch["emit"]>[0]; id?: string }
 	| { error: LucidErrorData };
 
-/** The build artifact plugins add a Worker event handler with. */
+/** Declares a Worker event handler provided by a plugin. */
 export type CloudflareWorkerHandlerArtifact = RuntimeArtifactCustom<{
 	/** The Worker event, such as `queue`. Lucid handles `fetch` and `scheduled`. */
 	event: string;
@@ -76,7 +76,7 @@ export type CloudflareWorkerHandlerArtifact = RuntimeArtifactCustom<{
 	type: "cloudflare:worker-handler";
 };
 
-/** The prepare artifact adapters and plugins declare the Cloudflare bindings they need with. */
+/** Declares the Cloudflare bindings an adapter or plugin needs. */
 export type CloudflareBindingsArtifact = RuntimeArtifactCustom<{
 	bindings?: CloudflareBindingsOptions;
 }> & {

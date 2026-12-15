@@ -21,10 +21,7 @@ const plugin = (pluginOptions?: PluginOptions): LucidPluginDefinition => {
 		key: PLUGIN_KEY,
 		package: PACKAGE_INFO,
 		hooks: {
-			runtime: async ({ phase }) => ({
-				artifacts:
-					phase === "prepare" ? [createBindingsArtifact(resolvedOptions)] : [],
-			}),
+			runtime: () => ({ artifacts: [createBindingsArtifact(resolvedOptions)] }),
 		},
 		checkCompatibility: ({ runtimeContext, config }) => {
 			if (runtimeContext.runtime !== SUPPORTED_RUNTIME_ADAPTER_KEY) {

@@ -29,7 +29,7 @@ const isDatabaseAdapter = (value: unknown): value is DatabaseAdapter => {
 	);
 };
 
-const isDatabaseAdapterFactory = (
+export const isDatabaseAdapterFactory = (
 	value: unknown,
 ): value is DatabaseAdapterFactory => {
 	if (!value || (typeof value !== "object" && typeof value !== "function")) {

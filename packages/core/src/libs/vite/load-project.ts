@@ -31,22 +31,20 @@ const loadProject = async (configPath?: string, mode?: string) => {
 		},
 	});
 
-	const [runtimeIntegration, translations] = await Promise.all([
+	const [runtimeIntegration, translations, artifacts] = await Promise.all([
 		integration ?? loadRuntimeIntegration(loaded.adapter, projectRoot),
 		prepareTranslations({
 			config: loaded.config,
 			files: loaded.resources.files.translations,
 		}),
+		collectRuntimeArtifacts(loaded),
 	]);
 
 	const project: LucidViteProject = {
 		...loaded,
 		...translations,
 		envVariables: listEnvVariables(loaded.envSchema),
-		artifacts: await collectRuntimeArtifacts({
-			loaded,
-			translationStore: translations.translationStore,
-		}),
+		artifacts,
 	};
 
 	return { project, integration: runtimeIntegration };

@@ -58,6 +58,7 @@ const renderWorkerHandlers = (artifacts: RuntimeArtifactCustom[]) => {
 	}
 
 	return {
+		queues,
 		modules: handlers.map((handler) => handler.module),
 		imports: [
 			...handlers.map(

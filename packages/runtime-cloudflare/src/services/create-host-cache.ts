@@ -5,50 +5,43 @@ type HostCreation = {
 	error?: unknown;
 };
 
-/** Stable cache keys for the HTTP and background Worker hosts. */
-export const runtimeHostKeys = {
-	http: "lucid:http",
-	background: "lucid:background",
-} as const;
-
-/** Caches completed Lucid hosts while the initializing request owns its promise and concurrent requests poll settled state, avoiding another Worker request's I/O-bearing promise. */
+/** Only the initializing event can await its own I/O. Other events wait for the completed host. */
 const createHostCache = () => {
-	const hosts = new Map<string, LucidHost>();
-	const creations = new Map<string, HostCreation>();
+	let host: LucidHost | undefined;
+	let pending: HostCreation | undefined;
 	let destroyed = false;
 
 	const get = async (
-		key: string,
 		create: () => Promise<LucidHost>,
 		anchor?: (promise: Promise<unknown>) => void,
 	): Promise<LucidHost> => {
-		const existing = hosts.get(key);
-		if (existing) return existing;
+		if (destroyed) throw new Error("The Lucid host was destroyed.");
+		if (host) return host;
 
-		let creation = creations.get(key);
+		const creation = pending;
 		if (!creation) {
-			creation = { startedAt: Date.now() };
-			creations.set(key, creation);
-			const currentCreation = creation;
+			const current: HostCreation = { startedAt: Date.now() };
+			pending = current;
 			const task = create()
-				.then(async (host) => {
+				.then(async (created) => {
 					if (destroyed) {
-						await host.destroy();
+						await created.destroy();
 						throw new Error("The Lucid host was destroyed while it started.");
 					}
 
-					const initialized = hosts.get(key);
+					// A retry after a timed-out event may have finished first.
+					const initialized = host;
 					if (initialized) {
-						await host.destroy();
+						await created.destroy();
 						return initialized;
 					}
-					hosts.set(key, host);
-					creations.delete(key);
+					host = created;
+					pending = undefined;
 					return host;
 				})
 				.catch((error) => {
-					currentCreation.error = error;
-					if (creations.get(key) === currentCreation) creations.delete(key);
+					current.error = error;
+					if (pending === current) pending = undefined;
 					throw error;
 				});
 
@@ -62,33 +55,26 @@ const createHostCache = () => {
 
 		const deadline = creation.startedAt + 30_000;
 		let pollDelay = 1;
-		while (Date.now() < deadline) {
-			const initialized = hosts.get(key);
-			if (initialized) return initialized;
-			if (creation.error !== undefined) {
-				if (creations.get(key) === creation) creations.delete(key);
-				throw creation.error;
-			}
+		while (!destroyed && pending === creation && Date.now() < deadline) {
 			await new Promise((resolve) => setTimeout(resolve, pollDelay));
 			pollDelay = Math.min(pollDelay * 2, 25);
 		}
 
-		if (creations.get(key) === creation) creations.delete(key);
-		return get(key, create, anchor);
+		if ("error" in creation) throw creation.error;
+		if (pending === creation) pending = undefined;
+		return get(create, anchor);
 	};
 
 	return {
 		get,
-		/** Destroys the cached hosts, and any that finish starting afterwards. */
+		/** Also disposes of a host that finishes starting after shutdown. */
 		destroy: async () => {
 			destroyed = true;
-			const current = Array.from(hosts.values());
-			hosts.clear();
-			await Promise.allSettled(current.map((host) => host.destroy()));
+			const current = host;
+			host = undefined;
+			await current?.destroy();
 		},
 	};
 };
-
-export type HostCache = ReturnType<typeof createHostCache>;
 
 export default createHostCache;

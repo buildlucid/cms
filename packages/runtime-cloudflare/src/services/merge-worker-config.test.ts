@@ -23,7 +23,6 @@ test("keeps the Worker's own settings and connects its Lucid bindings for --remo
 		entrypoint: "virtual:lucid/cloudflare-worker",
 		role: "primary",
 		options: { bindings: { kv: true } },
-		artifacts: [],
 		secrets: [],
 		remote: true,
 		worker,

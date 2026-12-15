@@ -32,24 +32,21 @@ const plugin = (pluginOptions: PluginOptions = {}): LucidPluginDefinition => {
 		key: PLUGIN_KEY,
 		package: PACKAGE_INFO,
 		hooks: {
-			runtime: async ({ phase }) => {
-				if (phase === "prepare") {
-					return { artifacts: [createBindingsArtifact(pluginOptions)] };
-				}
-
+			runtime: () => {
+				const bindings = createBindingsArtifact(pluginOptions);
+				if (!pluginOptions.events) return { artifacts: [bindings] };
 				return {
-					artifacts: pluginOptions.events
-						? [
-								{
-									type: "cloudflare:worker-handler",
-									custom: {
-										event: "queue",
-										module: "@lucidcms/cloudflare-email/worker",
-										queue: EVENTS_CONSUMER,
-									},
-								} satisfies CloudflareWorkerHandlerArtifact,
-							]
-						: [],
+					artifacts: [
+						bindings,
+						{
+							type: "cloudflare:worker-handler",
+							custom: {
+								event: "queue",
+								module: "@lucidcms/cloudflare-email/worker",
+								queue: EVENTS_CONSUMER,
+							},
+						} satisfies CloudflareWorkerHandlerArtifact,
+					],
 				};
 			},
 		},

@@ -12,7 +12,7 @@ const COMPRESSIBLE_FILE = /\.(?:m?js|css|html|svg|json|txt|xml|webmanifest)$/;
 const MIN_BYTES = 1024;
 
 /** Writes Brotli and gzip copies of client assets for the static server. */
-const precompressAssets = async (directory: string) => {
+const precompressAssets = async (directory: string, preview = false) => {
 	const entries = await readdir(directory, {
 		recursive: true,
 		withFileTypes: true,
@@ -30,12 +30,13 @@ const precompressAssets = async (directory: string) => {
 				const content = await readFile(file);
 				if (content.byteLength < MIN_BYTES) return;
 
-				//* maximum quality suits files that are compressed once and served many times
+				// Local previews favor quick rebuilds. Deployed assets are compressed once and served many times.
 				const [brotli, gzipped] = await Promise.all([
 					brotliCompress(content, {
 						params: {
-							[zlib.constants.BROTLI_PARAM_QUALITY]:
-								zlib.constants.BROTLI_MAX_QUALITY,
+							[zlib.constants.BROTLI_PARAM_QUALITY]: preview
+								? 8
+								: zlib.constants.BROTLI_MAX_QUALITY,
 							[zlib.constants.BROTLI_PARAM_SIZE_HINT]: content.byteLength,
 						},
 					}),

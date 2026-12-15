@@ -8,6 +8,7 @@ import createTaskClient, {
 } from "../../vite/create-task-client.js";
 import findHostCli from "../../vite/find-host-cli.js";
 import findLucidViteApi from "../../vite/find-lucid-vite-api.js";
+import type { LoadedProject } from "../../vite/lucid.js";
 import cliSpinner from "../spinner.js";
 import createViteConfig from "./create-vite-config.js";
 import createViteLogger from "./create-vite-logger.js";
@@ -15,8 +16,6 @@ import createViteLogger from "./create-vite-logger.js";
 export type TaskServerOptions = {
 	/** Connects the runtime's bindings to their deployed resources, for `--remote`. */
 	remote?: boolean;
-	/** Vite env mode, defaulting to `development`, with `production` for `preview` so tasks use the build's resources. */
-	mode?: string;
 };
 
 /** A Vite dev server that runs one command's runtime tasks. */
@@ -30,7 +29,7 @@ export type TaskServer = {
  * sockets and client optimization; restores `NODE_ENV` on close.
  */
 const startTaskServer = async (
-	options?: TaskServerOptions,
+	options?: TaskServerOptions & { previewProject?: LoadedProject },
 ): Promise<TaskServer> => {
 	const nodeEnv = process.env.NODE_ENV;
 	const restoreNodeEnv = () => {
@@ -38,13 +37,17 @@ const startTaskServer = async (
 		else process.env.NODE_ENV = nodeEnv;
 	};
 
-	const configPath = getConfigPath(process.cwd());
-	const mode = options?.mode ?? "development";
+	const previewProject = options?.previewProject;
+	const configPath =
+		previewProject?.project.configPath ?? getConfigPath(process.cwd());
+	const mode = previewProject ? "production" : "development";
 
 	// Callers stop the spinner once they've run their tasks.
-	cliSpinner.start("Loading project");
+	if (!previewProject) cliSpinner.start("Loading project");
 	// A framework serving the project configures the runtime, such as its local state, so tasks run through its config.
-	const hostCli = await findHostCli(path.dirname(configPath));
+	const hostCli = previewProject
+		? undefined
+		: await findHostCli(path.dirname(configPath));
 	const config = hostCli
 		? {
 				...(await hostCli.viteConfig({ configPath, remote: options?.remote })),
@@ -52,7 +55,13 @@ const startTaskServer = async (
 				// Lucid's logger leaves out Vite's routine messages, but keeps tasks' output, which runtimes may log through it.
 				customLogger: createViteLogger(),
 			}
-		: createViteConfig({ configPath, mode, remote: options?.remote });
+		: createViteConfig({
+				...(previewProject ? { previewProject } : { configPath }),
+				mode,
+				remote: options?.remote,
+				admin: false,
+				prepare: false,
+			});
 
 	const server = await createServer({
 		...config,

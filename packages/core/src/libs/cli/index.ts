@@ -1,8 +1,12 @@
 #!/usr/bin/env node
+import { enableCompileCache } from "node:module";
 import { Command } from "commander";
 import packageJson from "../../../package.json" with { type: "json" };
 import cliLogger from "./logger.js";
 import { remoteOptionDescription } from "./services/remote-option.js";
+
+// Reuse compiled modules between CLI processes, before loading the selected command.
+enableCompileCache();
 
 /** Loads command dependencies only when the command runs. */
 const lazy =

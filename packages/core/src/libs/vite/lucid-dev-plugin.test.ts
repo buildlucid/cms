@@ -3,7 +3,6 @@ import type { Connect, ViteDevServer } from "vite";
 import { beforeEach, expect, test, vi } from "vitest";
 import lucidDevPlugin from "./lucid-dev-plugin.js";
 import runMigrateTask from "./run-migrate-task.js";
-import type { LucidPluginProps } from "./types.js";
 
 vi.mock("../logger/index.js", () => ({
 	startLoggerBuffering: vi.fn(),
@@ -39,7 +38,7 @@ const createServer = () => {
 		httpServer,
 		close: () => httpServer.emit("close"),
 		/** Sends a request through Lucid's readiness check, resolving with its status, or `next` once it passes. */
-		request: () =>
+		request: (input: Partial<Connect.IncomingMessage> = {}) =>
 			new Promise<number | "next">((resolve) => {
 				const response = {
 					statusCode: 200,
@@ -47,7 +46,7 @@ const createServer = () => {
 					end: () => resolve(response.statusCode),
 				};
 				middleware?.(
-					{ headers: {} } as Connect.IncomingMessage,
+					{ headers: {}, ...input } as Connect.IncomingMessage,
 					response as never,
 					() => resolve("next"),
 				);
@@ -61,7 +60,7 @@ const createPlugin = () => {
 	const plugin = lucidDevPlugin({
 		onReady,
 		token: "token",
-	} as unknown as LucidPluginProps & { onReady: typeof onReady });
+	});
 	const configureServer = plugin.configureServer;
 	if (typeof configureServer !== "function") {
 		throw new Error("Missing configureServer");
@@ -69,6 +68,12 @@ const createPlugin = () => {
 
 	return {
 		onReady,
+		closeBeforeListen: async () => {
+			if (typeof plugin.closeServer !== "function") {
+				throw new Error("Missing closeServer");
+			}
+			await plugin.closeServer.call({} as never, { reason: "close" });
+		},
 		setUp: async (server: ViteDevServer) => {
 			const finish = await configureServer.call({} as never, server);
 			if (finish) await finish();
@@ -98,6 +103,21 @@ test("a server closed for a replacement that reuses the plugin leaves startup to
 	await vi.waitFor(() => {
 		expect(onReady).toHaveBeenCalledExactlyOnceWith(true);
 	});
+});
+
+test("a failed replacement leaves readiness to the original server", async () => {
+	const { onReady, setUp, closeBeforeListen } = createPlugin();
+	const original = createServer();
+	const replacement = createServer();
+	await setUp(original.server);
+	await original.server.listen();
+	await setUp(replacement.server);
+	// Vite closes the failed replacement without an HTTP close event if a later post-hook throws.
+	await closeBeforeListen();
+	expect(await replacement.request()).toBe(503);
+	expect(onReady).not.toHaveBeenCalled();
+	original.httpServer.emit("listening");
+	await vi.waitFor(() => expect(onReady).toHaveBeenCalledExactlyOnceWith(true));
 });
 
 test("a server that listens and stays runs its migrations", async () => {
@@ -148,5 +168,43 @@ test("a server that fails to listen ends its startup", async () => {
 
 	await expect(server.listen()).rejects.toThrow("EADDRNOTAVAIL");
 
+	expect(onReady).toHaveBeenCalledExactlyOnceWith(false);
+});
+
+test("only this server's task requests pass the migration gate", async () => {
+	const { setUp } = createPlugin();
+	const { server, request, close } = createServer();
+	await setUp(server);
+	const task = {
+		url: "/__lucid/tasks/migrate",
+		method: "POST",
+		headers: { "x-lucid-task-token": "token" },
+	};
+	const valid = request(task);
+	const stale = request({ ...task, headers: { "x-lucid-task-token": "old" } });
+	const page = request({ ...task, url: "/admin" });
+	const get = request({ ...task, method: "GET" });
+	close();
+
+	expect(await valid).toBe("next");
+	expect(await stale).toBe(503);
+	expect(await page).toBe(503);
+	expect(await get).toBe(503);
+});
+
+test("closing during migration cancels the task and settles readiness once", async () => {
+	const { onReady, setUp } = createPlugin();
+	const { server, httpServer, close } = createServer();
+	await setUp(server);
+	const migration =
+		Promise.withResolvers<Awaited<ReturnType<typeof runMigrateTask>>>();
+	vi.mocked(runMigrateTask).mockReturnValueOnce(migration.promise);
+	httpServer.emit("listening");
+	await vi.waitFor(() => expect(runMigrateTask).toHaveBeenCalledOnce());
+	const signal = vi.mocked(runMigrateTask).mock.calls[0]?.[2];
+	close();
+	expect(signal?.aborted).toBe(true);
+	migration.resolve({ status: "complete", migrated: false });
+	await migration.promise;
 	expect(onReady).toHaveBeenCalledExactlyOnceWith(false);
 });

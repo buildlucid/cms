@@ -6,7 +6,13 @@ import { buildModuleId, hostedModuleId } from "@lucidcms/core/build";
 import { getBuildPaths, LucidError, logger } from "@lucidcms/core/runtime";
 import type { LucidBuild } from "@lucidcms/core/types";
 import type { RuntimeViteIntegration } from "@lucidcms/core/vite";
-import { type Connect, isRunnableDevEnvironment } from "vite";
+import {
+	type Connect,
+	createFilter,
+	isRunnableDevEnvironment,
+	type Plugin,
+} from "vite";
+import type { ModuleRunnerImportMeta } from "vite/module-runner";
 import constants from "./constants.js";
 import { createRequestHandler, type NodeRequestHandler } from "./handler.js";
 import createNodeJobScheduler from "./services/create-node-job-scheduler.js";
@@ -14,25 +20,17 @@ import precompressAssets from "./services/precompress-assets.js";
 import type { NodeRuntimeAdapter } from "./types.js";
 
 const serverEntryId = "virtual:lucid/node-server";
-const devEntryId = "virtual:lucid/node-dev";
 const hostedServerId = "virtual:lucid/node-hosted-server";
 
-const entrySources: Record<string, string> = {
-	[serverEntryId]: `import build from "${buildModuleId}";
+const devEntry = `export { default } from "${buildModuleId}";
+export const hot = import.meta.hot;
+`;
+
+const serverEntry = `import build from "${buildModuleId}";
 import { startServer } from "@lucidcms/node/entry";
 
 startServer(build);
-`,
-	// Vite re-imports this after a project change, so the previous handler's host is destroyed first.
-	[devEntryId]: `import build from "${buildModuleId}";
-import { createRequestHandler } from "@lucidcms/node/handler";
-
-const handler = createRequestHandler(build, { compiled: false });
-if (import.meta.hot) import.meta.hot.dispose(() => handler.destroy());
-
-export default handler;
-`,
-};
+`;
 
 /** Adapts a request handler to Connect middleware, for Vite's dev and preview servers. */
 const createMiddleware = (
@@ -71,10 +69,43 @@ const createMiddleware = (
  */
 const nodeVite: RuntimeViteIntegration<NodeRuntimeAdapter> = {
 	listen: (adapter) => adapter.getOptions()?.server,
-	plugins: (project) => {
-		let devHandler: NodeRequestHandler | undefined;
-		let previewHandler: Promise<NodeRequestHandler> | undefined;
+	plugins: (project, { preview }) => {
+		let handler: Promise<NodeRequestHandler> | undefined;
+		let reloading: Promise<void> | undefined;
 		let previewScheduler: ReturnType<typeof createNodeJobScheduler> | undefined;
+
+		// Config edits replace the whole server. Plugin modules update in place on the loaded build.
+		const getHandler = (load: () => Promise<LucidBuild>, compiled: boolean) => {
+			handler ??= load()
+				.then((build) => createRequestHandler(build, { compiled }))
+				.catch((error) => {
+					handler = undefined;
+					throw error;
+				});
+			return handler;
+		};
+
+		const closeHandler = async () => {
+			const current = await handler?.catch(() => undefined);
+			handler = undefined;
+			await current?.destroy();
+		};
+
+		// Vite clears its module cache after reload listeners return. Let it proceed while requests wait for cleanup.
+		const onFullReload = () => {
+			reloading ??= closeHandler()
+				.catch((error) => {
+					logger.error({
+						error,
+						event: "runtime-node.cleanup.failed",
+						message: "Lucid couldn't close the previous request handler",
+						scope: "runtime-node",
+					});
+				})
+				.finally(() => {
+					reloading = undefined;
+				});
+		};
 
 		return [
 			{
@@ -115,16 +146,18 @@ const nodeVite: RuntimeViteIntegration<NodeRuntimeAdapter> = {
 				},
 				applyToEnvironment: (environment) => environment.name === "ssr",
 				resolveId: {
-					filter: { id: /^virtual:lucid\/node-/ },
+					filter: { id: /^virtual:lucid\/node-server$/ },
 					handler: (source) => `\0${source}`,
 				},
 				load: {
-					filter: { id: /^\0virtual:lucid\/node-/ },
-					handler: (id) => entrySources[id.slice(1)],
+					filter: { id: /^\0virtual:lucid\/node-server$/ },
+					handler() {
+						return this.environment.mode === "dev" ? devEntry : serverEntry;
+					},
 				},
 				configureServer(server) {
 					const environment = server.environments.ssr;
-					const middleware = createMiddleware(async () => {
+					const loadBuild = async () => {
 						if (!environment || !isRunnableDevEnvironment(environment)) {
 							throw new Error(
 								"The Node runtime needs a runnable server environment.",
@@ -132,63 +165,62 @@ const nodeVite: RuntimeViteIntegration<NodeRuntimeAdapter> = {
 						}
 
 						const imported = await environment.runner.import<{
-							default: NodeRequestHandler;
-						}>(devEntryId);
-						devHandler = imported.default;
-						return devHandler;
-					});
+							default: LucidBuild;
+							hot: ModuleRunnerImportMeta["hot"];
+						}>(serverEntryId);
+						// Vite can replace all SSR modules without restarting the server, for example after a tsconfig edit.
+						imported.hot?.off("vite:beforeFullReload", onFullReload);
+						imported.hot?.on("vite:beforeFullReload", onFullReload);
+						return imported.default;
+					};
 
 					// Runs after Vite's own middleware, so client modules and assets are served first.
 					return () => {
-						server.middlewares.use(middleware);
+						server.middlewares.use(
+							createMiddleware(async () => {
+								if (reloading) await reloading;
+								return getHandler(loadBuild, false);
+							}),
+						);
 					};
 				},
 				// The host releases its connections when the dev server closes or restarts.
 				async closeServer() {
-					await devHandler?.destroy();
-					devHandler = undefined;
+					await reloading;
+					await closeHandler();
 				},
 				configurePreviewServer(server) {
-					const getHandler = () => {
-						previewHandler ??= (async () => {
-							const imported: { default: LucidBuild } = await import(
-								pathToFileURL(
-									path.resolve(
-										project.config.build.outDir,
-										`${constants.BUILD_MODULE}.js`,
-									),
-								).href
-							);
-
-							return createRequestHandler(imported.default, {
-								compiled: true,
-							});
-						})();
-
-						return previewHandler;
+					const loadBuild = async (): Promise<LucidBuild> => {
+						const file = path.resolve(
+							project.config.build.outDir,
+							`${constants.BUILD_MODULE}.js`,
+						);
+						const imported: { default: LucidBuild } = await import(
+							pathToFileURL(file).href
+						);
+						return imported.default;
 					};
+					const getPreviewHandler = () => getHandler(loadBuild, true);
 
 					//* runs scheduled jobs as the built server does, starting Lucid on the first tick if no request has yet
 					if (project.config.role !== "content") {
 						previewScheduler = createNodeJobScheduler({
 							createInvocation: async () =>
-								(await getHandler()).createInvocation(),
+								(await getPreviewHandler()).createInvocation(),
 						});
 						previewScheduler.start();
 					}
 
 					// Runs after Vite serves the client output, so only other requests reach Lucid.
 					return () => {
-						server.middlewares.use(createMiddleware(getHandler));
+						server.middlewares.use(createMiddleware(getPreviewHandler));
 					};
 				},
 				// Closing waits for scheduled jobs in progress and the host's cleanup, such as its queue, so commands can exit once it resolves.
 				async closePreviewServer() {
 					await previewScheduler?.destroy();
 					previewScheduler = undefined;
-					const current = await previewHandler?.catch(() => undefined);
-					previewHandler = undefined;
-					await current?.destroy();
+					await closeHandler();
 				},
 			},
 			{
@@ -197,7 +229,10 @@ const nodeVite: RuntimeViteIntegration<NodeRuntimeAdapter> = {
 				buildApp: {
 					order: "post",
 					handler: () =>
-						precompressAssets(getBuildPaths(project.config).publicDist),
+						precompressAssets(
+							getBuildPaths(project.config).publicDist,
+							preview,
+						),
 				},
 			},
 		];
@@ -206,7 +241,25 @@ const nodeVite: RuntimeViteIntegration<NodeRuntimeAdapter> = {
 		module: "@lucidcms/node/hosted",
 		/** Wraps the host server entry to start Lucid's scheduler. Content deployments need no wrapper. */
 		plugins: (project, { serverEntry }) => {
-			if (project.config.role === "content") return [];
+			const dev: Plugin = {
+				name: "lucid:runtime-node-hosted-dev",
+				apply: "serve",
+				configEnvironment(name, { resolve }) {
+					if (name !== (serverEntry?.environment ?? "ssr")) return;
+					if (resolve?.external === true || resolve?.noExternal === true) {
+						return;
+					}
+
+					// Share Node's copy of core unless the host wants Vite to transform it.
+					const canExternalize = createFilter(undefined, resolve?.noExternal, {
+						resolve: false,
+					});
+					if (canExternalize("@lucidcms/core")) {
+						return { resolve: { external: ["@lucidcms/core"] } };
+					}
+				},
+			};
+			if (project.config.role === "content") return [dev];
 
 			if (!serverEntry) {
 				throw new LucidError({
@@ -216,6 +269,7 @@ const nodeVite: RuntimeViteIntegration<NodeRuntimeAdapter> = {
 			}
 
 			return [
+				dev,
 				{
 					name: "lucid:runtime-node-hosted",
 					apply: "build",

@@ -9,4 +9,5 @@ export type {
 	LucidViteProject,
 	RuntimeViteIntegration,
 } from "../libs/vite/types.js";
+export { default as watchLucidProject } from "../libs/vite/watch-project.js";
 export { default as importDefaultExport } from "../utils/helpers/import-default-export.js";

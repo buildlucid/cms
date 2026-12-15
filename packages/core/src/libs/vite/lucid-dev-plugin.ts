@@ -8,6 +8,9 @@ import runMigrateTask from "./run-migrate-task.js";
 import type { LucidPluginProps } from "./types.js";
 import writeRuntimeLog from "./write-runtime-log.js";
 
+/** A host can reuse the same plugins when Vite replaces the server and runs migrations again. */
+export const serverReadiness = new WeakMap<ViteDevServer, Promise<boolean>>();
+
 /** Builds the dev server's origin from its listening address, for requests the plugin sends to itself. */
 const getOrigin = (server: ViteDevServer) => {
 	const address = server.httpServer?.address();
@@ -29,35 +32,62 @@ const getOrigin = (server: ViteDevServer) => {
  * Middleware hosts run their own migrations.
  */
 const lucidDevPlugin = (
-	props: LucidPluginProps & { onReady: (ready: boolean) => void },
+	props: Pick<LucidPluginProps, "token"> & {
+		onReady: (ready: boolean) => void;
+	},
 ): Plugin => {
-	/** Tracks the active server when a host reuses this plugin across restarts. */
-	let latestServer: ViteDevServer | undefined;
+	const active = new Set<AbortSignal>();
+	let cancelBeforeListen: (() => void) | undefined;
 
 	return {
 		name: "lucid:dev",
 		apply: "serve",
+		closeServer({ reason }) {
+			// A failed setup never listens or emits HTTP close. A restart closes the previous server first.
+			if (reason === "close") cancelBeforeListen?.();
+		},
 		configureServer(server) {
-			latestServer = server;
 			for (const environment of Object.values(server.environments)) {
 				if (environment.config.consumer !== "server") continue;
 				environment.hot.on(constants.dev.logEvent, writeRuntimeLog);
 			}
+			const httpServer = server.httpServer;
+			if (!httpServer) {
+				props.onReady(true);
+				return;
+			}
 
 			// Keep cancellation per server because Vite configures the replacement before closing its predecessor.
 			const startup = new AbortController();
+			const { promise: ready, resolve } = Promise.withResolvers<boolean>();
 
-			let markReady: (ready: boolean) => void = () => {};
-			const ready = new Promise<boolean>((resolve) => {
-				markReady = (value) => {
-					resolve(value);
-					if (startup.signal.aborted && latestServer !== server) return;
-					props.onReady(value);
-				};
+			serverReadiness.set(server, ready);
+			const cancel = () => {
+				if (cancelBeforeListen === cancel) cancelBeforeListen = undefined;
+				active.delete(startup.signal);
+				startup.abort();
+				resolve(false);
+			};
+			cancelBeforeListen = cancel;
+			httpServer.once("close", cancel);
+			void ready.then((result) => {
+				// Either the old server or a failed replacement can close first.
+				if (startup.signal.aborted && active.size > 0) return;
+				props.onReady(result);
+				// Flush after the startup banner, leaving the buffer to a replacement if this server closes.
+				setTimeout(() => {
+					if (!startup.signal.aborted) void stopLoggerBuffering();
+				});
 			});
 
 			server.middlewares.use(async (request, response, next) => {
-				if (request.headers[constants.dev.taskTokenHeader]) return next();
+				if (
+					request.method === "POST" &&
+					request.url?.startsWith(constants.dev.taskPath) &&
+					request.headers[constants.dev.taskTokenHeader] === props.token
+				) {
+					return next();
+				}
 				if (await ready) return next();
 
 				response.statusCode = 503;
@@ -67,73 +97,46 @@ const lucidDevPlugin = (
 				);
 			});
 
-			const httpServer = server.httpServer;
-			if (!httpServer) {
-				markReady(true);
-				return;
-			}
-
-			httpServer.once("close", () => {
-				startup.abort();
-				markReady(false);
-			});
-
-			// Let the replacement flush the shared log buffer.
-			startLoggerBuffering();
-			void ready.then(() => {
-				if (startup.signal.aborted) return;
-				setTimeout(() => void stopLoggerBuffering());
-			});
-
 			/** Plugins may restart the server during `listen`. */
-			let listenCall: Promise<ViteDevServer> | undefined;
+			let listening: Promise<ViteDevServer | void> | undefined;
 
-			/** Runs migrations through the server's task route. */
-			const migrate = () => {
+			httpServer.once("listening", async () => {
+				startLoggerBuffering();
+				// Wait for plugin-triggered restarts to complete before migration.
+				await listening;
 				if (startup.signal.aborted) return;
 
 				const origin = getOrigin(server);
-				if (!origin) {
-					markReady(false);
-					return;
-				}
-
-				runMigrateTask(
-					createTaskClient({
-						origin,
-						token: props.token,
-						signal: startup.signal,
-					}),
-					{ quiet: true },
-					startup.signal,
-				)
-					.then((result) => result.status === "complete")
-					.catch((error: unknown) => {
-						// Suppress errors from shutdown cancellation.
-						if (startup.signal.aborted) return false;
-
+				if (!origin) return resolve(false);
+				try {
+					const { signal } = startup;
+					const result = await runMigrateTask(
+						createTaskClient({ origin, token: props.token, signal }),
+						{ quiet: true },
+						signal,
+					);
+					resolve(result.status === "complete");
+				} catch (error) {
+					if (!startup.signal.aborted) {
 						cliLogger.errorInstance(
 							error instanceof Error ? error : new Error(String(error)),
 							"Migrations failed",
 						);
-						return false;
-					})
-					.then(markReady);
-			};
-
-			httpServer.once("listening", () => {
-				// Wait for `listen` to finish so plugin-triggered restarts complete before migration.
-				void Promise.resolve(listenCall).then(migrate, () => {});
+					}
+					resolve(false);
+				}
 			});
 
 			// Wrap `listen` after other plugins finish configuring the server.
 			return () => {
+				active.add(startup.signal);
 				const listen = server.listen.bind(server);
 				server.listen = (...args) => {
-					listenCall = listen(...args);
+					cancelBeforeListen = undefined;
+					const result = listen(...args);
 					// Settle startup on listen failure even if no close event fires.
-					listenCall.catch(() => markReady(false));
-					return listenCall;
+					listening = result.catch(cancel);
+					return result;
 				};
 			};
 		},

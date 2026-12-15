@@ -4,7 +4,7 @@ import findLucidViteApi from "../../vite/find-lucid-vite-api.js";
 import type { LucidViteProject } from "../../vite/types.js";
 import cliLogger from "../logger.js";
 import cliSpinner from "../spinner.js";
-import createViteConfig from "./create-vite-config.js";
+import createViteConfig, { type ProjectSource } from "./create-vite-config.js";
 import measureOutput from "./measure-output.js";
 
 /** Counts the project's collections, bricks and fields for the build summary, counting shared bricks once. */
@@ -32,30 +32,29 @@ const summarize = (project: LucidViteProject) => {
 const plural = (count: number, word: string) =>
 	`${word}${count === 1 ? "" : "s"}`;
 
-/** Builds Vite environments, logs warnings and output sizes, calls `onProject` before building, shows progress unless `silent` and replaces the badge with an info line for `step`. */
-const buildProject = async (props: {
-	configPath: string;
-	silent: boolean;
-	step?: boolean;
-	/** Builds only for `lucidcms preview` to preview locally. */
-	preview?: boolean;
-	onProject?: (project: LucidViteProject) => void;
-}) => {
-	const { silent, step = false } = props;
+/** Builds Vite environments and reports warnings, output sizes and progress, with preview logging the build as a step. */
+const buildProject = async (
+	props: ProjectSource & {
+		silent: boolean;
+		onProject?: (project: LucidViteProject) => void;
+	},
+) => {
+	const { silent, onProject, ...source } = props;
+	const preview = "previewProject" in source;
 	const elapsed = cliLogger.startTimer();
 
 	// The result badge ends the spinner unless the build is a step; callers stop it on failure.
 	if (!silent) cliSpinner.start("Loading project");
 	const builder = await createBuilder(
 		createViteConfig({
-			configPath: props.configPath,
+			...source,
 			mode: "production",
 			logLevel: silent ? "silent" : "warn",
-			preview: props.preview,
+			preview,
 		}),
 	);
 	const project = findLucidViteApi(builder.config.plugins).project;
-	props.onProject?.(project);
+	onProject?.(project);
 
 	const counts = summarize(project);
 	cliLogger.info(
@@ -91,7 +90,7 @@ const buildProject = async (props: {
 		"in",
 		cliLogger.color.green(cliLogger.formatMilliseconds(elapsed())),
 	];
-	if (step) {
+	if (preview) {
 		cliLogger.info(...completed);
 	} else {
 		cliLogger.log(cliLogger.createBadge("LUCID CMS"), ...completed, {
@@ -100,7 +99,7 @@ const buildProject = async (props: {
 	}
 
 	if (server) {
-		const output = await measureOutput(outDir(server), clientDir);
+		const output = await measureOutput(outDir(server), { exclude: clientDir });
 		const external =
 			server.config.resolve.external === true
 				? ", packages load from node_modules"
@@ -116,7 +115,7 @@ const buildProject = async (props: {
 	}
 
 	if (clientDir) {
-		const output = await measureOutput(clientDir);
+		const output = await measureOutput(clientDir, { gzip: false });
 		cliLogger.log(
 			"Assets",
 			cliLogger.color.yellow(cliLogger.formatBytes(output.size)),
@@ -127,7 +126,7 @@ const buildProject = async (props: {
 		);
 	}
 
-	if (!step) cliLogger.log("");
+	if (!preview) cliLogger.log("");
 
 	return project;
 };

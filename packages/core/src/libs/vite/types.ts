@@ -13,7 +13,7 @@ export type LucidViteOptions = {
 	/** Hosting framework, such as `astro`, that owns server plugins, settings, build order and Lucid routing including development `/__lucid/tasks/`, with Lucid serving the admin only during development. */
 	host?: string;
 	/** Built admin HTML for hosts that build it themselves, read during the server build. */
-	adminDocument?: () => string | undefined;
+	adminDocument?: () => string | undefined | Promise<string | undefined>;
 	/** Host server build input identified by environment and input name, which runtimes can wrap with background work such as Lucid's job scheduler. */
 	serverEntry?: { environment: string; input: string };
 	/** Default host Worker module exporting a request handler, wrapped with Lucid's events unless the project supplies one through options such as `withLucid`'s `entrypoint`. */
@@ -28,7 +28,7 @@ export type LucidViteOptions = {
 	mode?: string;
 	/** Whether to generate types, run plugin CLI `prepare` hooks and check compatibility during config resolution, defaulting to `true` and disabled for command task servers and build previews. */
 	prepare?: boolean;
-	/** Whether to compile the admin into the client environment, defaulting to `true` and disabled for plugin commands' builds. */
+	/** Whether to compile the admin in this Vite app. Hosts building it separately and task servers can skip it. */
 	admin?: boolean;
 };
 

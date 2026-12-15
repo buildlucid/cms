@@ -1,39 +1,45 @@
 import path from "node:path";
 import type { InlineConfig, LogLevel } from "vite";
-import lucid from "../../vite/lucid.js";
+import lucid, {
+	createLucidPlugins,
+	type LoadedProject,
+} from "../../vite/lucid.js";
 import type { LucidViteOptions } from "../../vite/types.js";
 import createViteLogger from "./create-vite-logger.js";
 
-/** Returns the complete `lucid()` config without loading `vite.config.*`, rejecting projects served by a declared host. */
+/** Preview resolves its production project once, before starting the task server. */
+export type ProjectSource =
+	| { configPath: string }
+	| { previewProject: LoadedProject };
+
+/** Creates a standalone Vite app without loading `vite.config.*`. */
 const createViteConfig = (
-	options: Pick<
-		LucidViteOptions,
-		"remote" | "tunnel" | "prepare" | "preview" | "admin"
-	> & {
-		configPath: string;
-		/** Vite's mode, which the project's env loads for too, such as `production` for builds. */
-		mode: string;
-		/** The level of Vite's own messages. */
-		logLevel?: LogLevel;
-	},
-): InlineConfig => ({
-	root: path.dirname(options.configPath),
-	configFile: false,
-	mode: options.mode,
-	// Vite's build reporter reads the level from the config rather than the logger.
-	logLevel: options.logLevel,
-	customLogger: createViteLogger(options.logLevel),
-	plugins: [
-		lucid({
-			configPath: options.configPath,
-			remote: options.remote,
-			tunnel: options.tunnel,
-			prepare: options.prepare,
-			preview: options.preview,
-			admin: options.admin,
-			mode: options.mode,
-		}),
-	],
-});
+	options: ProjectSource &
+		Pick<
+			LucidViteOptions,
+			"remote" | "tunnel" | "prepare" | "preview" | "admin"
+		> & {
+			mode: string;
+			/** The level of Vite's own messages. */
+			logLevel?: LogLevel;
+		},
+): InlineConfig => {
+	const preview = "previewProject" in options;
+	return {
+		root: preview
+			? options.previewProject.project.projectRoot
+			: path.dirname(options.configPath),
+		configFile: false,
+		mode: options.mode,
+		// Vite's build reporter reads the level from the config rather than the logger.
+		logLevel: options.logLevel,
+		customLogger: createViteLogger(options.logLevel),
+		plugins: [
+			preview
+				? createLucidPlugins(options.previewProject, options)
+				: lucid(options),
+		],
+	};
+};
 
 export default createViteConfig;

@@ -1,15 +1,8 @@
 import { randomUUID } from "node:crypto";
-import path from "node:path";
-import {
-	adminEntry,
-	adminPreviewPlugin,
-	createAdminVite,
-} from "@lucidcms/admin/build";
 import { convertPathToPattern } from "tinyglobby";
 import { normalizePath, type Plugin, type PluginOption } from "vite";
 import { LucidError } from "../../utils/errors/index.js";
 import createAdminClientConfig from "../admin/create-client-config.js";
-import getConfigPath from "../config/get-config-path.js";
 import loadPluginClis from "../plugins/load-plugin-clis.js";
 import assertNoHost from "./assert-no-host.js";
 import emptyClientEntryPlugin from "./empty-client-entry-plugin.js";
@@ -21,7 +14,64 @@ import lucidDevPlugin from "./lucid-dev-plugin.js";
 import lucidHostedPlugin from "./lucid-hosted-plugin.js";
 import lucidPreparePlugin from "./lucid-prepare-plugin.js";
 import publicAssetsPlugin from "./public-assets-plugin.js";
-import type { LucidViteOptions } from "./types.js";
+import type { LucidViteOptions, LucidViteProject } from "./types.js";
+
+/** Hosts compile the admin separately. Content deployments only need the preview scripts. */
+const createClientPlugins = async (
+	project: LucidViteProject,
+	options?: LucidViteOptions,
+) => {
+	const host = options?.host;
+	const content = project.config.role === "content";
+	if (options?.admin === false && !(host && content)) return { plugins: [] };
+
+	const { adminEntry, adminPreviewPlugin, createAdminVite } =
+		await import("@lucidcms/admin/build");
+	if (content) {
+		return {
+			plugins: [
+				...(host ? [] : [emptyClientEntryPlugin()]),
+				adminPreviewPlugin(),
+			],
+		};
+	}
+
+	const admin = createAdminVite({
+		configPath: project.configPath,
+		admin: project.config.admin,
+		clientConfig: createAdminClientConfig(project.config),
+	});
+	if (!host) return admin;
+
+	// A host sets its own client inputs, so Lucid only serves the admin in development.
+	return {
+		renderDevDocument: admin.renderDevDocument,
+		plugins: [
+			...admin.plugins
+				.filter((plugin) => plugin.apply !== "build")
+				.map((plugin): Plugin => ({ ...plugin, apply: "serve" })),
+			{
+				name: "lucid:admin-scan",
+				apply: "serve",
+				// Hosts such as Astro name their own source as the client's scan entries, so the admin's dependencies would
+				// otherwise be found as it first loads, each reloading the page. Entries replace Vite's scan of the build's
+				// inputs, so they're only added beside a host's own, and as a glob pattern, as Vite reads them.
+				configEnvironment: {
+					order: "post",
+					handler: (name, config) => {
+						if (name !== "client" || !config.optimizeDeps?.entries) return;
+						return {
+							// Forward slashes first, as the Windows conversion keeps a backslash before `@`, as in a scoped package.
+							optimizeDeps: {
+								entries: [convertPathToPattern(normalizePath(adminEntry))],
+							},
+						};
+					},
+				},
+			},
+		] satisfies Plugin[],
+	};
+};
 
 /**
  * Loads config, generates types, builds admin assets, adds plugin Vite integrations and runs runtime migrations, with `lucidcms` owning standalone Vite config and framework `host` integrations such as Astro owning their servers.
@@ -34,24 +84,24 @@ import type { LucidViteOptions } from "./types.js";
  * ```
  */
 const lucid = async (options?: LucidViteOptions): Promise<PluginOption[]> => {
-	const configPath = path.resolve(
-		options?.configPath ?? getConfigPath(process.cwd()),
-	);
-	const { project, integration } = await loadProject(configPath, options?.mode);
+	const loaded = await loadProject(options?.configPath, options?.mode);
 	// A framework serving the project calls `lucid({ host })` itself, so Lucid's own commands don't run it.
-	if (!options?.host) await assertNoHost(project.projectRoot);
+	if (!options?.host) await assertNoHost(loaded.project.projectRoot);
+	return createLucidPlugins(loaded, options);
+};
 
+export type LoadedProject = Awaited<ReturnType<typeof loadProject>>;
+
+/** Each Vite app gets fresh plugins, startup state and a task token even when it reuses a loaded project. */
+export const createLucidPlugins = async (
+	{ project, integration }: LoadedProject,
+	options?: LucidViteOptions,
+): Promise<PluginOption[]> => {
 	const clis = await loadPluginClis(project.config, project.projectRoot);
 	const pluginVite = await loadPluginVite({ project, clis });
 
 	// Authenticates task requests to the server, from the plugin and Lucid's CLI, for this server instance only.
 	const token = randomUUID();
-
-	const admin = createAdminVite({
-		configPath,
-		admin: project.config.admin,
-		clientConfig: createAdminClientConfig(project.config),
-	});
 
 	const host = options?.host;
 	if (host && !integration.hosted) {
@@ -66,46 +116,7 @@ const lucid = async (options?: LucidViteOptions): Promise<PluginOption[]> => {
 	}
 	const props = { project, token, host };
 
-	/** The admin's plugins. `content` role deployments don't serve the admin, so get only the preview script sites they serve load, with an empty client entry for their own builds. */
-	const getClientPlugins = (): Plugin[] => {
-		if (options?.admin === false) return [];
-		if (project.config.role === "content") {
-			return [
-				...(host ? [] : [emptyClientEntryPlugin()]),
-				adminPreviewPlugin(),
-			];
-		}
-
-		// A host's build sets the client's inputs itself, so it builds the admin apart and Lucid only serves it in development.
-		if (host) {
-			return [
-				...admin.plugins
-					.filter((plugin) => plugin.apply !== "build")
-					.map((plugin): Plugin => ({ ...plugin, apply: "serve" })),
-				{
-					name: "lucid:admin-scan",
-					apply: "serve",
-					// Hosts such as Astro name their own source as the client's scan entries, so the admin's dependencies would
-					// otherwise be found as it first loads, each reloading the page. Entries replace Vite's scan of the build's
-					// inputs, so they're only added beside a host's own, and as a glob pattern, as Vite reads them.
-					configEnvironment: {
-						order: "post",
-						handler: (name, config) => {
-							if (name !== "client" || !config.optimizeDeps?.entries) return;
-							return {
-								// Forward slashes first, as the Windows conversion keeps a backslash before `@`, as in a scoped package.
-								optimizeDeps: {
-									entries: [convertPathToPattern(normalizePath(adminEntry))],
-								},
-							};
-						},
-					},
-				},
-			];
-		}
-
-		return admin.plugins;
-	};
+	const admin = await createClientPlugins(project, options);
 
 	const ready = Promise.withResolvers<boolean>();
 
@@ -121,7 +132,7 @@ const lucid = async (options?: LucidViteOptions): Promise<PluginOption[]> => {
 		...(options?.prepare === false
 			? []
 			: [lucidPreparePlugin({ ...props, clis })]),
-		lucidDevPlugin({ ...props, onReady: ready.resolve }),
+		lucidDevPlugin({ token, onReady: ready.resolve }),
 		publicAssetsPlugin(project.resources.files.public),
 		lucidBuildPlugin({
 			...props,
@@ -131,7 +142,7 @@ const lucid = async (options?: LucidViteOptions): Promise<PluginOption[]> => {
 			renderAdminDocument: admin.renderDevDocument,
 			adminDocument: options?.adminDocument,
 		}),
-		...getClientPlugins(),
+		...admin.plugins,
 		...pluginVite.flatMap(({ plugins }) => plugins ?? []),
 		// Vite awaits and flattens plugin promises, so integrations may set themselves up asynchronously. A host owns the
 		// server, so the runtime adds its hosted plugins around the host's server instead of its own.

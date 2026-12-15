@@ -1,49 +1,31 @@
-import path from "node:path";
-import type { LucidViteProject } from "@lucidcms/core/vite";
+import { watchLucidProject } from "@lucidcms/core/vite";
 import type { Plugin } from "vite";
 
-/** Collects the resource files and directories known when Astro loads its config. */
-const collectWatchFiles = (project: LucidViteProject) =>
-	new Set([
-		project.configPath,
-		...project.configDependencies,
-		...project.resources.watch,
-	]);
+type WatchOptions = Pick<
+	Parameters<typeof watchLucidProject>[1],
+	"project" | "ready"
+>;
 
-/** Routes new resource files through Astro's config restart lifecycle. */
-export const createResourceWatchPlugin = (
-	configPath: string,
-	watched: Set<string>,
-): Plugin => {
-	let detach = () => {};
-	return {
-		name: "lucid:resource-watch",
-		apply: "serve",
-		configureServer(server) {
-			server.watcher.add([...watched]);
-			const onAdd = (file: string) => {
-				if (watched.has(file)) return;
-				const inResourceDirectory = [...watched].some((directory) => {
-					const relative = path.relative(directory, file);
-					return (
-						relative !== "" &&
-						relative !== ".." &&
-						!relative.startsWith(`..${path.sep}`) &&
-						!path.isAbsolute(relative)
-					);
-				});
-				// Astro watches exact filenames, so a previously unknown file needs a config change event.
-				if (inResourceDirectory) server.watcher.emit("change", configPath);
-			};
-			server.watcher.on("add", onAdd);
-			detach = () => {
-				server.watcher.off("add", onAdd);
-			};
-		},
-		closeServer() {
-			detach();
-		},
-	};
-};
+/** Lets Astro reload its integration when Lucid needs a new project. */
+const createResourceWatchPlugin = ({
+	project,
+	ready,
+}: WatchOptions): Plugin => ({
+	name: "lucid:resource-watch",
+	apply: "serve",
+	configureServer(server) {
+		// Vite closes each server's own watcher, including when a replacement fails to start.
+		watchLucidProject(server, {
+			project,
+			ready,
+			onChange(file) {
+				// Astro already watches the config. Forward other changes through that same lifecycle.
+				if (file !== project.configPath) {
+					server.watcher.emit("change", project.configPath);
+				}
+			},
+		});
+	},
+});
 
-export default collectWatchFiles;
+export default createResourceWatchPlugin;

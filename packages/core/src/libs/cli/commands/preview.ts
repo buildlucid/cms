@@ -6,6 +6,7 @@ import createCommandTelemetryReporter, {
 } from "../../telemetry/command-reporter.js";
 import type { TelemetryStage } from "../../telemetry/types.js";
 import assertNoHost from "../../vite/assert-no-host.js";
+import loadProject from "../../vite/load-project.js";
 import runMigrateTask from "../../vite/run-migrate-task.js";
 import cliLogger from "../logger.js";
 import buildProject from "../services/build-project.js";
@@ -15,7 +16,7 @@ import startTaskServer from "../services/start-task-server.js";
 import updateAvailable from "../services/update-available.js";
 import cliSpinner from "../spinner.js";
 
-/** Runs migrations before building and previewing the deployed app through the runtime adapter, keeping migration servers outside the build's `NODE_ENV`. */
+/** Runs migrations, builds and serves the same production project through the runtime adapter. */
 const previewCommand = async () => {
 	const commandStartedAt = Date.now();
 	let server: PreviewServer | undefined;
@@ -31,8 +32,11 @@ const previewCommand = async () => {
 		// A framework serves the project instead, so it fails before running migrations.
 		await assertNoHost(path.dirname(configPath));
 
-		// Migrations load the env the build does, so they reach the database the preview uses.
-		const tasks = await startTaskServer({ mode: "production" });
+		// Use Vite's build default even though the task server starts first.
+		process.env.NODE_ENV ??= "production";
+		cliSpinner.start("Loading project");
+		const previewProject = await loadProject(configPath, "production");
+		const tasks = await startTaskServer({ previewProject });
 		cliSpinner.start("Running migrations");
 		const migration = await runMigrateTask(tasks.run, { quiet: true }).finally(
 			tasks.close,
@@ -47,10 +51,8 @@ const previewCommand = async () => {
 
 		stage = "runtime_build";
 		const project = await buildProject({
-			configPath,
+			previewProject,
 			silent: false,
-			step: true,
-			preview: true,
 			onProject: (loaded) => {
 				packageUpdates = updateAvailable({
 					config: loaded.config,
@@ -73,10 +75,11 @@ const previewCommand = async () => {
 		// The build just prepared the project.
 		server = await preview(
 			createViteConfig({
-				configPath,
+				previewProject,
 				mode: "production",
 				logLevel: "warn",
 				prepare: false,
+				admin: false,
 			}),
 		);
 

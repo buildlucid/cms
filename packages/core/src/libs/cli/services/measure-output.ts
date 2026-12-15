@@ -1,11 +1,14 @@
-import { readdir, readFile } from "node:fs/promises";
+import { readdir, readFile, stat } from "node:fs/promises";
 import path from "node:path";
 import { gzipSync } from "node:zlib";
 
 const PRECOMPRESSED_FILE = /\.(?:br|gz)$/;
 
 /** Measures output and gzipped script sizes, skipping maps, compressed copies and excluded paths. */
-const measureOutput = async (directory: string, exclude?: string) => {
+const measureOutput = async (
+	directory: string,
+	{ exclude, gzip = true }: { exclude?: string; gzip?: boolean } = {},
+) => {
 	let size = 0;
 	let gzipSize = 0;
 	const entries = await readdir(directory, {
@@ -28,9 +31,13 @@ const measureOutput = async (directory: string, exclude?: string) => {
 			continue;
 		}
 
-		const content = await readFile(file);
-		size += content.byteLength;
-		if (/\.m?js$/.test(entry.name)) gzipSize += gzipSync(content).byteLength;
+		if (gzip && /\.m?js$/.test(entry.name)) {
+			const content = await readFile(file);
+			size += content.byteLength;
+			gzipSize += gzipSync(content).byteLength;
+		} else {
+			size += (await stat(file)).size;
+		}
 	}
 	return { size, gzipSize };
 };

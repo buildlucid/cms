@@ -1,42 +1,36 @@
-import fs from "node:fs/promises";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
-import {
-	buildAdmin,
-	createAdminClientConfig,
-	getConfigPath,
-} from "@lucidcms/core/build";
-import { builtAssets } from "@lucidcms/core/runtime";
-import {
-	findLucidViteApi,
-	type LucidViteProject,
-	lucid,
-} from "@lucidcms/core/vite";
+import type { LucidViteProject } from "@lucidcms/core/vite";
 import type { AstroIntegration } from "astro";
 import constants from "./constants.js";
-import collectWatchFiles, {
-	createResourceWatchPlugin,
-} from "./integration/watch.js";
 import type { LucidLoggerConfig } from "./internal/logger.js";
 import type { LucidAstroOptions } from "./types.js";
+
+/** Loads the compiler only when Astro needs a production admin. */
+const buildProjectAdmin = async ({
+	configPath,
+	projectRoot,
+	config,
+}: LucidViteProject) => {
+	const [{ buildAdmin, createAdminClientConfig }, { builtAssets }] =
+		await Promise.all([
+			import("@lucidcms/core/build"),
+			import("@lucidcms/core/runtime"),
+		]);
+	return buildAdmin({
+		configPath,
+		projectRoot,
+		assetsDir: builtAssets.directory,
+		admin: config.admin,
+		clientConfig: createAdminClientConfig(config),
+	});
+};
 
 /**
  * Integrates Lucid routes, types and admin output with Astro. Waits for development migrations and
  * avoids duplicate request logs.
  */
 const lucidCms = (options: LucidAstroOptions = {}): AstroIntegration => {
-	let project: LucidViteProject | undefined;
 	/** Settles once the dev server's start-up migrations finish, with whether they completed. */
 	let ready: Promise<boolean> | undefined;
-	let adminBuildDirectory = "";
-	let adminDocument: string | undefined;
-	let adminCopied = false;
-
-	/** Copies the admin's build, its document under `admin/` and its assets under Lucid's built assets folder, into Astro's output. */
-	const copyAdmin = async (directory: string) => {
-		await fs.cp(adminBuildDirectory, directory, { recursive: true });
-		adminCopied = true;
-	};
 
 	return {
 		name: constants.integrationName,
@@ -51,11 +45,14 @@ const lucidCms = (options: LucidAstroOptions = {}): AstroIntegration => {
 			}) => {
 				if (command === "preview") return;
 
+				const { findLucidViteApi, lucid } = await import("@lucidcms/core/vite");
+				let admin: ReturnType<typeof buildProjectAdmin> | undefined;
 				const plugins = await lucid({
-					configPath: options.configPath ?? getConfigPath(process.cwd()),
+					configPath: options.configPath,
 					host: constants.hostKey,
 					mode: command === "build" ? "production" : "development",
-					adminDocument: () => adminDocument,
+					admin: command === "dev",
+					adminDocument: async () => (await getAdmin()).html,
 					// Astro's adapter builds its server module as the `ssr` environment's `index` input.
 					serverEntry: { environment: "ssr", input: "index" },
 					// Astro's Cloudflare adapter runs this Worker unless the project names its own.
@@ -63,13 +60,31 @@ const lucidCms = (options: LucidAstroOptions = {}): AstroIntegration => {
 				});
 				const api = findLucidViteApi(plugins);
 				ready = api.ready;
-				adminBuildDirectory = path.join(
-					api.project.projectRoot,
-					constants.adminBuildDirectory,
-				);
 
-				const watchFiles = collectWatchFiles(api.project);
-				for (const filePath of watchFiles) addWatchFile(filePath);
+				// Prerender, SSR and client builds share the same HTML and hashed files.
+				const getAdmin = () => (admin ??= buildProjectAdmin(api.project));
+
+				if (command === "dev") {
+					const { default: createResourceWatchPlugin } =
+						await import("./integration/watch.js");
+					addWatchFile(api.project.configPath);
+					plugins.push(createResourceWatchPlugin(api));
+				} else if (
+					command === "build" &&
+					api.project.config.role !== "content"
+				) {
+					plugins.push({
+						name: "lucid:astro-admin",
+						apply: "build",
+						applyToEnvironment: (environment) => environment.name === "client",
+						async generateBundle() {
+							const { files } = await getAdmin();
+							for (const file of files) {
+								this.emitFile({ type: "asset", ...file });
+							}
+						},
+					});
+				}
 
 				addMiddleware({
 					entrypoint: constants.middlewareEntrypoint,
@@ -115,14 +130,9 @@ const lucidCms = (options: LucidAstroOptions = {}): AstroIntegration => {
 						},
 						// Its modules import `lucid:hosted`, so Vite must bundle them rather than leave them to Node.
 						ssr: { noExternal: [constants.integrationName] },
-						plugins: [
-							...plugins,
-							createResourceWatchPlugin(api.project.configPath, watchFiles),
-						],
+						plugins,
 					},
 				});
-
-				project = api.project;
 			},
 			// Astro prints that its server is ready after this hook, so migrations run first, with any prompts they need.
 			"astro:server:start": async ({ logger }) => {
@@ -130,35 +140,6 @@ const lucidCms = (options: LucidAstroOptions = {}): AstroIntegration => {
 					logger.warn(
 						"Lucid answers requests with an error until its migrations complete. Fix the problem above, then save a file to retry.",
 					);
-				}
-			},
-			"astro:build:start": async () => {
-				// `content` role deployments don't serve the admin, so it isn't built or copied.
-				if (!project || project.config.role === "content") return;
-
-				await buildAdmin({
-					configPath: project.configPath,
-					projectRoot: project.projectRoot,
-					outDir: adminBuildDirectory,
-					assetsDir: builtAssets.directory,
-					admin: project.config.admin,
-					clientConfig: createAdminClientConfig(project.config),
-				});
-
-				// The server serves the admin's document for its client-side routes.
-				adminDocument = await fs.readFile(
-					path.join(adminBuildDirectory, "admin/index.html"),
-					"utf8",
-				);
-				adminCopied = false;
-			},
-			"astro:build:generated": async ({ dir }) => {
-				if (adminDocument !== undefined) await copyAdmin(fileURLToPath(dir));
-			},
-			"astro:build:done": async ({ dir }) => {
-				// Astro skips build:generated when no routes are prerendered.
-				if (adminDocument !== undefined && !adminCopied) {
-					await copyAdmin(fileURLToPath(dir));
 				}
 			},
 		},

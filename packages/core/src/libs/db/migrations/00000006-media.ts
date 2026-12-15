@@ -388,7 +388,7 @@ const Migration00000006: MigrationFn = (adapter: DatabaseAdapter) => {
 				)
 				.addCheckConstraint(
 					"lucid_media_upload_sessions_status_valid",
-					sql`status IN ('active', 'completed', 'aborted')`,
+					sql`status IN ('active', 'completing', 'completed', 'aborted')`,
 				)
 				.execute();
 

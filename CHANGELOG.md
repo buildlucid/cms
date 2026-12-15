@@ -142,6 +142,7 @@
 ### Bug Fixes:
 
 - Fixed slow sign-in providers holding database connections while Lucid waited for a response.
+- Fixed upload completion holding a database connection while storage providers assembled and checked files. Interrupted completions can be retried after 15 minutes.
 - Fixed API dates being read in the server or browser's local timezone. Dates are now always returned as UTC ISO strings, and Postgres timestamps use `timestamptz`. ([3aa60ed](https://github.com/buildlucid/cms/commit/3aa60ed42c9ef377de512e4688250d1e807cda46))
 - Fixed JSON columns being stored as JSON strings on Postgres, which stopped SQL from reading inside them. JSON values now go through the adapter's `formatInsertValue`, so each adapter encodes them once. ([190b3d4](https://github.com/buildlucid/cms/commit/190b3d483f107adb29d192514d8b5969f5ecd37d))
 - Fixed the content API returning deleted documents and media. Content reads now always leave them out, and no longer accept an `isDeleted` filter. ([eaf605d](https://github.com/buildlucid/cms/commit/eaf605db85f9b80bc3bbc31f2a2c8f9d962ad46f))

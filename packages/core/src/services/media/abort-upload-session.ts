@@ -1,10 +1,6 @@
 import { copy } from "../../libs/i18n/index.js";
 import type { MediaStorageAdapterAbortUploadSessionParams } from "../../libs/media-storage/types.js";
-import {
-	MediaAwaitingSyncRepository,
-	MediaUploadSessionsRepository,
-} from "../../libs/repositories/index.js";
-import { transactional } from "../../utils/services/transactions/index.js";
+import { MediaUploadSessionsRepository } from "../../libs/repositories/index.js";
 import type { ServiceFn } from "../../utils/services/types.js";
 import checkHasMediaStorage from "./checks/check-has-media-storage.js";
 
@@ -19,36 +15,17 @@ const abortUploadSession: ServiceFn<
 	undefined
 > = async (context, data) => {
 	const MediaUploadSessions = new MediaUploadSessionsRepository(context.db);
-	const MediaAwaitingSync = new MediaAwaitingSyncRepository(context.db);
-
-	//* claiming an active session first leaves a completed upload, or one completing now, its file
-	const sessionRes = await MediaUploadSessions.deleteSingle({
-		returning: [
-			"session_id",
-			"key",
-			"adapter_key",
-			"adapter_upload_id",
-			"protocol",
-			"status",
-		],
-		where: [
-			{ key: "session_id", operator: "=", value: data.sessionId },
-			{ key: "status", operator: "=", value: "active" },
-			{
-				key: "created_by",
-				operator: "=",
-				value: data.userId,
-				condition: data.userId !== null,
-			},
-		],
-		validation: {
-			enabled: true,
-			defaultError: {
-				status: 404,
-			},
-		},
+	//* Keep the aborted session until cleanup succeeds so another request can retry it.
+	const sessionRes = await MediaUploadSessions.claim({
+		...data,
+		status: "aborted",
+		now: new Date().toISOString(),
 	});
 	if (sessionRes.error) return sessionRes;
+	if (!sessionRes.data) {
+		if (data.userId === null) return { error: undefined, data: undefined };
+		return { error: { status: 404 }, data: undefined };
+	}
 
 	const storageRes = await checkHasMediaStorage(context, {
 		adapterKey: sessionRes.data.adapter_key,
@@ -87,22 +64,29 @@ const abortUploadSession: ServiceFn<
 			abortParams = { protocol: "http", key: sessionRes.data.key };
 		}
 		const abortRes = await storage.abortUploadSession(context, abortParams);
-		if (abortRes.error) return abortRes;
+		//* Already joined multipart uploads have no remaining parts, but the object still needs deleting.
+		if (
+			abortRes.error &&
+			!(
+				abortParams.protocol === "multipart-parts" &&
+				abortRes.error.status === 404
+			)
+		) {
+			return abortRes;
+		}
 	}
 
-	const [deleteAwaitingRes, deleteMediaRes] = await Promise.all([
-		MediaAwaitingSync.deleteSingle({
-			where: [
-				{ key: "key", operator: "=", value: sessionRes.data.key },
-				{ key: "adapter_key", operator: "=", value: storage.key },
-			],
-		}),
-		storage.delete(context, {
-			key: sessionRes.data.key,
-		}),
-	]);
-	if (deleteAwaitingRes.error) return deleteAwaitingRes;
+	const deleteMediaRes = await storage.delete(context, {
+		key: sessionRes.data.key,
+	});
 	if (deleteMediaRes.error) return deleteMediaRes;
+	const deleted = await MediaUploadSessions.deleteSingle({
+		where: [
+			{ key: "session_id", operator: "=", value: data.sessionId },
+			{ key: "status", operator: "=", value: "aborted" },
+		],
+	});
+	if (deleted.error) return deleted;
 
 	return {
 		error: undefined,
@@ -110,4 +94,4 @@ const abortUploadSession: ServiceFn<
 	};
 };
 
-export default transactional(abortUploadSession);
+export default abortUploadSession;

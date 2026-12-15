@@ -43,7 +43,7 @@ export const mediaUploadSessionsTable = defineCoreTable(
 				type: "json",
 			},
 			status: {
-				schema: z.enum(["active", "completed", "aborted"]),
+				schema: z.enum(["active", "completing", "completed", "aborted"]),
 				type: "text",
 			},
 			file_name: {
@@ -98,7 +98,7 @@ export interface LucidMediaUploadSessions {
 		Record<string, unknown> | null,
 		Record<string, unknown> | null
 	>;
-	status: "active" | "completed" | "aborted";
+	status: "active" | "completing" | "completed" | "aborted";
 	file_name: string;
 	mime_type: string;
 	file_extension: string | null;

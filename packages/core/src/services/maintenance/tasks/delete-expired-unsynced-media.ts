@@ -41,8 +41,8 @@ const deleteExpiredUnsyncedMedia: ServiceFn<[], undefined> = async (
 				},
 				{
 					key: "status",
-					operator: "=",
-					value: "active",
+					operator: "in",
+					value: ["active", "completing", "aborted"],
 				},
 			],
 			validation: {

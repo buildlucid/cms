@@ -1,16 +1,14 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
+	claimUploadSession: vi.fn(),
 	deleteUploadSession: vi.fn(),
-	deleteAwaitingSync: vi.fn(),
 }));
 
 vi.mock("../../libs/repositories/index.js", () => ({
 	MediaUploadSessionsRepository: class {
+		claim = mocks.claimUploadSession;
 		deleteSingle = mocks.deleteUploadSession;
-	},
-	MediaAwaitingSyncRepository: class {
-		deleteSingle = mocks.deleteAwaitingSync;
 	},
 }));
 
@@ -22,7 +20,7 @@ describe("abort upload session", () => {
 	});
 
 	it("refuses sessions whose storage adapter is no longer configured", async () => {
-		mocks.deleteUploadSession.mockResolvedValueOnce({
+		mocks.claimUploadSession.mockResolvedValueOnce({
 			error: undefined,
 			data: {
 				session_id: "session-id",
@@ -53,8 +51,8 @@ describe("abort upload session", () => {
 	});
 
 	it("leaves a completed session's file alone", async () => {
-		mocks.deleteUploadSession.mockResolvedValueOnce({
-			error: { status: 404 },
+		mocks.claimUploadSession.mockResolvedValueOnce({
+			error: undefined,
 			data: undefined,
 		});
 		const deleteFile = vi.fn();
@@ -69,15 +67,11 @@ describe("abort upload session", () => {
 
 		expect(response.error?.status).toBe(404);
 		expect(deleteFile).not.toHaveBeenCalled();
-		expect(mocks.deleteUploadSession.mock.calls[0]?.[0].where).toContainEqual({
-			key: "status",
-			operator: "=",
-			value: "active",
-		});
+		expect(mocks.deleteUploadSession).not.toHaveBeenCalled();
 	});
 
 	it("passes the upload protocol to adapter cleanup", async () => {
-		mocks.deleteUploadSession.mockResolvedValueOnce({
+		mocks.claimUploadSession.mockResolvedValueOnce({
 			error: undefined,
 			data: {
 				session_id: "session-id",
@@ -88,7 +82,7 @@ describe("abort upload session", () => {
 				status: "active",
 			},
 		});
-		mocks.deleteAwaitingSync.mockResolvedValueOnce({
+		mocks.deleteUploadSession.mockResolvedValueOnce({
 			error: undefined,
 			data: undefined,
 		});

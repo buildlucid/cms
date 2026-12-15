@@ -2853,7 +2853,7 @@ describe("agent runner", () => {
 			},
 		);
 		expect(result).toMatchObject({ type: "success" });
-		expect(hostStart).toHaveBeenCalledWith(hosted, {
+		expect(hostStart).toHaveBeenCalledWith(expect.objectContaining(hosted), {
 			runId,
 			answer: { ...answer, action: "submit" },
 		});

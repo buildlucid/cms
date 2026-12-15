@@ -1,4 +1,6 @@
 import path from "node:path";
+import Database from "better-sqlite3";
+import { sql } from "kysely";
 import { expect, test } from "vitest";
 import { SqliteAdapter } from "./index.js";
 
@@ -18,4 +20,47 @@ test("lists no files for in-memory and temporary databases", async () => {
 		await new SqliteAdapter({ database: ":memory:" }).localFiles(),
 	).toEqual([]);
 	expect(await new SqliteAdapter({ database: "" }).localFiles()).toEqual([]);
+});
+
+test("a supplied handle stays open and can serve one connection at a time", async () => {
+	const database = new Database(":memory:");
+	try {
+		const adapter = new SqliteAdapter({ database });
+		const first = await adapter.connect();
+		try {
+			await expect(new SqliteAdapter({ database }).connect()).rejects.toThrow(
+				"already in use",
+			);
+			await sql`select 1`.execute(first.client);
+		} finally {
+			await first.destroy();
+		}
+
+		const second = await adapter.connect();
+		await second.destroy();
+		expect(database.open).toBe(true);
+	} finally {
+		database.close();
+	}
+});
+
+test("failed initialization releases supplied handles and closes factory handles", async () => {
+	const database = new Database(":memory:");
+	const onCreateConnection = async () => {
+		throw new Error("Initialization failed");
+	};
+	try {
+		const supplied = new SqliteAdapter({ database, onCreateConnection });
+		await expect(supplied.connect()).rejects.toThrow("Initialization failed");
+		expect(database.open).toBe(true);
+
+		const owned = new SqliteAdapter({
+			database: async () => database,
+			onCreateConnection,
+		});
+		await expect(owned.connect()).rejects.toThrow("Initialization failed");
+		expect(database.open).toBe(false);
+	} finally {
+		if (database.open) database.close();
+	}
 });

@@ -54,25 +54,27 @@ export class SqliteAdapter extends DatabaseAdapter {
 			typeof this.#options === "function"
 				? await this.#options(env)
 				: this.#options;
-		const client = new Kysely<LucidDb>({
-			dialect: new SqliteDialect(normalizeSqliteConfig(options)),
-		});
+		const config = await normalizeSqliteConfig(options);
 
 		try {
+			const client = new Kysely<LucidDb>({
+				dialect: new SqliteDialect(config),
+			});
 			await sql`PRAGMA journal_mode = WAL`.execute(client);
 			await sql`PRAGMA foreign_keys = ON`.execute(client);
 			await sql`PRAGMA synchronous = NORMAL`.execute(client);
 			await sql`PRAGMA cache_size = -2000`.execute(client);
 			await sql`PRAGMA temp_store = MEMORY`.execute(client);
+
+			return {
+				client,
+				destroy: () => client.destroy(),
+			};
 		} catch (error) {
-			await client.destroy();
+			//* Kysely skips driver cleanup if onCreateConnection throws.
+			config.database.close();
 			throw error;
 		}
-
-		return {
-			client,
-			destroy: () => client.destroy(),
-		};
 	}
 	/** The database file, resolved from the working directory as SQLite opens it, unless it's in memory or temporary. */
 	async localFiles(env: EnvironmentVariables = {}): Promise<string[]> {

@@ -8,7 +8,10 @@ import type { SqliteAdapter } from "./index.js";
 
 /** SQLite connection options accepted by the sqlite factory. */
 export type SqliteAdapterOptions = Omit<SqliteDialectConfig, "database"> & {
-	/** SQLite file path, native database or database factory. Defaults to ./db.sqlite. */
+	/**
+	 * Lucid opens and closes the database for a path (default ./db.sqlite) or factory.
+	 * A native handle supports one connection at a time and you close it yourself.
+	 */
 	database?: SqliteDialectConfig["database"] | string;
 };
 

@@ -38,3 +38,5 @@ The no-call `db: sqlite` form uses the same default as `sqlite()`: `./db.sqlite`
 | -------------------- | ------------------------------------------------------------- | ------------------------------------------------------------------------- |
 | `database`           | `string \| (() => Promise<Database> \| Database) \| Database` | The SQLite database path or an advanced better-sqlite3 database input     |
 | `onCreateConnection` | `(connection: Database) => void`                              | A function that is called when a connection is created on the first query |
+
+Lucid closes databases opened by path or factory. If you pass a native database directly, use it with one Lucid connection at a time and close it yourself. For concurrent connections, pass a file path or a factory that opens a fresh database each time.

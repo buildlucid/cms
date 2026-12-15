@@ -10,6 +10,7 @@
 
 - Renamed from `@lucidcms/db-sqlite` to `@lucidcms/sqlite`, and versions now match `@lucidcms/core`.
 - Renamed `SQLiteAdapter` to `SqliteAdapter`.
+- Close SQLite handles you pass directly to `sqlite()` yourself. Use a file path or factory for concurrent connections.
 
 ### Bug Fixes:
 

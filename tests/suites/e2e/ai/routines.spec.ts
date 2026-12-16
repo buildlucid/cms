@@ -23,15 +23,15 @@ test.describe("routines", () => {
 
 		await page.goto("/admin/agent/routines");
 		const row = page.getByRole("row").filter({ hasText: label });
-		await row.getByRole("button", { name: "Show Options" }).click();
-		await page.getByRole("menuitem", { name: "Run Now" }).click();
+		await row.getByRole("button", { name: "Show options" }).click();
+		await page.getByRole("menuitem", { name: "Run now" }).click();
 
 		//* the run opens in its own chat, with the routine's details beside it
 		await expect(
 			repliesIn(page).getByText("Everything looks tidy."),
 		).toBeVisible();
 		const details = page.getByRole("complementary", { name: label });
-		await details.getByRole("button", { name: "View Runs" }).click();
+		await details.getByRole("button", { name: "View runs" }).click();
 		await expect(
 			page.getByRole("dialog").getByText("Everything looks tidy."),
 		).toBeVisible();

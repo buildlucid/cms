@@ -5,6 +5,7 @@ import T from "@/translations";
 
 /** Confirms marking every notification as read, for the notifications page and bell. */
 const ReadAllNotificationsModal: Component<{
+	onSuccess?: () => void;
 	state: {
 		open: boolean;
 		setOpen: (_open: boolean) => void;
@@ -13,7 +14,10 @@ const ReadAllNotificationsModal: Component<{
 	// ----------------------------------------
 	// Queries & Mutations
 	const update = useUpdateNotifications({
-		onSuccess: () => props.state.setOpen(false),
+		onSuccess: () => {
+			props.onSuccess?.();
+			props.state.setOpen(false);
+		},
 	});
 
 	// ----------------------------------------

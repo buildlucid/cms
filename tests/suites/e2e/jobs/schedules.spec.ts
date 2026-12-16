@@ -26,7 +26,7 @@ const chooseAction = async (
 	row: ReturnType<Page["getByRole"]>,
 	action: string,
 ) => {
-	await row.getByRole("button", { name: "Show Options" }).click();
+	await row.getByRole("button", { name: "Show options" }).click();
 	await page.getByRole("menuitem", { name: action }).click();
 };
 
@@ -38,8 +38,8 @@ test.describe("job schedules in the admin", () => {
 		await expect(row.getByRole("cell").first()).toHaveText("Active");
 
 		await chooseAction(page, row, "Pause");
-		const pause = page.getByRole("alertdialog", { name: "Pause Schedule?" });
-		await pause.getByRole("button", { name: "Pause Schedule" }).click();
+		const pause = page.getByRole("alertdialog", { name: "Pause schedule?" });
+		await pause.getByRole("button", { name: "Pause schedule" }).click();
 		await expect(pause).toBeHidden();
 		await expect(row.getByRole("cell").first()).toHaveText("Paused");
 
@@ -51,8 +51,8 @@ test.describe("job schedules in the admin", () => {
 		expect(paused.body.data[0]?.state).toBe("paused");
 
 		await chooseAction(page, row, "Resume");
-		const resume = page.getByRole("alertdialog", { name: "Resume Schedule?" });
-		await resume.getByRole("button", { name: "Resume Schedule" }).click();
+		const resume = page.getByRole("alertdialog", { name: "Resume schedule?" });
+		await resume.getByRole("button", { name: "Resume schedule" }).click();
 		await expect(resume).toBeHidden();
 		await expect(row.getByRole("cell").first()).toHaveText("Active");
 	});
@@ -60,7 +60,7 @@ test.describe("job schedules in the admin", () => {
 	test("runs a schedule early and lists the run", async ({ page, lucid }) => {
 		const row = await showSchedule(page, "allow");
 
-		await chooseAction(page, row, "Run Now");
+		await chooseAction(page, row, "Run now");
 		await expect(
 			page.getByText("The scheduled job was queued to run now."),
 		).toBeVisible();
@@ -68,7 +68,7 @@ test.describe("job schedules in the admin", () => {
 		await chooseAction(page, row, "Runs");
 		const runs = page.getByRole("dialog");
 		await expect(
-			runs.getByRole("heading", { name: "Schedule Runs" }),
+			runs.getByRole("heading", { name: "Schedule runs" }),
 		).toBeVisible();
 		const run = runs
 			.getByRole("row")

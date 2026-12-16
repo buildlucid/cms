@@ -2,6 +2,7 @@ import type { QueryKey } from "@tanstack/solid-query";
 import { useQueryClient } from "@tanstack/solid-query";
 import type { ErrorResponse } from "@types";
 import { type Accessor, createSignal, onCleanup } from "solid-js";
+import type { ToastOptions } from "@/components/CustomToast/CustomToast";
 import { useMutation } from "@/hooks/useMutation/useMutation";
 import { validateSetError } from "@/utils/error-handling";
 import helpers from "@/utils/helpers";
@@ -25,11 +26,11 @@ interface MutationWrapperProps<Params, Response> {
 	getSuccessToast?: (
 		_data: Response,
 		_params: Params,
-	) => { title: string; message: string } | undefined;
+	) => Pick<ToastOptions, "title" | "message"> | undefined;
 	getErrorToast?: (
 		_error: unknown,
 		_params: Params,
-	) => { title: string; message: string } | undefined;
+	) => Pick<ToastOptions, "title" | "message"> | undefined;
 	invalidates?: readonly QueryKey[];
 	onSuccess?: (_data: Response, _params: Params) => void;
 	onError?: (_errors: ErrorResponse | undefined, _params: Params) => void;
@@ -92,19 +93,11 @@ const useMutationWrapper = <Params, Response>({
 	const mutation = useMutation(() => ({
 		mutationFn,
 		onSuccess: (data, params) => {
-			if (getSuccessToast) {
-				const successToastData = getSuccessToast(data, params);
-				if (successToastData) {
-					spawnToast({
-						title: successToastData.title,
-						message: successToastData.message,
-						status: "success",
-					});
-				}
-			}
+			const toast = getSuccessToast?.(data, params);
+			if (toast) spawnToast({ ...toast, status: "success" });
 
 			setErrors(undefined);
-			if (onSuccess) onSuccess(data, params);
+			onSuccess?.(data, params);
 
 			for (const query of invalidates) {
 				queryClient.invalidateQueries({
@@ -113,16 +106,8 @@ const useMutationWrapper = <Params, Response>({
 			}
 		},
 		onError: (error, params) => {
-			if (getErrorToast) {
-				const errorToast = getErrorToast(error, params);
-				if (errorToast) {
-					spawnToast({
-						title: errorToast.title,
-						message: errorToast.message,
-						status: "error",
-					});
-				}
-			}
+			const toast = getErrorToast?.(error, params);
+			if (toast) spawnToast({ ...toast, status: "error" });
 
 			const errors = validateSetError(error);
 			setErrors(errors);

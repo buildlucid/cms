@@ -1,8 +1,7 @@
 import type { Collection, RequestSummary } from "@types";
 import { type Component, createMemo, Show } from "solid-js";
 import ActorDisplay from "@/components/ActorDisplay/ActorDisplay";
-import TableSelectionCell from "@/components/Table/parts/TableSelectionCell";
-import Table from "@/components/Table/Table";
+import Table, { type TableRowProps } from "@/components/Table/Table";
 import TableUserStackCell from "@/components/TableUserStackCell/TableUserStackCell";
 import T from "@/translations";
 import helpers from "@/utils/helpers";
@@ -16,10 +15,7 @@ const RequestTableRow: Component<{
 	collections: Collection[];
 	onClick?: () => void;
 	/** Opt-in leading checkbox the host drives itself, under the "select" column. Hides the open action. */
-	selection?: {
-		selected: boolean;
-		onChange: () => void;
-	};
+	selection?: TableRowProps["selection"];
 }> = (props) => {
 	// ----------------------------------------
 	// Memos
@@ -33,6 +29,7 @@ const RequestTableRow: Component<{
 	return (
 		<Table.Row
 			index={props.index}
+			selection={props.selection}
 			onClick={props.onClick}
 			actions={
 				props.selection
@@ -47,20 +44,12 @@ const RequestTableRow: Component<{
 						]
 			}
 		>
-			<Show when={props.selection}>
-				{(selection) => (
-					<TableSelectionCell
-						column="select"
-						type="td"
-						value={selection().selected}
-						onChange={selection().onChange}
-					/>
-				)}
-			</Show>
-			<Table.Cell column="title" minWidth={280}>
+			<Table.Cell column="title" minWidth={208}>
 				<div class="min-w-0">
-					<p class="truncate text-sm text-title">{props.request.title}</p>
-					<p class="truncate text-xs text-body">
+					<p class="line-clamp-2 wrap-anywhere text-sm text-title">
+						{props.request.title}
+					</p>
+					<p class="line-clamp-2 wrap-anywhere text-xs text-body">
 						{T()("requests.documents.count", {
 							count: props.request.documents.length,
 						})}
@@ -98,6 +87,7 @@ const RequestTableRow: Component<{
 			/>
 			<Table.Pill
 				column="status"
+				dot
 				text={requestStates[getRequestState(props.request)].label()}
 				variant={requestStates[getRequestState(props.request)].pill}
 			/>
@@ -120,7 +110,11 @@ const RequestTableRow: Component<{
 				date={props.request.scheduledAt}
 				includeTime={true}
 			/>
-			<Table.Date column="updatedAt" date={props.request.updatedAt} />
+			<Table.Date
+				includeTime
+				column="updatedAt"
+				date={props.request.updatedAt}
+			/>
 		</Table.Row>
 	);
 };

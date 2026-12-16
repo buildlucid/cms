@@ -91,17 +91,19 @@ const MaintenanceTile: Component<MaintenanceTileProps> = (props) => {
 	// ----------------------------------------
 	// Render
 	return (
-		<article class="flex flex-col rounded-md border border-border bg-card p-4">
+		<article class="flex flex-col min-w-0 rounded-lg border border-line bg-card p-4">
 			<RowIcon>
 				<Dynamic component={icons[props.icon]} class="size-4" />
 			</RowIcon>
 			<h4 class="mt-4 text-sm font-medium">{props.title}</h4>
-			<p class="mt-1 grow text-sm">{props.description}</p>
-			<div class="mt-4 flex items-center justify-end gap-3 border-t border-border pt-3">
+			<p class="mt-1 grow text-sm text-muted">{props.description}</p>
+			<div class="mt-4 flex flex-wrap items-center justify-end gap-3 border-t border-line pt-3">
 				<Show when={props.status}>
-					<span class="mr-auto min-w-0 truncate text-xs text-muted">
-						{props.status}
-					</span>
+					{(status) => (
+						<span class="me-auto min-w-0 truncate text-xs text-muted">
+							{status()}
+						</span>
+					)}
 				</Show>
 				{props.action}
 			</div>

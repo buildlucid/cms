@@ -2,7 +2,14 @@ import type { JSX } from "@solidjs/web";
 import type { ErrorResponse } from "@types";
 import classNames from "classnames";
 import { TbOutlineAlertTriangle } from "solid-icons/tb";
-import { type Component, createMemo, Match, Show, Switch } from "solid-js";
+import {
+	type Component,
+	children,
+	createMemo,
+	Match,
+	Show,
+	Switch,
+} from "solid-js";
 import Button from "@/components/Button/Button";
 import ErrorMessage from "@/components/ErrorMessage/ErrorMessage";
 import ErrorState from "@/components/ErrorState/ErrorState";
@@ -25,7 +32,6 @@ export const Form: Component<{
 		buttonSize?: "sm" | "md" | "lg";
 		/** Space above the submit button. Auth forms use `lg` when nothing sits under their last input. @default "md" */
 		submitSpacing?: "md" | "lg";
-		disableErrorMessage?: boolean;
 		errorPlacement?: "above" | "inline";
 		hideSubmitWhenDisabled?: boolean;
 	};
@@ -35,14 +41,12 @@ export const Form: Component<{
 }> = (props) => {
 	// ----------------------------------------
 	// Memos
+	const submitRow = children(() => props.submitRow);
 	const showSubmitButton = createMemo(() => {
 		if (props.options?.hideSubmitWhenDisabled !== true) return true;
 		return !props.state.isDisabled;
 	});
-	const errorMessage = createMemo(() => {
-		if (props.options?.disableErrorMessage === true) return undefined;
-		return props.state.errors?.message;
-	});
+	const errorMessage = () => props.state.errors?.message;
 	const showInlineError = createMemo(() => {
 		return props.options?.errorPlacement === "inline";
 	});
@@ -67,7 +71,7 @@ export const Form: Component<{
 					}}
 				>
 					<div class="flex w-full flex-col gap-3">{props.children}</div>
-					<Show when={showSubmitButton() || props.submitRow || errorMessage()}>
+					<Show when={showSubmitButton() || submitRow() || errorMessage()}>
 						<div
 							class={classNames("w-full", {
 								"mt-4": props.options?.submitSpacing !== "lg",
@@ -78,7 +82,7 @@ export const Form: Component<{
 								<ErrorMessage
 									theme="basic"
 									message={errorMessage()}
-									classes="mb-4"
+									class="mb-4"
 								/>
 							</Show>
 
@@ -101,10 +105,10 @@ export const Form: Component<{
 									<ErrorMessage
 										theme="inline"
 										message={errorMessage()}
-										classes="min-w-0 flex-1"
+										class="min-w-0 flex-1"
 									/>
 								</Show>
-								<Show when={props.submitRow}>{props.submitRow}</Show>
+								{submitRow()}
 							</div>
 						</div>
 					</Show>

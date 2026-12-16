@@ -1,6 +1,6 @@
+import DialogCloseButton from "@/components/DialogCloseButton/DialogCloseButton";
 import { DrawerActions } from "./parts/DrawerActions";
 import { DrawerBody } from "./parts/DrawerBody";
-import { DrawerCloseButton } from "./parts/DrawerCloseButton";
 import { DrawerDescription } from "./parts/DrawerDescription";
 import { DrawerFooter } from "./parts/DrawerFooter";
 import { DrawerForm } from "./parts/DrawerForm";
@@ -13,7 +13,7 @@ import { DrawerTitle } from "./parts/DrawerTitle";
 export { useDrawerLocale } from "./DrawerContext";
 export type { DrawerActionsProps } from "./parts/DrawerActions";
 export type { DrawerBodyProps } from "./parts/DrawerBody";
-export type { DrawerCloseButtonProps } from "./parts/DrawerCloseButton";
+export type { DialogCloseButtonProps as DrawerCloseButtonProps } from "@/components/DialogCloseButton/DialogCloseButton";
 export type { DrawerDescriptionProps } from "./parts/DrawerDescription";
 export type { DrawerFooterProps } from "./parts/DrawerFooter";
 export type { DrawerFormProps } from "./parts/DrawerForm";
@@ -29,7 +29,8 @@ export type { DrawerTabItem, DrawerTabsProps } from "./parts/DrawerTabs";
 export type { DrawerTitleProps } from "./parts/DrawerTitle";
 
 /**
- * A panel that slides in from the edge of the screen, for forms and details.
+ * A panel for forms, details and lists. Keep tables and grids on the default right side.
+ * Place a QueryToolbar above the panel and Pagination below the rows, inside the same frame.
  *
  * @example
  * ```tsx
@@ -62,7 +63,7 @@ const Drawer = {
 	Header: DrawerHeader,
 	Title: DrawerTitle,
 	Description: DrawerDescription,
-	CloseButton: DrawerCloseButton,
+	CloseButton: DialogCloseButton,
 	LocaleSelect: DrawerLocaleSelect,
 	Tabs: DrawerTabs,
 	Form: DrawerForm,

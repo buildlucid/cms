@@ -1,4 +1,5 @@
 import { type Accessor, type Component, Show } from "solid-js";
+import Alert from "@/components/Alert/Alert";
 import Button from "@/components/Button/Button";
 import DetailsList from "@/components/DetailsList/DetailsList";
 import Drawer from "@/components/Drawer/Drawer";
@@ -7,6 +8,7 @@ import api from "@/services/api";
 import T from "@/translations";
 import dateHelpers from "@/utils/date-helpers";
 import formatDuration from "@/utils/format-duration";
+import { getJobStatusDetail } from "@/utils/jobs";
 
 interface ScheduleDetailsPanelProps {
 	id: Accessor<string | undefined>;
@@ -30,6 +32,11 @@ const ScheduleDetailsDrawer: Component<ScheduleDetailsPanelProps> = (props) => {
 	// ----------------------------------
 	// Memos
 	const schedule = () => schedules.data?.data[0];
+	const loadError = () => {
+		if (schedules.isError) return T()("errors.generic.message");
+		if (schedules.isSuccess && !schedule())
+			return T()("jobs.schedules.unavailable");
+	};
 
 	// ----------------------------------
 	// Render
@@ -38,78 +45,83 @@ const ScheduleDetailsDrawer: Component<ScheduleDetailsPanelProps> = (props) => {
 			open={props.state.open}
 			onOpenChange={props.state.setOpen}
 			loading={schedules.isLoading}
-			error={schedules.isError ? T()("errors.generic.message") : undefined}
+			error={loadError()}
 		>
 			<Drawer.Header>
 				<Drawer.Title>
 					{T()("panels.jobs.schedules.details.title")}
 				</Drawer.Title>
 			</Drawer.Header>
-			<Drawer.Body>
-				<SectionHeading title={T()("common.details")} level={3} />
-				<DetailsList
-					layout="columns"
-					class="mb-3 last:mb-0"
-					items={[
-						{ label: T()("common.status"), value: schedule()?.state },
-						{ label: T()("common.key"), value: schedule()?.key },
-						{ label: T()("common.schedule"), value: schedule()?.shortKey },
-						{ label: T()("jobs.key"), value: schedule()?.jobKey },
-						{ label: T()("jobs.version"), value: schedule()?.jobVersion },
-						{
-							label: T()("jobs.schedules.expression"),
-							value: schedule()?.cron,
-						},
-						{ label: T()("common.timezone"), value: schedule()?.timezone },
-						{
-							label: T()("jobs.schedules.overlap"),
-							value: schedule()?.overlap,
-						},
-						{
-							label: T()("jobs.schedules.missed"),
-							value: schedule()?.missed,
-						},
-						{
-							label: T()("jobs.schedules.next.run"),
-							value: dateHelpers.formatDate(schedule()?.nextRunAt),
-						},
-						{
-							label: T()("jobs.schedules.paused.at"),
-							value: dateHelpers.formatDate(schedule()?.pausedAt),
-						},
-					]}
-				/>
+			<Drawer.Body stack>
+				<Show when={schedule()}>
+					{(current) => (
+						<>
+							<SectionHeading title={T()("common.details")} level={3} />
+							<DetailsList
+								layout="columns"
+								items={[
+									getJobStatusDetail(current().state),
+									{ label: T()("common.key"), value: current().key },
+									{ label: T()("common.schedule"), value: current().shortKey },
+									{ label: T()("jobs.key"), value: current().jobKey },
+									{ label: T()("jobs.version"), value: current().jobVersion },
+									{
+										label: T()("jobs.schedules.expression"),
+										value: current().cron,
+									},
+									{ label: T()("common.timezone"), value: current().timezone },
+									{
+										label: T()("jobs.schedules.overlap"),
+										value: T()(`jobs.schedules.overlap.${current().overlap}`),
+									},
+									{
+										label: T()("jobs.schedules.missed"),
+										value: T()(`jobs.schedules.missed.${current().missed}`),
+									},
+									{
+										label: T()("jobs.schedules.next.run.local"),
+										value: dateHelpers.formatFullDate(current().nextRunAt),
+									},
+									{
+										label: T()("jobs.schedules.paused.at"),
+										value: dateHelpers.formatFullDate(current().pausedAt),
+										show: !!current().pausedAt,
+									},
+								]}
+							/>
+						</>
+					)}
+				</Show>
 				<Show when={schedule()?.lastRun}>
-					<SectionHeading title={T()("jobs.schedules.last.run")} level={3} />
-					<DetailsList
-						layout="columns"
-						class="mb-3 last:mb-0"
-						items={[
-							{
-								label: T()("common.scheduled.for"),
-								value: dateHelpers.formatDate(
-									schedule()?.lastRun?.scheduledFor,
-								),
-							},
-							{
-								label: T()("common.status"),
-								value: schedule()?.lastRun?.status,
-							},
-							{
-								label: T()("common.attempts"),
-								value: `${schedule()?.lastRun?.attempts}/${schedule()?.lastRun?.maxAttempts}`,
-							},
-							{
-								label: T()("common.duration"),
-								value: formatDuration(schedule()?.lastRun?.durationMs),
-							},
-						]}
-					/>
-					<Show when={schedule()?.lastRun?.errorMessage}>
-						<div class="mb-3 rounded-md border border-danger-low-border bg-danger-low p-4 text-sm text-body">
-							{schedule()?.lastRun?.errorMessage}
-						</div>
-					</Show>
+					{(run) => (
+						<>
+							<SectionHeading
+								title={T()("jobs.schedules.last.run")}
+								level={3}
+							/>
+							<DetailsList
+								layout="columns"
+								items={[
+									{
+										label: T()("common.scheduled.for"),
+										value: dateHelpers.formatFullDate(run().scheduledFor),
+									},
+									getJobStatusDetail(run().status),
+									{
+										label: T()("common.attempts"),
+										value: `${run().attempts}/${run().maxAttempts}`,
+									},
+									{
+										label: T()("common.duration"),
+										value: formatDuration(run().durationMs),
+									},
+								]}
+							/>
+							<Show when={run().errorMessage}>
+								{(message) => <Alert variant="danger">{message()}</Alert>}
+							</Show>
+						</>
+					)}
 				</Show>
 			</Drawer.Body>
 			<Drawer.Footer>

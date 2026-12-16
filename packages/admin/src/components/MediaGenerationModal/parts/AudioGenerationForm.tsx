@@ -12,7 +12,6 @@ import Textarea from "@/components/Textarea/Textarea";
 import VoiceSelect from "@/components/VoiceSelect/VoiceSelect";
 import T from "@/translations";
 import type { AudioGenerationValues } from "../types";
-import GenerationError from "./GenerationError";
 import PromptField from "./PromptField";
 
 /** Edits the voice, delivery instructions and speech script. */
@@ -20,7 +19,6 @@ const AudioGenerationForm: Component<{
 	model?: MediaGenerationModels["audio"];
 	loading: boolean;
 	disabled: boolean;
-	error?: string;
 	scriptError?: ErrorResultObj;
 	/** The model picker, shown beside the send button. */
 	modelPicker: JSX.Element;
@@ -93,7 +91,7 @@ const AudioGenerationForm: Component<{
 	// -----------------------------
 	// Render
 	return (
-		<form class="flex min-w-0 flex-col gap-3" onSubmit={submit}>
+		<form class="flex min-w-0 flex-col gap-4" onSubmit={submit}>
 			<VoiceSelect
 				id="ai-media-audio-generation-voice"
 				name="ai-media-audio-generation-voice"
@@ -124,14 +122,13 @@ const AudioGenerationForm: Component<{
 					count: script().trim().length,
 					max: maxCharacters(),
 				})}
-				rows={12}
+				rows={7}
 				invalid={tooLong()}
 				errors={props.scriptError}
 				toolbar={props.modelPicker}
 				submitDisabled={!canGenerate()}
 				onSubmit={submit}
 			/>
-			<GenerationError message={props.error} />
 		</form>
 	);
 };

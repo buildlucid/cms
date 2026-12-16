@@ -255,7 +255,7 @@ const AgentBuilderChanges: Component<{
 					onClick={() => setExpanded((value) => !value)}
 				>
 					{expanded()
-						? T()("agent.builder.changes.less")
+						? T()("common.show_less")
 						: T()("agent.builder.changes.more", {
 								count: rows().length - shownRows,
 							})}

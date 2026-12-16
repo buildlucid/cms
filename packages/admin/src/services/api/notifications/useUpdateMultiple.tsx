@@ -21,7 +21,7 @@ export const updateMultipleReq = (params: Params) => {
 };
 
 interface UseUpdateMultipleProps {
-	onSuccess?: () => void;
+	onSuccess?: (_params: Params) => void;
 	onError?: () => void;
 }
 
@@ -33,7 +33,7 @@ const useUpdateMultiple = (props?: UseUpdateMultipleProps) => {
 			queryKeys.notifications.list(),
 			queryKeys.notifications.summary(),
 		],
-		onSuccess: props?.onSuccess,
+		onSuccess: (_, params) => props?.onSuccess?.(params),
 		onError: props?.onError,
 	});
 };

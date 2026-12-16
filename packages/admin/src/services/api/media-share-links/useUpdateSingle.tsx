@@ -35,7 +35,6 @@ const useUpdateSingle = (props?: UseUpdateSingleProps) => {
 		mutationFn: updateSingleReq,
 		getSuccessToast: () => ({
 			title: T()("toasts.media.share.link.update.title"),
-			message: T()("toasts.media.share.link.update.message"),
 		}),
 		invalidates: [queryKeys.mediaShareLinks.list()],
 		onSuccess: props?.onSuccess,

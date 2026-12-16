@@ -35,6 +35,7 @@ export const RequestRichTextEditor: Component<{
 	allowEmpty?: boolean;
 	/** `floating` is the card at the bottom of the request, `inline` sits in the page. */
 	variant: "floating" | "inline";
+	returnFocus: () => HTMLElement | null | undefined;
 	onFocusLeave?: () => void;
 	onEscape?: () => void;
 	onClose?: () => void;
@@ -93,11 +94,17 @@ export const RequestRichTextEditor: Component<{
 	// ----------------------------------------
 	// Effects
 	onSettled(() => {
-		requestAnimationFrame(() => {
-			form
-				?.querySelector<HTMLElement>("[contenteditable=true]")
-				?.focus({ preventScroll: true });
+		const frame = requestAnimationFrame(() => {
+			form?.querySelector<HTMLElement>("[contenteditable=true]")?.focus();
 		});
+		//* The trigger remounts after the editor closes. Leave focus alone if the user tabbed away.
+		return () => {
+			cancelAnimationFrame(frame);
+			requestAnimationFrame(() => {
+				if (document.activeElement === document.body)
+					props.returnFocus()?.focus();
+			});
+		};
 	});
 
 	// ----------------------------------------
@@ -106,7 +113,7 @@ export const RequestRichTextEditor: Component<{
 		<form
 			ref={form}
 			class={classNames(
-				"relative grid grid-cols-1 overflow-hidden border border-border transition-colors focus-field",
+				"relative grid grid-cols-1 overflow-hidden border field-border focus-field",
 				{
 					"rounded-2xl bg-card shadow-raised": props.variant === "floating",
 					"rounded-lg bg-input": props.variant === "inline",
@@ -117,11 +124,35 @@ export const RequestRichTextEditor: Component<{
 				submit();
 			}}
 			onKeyDown={(event) => {
-				if (event.key === "Escape") props.onEscape?.();
+				if (
+					event.key === "Escape" &&
+					event.currentTarget.contains(event.target)
+				)
+					props.onEscape?.();
+			}}
+			onFocusIn={(event) => {
+				//* Tabbing back to a long draft can leave the caret below the mobile navigation.
+				if (
+					event.target instanceof HTMLElement &&
+					event.target.isContentEditable
+				) {
+					event.currentTarget.scrollIntoView({
+						block: "nearest",
+						inline: "nearest",
+						behavior: "instant",
+					});
+				}
 			}}
 			onFocusOut={(event) => {
+				//* The link editor lives in a portal. Opening or using it is still part of writing a comment.
 				const next = event.relatedTarget;
-				if (next instanceof Node && form?.contains(next)) return;
+				if (!event.currentTarget.contains(event.target)) return;
+				if (
+					next instanceof Element &&
+					(event.currentTarget.contains(next) ||
+						next.closest('[role="dialog"]'))
+				)
+					return;
 				props.onFocusLeave?.();
 			}}
 		>
@@ -135,21 +166,19 @@ export const RequestRichTextEditor: Component<{
 				headings={false}
 				mentions={searchMentions}
 				extensions={[submitShortcut]}
-				class={classNames(
-					"[&_[data-rich-text]]:rounded-none [&_[data-rich-text]]:border-0 [&_[data-rich-text]]:bg-transparent [&_[data-rich-text]]:shadow-none! [&_[data-rich-text-control]]:max-h-60 [&_[data-rich-text-control]]:overflow-y-auto",
-					{ "[&_.rich-text-content]:min-h-16": props.variant === "inline" },
-				)}
+				appearance="embedded"
+				compact
 			/>
-			<div class="flex items-end gap-1 px-3 pb-3">
-				<ErrorMessage theme="basic" classes="grow me-2" message={props.error} />
+			<div class="flex items-end gap-1 px-3 pb-3 short:pb-2">
+				<ErrorMessage theme="basic" class="grow me-2" message={props.error} />
 				<Show when={props.onClose}>
 					{(close) => (
 						<Button
 							type="button"
 							shape="circle"
 							size="xs"
-							variant="ghost"
-							class="ms-auto me-0.5 shrink-0 border border-border -outline-offset-2!"
+							variant="outline"
+							class="ms-auto me-0.5"
 							onClick={() => close()()}
 							aria-label={T()("common.close")}
 							tooltip={T()("common.close")}
@@ -163,9 +192,7 @@ export const RequestRichTextEditor: Component<{
 					shape="circle"
 					size="xs"
 					variant="secondary"
-					class={classNames("shrink-0 -outline-offset-2!", {
-						"ms-auto": !props.onClose,
-					})}
+					class={props.onClose ? undefined : "ms-auto"}
 					loading={props.submitting}
 					disabled={blocked()}
 					aria-label={props.submitLabel}

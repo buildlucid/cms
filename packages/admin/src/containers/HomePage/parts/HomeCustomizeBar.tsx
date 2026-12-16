@@ -1,17 +1,18 @@
 import {
-	TbOutlineCheck,
-	TbOutlineChevronUp,
+	TbOutlineChevronDown,
+	TbOutlineLayoutGrid,
 	TbOutlineRotate,
-	TbOutlineX,
 } from "solid-icons/tb";
 import { type Component, For } from "solid-js";
 import Button from "@/components/Button/Button";
 import type { HomeWidget } from "@/components/HomeWidgets/widgets";
 import Menu from "@/components/Menu/Menu";
+import Tooltip from "@/components/Tooltip/Tooltip";
 import T from "@/translations";
 
 /** Overview customization controls for visibility, reset and completion. */
 const HomeCustomizeBar: Component<{
+	menuRef: (element: HTMLElement) => void;
 	widgets: Array<{ widget: HomeWidget; hidden: boolean }>;
 	onToggle: (key: string, shown: boolean) => void;
 	onReset: () => void;
@@ -21,61 +22,51 @@ const HomeCustomizeBar: Component<{
 	// ----------------------------------------
 	// Render
 	return (
-		//* positioned like the table selection pill, as the page layout clips sticky
-		<div class="pointer-events-none fixed right-agent-panel bottom-4 left-0 z-36 flex items-center justify-center px-4 md:bottom-6 md:left-sidebar">
-			<div class="pointer-events-auto flex items-center gap-1 rounded-md border border-border bg-card p-2">
-				<Menu.Root placement="top">
-					<Menu.Trigger class="flex h-8 items-center gap-2 rounded-md border border-border bg-input px-2.5 text-sm text-subtitle transition-colors hover:border-body/25 hover:bg-card-hover hover:text-title focus-ring">
-						{T()("home.customize.widgets")}
-						<TbOutlineChevronUp size={9} />
-					</Menu.Trigger>
-					<Menu.Content>
-						<Menu.Label>{T()("home.customize.widgets.label")}</Menu.Label>
-						<For each={props.widgets}>
-							{(item) => (
-								<Menu.CheckboxItem
-									checked={!item.hidden}
-									onChange={(checked) =>
-										props.onToggle(item.widget.key, checked)
-									}
-								>
-									{item.widget.label()}
-								</Menu.CheckboxItem>
-							)}
-						</For>
-					</Menu.Content>
-				</Menu.Root>
-				<span class="mx-1 h-5 w-px bg-border" aria-hidden="true" />
-				<Button
-					variant="ghost"
-					size="sm"
-					shape="square"
-					aria-label={T()("home.customize.reset")}
-					tooltip={T()("home.customize.reset")}
-					onClick={() => props.onReset()}
-				>
-					<TbOutlineRotate size={12} />
-				</Button>
-				<Button
-					variant="ghost"
-					size="sm"
-					shape="square"
-					aria-label={T()("common.cancel")}
-					tooltip={T()("common.cancel")}
-					onClick={() => props.onCancel()}
-				>
-					<TbOutlineX size={14} />
-				</Button>
-				<Button
-					variant="ghost"
-					size="sm"
-					shape="square"
-					aria-label={T()("common.done")}
-					tooltip={T()("common.done")}
-					onClick={() => props.onDone()}
-				>
-					<TbOutlineCheck size={14} />
-				</Button>
+		<div
+			data-drag-scroll-header
+			class="@container/header sticky top-(--page-layout-sticky-top) z-30 -mx-4 border-b border-line md:-mx-6"
+		>
+			<div class="listing-toolbar">
+				<div class="flex items-center gap-1">
+					<Menu.Root placement="bottom-start">
+						<Menu.Trigger ref={props.menuRef} class="listing-control">
+							<TbOutlineLayoutGrid size={14} aria-hidden="true" />
+							{T()("home.customize.widgets")}
+							<TbOutlineChevronDown size={12} aria-hidden="true" />
+						</Menu.Trigger>
+						<Menu.Content>
+							<Menu.Label>{T()("home.customize.widgets.label")}</Menu.Label>
+							<For each={props.widgets}>
+								{(item) => (
+									<Menu.CheckboxItem
+										checked={!item.hidden}
+										onChange={(checked) =>
+											props.onToggle(item.widget.key, checked)
+										}
+									>
+										{item.widget.label()}
+									</Menu.CheckboxItem>
+								)}
+							</For>
+						</Menu.Content>
+					</Menu.Root>
+					<Tooltip
+						type="button"
+						class="listing-control w-8"
+						content={T()("home.customize.reset")}
+						onClick={props.onReset}
+					>
+						<TbOutlineRotate size={15} />
+					</Tooltip>
+				</div>
+				<div class="ms-auto flex items-center gap-1">
+					<Button variant="ghost" size="sm" onClick={props.onCancel}>
+						{T()("common.cancel")}
+					</Button>
+					<Button variant="primary" size="sm" onClick={props.onDone}>
+						{T()("common.done")}
+					</Button>
+				</div>
 			</div>
 		</div>
 	);

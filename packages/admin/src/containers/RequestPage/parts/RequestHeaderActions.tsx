@@ -1,11 +1,9 @@
 import type { RequestDetails } from "@types";
-import classNames from "classnames";
-import { TbOutlineChevronDown } from "solid-icons/tb";
 import { type Component, createMemo, For, Show } from "solid-js";
 import ActionMenu from "@/components/ActionMenu/ActionMenu";
 import Button from "@/components/Button/Button";
 import Menu from "@/components/Menu/Menu";
-import { useInterfaceDirection } from "@/hooks/useInterfaceDirection/useInterfaceDirection";
+import SplitButton from "@/components/SplitButton/SplitButton";
 import api from "@/services/api";
 import T from "@/translations";
 import { getApprovalsAfter, hasApproved } from "@/utils/requests";
@@ -23,10 +21,6 @@ export const RequestHeaderActions: Component<{
 	onRename: () => void;
 	onClose: () => void;
 }> = (props) => {
-	// ----------------------------------------
-	// State & Hooks
-	const interfaceDirection = useInterfaceDirection();
-
 	// ----------------------------------------
 	// Queries & Mutations
 	const unapprove = api.requests.useUnapprove();
@@ -88,85 +82,22 @@ export const RequestHeaderActions: Component<{
 
 	// ----------------------------------------
 	// Render
+	const renderRelated = () => (
+		<For each={related()}>
+			{(item) => (
+				<Menu.Item disabled={item.disabled} onSelect={item.onSelect}>
+					{item.label}
+				</Menu.Item>
+			)}
+		</For>
+	);
+
 	return (
 		<>
-			<Show when={props.completing}>
-				<Button size="sm" variant="secondary" loading={true}>
-					{T()("requests.completing")}
-				</Button>
-			</Show>
-			<Show when={!primary() && canWithdraw()}>
-				<Button
-					size="sm"
-					variant="outline"
-					loading={unapprove.action.isPending}
-					onClick={() => unapprove.action.mutate({ id: props.request.id })}
-				>
-					{T()("requests.withdraw")}
-				</Button>
-			</Show>
-			<Show when={primary()}>
-				{(action) => (
-					<div class="flex items-center">
-						<Button
-							size="sm"
-							variant="secondary"
-							disabled={blocked()}
-							class={classNames({
-								"rounded-r-none":
-									related().length > 0 && interfaceDirection.isLtr(),
-								"rounded-l-none":
-									related().length > 0 && interfaceDirection.isRtl(),
-							})}
-							onClick={() => action().onClick()}
-						>
-							{action().label}
-						</Button>
-						<Show when={related().length > 0}>
-							<Menu.Root placement="bottom-end">
-								<Menu.Trigger
-									class={classNames(
-										"flex size-8 items-center justify-center bg-secondary text-secondary-foreground focus-ring transition-colors hover:bg-secondary-hover",
-										{
-											"rounded-r-md border-l border-black/10":
-												interfaceDirection.isLtr(),
-											"rounded-l-md border-r border-black/10":
-												interfaceDirection.isRtl(),
-										},
-									)}
-									aria-label={T()("requests.actions.more")}
-								>
-									<TbOutlineChevronDown size={10} />
-								</Menu.Trigger>
-								<Menu.Content>
-									<For each={related()}>
-										{(item) => (
-											<Menu.Item
-												disabled={item.disabled}
-												onSelect={item.onSelect}
-											>
-												{item.label}
-											</Menu.Item>
-										)}
-									</For>
-								</Menu.Content>
-							</Menu.Root>
-						</Show>
-					</div>
-				)}
-			</Show>
 			<ActionMenu
 				size="sm"
 				placement="bottom-end"
 				actions={[
-					...(primary()
-						? []
-						: related().map((item) => ({
-								label: item.label,
-								type: "button" as const,
-								disabled: item.disabled,
-								onClick: item.onSelect,
-							}))),
 					{
 						label: T()("requests.rename"),
 						type: "button",
@@ -192,6 +123,34 @@ export const RequestHeaderActions: Component<{
 					},
 				]}
 			/>
+			<Show when={props.completing}>
+				<Button size="sm" variant="secondary" loading={true}>
+					{T()("requests.completing")}
+				</Button>
+			</Show>
+			<Show when={!primary() && canWithdraw()}>
+				<Button
+					size="sm"
+					variant="outline"
+					loading={unapprove.action.isPending}
+					onClick={() => unapprove.action.mutate({ id: props.request.id })}
+				>
+					{T()("requests.withdraw")}
+				</Button>
+			</Show>
+			<Show when={primary()}>
+				{(action) => (
+					<SplitButton
+						size="sm"
+						variant="secondary"
+						label={action().label}
+						disabled={blocked()}
+						onClick={() => action().onClick()}
+						menuLabel={T()("requests.actions.more")}
+						menu={related().length > 0 ? renderRelated : undefined}
+					/>
+				)}
+			</Show>
 		</>
 	);
 };

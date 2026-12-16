@@ -54,11 +54,11 @@ const SignInSection: Component<{
 						},
 						{
 							label: T()("diagnostics.auth.providers"),
-							value: props.data.auth.providers.join(", ") || "-",
+							value: props.data.auth.providers.join(", ") || T()("common.none"),
 						},
 						{
 							label: T()("common.captcha"),
-							value: props.data.auth.captcha ?? "-",
+							value: props.data.auth.captcha,
 						},
 					]}
 				/>

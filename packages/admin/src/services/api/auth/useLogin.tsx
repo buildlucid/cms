@@ -18,6 +18,7 @@ export const loginReq = (params: Params) => {
 		url: "/api/v1/auth/login",
 		csrf: true,
 		method: "POST",
+		displayErrorToast: false,
 		body: {
 			usernameOrEmail: params.usernameOrEmail,
 			password: params.password,
@@ -45,7 +46,6 @@ const useLogin = (props?: UseLoginProps) => {
 				? undefined
 				: {
 						title: T()("toasts.common.login.success.title"),
-						message: T()("toasts.common.login.success.message"),
 					},
 		invalidates: [queryKeys.roles.list(), queryKeys.roles.detail()],
 		onSuccess: (res) => {

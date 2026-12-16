@@ -25,6 +25,7 @@ const useGetStatus = (params: QueryHook<QueryParams>) => {
 				url: "/api/v1/connection/status",
 				query: queryParams(),
 				method: "GET",
+				displayErrorToast: false,
 			}),
 		staleTime: CONNECTION_STATUS_STALE_TIME_MS,
 		get enabled() {

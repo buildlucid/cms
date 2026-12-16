@@ -1,4 +1,4 @@
-import { TbOutlineExternalLink } from "solid-icons/tb";
+import { TbOutlineGitPullRequest } from "solid-icons/tb";
 import { type Accessor, type Component, createMemo, Show } from "solid-js";
 import DocumentSidebarSection from "@/components/DocumentSidebarSection/DocumentSidebarSection";
 import QueryBoundary from "@/components/QueryBoundary/QueryBoundary";
@@ -43,7 +43,7 @@ export const DocumentRequests: Component<{
 		<Show when={enabled()}>
 			<DocumentSidebarSection
 				title={T()("requests.title")}
-				icon={<TbOutlineExternalLink size={12} />}
+				icon={<TbOutlineGitPullRequest />}
 				preferenceKey="pageBuilder.sidebar.requests"
 				meta={requests.data?.pagination?.total || undefined}
 			>
@@ -60,7 +60,8 @@ export const DocumentRequests: Component<{
 				</QueryBoundary>
 				<Show when={(requests.data?.data.length ?? 0) > 0}>
 					<ViewAllLink
-						class="mt-2 -ms-1 w-fit"
+						class="mt-1 -ms-1 w-fit"
+						label={T()("requests.view.all")}
 						href={`/admin/requests?filter[document]=${encodeURIComponent(documentRef() ?? "")}`}
 					/>
 				</Show>

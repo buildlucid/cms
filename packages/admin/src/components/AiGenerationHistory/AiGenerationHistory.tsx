@@ -41,7 +41,7 @@ export const AiGenerationHistory: Component<GenerationHistoryProps> = (
 	// Render
 	return (
 		<>
-			<div class="min-w-0 pt-4 md:hidden">
+			<div class="min-w-0 shrink-0 @xl/preview:hidden">
 				<Select
 					id={props.id}
 					name={props.id}
@@ -55,10 +55,14 @@ export const AiGenerationHistory: Component<GenerationHistoryProps> = (
 					disabled={props.disabled || props.loading}
 				/>
 			</div>
-			<div class="hidden min-w-0 overflow-y-auto pr-1 md:block md:py-6">
+			<div class="hidden min-w-0 overflow-y-auto @xl/preview:block">
 				<div class="relative min-w-0">
-					<span class="absolute top-3 bottom-3 left-3 w-px bg-border" />
-					<div class="relative min-w-0 space-y-1">
+					<span class="absolute top-4 bottom-4 start-3.5 w-px bg-border" />
+					<div
+						class="relative min-w-0 space-y-1"
+						role="group"
+						aria-label={props.ariaLabel ?? T()("common.history")}
+					>
 						<For each={props.items}>
 							{(item) => {
 								const selected = createMemo(() => item.id === activeItemId());
@@ -67,10 +71,12 @@ export const AiGenerationHistory: Component<GenerationHistoryProps> = (
 									<button
 										type="button"
 										class={classnames(
-											"relative flex min-w-0 w-full items-start gap-2 rounded-md px-1.5 py-2 text-left transition-colors focus-ring disabled:cursor-not-allowed disabled:opacity-50",
+											"relative flex min-w-0 w-full items-start gap-2 rounded-md px-1.5 py-2 text-start transition-colors focus-ring-inset disabled:cursor-not-allowed disabled:opacity-50",
 											{
-												"text-title": selected(),
-												"text-body hover:text-title": !selected(),
+												"bg-primary-low text-primary-low-foreground":
+													selected(),
+												"text-body hover:bg-card-hover hover:text-title":
+													!selected(),
 											},
 										)}
 										aria-pressed={selected() ? "true" : "false"}
@@ -79,7 +85,7 @@ export const AiGenerationHistory: Component<GenerationHistoryProps> = (
 									>
 										<span
 											class={classnames(
-												"relative z-10 mt-1 flex h-4 min-w-4 items-center justify-center rounded-full border bg-background transition-colors",
+												"relative z-10 mt-0.5 flex h-4 min-w-4 items-center justify-center rounded-full border bg-background transition-colors",
 												{
 													"border-primary": selected(),
 													"border-border": !selected(),
@@ -97,12 +103,12 @@ export const AiGenerationHistory: Component<GenerationHistoryProps> = (
 											/>
 										</span>
 										<span class="min-w-0">
-											<span class="block min-w-0 truncate text-xs font-semibold">
+											<span class="block min-w-0 wrap-anywhere text-ui font-medium">
 												{item.label}
 											</span>
 											<Show when={item.meta}>
 												{(meta) => (
-													<span class="mt-0.5 block truncate text-2xs leading-4 text-muted">
+													<span class="mt-0.5 block wrap-anywhere text-xs leading-4 text-muted">
 														{meta()}
 													</span>
 												)}
@@ -115,19 +121,19 @@ export const AiGenerationHistory: Component<GenerationHistoryProps> = (
 						<Show when={props.loading}>
 							<div class="relative flex min-w-0 w-full items-start gap-2 rounded-md px-1.5 py-2 text-left text-body">
 								<span
-									class="ai-action-button__surface relative z-10 mt-1 flex h-4 min-w-4 items-center justify-center rounded-full border border-border bg-background text-primary"
+									class="ai-action-button__surface relative z-10 mt-0.5 flex h-4 min-w-4 items-center justify-center rounded-full border border-border bg-background text-primary"
 									data-loading="true"
 									data-variant="subtle"
 								>
 									<TbOutlineWand size={8} aria-hidden="true" />
 								</span>
 								<span class="min-w-0">
-									<span class="block truncate text-xs font-semibold text-title">
+									<span class="block wrap-anywhere text-ui font-medium text-title">
 										{props.loadingLabel ?? T()("common.loading")}
 									</span>
 									<Show when={props.loadingMeta}>
 										{(meta) => (
-											<span class="mt-0.5 block truncate text-2xs leading-4 text-muted">
+											<span class="mt-0.5 block wrap-anywhere text-xs leading-4 text-muted">
 												{meta()}
 											</span>
 										)}

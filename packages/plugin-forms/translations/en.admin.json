@@ -95,12 +95,12 @@
 	"plugin.forms.notifications.submission.label": "Form submitted",
 	"plugin.forms.notifications.submission.description": "A visitor sent one of your website's forms.",
 	"plugin.forms.notifications.submission.title": "New {{form}} submission",
-	"plugin.forms.builder.add": "Add Field",
+	"plugin.forms.builder.add": "Add field",
+	"plugin.forms.answers.download": "Download {{fileName}}",
 	"plugin.forms.answers.none": "This submission has no answers.",
-	"plugin.forms.answers.empty": "No answer",
 	"plugin.forms.export.title": "Submissions",
-	"plugin.forms.export.description": "Download every stored submission of this form as a CSV file.",
+	"plugin.forms.export.description": "Download all saved submissions for this form as a CSV file.",
 	"plugin.forms.export.action": "Export CSV",
-	"plugin.forms.plugin.emails.title": "Always Emailed",
-	"plugin.forms.plugin.emails.description": "Every form's submissions are also emailed to these addresses, beside the form's own emails. They are set in the site's config."
+	"plugin.forms.plugin.emails.title": "Recipients for all forms",
+	"plugin.forms.plugin.emails.description": "These addresses receive email for every submission. They’re set in the site configuration."
 }

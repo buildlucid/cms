@@ -1,7 +1,6 @@
 import { type Component, createMemo, createSignal, Show } from "solid-js";
 import Button from "@/components/Button/Button";
 import Drawer from "@/components/Drawer/Drawer";
-import ErrorMessage from "@/components/ErrorMessage/ErrorMessage";
 import Input from "@/components/Input/Input";
 import InputGrid from "@/components/InputGrid/InputGrid";
 import RadioCards from "@/components/RadioCards/RadioCards";
@@ -92,7 +91,7 @@ const CreateUserDrawer: Component<CreateUserPanelProps> = (props) => {
 			}}
 		>
 			<Drawer.Header>
-				<Drawer.Title>{T()("panels.users.create.title")}</Drawer.Title>
+				<Drawer.Title>{T()("users.create.action")}</Drawer.Title>
 				<Drawer.Description>
 					{T()("panels.users.create.description")}
 				</Drawer.Description>
@@ -113,7 +112,7 @@ const CreateUserDrawer: Component<CreateUserPanelProps> = (props) => {
 					});
 				}}
 			>
-				<Drawer.Body class="flex flex-col gap-3">
+				<Drawer.Body stack>
 					<Input
 						id="username"
 						value={getUsername()}
@@ -189,8 +188,7 @@ const CreateUserDrawer: Component<CreateUserPanelProps> = (props) => {
 						/>
 					</Show>
 				</Drawer.Body>
-				<Drawer.Footer>
-					<ErrorMessage theme="basic" message={createUser.errors()?.message} />
+				<Drawer.Footer error={createUser.errors()?.message}>
 					<Drawer.Actions>
 						<Button
 							size="md"

@@ -28,7 +28,7 @@ const PluginsSection: Component<{
 						variant="plain"
 						items={props.data.plugins.map((plugin) => ({
 							label: plugin.key,
-							value: plugin.version ?? "-",
+							value: plugin.version,
 						}))}
 					/>
 				</Show>
@@ -40,7 +40,8 @@ const PluginsSection: Component<{
 					items={[
 						{
 							label: T()("diagnostics.extensions.routes"),
-							value: props.client.extensions.routes.join(", ") || "-",
+							value:
+								props.client.extensions.routes.join(", ") || T()("common.none"),
 						},
 						{
 							label: T()("diagnostics.extensions.slots"),

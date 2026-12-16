@@ -16,7 +16,7 @@ export const deleteSingleReq = (params: Params) => {
 };
 
 interface UseDeleteProps {
-	onSuccess?: () => void;
+	onSuccess?: (_id: number) => void;
 	onError?: () => void;
 }
 
@@ -26,11 +26,10 @@ const useDeleteSingle = (props: UseDeleteProps) => {
 	return serviceHelpers.useMutationWrapper<Params, undefined>({
 		mutationFn: deleteSingleReq,
 		getSuccessToast: () => ({
-			title: T()("toasts.media.deleted.title"),
-			message: T()("toasts.media.deleted.message"),
+			title: T()("toasts.media.deleted.title", { count: 1 }),
 		}),
 		invalidates: [queryKeys.media.lists(), queryKeys.mediaFolders.list()],
-		onSuccess: props.onSuccess,
+		onSuccess: (_, { id }) => props.onSuccess?.(id),
 		onError: props.onError,
 	});
 };

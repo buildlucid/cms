@@ -1,16 +1,8 @@
-import classnames from "classnames";
-import {
-	type Component,
-	createEffect,
-	createMemo,
-	For,
-	Match,
-	Show,
-	Switch,
-} from "solid-js";
+import { type Component, createEffect, createMemo, For, Show } from "solid-js";
 import HomeCard from "@/components/HomeCard/HomeCard";
 import HomeCardItem from "@/components/HomeCardItem/HomeCardItem";
 import type { HomeWidgetSize } from "@/components/HomeWidgets/types";
+import QueryBoundary from "@/components/QueryBoundary/QueryBoundary";
 import RequestQueues from "@/components/RequestQueues/RequestQueues";
 import SkeletonListItems from "@/components/SkeletonListItems/SkeletonListItems";
 import StatusIndicator from "@/components/StatusIndicator/StatusIndicator";
@@ -32,8 +24,12 @@ const ReviewWidget: Component<{ size: HomeWidgetSize }> = () => {
 
 	// ----------------------------------------
 	// Queries
-	const overview = useGetRequestOverview({ queryParams: {} });
+	const overview = useGetRequestOverview({
+		queryParams: {},
+		displayErrorToast: false,
+	});
 	const requests = useGetRequests({
+		displayErrorToast: false,
 		queryParams: {
 			filters: {
 				status: () => "open",
@@ -48,7 +44,7 @@ const ReviewWidget: Component<{ size: HomeWidgetSize }> = () => {
 	const showRequests = createMemo(() =>
 		requests.isLoading
 			? loadingCount > 0
-			: requests.isError || (requests.data?.data.length ?? 0) > 0,
+			: requests.isLoadingError || (requests.data?.data.length ?? 0) > 0,
 	);
 
 	// ----------------------------------------
@@ -66,58 +62,59 @@ const ReviewWidget: Component<{ size: HomeWidgetSize }> = () => {
 		<HomeCard
 			title={T()("home.widget.review.label")}
 			href="/admin/review"
-			padding="none"
+			padding="md"
 		>
-			<RequestQueues
-				flush
-				overview={overview.data?.data}
-				loading={overview.isLoading}
-				class={classnames("mt-1", { "-mb-px": !showRequests() })}
-			/>
+			<QueryBoundary
+				appearance="inline"
+				error={overview.isLoadingError}
+				onRetry={() => void overview.refetch()}
+			>
+				<RequestQueues
+					overview={overview.data?.data}
+					loading={overview.isLoading}
+				/>
+			</QueryBoundary>
 			<Show when={showRequests()}>
-				<div class="px-2 pt-3 pb-2">
-					<h3 class="mb-1 px-2 text-xs font-normal text-muted">
+				<div class="mt-4">
+					<h3 class="mb-1 text-ui font-medium text-body">
 						{T()("home.widget.review.mine")}
 					</h3>
-					<Switch
-						fallback={
-							<ul class="flex flex-col">
-								<For each={requests.data?.data}>
-									{(request) => (
-										<li>
-											<HomeCardItem
-												href={getRequestRoute({ requestId: request.id })}
-												title={request.title}
-												description={requestTypes[request.type].label()}
-												icon={
-													<StatusIndicator
-														variant={
-															requestStates[getRequestState(request)].indicator
-														}
-														label={requestStates[
-															getRequestState(request)
-														].label()}
-													/>
-												}
-												meta={dateHelpers.formatRelativeDate(request.updatedAt)}
-											/>
-										</li>
-									)}
-								</For>
+					<QueryBoundary
+						appearance="inline"
+						loading={requests.isLoading}
+						loadingFallback={
+							<ul>
+								<SkeletonListItems count={loadingCount} lines={2} />
 							</ul>
 						}
+						error={requests.isLoadingError}
+						onRetry={() => void requests.refetch()}
 					>
-						<Match when={requests.isLoading}>
-							<ul class="flex flex-col">
-								<SkeletonListItems count={loadingCount} />
-							</ul>
-						</Match>
-						<Match when={requests.isError}>
-							<p class="flex min-h-9 items-center px-2 text-sm text-muted">
-								{T()("home.widget.review.error")}
-							</p>
-						</Match>
-					</Switch>
+						<ul class="-mx-2 flex flex-col">
+							<For each={requests.data?.data}>
+								{(request) => (
+									<li>
+										<HomeCardItem
+											href={getRequestRoute({ requestId: request.id })}
+											title={request.title}
+											description={requestTypes[request.type].label()}
+											icon={
+												<StatusIndicator
+													variant={
+														requestStates[getRequestState(request)].indicator
+													}
+													label={requestStates[
+														getRequestState(request)
+													].label()}
+												/>
+											}
+											meta={dateHelpers.formatRelativeDate(request.updatedAt)}
+										/>
+									</li>
+								)}
+							</For>
+						</ul>
+					</QueryBoundary>
 				</div>
 			</Show>
 		</HomeCard>

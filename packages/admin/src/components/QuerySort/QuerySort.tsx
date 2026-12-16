@@ -1,13 +1,10 @@
 import classNames from "classnames";
-import {
-	TbOutlineArrowsSort,
-	TbOutlineCaretUp,
-	TbOutlineMinus,
-} from "solid-icons/tb";
-import { type Component, createMemo, For, Match, Switch } from "solid-js";
+import { TbOutlineArrowsSort } from "solid-icons/tb";
+import { type Component, createMemo, For } from "solid-js";
 import Menu from "@/components/Menu/Menu";
 import type { QueryStateResponse } from "@/hooks/useQueryState/useQueryState";
 import T from "@/translations";
+import { nextSortDirection, SortIndicator } from "./SortIndicator";
 
 interface SortItemProps {
 	sort: {
@@ -20,6 +17,8 @@ interface SortItemProps {
 export interface QuerySortProps {
 	sorts: Array<SortItemProps["sort"]>;
 	queryState: QueryStateResponse;
+	/** @default "outline" */
+	variant?: "outline" | "listing";
 	disabled?: boolean;
 	class?: string;
 }
@@ -35,45 +34,20 @@ const SortItem: Component<SortItemProps> = (props) => {
 		<Menu.Item
 			closeOnSelect={false}
 			textValue={props.sort.label}
-			onSelect={() => {
-				let sortValue: "asc" | "desc" | undefined;
-				if (sort() === undefined) {
-					sortValue = "asc";
-				} else if (sort() === "asc") {
-					sortValue = "desc";
-				} else if (sort() === "desc") {
-					sortValue = undefined;
-				}
-
-				props.queryState.setSort(props.sort.key, sortValue);
-			}}
-			end={
-				<div
-					class={classNames(
-						"w-5 h-5 min-w-5 rounded-md flex items-center justify-center transition-colors",
-						{
-							"bg-secondary": sort() !== undefined,
-							"bg-card-hover": sort() === undefined,
-						},
-					)}
-				>
-					<Switch>
-						<Match when={sort() !== undefined}>
-							<TbOutlineCaretUp
-								aria-hidden="true"
-								class={classNames("w-3 h-3 text-secondary-foreground", {
-									"transform rotate-180": sort() === "desc",
-								})}
-							/>
-						</Match>
-						<Match when={sort() === undefined}>
-							<TbOutlineMinus aria-hidden="true" class="w-3 h-3 text-title" />
-						</Match>
-					</Switch>
-				</div>
+			onSelect={() =>
+				props.queryState.setSort(props.sort.key, nextSortDirection(sort()))
 			}
+			end={<SortIndicator direction={sort()} />}
 		>
 			{props.sort.label}
+			<span class="sr-only">
+				,{" "}
+				{sort() === "asc"
+					? T()("sort.ascending")
+					: sort() === "desc"
+						? T()("sort.descending")
+						: T()("sort.none")}
+			</span>
 		</Menu.Item>
 	);
 };
@@ -107,13 +81,15 @@ const QuerySort: Component<QuerySortProps> = (props) => {
 			<Menu.Trigger
 				data-query-sort
 				disabled={props.disabled}
+				variant={props.variant === "listing" ? undefined : "outline"}
+				size="sm"
 				class={classNames(
-					"flex h-8 items-center gap-2 font-medium rounded-md border border-transparent bg-secondary pr-3 pl-2 text-sm text-secondary-foreground hover:bg-secondary-hover disabled:cursor-not-allowed disabled:bg-secondary-disabled disabled:text-secondary-disabled-foreground",
+					props.variant === "listing" && "listing-control",
 					props.class,
 				)}
 			>
-				<TbOutlineArrowsSort />
-				<span>{T()("common.sort")}</span>
+				<TbOutlineArrowsSort size={14} />
+				{T()("common.sort")}
 			</Menu.Trigger>
 			<Menu.Content>
 				<For each={props.sorts}>

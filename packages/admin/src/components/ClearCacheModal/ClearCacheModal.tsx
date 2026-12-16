@@ -28,6 +28,7 @@ const ClearCacheModal: Component<ClearCacheProps> = (props) => {
 			onOpenChange={props.state.setOpen}
 			title={T()("modals.system.cache.title")}
 			description={T()("modals.system.cache.description")}
+			confirmLabel={T()("common.clear")}
 			loading={clearCache.action.isPending}
 			error={clearCache.errors()?.message}
 			onConfirm={() => {

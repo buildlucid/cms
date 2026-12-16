@@ -3,7 +3,7 @@ import { useTranslation } from "@lucidcms/admin/hooks";
 import type { Component } from "solid-js";
 import PreviousPathsContent from "./parts/PreviousPathsContent.jsx";
 
-/** A bottom drawer listing the open page's previous paths, where editors can stop one redirecting. */
+/** Lists a page's previous paths so editors can remove individual redirects. */
 const PreviousPathsDrawer: Component<{
 	open: boolean;
 	onOpenChange: (open: boolean) => void;
@@ -15,11 +15,7 @@ const PreviousPathsDrawer: Component<{
 	// ----------------------------------
 	// Render
 	return (
-		<Drawer.Root
-			open={props.open}
-			onOpenChange={props.onOpenChange}
-			side="bottom"
-		>
+		<Drawer.Root open={props.open} onOpenChange={props.onOpenChange}>
 			<Drawer.Header>
 				<Drawer.Title>{t("plugin.pages.previous.paths.title")}</Drawer.Title>
 				<Drawer.Description>

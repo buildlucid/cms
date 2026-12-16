@@ -14,6 +14,7 @@ const authorizeReq = (params: Params) => {
 	return request<ResponseBody<{ success: boolean }>>({
 		url: `/api/v1/share/${params.token}/authorize`,
 		method: "POST",
+		displayErrorToast: false,
 		body: params.body,
 		captchaToken: params.captchaToken,
 	});

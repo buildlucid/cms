@@ -1,4 +1,5 @@
 import type { MediaGenerationType } from "@types";
+import { TbOutlinePhoto, TbOutlineVolume } from "solid-icons/tb";
 import {
 	type Component,
 	createEffect,
@@ -8,8 +9,9 @@ import {
 	Show,
 	untrack,
 } from "solid-js";
+import AiGenerationDialog from "@/components/AiGenerationDialog/AiGenerationDialog";
 import Button from "@/components/Button/Button";
-import Modal from "@/components/Modal/Modal";
+import CardState from "@/components/CardState/CardState";
 import Select from "@/components/Select/Select";
 import useMediaGeneration from "@/hooks/useMediaGeneration/useMediaGeneration";
 import useMediaGenerationSession from "@/hooks/useMediaGenerationSession/useMediaGenerationSession";
@@ -52,8 +54,6 @@ const MediaGenerationModal: Component = () => {
 	const [source, setSource] = createSignal<MediaImageGenerationSource>();
 	const [initialSource, setInitialSource] =
 		createSignal<MediaImageGenerationSource>();
-
-	let responseColumnRef: HTMLDivElement | undefined;
 
 	// -----------------------------
 	// Memos
@@ -244,19 +244,6 @@ const MediaGenerationModal: Component = () => {
 		},
 	);
 	createEffect(
-		() => isOpen() && Boolean(session.selectedGenerationId()),
-		(scroll) => {
-			if (!scroll) return;
-
-			requestAnimationFrame(() => {
-				responseColumnRef?.scrollTo({
-					top: 0,
-					behavior: "smooth",
-				});
-			});
-		},
-	);
-	createEffect(
 		() => isOpen() && types().length === 0,
 		(empty) => {
 			if (empty) close(false);
@@ -295,188 +282,169 @@ const MediaGenerationModal: Component = () => {
 	// -----------------------------
 	// Render
 	return (
-		<Modal.Root open={isOpen()} onOpenChange={close} size="lg" stacked>
-			<Modal.Title class="sr-only">
-				{T()("ai.media.generate.modal.title")}
-			</Modal.Title>
-			<div class="grid min-w-0 w-full items-stretch gap-0 lg:grid-cols-[minmax(27rem,0.72fr)_minmax(0,1fr)]">
-				<div class="flex min-h-130 min-w-0 w-full flex-col border-b border-border bg-card lg:border-r lg:border-b-0">
-					<div class="border-b border-border p-4 md:px-6">
-						<Select
-							id="ai-media-generation-type"
-							name="ai-media-generation-type"
-							aria-label={T()("ai.media.generate.type.label")}
-							value={type()}
-							onChange={(value) => {
-								const next = types().find((option) => option === value);
-								if (next) changeType(next);
-							}}
-							options={typeOptions()}
-							renderValue={({ option }) => (
-								<TypeOption type={option.value} label={option.label} />
-							)}
-							renderOption={({ option }) => (
-								<TypeOption type={option.value} label={option.label} />
-							)}
-							disabled={types().length < 2 || session.hasPendingGeneration()}
-						/>
-					</div>
-					<div class="flex min-w-0 flex-1 flex-col gap-4 p-4 md:p-6">
-						{/* both forms stay mounted, so switching type keeps what was typed */}
-						<Show when={types().includes("image")}>
-							<div
-								class="flex min-w-0 flex-col gap-4"
-								hidden={type() !== "image"}
-							>
-								<ImageGenerationForm
-									model={imageModel()}
-									source={source()}
-									initialSource={initialSource()}
-									onSourceChange={setSource}
-									loading={session.isLoading()}
-									disabled={session.hasPendingGeneration() || !imageModel()}
-									error={responseError()}
-									fieldError={(key) =>
-										getErrorObject(imageGenerationErrors()?.[key])
-									}
-									promptError={getBodyError("prompt", session.imageErrors)}
-									modelPicker={
-										<GenerationModelPicker
-											name="ai-media-image-generation-model"
-											models={catalog()?.models}
-											value={model()}
-											onSelect={setModel}
-											loading={models.isFetching && !models.isSuccess}
-											error={models.isError}
-											onRetry={() => void models.refetch()}
-											disabled={session.isLoading()}
-										/>
-									}
-									onChange={session.resetIdempotencyKey}
-									onGenerate={generateImageFrom}
-								/>
-							</div>
-						</Show>
-						<Show when={types().includes("audio")}>
-							<div
-								class="flex min-w-0 flex-col gap-4"
-								hidden={type() !== "audio"}
-							>
-								<AudioGenerationForm
-									model={audioModel()}
-									loading={session.isLoading()}
-									disabled={session.hasPendingGeneration()}
-									error={responseError()}
-									scriptError={getBodyError("script", session.audioErrors)}
-									modelPicker={
-										<GenerationModelPicker
-											name="ai-media-audio-generation-model"
-											models={catalog()?.models}
-											value={model()}
-											onSelect={setModel}
-											loading={models.isFetching && !models.isSuccess}
-											error={models.isError}
-											onRetry={() => void models.refetch()}
-											disabled={session.isLoading()}
-										/>
-									}
-									onChange={session.resetIdempotencyKey}
-									onGenerate={generateAudioFrom}
-								/>
-							</div>
-						</Show>
-					</div>
-				</div>
-				<div class="dotted-background relative min-h-130 min-w-0 overflow-hidden">
-					{/* On large screens, fill the row without increasing its height so the footer stays at the modal bottom. */}
-					<div class="flex min-h-130 min-w-0 flex-col px-4 max-lg:max-h-[min(86vh,820px)] md:px-6 lg:absolute lg:inset-0 lg:min-h-0">
-						<div class="relative min-h-0 min-w-0 flex-1">
-							<div
-								class={
-									hasHistory()
-										? "relative z-10 flex h-full min-h-0 min-w-0 flex-col gap-3 md:grid md:grid-cols-[116px_minmax(0,1fr)] md:gap-4"
-										: "relative z-10 flex h-full min-h-0 min-w-0 flex-col"
+		<AiGenerationDialog
+			open={isOpen()}
+			onOpenChange={close}
+			stacked
+			title={T()("ai.media.generate.modal.title")}
+			form={
+				<div class="flex min-w-0 flex-col gap-3 sm:gap-4">
+					<Select
+						id="ai-media-generation-type"
+						name="ai-media-generation-type"
+						aria-label={T()("ai.media.generate.type.label")}
+						value={type()}
+						onChange={(value) => {
+							const next = types().find((option) => option === value);
+							if (next) changeType(next);
+						}}
+						options={typeOptions()}
+						renderValue={({ option }) => (
+							<TypeOption type={option.value} label={option.label} />
+						)}
+						renderOption={({ option }) => (
+							<TypeOption type={option.value} label={option.label} />
+						)}
+						disabled={types().length < 2 || session.hasPendingGeneration()}
+					/>
+					{/* both forms stay mounted, so switching type keeps what was typed */}
+					<Show when={types().includes("image")}>
+						<div
+							class="flex min-w-0 flex-col gap-3 sm:gap-4"
+							hidden={type() !== "image"}
+						>
+							<ImageGenerationForm
+								model={imageModel()}
+								source={source()}
+								initialSource={initialSource()}
+								onSourceChange={setSource}
+								loading={session.isLoading()}
+								disabled={session.hasPendingGeneration() || !imageModel()}
+								fieldError={(key) =>
+									getErrorObject(imageGenerationErrors()?.[key])
 								}
-							>
-								<GenerationHistory
-									generations={session.generations()}
-									working={session.workingGeneration()}
-									pending={session.pendingGeneration()}
-									polling={session.isPollingCompletion()}
-									activeItemId={session.selectedGenerationId()}
-									onSelect={session.selectGeneration}
-								/>
-								<div
-									ref={responseColumnRef}
-									class="min-h-0 min-w-0 flex-1 space-y-3 overflow-y-auto pt-0 pr-1 pb-0 md:py-6"
-								>
-									<Show
-										when={session.selectedWorkingGeneration()}
-										fallback={
-											<Show when={session.selectedGeneration()}>
-												{(generation) => (
-													<CompletedGeneration
-														generation={generation()}
-														loading={session.isLoading()}
-														onRetry={() => retryGeneration(generation())}
-														onUseAsSource={
-															generation().result.type === "image" &&
-															type() === "image" &&
-															imageModel()?.sourceImage
-																? () => useGenerationAsSource(generation())
-																: undefined
-														}
-													/>
-												)}
-											</Show>
-										}
-									>
-										{(working) => (
-											<PendingGeneration
-												generation={working()}
-												loading={session.isLoading()}
-												resumable={
-													session.resumableSelectedPendingGeneration() !==
-													undefined
-												}
-												onResume={session.resumePendingGeneration}
-												onDiscard={session.discardPendingGeneration}
-											/>
-										)}
-									</Show>
-								</div>
-							</div>
+								promptError={getBodyError("prompt", session.imageErrors)}
+								modelPicker={
+									<GenerationModelPicker
+										name="ai-media-image-generation-model"
+										models={catalog()?.models}
+										value={model()}
+										onSelect={setModel}
+										loading={models.isFetching && !models.isSuccess}
+										error={models.isError}
+										onRetry={() => void models.refetch()}
+										disabled={session.isLoading()}
+									/>
+								}
+								onChange={session.resetIdempotencyKey}
+								onGenerate={generateImageFrom}
+							/>
 						</div>
-						<div class="relative z-10 -mx-4 flex shrink-0 flex-wrap items-center justify-end gap-3 border-t border-border bg-card/95 p-6 backdrop-blur-sm md:-mx-6">
-							<div class="flex shrink-0 items-center gap-3">
-								<Button
-									type="button"
-									variant="outline"
-									size="md"
-									onClick={() => close(false)}
-								>
-									{T()("common.cancel")}
-								</Button>
-								<Button
-									type="button"
-									variant="primary"
-									size="md"
-									onClick={() => {
-										void accept();
-									}}
-									loading={aiModalsStore.get.isApplying}
-									disabled={
-										!session.selectedGeneration() || session.isLoading()
-									}
-								>
-									{T()("ai.media.generate.modal.accept")}
-								</Button>
-							</div>
+					</Show>
+					<Show when={types().includes("audio")}>
+						<div
+							class="flex min-w-0 flex-col gap-3 sm:gap-4"
+							hidden={type() !== "audio"}
+						>
+							<AudioGenerationForm
+								model={audioModel()}
+								loading={session.isLoading()}
+								disabled={session.hasPendingGeneration()}
+								scriptError={getBodyError("script", session.audioErrors)}
+								modelPicker={
+									<GenerationModelPicker
+										name="ai-media-audio-generation-model"
+										models={catalog()?.models}
+										value={model()}
+										onSelect={setModel}
+										loading={models.isFetching && !models.isSuccess}
+										error={models.isError}
+										onRetry={() => void models.refetch()}
+										disabled={session.isLoading()}
+									/>
+								}
+								onChange={session.resetIdempotencyKey}
+								onGenerate={generateAudioFrom}
+							/>
 						</div>
-					</div>
+					</Show>
 				</div>
-			</div>
-		</Modal.Root>
+			}
+			selectedId={session.selectedGenerationId()}
+			revealPending={!!session.selectedWorkingGeneration()}
+			error={responseError()}
+			history={
+				<GenerationHistory
+					generations={session.generations()}
+					working={session.workingGeneration()}
+					pending={session.pendingGeneration()}
+					polling={session.isPollingCompletion()}
+					activeItemId={session.selectedGenerationId()}
+					onSelect={session.selectGeneration}
+				/>
+			}
+			empty={
+				!hasHistory() && (
+					<CardState
+						icon={type() === "image" ? <TbOutlinePhoto /> : <TbOutlineVolume />}
+						title={T()("common.preview")}
+						description={
+							type() === "image"
+								? T()("ai.media.generate.preview.image")
+								: T()("ai.media.generate.preview.audio")
+						}
+					/>
+				)
+			}
+			action={
+				<Button
+					onClick={() => void accept()}
+					loading={aiModalsStore.get.isApplying}
+					disabled={!session.selectedGeneration() || session.isLoading()}
+				>
+					{T()("ai.media.generate.modal.accept")}
+				</Button>
+			}
+		>
+			<span role="status" class="sr-only">
+				{session.selectedGeneration()
+					? T()("ai.media.generate.ready")
+					: T()("ai.media.generate.loading")}
+			</span>
+			<Show
+				when={session.selectedWorkingGeneration()}
+				fallback={
+					<Show when={session.selectedGeneration()}>
+						{(generation) => (
+							<CompletedGeneration
+								generation={generation()}
+								loading={session.isLoading()}
+								onRetry={() => retryGeneration(generation())}
+								onUseAsSource={
+									generation().result.type === "image" &&
+									type() === "image" &&
+									imageModel()?.sourceImage
+										? () => useGenerationAsSource(generation())
+										: undefined
+								}
+							/>
+						)}
+					</Show>
+				}
+			>
+				{(working) => (
+					<PendingGeneration
+						generation={working()}
+						loading={session.isLoading()}
+						resumable={
+							session.resumableSelectedPendingGeneration() !== undefined
+						}
+						onResume={session.resumePendingGeneration}
+						onDiscard={session.discardPendingGeneration}
+					/>
+				)}
+			</Show>
+		</AiGenerationDialog>
 	);
 };
 

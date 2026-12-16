@@ -1,5 +1,5 @@
 import type { JSX } from "@solidjs/web";
-import classNames from "classnames";
+import { TbOutlineAlertTriangle } from "solid-icons/tb";
 import { createMemo, Show } from "solid-js";
 import Tabs, { type TabsItem } from "@/components/Tabs/Tabs";
 import T from "@/translations";
@@ -15,6 +15,8 @@ export interface DrawerTabItem<TValue extends string = string> {
 
 export interface DrawerTabsProps<TValue extends string = string> {
 	items: DrawerTabItem<TValue>[];
+	/** Name this set of tabs when the drawer has more than one. */
+	label?: string;
 	value: TValue;
 	onChange: (_value: NoInfer<TValue>) => void;
 	class?: string;
@@ -35,6 +37,7 @@ export const DrawerTabs = <TValue extends string>(
 				<>
 					{item.label}
 					<Show when={item.invalid}>
+						<TbOutlineAlertTriangle size={14} aria-hidden="true" />
 						<span class="sr-only">{T()("common.errors")}</span>
 					</Show>
 				</>
@@ -47,10 +50,11 @@ export const DrawerTabs = <TValue extends string>(
 	return (
 		<Tabs.Root
 			items={items()}
+			label={props.label}
 			value={props.value}
 			onChange={props.onChange}
 			variant="underline"
-			class={classNames("mt-3", props.class)}
+			class={props.class}
 		/>
 	);
 };

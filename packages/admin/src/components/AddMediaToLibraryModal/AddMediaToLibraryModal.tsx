@@ -13,6 +13,7 @@ import T from "@/translations";
 
 const AddMediaToLibraryModal: Component<{
 	id: Accessor<number | undefined>;
+	onSuccess: (_id: number) => void;
 	state: {
 		open: boolean;
 		setOpen: (_open: boolean) => void;
@@ -30,7 +31,8 @@ const AddMediaToLibraryModal: Component<{
 		enabled: () => props.state.open,
 	});
 	const addToLibrary = api.media.useAddToLibrary({
-		onSuccess: () => {
+		onSuccess: (id) => {
+			props.onSuccess(id);
 			props.state.setOpen(false);
 		},
 	});

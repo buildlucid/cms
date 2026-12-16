@@ -190,7 +190,6 @@ const ReauthenticateModal: Component = () => {
 										value={password()}
 										onChange={setPassword}
 										autocomplete="current-password"
-										autofocus={true}
 										required={true}
 										errors={getBodyError("password", reauthenticate.errors)}
 									/>

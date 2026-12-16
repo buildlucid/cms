@@ -2,9 +2,12 @@ import type { RequestOverview, ResponseBody } from "@types";
 import { useQuery } from "@/hooks/useQuery/useQuery";
 import { queryKeys } from "@/services/query-keys";
 import type { QueryHook } from "@/types/utils";
-import request from "@/utils/request";
+import request, { type RequestParams } from "@/utils/request";
 
-const useGetOverview = (params: QueryHook<Record<string, never>>) => {
+const useGetOverview = (
+	params: QueryHook<Record<string, never>> &
+		Pick<RequestParams, "displayErrorToast">,
+) => {
 	// -----------------------------
 	// Query
 	return useQuery(() => ({
@@ -13,6 +16,7 @@ const useGetOverview = (params: QueryHook<Record<string, never>>) => {
 			request<ResponseBody<RequestOverview>>({
 				url: "/api/v1/requests/overview",
 				method: "GET",
+				displayErrorToast: params.displayErrorToast,
 			}),
 		get enabled() {
 			return params.enabled ? params.enabled() : true;

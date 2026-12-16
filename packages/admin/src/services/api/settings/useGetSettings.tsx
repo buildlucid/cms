@@ -25,6 +25,7 @@ const useGetSettings = (params?: QueryHook<QueryParams>) => {
 				url: "/api/v1/settings",
 				query: queryParams(),
 				method: "GET",
+				displayErrorToast: false,
 			}),
 		staleTime: params?.staleTime,
 		get enabled() {

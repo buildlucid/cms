@@ -150,6 +150,7 @@ export const PageBuilderModals: Component<{
 					width: mediaSelectModal()?.data.width,
 					height: mediaSelectModal()?.data.height,
 					multiple: mediaSelectModal()?.data.multiple,
+					maxItems: mediaSelectModal()?.data.maxItems,
 					selected: mediaSelectModal()?.data.selected,
 					selectedRefs: mediaSelectModal()?.data.selectedRefs,
 				}}
@@ -164,6 +165,7 @@ export const PageBuilderModals: Component<{
 					setOpen: () => pageBuilderModalsStore.close("documentSelect"),
 					collectionKeys: documentSelectModal()?.data.collectionKeys,
 					multiple: documentSelectModal()?.data.multiple,
+					maxItems: documentSelectModal()?.data.maxItems,
 					selected: documentSelectModal()?.data.selected,
 					selectedRefs: documentSelectModal()?.data.selectedRefs,
 					excludeDocument: documentSelectModal()?.data.excludeDocument,
@@ -213,6 +215,7 @@ export const PageBuilderModals: Component<{
 					setOpen: () => pageBuilderModalsStore.close("userSelect"),
 					zIndex: nestedPanelZIndex(),
 					multiple: userSelectModal()?.data.multiple,
+					maxItems: userSelectModal()?.data.maxItems,
 					selected: userSelectModal()?.data.selected,
 					selectedRefs: userSelectModal()?.data.selectedRefs,
 				}}
@@ -268,12 +271,10 @@ export const PageBuilderModals: Component<{
 					setOpen: props.hooks.uiState.setDeleteOpen,
 				}}
 				collection={props.hooks.state.collectionQuery?.data?.data as Collection}
-				callbacks={{
-					onSuccess: () => {
-						navigate(
-							`/admin/collections/${props.hooks.state.collectionQuery.data?.data.key}`,
-						);
-					},
+				onSuccess={() => {
+					navigate(
+						`/admin/collections/${props.hooks.state.collectionQuery.data?.data.key}`,
+					);
 				}}
 			/>
 			<DuplicateDocumentModal

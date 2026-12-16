@@ -1,17 +1,26 @@
 import { useLocation } from "@solidjs/router";
 import type { Permission } from "@types";
 import classNames from "classnames";
-import { type Component, createMemo, For, Match, Show, Switch } from "solid-js";
-import { routes as extensionRoutes } from "virtual:lucid-admin";
+import { TbOutlineAlertCircle, TbOutlineFolders } from "solid-icons/tb";
+import {
+	type Component,
+	createEffect,
+	createMemo,
+	For,
+	Match,
+	Show,
+	Switch,
+} from "solid-js";
 import CollectionNavLink, {
 	getCollectionNavigationHref,
 } from "@/components/CollectionNavLink/CollectionNavLink";
-import { NavigationLink } from "@/components/NavigationLink/NavigationLink";
-import constants from "@/constants";
+import {
+	NavigationLink,
+	navigationIcons,
+} from "@/components/NavigationLink/NavigationLink";
+import NotificationBell from "@/components/NotificationBell/NotificationBell";
 import { Permissions } from "@/constants/permissions";
 import useLogout from "@/services/api/auth/useLogout";
-import useGetCollections from "@/services/api/collections/useGetAll";
-import useGetDeploys from "@/services/api/deploys/useGetMultiple";
 import siteStore from "@/store/siteStore/siteStore";
 import userStore from "@/store/userStore/userStore";
 import T from "@/translations";
@@ -20,45 +29,48 @@ import { aiUsageHref } from "@/utils/ai-usage";
 import { canViewDeploys } from "@/utils/deploys";
 import helpers from "@/utils/helpers";
 import { getHomeView } from "@/utils/home-view";
-import { canOpenSingle } from "@/utils/home-widgets";
-import { isNavigationLinkActive } from "@/utils/navigation";
-import { canTakePartInRequests } from "@/utils/requests";
-import {
-	getNavigationGroups,
-	type NavigationGroup,
-} from "../navigation-groups";
+import { isModifiedClick, isNavigationLinkActive } from "@/utils/navigation";
+import type { NavigationGroup } from "../navigation-groups";
+import type { NavigationData } from "../useNavigationData";
+import { AgentPanelToggle } from "./AgentPanelToggle";
 import NavigationAccountMenu from "./NavigationAccountMenu";
 import { NavigationBugReport } from "./NavigationBugReport";
-import { NavigationDeploys } from "./NavigationDeploys";
+import { NavigationHint } from "./NavigationHint";
 import { NavigationSection } from "./NavigationSection";
 import { NavigationVersion } from "./NavigationVersion";
+import { ReviewLinks } from "./ReviewLinks";
+import { SiteLink } from "./SiteLink";
 
 /**
  * The scrollable link list and pinned account footer shared by the desktop
  * sidebar and the mobile drawer. Visibility follows the user's permissions.
  */
 export const NavigationMenuContent: Component<{
-	class?: string;
+	navigation: NavigationData;
+	compact?: boolean;
 	onNavigate?: () => void;
 }> = (props) => {
 	// ----------------------------------
 	// State & Hooks
 	const location = useLocation();
+	let nav: HTMLElement | undefined;
 	const logout = useLogout();
-	const collections = useGetCollections({
-		queryParams: {},
-		staleTime: constants.configStaleTime,
-	});
-	const deploys = useGetDeploys({
-		enabled: canViewDeploys,
-	});
+	const {
+		collections,
+		groups,
+		media,
+		requests,
+		reviewLabel,
+		pendingReviews,
+		summary,
+	} = props.navigation;
 
 	// ----------------------------------
 	// Functions
 	const can = (permission: Permission) =>
 		userStore.get.hasPermission([permission]).all;
-	const isActive = (href: string, exact?: boolean) =>
-		isNavigationLinkActive(location.pathname, href, exact);
+	const isActive = (href: string) =>
+		isNavigationLinkActive(location.pathname, href);
 	const getGroupName = (group: NavigationGroup) =>
 		group.label ? helpers.getLocaleValue({ value: group.label }) : "";
 
@@ -68,11 +80,11 @@ export const NavigationMenuContent: Component<{
 		const settings = can(Permissions.SettingsRead);
 
 		return {
-			media: can(Permissions.MediaRead),
 			emails: can(Permissions.EmailsRead),
 			users: can(Permissions.UsersRead),
 			roles: can(Permissions.RolesRead),
 			jobs: can(Permissions.JobsRead),
+			deploys: canViewDeploys(),
 			systemDiagnostics: settings,
 			integrations:
 				can(Permissions.IntegrationsRead) || can(Permissions.ConnectionUpdate),
@@ -81,61 +93,106 @@ export const NavigationMenuContent: Component<{
 				settings && siteStore.get.isAiFeatureEnabled("contentTranslation"),
 			agent:
 				getAgentAccess().all.length > 0 || getAgentAccess().manageAllRoutines,
-			requests: canTakePartInRequests(collections.data?.data ?? []),
-			deploys: canViewDeploys() && (deploys.data?.data.length ?? 0) > 0,
 		};
 	});
-	const visibleCollections = createMemo(() =>
-		(collections.data?.data ?? []).filter(
-			(collection) =>
-				collection.mode === "multiple" || canOpenSingle(collection),
-		),
-	);
-	const navigationGroups = createMemo(() =>
-		getNavigationGroups({
-			collections: collections.isSuccess ? visibleCollections() : [],
-			routes: extensionRoutes.filter(
-				(route) =>
-					route.access === "public" ||
-					!route.permission ||
-					userStore.get.meetsRequirement(route.permission),
-			),
-			collectionsLabel: T()("common.collections"),
-			extensionsLabel: T()("common.extensions"),
-		}),
-	);
 	//* an open chat belongs to Chat, not History
 	const chatActive = createMemo(() => isActive("/admin/agent/chats"));
 
 	// ----------------------------------
+	// Effects
+	//* Reveal a deep link without scrolling the page behind the menu.
+	createEffect(
+		() => [location.pathname, groups(), props.compact] as const,
+		() => {
+			const frame = requestAnimationFrame(() => {
+				const current = nav?.querySelector("[aria-current]");
+				if (!nav || !current) return;
+				const bounds = nav.getBoundingClientRect();
+				const item = current.getBoundingClientRect();
+				if (item.bottom > bounds.bottom - 20) {
+					nav.scrollTop += item.bottom - bounds.bottom + 20;
+				} else if (item.top < bounds.top + 8) {
+					nav.scrollTop -= bounds.top - item.top + 8;
+				}
+			});
+			return () => cancelAnimationFrame(frame);
+		},
+	);
+
+	// ----------------------------------
 	// Render
 	return (
-		<div class={classNames("flex min-h-0 flex-1 flex-col", props.class)}>
+		<div
+			class="flex min-h-0 flex-1 flex-col"
+			data-navigation-compact={props.compact ? "" : undefined}
+		>
 			<div class="relative flex min-h-0 flex-1 flex-col">
-				<nav class="min-h-0 flex-1 overflow-y-auto scrollbar px-4 pt-4 pb-6">
-					<ul data-navigation-single>
+				{/* oxlint-disable-next-line jsx-a11y/click-events-have-key-events -- listens for link activation by mouse or keyboard, including a link to the current page */}
+				<nav
+					ref={nav}
+					aria-label={T()("navigation.main")}
+					class={classNames(
+						"min-h-0 flex-1 overflow-y-auto overscroll-contain scrollbar pt-2 pb-5",
+						props.compact
+							? "grid auto-rows-max content-start gap-0.5 px-2.5"
+							: "px-3.5",
+					)}
+					onClick={(event) => {
+						if (
+							event.target instanceof Element &&
+							event.target.closest("a[href]") &&
+							!isModifiedClick(event)
+						) {
+							props.onNavigate?.();
+						}
+					}}
+				>
+					<ul>
 						<NavigationLink
 							href="/admin"
 							icon="home"
+							compact={props.compact}
 							title={T()("common.home")}
 						/>
-						<NavigationLink
-							href="/admin/media"
-							icon="media"
-							title={T()("media.library.title")}
-							permission={permissions().media}
-						/>
-						<NavigationLink
-							href="/admin/emails"
-							icon="email"
-							title={T()("email.activity")}
-							permission={permissions().emails}
+						<li class="mb-0.5 last:mb-0">
+							<NotificationBell compact={props.compact} summary={summary} />
+						</li>
+						<AgentPanelToggle
+							compact={props.compact}
+							onNavigate={props.onNavigate}
 						/>
 					</ul>
+					<Show when={media() || permissions().emails}>
+						<hr
+							class={classNames(
+								"mx-2.5 border-line",
+								props.compact ? "my-2.5" : "my-3",
+							)}
+						/>
+						<ul data-navigation-single>
+							<NavigationLink
+								href="/admin/media"
+								icon="media"
+								compact={props.compact}
+								title={T()("media.library.title")}
+								permission={media()}
+							/>
+							<NavigationLink
+								href="/admin/emails"
+								icon="email"
+								compact={props.compact}
+								title={T()("email.activity")}
+								permission={permissions().emails}
+							/>
+						</ul>
+					</Show>
 
 					<Show when={permissions().agent}>
 						<NavigationSection
 							id="lucid:agent"
+							compact={props.compact}
+							icon={navigationIcons.chat}
+							defaultOpen={false}
 							title={T()("routes.agent.title")}
 							active={isActive("/admin/agent")}
 						>
@@ -181,54 +238,68 @@ export const NavigationMenuContent: Component<{
 						</NavigationSection>
 					</Show>
 
-					<Show when={permissions().requests}>
+					<Show when={requests()}>
 						<NavigationSection
 							id="lucid:review"
+							compact={props.compact}
+							icon={navigationIcons.review}
+							count={pendingReviews()}
+							ariaLabel={reviewLabel(props.compact)}
 							title={T()("routes.review.title")}
 							active={isActive("/admin/review") || isActive("/admin/requests")}
 						>
-							<NavigationLink
-								href="/admin/review"
-								exact={true}
-								icon="publishing"
-								title={T()("common.overview")}
-							/>
-							<NavigationLink
-								href="/admin/requests"
-								icon="requests"
-								title={T()("requests.title")}
-							/>
+							<ReviewLinks navigation={props.navigation} />
 						</NavigationSection>
 					</Show>
 
 					<Show when={collections.isLoading || collections.isError}>
-						<NavigationSection
-							id="lucid:collections"
-							title={T()("common.collections")}
-							keepTitle={true}
-						>
+						<ul class="mt-3.5" aria-label={T()("common.collections")}>
 							<Switch>
 								<Match when={collections.isLoading}>
-									<li class="skeleton block h-7.5 w-full mb-0.5" />
-									<li class="skeleton block h-7.5 w-full mb-0.5" />
-									<li class="skeleton block h-7.5 w-full" />
+									<li class="skeleton block h-8.5 w-full mb-0.5" />
+									<li class="skeleton block h-8.5 w-full mb-0.5" />
+									<li class="skeleton block h-8.5 w-full" />
 								</Match>
 								<Match when={collections.isError}>
-									<li class="bg-background rounded-md p-2">
-										<p class="text-xs text-center">
-											{T()("errors.collections.load.failed")}
-										</p>
+									<li>
+										<Show
+											when={props.compact}
+											fallback={
+												<p class="rounded-md bg-background p-2 text-center text-xs">
+													{T()("errors.collections.load.failed")}
+												</p>
+											}
+										>
+											<NavigationHint
+												label={T()("errors.collections.load.failed")}
+											>
+												<span class="flex h-10 items-center justify-center text-danger">
+													<TbOutlineAlertCircle class="size-4" />
+													<span class="sr-only">
+														{T()("errors.collections.load.failed")}
+													</span>
+												</span>
+											</NavigationHint>
+										</Show>
 									</li>
 								</Match>
 							</Switch>
-						</NavigationSection>
+						</ul>
 					</Show>
 
 					{/* Collection and extension groups */}
-					<For each={navigationGroups()}>
+					<For each={groups()}>
 						{(group) => (
 							<NavigationSection
 								id={group.key}
+								compact={props.compact}
+								icon={
+									group.items[0]?.kind === "route"
+										? navigationIcons[
+												group.items[0].navigation.icon ?? "extensions"
+											]
+										: TbOutlineFolders
+								}
 								title={getGroupName(group) || group.key}
 								capitalize={!getGroupName(group)}
 								keepTitle={true}
@@ -262,6 +333,8 @@ export const NavigationMenuContent: Component<{
 					<Show when={permissions().users || permissions().roles}>
 						<NavigationSection
 							id="lucid:access"
+							compact={props.compact}
+							icon={navigationIcons.roles}
 							defaultOpen={false}
 							title={T()("permissions.groups.access.and")}
 							active={isActive("/admin/users") || isActive("/admin/roles")}
@@ -292,6 +365,8 @@ export const NavigationMenuContent: Component<{
 					>
 						<NavigationSection
 							id="lucid:system"
+							compact={props.compact}
+							icon={navigationIcons.settings}
 							defaultOpen={false}
 							title={T()("common.system")}
 							active={isActive("/admin/system")}
@@ -350,24 +425,27 @@ export const NavigationMenuContent: Component<{
 				{/* Fades links into the pinned logo and account areas as they scroll */}
 				<div
 					aria-hidden="true"
-					class="pointer-events-none absolute inset-x-0 -top-px h-4 bg-linear-to-b from-sidebar to-transparent"
+					class="pointer-events-none absolute inset-x-0 -top-px h-2 bg-linear-to-b from-sidebar to-transparent"
 				/>
 				<div
 					aria-hidden="true"
-					class="pointer-events-none absolute inset-x-0 -bottom-px h-6 bg-linear-to-t from-sidebar to-transparent"
+					class="pointer-events-none absolute inset-x-0 -bottom-px h-3.5 bg-linear-to-t from-sidebar to-transparent"
 				/>
 			</div>
 
-			<div class="px-4 pt-3 pb-4">
-				<Show when={permissions().deploys}>
-					<NavigationDeploys
-						deploys={deploys.data?.data ?? []}
-						onNavigate={props.onNavigate}
-					/>
+			<div
+				class={classNames(
+					"shrink-0 border-t border-line py-2 md:pb-4",
+					props.compact ? "mx-2.5" : "mx-3.5",
+				)}
+			>
+				<Show when={props.compact}>
+					<SiteLink compact />
 				</Show>
 				<Show when={userStore.get.user}>
 					{(user) => (
 						<NavigationAccountMenu
+							compact={props.compact}
 							user={user()}
 							logoutPending={logout.action.isPending}
 							onLogout={() => logout.action.mutate({})}
@@ -375,20 +453,22 @@ export const NavigationMenuContent: Component<{
 						/>
 					)}
 				</Show>
-				<div
-					class={classNames("mt-2 flex items-center", {
-						"justify-between ps-2": permissions().systemDiagnostics,
-						"justify-center": !permissions().systemDiagnostics,
-					})}
-				>
-					<NavigationVersion
-						checkUpdates={permissions().systemDiagnostics}
-						onNavigate={props.onNavigate}
-					/>
-					<Show when={permissions().systemDiagnostics}>
-						<NavigationBugReport />
-					</Show>
-				</div>
+				<Show when={!props.compact}>
+					<div
+						class={classNames("mt-0.5 flex items-center", {
+							"justify-between ps-2 pe-1.25": permissions().systemDiagnostics,
+							"justify-center": !permissions().systemDiagnostics,
+						})}
+					>
+						<NavigationVersion
+							checkUpdates={permissions().systemDiagnostics}
+							onNavigate={props.onNavigate}
+						/>
+						<Show when={permissions().systemDiagnostics}>
+							<NavigationBugReport />
+						</Show>
+					</div>
+				</Show>
 			</div>
 		</div>
 	);

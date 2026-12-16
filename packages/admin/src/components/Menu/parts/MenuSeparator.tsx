@@ -13,7 +13,7 @@ const MenuSeparator: Component<MenuSeparatorProps> = (props) => {
 	return (
 		<KobalteMenu.Separator
 			data-menu-separator
-			class={classNames("-mx-1.5 my-2 h-px border-0 bg-border", props.class)}
+			class={classNames("-mx-1.5 my-1.5 h-px border-0 bg-border", props.class)}
 		/>
 	);
 };

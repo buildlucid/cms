@@ -1,6 +1,5 @@
 import type { JSX } from "@solidjs/web";
 import type {
-	Collection,
 	DocumentRef,
 	InternalCollectionDocument,
 	RelationFieldValue,
@@ -13,6 +12,7 @@ import {
 	TbOutlineUserCheck,
 } from "solid-icons/tb";
 import {
+	children,
 	type Component,
 	createEffect,
 	createMemo,
@@ -21,19 +21,16 @@ import {
 	Show,
 	untrack,
 } from "solid-js";
-import Button from "@/components/Button/Button";
 import DocumentSelectSingle from "@/components/DocumentSelectSingle/DocumentSelectSingle";
 import DocumentTableRow from "@/components/DocumentTableRow/DocumentTableRow";
 import Drawer from "@/components/Drawer/Drawer";
 import EmptyState from "@/components/EmptyState/EmptyState";
 import ErrorState from "@/components/ErrorState/ErrorState";
-import FilterPanel from "@/components/FilterPanel/FilterPanel";
-import FilterToggle from "@/components/FilterToggle/FilterToggle";
 import Pagination from "@/components/Pagination/Pagination";
-import PerPageSelect from "@/components/PerPageSelect/PerPageSelect";
 import QueryBoundary from "@/components/QueryBoundary/QueryBoundary";
-import QuerySort from "@/components/QuerySort/QuerySort";
+import QueryToolbar from "@/components/QueryToolbar/QueryToolbar";
 import Select from "@/components/Select/Select";
+import SelectionFooter from "@/components/SelectionFooter/SelectionFooter";
 import Table from "@/components/Table/Table";
 import { getCollectionPermission } from "@/constants/permissions";
 import { usePageBuilderState } from "@/hooks/usePageBuilderState/usePageBuilderState";
@@ -55,54 +52,74 @@ import {
 	collectionFieldIncludes,
 	collectionFieldSorts,
 	documentListingRefIncludes,
+	getDocumentSearchKey,
 	tableHeadColumns,
 } from "@/utils/document-table-helpers";
 import helpers from "@/utils/helpers";
-import { documentResponseToRef } from "@/utils/relation-field-helpers";
+import {
+	documentResponseToRef,
+	getDocumentKey,
+} from "@/utils/relation-field-helpers";
 
-interface DocumentSelectPanelProps {
-	state: {
-		open: boolean;
-		setOpen: (state: boolean) => void;
-		collectionKeys: string[] | undefined;
-		multiple?: boolean;
-		selected?: RelationFieldValue[];
-		selectedRefs?: DocumentRef[];
-		excludeDocument?: RelationFieldValue;
-		/** Documents that are listed but can't be picked, eg. already added. */
-		disabledDocuments?: RelationFieldValue[];
-		zIndex?: number;
-	};
-	callbacks: {
-		onSelect: (selection: {
-			value: RelationFieldValue[];
-			refs: DocumentRef[];
-			/** The picked documents as listed, for callers that need more than a ref. */
-			documents: InternalCollectionDocument[];
-		}) => void;
-	};
+interface PickedDocument {
+	value: RelationFieldValue;
+	ref?: DocumentRef;
+	document?: InternalCollectionDocument;
 }
 
-const DocumentSelectDrawer: Component<DocumentSelectPanelProps> = (props) => {
+interface DocumentSelectOptions {
+	collectionKeys: string[] | undefined;
+	multiple?: boolean;
+	maxItems?: number;
+	selected?: RelationFieldValue[];
+	selectedRefs?: DocumentRef[];
+	excludeDocument?: RelationFieldValue;
+	/** Documents that are listed but can't be picked, eg. already added. */
+	disabledDocuments?: RelationFieldValue[];
+}
+
+interface DocumentSelectDrawerProps {
+	state: DocumentSelectOptions & {
+		open: boolean;
+		setOpen: (state: boolean) => void;
+		zIndex?: number;
+	};
+	callbacks: Pick<DocumentSelectContentProps, "onSelect">;
+}
+
+interface DocumentSelectContentProps extends DocumentSelectOptions {
+	topbarSlot?: JSX.Element;
+	nextStep?: boolean;
+	onClose: () => void;
+	onSelect: (selection: {
+		value: RelationFieldValue[];
+		refs: DocumentRef[];
+		/** The picked documents as listed, for callers that need more than a ref. */
+		documents: InternalCollectionDocument[];
+	}) => void;
+}
+
+const DocumentSelectDrawer: Component<DocumentSelectDrawerProps> = (props) => {
 	// ----------------------------------------
 	// Render
 	return (
 		<Drawer.Root
 			open={props.state.open}
 			onOpenChange={props.state.setOpen}
-			side="bottom"
 			zIndex={props.state.zIndex}
 		>
 			<Drawer.Header>
-				<Drawer.Title>{T()("documents.select.title")}</Drawer.Title>
-				<Drawer.Description>
-					{T()("documents.select.description")}
-				</Drawer.Description>
+				<Drawer.Title>
+					{props.state.multiple
+						? T()("documents.select.title.multiple")
+						: T()("documents.select.title")}
+				</Drawer.Title>
 			</Drawer.Header>
 			<Drawer.Body>
 				<DocumentSelectContent
 					collectionKeys={props.state.collectionKeys}
 					multiple={props.state.multiple}
+					maxItems={props.state.maxItems}
 					selected={props.state.selected}
 					selectedRefs={props.state.selectedRefs}
 					excludeDocument={props.state.excludeDocument}
@@ -118,38 +135,32 @@ const DocumentSelectDrawer: Component<DocumentSelectPanelProps> = (props) => {
 	);
 };
 
-interface DocumentSelectContentProps {
-	collectionKeys: string[] | undefined;
-	multiple?: boolean;
-	selected?: RelationFieldValue[];
-	selectedRefs?: DocumentRef[];
-	excludeDocument?: RelationFieldValue;
-	disabledDocuments?: RelationFieldValue[];
-	topbarSlot?: JSX.Element;
-	onClose: () => void;
-	onSelect: (selection: {
-		value: RelationFieldValue[];
-		refs: DocumentRef[];
-		documents: InternalCollectionDocument[];
-	}) => void;
-}
-
 export const DocumentSelectContent: Component<DocumentSelectContentProps> = (
 	props,
 ) => {
 	// ----------------------------------------
 	// State & Hooks
-	//* follows the refs passed in, and the user's picks until they change
-	const [selectedDocuments, setSelectedDocuments] = createSignal<DocumentRef[]>(
-		() => props.selectedRefs ?? [],
-	);
-	//* the listed records behind the selected refs, keyed by collection and ID
-	const [selectedRecords, setSelectedRecords] = createSignal<
-		Map<string, InternalCollectionDocument>
-	>(new Map());
-	const [activeCollectionKey, setActiveCollectionKey] = createSignal<string>();
-	const [filterSectionOpen, setFilterPanelOpen] = createSignal(false);
+	//* A saved document can still be selected if its preview is missing.
+	const [selectedDocuments, setSelectedDocuments] = createSignal<
+		ReadonlyMap<string, PickedDocument>
+	>(() => {
+		const refs = new Map(
+			props.selectedRefs?.map((ref) => [getDocumentKey(ref), ref]),
+		);
+		return new Map(
+			(props.selected ?? props.selectedRefs ?? []).map(
+				({ id, collectionKey }) => {
+					const value = { id, collectionKey };
+					const key = getDocumentKey(value);
+					return [key, { value, ref: refs.get(key) }];
+				},
+			),
+		);
+	});
+	const [collectionKey, setCollectionKey] = createSignal<string>();
+	const [filterPanelOpen, setFilterPanelOpen] = createSignal(false);
 	const pageBuilderState = usePageBuilderState();
+	const topbarSlot = children(() => props.topbarSlot);
 	//* collection key the filter schema was last built for - documents only
 	//* query once this matches, so stale filters never hit a new collection
 	const [filterSchemaContextKey, setFilterSchemaContextKey] =
@@ -172,7 +183,6 @@ export const DocumentSelectContent: Component<DocumentSelectContentProps> = (
 	// ----------------------------------------
 	// Memos
 	const allowedCollectionKeys = createMemo(() => props.collectionKeys ?? []);
-	const collectionKey = createMemo(() => activeCollectionKey());
 	const canReadCollection = (key: string) =>
 		userStore.get.hasPermission([getCollectionPermission(key, "read")]).all;
 	//* collections the user can't read stay selectable so the drawer can say why they're empty
@@ -197,12 +207,20 @@ export const DocumentSelectContent: Component<DocumentSelectContentProps> = (
 	const contentLocale = createMemo(
 		() => contentLocaleStore.get.contentLocale ?? "",
 	);
-	const selectedDocumentValues = createMemo<RelationFieldValue[]>(() =>
-		selectedDocuments().map((document) => ({
-			id: document.id,
-			collectionKey: document.collectionKey,
-		})),
-	);
+	const limit = () => (isMultiple() ? props.maxItems : undefined);
+	const isSelected = (document: RelationFieldValue) =>
+		selectedDocuments().has(getDocumentKey(document));
+	const isDisabled = (document: RelationFieldValue) => {
+		const max = limit();
+		return (
+			(max !== undefined &&
+				selectedDocuments().size >= max &&
+				!isSelected(document)) ||
+			props.disabledDocuments?.some(
+				(item) => getDocumentKey(item) === getDocumentKey(document),
+			)
+		);
+	};
 	const pageBuilderCollections = createMemo(() =>
 		pageBuilderState.documentState?.collections?.(),
 	);
@@ -212,7 +230,7 @@ export const DocumentSelectContent: Component<DocumentSelectContentProps> = (
 	const collectionQuery = api.collections.useGetSingle({
 		queryParams: {
 			location: {
-				collectionKey: collectionKey,
+				collectionKey,
 			},
 		},
 		enabled: () =>
@@ -224,6 +242,7 @@ export const DocumentSelectContent: Component<DocumentSelectContentProps> = (
 	// ----------------------------------------
 	// Memos
 	const activeCollection = createMemo(() => {
+		if (!activeReadable()) return undefined;
 		const activeKey = collectionKey();
 		return (
 			pageBuilderCollections()?.find(
@@ -256,21 +275,18 @@ export const DocumentSelectContent: Component<DocumentSelectContentProps> = (
 	const collections = createMemo(
 		() => pageBuilderCollections() ?? collectionsQuery.data?.data ?? [],
 	);
-	const collectionIsLoading = createMemo(() =>
+	const activeCollectionQuery = () =>
 		pageBuilderCollections() === undefined
-			? collectionQuery.isLoading
-			: pageBuilderState.documentState?.collectionsQuery.isLoading === true,
-	);
-	const collectionIsError = createMemo(() =>
-		pageBuilderCollections() === undefined
-			? collectionQuery.isError
-			: pageBuilderState.documentState?.collectionsQuery.isError === true,
-	);
+			? collectionQuery
+			: pageBuilderState.documentState?.collectionsQuery;
+	const collectionIsLoading = () => activeCollectionQuery()?.isLoading === true;
+	const collectionIsError = () =>
+		activeCollectionQuery()?.isLoadingError === true;
 	const documents = api.documents.useGetMultiple({
 		queryParams: {
 			queryString: searchParams.queryString,
 			location: {
-				collectionKey: collectionKey,
+				collectionKey,
 				versionType: "latest",
 			},
 			filters: {
@@ -294,7 +310,7 @@ export const DocumentSelectContent: Component<DocumentSelectContentProps> = (
 	const singleDocument = api.documents.useGetSingle({
 		queryParams: {
 			location: {
-				collectionKey: collectionKey,
+				collectionKey,
 				id: () => activeCollection()?.documentId ?? undefined,
 				version: "latest",
 			},
@@ -308,26 +324,18 @@ export const DocumentSelectContent: Component<DocumentSelectContentProps> = (
 	});
 	// ----------------------------------------
 	// Memos
+	const canQuery = () => !isSingleCollection() && activeReadable();
 	const getFilterFields = createMemo(() =>
 		documentFilterPanelFields(activeCollection()),
 	);
-	const relationCollectionData = createMemo(() => {
+	const relationCollectionsByKey = createMemo(() => {
 		const map = new Map(
 			collections().map((collection) => [collection.key, collection]),
 		);
 		const active = activeCollection();
 		if (active) map.set(active.key, active);
-		return Array.from(map.values());
+		return map;
 	});
-	const relationCollectionsByKey = createMemo(
-		() =>
-			new Map(
-				relationCollectionData().map((collection) => [
-					collection.key,
-					collection,
-				]),
-			),
-	);
 	const getTableHeadColumns = createMemo(() =>
 		tableHeadColumns(getCollectionFieldIncludes()),
 	);
@@ -337,12 +345,12 @@ export const DocumentSelectContent: Component<DocumentSelectContentProps> = (
 					{
 						label: T()("documents.workflow.stage"),
 						key: "workflowStage",
-						icon: <TbOutlineProgress />,
+						icon: TbOutlineProgress,
 					},
 					{
 						label: T()("documents.workflow.assigned.to"),
 						key: "workflowAssignee",
-						icon: <TbOutlineUserCheck />,
+						icon: TbOutlineUserCheck,
 						minWidth: 200,
 					},
 				]
@@ -368,23 +376,14 @@ export const DocumentSelectContent: Component<DocumentSelectContentProps> = (
 			typeof activeCollection()?.documentId === "number" &&
 			activeCollection()?.documentId === excludedDocumentId(),
 	);
-	const singleDocumentSelected = createMemo(() => {
-		const document = singleDocument.data?.data;
-		if (!document) return false;
-
-		return selectedDocuments().some(
-			(selectedDocument) =>
-				selectedDocument.id === document.id &&
-				selectedDocument.collectionKey === document.collectionKey,
-		);
-	});
 	const collectionOptions = createMemo(() =>
 		allowedCollectionKeys().map((collectionKey) => {
-			const collection = collections().find(
-				(collection) => collection.key === collectionKey,
-			);
+			const collection = relationCollectionsByKey().get(collectionKey);
 			return {
 				value: collectionKey,
+				description: canReadCollection(collectionKey)
+					? undefined
+					: T()("permissions.no.access"),
 				label:
 					helpers.getLocaleValue({
 						value: collection?.details.labels.plural,
@@ -418,7 +417,7 @@ export const DocumentSelectContent: Component<DocumentSelectContentProps> = (
 	createEffect(
 		() => {
 			const allowed = allowedCollectionKeys();
-			const active = activeCollectionKey();
+			const active = collectionKey();
 
 			if (allowed.length === 0) return { key: undefined };
 			if (active && allowed.includes(active)) return null;
@@ -437,7 +436,7 @@ export const DocumentSelectContent: Component<DocumentSelectContentProps> = (
 			};
 		},
 		(next) => {
-			if (next) setActiveCollectionKey(next.key);
+			if (next) setCollectionKey(next.key);
 		},
 	);
 	createEffect(
@@ -465,7 +464,7 @@ export const DocumentSelectContent: Component<DocumentSelectContentProps> = (
 				previousActiveCollectionKey !== active;
 			previousActiveCollectionKey = active;
 
-			if (changed && !multiple) setSelectedDocuments([]);
+			if (changed && !multiple) setSelectedDocuments(new Map());
 		},
 	);
 
@@ -499,42 +498,25 @@ export const DocumentSelectContent: Component<DocumentSelectContentProps> = (
 	};
 
 	const toggleSelectedDocument = (document: InternalCollectionDocument) => {
-		const nextRef = documentResponseToRef(document);
-		setSelectedRecords((prev) => {
-			const next = new Map(prev);
-			next.set(`${document.collectionKey}:${document.id}`, document);
-			return next;
-		});
-
-		setSelectedDocuments((prev) => {
-			const exists = prev.some(
-				(selectedDocument) =>
-					selectedDocument.id === nextRef.id &&
-					selectedDocument.collectionKey === nextRef.collectionKey,
-			);
-			if (exists) {
-				return prev.filter(
-					(selectedDocument) =>
-						selectedDocument.id !== nextRef.id ||
-						selectedDocument.collectionKey !== nextRef.collectionKey,
-				);
-			}
-
-			if (!isMultiple()) {
-				return [nextRef];
-			}
-
-			return [...prev, nextRef];
-		});
+		if (isDisabled(document)) return;
+		const key = getDocumentKey(document);
+		const next = new Map(selectedDocuments());
+		if (!next.delete(key)) {
+			if (!isMultiple()) next.clear();
+			next.set(key, {
+				value: { id: document.id, collectionKey: document.collectionKey },
+				ref: documentResponseToRef(document),
+				document,
+			});
+		}
+		setSelectedDocuments(next);
 	};
 	const confirmSelection = () => {
+		const selected = Array.from(selectedDocuments().values());
 		props.onSelect({
-			value: selectedDocumentValues(),
-			refs: selectedDocuments(),
-			documents: selectedDocuments().flatMap((ref) => {
-				const record = selectedRecords().get(`${ref.collectionKey}:${ref.id}`);
-				return record ? [record] : [];
-			}),
+			value: selected.map((item) => item.value),
+			refs: selected.flatMap((item) => item.ref ?? []),
+			documents: selected.flatMap((item) => item.document ?? []),
 		});
 	};
 
@@ -542,35 +524,32 @@ export const DocumentSelectContent: Component<DocumentSelectContentProps> = (
 	// Render
 	return (
 		<div class="flex flex-col h-full">
-			<div class="mb-4 flex gap-2.5 flex-wrap items-center justify-between">
-				<div class="flex gap-2.5 flex-wrap items-center">
-					<FilterToggle
-						open={!isSingleCollection() && filterSectionOpen()}
-						onOpenChange={setFilterPanelOpen}
-						queryState={searchParams}
-						active={!isSingleCollection() && searchParams.hasFiltersApplied()}
-						disabled={
-							isSingleCollection() ||
-							!activeReadable() ||
-							getFilterFields().length === 0
-						}
-						onReset={searchParams.clearFilters}
-					/>
-					<QuerySort
-						sorts={documentSortOptions()}
-						queryState={searchParams}
-						disabled={isSingleCollection() || !activeReadable()}
-					/>
-					{props.topbarSlot}
+			<Show
+				when={canQuery() || allowedCollectionKeys().length > 1 || topbarSlot()}
+			>
+				<QueryToolbar
+					queryState={searchParams}
+					padding="none"
+					class="mb-4"
+					search={getDocumentSearchKey(activeCollection()) ?? true}
+					filterSubject={collectionName()}
+					filterFields={canQuery() ? getFilterFields() : undefined}
+					sorts={canQuery() ? documentSortOptions() : undefined}
+					preserveFilterSubjectCase
+					filtersOpen={filterPanelOpen()}
+					onFiltersOpenChange={setFilterPanelOpen}
+				>
+					{topbarSlot()}
 					<Show when={allowedCollectionKeys().length > 1}>
-						<div class="w-56 max-w-full">
+						<div class="w-full @lg/toolbar:w-52">
 							<Select
 								id="document-select-collection"
 								name="document-select-collection"
+								aria-label={T()("common.collection")}
 								value={collectionKey()}
 								onChange={(value) => {
 									if (typeof value === "string") {
-										setActiveCollectionKey(value);
+										setCollectionKey(value);
 									}
 								}}
 								options={collectionOptions()}
@@ -578,24 +557,7 @@ export const DocumentSelectContent: Component<DocumentSelectContentProps> = (
 							/>
 						</div>
 					</Show>
-				</div>
-				<PerPageSelect
-					options={[10, 20, 40]}
-					queryState={searchParams}
-					disabled={isSingleCollection() || !activeReadable()}
-				/>
-			</div>
-
-			<Show when={!isSingleCollection() && activeReadable()}>
-				<FilterPanel
-					open={filterSectionOpen()}
-					onOpenChange={setFilterPanelOpen}
-					subject={collectionName()}
-					preserveSubjectCase={true}
-					fields={getFilterFields()}
-					queryState={searchParams}
-					embedded={true}
-				/>
+				</QueryToolbar>
 			</Show>
 
 			<Show
@@ -613,101 +575,101 @@ export const DocumentSelectContent: Component<DocumentSelectContentProps> = (
 				<Show
 					when={isSingleCollection() && activeCollection()}
 					fallback={
-						<>
-							<QueryBoundary
-								error={documents.isLoadingError || collectionIsError()}
-								empty={documents.data?.data.length === 0}
-								queryState={searchParams}
-								onResetFilters={searchParams.clearFilters}
-								emptyFallback={
-									<EmptyState
-										title={T()("empty.states.documents.title", {
+						<QueryBoundary
+							error={documents.isLoadingError || collectionIsError()}
+							onRetry={() => {
+								if (documents.isLoadingError) void documents.refetch();
+								if (collectionIsError())
+									void activeCollectionQuery()?.refetch();
+							}}
+							empty={
+								!collectionIsLoading() && documents.data?.data.length === 0
+							}
+							queryState={searchParams}
+							onResetFilters={searchParams.resetFilters}
+							emptyFallback={
+								<EmptyState
+									title={T()("empty.states.documents.title", {
+										collectionMultiple: collectionName(),
+									})}
+									description={T()(
+										"empty.states.documents.select.description",
+										{
 											collectionMultiple: collectionName(),
-										})}
-										description={T()(
-											"empty.states.documents.select.description",
-											{
-												collectionMultiple: collectionName().toLowerCase(),
-												collectionSingle:
-													collectionSingularName().toLowerCase(),
-											},
-										)}
-									/>
-								}
-								class={"flex-1 h-full bg-card border border-border rounded-md"}
+											collectionSingle: collectionSingularName(),
+										},
+									)}
+								/>
+							}
+							appearance="panel"
+						>
+							<Table.Root
+								id={`documents.list.${activeCollection()?.key ?? ""}`}
+								rowCount={documents.data?.data.length || 0}
+								queryState={searchParams}
+								columns={[
+									{
+										label: T()("common.select"),
+										hideLabel: true,
+										key: "select",
+									},
+									...getTableHeadColumns(),
+									...workflowHeadColumn(),
+									{
+										label: T()("common.created.by"),
+										key: "createdBy",
+										icon: TbOutlineUser,
+										minWidth: 180,
+									},
+									{
+										label: T()("common.updated.by"),
+										key: "updatedBy",
+										icon: TbOutlineUser,
+										minWidth: 180,
+									},
+									{
+										label: T()("common.updated.at"),
+										key: "updatedAt",
+										icon: TbOutlineCalendar,
+									},
+								]}
+								loading={documentsList.loading() || collectionIsLoading()}
+								stale={documentsList.stale()}
+								padding="sm"
+								variant="secondary"
 							>
-								<Table.Root
-									id={`documents.list.${activeCollection()?.key ?? ""}`}
-									rowCount={documents.data?.data.length || 0}
-									queryState={searchParams}
-									columns={[
-										{
-											label: "",
-											key: "select",
-										},
-										...getTableHeadColumns(),
-										...workflowHeadColumn(),
-										{
-											label: T()("common.created.by"),
-											key: "createdBy",
-											icon: <TbOutlineUser />,
-											minWidth: 180,
-										},
-										{
-											label: T()("common.updated.by"),
-											key: "updatedBy",
-											icon: <TbOutlineUser />,
-											minWidth: 180,
-										},
-										{
-											label: T()("common.updated.at"),
-											key: "updatedAt",
-											icon: <TbOutlineCalendar />,
-										},
-									]}
-									loading={documentsList.loading() || collectionIsLoading()}
-									stale={documentsList.stale()}
-									padding="sm"
-									variant="secondary"
-								>
-									<For keyed={false} each={documents.data?.data || []}>
-										{(doc, i) => (
-											<DocumentTableRow
-												index={i}
-												document={doc()}
-												refs={documents.data?.refs}
-												fieldInclude={getCollectionFieldIncludes()}
-												collection={activeCollection() as Collection}
-												collectionsByKey={relationCollectionsByKey()}
-												contentLocale={contentLocale()}
-												onClick={() => toggleSelectedDocument(doc())}
-												current={false}
-												selection={{
-													selected: selectedDocuments().some(
-														(selectedDocument) =>
-															selectedDocument.id === doc().id &&
-															selectedDocument.collectionKey ===
-																doc().collectionKey,
-													),
-													onChange: () => toggleSelectedDocument(doc()),
-													disabled: props.disabledDocuments?.some(
-														(disabled) =>
-															disabled.id === doc().id &&
-															disabled.collectionKey === doc().collectionKey,
-													),
-												}}
-											/>
-										)}
-									</For>
-								</Table.Root>
-							</QueryBoundary>
+								<Show when={activeCollection()}>
+									{(collection) => (
+										<For keyed={false} each={documents.data?.data}>
+											{(doc, i) => (
+												<DocumentTableRow
+													index={i}
+													document={doc()}
+													refs={documents.data?.refs}
+													fieldInclude={getCollectionFieldIncludes()}
+													collection={collection()}
+													collectionsByKey={relationCollectionsByKey()}
+													contentLocale={contentLocale()}
+													selection={{
+														selected: isSelected(doc()),
+														onChange: () => toggleSelectedDocument(doc()),
+														disabled: isDisabled(doc()),
+													}}
+												/>
+											)}
+										</For>
+									)}
+								</Show>
+							</Table.Root>
 							<Pagination
+								perPage={[10, 20, 40]}
 								queryState={searchParams}
 								pagination={documents.data?.pagination}
 								loading={documentsList.loading()}
-								variant="inline"
+								padding="sm"
+								class="mt-auto"
 							/>
-						</>
+						</QueryBoundary>
 					}
 				>
 					{(activeCollection) => (
@@ -720,9 +682,22 @@ export const DocumentSelectContent: Component<DocumentSelectContentProps> = (
 								(typeof activeCollection().documentId === "number" &&
 									singleDocument.isLoading)
 							}
-							isError={collectionIsError() || singleDocument.isError}
+							isError={collectionIsError() || singleDocument.isLoadingError}
+							onRetry={() => {
+								if (singleDocument.isLoadingError)
+									void singleDocument.refetch();
+								if (collectionIsError())
+									void activeCollectionQuery()?.refetch();
+							}}
 							isExcluded={singleDocumentExcluded()}
-							selected={singleDocumentSelected()}
+							selected={
+								!!singleDocument.data?.data &&
+								isSelected(singleDocument.data.data)
+							}
+							disabled={
+								singleDocument.data?.data &&
+								isDisabled(singleDocument.data.data)
+							}
 							onSelect={() => {
 								const document = singleDocument.data?.data;
 								if (document) toggleSelectedDocument(document);
@@ -731,31 +706,17 @@ export const DocumentSelectContent: Component<DocumentSelectContentProps> = (
 					)}
 				</Show>
 			</Show>
-			<Drawer.Footer class="-mx-4 md:-mx-6">
-				<div class="flex flex-wrap items-center gap-3">
-					<p class="text-sm text-subtitle">
-						{selectedDocuments().length} {T()("common.selected").toLowerCase()}
-					</p>
-				</div>
-				<Drawer.Actions>
-					<Button
-						type="button"
-						variant="outline"
-						size="md"
-						onClick={props.onClose}
-					>
-						{T()("common.close")}
-					</Button>
-					<Button
-						type="button"
-						variant="primary"
-						size="md"
-						onClick={confirmSelection}
-					>
-						{T()("common.confirm")}
-					</Button>
-				</Drawer.Actions>
-			</Drawer.Footer>
+			<SelectionFooter
+				count={selectedDocuments().size}
+				max={limit()}
+				allowClear={
+					!props.nextStep &&
+					(props.selected?.length ?? props.selectedRefs?.length ?? 0) > 0
+				}
+				confirmLabel={props.nextStep ? T()("common.continue") : undefined}
+				onClose={props.onClose}
+				onConfirm={confirmSelection}
+			/>
 		</div>
 	);
 };

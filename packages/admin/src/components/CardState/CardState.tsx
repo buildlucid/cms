@@ -57,30 +57,37 @@ const CardState: Component<CardStateProps> = (props) => {
 			data-card-state
 			role={props.variant === "danger" ? "alert" : undefined}
 			class={classnames(
-				"flex flex-col items-center px-5 py-10 text-center",
+				"flex flex-col items-center px-4 py-6 sm:px-5 sm:py-10 text-center text-pretty wrap-anywhere",
 				props.class,
 			)}
 		>
 			<Show when={props.icon}>
-				<span
-					class={classnames(
-						"mb-3 flex size-10 items-center justify-center rounded-full border [&_svg]:size-4",
-						{
-							"border-border bg-input text-icon": props.variant !== "danger",
-							"border-danger-low-border bg-danger-low text-danger-low-foreground":
-								props.variant === "danger",
-						},
-					)}
-				>
-					{props.icon}
-				</span>
+				{(icon) => (
+					<span
+						aria-hidden="true"
+						class={classnames(
+							"mb-2 flex size-9 sm:mb-3 sm:size-10 items-center justify-center rounded-full border [&_svg]:size-4",
+							{
+								"border-border bg-input text-icon": props.variant !== "danger",
+								"border-danger-low-border bg-danger-low text-danger-low-foreground":
+									props.variant === "danger",
+							},
+						)}
+					>
+						{icon()}
+					</span>
+				)}
 			</Show>
 			<h3 class="text-sm font-medium">{props.title}</h3>
 			<Show when={props.description}>
 				<p class="mt-1 max-w-sm text-sm">{props.description}</p>
 			</Show>
 			<Show when={props.action}>
-				<div class="mt-4 flex items-center gap-2">{props.action}</div>
+				{(action) => (
+					<div class="mt-4 flex flex-wrap items-center justify-center gap-2">
+						{action()}
+					</div>
+				)}
 			</Show>
 		</div>
 	);

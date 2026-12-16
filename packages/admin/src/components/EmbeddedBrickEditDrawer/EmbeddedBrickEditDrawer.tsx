@@ -178,7 +178,6 @@ const EmbeddedBrickEditDrawer: Component<{
 										documentId={props.documentId}
 										contentLocale={contentLocale}
 										contentLocales={localeCodes}
-										options={{}}
 									/>
 								)}
 							</Show>

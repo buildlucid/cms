@@ -1,4 +1,5 @@
 import type { RichTextJson } from "@lucidcms/richtext";
+import type { JSX } from "@solidjs/web";
 import type { ErrorResult, FieldError } from "@types";
 import classnames from "classnames";
 import {
@@ -10,6 +11,7 @@ import {
 } from "solid-js";
 import Button from "@/components/Button/Button";
 import Drawer from "@/components/Drawer/Drawer";
+import { fieldFeedback } from "@/components/Field/utils/field-feedback";
 import { FieldFeedback } from "@/components/FieldFeedback/FieldFeedback";
 import { FormLabel } from "@/components/FormLabel/FormLabel";
 import T from "@/translations";
@@ -52,6 +54,16 @@ interface EditorFieldProps extends Omit<DocumentRichTextProps, "translations"> {
 const EditorField: Component<EditorFieldProps> = (props) => {
 	// ----------------------------------------
 	// State & Hooks
+	const seamless = createMemo(() => props.options?.appearance === "seamless");
+	const showPlaceholder = createMemo(
+		() => seamless() && !richTextHasContent(props.value),
+	);
+	const hasErrors = createMemo(() => {
+		if (!props.errors) return false;
+		if (normalizeFieldErrors(props.errors).length > 0) return true;
+		return !Array.isArray(props.errors) && props.errors.message !== undefined;
+	});
+
 	const { editor, focused, setContainer } = useEditor({
 		get value() {
 			return props.value ?? null;
@@ -64,21 +76,20 @@ const EditorField: Component<EditorFieldProps> = (props) => {
 			return props.options;
 		},
 		//* the label and placeholder sit beside the editable area, so it is named directly
-		get label() {
-			return props.copy?.label ?? props.copy?.placeholder;
+		get aria(): JSX.AriaAttributes {
+			return {
+				"aria-label":
+					props.copy?.label ||
+					props.copy?.placeholder ||
+					T()("editor.rich.text.label"),
+				"aria-required": props.required ? "true" : undefined,
+				...fieldFeedback({
+					id: props.id,
+					description: seamless() ? undefined : props.copy?.describedBy,
+					errors: hasErrors() ? props.errors : undefined,
+				}),
+			};
 		},
-	});
-
-	// ----------------------------------------
-	// Memos
-	const seamless = createMemo(() => props.options?.appearance === "seamless");
-	const showPlaceholder = createMemo(
-		() => seamless() && !richTextHasContent(props.value),
-	);
-	const hasErrors = createMemo(() => {
-		if (!props.errors) return false;
-		if (normalizeFieldErrors(props.errors).length > 0) return true;
-		return !Array.isArray(props.errors) && props.errors.message !== undefined;
 	});
 
 	// ----------------------------------------
@@ -101,10 +112,13 @@ const EditorField: Component<EditorFieldProps> = (props) => {
 				</div>
 			</Show>
 			<div
+				data-rich-text
 				class={classnames("relative overflow-hidden transition-colors", {
-					"rounded-md border border-border bg-input focus-field": !seamless(),
+					"rounded-md border bg-input focus-field": !seamless(),
+					"field-border": !seamless() && !hasErrors(),
+					"border-danger": hasErrors(),
 					"bg-transparent": seamless(),
-					"border-border border-b": seamless() && hasErrors(),
+					"border-b": seamless() && hasErrors(),
 					"cursor-not-allowed opacity-80 pointer-events-none": props.disabled,
 				})}
 			>

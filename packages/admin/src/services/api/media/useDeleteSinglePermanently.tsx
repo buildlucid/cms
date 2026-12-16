@@ -1,4 +1,3 @@
-import type { ResponseBody, Role } from "@types";
 import { queryKeys } from "@/services/query-keys";
 import T from "@/translations";
 import request from "@/utils/request";
@@ -9,7 +8,7 @@ interface Params {
 }
 
 export const deleteSinglePermanentlyReq = (params: Params) => {
-	return request<ResponseBody<Role>>({
+	return request<undefined>({
 		url: `/api/v1/media/${params.id}/permanent`,
 		csrf: true,
 		method: "DELETE",
@@ -17,21 +16,20 @@ export const deleteSinglePermanentlyReq = (params: Params) => {
 };
 
 interface UseDeleteProps {
-	onSuccess?: () => void;
+	onSuccess?: (_id: number) => void;
 	onError?: () => void;
 }
 
 const useDeleteSinglePermanently = (props: UseDeleteProps) => {
 	// -----------------------------
 	// Mutation
-	return serviceHelpers.useMutationWrapper<Params, ResponseBody<Role>>({
+	return serviceHelpers.useMutationWrapper<Params, undefined>({
 		mutationFn: deleteSinglePermanentlyReq,
 		getSuccessToast: () => ({
-			title: T()("toasts.media.deleted.title"),
-			message: T()("toasts.media.deleted.message"),
+			title: T()("toasts.media.deleted.title", { count: 1 }),
 		}),
 		invalidates: [queryKeys.media.lists()],
-		onSuccess: props.onSuccess,
+		onSuccess: (_, { id }) => props.onSuccess?.(id),
 		onError: props.onError,
 	});
 };

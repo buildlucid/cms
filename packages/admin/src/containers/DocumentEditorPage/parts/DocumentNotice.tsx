@@ -15,7 +15,9 @@ const DocumentNotice: Component<{
 				<div class="flex flex-wrap items-center gap-x-4 gap-y-2">
 					<p class="min-w-0 flex-1 text-current">{props.children}</p>
 					<Show when={props.actions}>
-						<div class="flex shrink-0 items-center gap-2">{props.actions}</div>
+						{(actions) => (
+							<div class="flex shrink-0 items-center gap-2">{actions()}</div>
+						)}
 					</Show>
 				</div>
 			</Alert>

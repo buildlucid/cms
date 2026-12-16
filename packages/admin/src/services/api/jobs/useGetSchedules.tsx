@@ -1,7 +1,7 @@
-import { keepPreviousData } from "@tanstack/solid-query";
 import type { JobScheduleSummary, ResponseBody } from "@types";
 import { type Accessor, createMemo } from "solid-js";
 import { useQuery } from "@/hooks/useQuery/useQuery";
+import { keepPreviousRows } from "@/services/queries/keep-previous-rows";
 import { queryKeys } from "@/services/query-keys";
 import type { QueryHook } from "@/types/utils";
 import request from "@/utils/request";
@@ -31,7 +31,7 @@ const useGetSchedules = (params: Partial<QueryHook<QueryParams>> = {}) => {
 				query: queryParams(),
 				method: "GET",
 			}),
-		placeholderData: keepPreviousData,
+		placeholderData: keepPreviousRows,
 		get enabled() {
 			return params.enabled ? params.enabled() : true;
 		},

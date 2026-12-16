@@ -36,12 +36,12 @@ const SectionHeading: Component<SectionHeadingProps> = (props) => {
 		<div
 			data-section-heading
 			class={classnames(
-				"flex justify-between first:mt-0",
+				"flex items-start justify-between gap-3 first:mt-0",
 				(props.level ?? 2) === 2 ? "mt-6 mb-4" : "mt-3 mb-2",
 				props.class,
 			)}
 		>
-			<div class="w-full flex flex-col">
+			<div class="flex min-w-0 flex-1 flex-col">
 				<Dynamic
 					component={`h${props.level ?? 2}`}
 					class={
@@ -53,12 +53,10 @@ const SectionHeading: Component<SectionHeadingProps> = (props) => {
 					{props.title}
 				</Dynamic>
 				<Show when={props.description}>
-					<p class="mt-1 text-sm text-body max-w-2xl">{props.description}</p>
+					<p class="mt-1 max-w-2xl text-sm text-muted">{props.description}</p>
 				</Show>
 			</div>
-			<Show when={props.actions}>
-				<div>{props.actions}</div>
-			</Show>
+			<Show when={props.actions}>{(actions) => <div>{actions()}</div>}</Show>
 		</div>
 	);
 };

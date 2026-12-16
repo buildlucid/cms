@@ -5,12 +5,7 @@ import type {
 	MediaVideoSource,
 } from "@types";
 import classNames from "classnames";
-import {
-	TbOutlineFile,
-	TbOutlineRotate,
-	TbOutlineUpload,
-	TbOutlineWand,
-} from "solid-icons/tb";
+import { TbOutlineFile, TbOutlineRotate, TbOutlineWand } from "solid-icons/tb";
 import {
 	type Component,
 	createEffect,
@@ -28,6 +23,7 @@ import ActionMenu, {
 	type ActionMenuProps,
 } from "@/components/ActionMenu/ActionMenu";
 import AudioPill from "@/components/AudioPill/AudioPill";
+import Button from "@/components/Button/Button";
 import { FieldFeedback } from "@/components/FieldFeedback/FieldFeedback";
 import FocalPointEditorModal, {
 	type FocalPoint,
@@ -35,10 +31,11 @@ import FocalPointEditorModal, {
 import { FormLabel } from "@/components/FormLabel/FormLabel";
 import MediaStatusPreview from "@/components/MediaStatusPreview/MediaStatusPreview";
 import ProgressBar from "@/components/ProgressBar/ProgressBar";
-import Tooltip from "@/components/Tooltip/Tooltip";
+import UploadPrompt from "@/components/UploadPrompt/UploadPrompt";
 import VideoPlayer from "@/components/VideoPlayer/VideoPlayer";
 import { useHdrScreen } from "@/hooks/useHdrScreen/useHdrScreen";
 import T from "@/translations";
+import { createFilePreviewUrl, fileMatchesAccept } from "@/utils/file-preview";
 import helpers from "@/utils/helpers";
 
 export type SingleFileUploadMediaGeneration = {
@@ -144,9 +141,7 @@ export const SingleFileUpload: Component<SingleFileUploadProps> = (props) => {
 		props.state.setRemovedCurrent(false);
 	};
 	const openFileBrowser = () => {
-		if (inputRef) {
-			inputRef.click();
-		}
+		if (!props.disabled) inputRef?.click();
 	};
 	const downloadFile = () => {
 		const url = props.currentFile?.url?.includes("?")
@@ -154,63 +149,32 @@ export const SingleFileUpload: Component<SingleFileUploadProps> = (props) => {
 			: props.currentFile?.url;
 		window.open(url, "_blank");
 	};
-	const uploadFile = () => {
-		clearFile();
-		openFileBrowser();
-	};
-	const fileMatchesAccept = (file: File) => {
-		if (!props.accept) return true;
-
-		return props.accept.split(",").some((accept) => {
-			const value = accept.trim().toLowerCase();
-			if (!value) return false;
-			if (value.startsWith(".")) {
-				return file.name.toLowerCase().endsWith(value);
-			}
-			if (value.endsWith("/*")) {
-				return file.type.toLowerCase().startsWith(value.slice(0, -1));
-			}
-			return file.type.toLowerCase() === value;
-		});
-	};
 	const selectFile = (file: File) => {
-		if (!fileMatchesAccept(file)) return;
+		if (props.disabled || !fileMatchesAccept(file, props.accept)) return;
 
 		props.state.setValue(file);
 		props.state.setRemovedCurrent(false);
 	};
 
 	// ------------------------------------
-	// Effects
-	createEffect(
-		() => props.state.value === null,
-		(cleared) => {
-			if (cleared && inputRef) {
-				inputRef.value = "";
-			}
-		},
-	);
-
-	// ------------------------------------
 	// Memos
-	const showState = createMemo(() => {
-		// return: new-file, no-file, current-file
-		if (props.state.value !== null) {
-			return "new-file";
+	const preview = createMemo(() => {
+		const file = props.state.value;
+		if (file) {
+			return {
+				url: createFilePreviewUrl(file),
+				type: helpers.getMediaType(file.type),
+				name: file.name,
+			};
 		}
-
-		if (props.state.removedCurrent && props.state.value === null) {
-			return "no-file";
-		}
-
-		if (props.state.value === null && props.currentFile !== undefined) {
-			return "current-file";
-		}
-
-		return "no-file";
-	});
-	const fileType = createMemo(() => {
-		return helpers.getMediaType(props.state.value?.type as string);
+		const current = props.currentFile;
+		if (props.state.removedCurrent || !current) return;
+		return {
+			...current,
+			url: current.url ?? "",
+			type: current.type ?? helpers.getMediaType(current.mimeType ?? undefined),
+			name: current.name ?? "",
+		};
 	});
 
 	// ------------------------------------
@@ -229,31 +193,27 @@ export const SingleFileUpload: Component<SingleFileUploadProps> = (props) => {
 			<input
 				ref={inputRef}
 				type="file"
+				tabindex={-1}
 				name={props.name}
 				id={props.id}
 				accept={props.accept}
 				class="hidden"
-				onChange={(e) => {
-					if (e.currentTarget.files?.length) {
-						selectFile(e.currentTarget.files[0]);
-						e.currentTarget.value = "";
-					} else {
-						props.state.setValue(null);
-						props.state.setRemovedCurrent(true);
-					}
+				disabled={props.disabled}
+				onChange={(event) => {
+					const file = event.currentTarget.files?.[0];
+					if (file) selectFile(file);
+					event.currentTarget.value = "";
 				}}
 			/>
 			<div
-				class={classNames(
-					"w-full border-border border h-80 rounded-md relative overflow-hidden",
-					{
-						"border-dashed border-2": showState() === "no-file",
-						"border-primary": getDragOver(),
-					},
-				)}
+				class={classNames("w-full rounded-lg border overflow-hidden", {
+					"border-border": preview() && !getDragOver(),
+					"border-dashed border-control": !preview() && !getDragOver(),
+					"border-primary bg-primary-low": getDragOver(),
+				})}
 				onDragOver={(e) => {
 					e.preventDefault();
-					setDragOver(true);
+					if (!props.disabled) setDragOver(true);
 				}}
 				onDrop={(e) => {
 					e.preventDefault();
@@ -267,126 +227,77 @@ export const SingleFileUpload: Component<SingleFileUploadProps> = (props) => {
 					setDragOver(false);
 				}}
 			>
-				<Switch>
-					<Match when={showState() === "new-file"}>
-						<FilePreviewScreen
-							data={{
-								url: URL.createObjectURL(props.state.value as File),
-								type: fileType(),
-								name: props.state.value?.name as string,
-							}}
-							progress={props.progress}
-							focalPoint={props.focalPoint}
-							pendingChange={props.pendingChange}
-							actions={{
-								clearFile,
-								uploadFile,
-								mediaGeneration: props.mediaGeneration,
-								imageCrop: props.imageCrop,
-							}}
-						/>
-					</Match>
-					<Match when={showState() === "no-file"}>
-						<div class="w-full h-full flex justify-center items-center flex-col p-4 md:p-6">
-							<TbOutlineUpload size="18" class="mx-auto text-muted mb-2" />
-							<p class="text-center text-sm font-medium text-subtitle">
-								{T()("media.upload.drop.or")}{" "}
-								<button
-									type="button"
-									onClick={openFileBrowser}
-									class="rounded-sm text-primary font-medium hover:text-primary-hover"
+				<Show
+					when={preview()}
+					fallback={
+						<div class="flex min-h-44 flex-col items-center justify-center gap-3 p-4 text-center md:min-h-56">
+							<UploadPrompt
+								onChoose={openFileBrowser}
+								disabled={props.disabled}
+							/>
+							<Show when={props.currentFile}>
+								<Show when={!props.disableRemoveCurrent}>
+									<p class="text-ui text-muted">
+										{T()("media.file.blank.removes.file.help")}
+									</p>
+								</Show>
+								<Button
+									variant="ghost"
+									size="sm"
+									disabled={props.disabled}
+									onClick={undoToCurrentFile}
 								>
-									{T()("media.upload.drop.here")}
-								</button>
-							</p>
-							<Show when={props.currentFile !== undefined}>
-								<div class="mt-5 text-center flex flex-col items-center">
-									<Show when={props.disableRemoveCurrent !== true}>
-										<p class="text-sm">
-											{T()("media.file.blank.removes.file.help")}
-										</p>
-									</Show>
-
-									<button
-										type="button"
-										onClick={undoToCurrentFile}
-										class="rounded-sm text-muted font-medium text-sm flex items-center mt-2 hover:text-title"
-									>
-										<TbOutlineRotate class="mr-2 text-sm" />
-										<Switch fallback={"keep current file"}>
-											<Match when={props.disableRemoveCurrent === true}>
-												{T()("media.file.back.to.current")}
-											</Match>
-										</Switch>
-									</button>
-								</div>
+									<TbOutlineRotate size={14} aria-hidden="true" />
+									{T()("media.file.back.to.current")}
+								</Button>
 							</Show>
 						</div>
-					</Match>
-					<Match when={showState() === "current-file"}>
+					}
+				>
+					{(data) => (
 						<FilePreviewScreen
-							data={{
-								status: props.currentFile?.status,
-								url: props.currentFile?.url as string,
-								sources: props.currentFile?.sources,
-								focalPointUrl: props.currentFile?.focalPointUrl,
-								hdrUrl: props.currentFile?.hdrUrl,
-								type: props.currentFile?.type as Media["type"],
-								name: props.currentFile?.name as string,
-								width: props.currentFile?.width,
-								height: props.currentFile?.height,
-							}}
+							data={data()}
 							progress={props.progress}
 							focalPoint={props.focalPoint}
 							pendingChange={props.pendingChange}
 							actions={{
-								clearFile: props.disableRemoveCurrent ? undefined : clearFile,
-								downloadFile,
-								uploadFile,
+								clearFile:
+									!props.state.value && props.disableRemoveCurrent
+										? undefined
+										: clearFile,
+								downloadFile:
+									props.state.value || !props.currentFile?.url
+										? undefined
+										: downloadFile,
+								uploadFile: openFileBrowser,
 								mediaGeneration: props.mediaGeneration,
 								imageCrop: props.imageCrop,
 							}}
 						/>
-					</Match>
-				</Switch>
+					)}
+				</Show>
 			</div>
-			<Show
-				when={showState() === "no-file" ? props.mediaGeneration : undefined}
-			>
+			<Show when={!preview() && props.mediaGeneration}>
 				{(mediaGeneration) => (
-					<div class="mt-2">
-						<Tooltip
-							type="button"
-							class={classNames(
-								"relative inline-flex h-9 w-full items-center justify-center gap-2 rounded-md border border-border bg-input px-3 text-sm font-medium text-subtitle transition-colors hover:border-body/25 hover:bg-card-hover hover:text-title focus-ring disabled:cursor-not-allowed disabled:opacity-50",
-								{
-									"cursor-not-allowed opacity-70":
-										mediaGeneration().state.disabled,
-								},
-							)}
-							disabled={
-								mediaGeneration().state.disabled &&
-								!mediaGeneration().state.disabledClickable
-							}
-							content={mediaGeneration().state.tooltip}
-							aria-label={mediaGeneration().state.label}
-							aria-disabled={
-								mediaGeneration().state.disabled ? "true" : undefined
-							}
-							aria-busy={mediaGeneration().state.loading ? "true" : undefined}
-							onClick={(event) => {
-								event.preventDefault();
-								event.stopPropagation();
-								mediaGeneration().callbacks.open();
-							}}
-						>
-							<Show when={mediaGeneration().state.loading}>
-								<span class="loading-overlay" aria-hidden="true" />
-							</Show>
-							<TbOutlineWand size={14} aria-hidden="true" />
-							<span>{mediaGeneration().state.label}</span>
-						</Tooltip>
-					</div>
+					<Button
+						variant="outline"
+						size="sm"
+						class="mt-2 w-full"
+						disabled={
+							props.disabled ||
+							(mediaGeneration().state.disabled &&
+								!mediaGeneration().state.disabledClickable)
+						}
+						aria-disabled={
+							mediaGeneration().state.disabled ? "true" : undefined
+						}
+						tooltip={mediaGeneration().state.tooltip}
+						loading={mediaGeneration().state.loading}
+						onClick={() => mediaGeneration().callbacks.open()}
+					>
+						<TbOutlineWand size={14} aria-hidden="true" />
+						{mediaGeneration().state.label}
+					</Button>
 				)}
 			</Show>
 			<FieldFeedback
@@ -452,25 +363,25 @@ const FilePreviewScreen: Component<FilePreviewScreenProps> = (props) => {
 			props.data.type === "image" &&
 			props.focalPoint !== undefined,
 	);
-	const quickActions = createMemo<PreviewQuickAction[]>(() => {
+	const quickActions = createMemo(() => {
 		const mediaGeneration = props.actions.mediaGeneration;
-		return [
+		const actions: PreviewQuickAction[] = [
 			{
 				label: T()("media.file.pending.reset"),
-				icon: "restore" as const,
+				icon: "restore",
 				show: props.pendingChange !== undefined,
 				onClick: () => props.pendingChange?.reset(),
 			},
 			{
 				label: T()("media.crop.action"),
-				icon: "crop" as const,
+				icon: "crop",
 				show: isReady() && props.actions.imageCrop !== undefined,
 				disabled: props.actions.imageCrop?.state.disabled,
 				onClick: () => props.actions.imageCrop?.callbacks.open(),
 			},
 			{
 				label: T()("media.crop.remove"),
-				icon: "trash" as const,
+				icon: "trash",
 				show: isReady() && props.actions.imageCrop?.state.hasCrop === true,
 				disabled: props.actions.imageCrop?.state.disabled,
 				onClick: () => props.actions.imageCrop?.callbacks.remove(),
@@ -488,12 +399,8 @@ const FilePreviewScreen: Component<FilePreviewScreenProps> = (props) => {
 						},
 					]
 				: []),
-			{
-				label: T()("media.file.replace"),
-				icon: "upload" as const,
-				onClick: () => props.actions.uploadFile(),
-			},
-		].filter((action) => action.show !== false);
+		];
+		return actions.filter((action) => action.show !== false);
 	});
 	const overflowActions = createMemo<ActionMenuProps["actions"]>(() => {
 		return [
@@ -525,7 +432,7 @@ const FilePreviewScreen: Component<FilePreviewScreenProps> = (props) => {
 			{
 				label: T()("common.remove"),
 				type: "button" as const,
-				icon: "trash" as const,
+				icon: "trash",
 				show: props.actions.clearFile !== undefined,
 				onClick: () => props.actions.clearFile?.(),
 				variant: "danger" as const,
@@ -563,7 +470,7 @@ const FilePreviewScreen: Component<FilePreviewScreenProps> = (props) => {
 	// ------------------------------------
 	// Render
 	return (
-		<div class="group relative w-full h-full flex justify-center items-center flex-col">
+		<div class="@container/preview relative w-full">
 			<Show when={showFocalPoint()}>
 				<FocalPointEditorModal
 					state={{
@@ -580,94 +487,112 @@ const FilePreviewScreen: Component<FilePreviewScreenProps> = (props) => {
 					onSave={(value) => props.focalPoint?.setValue(value)}
 				/>
 			</Show>
-			<div class="absolute right-3 top-3 z-30 flex max-w-[calc(100%-24px)] flex-wrap items-center justify-end gap-1">
-				<div class="order-2">
-					<ActionMenu actions={overflowActions()} placement="bottom-end" />
-				</div>
-				<div class="order-1 flex flex-wrap items-center justify-end gap-1 opacity-100 transition-opacity duration-200 md:pointer-events-none md:opacity-0 md:group-focus-within:pointer-events-auto md:group-focus-within:opacity-100 md:group-hover:pointer-events-auto md:group-hover:opacity-100">
-					<For each={quickActions()}>
-						{(action) => <PreviewActionButton action={action} />}
-					</For>
+			<div class="relative h-48 md:h-64">
+				<Show
+					when={!isReady()}
+					fallback={
+						<Switch
+							fallback={
+								<div class="flex size-full flex-col items-center justify-center bg-input p-4">
+									<TbOutlineFile class="size-8 text-icon mb-2" />
+									<Show when={props.data.name}>
+										<p class="text-center text-ui wrap-anywhere font-medium text-subtitle">
+											{props.data.name}
+										</p>
+									</Show>
+								</div>
+							}
+						>
+							<Match when={props.data.type === "image"}>
+								<div class="w-full h-full relative z-10 p-4 rectangle-background">
+									<img
+										src={hdrUrl() ?? props.data.url}
+										alt={props.data.name}
+										class={classNames(
+											"w-full h-full object-contain z-10 relative",
+											{
+												"[dynamic-range-limit:standard]":
+													hdrUrl() !== undefined && !showHdr(),
+											},
+										)}
+									/>
+								</div>
+							</Match>
+							<Match when={props.data.type === "video"}>
+								<div class="w-full h-full relative z-10 bg-input rectangle-background">
+									<Show when={renderNativeMedia()}>
+										<VideoPlayer
+											src={props.data.url}
+											sources={props.data.sources}
+											class="w-full h-full object-contain z-10 relative"
+											controls
+											preload="auto"
+										/>
+									</Show>
+								</div>
+							</Match>
+							<Match when={props.data.type === "audio"}>
+								<div class="flex size-full items-center justify-center bg-input p-3">
+									<Show when={renderNativeMedia()}>
+										<AudioPill
+											src={props.data.url}
+											label={props.data.name}
+											class="w-full max-w-96"
+										/>
+									</Show>
+								</div>
+							</Match>
+						</Switch>
+					}
+				>
+					<MediaStatusPreview status={props.data.status ?? "failed"} />
+				</Show>
+			</div>
+			<div class="flex flex-wrap items-center gap-1.5 border-t border-border bg-card p-2">
+				<For each={quickActions()}>
+					{(action) => (
+						<Button
+							variant="outline"
+							size="xs"
+							class="@max-md/preview:grow"
+							disabled={action.disabled}
+							loading={action.loading}
+							onClick={action.onClick}
+						>
+							<ActionIcon
+								icon={action.icon}
+								size={14}
+								class="hidden text-icon @md/preview:block"
+							/>
+							{action.label}
+						</Button>
+					)}
+				</For>
+				<div class="ms-auto flex max-w-full items-center gap-1.5 @max-md/preview:grow">
+					<Button
+						variant="outline"
+						size="xs"
+						class="@max-md/preview:grow"
+						onClick={props.actions.uploadFile}
+					>
+						<ActionIcon
+							icon="upload"
+							size={14}
+							class="hidden text-icon @md/preview:block"
+						/>
+						{T()("media.file.replace")}
+					</Button>
+					<ActionMenu
+						actions={overflowActions()}
+						size="xs"
+						placement="bottom-end"
+					/>
 				</div>
 			</div>
-			<Show
-				when={!isReady()}
-				fallback={
-					<Switch
-						fallback={
-							<div
-								class={classNames(
-									"w-full h-full relative z-10 bg-input flex flex-col justify-center items-center",
-								)}
-							>
-								<TbOutlineFile class="w-10 h-10 mx-auto text-muted mb-5" />
-								<Show when={props.data.name}>
-									<p class="text-center text-sm font-medium text-subtitle">
-										{props.data.name}
-									</p>
-								</Show>
-							</div>
-						}
-					>
-						<Match when={props.data.type === "image"}>
-							<div
-								class={classNames(
-									"w-full h-full relative z-10 p-4 rectangle-background",
-								)}
-							>
-								<img
-									src={hdrUrl() ?? props.data.url}
-									alt={props.data.name}
-									class={classNames(
-										"w-full h-full object-contain z-10 relative",
-										{
-											"[dynamic-range-limit:standard]":
-												hdrUrl() !== undefined && !showHdr(),
-										},
-									)}
-								/>
-							</div>
-						</Match>
-						<Match when={props.data.type === "video"}>
-							<div
-								class={classNames(
-									"w-full h-full relative z-10 bg-input rectangle-background",
-								)}
-							>
-								<Show when={renderNativeMedia()}>
-									<VideoPlayer
-										src={props.data.url}
-										sources={props.data.sources}
-										class="w-full h-full object-contain z-10 relative"
-										controls
-										preload="auto"
-									/>
-								</Show>
-							</div>
-						</Match>
-						<Match when={props.data.type === "audio"}>
-							<div
-								class={classNames(
-									"w-full h-full relative z-10 bg-input flex justify-center items-center",
-								)}
-							>
-								<Show when={renderNativeMedia()}>
-									<AudioPill
-										src={props.data.url}
-										label={props.data.name}
-										class="w-2/3 max-w-96"
-									/>
-								</Show>
-							</div>
-						</Match>
-					</Switch>
-				}
-			>
-				<MediaStatusPreview status={props.data.status ?? "failed"} />
-			</Show>
 			<Show when={props.progress?.active}>
 				<div class="absolute inset-x-0 bottom-0 z-20">
 					<ProgressBar
+						aria-label={T()("common.uploading")}
 						value={props.progress?.value ?? 0}
 						variant="primary-subtle"
 						size="md"
@@ -682,37 +607,8 @@ const FilePreviewScreen: Component<FilePreviewScreenProps> = (props) => {
 type PreviewQuickAction = {
 	label: string;
 	icon: ActionIconName;
-	hide?: boolean;
+	show?: boolean;
 	disabled?: boolean;
 	loading?: boolean;
 	onClick: () => void;
-};
-
-const PreviewActionButton: Component<{
-	action: PreviewQuickAction;
-}> = (props) => {
-	// ----------------------------------------
-	// Render
-	return (
-		<Tooltip
-			type="button"
-			disabled={props.action.disabled}
-			content={props.action.label}
-			aria-label={props.action.label}
-			aria-busy={props.action.loading ? "true" : undefined}
-			class="pointer-events-auto relative inline-flex h-7 max-w-32 items-center gap-1.5 rounded-md border border-border bg-input px-2 text-xs font-medium text-subtitle shadow-raised transition-colors hover:bg-background-hover hover:text-title focus-ring disabled:cursor-not-allowed disabled:opacity-50"
-			onClick={(event) => {
-				event.preventDefault();
-				event.stopPropagation();
-				if (props.action.disabled) return;
-				props.action.onClick();
-			}}
-		>
-			<Show when={props.action.loading}>
-				<span class="loading-overlay" aria-hidden="true" />
-			</Show>
-			<ActionIcon icon={props.action.icon} size={13} />
-			<span class="truncate">{props.action.label}</span>
-		</Tooltip>
-	);
 };

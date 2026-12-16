@@ -627,6 +627,7 @@ const ImportModal: Component<ImportModalProps> = (props) => {
 			<input
 				ref={inputRef}
 				type="file"
+				tabindex={-1}
 				accept=".json,.zip,application/json,application/zip"
 				multiple
 				class="hidden"
@@ -825,7 +826,6 @@ const ImportModal: Component<ImportModalProps> = (props) => {
 								type="button"
 								variant="outline"
 								size="md"
-								class="gap-2"
 								onClick={() => void downloadFailed()}
 							>
 								<TbOutlineDownload size={14} />

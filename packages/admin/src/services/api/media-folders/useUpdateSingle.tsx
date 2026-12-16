@@ -22,7 +22,7 @@ export const updateSingleReq = (params: Params) => {
 };
 
 interface UseUpdateSingleProps {
-	onSuccess?: () => void;
+	onSuccess?: (_id: number) => void;
 	onError?: () => void;
 }
 
@@ -31,17 +31,14 @@ const useUpdateSingle = (props?: UseUpdateSingleProps) => {
 		mutationFn: updateSingleReq,
 		getSuccessToast: () => ({
 			title: T()("toasts.common.update.title", {
-				name: T()("common.folders"),
-			}),
-			message: T()("toasts.common.update.message", {
-				name: T()("common.folders"),
+				name: T()("common.folder"),
 			}),
 		}),
 		invalidates: [
 			queryKeys.mediaFolders.list(),
 			queryKeys.mediaFolders.hierarchy(),
 		],
-		onSuccess: props?.onSuccess,
+		onSuccess: (_, { id }) => props?.onSuccess?.(id),
 		onError: props?.onError,
 	});
 };

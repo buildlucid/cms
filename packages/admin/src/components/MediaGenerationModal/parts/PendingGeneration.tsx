@@ -33,19 +33,18 @@ const PendingGeneration: Component<{
 					id={`ai-media-generation-summary-${props.generation.id}`}
 					settings={props.generation.settings}
 				/>
-				<div class="min-w-0 rounded-lg border border-border bg-background p-3">
-					<DetailsList
-						variant="plain"
-						items={generationDetails(props.generation.settings)}
-					/>
-				</div>
+				<DetailsList
+					variant="card"
+					padding="sm"
+					layout="columns"
+					items={generationDetails(props.generation.settings)}
+				/>
 				<Show when={props.resumable}>
 					<div class="flex min-w-0 flex-wrap gap-2">
 						<Button
 							type="button"
 							variant="outline"
 							size="sm"
-							class="gap-2"
 							disabled={props.loading}
 							onClick={() => props.onResume()}
 						>
@@ -56,7 +55,6 @@ const PendingGeneration: Component<{
 							type="button"
 							variant="danger-outline"
 							size="sm"
-							class="gap-2"
 							disabled={props.loading}
 							onClick={() => props.onDiscard()}
 						>

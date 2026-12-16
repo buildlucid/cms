@@ -1,5 +1,6 @@
 import type { Job } from "@types";
-import type { Component } from "solid-js";
+import { type Component, Show } from "solid-js";
+import MissingValue from "@/components/MissingValue/MissingValue";
 import Table from "@/components/Table/Table";
 
 interface JobDetailsCellProps {
@@ -12,11 +13,12 @@ const JobDetailsCell: Component<JobDetailsCellProps> = (props) => {
 	// Render
 	return (
 		<Table.Cell column={props.column} minWidth={260}>
-			<div class="flex min-w-0 flex-col gap-1">
+			<Show when={props.job.jobKey} fallback={<MissingValue />}>
 				<span class="truncate text-sm text-title" title={props.job.jobKey}>
-					{props.job.jobKey || "-"} v{props.job.jobVersion}
+					{props.job.jobKey}{" "}
+					<span class="text-muted">v{props.job.jobVersion}</span>
 				</span>
-			</div>
+			</Show>
 		</Table.Cell>
 	);
 };

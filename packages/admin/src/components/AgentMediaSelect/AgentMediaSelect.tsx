@@ -154,7 +154,6 @@ const AgentMediaSelect: Component<
 							<Button
 								variant="outline"
 								size="sm"
-								class="gap-1.5"
 								disabled={!active()}
 								onClick={() => setDrawerOpen(true)}
 							>
@@ -166,7 +165,6 @@ const AgentMediaSelect: Component<
 							<Button
 								variant="outline"
 								size="sm"
-								class="gap-1.5"
 								disabled={!canUpload()}
 								onClick={() => fileInput?.click()}
 							>
@@ -194,6 +192,7 @@ const AgentMediaSelect: Component<
 								open: true,
 								setOpen: setDrawerOpen,
 								multiple: data().max > 1,
+								maxItems: data().max,
 								publicOnly: false,
 								includePersonal: data().includePersonal,
 								types: data().types ?? undefined,

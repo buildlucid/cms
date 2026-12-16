@@ -70,14 +70,14 @@ const AiUsageSessionTableRow: Component<AiUsageSessionTableRowProps> = (
 				column="credits"
 				text={formatAiCredits(props.session.credits)}
 			/>
-			<Table.Cell column="usage" minWidth={220}>
-				<span class="text-xs text-body">
-					{T()("ai.usage.tokens.summary", {
-						input: formatAiUsageNumber(props.session.tokens.input),
-						output: formatAiUsageNumber(props.session.tokens.output),
-					})}
-				</span>
-			</Table.Cell>
+			<Table.Text
+				column="usage"
+				minWidth={220}
+				text={T()("ai.usage.tokens.summary", {
+					input: formatAiUsageNumber(props.session.tokens.input),
+					output: formatAiUsageNumber(props.session.tokens.output),
+				})}
+			/>
 			<Table.Cell column="requests">
 				<div class="flex items-center gap-2 text-sm text-body">
 					<span>{formatAiUsageNumber(props.session.requests.total)}</span>

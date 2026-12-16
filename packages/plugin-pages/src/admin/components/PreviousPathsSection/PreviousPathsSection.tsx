@@ -56,7 +56,7 @@ const PreviousPathsSection: SlotComponent<
 			<Show when={previous.saved()}>
 				<DocumentSidebarSection
 					title={t("plugin.pages.previous.paths.title")}
-					icon={<TbOutlineHistory size={12} />}
+					icon={<TbOutlineHistory />}
 					preferenceKey={props.preferenceKey}
 					meta={paths().length || undefined}
 				>

@@ -52,6 +52,7 @@ const useGetUsageChart = (params: QueryHook<QueryParams>) => {
 					queryString: queryString(),
 				},
 				method: "GET",
+				displayErrorToast: false,
 			}),
 		get refetchOnWindowFocus() {
 			return params.refetchOnWindowFocus ?? false;

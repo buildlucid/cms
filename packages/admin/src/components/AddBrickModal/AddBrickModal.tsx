@@ -1,185 +1,152 @@
-import brickIconLight from "@assets/svgs/default-brick-icon-light.svg?url";
-import brickIconDark from "@assets/svgs/default-brick-icon-white.svg?url";
-import classNames from "classnames";
-import { TbOutlinePhoto, TbOutlineSearch, TbOutlineX } from "solid-icons/tb";
-import { type Component, createMemo, createSignal, For, Show } from "solid-js";
+import { TbOutlineBox } from "solid-icons/tb";
+import {
+	type Component,
+	createMemo,
+	createSignal,
+	createUniqueId,
+	For,
+	Show,
+} from "solid-js";
 import BrickPreview from "@/components/BrickPreview/BrickPreview";
-import { FormTooltip } from "@/components/FormTooltip/FormTooltip";
+import Input from "@/components/Input/Input";
 import Modal from "@/components/Modal/Modal";
-import { useBrickStore } from "@/hooks/useBrickStore/useBrickStore";
-import { useDocumentLocalization } from "@/hooks/useDocumentLocalization/useDocumentLocalization";
+import T from "@/translations";
 import type { CollectionBrickConfig } from "@/types/collection-config";
 import helpers from "@/utils/helpers";
 
-interface AddBrickProps {
-	state: {
-		open: boolean;
-		setOpen: (_open: boolean) => void;
-	};
-	data: {
-		brickConfig: CollectionBrickConfig[];
-	};
-	callbacks?: {
-		onSelect?: (brickConfig: CollectionBrickConfig) => void;
-	};
-}
-
-const AddBrickModal: Component<AddBrickProps> = (props) => {
-	// ------------------------------
+/** Picks from the bricks the builder or rich text field allows. */
+const AddBrickModal: Component<{
+	open: boolean;
+	onOpenChange: (open: boolean) => void;
+	title?: string;
+	bricks: CollectionBrickConfig[];
+	onSelect: (brick: CollectionBrickConfig) => void;
+}> = (props) => {
+	// ----------------------------------------
 	// State & Hooks
-	const brickStore = useBrickStore();
-	const localization = useDocumentLocalization();
-	const [getHighlightedBrick, setHighlightedBrick] = createSignal<
-		string | undefined
-	>(undefined);
+	const searchId = createUniqueId();
+	let results: HTMLDivElement | undefined;
+	const [query, setQuery] = createSignal("");
+	const [resultsHeight, setResultsHeight] = createSignal<string>();
 
-	const [getSearchQuery, setSearchQuery] = createSignal<string>("");
-
-	// ------------------------------
+	// ----------------------------------------
 	// Memos
-	const brickList = createMemo(() => {
-		return props.data.brickConfig.filter((brickConfig) => {
-			if (!getSearchQuery()) return true;
-			return helpers
-				.getLocaleValue({
-					value: brickConfig.details.label,
-					fallback: brickConfig.key,
-				})
-				.toLowerCase()
-				.includes(getSearchQuery().toLowerCase());
-		});
+	const options = createMemo(() =>
+		props.bricks.map((brick) => ({
+			brick,
+			label: helpers.getLocaleValue({
+				value: brick.details.label,
+				fallback: brick.key,
+			}),
+			description: helpers.getLocaleValue({ value: brick.details.description }),
+		})),
+	);
+	//* Keep the cards aligned in collections where only some bricks have thumbnails.
+	const showPreviews = createMemo(() =>
+		props.bricks.some((brick) => brick.thumbnail),
+	);
+	const matches = createMemo(() => {
+		const search = query().trim().toLowerCase();
+		if (!search) return options();
+		return options().filter(({ brick, label, description }) =>
+			[label, brick.key, description].some((value) =>
+				value.toLowerCase().includes(search),
+			),
+		);
 	});
 
-	const highlightedBrick = createMemo(
-		() =>
-			props.data.brickConfig.find(
-				(brickConfig) => brickConfig.key === getHighlightedBrick(),
-			) ?? brickList()[0],
-	);
+	// ----------------------------------------
+	// Functions
+	const search = (value: string) => {
+		//* Keep the centred dialog in place as the results shrink.
+		if (!query() && results) setResultsHeight(getComputedStyle(results).height);
+		results?.scrollTo(0, 0);
+		setQuery(value);
+	};
+	const setOpen = (open: boolean) => {
+		if (!open) setQuery("");
+		props.onOpenChange(open);
+	};
+	const select = (brick: CollectionBrickConfig) => {
+		props.onSelect(brick);
+		setOpen(false);
+	};
 
-	// ------------------------------
+	// ----------------------------------------
 	// Render
 	return (
-		<Modal.Root open={props.state.open} onOpenChange={props.state.setOpen}>
-			{/* Search */}
-			<div class="h-14 w-full relative">
-				<div class="absolute top-0 left-4 h-full flex items-center justify-center pointer-events-none">
-					<TbOutlineSearch class="w-4 text-muted" />
-				</div>
-				<input
-					class="h-full bg-background w-full border-b border-border px-10 focus:outline-hidden text-title placeholder:text-muted"
-					placeholder="search"
-					value={getSearchQuery()}
-					onInput={(e) => setSearchQuery(e.currentTarget.value)}
-				/>
-				<Show when={getSearchQuery()}>
-					<button
-						class="absolute top-0 right-4 h-full flex items-center justify-center cursor-pointer text-muted hover:text-title"
-						onClick={() => {
-							setSearchQuery("");
+		<Modal.Root open={props.open} onOpenChange={setOpen} class="flex flex-col">
+			<div class="shrink-0">
+				<Modal.Header>
+					<Modal.Title>{props.title ?? T()("builder.bricks.add")}</Modal.Title>
+				</Modal.Header>
+				<div class="mx-4 pb-4 md:mx-6">
+					<Input
+						id={searchId}
+						name="brick-search"
+						type="search"
+						autocomplete="off"
+						aria-label={T()("builder.bricks.search")}
+						placeholder={T()("builder.bricks.search")}
+						value={query()}
+						onChange={search}
+						onKeyDown={(event) => {
+							if (event.key !== "Enter" || event.isComposing) return;
+							event.preventDefault();
+							const [first, second] = matches();
+							if (first && !second) select(first.brick);
 						}}
-						type="button"
-					>
-						<TbOutlineX class="w-4 text-danger" />
-					</button>
-				</Show>
+					/>
+				</div>
 			</div>
-			{/* Content */}
-			<div class="flex h-96">
-				{/* Options */}
-				<div class="w-[40%] p-4 overflow-y-auto h-full">
-					<ul class="h-full w-full">
-						<For each={brickList()}>
-							{(brickConfig) => (
-								<li class="w-full">
-									<button
-										class={classNames(
-											"flex items-center font-medium w-full p-2.5 rounded-md transition-colors hover:text-title text-sm",
-											{
-												"bg-card": brickConfig.key === highlightedBrick()?.key,
-												"bg-background":
-													brickConfig.key !== highlightedBrick()?.key,
-											},
-										)}
-										onMouseOver={() => setHighlightedBrick(brickConfig.key)}
-										onFocus={() => setHighlightedBrick(brickConfig.key)}
-										onClick={() => {
-											if (props.callbacks?.onSelect) {
-												props.callbacks.onSelect(brickConfig);
-											} else {
-												brickStore.get.addBrick({
-													brickConfig: brickConfig,
-													locales: localization.localeCodes(),
-												});
-											}
-											props.state.setOpen(false);
-										}}
-										type="button"
-									>
-										<img
-											src={brickIconLight}
-											alt={brickConfig.key}
-											class="mr-2.5 w-4 dark:hidden"
-											loading="lazy"
-										/>
-										<img
-											src={brickIconDark}
-											alt=""
+			<div
+				ref={results}
+				class="scrollbar overflow-y-auto overscroll-contain"
+				style={{ height: query() ? resultsHeight() : undefined }}
+			>
+				<Modal.Body
+					padding="none"
+					class="@container/bricks px-4 pb-4 md:px-6 md:pb-5"
+				>
+					<div class="grid grid-cols-1 gap-3 @xs/bricks:grid-cols-2">
+						<For
+							each={matches()}
+							fallback={
+								<p
+									role="status"
+									class="col-span-full py-6 text-center text-sm text-muted"
+								>
+									{T()("preview.edit.bricks.empty")}
+								</p>
+							}
+						>
+							{(option) => (
+								<button
+									type="button"
+									class="group flex min-w-0 flex-col rounded-lg border border-border p-2.5 text-start wrap-anywhere transition-colors hover:border-body/25 hover:bg-card-hover focus-ring"
+									onClick={() => select(option.brick)}
+								>
+									<Show when={showPreviews()}>
+										<BrickPreview image={option.brick.thumbnail} />
+									</Show>
+									<span class="flex items-start gap-1.5 text-sm font-medium text-title">
+										<TbOutlineBox
+											size={16}
 											aria-hidden="true"
-											class="mr-2.5 hidden w-4 dark:block"
-											loading="lazy"
+											class="mt-0.5 shrink-0 text-muted transition-colors group-hover:text-primary group-focus-visible:text-primary"
 										/>
-										{helpers.getLocaleValue({
-											value: brickConfig.details.label,
-											fallback: brickConfig.key,
-										})}
-									</button>
-								</li>
+										{option.label}
+									</span>
+									<Show when={option.description}>
+										<span class="mt-1 text-xs text-muted">
+											{option.description}
+										</span>
+									</Show>
+								</button>
 							)}
 						</For>
-					</ul>
-				</div>
-				{/* Preview */}
-				<div class="w-[60%] p-4 h-full pl-0">
-					<div class="border border-border bg-card h-full rounded-md flex items-center justify-center relative">
-						<div class="w-[80%]">
-							<Show
-								when={highlightedBrick()?.thumbnail}
-								fallback={
-									<div class="flex items-center justify-center px-4 text-center">
-										<TbOutlinePhoto size={22} />
-									</div>
-								}
-							>
-								<BrickPreview
-									data={{
-										brick: {
-											title: helpers.getLocaleValue({
-												value: highlightedBrick()?.details.label,
-												fallback: highlightedBrick()?.key,
-											}),
-											image: highlightedBrick()?.thumbnail,
-										},
-									}}
-									options={{
-										rounded: true,
-									}}
-								/>
-							</Show>
-						</div>
-						<Show when={highlightedBrick()?.details.description}>
-							<div class="absolute top-4 right-4">
-								<FormTooltip
-									theme="inline"
-									copy={helpers.getLocaleValue({
-										value: highlightedBrick()?.details.description,
-										fallback: highlightedBrick()?.key,
-									})}
-								/>
-							</div>
-						</Show>
 					</div>
-				</div>
+				</Modal.Body>
 			</div>
 		</Modal.Root>
 	);

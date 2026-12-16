@@ -114,7 +114,7 @@ const UpdateAccountDetailsModal: Component<UpdateAccountDetailsProps> = (
 				}}
 			>
 				<Modal.Header>
-					<Modal.Title>{T()("account.details.edit.title")}</Modal.Title>
+					<Modal.Title>{T()("account.details.edit.action")}</Modal.Title>
 					<Modal.Description>
 						{T()("account.details.edit.description")}
 					</Modal.Description>

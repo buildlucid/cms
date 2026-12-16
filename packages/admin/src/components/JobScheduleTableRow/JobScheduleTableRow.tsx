@@ -4,6 +4,7 @@ import Table from "@/components/Table/Table";
 import { Permissions } from "@/constants/permissions";
 import type useRowTarget from "@/hooks/useRowTarget/useRowTarget";
 import T from "@/translations";
+import { jobStatusPills } from "@/utils/jobs";
 import JobScheduleDetailsCell from "./parts/JobScheduleDetailsCell";
 
 interface JobScheduleRowProps {
@@ -19,7 +20,13 @@ interface JobScheduleRowProps {
 const JobScheduleTableRow: Component<JobScheduleRowProps> = (props) => {
 	// ----------------------------------
 	// Memos
-	const lastStatus = () => props.schedule.lastRun?.status;
+	const lastResult = () => {
+		const status = props.schedule.lastRun?.status;
+		return {
+			text: status && T()(`common.status.${status}`),
+			variant: status && jobStatusPills[status],
+		};
+	};
 
 	// ----------------------------------
 	// Render
@@ -80,16 +87,9 @@ const JobScheduleTableRow: Component<JobScheduleRowProps> = (props) => {
 		>
 			<Table.Pill
 				column="state"
-				text={
-					props.schedule.state === "paused"
-						? T()("common.status.paused")
-						: T()("common.status.active")
-				}
-				variant={
-					props.schedule.state === "paused"
-						? "warning-subtle"
-						: "success-subtle"
-				}
+				dot
+				text={T()(`common.status.${props.schedule.state}`)}
+				variant={jobStatusPills[props.schedule.state]}
 			/>
 			<JobScheduleDetailsCell column="name" schedule={props.schedule} />
 			<Table.Text
@@ -102,11 +102,7 @@ const JobScheduleTableRow: Component<JobScheduleRowProps> = (props) => {
 				date={props.schedule.nextRunAt}
 				includeTime
 			/>
-			<Table.Pill
-				column="lastResult"
-				text={lastStatus()}
-				variant={lastStatus() === "failed" ? "danger-subtle" : "outline"}
-			/>
+			<Table.Pill column="lastResult" dot {...lastResult()} />
 		</Table.Row>
 	);
 };

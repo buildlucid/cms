@@ -10,7 +10,6 @@ import {
 } from "solid-icons/tb";
 import { type Component, For, Match, Show, Switch } from "solid-js";
 import Button from "@/components/Button/Button";
-import { getButtonClasses } from "@/components/Button/classes";
 import Menu from "@/components/Menu/Menu";
 import api from "@/services/api";
 import T from "@/translations";
@@ -19,11 +18,6 @@ import dateHelpers from "@/utils/date-helpers";
 import { shortcuts } from "@/utils/shortcuts";
 
 const recentChats = 5;
-const triggerClasses = getButtonClasses({
-	variant: "toolbar",
-	size: "xs",
-	shape: "square",
-});
 
 /** The agent panel's header actions: recent chats, a menu with a new chat and the chat's full page, keeping a peeking panel open, then closing it. */
 const AgentPanelActions: Component<{
@@ -51,7 +45,9 @@ const AgentPanelActions: Component<{
 		<>
 			<Menu.Root placement="bottom-end">
 				<Menu.Trigger
-					class={triggerClasses}
+					variant="toolbar"
+					shape="square"
+					size="xs"
 					aria-label={T()("agent.panel.recent")}
 					title={T()("agent.panel.recent")}
 				>
@@ -106,7 +102,9 @@ const AgentPanelActions: Component<{
 				{(id) => (
 					<Menu.Root placement="bottom-end">
 						<Menu.Trigger
-							class={triggerClasses}
+							variant="toolbar"
+							shape="square"
+							size="xs"
 							aria-label={T()("agent.panel.menu")}
 							title={T()("agent.panel.menu")}
 						>

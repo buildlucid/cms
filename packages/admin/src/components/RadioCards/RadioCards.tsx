@@ -3,7 +3,7 @@ import type { ErrorResult, FieldError } from "@types";
 import classnames from "classnames";
 import { For, Show } from "solid-js";
 import Field from "@/components/Field/Field";
-import { FormTooltip } from "@/components/FormTooltip/FormTooltip";
+import { fieldFeedback } from "@/components/Field/utils/field-feedback";
 
 export interface RadioCardOption<T extends string> {
 	value: T;
@@ -18,6 +18,8 @@ export interface RadioCardsProps<T extends string> {
 	onChange: (_value: T) => void;
 	options: RadioCardOption<T>[];
 	label?: string;
+	/** ID of a heading that names the group in place of a field label. */
+	"aria-labelledby"?: string;
 	/** Help text shown in a tooltip beside the label. */
 	tooltip?: string;
 	/** @default 1 */
@@ -69,18 +71,10 @@ const RadioCards = <T extends string>(props: RadioCardsProps<T>) => {
 			required={props.required}
 			disabled={props.disabled}
 			errors={props.errors}
-			class={props.class}
+			class={classnames("@container/radio-cards", props.class)}
 		>
-			<Show when={props.label !== undefined}>
-				<Field.Label
-					end={
-						props.tooltip ? (
-							<FormTooltip copy={props.tooltip} theme="inline" />
-						) : undefined
-					}
-				>
-					{props.label}
-				</Field.Label>
+			<Show when={props.label !== undefined || props.tooltip !== undefined}>
+				<Field.Label tooltip={props.tooltip}>{props.label}</Field.Label>
 			</Show>
 			<RadioGroup
 				id={props.id}
@@ -91,26 +85,24 @@ const RadioCards = <T extends string>(props: RadioCardsProps<T>) => {
 				disabled={props.disabled}
 				validationState={props.errors ? "invalid" : "valid"}
 				aria-label={props.label}
+				aria-labelledby={props["aria-labelledby"]}
+				{...fieldFeedback(props)}
 				class={classnames("grid gap-2", {
-					"md:grid-cols-2": props.columns === 2,
+					"@lg/radio-cards:grid-cols-2": props.columns === 2,
 				})}
 			>
 				<For each={props.options}>
 					{(option) => (
 						<RadioGroup.Item
-							as="label"
 							value={option.value}
-							class="group/card relative flex cursor-pointer items-start gap-3 rounded-md border border-border bg-input p-3 transition-colors hover:bg-card-hover has-[input:focus-visible]:border-primary data-checked:border-primary-medium data-checked:ring-1 data-checked:ring-primary-low-border data-disabled:cursor-not-allowed data-disabled:opacity-60 data-invalid:border-danger-low-border"
+							class="group/card relative flex cursor-pointer items-start gap-3 rounded-md border border-border bg-input p-3 transition-colors hover:bg-card-hover has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-focus data-checked:border-primary-medium data-checked:ring-1 data-checked:ring-primary-low-border data-disabled:cursor-not-allowed data-disabled:opacity-60 data-invalid:border-danger-low-border"
 						>
 							<RadioGroup.ItemInput />
-							<RadioGroup.ItemControl class="mt-0.5 flex size-4 shrink-0 items-center justify-center rounded-full border border-border bg-input group-data-checked/card:border-primary">
-								<RadioGroup.ItemIndicator class="size-2 rounded-full bg-primary" />
+							<RadioGroup.ItemControl class="mt-0.5 flex size-4 shrink-0 items-center justify-center rounded-full border border-control bg-input group-data-checked/card:border-focus">
+								<RadioGroup.ItemIndicator class="size-2 rounded-full bg-focus forced-colors:bg-[ButtonText]" />
 							</RadioGroup.ItemControl>
-							<span class="min-w-0 grow">
-								<RadioGroup.ItemLabel
-									as="span"
-									class="block text-sm text-title"
-								>
+							<span class="min-w-0 grow wrap-anywhere">
+								<RadioGroup.ItemLabel class="block cursor-[inherit] text-sm font-medium text-title after:absolute after:inset-0">
 									{option.label}
 								</RadioGroup.ItemLabel>
 								<Show when={option.description}>

@@ -18,17 +18,17 @@ test.describe("AI media generation", () => {
 
 		await page.goto("/admin/media");
 		await page.getByRole("button", { name: "Create" }).click();
-		await page.getByRole("menuitem", { name: "Generate Media" }).click();
-		const generate = page.getByRole("dialog", { name: "Generate Media" });
+		await page.getByRole("menuitem", { name: "Generate media" }).click();
+		const generate = page.getByRole("dialog", { name: "Generate media" });
 		await generate
 			.getByRole("textbox", { name: "Direction" })
 			.fill("A harbor at dusk");
 		await generate.getByRole("button", { name: "Generate" }).click();
-		await generate.getByRole("button", { name: "Use Selected" }).click();
+		await generate.getByRole("button", { name: "Use selected" }).click();
 		await expect(generate).toBeHidden();
 
 		//* the generated image waits in the upload form, like a file the person picked
-		const upload = page.getByRole("dialog", { name: "Upload Media" });
+		const upload = page.getByRole("dialog", { name: "Upload media" });
 		await upload.getByRole("textbox", { name: "Name" }).fill(name);
 		const created = page.waitForResponse(
 			(response) =>
@@ -51,17 +51,17 @@ test.describe("AI media generation", () => {
 
 		await page.goto("/admin/media");
 		await page.getByRole("heading", { name: title, exact: true }).click();
-		const edit = page.getByRole("dialog", { name: "Update Media" });
-		await edit.getByRole("button", { name: "Generate Alt Text" }).click();
-		const generate = page.getByRole("dialog", { name: "Generate Alt Text" });
+		const edit = page.getByRole("dialog", { name: "Update media" });
+		await edit.getByRole("button", { name: "Generate alt text" }).click();
+		const generate = page.getByRole("dialog", { name: "Generate alt text" });
 		//* an image without alt text gets a first draft at once
 		await expect(
 			generate.getByRole("button", { name: /^Generation 1/ }),
 		).toBeVisible();
-		await generate.getByRole("button", { name: "Update Alt Text" }).click();
+		await generate.getByRole("button", { name: "Update alt text" }).click();
 		await expect(generate).toBeHidden();
 
-		await expect(edit.getByRole("textbox", { name: "Alt" })).toHaveValue(
+		await expect(edit.getByRole("textbox", { name: "Alt text" })).toHaveValue(
 			/Alt text for /,
 		);
 	});

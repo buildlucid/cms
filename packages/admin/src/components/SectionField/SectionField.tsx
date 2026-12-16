@@ -1,7 +1,15 @@
 import type { FieldError, InternalDocumentField } from "@types";
 import classNames from "classnames";
-import { type Accessor, type Component, createMemo, For, Show } from "solid-js";
+import {
+	type Accessor,
+	type Component,
+	createMemo,
+	createUniqueId,
+	For,
+	Show,
+} from "solid-js";
 import { FieldErrorBadge } from "@/components/FieldErrorBadge/FieldErrorBadge";
+import { FieldGroupLabel } from "@/components/FieldGroup/FieldGroupLabel";
 import type { CollectionFieldConfigByType } from "@/types/collection-config";
 import type { DynamicFieldRenderer } from "@/types/custom-fields";
 import type { FieldConditionScope } from "@/utils/field-condition-helpers";
@@ -26,6 +34,10 @@ interface SectionFieldProps {
 }
 
 export const SectionField: Component<SectionFieldProps> = (props) => {
+	// -------------------------------
+	// State & Hooks
+	const id = createUniqueId();
+
 	// -------------------------------
 	// Memos
 	const fieldConfig = createMemo(() => props.fieldConfig);
@@ -59,35 +71,25 @@ export const SectionField: Component<SectionFieldProps> = (props) => {
 					"border-danger-low-border": errorCount() > 0,
 				},
 			)}
+			role={label() ? "group" : undefined}
+			aria-labelledby={label() ? `${id}-label` : undefined}
+			aria-describedby={label() && summary() ? `${id}-description` : undefined}
 			aria-invalid={errorCount() > 0 ? "true" : undefined}
 		>
 			<Show when={hasHeader()}>
 				<div
-					class={classNames(
-						"flex items-start justify-between gap-3 bg-input px-3 py-2.5",
-						{
-							"bg-linear-to-r from-danger-low to-input": errorCount() > 0,
-						},
-					)}
+					class={classNames("field-group-header", {
+						"bg-linear-to-r from-danger-low to-input": errorCount() > 0,
+					})}
 				>
-					<div class="min-w-0">
-						<Show when={label()}>
-							<h3 class="text-sm font-medium text-subtitle">{label()}</h3>
-						</Show>
-						<Show when={summary()}>
-							<p class="text-sm text-muted mt-0.5">{summary()}</p>
-						</Show>
-					</div>
+					<FieldGroupLabel id={id} label={label()} description={summary()} />
 					<FieldErrorBadge count={errorCount()} />
 				</div>
 			</Show>
 			<div
-				class={classNames(
-					"w-full bg-card p-3 md:p-4 @container/fields grid grid-cols-12 gap-3",
-					{
-						"border-t border-border": hasHeader(),
-					},
-				)}
+				class={classNames("field-grid p-3 md:p-4", {
+					"border-t border-border": hasHeader(),
+				})}
 			>
 				<For keyed={false} each={fieldConfig().fields}>
 					{(config) => (

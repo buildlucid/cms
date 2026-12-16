@@ -28,7 +28,7 @@ test.describe("connecting to Lucid in the admin", () => {
 		await page.goto(`${server.url}/admin/agent`);
 
 		await expect(
-			page.getByRole("heading", { name: "Connect to Lucid to Use the Agent" }),
+			page.getByRole("heading", { name: "Connect to Lucid to use the agent" }),
 		).toBeVisible();
 	});
 
@@ -55,7 +55,7 @@ test.describe("connecting to Lucid in the admin", () => {
 	test("disconnects once the admin confirms", async ({ page }) => {
 		await page.goto(`${server.url}/admin/system/operations`);
 		await expect(page.getByText("Connected to Lucid").first()).toBeVisible();
-		await page.getByRole("button", { name: "Show Options" }).click();
+		await page.getByRole("button", { name: "Show options" }).click();
 		await page.getByRole("menuitem", { name: "Disconnect" }).click();
 		await page
 			.getByRole("alertdialog", { name: "Disconnect from Lucid?" })

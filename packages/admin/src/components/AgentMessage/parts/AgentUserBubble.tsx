@@ -44,11 +44,23 @@ const AgentUserBubble: Component<{
 				"max-w-[85%] rounded-2xl rounded-ee-md px-4 py-2.5",
 				props.pending
 					? "border border-dashed border-border bg-background"
-					: "bg-input",
+					: "bg-soft",
 			)}
 		>
 			<div
 				id={id}
+				onFocusIn={(event) => {
+					//* Don't leave keyboard focus inside the clipped part of a long message.
+					if (
+						!expandable() ||
+						expanded() ||
+						!(event.target instanceof HTMLElement)
+					)
+						return;
+					const bottom = event.currentTarget.getBoundingClientRect().bottom;
+					if (event.target.getBoundingClientRect().bottom > bottom - 40)
+						setExpanded(true);
+				}}
 				class={classnames("overflow-hidden", { "opacity-60": props.pending })}
 				style={
 					expandable() && !expanded()
@@ -65,13 +77,13 @@ const AgentUserBubble: Component<{
 							aria-hidden="true"
 							class={classnames(
 								"pointer-events-none absolute -inset-x-4 bottom-full h-10 bg-linear-to-t to-transparent",
-								props.pending ? "from-background" : "from-input",
+								props.pending ? "from-background" : "from-soft",
 							)}
 						/>
 					</Show>
 					<button
 						type="button"
-						class="rounded-sm text-sm text-muted transition-colors hover:text-body focus-ring"
+						class="min-h-7 rounded-sm text-ui font-medium text-body transition-colors hover:text-title focus-ring"
 						aria-expanded={expanded() ? "true" : "false"}
 						aria-controls={id}
 						onClick={() => setExpanded((value) => !value)}

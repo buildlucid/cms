@@ -1,11 +1,13 @@
 import { DropdownMenu as KobalteMenu } from "@kobalte/core/dropdown-menu";
 import { useInRouter, useNavigate } from "@solidjs/router";
 import type { JSX } from "@solidjs/web";
-import { type Component, Show } from "solid-js";
+import { TbOutlineCheck } from "solid-icons/tb";
+import { type Component, Show, useContext } from "solid-js";
 import {
 	type MenuItemVariant,
 	menuItemClasses,
 } from "@/components/Menu/itemClasses";
+import { MenuContext } from "@/components/Menu/MenuContext";
 import { adminLinkPath, isModifiedClick } from "@/utils/navigation";
 
 export interface MenuItemProps {
@@ -25,8 +27,10 @@ export interface MenuItemProps {
 	disabled?: boolean;
 	/** Looks disabled but can still be selected, so `onSelect` can explain why. */
 	unavailable?: boolean;
-	/** Highlights the item as the current choice. */
+	/** Marks the current choice with a check and announces it as current. */
 	selected?: boolean;
+	/** Highlights the current destination without adding a checkmark. */
+	current?: boolean;
 	/** @default true */
 	closeOnSelect?: boolean;
 	/** Text used for typeahead when the children are not plain text. */
@@ -39,6 +43,7 @@ export interface MenuItemProps {
 const MenuItem: Component<MenuItemProps> = (props) => {
 	// ----------------------------------------
 	// State & Hooks
+	const menu = useContext(MenuContext);
 	const navigate = useInRouter() ? useNavigate() : undefined;
 	let closesWhenChosen: boolean | undefined;
 
@@ -49,6 +54,7 @@ const MenuItem: Component<MenuItemProps> = (props) => {
 		(props.closeOnSelect !== false && props.unavailable !== true);
 	const select = () => {
 		closesWhenChosen = closes();
+		if (closesWhenChosen && !props.href) menu.focusTrigger();
 		props.onSelect?.();
 		queueMicrotask(() => {
 			closesWhenChosen = undefined;
@@ -71,9 +77,16 @@ const MenuItem: Component<MenuItemProps> = (props) => {
 	// Render
 	const body = () => (
 		<>
-			<Show when={props.icon}>{props.icon}</Show>
-			<span class="line-clamp-1 flex-1">{props.children}</span>
-			<Show when={props.end}>{props.end}</Show>
+			{props.icon}
+			<span class="min-w-0 flex-1 wrap-anywhere">{props.children}</span>
+			{props.end}
+			<Show when={props.selected}>
+				<TbOutlineCheck
+					size={14}
+					class="shrink-0 text-icon"
+					aria-hidden="true"
+				/>
+			</Show>
 			<Show when={props.loading}>
 				<span class="loading-overlay" aria-hidden="true" />
 			</Show>
@@ -92,6 +105,9 @@ const MenuItem: Component<MenuItemProps> = (props) => {
 					disabled={props.disabled}
 					aria-disabled={
 						props.disabled || props.unavailable ? "true" : undefined
+					}
+					aria-current={
+						props.current ? "page" : props.selected ? "true" : undefined
 					}
 					aria-busy={props.loading ? "true" : undefined}
 					closeOnSelect={closes()}
@@ -114,6 +130,9 @@ const MenuItem: Component<MenuItemProps> = (props) => {
 				textValue={props.textValue}
 				disabled={props.disabled}
 				aria-disabled={props.disabled || props.unavailable ? "true" : undefined}
+				aria-current={
+					props.current ? "page" : props.selected ? "true" : undefined
+				}
 				aria-busy={props.loading ? "true" : undefined}
 				closeOnSelect={closes()}
 				onSelect={select}

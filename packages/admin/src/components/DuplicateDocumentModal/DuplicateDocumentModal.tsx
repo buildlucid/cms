@@ -102,7 +102,7 @@ const DuplicateDocumentModal: Component<DuplicateDocumentProps> = (props) => {
 				requesting()
 					? "modals.documents.duplicate.request.description"
 					: "modals.documents.duplicate.description",
-				{ name: collectionSingularName().toLowerCase() },
+				{ name: collectionSingularName() },
 			)}
 			confirmLabel={
 				requesting()

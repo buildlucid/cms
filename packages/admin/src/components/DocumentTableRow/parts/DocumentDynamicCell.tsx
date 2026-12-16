@@ -5,11 +5,10 @@ import type {
 	Refs,
 	RelationFieldValue,
 } from "@types";
-import { type Component, createMemo, Match, Show, Switch } from "solid-js";
+import { type Component, createMemo, Match, Switch } from "solid-js";
 import Table from "@/components/Table/Table";
 import TableUserStackCell from "@/components/TableUserStackCell/TableUserStackCell";
 import contentLocaleStore from "@/store/contentLocaleStore/contentLocaleStore";
-import T from "@/translations";
 import type { CollectionLeafFieldConfig } from "@/types/collection-config";
 import brickHelpers from "@/utils/brick-helpers";
 import {
@@ -21,6 +20,7 @@ import {
 	getDocumentPreviewLabel,
 } from "@/utils/document-table-helpers";
 import ColorCell from "./ColorCell";
+import MediaCell from "./MediaCell";
 
 const DocumentDynamicCell: Component<{
 	column?: string;
@@ -50,51 +50,30 @@ const DocumentDynamicCell: Component<{
 		props.field.type === "datetime" ? props.field : undefined,
 	);
 	const textValue = createMemo(() =>
-		typeof fieldValue() === "string" ? (fieldValue() as string) : undefined,
-	);
-	const datetimeValue = createMemo(() =>
-		typeof fieldValue() === "string" || typeof fieldValue() === "number"
-			? (String(fieldValue()) as string)
-			: null,
-	);
-	const selectValue = createMemo(() => {
-		if (props.field.type !== "select") return null;
-
-		return formatDocumentFieldValue({
+		formatDocumentFieldValue({
 			fieldConfig: props.field,
 			fieldData: fieldData(),
 			contentLocale: contentLocale(),
 			collectionLocalized: props.collectionLocalized,
-		});
+		}),
+	);
+	const datetimeValue = createMemo(() => {
+		const value = fieldValue();
+		return typeof value === "string" || typeof value === "number"
+			? String(value)
+			: null;
 	});
-	const rangeValue = createMemo(() => {
-		if (props.field.type !== "range") return null;
-
-		return formatDocumentFieldValue({
-			fieldConfig: props.field,
-			fieldData: fieldData(),
-			contentLocale: contentLocale(),
-			collectionLocalized: props.collectionLocalized,
-		});
+	const referenceIds = createMemo(() => {
+		const value = fieldValue();
+		if (Array.isArray(value))
+			return value.filter((id): id is number => typeof id === "number");
+		return typeof value === "number" ? [value] : [];
 	});
-	const userFieldRefs = createMemo(() => {
-		if (props.field.type !== "user") return null;
-
-		const relationValues = fieldValue();
-		const values = Array.isArray(relationValues)
-			? relationValues.filter(
-					(value): value is number => typeof value === "number",
-				)
-			: typeof relationValues === "number"
-				? [relationValues]
-				: [];
-		if (values.length === 0) return [];
-
-		return values.flatMap((value) => {
-			const user = findDocumentUserRef(props.refs, value);
-			return user ? [user] : [];
-		});
-	});
+	const users = createMemo(() =>
+		referenceIds().map(
+			(id) => findDocumentUserRef(props.refs, id) ?? { id, username: `#${id}` },
+		),
+	);
 	const relationFieldValues = createMemo(() => {
 		if (props.field.type !== "relation") return null;
 
@@ -111,35 +90,16 @@ const DocumentDynamicCell: Component<{
 				)
 			: [];
 	});
-	const relationFieldRefs = createMemo(() => {
-		const values = relationFieldValues();
-		if (!values?.length) return [];
-
-		const refs = props.refs?.documents;
-		if (!refs) return [];
-
-		return values
-			.map((value) =>
-				refs.find((ref): ref is DocumentRef => {
-					return (
-						isDocumentRef(ref) &&
-						ref.id === value.id &&
-						ref.collectionKey === value.collectionKey
-					);
-				}),
-			)
-			.filter(isDocumentRef);
-	});
 	const relationLabels = createMemo(() => {
 		const values = relationFieldValues();
 		if (!values?.length) return null;
-		const refs = relationFieldRefs();
-
 		return values
 			.map((value) => {
-				const ref = refs.find(
-					(ref) =>
-						ref.id === value.id && ref.collectionKey === value.collectionKey,
+				const ref = props.refs?.documents?.find(
+					(ref): ref is DocumentRef =>
+						isDocumentRef(ref) &&
+						ref.id === value.id &&
+						ref.collectionKey === value.collectionKey,
 				);
 				return getDocumentPreviewLabel({
 					collection: props.collectionsByKey?.get(value.collectionKey),
@@ -160,54 +120,48 @@ const DocumentDynamicCell: Component<{
 	// ----------------------------------
 	// Render
 	return (
-		<Switch fallback={<Table.Text column={props.column} />}>
-			<Match when={fieldData()?.type === "text" ? textValue() : undefined}>
-				{(text) => <Table.Text column={props.column} text={text()} />}
+		<Switch fallback={<Table.Text column={props.column} text={textValue()} />}>
+			<Match when={datetimeField()}>
+				{(field) => (
+					<Table.Date
+						column={props.column}
+						date={datetimeValue()}
+						includeTime={field().time !== false}
+						dateOnly={field().time === false}
+					/>
+				)}
 			</Match>
-			<Match when={fieldData()?.type === "textarea" ? textValue() : undefined}>
-				{(text) => <Table.Text column={props.column} text={text()} />}
-			</Match>
-			<Match when={fieldData()?.type === "datetime"}>
-				<Show when={datetimeField()}>
-					{(field) => (
-						<Table.Date
-							column={props.column}
-							date={datetimeValue()}
-							includeTime={field().time !== false}
-							dateOnly={field().time === false}
-						/>
-					)}
-				</Show>
-			</Match>
-			<Match when={fieldData()?.type === "checkbox"}>
+			<Match when={props.field.type === "checkbox"}>
 				<Table.Pill
 					column={props.column}
-					text={fieldValue() === true ? T()("common.yes") : T()("common.no")}
-					variant="primary-subtle"
+					text={textValue()}
+					variant={fieldValue() === true ? "primary-subtle" : "outline"}
 				/>
 			</Match>
-			<Match when={fieldData()?.type === "select" ? selectValue() : undefined}>
-				{(text) => <Table.Text column={props.column} text={text()} />}
-			</Match>
-			<Match when={fieldData()?.type === "range" ? rangeValue() : undefined}>
-				{(text) => <Table.Text column={props.column} text={text()} />}
-			</Match>
-			<Match when={fieldData()?.type === "user"}>
+			<Match when={props.field.type === "user"}>
 				<TableUserStackCell
 					column={props.column}
-					users={userFieldRefs() ?? []}
+					users={users()}
 					minWidth={200}
 				/>
 			</Match>
-			<Match when={fieldData()?.type === "relation" ? relationLabels() : null}>
-				{(text) => (
-					<Table.Text column={props.column} text={text()} minWidth={220} />
-				)}
+			<Match when={props.field.type === "media"}>
+				<MediaCell
+					column={props.column}
+					ids={referenceIds()}
+					media={props.refs?.media}
+					contentLocale={contentLocale()}
+				/>
 			</Match>
-			<Match when={fieldData()?.type === "color" ? textValue() : undefined}>
-				{(value) => (
-					<ColorCell column={props.column} value={value()} minWidth={160} />
-				)}
+			<Match when={props.field.type === "relation"}>
+				<Table.Text
+					column={props.column}
+					text={relationLabels()}
+					minWidth={220}
+				/>
+			</Match>
+			<Match when={props.field.type === "color"}>
+				<ColorCell column={props.column} value={textValue()} minWidth={160} />
 			</Match>
 		</Switch>
 	);

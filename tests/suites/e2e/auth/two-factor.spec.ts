@@ -19,7 +19,7 @@ test.describe("two-factor authentication", () => {
 		await expect(page).toHaveURL(/\/admin\/two-factor/);
 		//* a full authenticator code sends itself
 		await page
-			.getByRole("textbox", { name: "Authenticator Code" })
+			.getByRole("textbox", { name: "Authenticator code" })
 			.fill(await app.code());
 		await skipPasskeyPrompt(page);
 		await expect(page).toHaveURL(/\/admin$/);
@@ -31,10 +31,10 @@ test.describe("two-factor authentication", () => {
 			.getByRole("button", { name: "Use a recovery code instead" })
 			.click();
 		await page
-			.getByRole("textbox", { name: "Recovery Code" })
+			.getByRole("textbox", { name: "Recovery code" })
 			.fill(recoveryCodes[0] ?? "");
 		await page.getByRole("button", { name: "Verify" }).click();
-		//* "Not Now" earlier keeps the passkey prompt away from this browser for a while
+		//* "Not now" earlier keeps the passkey prompt away from this browser for a while
 		await expect(page).toHaveURL(/\/admin$/);
 	});
 
@@ -67,7 +67,7 @@ test.describe("two-factor authentication", () => {
 		await page.goto("/admin/login");
 		await submitLogin(page, credentials);
 		await expect(
-			page.getByRole("heading", { name: "Set Up Two-Factor Authentication" }),
+			page.getByRole("heading", { name: "Set up two-factor authentication" }),
 		).toBeVisible();
 		//* the key someone types in when they can't scan the QR code, shown in groups of four
 		const key = page.getByRole("button", { name: "Copy key" });
@@ -75,14 +75,14 @@ test.describe("two-factor authentication", () => {
 			((await key.textContent()) ?? "").replaceAll(/\s/g, ""),
 		);
 		await page
-			.getByRole("textbox", { name: "Authenticator Code" })
+			.getByRole("textbox", { name: "Authenticator code" })
 			.fill(await app.code());
 
 		await expect(
-			page.getByRole("heading", { name: "Save Your Recovery Codes" }),
+			page.getByRole("heading", { name: "Save your recovery codes" }),
 		).toBeVisible();
-		await page.getByRole("button", { name: "I've Saved My Codes" }).click();
-		await page.getByRole("button", { name: "Click Again to Continue" }).click();
+		await page.getByRole("button", { name: "I’ve saved my codes" }).click();
+		await page.getByRole("button", { name: "Confirm and continue" }).click();
 		await skipPasskeyPrompt(page);
 		await expect(page).toHaveURL(/\/admin$/);
 	});

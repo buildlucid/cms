@@ -1,6 +1,5 @@
-import { TbOutlineX } from "solid-icons/tb";
 import { type Component, Show } from "solid-js";
-import T from "@/translations";
+import RemoveValueButton from "@/components/SelectMultiple/parts/RemoveValueButton";
 
 /** A language in the translate modal's language select, with its translation status. */
 const TranslateLocaleOption: Component<{
@@ -22,22 +21,7 @@ const TranslateLocaleOption: Component<{
 			</span>
 			<Show when={props.removeValue}>
 				{(removeValue) => (
-					<button
-						type="button"
-						aria-label={`${T()("common.remove")} ${props.label}`}
-						class="ml-auto flex size-5 shrink-0 items-center justify-center rounded-sm text-body opacity-0 transition-all group-hover:opacity-100 hover:bg-danger hover:text-danger-foreground focus:opacity-100 focus-ring"
-						onPointerDown={(event) => {
-							event.preventDefault();
-							event.stopPropagation();
-						}}
-						onClick={(event) => {
-							event.preventDefault();
-							event.stopPropagation();
-							removeValue()();
-						}}
-					>
-						<TbOutlineX size={12} />
-					</button>
+					<RemoveValueButton label={props.label} onRemove={removeValue()} />
 				)}
 			</Show>
 		</span>

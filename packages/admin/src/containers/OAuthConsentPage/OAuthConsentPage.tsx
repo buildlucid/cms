@@ -1,10 +1,8 @@
 import { useParams } from "@solidjs/router";
 import classNames from "classnames";
 import {
-	TbOutlineAlertTriangle,
 	TbOutlineCheck,
 	TbOutlineChevronDown,
-	TbOutlineLock,
 	TbOutlineShieldHalf,
 } from "solid-icons/tb";
 import {
@@ -16,15 +14,19 @@ import {
 	Show,
 	Switch,
 } from "solid-js";
+import Alert from "@/components/Alert/Alert";
+import AuthLoadError from "@/components/AuthShell/parts/AuthLoadError";
 import Button from "@/components/Button/Button";
+import ErrorState from "@/components/ErrorState/ErrorState";
 import IconContainer from "@/components/IconContainer/IconContainer";
 import Pill from "@/components/Pill/Pill";
+import RadioCards from "@/components/RadioCards/RadioCards";
 import Skeleton from "@/components/Skeleton/Skeleton";
 import ThemeLogoIcon from "@/components/ThemeLogoIcon/ThemeLogoIcon";
 import { usePageTitle } from "@/hooks/usePageTitle/usePageTitle";
 import api from "@/services/api";
 import T, { translateAdminCopy } from "@/translations";
-import { LucidError } from "@/utils/error-handling";
+import { LucidError, isInvalidLinkError } from "@/utils/error-handling";
 import mediaUrl from "@/utils/media-url";
 
 const OAuthConsentPage: Component = () => {
@@ -156,24 +158,28 @@ const OAuthConsentPage: Component = () => {
 			</Match>
 
 			{/* Invalid, expired or completed request */}
+			<Match when={request.isError && !isInvalidLinkError(request.error)}>
+				<AuthLoadError onRetry={() => request.refetch()} />
+			</Match>
 			<Match when={request.isError}>
-				<div class="mx-auto w-full max-w-md">
-					<div class="rounded-xl border border-border bg-card p-6 text-center shadow-floating sm:p-8">
-						<h1 class="text-base! tracking-normal!">
-							{invalidScopeRequest()
-								? T()("oauth.consent.error.scopes.title")
-								: T()("oauth.consent.error.title")}
-						</h1>
-						<p class="mx-auto mt-1.5 max-w-sm text-sm">
-							{invalidScopeRequest()
-								? T()("oauth.consent.error.scopes.description")
-								: T()("oauth.consent.error.description")}
-						</p>
-						<p class="mx-auto mt-4 max-w-xs border-t border-border pt-4 text-xs text-muted">
+				<ErrorState
+					headingLevel={1}
+					title={
+						invalidScopeRequest()
+							? T()("oauth.consent.error.scopes.title")
+							: T()("oauth.consent.error.title")
+					}
+					description={
+						invalidScopeRequest()
+							? T()("oauth.consent.error.scopes.description")
+							: T()("oauth.consent.error.description")
+					}
+					actions={
+						<p class="max-w-sm text-sm">
 							{T()("oauth.consent.error.next.step")}
 						</p>
-					</div>
-				</div>
+					}
+				/>
 			</Match>
 
 			{/* Consent request */}
@@ -189,7 +195,7 @@ const OAuthConsentPage: Component = () => {
 									{(logo) => (
 										<>
 											<span class="h-px w-7 bg-border" aria-hidden="true" />
-											<IconContainer class="overflow-hidden bg-white!">
+											<IconContainer theme="logo">
 												<img
 													src={mediaUrl(logo(), "thumbnail-small")}
 													alt={T()("oauth.consent.client.logo.alt", {
@@ -202,19 +208,19 @@ const OAuthConsentPage: Component = () => {
 									)}
 								</Show>
 							</div>
-							<h1 class="mx-auto max-w-lg text-lg! tracking-normal! sm:text-xl!">
+							<h1 class="mx-auto max-w-lg text-lg text-balance wrap-anywhere sm:text-xl">
 								{T()("oauth.consent.application.request", {
 									name: authorization().clientName,
 								})}
 							</h1>
 						</header>
 
-						<div class="overflow-hidden rounded-xl border border-border bg-card shadow-[0_16px_60px_rgba(0,0,0,0.22)]">
+						<div class="overflow-hidden rounded-xl border border-border bg-card shadow-raised wrap-anywhere">
 							{/* Application identity */}
 							<section class="border-b border-border p-4">
 								<div class="flex items-start justify-between gap-3">
 									<div class="min-w-0">
-										<h2 class="truncate text-sm font-semibold">
+										<h2 class="text-sm font-semibold">
 											{authorization().clientName}
 										</h2>
 										<p class="mt-0.5 text-xs">
@@ -239,124 +245,51 @@ const OAuthConsentPage: Component = () => {
 							{/* Connection identity */}
 							<section class="border-b border-border p-4">
 								<div class="mb-3">
-									<h2 class="mb-0.5 text-sm font-semibold">
+									<h2
+										id="oauth-identity-title"
+										class="mb-0.5 text-sm font-semibold"
+									>
 										{T()("oauth.consent.principal.title")}
 									</h2>
 									<p class="text-xs">
 										{T()("oauth.consent.principal.description")}
 									</p>
 								</div>
-								<fieldset
-									class={classNames("m-0 grid min-w-0 gap-2.5 border-0 p-0", {
-										"sm:grid-cols-2": authorization().canConnectAsSystem,
-									})}
-								>
-									<legend class="sr-only">
-										{T()("oauth.consent.principal.title")}
-									</legend>
-									<button
-										type="button"
-										aria-pressed={principalType() === "user" ? "true" : "false"}
-										class={classNames(
-											"group relative rounded-md border p-3 pr-8 text-left transition-colors focus-ring",
-											{
-												"border-primary-low-border bg-primary-low":
-													principalType() === "user",
-												"border-border bg-input/40 hover:bg-input":
-													principalType() !== "user",
-											},
-										)}
-										onClick={() => setPrincipalType("user")}
-									>
-										<span class="block min-w-0">
-											<strong class="block text-xs font-semibold text-title">
-												{T()("oauth.consent.connect.as.me")}
-											</strong>
-											<span class="mt-0.5 block text-2xs leading-4 text-body">
-												{T()("oauth.consent.connect.as.me.description")}
-											</span>
-										</span>
-										<span
-											class={classNames(
-												"absolute right-2.5 top-2.5 grid size-4 place-items-center rounded-full border",
-												{
-													"border-primary bg-primary text-primary-foreground":
-														principalType() === "user",
-													"border-border text-transparent":
-														principalType() !== "user",
-												},
-											)}
-										>
-											<TbOutlineCheck class="size-2" />
-										</span>
-									</button>
-
-									<Show when={authorization().canConnectAsSystem}>
-										<button
-											type="button"
-											aria-pressed={
-												principalType() === "system" ? "true" : "false"
-											}
-											class={classNames(
-												"group relative rounded-md border p-3 pr-8 text-left transition-colors focus-ring",
-												{
-													"border-primary-low-border bg-primary-low":
-														principalType() === "system",
-													"border-border bg-input/40 hover:bg-input":
-														principalType() !== "system",
-												},
-											)}
-											onClick={() => setPrincipalType("system")}
-										>
-											<span class="block min-w-0">
-												<strong class="block text-xs font-semibold text-title">
-													{T()("oauth.consent.connect.as.system")}
-												</strong>
-												<span class="mt-0.5 block text-2xs leading-4 text-body">
-													{T()("oauth.consent.connect.as.system.description")}
-												</span>
-											</span>
-											<span
-												class={classNames(
-													"absolute right-2.5 top-2.5 grid size-4 place-items-center rounded-full border",
-													{
-														"border-primary bg-primary text-primary-foreground":
-															principalType() === "system",
-														"border-border text-transparent":
-															principalType() !== "system",
-													},
-												)}
-											>
-												<TbOutlineCheck class="size-2" />
-											</span>
-										</button>
-									</Show>
-								</fieldset>
-
-								<div
-									class={classNames(
-										"mt-2.5 flex items-start gap-2 rounded-md border px-3 py-2",
+								<RadioCards<"user" | "system">
+									id="oauth-identity"
+									aria-labelledby="oauth-identity-title"
+									value={principalType()}
+									onChange={setPrincipalType}
+									columns={authorization().canConnectAsSystem ? 2 : 1}
+									options={[
 										{
-											"border-border bg-input/40": principalType() === "user",
-											"border-warning-low-border bg-warning-low":
-												principalType() === "system",
+											value: "user",
+											label: T()("oauth.consent.connect.as.me"),
+											description: T()(
+												"oauth.consent.connect.as.me.description",
+											),
 										},
-									)}
+										...(authorization().canConnectAsSystem
+											? [
+													{
+														value: "system" as const,
+														label: T()("oauth.consent.connect.as.system"),
+														description: T()(
+															"oauth.consent.connect.as.system.description",
+														),
+													},
+												]
+											: []),
+									]}
+								/>
+								<Alert
+									class="mt-3"
+									variant={principalType() === "system" ? "warning" : "info"}
 								>
-									<Show
-										when={principalType() === "system"}
-										fallback={
-											<TbOutlineLock class="mt-0.75 size-2.5 shrink-0 text-primary" />
-										}
-									>
-										<TbOutlineAlertTriangle class="mt-0.75 size-2.5 shrink-0 text-warning-low-foreground" />
-									</Show>
-									<p class="m-0 text-3xs leading-4">
-										{principalType() === "system"
-											? T()("oauth.consent.system.warning")
-											: T()("oauth.consent.user.notice")}
-									</p>
-								</div>
+									{principalType() === "system"
+										? T()("oauth.consent.system.warning")
+										: T()("oauth.consent.user.notice")}
+								</Alert>
 							</section>
 
 							{/* Permissions */}
@@ -372,47 +305,46 @@ const OAuthConsentPage: Component = () => {
 									</p>
 								</div>
 								<Show when={unavailableScopes().length > 0}>
-									<div class="mb-2.5 rounded-md border border-warning-low-border bg-warning-low px-3 py-2">
-										<div class="flex items-start gap-2">
-											<TbOutlineAlertTriangle class="mt-0.75 size-2.5 shrink-0 text-warning-low-foreground" />
-											<button
-												type="button"
-												class="flex min-w-0 flex-1 items-start justify-between gap-2 rounded-sm text-left hover:text-title! focus-ring"
-												aria-expanded={
-													unavailableScopesOpen() ? "true" : "false"
-												}
-												aria-controls="unavailable-oauth-scopes"
-												onClick={() =>
-													setUnavailableScopesOpen(!unavailableScopesOpen())
-												}
-											>
-												<span class="text-3xs leading-4">
-													{T()(
-														unavailableScopes().length === 1
-															? "oauth.consent.scopes.reduced"
-															: "oauth.consent.scopes.reduced.multiple",
-														{
-															count: unavailableScopes().length,
-														},
-													)}
-												</span>
-												<TbOutlineChevronDown
-													class={classNames(
-														"mt-1 size-2 shrink-0 text-warning-low-foreground transition-transform",
-														{ "rotate-180": unavailableScopesOpen() },
-													)}
-												/>
-											</button>
-										</div>
+									<Alert class="mb-3" variant="warning">
+										<button
+											type="button"
+											class="flex min-h-6 w-full items-start justify-between gap-2 rounded-sm text-start hover:text-title focus-ring"
+											aria-expanded={unavailableScopesOpen() ? "true" : "false"}
+											aria-controls={
+												unavailableScopesOpen()
+													? "unavailable-oauth-scopes"
+													: undefined
+											}
+											onClick={() =>
+												setUnavailableScopesOpen(!unavailableScopesOpen())
+											}
+										>
+											<span class="text-xs">
+												{T()(
+													unavailableScopes().length === 1
+														? "oauth.consent.scopes.reduced"
+														: "oauth.consent.scopes.reduced.multiple",
+													{
+														count: unavailableScopes().length,
+													},
+												)}
+											</span>
+											<TbOutlineChevronDown
+												class={classNames(
+													"mt-1 size-2 shrink-0 text-warning-low-foreground",
+													{ "rotate-180": unavailableScopesOpen() },
+												)}
+											/>
+										</button>
 										<Show when={unavailableScopesOpen()}>
 											<ul
 												id="unavailable-oauth-scopes"
-												class="mt-1 ml-4.5 flex flex-wrap gap-x-1.5 gap-y-0 rounded-md border border-border bg-background px-2 py-1"
+												class="mt-2 flex flex-wrap gap-x-1.5 gap-y-0 rounded-md border border-border bg-background px-2 py-1"
 											>
 												<For each={unavailableScopes()}>
 													{(scope) => (
-														<li class="font-mono! text-[9px]! leading-3! tracking-normal! text-body">
-															<code class="font-mono text-[9px] leading-3 text-body">
+														<li class="min-w-0">
+															<code class="font-mono text-xs text-subtitle wrap-anywhere">
 																{scope}
 															</code>
 														</li>
@@ -420,14 +352,14 @@ const OAuthConsentPage: Component = () => {
 												</For>
 											</ul>
 										</Show>
-									</div>
+									</Alert>
 								</Show>
 
-								<div class="max-h-52 overflow-y-auto rounded-md border border-border scrollbar">
+								<div class="rounded-md border border-border">
 									<For each={scopeGroups()}>
 										{(group) => (
 											<div class="border-b border-border p-3 last:border-b-0">
-												<h3 class="mb-1.5 text-2xs font-semibold text-title">
+												<h3 class="mb-2 text-ui font-semibold text-title">
 													{translateAdminCopy(group.details.label)}
 												</h3>
 												<ul class="space-y-1.5">
@@ -435,15 +367,15 @@ const OAuthConsentPage: Component = () => {
 														{(scope) => (
 															<li class="flex items-center gap-2">
 																<span class="grid size-3.5 shrink-0 place-items-center rounded-full bg-primary-low text-primary-low-foreground">
-																	<TbOutlineCheck class="size-1.5" />
+																	<TbOutlineCheck class="size-2" />
 																</span>
 																<span class="min-w-0">
-																	<strong class="block text-2xs font-medium leading-4 text-subtitle">
+																	<strong class="block text-ui font-medium leading-4 text-subtitle">
 																		{translateAdminCopy(scope.details.label)}
 																	</strong>
 																	<Show when={scope.details.description}>
 																		{(description) => (
-																			<span class="block text-3xs leading-4 text-body">
+																			<span class="block text-xs text-body">
 																				{translateAdminCopy(description())}
 																			</span>
 																		)}
@@ -465,16 +397,16 @@ const OAuthConsentPage: Component = () => {
 							</section>
 
 							{/* Actions */}
-							<footer class="flex flex-col-reverse gap-3 bg-input/20 p-4 lg:flex-row lg:items-center lg:justify-between">
+							<footer class="flex flex-col gap-4 bg-input/20 p-4 lg:flex-row lg:items-center lg:justify-between">
 								<div class="flex max-w-xs items-start gap-2">
-									<TbOutlineShieldHalf class="mt-0.75 size-2.5 shrink-0 text-muted" />
-									<p class="m-0 text-3xs leading-4 text-muted">
+									<TbOutlineShieldHalf class="mt-0.5 size-3 shrink-0 text-muted" />
+									<p class="m-0 text-xs text-muted">
 										{T()("oauth.consent.security.notice", {
 											hostname: clientHostname(),
 										})}
 									</p>
 								</div>
-								<div class="flex shrink-0 items-center justify-start gap-2 lg:justify-end">
+								<div class="flex shrink-0 flex-wrap items-center justify-start gap-2 lg:justify-end">
 									<Button
 										type="button"
 										variant="outline"
@@ -499,12 +431,9 @@ const OAuthConsentPage: Component = () => {
 						</div>
 
 						<Show when={complete.action.isError}>
-							<div class="mt-2.5 rounded-md border border-danger-low-border bg-danger-low px-3 py-2">
-								<p class="m-0 text-xs text-danger-low-foreground">
-									{complete.errors()?.message ??
-										T()("oauth.consent.error.description")}
-								</p>
-							</div>
+							<Alert class="mt-3" variant="danger">
+								{complete.errors()?.message ?? T()("errors.generic.message")}
+							</Alert>
 						</Show>
 					</div>
 				)}

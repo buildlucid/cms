@@ -1,8 +1,8 @@
 import type { JSX } from "@solidjs/web";
 import classNames from "classnames";
 import { type Component, useContext } from "solid-js";
+import DialogCloseButton from "@/components/DialogCloseButton/DialogCloseButton";
 import { DrawerContext } from "../DrawerContext";
-import { DrawerCloseButton } from "./DrawerCloseButton";
 
 export interface DrawerHeaderProps {
 	/** Turn off when tabs sit directly below, as they draw their own border. @default true */
@@ -28,9 +28,9 @@ export const DrawerHeader: Component<DrawerHeaderProps> = (props) => {
 			class={classNames(
 				"relative",
 				{
-					"mb-4 border-b border-border": props.border ?? true,
+					"mb-4 border-b border-line": props.border ?? true,
 					"mx-4 py-4": padding() === "sm",
-					"mx-4 md:mx-6 py-4 md:pt-5": padding() === "md",
+					"mx-4 md:mx-6 py-4 md:py-5": padding() === "md",
 				},
 				props.class,
 			)}
@@ -43,7 +43,7 @@ export const DrawerHeader: Component<DrawerHeaderProps> = (props) => {
 					"top-4 md:top-5": padding() === "md",
 				})}
 			>
-				<DrawerCloseButton />
+				<DialogCloseButton />
 			</div>
 		</div>
 	);

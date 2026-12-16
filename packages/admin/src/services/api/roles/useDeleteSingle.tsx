@@ -28,7 +28,6 @@ const useDeleteSingle = (props: UseDeleteProps) => {
 		mutationFn: deleteSingleReq,
 		getSuccessToast: () => ({
 			title: T()("toasts.roles.deleted.title"),
-			message: T()("toasts.roles.deleted.message"),
 		}),
 		invalidates: [queryKeys.roles.list(), queryKeys.roles.detail()],
 		onSuccess: props.onSuccess,

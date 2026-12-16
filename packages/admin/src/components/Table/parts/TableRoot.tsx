@@ -11,14 +11,17 @@ import {
 	Repeat,
 	Show,
 } from "solid-js";
+import { useReorderDrag } from "@/components/DragDrop/useReorderDrag";
 import TableColumnToggle from "@/components/Table/parts/TableColumnToggle";
 import TableHeaderCell from "@/components/Table/parts/TableHeaderCell";
 import TableLoadingRow from "@/components/Table/parts/TableLoadingRow";
-import TableSelectAction, {
-	type TableSelectActionItem,
-} from "@/components/Table/parts/TableSelectAction";
+import TableSelectAction from "@/components/Table/parts/TableSelectAction";
 import TableSelectionCell from "@/components/Table/parts/TableSelectionCell";
 import { readRowHeight, rememberRowHeight } from "@/components/Table/rowHeight";
+import {
+	tableSelectionActions,
+	type TableSelectionProps,
+} from "@/components/Table/selection";
 import {
 	type TableColumn,
 	TableContext,
@@ -28,20 +31,23 @@ import {
 	type TableVariant,
 } from "@/components/Table/TableContext";
 import type { QueryStateResponse } from "@/hooks/useQueryState/useQueryState";
-import type {
-	TableRowId,
-	TableSelection,
-} from "@/hooks/useTableSelection/useTableSelection";
+import type { TableRowId } from "@/hooks/useTableSelection/useTableSelection";
 import useUserPreference from "@/hooks/useUserPreference/useUserPreference";
 import userPreferencesStore from "@/store/userPreferencesStore/userPreferencesStore";
+import T from "@/translations";
+import { prefersReducedMotion } from "@/utils/motion";
 
-export interface TableRootProps<TRow extends { id: TableRowId }> {
+export interface TableRootProps<
+	TRow extends { id: TableRowId },
+> extends TableSelectionProps<TRow> {
 	/** Unique ID used to remember hidden columns and scroll position. */
 	id: string;
 	rowCount: number;
 	/** The rows, in render order. Required for selection. */
 	data?: readonly TRow[];
 	columns: TableColumn[];
+	/** Adds a header menu with these actions above any column choices. */
+	menuItems?: JSX.Element;
 	/** Required for sortable columns. */
 	queryState?: QueryStateResponse;
 	/**
@@ -54,26 +60,11 @@ export interface TableRootProps<TRow extends { id: TableRowId }> {
 	/** Fallback loading height in rows when no parent height is available. @default 5 */
 	loadingRows?: number;
 	caption?: string;
-	/** Turns on row checkboxes when an action can take the selected rows. Requires `data`. */
-	selection?: TableSelection<TRow>;
-	/** Set to false to turn selection off, eg. while reordering. */
-	selectable?: boolean;
-	selectActions?: TableSelectActionItem<TRow>[];
 	/** @default "md" */
 	padding?: TablePadding;
-	/** @default "primary" */
+	/** Use `secondary` in a drawer panel and `contained` inside an existing card. @default "primary" */
 	variant?: TableVariant;
-	/** Shows a restore action for selected rows. Requires `onRestoreRows`. */
-	allowRestore?: boolean;
-	/** Shows a delete action for selected rows. Requires `onDeleteRows`. */
-	allowDelete?: boolean;
-	/** Shows a permanent delete action for selected rows. Requires `onDeletePermanentlyRows`. */
-	allowDeletePermanently?: boolean;
-	/** Receives the selected rows, including ones on other pages. */
-	onDeleteRows?: (_rows: TRow[]) => Promise<void>;
-	onRestoreRows?: (_rows: TRow[]) => Promise<void>;
-	onDeletePermanentlyRows?: (_rows: TRow[]) => Promise<void>;
-	/** Adds drag handles for reordering rows. Requires `onReorder`. */
+	/** Adds handles to reorder rows by touch, keyboard or drag. Requires `onReorder`. */
 	reorderable?: boolean;
 	onReorder?: (
 		_dragIndex: number,
@@ -86,7 +77,7 @@ export interface TableRootProps<TRow extends { id: TableRowId }> {
 
 const tableScrollPositions = new Map<string, number>();
 /** Header height including its border, reserved above loading rows. */
-const HEADER_HEIGHT = 37;
+const HEADER_HEIGHT = 41;
 //* only one table can own the shared selection bar
 const [selectionOwner, setSelectionOwner] = createSignal<symbol>();
 
@@ -94,10 +85,15 @@ const [selectionOwner, setSelectionOwner] = createSignal<symbol>();
 const TableRoot = <TRow extends { id: TableRowId }>(
 	props: TableRootProps<TRow>,
 ): JSX.Element => {
+	// ----------------------------------------
+	// State & Hooks
+	const [scrollable, setScrollable] = createSignal(false);
+	const [moreColumns, setMoreColumns] = createSignal(false);
 	let overflowRef: HTMLDivElement | undefined;
 	let bodyRef: HTMLTableSectionElement | undefined;
 
 	const selectionKey = Symbol();
+	const reorder = useReorderDrag();
 	const [dragIndex, setDragIndex] = createSignal<number | null>(null);
 	const [dropTargetIndex, setDropTargetIndex] = createSignal<number | null>(
 		null,
@@ -108,33 +104,59 @@ const TableRoot = <TRow extends { id: TableRowId }>(
 			userPreferencesStore.setHiddenTableColumns(props.id, value),
 		defaultValue: () => [],
 	});
-	const include = createMemo(() => {
+
+	// ----------------------------------------
+	// Memos
+	const canScroll = () => scrollable() && !props.loading;
+	//* Control columns stay visible, including a drawer's row selector.
+	const canHideColumn = (column: TableColumn) =>
+		!!column.label && !column.hideLabel;
+	const hiddenColumnKeys = createMemo(() => {
 		const hidden = new Set(hiddenColumns());
-		return props.columns.map((column) => !hidden.has(column.key));
+		for (const column of props.columns) {
+			if (!canHideColumn(column)) hidden.delete(column.key);
+		}
+		//* A saved preference can hide every field when the columns change between views.
+		const fields = props.columns.filter(canHideColumn);
+		if (fields[0] && fields.every((field) => hidden.has(field.key))) {
+			hidden.delete(fields[0].key);
+		}
+		return hidden;
+	});
+	const toggleableColumns = createMemo(() =>
+		props.columns.flatMap((column, index) => {
+			if (!canHideColumn(column)) return [];
+			return [
+				{
+					index,
+					label: column.label,
+					icon: column.icon,
+					include: !hiddenColumnKeys().has(column.key),
+				},
+			];
+		}),
+	);
+	const onlyVisibleColumn = createMemo(() => {
+		const visible = toggleableColumns().filter((column) => column.include);
+		return visible.length === 1 ? visible[0]?.index : undefined;
 	});
 
 	// ----------------------------------------
 	// Functions
 	const toggleInclude = (index: number) => {
-		const isOnlyOne = include().filter((i) => i).length === 1;
-		if (isOnlyOne && include()[index]) {
-			return;
-		}
-
 		const columnKey = props.columns[index]?.key;
-		if (!columnKey) return;
+		if (!columnKey || index === onlyVisibleColumn()) return;
 
 		const nextHidden = new Set(hiddenColumns());
 		if (nextHidden.has(columnKey)) nextHidden.delete(columnKey);
 		else nextHidden.add(columnKey);
 		setHiddenColumns(Array.from(nextHidden));
 	};
-	const setOverflowState = () => {
-		if (overflowRef && overflowRef.scrollWidth > overflowRef.clientWidth) {
-			overflowRef.setAttribute("data-overflowing", "true");
-		} else {
-			overflowRef?.setAttribute("data-overflowing", "false");
-		}
+	const updateOverflow = () => {
+		if (!overflowRef) return;
+		const distance = overflowRef.scrollWidth - overflowRef.clientWidth;
+		setScrollable(distance > 1);
+		setMoreColumns(distance - Math.abs(overflowRef.scrollLeft) > 1);
 	};
 	const restoreScrollPosition = (id: string) => {
 		const scrollLeft = tableScrollPositions.get(id);
@@ -144,7 +166,6 @@ const TableRoot = <TRow extends { id: TableRowId }>(
 			if (!overflowRef) return;
 
 			overflowRef.scrollLeft = scrollLeft;
-			setOverflowState();
 		});
 	};
 
@@ -158,36 +179,28 @@ const TableRoot = <TRow extends { id: TableRowId }>(
 
 	// ----------------------------------------
 	// Row Reorder
-	const rowReorderEnabled = createMemo(() => props.reorderable ?? false);
-	const onRowDragStart = (index: number, e: DragEvent) => {
-		if (!rowReorderEnabled()) return;
-		e.stopPropagation();
-		if (e.dataTransfer) {
-			const dragImage = document.createElement("canvas");
-			dragImage.width = 1;
-			dragImage.height = 1;
-			e.dataTransfer.effectAllowed = "move";
-			e.dataTransfer.setData("text/plain", `${index}`);
-			e.dataTransfer.setDragImage(dragImage, 0, 0);
-		}
-		setDragIndex(index);
-		setDropTargetIndex(index);
+	const rowReorderEnabled = createMemo(
+		() => props.rowCount > 1 && !!props.reorderable && !!props.onReorder,
+	);
+	const onRowPointerDown = (index: number, event: PointerEvent) => {
+		if (!rowReorderEnabled() || !bodyRef) return;
+		reorder(event, {
+			onStart: () => {
+				setDragIndex(index);
+				setDropTargetIndex(index);
+			},
+			onEnd: onRowDragEnd,
+			root: bodyRef,
+			selector: "[data-reorder-index]",
+			onTarget: (row) =>
+				setDropTargetIndex(row ? Number(row.dataset.reorderIndex) : null),
+		});
 	};
-	const onRowDragEnter = (index: number, e: DragEvent) => {
-		if (dragIndex() === null) return;
-		e.preventDefault();
-		setDropTargetIndex(index);
-	};
-	const onRowDragOver = (e: DragEvent) => {
-		if (dragIndex() === null) return;
-		e.preventDefault();
-	};
-	const onRowDragEnd = (e: DragEvent) => {
-		e.preventDefault();
+	const onRowDragEnd = (dropped: boolean) => {
 		const from = dragIndex();
 		const to = dropTargetIndex();
 
-		if (from === null || to === null || from === to) {
+		if (!dropped || from === null || to === null || from === to) {
 			setDragIndex(null);
 			setDropTargetIndex(null);
 			return;
@@ -201,7 +214,7 @@ const TableRoot = <TRow extends { id: TableRowId }>(
 			flush();
 		};
 
-		if ("startViewTransition" in document) {
+		if ("startViewTransition" in document && !prefersReducedMotion()) {
 			document.startViewTransition(updateRows);
 			return;
 		}
@@ -213,29 +226,34 @@ const TableRoot = <TRow extends { id: TableRowId }>(
 		get enabled() {
 			return rowReorderEnabled();
 		},
+		get count() {
+			return props.rowCount;
+		},
+		move: (from, to) => {
+			void props.onReorder?.(from, to);
+			queueMicrotask(() => {
+				bodyRef?.rows[to]
+					?.querySelector<HTMLElement>("[data-reorder-handle]")
+					?.focus();
+			});
+		},
 		get draggingIndex() {
 			return dragIndex();
 		},
 		get dropTargetIndex() {
 			return dropTargetIndex();
 		},
-		onDragStart: onRowDragStart,
-		onDragEnd: onRowDragEnd,
-		onDragEnter: onRowDragEnter,
-		onDragOver: onRowDragOver,
+		onPointerDown: onRowPointerDown,
 	};
 
 	// ----------------------------------------
 	// Memos
+	const actions = createMemo(() => tableSelectionActions(props));
 	const isSelectable = createMemo(
 		() =>
 			props.selectable !== false &&
 			props.selection !== undefined &&
-			((props.allowRestore === true && props.onRestoreRows !== undefined) ||
-				(props.allowDelete === true && props.onDeleteRows !== undefined) ||
-				(props.allowDeletePermanently === true &&
-					props.onDeletePermanentlyRows !== undefined) ||
-				(props.selectActions?.length ?? 0) > 0),
+			actions().length > 0,
 	);
 	const padding = createMemo<TablePadding>(() => props.padding ?? "md");
 	const allSelected = createMemo(() => {
@@ -243,17 +261,12 @@ const TableRoot = <TRow extends { id: TableRowId }>(
 		if (!selection || !props.data?.length) return false;
 		return props.data.every((row) => selection.isSelected(row));
 	});
+	const partiallySelected = createMemo(
+		() =>
+			!allSelected() &&
+			props.data?.some((row) => props.selection?.isSelected(row)),
+	);
 	const selectedCount = createMemo(() => props.selection?.count() ?? 0);
-	const includeRows = createMemo(() => {
-		return props.columns.map((h, i) => {
-			return {
-				index: i,
-				label: h.label,
-				include: include()[i],
-			};
-		});
-	});
-	const hiddenColumnKeys = createMemo(() => new Set(hiddenColumns()));
 	const loadingRowHeight = createMemo(() => readRowHeight(props.id));
 	//* enough rows to fill the screen, as the table clips the ones that don't fit
 	const loadingRowCount = createMemo(() =>
@@ -281,20 +294,6 @@ const TableRoot = <TRow extends { id: TableRowId }>(
 
 	// ----------------------------------------
 	// Effects
-	onSettled(() => {
-		window.addEventListener("resize", setOverflowState);
-		return () => window.removeEventListener("resize", setOverflowState);
-	});
-	//* new rows may change whether the table overflows
-	createEffect(
-		() => {
-			props.data;
-			props.rowCount;
-		},
-		() => {
-			setOverflowState();
-		},
-	);
 	createEffect(
 		() => [props.id, props.rowCount, props.loading] as const,
 		([id]) => {
@@ -304,9 +303,10 @@ const TableRoot = <TRow extends { id: TableRowId }>(
 	//* loading rows match the height real rows had, so the lines don't move when
 	//* data lands. Watched for size, as cells can fill in after their rows render
 	onSettled(() => {
-		if (!bodyRef) return;
+		if (!bodyRef || !overflowRef) return;
 
 		const observer = new ResizeObserver(() => {
+			updateOverflow();
 			if (props.loading || props.rowCount === 0 || !bodyRef) return;
 
 			const heights = Array.from(
@@ -318,6 +318,7 @@ const TableRoot = <TRow extends { id: TableRowId }>(
 			}
 		});
 		observer.observe(bodyRef);
+		observer.observe(overflowRef);
 		return () => observer.disconnect();
 	});
 	createEffect(
@@ -352,13 +353,19 @@ const TableRoot = <TRow extends { id: TableRowId }>(
 			{/* Table */}
 			<div
 				data-table
+				data-more-columns={moreColumns() && !props.loading ? "true" : undefined}
+				role={canScroll() ? "group" : undefined}
+				tabindex={canScroll() ? 0 : undefined}
+				aria-label={
+					canScroll() ? (props.caption ?? T()("tables.scroll")) : undefined
+				}
 				class={classNames(
-					"w-full scrollbar",
+					"w-full scrollbar focus-ring-inset",
 					{
 						"overflow-x-auto": !props.loading,
 						//* fills the room its parent has and clips the loading rows, which sit out of flow
 						"relative flex-1 basis-0 overflow-hidden": props.loading,
-						"border-y border-border bg-card": props.variant === "contained",
+						"bg-card": props.variant === "contained",
 					},
 					props.class,
 				)}
@@ -368,30 +375,49 @@ const TableRoot = <TRow extends { id: TableRowId }>(
 						: undefined,
 				}}
 				ref={overflowRef}
+				onFocusIn={({ target }) => {
+					//* Browsers can leave a focused cell behind the pinned actions if it is partly visible.
+					if (!canScroll() || !(target instanceof HTMLElement)) return;
+					if (
+						!target.matches(":focus-visible") ||
+						!target.closest("th:not(.table-actions),td:not(.table-actions)")
+					)
+						return;
+					target.scrollIntoView({ inline: "nearest", block: "nearest" });
+				}}
 				onScroll={() => {
 					if (!overflowRef) return;
 					tableScrollPositions.set(props.id, overflowRef.scrollLeft);
+					updateOverflow();
 				}}
 			>
 				<table
-					class={classNames("w-full table h-auto border-collapse", {
-						"absolute inset-x-0 top-0": props.loading,
-					})}
+					class={classNames(
+						"w-full table h-auto border-separate border-spacing-0",
+						{
+							"absolute inset-x-0 top-0": props.loading,
+						},
+					)}
 				>
 					<Show when={props.caption}>
-						<div class="caption-bottom border-t-primary border-t-2 border-b border-b-border bg-input text-title py-2 text-sm">
+						<caption class="caption-bottom border-t border-line p-3 text-start text-ui text-body">
 							{props.caption}
-						</div>
+						</caption>
 					</Show>
 					<thead>
 						<tr>
 							<Show when={rowReorderEnabled()}>
-								<TableHeaderCell class="w-10" />
+								<TableHeaderCell
+									class="w-10"
+									hideLabel
+									label={T()("common.change.order")}
+								/>
 							</Show>
 							<Show when={isSelectable()}>
 								<TableSelectionCell
 									type="th"
 									value={allSelected()}
+									indeterminate={partiallySelected()}
 									onChange={onSelectChange}
 								/>
 							</Show>
@@ -400,6 +426,7 @@ const TableRoot = <TRow extends { id: TableRowId }>(
 									<TableHeaderCell
 										column={head().key}
 										label={head().label}
+										hideLabel={head().hideLabel}
 										icon={head().icon}
 										queryState={props.queryState}
 										width={head().width}
@@ -408,9 +435,14 @@ const TableRoot = <TRow extends { id: TableRowId }>(
 									/>
 								)}
 							</For>
-							<TableHeaderCell class="text-right right-0">
+							<TableHeaderCell class="table-actions">
 								<TableColumnToggle
-									columns={includeRows() || []}
+									columns={toggleableColumns()}
+									onlyVisible={onlyVisibleColumn()}
+									//* Menu items need the open panel's context. Don't build them to check for a slot.
+									renderMenuItems={
+										"menuItems" in props ? () => props.menuItems : undefined
+									}
 									onToggle={toggleInclude}
 								/>
 							</TableHeaderCell>
@@ -420,6 +452,7 @@ const TableRoot = <TRow extends { id: TableRowId }>(
 						ref={bodyRef}
 						class={classNames("transition-opacity", {
 							"list-stale": props.stale && !props.loading,
+							"cursor-grabbing select-none": dragIndex() !== null,
 						})}
 						aria-busy={props.loading || props.stale ? "true" : undefined}
 					>
@@ -442,21 +475,11 @@ const TableRoot = <TRow extends { id: TableRowId }>(
 					</tbody>
 				</table>
 			</div>
-			{/* Select Action */}
-			<TableSelectAction
-				rows={() => props.selection?.rows() ?? []}
-				selectedCount={selectedCount}
-				clear={() => props.selection?.clear()}
-				allowRestore={props.allowRestore ?? false}
-				allowDelete={props.allowDelete ?? false}
-				allowDeletePermanently={props.allowDeletePermanently ?? false}
-				actions={props.selectActions ?? []}
-				callbacks={{
-					delete: props.onDeleteRows,
-					restore: props.onRestoreRows,
-					deletePermanently: props.onDeletePermanentlyRows,
-				}}
-			/>
+			<Show when={isSelectable() && props.selection}>
+				{(selection) => (
+					<TableSelectAction selection={selection()} actions={actions()} />
+				)}
+			</Show>
 		</TableContext>
 	);
 };

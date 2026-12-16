@@ -1,7 +1,6 @@
 import type { JSX } from "@solidjs/web";
 import type { ErrorResult, FieldError } from "@types";
 import classnames from "classnames";
-import { TbOutlineEye, TbOutlineEyeOff } from "solid-icons/tb";
 import {
 	type Component,
 	createMemo,
@@ -9,9 +8,10 @@ import {
 	onSettled,
 	Show,
 } from "solid-js";
+import { fieldFeedback } from "@/components/Field/utils/field-feedback";
 import { FieldFeedback } from "@/components/FieldFeedback/FieldFeedback";
 import { FormLabel } from "@/components/FormLabel/FormLabel";
-import { FormTooltip } from "@/components/FormTooltip/FormTooltip";
+import PasswordVisibilityButton from "@/components/Input/parts/PasswordVisibilityButton";
 
 export const InsetLabelInput: Component<{
 	id: string;
@@ -26,7 +26,7 @@ export const InsetLabelInput: Component<{
 		tooltip?: string;
 	};
 	onBlur?: () => void;
-	/** Focuses the input on mount, which the `autofocus` attribute skips after page load. */
+	/** Focuses the input on mount on devices with a fine pointer. */
 	autofocus?: boolean;
 	onKeyUp?: (_e: KeyboardEvent) => void;
 	autoComplete?: string;
@@ -54,7 +54,8 @@ export const InsetLabelInput: Component<{
 	// ----------------------------------------
 	// Effects
 	onSettled(() => {
-		if (props.autofocus) input?.focus();
+		if (props.autofocus && window.matchMedia("(pointer: fine)").matches)
+			input?.focus();
 	});
 
 	// ----------------------------------------
@@ -62,18 +63,15 @@ export const InsetLabelInput: Component<{
 	return (
 		<div class={"w-full"}>
 			<div
-				class={classnames(
-					"flex flex-col transition-colors relative bg-input rounded-md border border-border",
-					{
-						"focus-field-active": inputFocus(),
-						"border-danger": props.errors?.message !== undefined,
-					},
-				)}
+				class={classnames("field-control relative flex flex-col", {
+					"border-danger": props.errors?.message !== undefined,
+				})}
 			>
 				<FormLabel
 					id={props.id}
 					label={props.copy?.label}
 					description={props.copy?.describedBy}
+					tooltip={props.copy?.tooltip}
 					focused={inputFocus()}
 					required={props.required}
 					theme={"full"}
@@ -84,9 +82,10 @@ export const InsetLabelInput: Component<{
 				<input
 					ref={input}
 					class={classnames(
-						"focus:outline-hidden px-2 text-sm text-subtitle disabled:cursor-not-allowed disabled:opacity-50 bg-transparent pb-2 pt-1 rounded-b-md",
+						"min-w-0 rounded-b-md bg-transparent ps-2.5 pt-1 pb-2 text-sm text-subtitle placeholder:text-muted focus:outline-hidden disabled:cursor-not-allowed disabled:text-muted",
 						{
-							"pr-8": props.type === "password",
+							"pe-9": props.type === "password",
+							"pe-2.5": props.type !== "password",
 							"pt-2": props.copy?.label === undefined,
 						},
 					)}
@@ -99,9 +98,11 @@ export const InsetLabelInput: Component<{
 					value={props.value}
 					onInput={(e) => props.onChange(e.currentTarget.value)}
 					placeholder={props.copy?.placeholder}
-					aria-describedby={
-						props.copy?.describedBy ? `${props.id}-description` : undefined
-					}
+					{...fieldFeedback({
+						id: props.id,
+						description: props.copy?.describedBy,
+						errors: props.errors,
+					})}
 					autocomplete={props.autoComplete}
 					inputmode={props.inputMode}
 					required={props.required}
@@ -114,23 +115,12 @@ export const InsetLabelInput: Component<{
 					}}
 				/>
 				<Show when={props.type === "password"}>
-					<button
-						type="button"
-						class="absolute right-2.5 top-1/2 -translate-y-1/2 text-primary-hover hover:text-primary transition-colors"
-						onClick={() => {
-							setPasswordVisible(!passwordVisible());
-						}}
-						tabindex={-1}
-					>
-						<Show when={passwordVisible()}>
-							<TbOutlineEyeOff size={18} class="text-muted" />
-						</Show>
-						<Show when={!passwordVisible()}>
-							<TbOutlineEye size={18} class="text-muted" />
-						</Show>
-					</button>
+					<PasswordVisibilityButton
+						visible={passwordVisible()}
+						disabled={props.disabled}
+						onToggle={() => setPasswordVisible(!passwordVisible())}
+					/>
 				</Show>
-				<FormTooltip copy={props.copy?.tooltip} theme={"full"} />
 			</div>
 			<FieldFeedback
 				id={props.id}

@@ -119,11 +119,7 @@ const SendIndexNow: SlotComponent<
 													count: lastSend().urlCount,
 												})}
 												{" · "}
-												<DateText
-													date={lastSend().sentAt}
-													relative
-													class="text-xs"
-												/>
+												<DateText date={lastSend().sentAt} relative />
 											</>
 										)}
 									</Show>

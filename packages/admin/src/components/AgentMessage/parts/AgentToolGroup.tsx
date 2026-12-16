@@ -117,7 +117,7 @@ const AgentToolGroup: Component<{
 					</Show>
 					<TbOutlineChevronRight
 						size={8}
-						class={classnames("shrink-0 transition-transform", {
+						class={classnames("shrink-0", {
 							"rotate-90": expanded(),
 						})}
 					/>

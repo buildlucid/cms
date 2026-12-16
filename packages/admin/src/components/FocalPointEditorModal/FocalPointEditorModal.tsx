@@ -7,7 +7,9 @@ import {
 } from "solid-js";
 import Button from "@/components/Button/Button";
 import Modal from "@/components/Modal/Modal";
+import Slider from "@/components/Slider/Slider";
 import T from "@/translations";
+import { focusPanel } from "@/utils/focus-panel";
 
 export interface FocalPoint {
 	x: number;
@@ -172,7 +174,11 @@ const FocalPointEditorModal: Component<{
 	// ------------------------------
 	// Render
 	return (
-		<Modal.Root open={props.state.open} onOpenChange={props.state.setOpen}>
+		<Modal.Root
+			onOpenAutoFocus={focusPanel}
+			open={props.state.open}
+			onOpenChange={props.state.setOpen}
+		>
 			<Modal.Header>
 				<Modal.Title>{T()("media.focal.point.label")}</Modal.Title>
 				<Modal.Description>
@@ -182,11 +188,11 @@ const FocalPointEditorModal: Component<{
 			<Modal.Body>
 				<div
 					ref={setStage}
-					class="relative flex h-[52vh] max-h-130 min-h-70 w-full items-center justify-center overflow-hidden rounded-md border border-border rectangle-background touch-none"
+					class="relative flex isolate h-[clamp(10rem,37dvh,28rem)] w-full items-center justify-center overflow-hidden rounded-md border border-border rectangle-background touch-none"
 				>
 					<div
 						ref={focalSurfaceRef}
-						class="relative z-20 touch-none"
+						class="relative z-20 cursor-crosshair touch-none"
 						style={focalSurfaceStyle()}
 						onPointerDown={startDrag}
 						onPointerMove={moveDrag}
@@ -228,13 +234,34 @@ const FocalPointEditorModal: Component<{
 						</div>
 					</div>
 				</div>
+				<div class="mt-4 grid gap-3 sm:grid-cols-2 sm:gap-5">
+					<Slider
+						id="focal-point-x"
+						name="focal-point-x"
+						label={T()("media.position.horizontal")}
+						min={0}
+						max={100}
+						step={1}
+						value={[Math.round(draft().x * 100)]}
+						onChange={([x]) => setDraft((point) => ({ ...point, x: x / 100 }))}
+					/>
+					<Slider
+						id="focal-point-y"
+						name="focal-point-y"
+						label={T()("media.position.vertical")}
+						min={0}
+						max={100}
+						step={1}
+						value={[Math.round(draft().y * 100)]}
+						onChange={([y]) => setDraft((point) => ({ ...point, y: y / 100 }))}
+					/>
+				</div>
 			</Modal.Body>
 			<Modal.Footer>
 				<Button
 					type="button"
-					variant="danger-ghost"
+					variant="ghost"
 					size="md"
-					class="self-start"
 					onClick={() => setDraft(CENTER_FOCAL_POINT)}
 				>
 					{T()("common.reset")}

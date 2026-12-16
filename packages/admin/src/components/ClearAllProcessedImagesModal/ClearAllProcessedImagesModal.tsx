@@ -30,6 +30,7 @@ const ClearAllProcessedImagesModal: Component<ClearAllProcessedImagesProps> = (
 			onOpenChange={props.state.setOpen}
 			title={T()("modals.common.clear.all.processed.images.title")}
 			description={T()("modals.common.clear.all.processed.images.description")}
+			confirmLabel={T()("common.clear")}
 			loading={clearAllProcessedImages.action.isPending}
 			error={clearAllProcessedImages.errors()?.message}
 			onConfirm={() => {

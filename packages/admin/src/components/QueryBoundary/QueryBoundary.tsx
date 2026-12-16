@@ -6,6 +6,7 @@ import Button from "@/components/Button/Button";
 import CardState from "@/components/CardState/CardState";
 import EmptyState from "@/components/EmptyState/EmptyState";
 import ErrorState from "@/components/ErrorState/ErrorState";
+import { focusFilterToggle } from "@/components/FilterToggle/FilterToggle";
 import Skeleton from "@/components/Skeleton/Skeleton";
 import StateNote from "@/components/StateNote/StateNote";
 import type { QueryStateResponse } from "@/hooks/useQueryState/useQueryState";
@@ -13,12 +14,17 @@ import T from "@/translations";
 
 /**
  * - `page`: full-size states, centered in the space the content would take.
- * - `inline`: one-line `StateNote`s, for boundaries inside a card.
- * - `card`: `inline`, drawn in a card, for boundaries that stand in for one, such as in an `InfoRow`.
- * - `contained`: taller `CardState`s, for boundaries that fill a card with no heading above them, such as an
- *   `InfoRow.Content` with `padding="none"`.
+ * - `panel`: page states in a bordered panel shared with the content, such as a table in a drawer.
+ * - `inline`: one-line `StateNote`s inside a larger section.
+ * - `card`: a `CardState` in its own frame, replacing a whole section such as a list of cards.
+ * - `contained`: a `CardState` inside an existing frame, such as an `InfoRow.Content` with `padding="none"`.
  */
-export type QueryBoundaryAppearance = "page" | "inline" | "card" | "contained";
+export type QueryBoundaryAppearance =
+	| "page"
+	| "panel"
+	| "inline"
+	| "card"
+	| "contained";
 
 export interface QueryBoundaryProps {
 	loading?: boolean;
@@ -36,7 +42,7 @@ export interface QueryBoundaryProps {
 	 */
 	loadingFallback?: JSX.Element;
 	errorFallback?: JSX.Element;
-	/** For the `inline` and `card` appearances, pass a `StateNote`, and for `contained`, a `CardState`. */
+	/** Use a `StateNote` for `inline`, and a `CardState` for `card` or `contained`. */
 	emptyFallback?: JSX.Element;
 	/** @default "page" */
 	appearance?: QueryBoundaryAppearance;
@@ -57,7 +63,7 @@ export interface QueryBoundaryProps {
  * return (
  * 	<QueryBoundary
  * 		loading={redirects.isLoading}
- * 		error={redirects.isError}
+ * 		error={redirects.isLoadingError}
  * 		empty={redirects.data?.data.length === 0}
  * 		queryState={queryState}
  * 		onRetry={() => redirects.refetch()}
@@ -74,22 +80,24 @@ const QueryBoundary: Component<QueryBoundaryProps> = (props) => {
 	// Functions
 	const filtered = () => props.queryState?.filtersAreDefault() === false;
 	const page = () =>
-		props.appearance === undefined || props.appearance === "page";
-	const contained = () => props.appearance === "contained";
-	/** Picks the value for the current appearance. `card` uses the `inline` one, in a frame. */
+		props.appearance === undefined ||
+		props.appearance === "page" ||
+		props.appearance === "panel";
+	const card = () =>
+		props.appearance === "contained" || props.appearance === "card";
 	const byAppearance = <T,>(
 		values: Record<"page" | "inline" | "contained", () => T>,
-	) => values[page() ? "page" : contained() ? "contained" : "inline"]();
-	const resetFilters = () =>
-		props.onResetFilters
-			? props.onResetFilters()
-			: props.queryState?.resetFilters();
+	) => values[page() ? "page" : card() ? "contained" : "inline"]();
+	const resetFilters = () => {
+		if (props.queryState) focusFilterToggle(props.queryState);
+		if (props.onResetFilters) props.onResetFilters();
+		else props.queryState?.resetFilters();
+	};
 	const frame = (children: JSX.Element) => (
 		<div
 			class={classnames({
 				"flex flex-1 items-center justify-center": page(),
-				"rounded-md border border-border bg-card p-4":
-					props.appearance === "card",
+				"rounded-lg border border-line bg-card": props.appearance === "card",
 			})}
 		>
 			{children}
@@ -103,7 +111,7 @@ const QueryBoundary: Component<QueryBoundaryProps> = (props) => {
 				inline: () => "ghost",
 				contained: () => "outline",
 			})}
-			size={page() || contained() ? "sm" : "xs"}
+			size={page() || card() ? "sm" : "xs"}
 			onClick={onClick}
 		>
 			{label}
@@ -117,7 +125,17 @@ const QueryBoundary: Component<QueryBoundaryProps> = (props) => {
 	// ----------------------------------------
 	// Render
 	return (
-		<div data-query-boundary class={classnames("flex flex-col", props.class)}>
+		<div
+			data-query-boundary
+			class={classnames(
+				"flex min-w-0 flex-col",
+				{
+					"flex-1 overflow-clip rounded-md border border-border bg-card":
+						props.appearance === "panel",
+				},
+				props.class,
+			)}
+		>
 			<Switch fallback={props.children}>
 				<Match when={props.loading}>
 					<Skeleton class="flex flex-1 flex-col">
@@ -128,12 +146,7 @@ const QueryBoundary: Component<QueryBoundaryProps> = (props) => {
 					{frame(
 						props.errorFallback ??
 							byAppearance({
-								page: () => (
-									<ErrorState
-										icon={<TbOutlineAlertTriangle />}
-										actions={retryButton()}
-									/>
-								),
+								page: () => <ErrorState actions={retryButton()} />,
 								inline: () => (
 									<StateNote variant="danger" action={retryButton()}>
 										{T()("states.load.failed")}
@@ -155,7 +168,8 @@ const QueryBoundary: Component<QueryBoundaryProps> = (props) => {
 					{frame(
 						byAppearance({
 							page: () => (
-								<ErrorState
+								<EmptyState
+									icon={<TbOutlineFilterOff />}
 									title={T()("empty.states.results.title")}
 									description={T()("empty.states.results.description")}
 									actions={stateButton(
@@ -195,10 +209,7 @@ const QueryBoundary: Component<QueryBoundaryProps> = (props) => {
 								page: () => <EmptyState />,
 								inline: () => <StateNote>{T()("states.empty")}</StateNote>,
 								contained: () => (
-									<CardState
-										title={T()("empty.states.entries.title")}
-										description={T()("states.empty")}
-									/>
+									<CardState title={T()("empty.states.entries.title")} />
 								),
 							}),
 					)}

@@ -1,6 +1,5 @@
 import type { FieldError, InternalDocumentField } from "@types";
 import classNames from "classnames";
-import { TbOutlineChevronDown } from "solid-icons/tb";
 import {
 	type Accessor,
 	type Component,
@@ -8,10 +7,11 @@ import {
 	createSignal,
 	For,
 	onSettled,
-	Show,
 	untrack,
 } from "solid-js";
 import { FieldErrorBadge } from "@/components/FieldErrorBadge/FieldErrorBadge";
+import { FieldDisclosureIcon } from "@/components/FieldGroup/FieldDisclosureIcon";
+import { FieldGroupLabel } from "@/components/FieldGroup/FieldGroupLabel";
 import { useFieldRenderState } from "@/hooks/useFieldRenderState/useFieldRenderState";
 import userPreferencesStore from "@/store/userPreferencesStore/userPreferencesStore";
 import type { CollectionFieldConfigByType } from "@/types/collection-config";
@@ -53,6 +53,7 @@ export const CollapsibleField: Component<CollapsibleFieldProps> = (props) => {
 	const label = createMemo(() =>
 		helpers.getLocaleValue({
 			value: fieldConfig().details?.label,
+			fallback: fieldConfig().key,
 		}),
 	);
 	const summary = createMemo(() =>
@@ -153,12 +154,11 @@ export const CollapsibleField: Component<CollapsibleFieldProps> = (props) => {
 					"border-danger-low-border": errorCount() > 0,
 				},
 			)}
-			aria-invalid={errorCount() > 0 ? "true" : undefined}
 		>
 			<button
 				type="button"
 				class={classNames(
-					"w-full cursor-pointer bg-input px-3 py-2.5 text-left transition-colors hover:bg-card-hover focus-ring-inset flex justify-between items-center gap-3",
+					"field-group-header cursor-pointer text-start transition-colors hover:bg-card-hover focus-ring-inset",
 					{
 						"bg-linear-to-r from-danger-low to-input": errorCount() > 0,
 					},
@@ -169,38 +169,18 @@ export const CollapsibleField: Component<CollapsibleFieldProps> = (props) => {
 				aria-expanded={getOpen() ? "true" : "false"}
 				aria-controls={`${triggerId()}-content`}
 			>
-				<span class="min-w-0">
-					<span class="block text-sm text-subtitle font-medium truncate">
-						{label()}
-					</span>
-					<Show when={summary()}>
-						<span class="block text-sm text-muted mt-0.5">{summary()}</span>
-					</Show>
-				</span>
-				<span class="flex shrink-0 items-center gap-2">
+				<FieldGroupLabel
+					id={triggerId()}
+					label={label()}
+					description={summary()}
+				/>
+				<span class="flex shrink-0 items-center gap-1">
 					<FieldErrorBadge count={errorCount()} />
-					<TbOutlineChevronDown
-						size={12}
-						class={classNames(
-							"shrink-0 text-muted transition-transform duration-200",
-							{
-								"rotate-180": getOpen(),
-							},
-						)}
-					/>
+					<FieldDisclosureIcon open={getOpen()} />
 				</span>
 			</button>
-			<div
-				id={`${triggerId()}-content`}
-				class={classNames(
-					"bg-card transform-gpu origin-top overflow-hidden w-full duration-200 transition-all",
-					{
-						"scale-y-100 h-auto opacity-100 visible": getOpen(),
-						"scale-y-0 h-0 opacity-0 invisible": !getOpen(),
-					},
-				)}
-			>
-				<div class="border-t border-border bg-card p-3 md:p-4 @container/fields grid grid-cols-12 gap-3">
+			<div id={`${triggerId()}-content`} hidden={!getOpen()}>
+				<div class="field-grid border-t border-border p-3 md:p-4">
 					<For
 						keyed={false}
 						each={childrenMounted() ? fieldConfig().fields : []}

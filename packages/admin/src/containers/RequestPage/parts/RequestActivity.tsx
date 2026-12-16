@@ -83,7 +83,9 @@ export const RequestActivity: Component<{
 				actions={
 					<Menu.Root placement="bottom-end">
 						<Menu.Trigger
-							class="flex size-7 items-center justify-center rounded-md text-body focus-ring hover:bg-background-hover"
+							variant="toolbar"
+							shape="square"
+							size="xs"
 							title={T()("requests.activity.filters")}
 						>
 							<span class="sr-only">{T()("requests.activity.filters")}</span>

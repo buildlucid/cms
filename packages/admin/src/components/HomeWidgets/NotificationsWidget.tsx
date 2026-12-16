@@ -38,7 +38,10 @@ const NotificationsWidget: Component<{ size: HomeWidgetSize }> = () => {
 		() => summary.isLoading || attention.isLoading || unread.isLoading,
 	);
 	const error = createMemo(
-		() => summary.isError || attention.isError || unread.isError,
+		() =>
+			summary.isLoadingError ||
+			attention.isLoadingError ||
+			unread.isLoadingError,
 	);
 	const notifications = createMemo(() => {
 		const open = attention.data?.data ?? [];
@@ -76,6 +79,11 @@ const NotificationsWidget: Component<{ size: HomeWidgetSize }> = () => {
 				loading={loading()}
 				loadingCount={loadingCount}
 				error={error()}
+				onRetry={() => {
+					if (summary.isLoadingError) void summary.refetch();
+					if (attention.isLoadingError) void attention.refetch();
+					if (unread.isLoadingError) void unread.refetch();
+				}}
 				onArchive={(id) => {
 					rowTarget.setTargetId(id);
 					rowTarget.setTrigger("archive", true);

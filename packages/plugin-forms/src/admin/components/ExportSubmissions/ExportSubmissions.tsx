@@ -60,7 +60,7 @@ const ExportSubmissions: SlotComponent<
 		<Show when={editor.documentId !== undefined && form() !== ""}>
 			<DocumentSidebarSection
 				title={t("plugin.forms.export.title")}
-				icon={<TbOutlineTableExport size={12} />}
+				icon={<TbOutlineTableExport />}
 				preferenceKey={props.preferenceKey}
 			>
 				<p class="mb-3 text-xs text-muted">

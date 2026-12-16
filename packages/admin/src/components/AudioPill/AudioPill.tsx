@@ -13,13 +13,14 @@ import {
 	onCleanup,
 	Show,
 } from "solid-js";
-import Tooltip from "@/components/Tooltip/Tooltip";
+import Button from "@/components/Button/Button";
 import T from "@/translations";
 import {
 	claimAudioPlayback,
 	releaseAudioPlayback,
 } from "@/utils/audio-playback";
 import helpers from "@/utils/helpers";
+import spawnToast from "@/utils/spawn-toast";
 
 //* a fixed shape, so every pill reads as audio without decoding the file
 const bars = [
@@ -28,9 +29,6 @@ const bars = [
 	0.4, 0.75, 0.55, 0.3,
 ];
 const rates: readonly number[] = [1, 1.5, 2];
-
-const controlClass =
-	"flex h-6 shrink-0 items-center justify-center rounded-full text-muted transition-colors hover:bg-card-hover hover:text-title focus-ring";
 
 /**
  * Plays audio with compact controls or shows generation progress when `src` is absent.
@@ -96,8 +94,20 @@ const AudioPill: Component<
 	// Functions
 	const toggle = () => {
 		if (!audio) return;
-		if (audio.paused) void audio.play().catch(() => setPlaying(false));
-		else audio.pause();
+		if (!audio.paused) {
+			audio.pause();
+			return;
+		}
+		if (audio.error) audio.load();
+		void audio.play().catch((error: unknown) => {
+			//* Pausing or replacing a track interrupts an in-flight play request.
+			if (error instanceof DOMException && error.name === "AbortError") return;
+			setPlaying(false);
+			spawnToast({
+				title: T()("ai.media.audio.player.error"),
+				status: "error",
+			});
+		});
 	};
 	const cycleRate = () => {
 		if (!audio) return;
@@ -110,113 +120,118 @@ const AudioPill: Component<
 	// ----------------------------------------
 	// Render
 	return (
-		<div
-			class={classnames(
-				"@container relative flex h-14 min-w-0 items-center gap-3 overflow-hidden rounded-full border border-border bg-card ps-2 pe-4",
-				props.class,
-			)}
-			title={generating() ? generatingLabel() : undefined}
-			aria-busy={animating() ? "true" : undefined}
-		>
-			<Show
-				when={props.src}
-				fallback={
-					<>
-						<Show when={animating()}>
-							<div
-								aria-hidden="true"
-								class="skeleton-shimmer pointer-events-none absolute inset-0 opacity-50"
-							/>
-						</Show>
-						<span class="relative flex size-10 shrink-0 items-center justify-center rounded-full bg-input text-muted">
-							<TbOutlineVolume
-								size={16}
-								class={animating() ? "motion-safe:animate-pulse" : undefined}
-								aria-hidden="true"
-							/>
-						</span>
-					</>
-				}
+		<div class={classnames("@container/audio min-w-0", props.class)}>
+			<div
+				class="audio-player relative min-h-14 items-center gap-x-2 overflow-hidden rounded-[1.75rem] border border-border bg-card px-2 py-1.5"
+				title={generating() ? generatingLabel() : undefined}
+				aria-busy={animating() ? "true" : undefined}
 			>
-				{(src) => {
-					let element: HTMLAudioElement | undefined;
-					//* Stop playback when the source branch unmounts.
-					onCleanup(() => {
-						if (element) releaseAudioPlayback(element);
-					});
-
-					return (
+				<Show
+					when={props.src}
+					fallback={
 						<>
-							{/* oxlint-disable-next-line jsx-a11y/media-has-caption -- the element only drives the custom controls, and a media item's transcript sits with its details */}
-							<audio
-								ref={(next) => {
-									element = next;
-									audio = next;
-								}}
-								src={src()}
-								preload="metadata"
-								autoplay={props.autoplay}
-								onPlay={(event) => {
-									claimAudioPlayback(event.currentTarget);
-									setPlaying(true);
-								}}
-								onPause={() => setPlaying(false)}
-								onEnded={() => setPlaying(false)}
-								onTimeUpdate={(event) =>
-									setCurrentTime(event.currentTarget.currentTime)
-								}
-								onDurationChange={(event) => {
-									const value = event.currentTarget.duration;
-									setDuration(Number.isFinite(value) ? value : 0);
-								}}
-								onRateChange={(event) =>
-									setRate(event.currentTarget.playbackRate)
-								}
-								onVolumeChange={(event) => setMuted(event.currentTarget.muted)}
-							/>
-							<button
-								type="button"
-								class="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground transition-colors hover:bg-primary-hover focus-ring"
-								aria-label={T()(
-									playing()
-										? "ai.media.audio.player.pause"
-										: "ai.media.audio.player.play",
-									{ name: props.label },
-								)}
-								onClick={toggle}
-							>
-								<Show
-									when={playing()}
-									fallback={<TbFillPlayerPlay size={14} />}
-								>
-									<TbFillPlayerPause size={14} />
-								</Show>
-							</button>
-						</>
-					);
-				}}
-			</Show>
-			<div class="relative min-w-0 flex-1">
-				<div class="flex items-center justify-between gap-2">
-					<p class="truncate text-xs text-title">
-						{generating() ? generatingLabel() : props.label}
-					</p>
-					<Show when={time()}>
-						{(value) => (
-							<span class="shrink-0 text-2xs text-muted tabular-nums">
-								{value()}
+							<Show when={animating()}>
+								<div
+									aria-hidden="true"
+									class="skeleton-shimmer pointer-events-none absolute inset-0 opacity-50"
+								/>
+							</Show>
+							<span class="relative [grid-area:play] flex size-9 items-center justify-center rounded-full bg-input text-icon pointer-coarse:size-10">
+								<TbOutlineVolume
+									size={16}
+									class={animating() ? "motion-safe:animate-pulse" : undefined}
+									aria-hidden="true"
+								/>
 							</span>
-						)}
-					</Show>
-				</div>
-				{/* the seek input is invisible, so its focus ring shows on the waveform */}
-				<div class="relative mt-1 flex h-4 items-center gap-0.5 rounded-sm has-focus-visible:ring-2 has-focus-visible:ring-primary has-focus-visible:ring-offset-2 has-focus-visible:ring-offset-card">
+						</>
+					}
+				>
+					{(src) => {
+						let element: HTMLAudioElement | undefined;
+						//* Stop playback when the source branch unmounts.
+						onCleanup(() => {
+							if (element) releaseAudioPlayback(element);
+						});
+
+						return (
+							<>
+								{/* oxlint-disable-next-line jsx-a11y/media-has-caption -- the element only drives the custom controls, and a media item's transcript sits with its details */}
+								<audio
+									ref={(next) => {
+										element = next;
+										audio = next;
+									}}
+									src={src()}
+									preload="metadata"
+									onEmptied={() => {
+										setPlaying(false);
+										setDuration(0);
+										setCurrentTime(0);
+									}}
+									autoplay={props.autoplay}
+									onPlay={(event) => {
+										claimAudioPlayback(event.currentTarget);
+										setPlaying(true);
+									}}
+									onPause={() => setPlaying(false)}
+									onEnded={() => setPlaying(false)}
+									onTimeUpdate={(event) =>
+										setCurrentTime(event.currentTarget.currentTime)
+									}
+									onDurationChange={(event) => {
+										const value = event.currentTarget.duration;
+										setDuration(Number.isFinite(value) ? value : 0);
+									}}
+									onRateChange={(event) =>
+										setRate(event.currentTarget.playbackRate)
+									}
+									onVolumeChange={(event) =>
+										setMuted(event.currentTarget.muted)
+									}
+								/>
+								<Button
+									shape="circle"
+									class="[grid-area:play]"
+									aria-label={T()(
+										playing()
+											? "ai.media.audio.player.pause"
+											: "ai.media.audio.player.play",
+										{ name: props.label },
+									)}
+									onClick={toggle}
+								>
+									<Show
+										when={playing()}
+										fallback={<TbFillPlayerPlay size={14} />}
+									>
+										<TbFillPlayerPause size={14} />
+									</Show>
+								</Button>
+							</>
+						);
+					}}
+				</Show>
+				<p
+					class="min-w-0 truncate pe-1 text-xs text-title [grid-area:title]"
+					title={props.label}
+				>
+					{generating() ? generatingLabel() : props.label}
+				</p>
+				<Show when={time()}>
+					{(value) => (
+						<span class="min-w-0 truncate ps-1 text-2xs text-muted tabular-nums [grid-area:time] @2xs/audio:ps-0">
+							{value()}
+						</span>
+					)}
+				</Show>
+				{/* The slider extends beyond the visible bars to give touch and keyboard users a larger target. */}
+				<div class="relative [grid-area:seek] me-1 flex h-4 min-w-0 items-center gap-px rounded-sm has-focus-visible:ring-2 has-focus-visible:ring-focus has-focus-visible:ring-offset-2 has-focus-visible:ring-offset-card @2xs/audio:me-0 @2xs/audio:gap-0.5">
 					<For each={bars}>
 						{(height, index) => (
 							<span
 								aria-hidden="true"
 								class={classnames(
-									"min-w-0.5 flex-1 rounded-full transition-colors",
+									"min-w-0 flex-1 rounded-full transition-colors",
 									index() / bars.length < progress()
 										? "bg-primary"
 										: "bg-muted opacity-40",
@@ -243,7 +258,7 @@ const AudioPill: Component<
 								current: position(),
 								total: total(),
 							})}
-							class="absolute inset-0 w-full cursor-pointer opacity-0"
+							class="absolute inset-x-0 top-1/2 h-7 w-full -translate-y-1/2 cursor-pointer opacity-0 pointer-coarse:h-8"
 							onInput={(event) => {
 								if (audio) {
 									audio.currentTime = Number(event.currentTarget.value);
@@ -252,40 +267,37 @@ const AudioPill: Component<
 						/>
 					</Show>
 				</div>
-			</div>
-			<Show when={!generating()}>
-				{/* hidden on narrow pills, so the waveform keeps its room */}
-				<div class="-me-2 hidden shrink-0 items-center gap-0.5 @2xs:flex">
-					<Tooltip
-						type="button"
-						class={classnames(
-							controlClass,
-							"min-w-8 px-1.5 text-2xs tabular-nums",
-						)}
-						aria-label={speedLabel()}
-						content={speedLabel()}
-						onClick={cycleRate}
-					>
-						{rate()}×
-					</Tooltip>
-					<Tooltip
-						type="button"
-						class={classnames(controlClass, "w-6")}
-						aria-label={muteLabel()}
-						content={muteLabel()}
-						onClick={() => {
-							if (audio) audio.muted = !audio.muted;
-						}}
-					>
-						<Show
-							when={muted()}
-							fallback={<TbOutlineVolume size={14} aria-hidden="true" />}
+				<Show when={!generating()}>
+					<div class="mt-1 flex items-center gap-1 [grid-area:controls] @2xs/audio:mt-0">
+						<Button
+							shape="circle"
+							variant="toolbar"
+							size="xs"
+							aria-label={speedLabel()}
+							tooltip={speedLabel()}
+							onClick={cycleRate}
 						>
-							<TbOutlineVolumeOff size={14} aria-hidden="true" />
-						</Show>
-					</Tooltip>
-				</div>
-			</Show>
+							<span class="text-2xs tabular-nums">{rate()}×</span>
+						</Button>
+						<Button
+							shape="circle"
+							variant="toolbar"
+							size="xs"
+							tooltip={muteLabel()}
+							onClick={() => {
+								if (audio) audio.muted = !audio.muted;
+							}}
+						>
+							<Show
+								when={muted()}
+								fallback={<TbOutlineVolume size={14} aria-hidden="true" />}
+							>
+								<TbOutlineVolumeOff size={14} aria-hidden="true" />
+							</Show>
+						</Button>
+					</div>
+				</Show>
+			</div>
 		</div>
 	);
 };

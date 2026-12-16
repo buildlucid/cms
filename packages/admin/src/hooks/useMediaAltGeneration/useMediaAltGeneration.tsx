@@ -1,7 +1,6 @@
 import type { AiGeneratedContent } from "@lucidcms/types";
 import { type Component, createMemo, createSignal, Show } from "solid-js";
-import AiDraftReviewPill from "@/components/AiDraftReviewPill/AiDraftReviewPill";
-import AiIconButton from "@/components/AiIconButton/AiIconButton";
+import AiFieldAction from "@/components/AiFieldAction/AiFieldAction";
 import { Permissions } from "@/constants/permissions";
 import useSuperKeyHeld from "@/hooks/useSuperKeyHeld/useSuperKeyHeld";
 import api from "@/services/api";
@@ -131,7 +130,6 @@ const useMediaAltGeneration = () => {
 			const preparedImage = await prepareAiImage(source);
 			const media = target.media();
 			const response = await generateAlt.action.mutate({
-				shouldToast: () => false,
 				body: {
 					sessionId: crypto.randomUUID(),
 					image: {
@@ -160,12 +158,6 @@ const useMediaAltGeneration = () => {
 			setPendingDirectGeneration({
 				targetId: id,
 				originalAlt,
-			});
-
-			spawnToast({
-				title: T()("toasts.ai.media.alt.generate.success.title"),
-				message: T()("toasts.ai.media.alt.generate.quick.success.message"),
-				status: "success",
 			});
 		} catch (error) {
 			const responseError = validateSetError(error);
@@ -217,36 +209,28 @@ const useMediaAltGeneration = () => {
 		const id = getTargetId();
 		const ActionButton: Component = () => (
 			<Show when={featureEnabled()}>
-				<div class="relative">
-					<AiIconButton
-						label={T()("ai.media.alt.generate.action")}
-						tooltip={targetTooltip(target)}
-						disabled={targetIsDisabled(target)}
-						disabledClickable={accessState().disabled}
-						loading={isTargetLoading(id)}
-						quickActionActive={superKeyHeld() && !targetIsDisabled(target)}
-						onClick={(event) => {
-							event.preventDefault();
-							event.stopPropagation();
-							if (event.metaKey || superKeyHeld()) {
-								void generateAndApply(target, id);
-								return;
-							}
+				<AiFieldAction
+					label={T()("ai.media.alt.generate.action")}
+					tooltip={targetTooltip(target)}
+					disabled={targetIsDisabled(target)}
+					disabledClickable={accessState().disabled}
+					loading={isTargetLoading(id)}
+					quickActionActive={superKeyHeld() && !targetIsDisabled(target)}
+					onGenerate={(quick) => {
+						if (quick) {
+							void generateAndApply(target, id);
+							return;
+						}
 
-							open(target, id);
-						}}
-					/>
-					<Show when={pendingDirectGeneration()?.targetId === id}>
-						<AiDraftReviewPill
-							label={T()("ai.media.alt.generate.quick.review.label")}
-							disabled={aiModalsStore.get.isApplying}
-							onAccept={acceptDirectGeneration}
-							onReject={() => {
-								void rejectDirectGeneration(target);
-							}}
-						/>
-					</Show>
-				</div>
+						open(target, id);
+					}}
+					reviewing={pendingDirectGeneration()?.targetId === id}
+					applying={aiModalsStore.get.isApplying}
+					onAccept={acceptDirectGeneration}
+					onReject={() => {
+						void rejectDirectGeneration(target);
+					}}
+				/>
 			</Show>
 		);
 

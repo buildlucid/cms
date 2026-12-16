@@ -22,6 +22,7 @@ const useCompleteAuthorization = () =>
 				url: `/api/v1/integrations/oauth/authorization/${params.requestId}`,
 				csrf: true,
 				method: "POST",
+				displayErrorToast: false,
 				body: params.body,
 			}),
 		onSuccess: (response) => {

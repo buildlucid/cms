@@ -1,8 +1,5 @@
-/* Prevent CodeMirror's pre-theme focus outline from flashing inside its shell. */
-
-.code-editor-shell .cm-editor,
-.code-editor-shell .cm-editor.cm-focused {
-	border: 0;
+/* The outer control owns the border and focus ring, even while CodeMirror loads its theme. */
+:is([data-code-editor], [data-code-block]) .cm-editor.cm-focused {
 	outline: none;
 }
 

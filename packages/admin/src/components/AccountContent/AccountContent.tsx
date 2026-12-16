@@ -287,7 +287,7 @@ export const AccountContent: Component = () => {
 				description={T()("account.profile.description")}
 			>
 				<InfoRow.Content padding="none">
-					<div class="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between">
+					<div class="group/actions flex flex-col gap-4 p-4 @xl/settings:p-5 @md/setting-card:flex-row @md/setting-card:items-center @md/setting-card:justify-between">
 						<div class="flex min-w-0 items-center gap-4">
 							<div class="relative shrink-0">
 								<UserDisplay
@@ -309,7 +309,7 @@ export const AccountContent: Component = () => {
 									aria-label={profilePictureLabel()}
 									onClick={() => setProfilePicturePanelOpen(true)}
 								>
-									<span class="absolute -right-0.5 -bottom-0.5 flex size-6 items-center justify-center rounded-full border border-border bg-card text-icon transition-colors group-hover:text-title">
+									<span class="absolute -end-0.5 -bottom-0.5 flex size-6 items-center justify-center rounded-full border border-border bg-card text-icon transition-colors group-hover:text-title">
 										<TbOutlinePencil class="size-3" />
 									</span>
 								</Tooltip>
@@ -318,10 +318,37 @@ export const AccountContent: Component = () => {
 								<p class="truncate text-sm font-medium text-title">
 									{helpers.formatUserName(user(), "name")}
 								</p>
-								<p class="truncate text-sm">{user()?.email}</p>
+								<p class="truncate text-sm text-muted">{user()?.email}</p>
 							</div>
 						</div>
-						<div class="flex shrink-0 items-center gap-1">
+						<div class="flex shrink-0 items-center justify-end gap-1.5">
+							<div class="reveal-actions">
+								<ActionMenu
+									variant="ghost"
+									placement="bottom-end"
+									aria-label={T()("common.actions.options.for", {
+										name: T()("account.profile.title"),
+									})}
+									actions={[
+										{
+											type: "button",
+											label: profilePictureLabel(),
+											icon: "image",
+											onClick: () => setProfilePicturePanelOpen(true),
+											sortOrder: 0,
+										},
+										{
+											type: "button",
+											label: T()("account.profile.picture.remove"),
+											icon: "trash",
+											onClick: () => setRemoveProfilePictureOpen(true),
+											show: Boolean(user()?.profilePicture),
+											sortOrder: 80,
+											variant: "danger",
+										},
+									]}
+								/>
+							</div>
 							<Button
 								variant="outline"
 								size="sm"
@@ -330,51 +357,29 @@ export const AccountContent: Component = () => {
 							>
 								{T()("account.details.edit.action")}
 							</Button>
-							<ActionMenu
-								variant="ghost"
-								size="md"
-								actions={[
-									{
-										type: "button",
-										label: profilePictureLabel(),
-										icon: "image",
-										onClick: () => setProfilePicturePanelOpen(true),
-										sortOrder: 0,
-									},
-									{
-										type: "button",
-										label: T()("account.profile.picture.remove"),
-										icon: "trash",
-										onClick: () => setRemoveProfilePictureOpen(true),
-										show: Boolean(user()?.profilePicture),
-										sortOrder: 80,
-										variant: "danger",
-									},
-								]}
-							/>
 						</div>
 					</div>
-					<div class="border-t border-border px-5 py-4">
+					<div class="border-t border-line p-4 @xl/settings:px-5">
 						<DetailsList
 							layout="columns"
 							variant="plain"
 							items={[
 								{
 									label: T()("common.first.name"),
-									value: user()?.firstName || T()("common.not.set"),
+									value: user()?.firstName,
 								},
 								{
 									label: T()("common.last.name"),
-									value: user()?.lastName || T()("common.not.set"),
+									value: user()?.lastName,
 								},
 								{
 									label: T()("common.username"),
-									value: user()?.username || T()("common.not.set"),
+									value: user()?.username,
 									wrap: true,
 								},
 								{
 									label: T()("common.email"),
-									value: user()?.email || T()("common.not.set"),
+									value: user()?.email,
 									wrap: true,
 								},
 							]}
@@ -400,7 +405,7 @@ export const AccountContent: Component = () => {
 				description={T()("account.security.description")}
 			>
 				<InfoRow.Content padding="none">
-					<ul class="divide-y divide-border">
+					<ul class="divide-y divide-line">
 						<Show when={passwordAuthEnabled() && userHasPassword()}>
 							<InfoRow.Item
 								title={T()("common.password")}
@@ -506,13 +511,13 @@ export const AccountContent: Component = () => {
 				</InfoRow.Content>
 			</InfoRow.Root>
 
-			{/* Developer Access */}
+			{/* Developer access */}
 			<InfoRow.Root
 				title={T()("account.developer.access.title")}
 				description={T()("account.developer.access.description")}
 			>
 				<InfoRow.Content padding="none">
-					<ul class="divide-y divide-border">
+					<ul class="divide-y divide-line">
 						<InfoRow.Item
 							title={T()("oauth.connections.manage.title")}
 							description={T()("oauth.connections.manage.description")}
@@ -556,11 +561,13 @@ export const AccountContent: Component = () => {
 				description={T()("account.preferences.description")}
 			>
 				<InfoRow.Content padding="none">
-					<ul class="divide-y divide-border">
+					<ul class="divide-y divide-line">
 						<InfoRow.Item
 							title={T()("settings.interface.cms.appearance.title")}
 							description={T()("settings.interface.cms.appearance.description")}
-							actions={<AppearancePreference class="w-full md:w-44" />}
+							actions={
+								<AppearancePreference class="w-full @md/setting-card:w-44" />
+							}
 						/>
 						<InfoRow.Item
 							title={T()("settings.interface.cms.locale.title")}
@@ -570,7 +577,7 @@ export const AccountContent: Component = () => {
 									id="cms-locale"
 									name="cms-locale"
 									size="sm"
-									class="w-full md:w-44"
+									class="w-full @md/setting-card:w-44"
 									aria-label={T()("settings.interface.cms.locale.title")}
 									value={getLocale()}
 									options={localesConfig.map((locale) => ({
@@ -608,7 +615,7 @@ export const AccountContent: Component = () => {
 				</InfoRow.Content>
 			</InfoRow.Root>
 
-			{/* Email Notifications */}
+			{/* Email notifications */}
 			<InfoRow.Root
 				title={T()("account.notifications.email.title")}
 				description={T()("account.notifications.email.description")}

@@ -65,7 +65,7 @@ export const RequestTargets: Component<{
 				{(target) => {
 					const targetStatus = () => getTargetStatus(props.request, target);
 					return (
-						<li class="flex h-8 items-center gap-2 rounded-full border border-border bg-input ps-3 pe-1 text-xs">
+						<li class="flex h-8 items-center gap-2 rounded-full border border-border bg-soft ps-3 pe-1 text-xs">
 							<Show when={targetStatus()}>
 								{(status) => (
 									<StatusIndicator variant={toneIndicators[status().tone]} />
@@ -98,7 +98,7 @@ export const RequestTargets: Component<{
 			<Show when={localeNames()}>
 				{(names) => (
 					<li
-						class="flex h-8 items-center gap-2 rounded-full border border-border bg-input px-3 text-xs text-subtitle"
+						class="flex h-8 items-center gap-2 rounded-full border border-border bg-soft px-3 text-xs text-subtitle"
 						title={T()("requests.locales.description")}
 					>
 						<TbOutlineLanguage size={12} class="text-icon" />

@@ -52,6 +52,7 @@ const imageOptionLabels: Record<string, string> = {
 	"16:9": "ai.media.image.generate.aspect.ratio.option.wide",
 	"9:16": "ai.media.image.generate.aspect.ratio.option.tall",
 	"21:9": "ai.media.image.generate.aspect.ratio.option.ultrawide",
+	standard: "ai.media.image.generate.quality.option.standard",
 	low: "ai.media.image.generate.quality.option.low",
 	medium: "ai.media.image.generate.quality.option.medium",
 	high: "ai.media.image.generate.quality.option.high",

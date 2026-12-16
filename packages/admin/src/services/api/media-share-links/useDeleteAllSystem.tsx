@@ -23,7 +23,6 @@ const useDeleteAllSystem = (props?: UseDeleteAllSystemProps) => {
 		mutationFn: deleteAllSystemReq,
 		getSuccessToast: () => ({
 			title: T()("toasts.media.share.links.delete.all.system.title"),
-			message: T()("toasts.media.share.links.delete.all.system.message"),
 		}),
 		invalidates: [queryKeys.mediaShareLinks.list()],
 		onSuccess: props?.onSuccess,

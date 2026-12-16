@@ -24,6 +24,7 @@ const useGetAccess = (params: QueryHook<QueryParams>) => {
 			request<ResponseBody<ShareLinkAccess>>({
 				url: `/api/v1/share/${queryParams().location?.token}`,
 				method: "GET",
+				displayErrorToast: false,
 			}),
 		retry: 0,
 		get enabled() {

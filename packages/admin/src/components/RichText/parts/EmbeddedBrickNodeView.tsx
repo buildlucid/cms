@@ -2,6 +2,7 @@ import type { FieldError } from "@types";
 import classNames from "classnames";
 import { type Accessor, type Component, createMemo, For, Show } from "solid-js";
 import { FieldErrorBadge } from "@/components/FieldErrorBadge/FieldErrorBadge";
+import MissingValue from "@/components/MissingValue/MissingValue";
 import T from "@/translations";
 import { countFieldErrors } from "@/utils/structural-field-helpers";
 import type { RichTextOptions } from "../types";
@@ -121,7 +122,7 @@ const EmbeddedBrickNodeView: Component<EmbeddedBrickNodeViewProps> = (
 										{field.label}
 									</dt>
 									<dd class="min-w-0 truncate text-right text-xs leading-5 text-subtitle">
-										{field.value || "—"}
+										{field.value || <MissingValue />}
 									</dd>
 								</div>
 							)}

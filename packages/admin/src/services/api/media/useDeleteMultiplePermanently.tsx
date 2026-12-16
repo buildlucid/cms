@@ -29,9 +29,8 @@ const useDeleteMultiplePermanently = (
 ) => {
 	return serviceHelpers.useMutationWrapper<Params, ResponseBody<null>>({
 		mutationFn: deleteMultiplePermanentlyReq,
-		getSuccessToast: () => ({
-			title: T()("toasts.media.deleted.title"),
-			message: T()("toasts.media.deleted.message"),
+		getSuccessToast: (_, { body }) => ({
+			title: T()("toasts.media.deleted.title", { count: body.ids.length }),
 		}),
 		invalidates: [
 			queryKeys.media.all(),

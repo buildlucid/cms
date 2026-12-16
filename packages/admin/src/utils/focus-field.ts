@@ -1,3 +1,47 @@
+import { preferredScrollBehavior } from "./motion";
+
+const fieldSelector = [
+	"input:not([type='hidden'], [type='file'], [type='range'], [readonly])",
+	"textarea:not([readonly])",
+	"select",
+	"[contenteditable='true']",
+	"[data-select-trigger]",
+	"[data-select-multiple-trigger]",
+].join(",");
+
+/** Find the first usable field without bringing up a touch keyboard. */
+export const initialField = (
+	root: HTMLElement,
+	bounds?: { top: number; bottom: number },
+) => {
+	if (!window.matchMedia("(pointer: fine)").matches) return;
+	const usable = (element: HTMLElement) => {
+		if (
+			element.matches(":disabled, [aria-disabled=true]") ||
+			element.closest(
+				"[inert], [hidden], [aria-hidden=true], [data-drawer-header], [data-modal-header]",
+			)
+		)
+			return false;
+		const rect = element.getBoundingClientRect();
+		return (
+			rect.width > 1 &&
+			rect.height > 1 &&
+			(!bounds || (rect.top >= bounds.top && rect.bottom <= bounds.bottom))
+		);
+	};
+	const first = Array.from(
+		root.querySelectorAll<HTMLElement>(fieldSelector),
+	).find(usable);
+	//* A picker may start with the source or collection. Open it ready to search.
+	const search = first
+		?.closest("[data-query-toolbar]")
+		?.querySelector<HTMLInputElement>(
+			"[data-list-search] input:not([readonly])",
+		);
+	return search && usable(search) ? search : first;
+};
+
 const focusableSelector = [
 	"input:not([disabled]):not([type='hidden'])",
 	"select:not([disabled])",
@@ -15,11 +59,9 @@ export const focusField = (id: string) => {
 	const target = element.matches(focusableSelector)
 		? element
 		: element.querySelector<HTMLElement>(focusableSelector);
-	const reducedMotion =
-		window.matchMedia?.("(prefers-reduced-motion: reduce)").matches === true;
 
 	element.scrollIntoView({
-		behavior: reducedMotion ? "auto" : "smooth",
+		behavior: preferredScrollBehavior(),
 		block: "center",
 	});
 	target?.focus({ preventScroll: true });

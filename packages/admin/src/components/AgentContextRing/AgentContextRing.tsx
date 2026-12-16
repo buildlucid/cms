@@ -1,6 +1,7 @@
 import { Popover } from "@kobalte/core/popover";
 import type { AgentContextUsage } from "@types";
 import classnames from "classnames";
+import { TbOutlineX } from "solid-icons/tb";
 import {
 	type Component,
 	createMemo,
@@ -9,7 +10,9 @@ import {
 	Show,
 } from "solid-js";
 import Button from "@/components/Button/Button";
+import { composerIconTriggerClasses } from "@/components/ComposerTriggerLabel/classes";
 import T from "@/translations";
+import { focusPanel } from "@/utils/focus-panel";
 
 export interface AgentContextRingProps {
 	context: AgentContextUsage;
@@ -20,7 +23,7 @@ export interface AgentContextRingProps {
 
 //* the delays let the pointer cross the gap between the ring and its popover
 const openDelay = 150;
-const closeDelay = 250;
+const closeDelay = 160;
 const radius = 7;
 const circumference = 2 * Math.PI * radius;
 const tokenFormat = new Intl.NumberFormat(undefined, {
@@ -29,15 +32,16 @@ const tokenFormat = new Intl.NumberFormat(undefined, {
 });
 
 /**
- * How full the conversation's context is. Hovering or focusing the ring explains
+ * How full the conversation's context is. Hovering or opening the ring explains
  * it and, once context is nearly full, offers to compact before it happens
  * automatically.
  */
 const AgentContextRing: Component<AgentContextRingProps> = (props) => {
 	// ----------------------------------------
 	// State & Hooks
-	const [open, setOpen] = createSignal(false);
+	const [mode, setMode] = createSignal<"preview" | "open">();
 	let timer: ReturnType<typeof setTimeout> | undefined;
+	let pinPreview = false;
 
 	// ----------------------------------------
 	// Memos
@@ -45,13 +49,23 @@ const AgentContextRing: Component<AgentContextRingProps> = (props) => {
 
 	// ----------------------------------------
 	// Functions
+	//* Hover previews leave editor focus alone. A click, tap or key press keeps the panel open.
 	const hover = (next: boolean) => (event: PointerEvent) => {
-		if (event.pointerType !== "mouse") return;
+		if (event.pointerType !== "mouse" || mode() === "open") return;
 		clearTimeout(timer);
-		timer = setTimeout(() => setOpen(next), next ? openDelay : closeDelay);
+		if ((mode() === "preview") === next) return;
+		timer = setTimeout(
+			() => setMode(next ? "preview" : undefined),
+			next ? openDelay : closeDelay,
+		);
+	};
+	const changeOpen = (next: boolean) => {
+		clearTimeout(timer);
+		setMode(next || pinPreview ? "open" : undefined);
+		pinPreview = false;
 	};
 	const compact = () => {
-		setOpen(false);
+		setMode(undefined);
 		props.onCompact();
 	};
 
@@ -63,13 +77,21 @@ const AgentContextRing: Component<AgentContextRingProps> = (props) => {
 	// Render
 	return (
 		<Popover
-			open={open()}
-			onOpenChange={setOpen}
+			open={mode() !== undefined}
+			modal={mode() === "open"}
+			onOpenChange={changeOpen}
 			placement="top-end"
 			gutter={8}
 		>
 			<Popover.Trigger
-				class="flex size-7 shrink-0 items-center justify-center rounded-full transition-colors hover:bg-card-hover focus-ring-inset"
+				type="button"
+				class={classnames(
+					composerIconTriggerClasses,
+					"@max-lg/composer:hidden",
+				)}
+				onClick={() => {
+					pinPreview = mode() === "preview";
+				}}
 				aria-label={T()("agent.context.label", {
 					percent: props.context.percent,
 				})}
@@ -82,7 +104,7 @@ const AgentContextRing: Component<AgentContextRingProps> = (props) => {
 					class={classnames("size-5", { "animate-spin": compacting() })}
 				>
 					<g transform="rotate(-90 9 9)" fill="none" stroke-width="2">
-						<circle cx="9" cy="9" r={radius} class="stroke-border" />
+						<circle cx="9" cy="9" r={radius} class="stroke-icon/50" />
 						<circle
 							cx="9"
 							cy="9"
@@ -95,8 +117,8 @@ const AgentContextRing: Component<AgentContextRingProps> = (props) => {
 									: circumference * (1 - props.context.percent / 100)
 							}
 							class={classnames(
-								"transition-[stroke-dashoffset,stroke] duration-500",
-								props.context.compactable ? "stroke-warning" : "stroke-muted",
+								"motion-safe:transition-[stroke-dashoffset,stroke] motion-safe:duration-180",
+								props.context.compactable ? "stroke-warning" : "stroke-title",
 							)}
 						/>
 					</g>
@@ -104,16 +126,23 @@ const AgentContextRing: Component<AgentContextRingProps> = (props) => {
 			</Popover.Trigger>
 			<Popover.Portal>
 				<Popover.Content
-					class="floating-panel z-60 w-72 p-3 focus:outline-hidden"
-					onOpenAutoFocus={(event) => event.preventDefault()}
+					class="floating-panel scrollbar z-70 w-72 max-w-[calc(100vw-2rem)] max-h-(--kb-popper-content-available-height) overflow-y-auto p-3 focus:outline-hidden"
+					onOpenAutoFocus={focusPanel}
 					onPointerEnter={hover(true)}
 					onPointerLeave={hover(false)}
 				>
-					<div class="flex items-baseline justify-between gap-3 text-xs">
-						<span class="font-medium text-title">
+					<div class="flex items-center gap-2 text-xs">
+						<Popover.Title class="me-auto font-medium text-title">
 							{T()("agent.context.title")}
-						</span>
+						</Popover.Title>
 						<span class="tabular-nums text-body">{props.context.percent}%</span>
+						<Popover.CloseButton
+							type="button"
+							aria-label={T()("common.close")}
+							class={classnames(composerIconTriggerClasses, "-my-1.5 -me-1.5")}
+						>
+							<TbOutlineX size={16} aria-hidden="true" />
+						</Popover.CloseButton>
 					</div>
 					<div
 						role="progressbar"
@@ -121,11 +150,11 @@ const AgentContextRing: Component<AgentContextRingProps> = (props) => {
 						aria-valuemin={0}
 						aria-valuemax={100}
 						aria-valuenow={props.context.percent}
-						class="mt-2 h-1.5 overflow-hidden rounded-full bg-input"
+						class="mt-2 h-1.5 overflow-hidden rounded-full bg-body/10"
 					>
 						<div
 							class={classnames(
-								"h-full rounded-full transition-[width] duration-500",
+								"h-full rounded-full motion-safe:transition-[width] motion-safe:duration-180",
 								props.context.compactable ? "bg-warning" : "bg-primary",
 							)}
 							style={{ width: `${props.context.percent}%` }}

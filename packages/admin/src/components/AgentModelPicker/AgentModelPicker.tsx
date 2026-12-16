@@ -1,14 +1,13 @@
-import { Slider as KobalteSlider } from "@kobalte/core/slider";
 import type { AiModelSelection } from "@types";
 import {
 	type Component,
 	createEffect,
 	createMemo,
 	createSignal,
-	For,
 	Show,
 } from "solid-js";
 import ModelPicker from "@/components/ModelPicker/ModelPicker";
+import SliderTrack from "@/components/Slider/SliderTrack";
 import useGetAgentModels from "@/services/api/agent/useGetModels";
 import T from "@/translations";
 import { resolveModelSelection, selectModel } from "@/utils/agent-models";
@@ -59,6 +58,9 @@ const AgentModelPicker: Component<{
 		return current ? Math.max(efforts().indexOf(current), 0) : 0;
 	});
 
+	const effortLabel = () =>
+		T()(`agent.models.effort.${efforts()[effortIndex()]}`);
+
 	// ----------------------------------------
 	// Functions
 	const commit = () => {
@@ -92,7 +94,6 @@ const AgentModelPicker: Component<{
 	return (
 		<ModelPicker
 			name="agent-model"
-			class="me-1"
 			models={catalog()?.models}
 			value={shown().model?.id}
 			triggerValue={saved().model?.id}
@@ -110,13 +111,9 @@ const AgentModelPicker: Component<{
 			onRetry={() => void query.refetch()}
 			disabled={props.disabled || query.isPending}
 			triggerEnd={
-				<Show when={saved().effort}>
-					{(value) => (
-						<span class="hidden shrink-0 opacity-60 @md/composer:inline">
-							{T()(`agent.models.effort.${value()}`)}
-						</span>
-					)}
-				</Show>
+				saved().effort
+					? T()(`agent.models.effort.${saved().effort}`)
+					: undefined
 			}
 			notice={
 				<Show when={props.value && !saved().model}>
@@ -129,15 +126,18 @@ const AgentModelPicker: Component<{
 				<Show when={efforts().length ? shown().model : undefined}>
 					{(current) => (
 						<div class="shrink-0 border-t border-border px-3.5 pt-2.5 pb-3.5">
-							<KobalteSlider
+							<div class="flex items-center justify-between gap-2 text-ui">
+								<span class="text-body">{T()("agent.models.effort")}</span>
+								<span class="font-medium text-title">{effortLabel()}</span>
+							</div>
+							<SliderTrack
+								label={T()("agent.models.effort")}
+								valueText={effortLabel()}
 								value={[effortIndex()]}
-								minValue={0}
-								maxValue={Math.max(efforts().length - 1, 1)}
+								min={0}
+								max={Math.max(efforts().length - 1, 1)}
 								step={1}
 								disabled={efforts().length < 2}
-								getValueLabel={() =>
-									T()(`agent.models.effort.${efforts()[effortIndex()]}`)
-								}
 								onChange={([index]) => {
 									const next = efforts()[index ?? 0];
 									if (next && next !== shown().effort) {
@@ -147,34 +147,7 @@ const AgentModelPicker: Component<{
 										});
 									}
 								}}
-							>
-								<div class="mb-2.5 flex items-center justify-between text-xs">
-									<KobalteSlider.Label class="font-medium text-muted">
-										{T()("agent.models.effort")}
-									</KobalteSlider.Label>
-									<KobalteSlider.ValueLabel class="text-subtitle" />
-								</div>
-								{/* the track is inset by the thumb's radius, so the thumb stays inside the rail at each end */}
-								<div class="relative h-6 rounded-full border border-border bg-input">
-									<KobalteSlider.Track class="absolute inset-y-0 inset-x-3 cursor-pointer">
-										<KobalteSlider.Fill class="absolute inset-y-0 -mr-1.5 -ml-3 rounded-full bg-primary-medium transition-[right] duration-200 ease-out" />
-										<For each={efforts()}>
-											{(_, index) => (
-												<span
-													aria-hidden="true"
-													class="pointer-events-none absolute top-1/2 size-1 -translate-x-1/2 -translate-y-1/2 rounded-full bg-muted opacity-30"
-													style={{
-														left: `${(index() / Math.max(efforts().length - 1, 1)) * 100}%`,
-													}}
-												/>
-											)}
-										</For>
-										<KobalteSlider.Thumb class="top-1/2 -mt-3 size-6 transition-[left] duration-200 ease-out rounded-full border border-border bg-title shadow-raised focus-ring">
-											<KobalteSlider.Input />
-										</KobalteSlider.Thumb>
-									</KobalteSlider.Track>
-								</div>
-							</KobalteSlider>
+							/>
 						</div>
 					)}
 				</Show>

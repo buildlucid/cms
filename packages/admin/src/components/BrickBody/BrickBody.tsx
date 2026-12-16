@@ -51,12 +51,6 @@ interface BrickProps {
 	contentLocale?: Accessor<string | undefined>;
 	/** Narrows the locales fields can be translated into. Defaults to the document's locales. */
 	contentLocales?: Accessor<string[]>;
-	options: {
-		padding?: "16" | "24";
-		bleedTop?: boolean;
-		/** Runs tabs to the edges and top of a `group/collection-fields` parent, like page tabs. */
-		edgeTabs?: boolean;
-	};
 }
 
 export const BrickBody: Component<BrickProps> = (props) => {
@@ -197,23 +191,12 @@ export const BrickBody: Component<BrickProps> = (props) => {
 	// ----------------------------------
 	// Render
 	return (
-		<div
-			id={props.id}
-			class={classNames(
-				"transform-gpu origin-top duration-200 transition-all",
-				{
-					"scale-y-100 h-auto opacity-100 visible": props.open,
-					"scale-y-0 h-0 opacity-0 invisible overflow-hidden": !props.open,
-				},
-			)}
-			aria-labelledby={props.labelledby}
-		>
+		<div id={props.id} hidden={!props.open} aria-labelledby={props.labelledby}>
 			<div
 				class={classNames({
-					"p-4 pt-0": props.options.padding === "16",
-					"p-6": props.options.padding === "24",
-					"pt-4!": props.options.bleedTop && allTabs().length > 0,
-					"pt-0!": props.options.bleedTop && allTabs().length === 0,
+					"rounded-b-lg border-t border-line bg-background p-4":
+						props.brick.type === "builder",
+					"px-4 pt-2 pb-4 md:px-6 md:pb-6": props.brick.type === "fixed",
 				})}
 			>
 				<Show when={contentMounted()}>
@@ -250,22 +233,14 @@ export const BrickBody: Component<BrickProps> = (props) => {
 									collectionKey={props.collectionKey}
 									contentLocale={contentLocale()}
 								>
-									<div class="@container/fields grid grid-cols-12 gap-3">
+									<div class="field-grid">
 										<Show when={allTabs().length > 0}>
 											<TabField
 												tabs={allTabs()}
+												isCollection={props.brick.type === "collection-fields"}
 												setActiveTab={setActiveTab}
 												getActiveTab={getActiveTab}
 												fieldErrors={props.fieldErrors}
-												class={classNames("col-span-12 mb-1", {
-													"-mx-4 -mt-2 [--tabs-inset:1rem] [--tabs-surface:var(--color-card)]":
-														props.options.padding === "16",
-													"-mx-6 [--tabs-inset:1.5rem]":
-														props.options.padding === "24",
-													"-mt-6": props.options.bleedTop,
-													"-mx-4 [--tabs-inset:1rem] md:-mx-6 md:mb-3 md:[--tabs-inset:1.5rem] group-first/collection-fields:-mt-4 md:group-first/collection-fields:-mt-6 [&_[data-tabs-item]]:h-11":
-														props.options.edgeTabs,
-												})}
 											/>
 										</Show>
 										<For keyed={false} each={configFields()}>

@@ -81,7 +81,7 @@ const SeoPreview: SlotComponent<ReturnType<typeof seoPreviewConfig>> = (
 	// Render
 	return (
 		<aside
-			class="w-full @min-[48rem]/brick:-mt-4"
+			class="w-full"
 			aria-label={t("plugin.seo.preview.label")}
 			data-testid="seo-preview"
 		>

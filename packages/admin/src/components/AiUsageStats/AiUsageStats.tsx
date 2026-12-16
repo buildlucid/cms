@@ -1,5 +1,6 @@
 import classnames from "classnames";
 import { type Component, For, Show } from "solid-js";
+import MissingValue from "@/components/MissingValue/MissingValue";
 
 export interface AiUsageStat {
 	label: string;
@@ -35,7 +36,7 @@ const AiUsageStats: Component<{ stats: AiUsageStat[]; class?: string }> = (
 							{stat.label}
 						</dt>
 						<dd class="truncate text-sm font-medium text-title tabular-nums">
-							{stat.value ?? "-"}
+							{stat.value || <MissingValue />}
 						</dd>
 					</div>
 				)}

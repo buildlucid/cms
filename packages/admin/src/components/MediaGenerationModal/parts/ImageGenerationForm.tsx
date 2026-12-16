@@ -1,4 +1,3 @@
-import { HoverCard } from "@kobalte/core/hover-card";
 import type { JSX } from "@solidjs/web";
 import type { ErrorResultObj, MediaGenerationModels } from "@types";
 import {
@@ -13,15 +12,16 @@ import {
 	createMemo,
 	createSignal,
 	For,
-	onCleanup,
 	Show,
 	untrack,
 } from "solid-js";
 import Button from "@/components/Button/Button";
+import ErrorMessage from "@/components/ErrorMessage/ErrorMessage";
 import { FormLabel } from "@/components/FormLabel/FormLabel";
-import Pill, { type PillButtonProps } from "@/components/Pill/Pill";
+import Pill from "@/components/Pill/Pill";
 import Select from "@/components/Select/Select";
 import T from "@/translations";
+import { createFilePreviewUrl } from "@/utils/file-preview";
 import {
 	fitImageOptions,
 	type ImageOptions,
@@ -35,7 +35,6 @@ import type {
 	MediaImageGenerationSource,
 } from "../types";
 import { normalizeMimeType } from "../utils/generation-helpers";
-import GenerationError from "./GenerationError";
 import PromptField from "./PromptField";
 
 /** Edits image generation settings, showing only options and source images the selected model supports. */
@@ -47,7 +46,6 @@ const ImageGenerationForm: Component<{
 	onSourceChange: (_source?: MediaImageGenerationSource) => void;
 	loading: boolean;
 	disabled: boolean;
-	error?: string;
 	fieldError: (
 		_key: "aspectRatio" | "resolution" | "quality" | "outputFormat",
 	) => ErrorResultObj | undefined;
@@ -67,6 +65,7 @@ const ImageGenerationForm: Component<{
 		{},
 	);
 	const [sourceError, setSourceError] = createSignal<string>();
+	let sourceSection: HTMLDivElement | undefined;
 	let sourceInputRef: HTMLInputElement | undefined;
 
 	// -----------------------------
@@ -78,14 +77,11 @@ const ImageGenerationForm: Component<{
 		props.model ? imageOptionSelects(props.model) : [],
 	);
 	const acceptsSource = createMemo(() => props.model?.sourceImage !== false);
-	//* Revoke the source URL when the source changes or the form unmounts.
 	const sourcePreviewUrl = createMemo(() => {
 		const image = props.source?.image;
 		if (!image?.file) return image?.url ?? undefined;
 
-		const url = URL.createObjectURL(image.file);
-		onCleanup(() => URL.revokeObjectURL(url));
-		return url;
+		return createFilePreviewUrl(image.file);
 	});
 	const canGenerate = createMemo(
 		() => !props.disabled && prompt().trim().length > 0,
@@ -146,8 +142,21 @@ const ImageGenerationForm: Component<{
 	);
 	createEffect(
 		() => props.source,
-		() => {
+		(source) => {
 			setSourceError(undefined);
+			//* Selecting a result in the preview can leave the new source above the visible area.
+			if (source?.type === "generation") {
+				const frame = requestAnimationFrame(() => {
+					sourceSection
+						?.querySelector("button")
+						?.focus({ preventScroll: true });
+					sourceSection?.scrollIntoView({
+						block: "nearest",
+						behavior: "instant",
+					});
+				});
+				return () => cancelAnimationFrame(frame);
+			}
 		},
 		{ defer: true },
 	);
@@ -157,15 +166,19 @@ const ImageGenerationForm: Component<{
 	return (
 		<>
 			<Show when={acceptsSource()}>
-				<div class="min-w-0">
-					<div class="mb-1.5 flex items-center justify-between gap-2">
-						<span class="text-sm text-body">
-							{T()("ai.media.image.generate.source.label")}
-						</span>
-					</div>
+				<div ref={sourceSection} class="min-w-0 scroll-mt-4">
+					<Show when={props.source}>
+						<FormLabel
+							id="ai-media-generation-source"
+							theme="basic"
+							label={T()("ai.media.image.generate.source.label")}
+						/>
+					</Show>
 					<input
+						id="ai-media-generation-source"
 						ref={sourceInputRef}
 						type="file"
+						tabindex={-1}
 						accept="image/*"
 						class="hidden"
 						onChange={selectSourceFile}
@@ -173,51 +186,40 @@ const ImageGenerationForm: Component<{
 					<Show
 						when={props.source}
 						fallback={
-							<div class="grid min-h-20.5 min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-md border border-dashed border-border bg-background p-2">
-								<p class="min-w-0 ml-2 truncate text-sm text-body">
-									{T()("ai.media.image.generate.source.empty")}
-								</p>
-								<div class="flex items-center gap-1">
-									<Show when={props.initialSource}>
-										{(initialSource) => (
-											<Button
-												type="button"
-												variant="ghost"
-												size="xs"
-												shape="square"
-												tooltip={T()("ai.media.image.generate.source.restore")}
-												aria-label={T()(
-													"ai.media.image.generate.source.restore",
-												)}
-												onClick={() => props.onSourceChange(initialSource())}
-											>
-												<TbOutlineRotate size={14} />
-											</Button>
-										)}
-									</Show>
-									<Button
-										type="button"
-										variant="ghost"
-										size="xs"
-										shape="square"
-										tooltip={T()("ai.media.image.generate.source.add")}
-										aria-label={T()("ai.media.image.generate.source.add")}
-										onClick={() => sourceInputRef?.click()}
-									>
-										<TbOutlineUpload size={14} />
-									</Button>
-								</div>
+							<div class="flex gap-2">
+								<Button
+									variant="outline"
+									size="sm"
+									class="flex-1"
+									onClick={() => sourceInputRef?.click()}
+								>
+									<TbOutlineUpload size={14} />
+									{T()("ai.media.image.generate.source.add")}
+								</Button>
+								<Show when={props.initialSource}>
+									{(initialSource) => (
+										<Button
+											variant="ghost"
+											size="sm"
+											shape="square"
+											tooltip={T()("ai.media.image.generate.source.restore")}
+											onClick={() => props.onSourceChange(initialSource())}
+										>
+											<TbOutlineRotate size={14} />
+										</Button>
+									)}
+								</Show>
 							</div>
 						}
 					>
 						{(source) => (
-							<div class="grid min-w-0 grid-cols-[80px_minmax(0,1fr)_auto] items-center gap-3 rounded-md border border-border bg-input p-2">
-								<div class="rectangle-background flex h-16 min-w-0 items-center justify-center overflow-hidden rounded-sm border border-border bg-background">
+							<div class="grid min-w-0 grid-cols-[3rem_minmax(0,1fr)_auto] items-center gap-2 lg:grid-cols-[5rem_minmax(0,1fr)_auto] lg:gap-3 rounded-md border border-border bg-input p-2">
+								<div class="rectangle-background flex h-12 min-w-0 lg:h-16 items-center justify-center overflow-hidden rounded-sm border border-border bg-background">
 									<Show
 										when={sourcePreviewUrl()}
 										fallback={
 											<TbOutlinePhoto
-												class="relative z-10 h-5 w-5 text-muted"
+												class="relative z-10 h-5 w-5 text-icon"
 												aria-hidden="true"
 											/>
 										}
@@ -235,7 +237,7 @@ const ImageGenerationForm: Component<{
 									<p class="truncate text-sm font-medium text-title">
 										{source().label}
 									</p>
-									<p class="mt-1 text-xs text-body">
+									<p class="mt-1 text-xs text-muted">
 										{T()(`ai.media.image.generate.source.${source().type}`)}
 									</p>
 								</div>
@@ -266,9 +268,10 @@ const ImageGenerationForm: Component<{
 							</div>
 						)}
 					</Show>
+					<ErrorMessage theme="basic" message={sourceError()} class="mt-1.5" />
 				</div>
 			</Show>
-			<div class="grid min-w-0 gap-3 sm:grid-cols-2">
+			<div class="grid min-w-0 grid-cols-2 gap-3">
 				<Select
 					id="ai-media-image-generation-aspect-ratio"
 					name="ai-media-image-generation-aspect-ratio"
@@ -300,10 +303,15 @@ const ImageGenerationForm: Component<{
 			<div class="min-w-0">
 				<FormLabel
 					id="ai-media-image-generation-guidance"
+					group
 					label={T()("ai.generation.guidance.label")}
 					theme="basic"
 				/>
-				<div class="flex min-w-0 flex-wrap gap-2">
+				<div
+					role="group"
+					aria-labelledby="ai-media-image-generation-guidance-label"
+					class="flex min-w-0 flex-wrap gap-2"
+				>
 					<For each={imageGuidanceOptions}>
 						{(option) => {
 							const selected = createMemo(() => guidance() === option.key);
@@ -313,29 +321,18 @@ const ImageGenerationForm: Component<{
 							);
 
 							return (
-								<HoverCard>
-									<HoverCard.Trigger
-										as={(triggerProps: Omit<PillButtonProps, "as">) => (
-											<Pill {...triggerProps} as="button" />
-										)}
-										variant={selected() ? "primary-subtle" : "outline"}
-										aria-pressed={selected() ? "true" : "false"}
-										disabled={props.loading}
-										onClick={() =>
-											setGuidance(selected() ? undefined : option.key)
-										}
-									>
-										{optionLabel()}
-									</HoverCard.Trigger>
-									<HoverCard.Portal>
-										<HoverCard.Content class="floating-panel z-70 w-80 p-3">
-											<p class="mb-1 text-sm font-semibold text-title">
-												{optionLabel()}
-											</p>
-											<p class="text-sm text-body">{optionInstruction()}</p>
-										</HoverCard.Content>
-									</HoverCard.Portal>
-								</HoverCard>
+								<Pill
+									as="button"
+									variant={selected() ? "primary-subtle" : "outline"}
+									tooltip={optionInstruction()}
+									aria-pressed={selected() ? "true" : "false"}
+									disabled={props.loading}
+									onClick={() =>
+										setGuidance(selected() ? undefined : option.key)
+									}
+								>
+									{optionLabel()}
+								</Pill>
 							);
 						}}
 					</For>
@@ -354,7 +351,6 @@ const ImageGenerationForm: Component<{
 					submitDisabled={!canGenerate()}
 					onSubmit={submit}
 				/>
-				<GenerationError message={sourceError() ?? props.error} />
 			</form>
 		</>
 	);

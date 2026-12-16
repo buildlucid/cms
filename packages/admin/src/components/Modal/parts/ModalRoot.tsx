@@ -8,6 +8,10 @@ import {
 	Show,
 	useContext,
 } from "solid-js";
+import {
+	preventDialogDismiss,
+	useDialogFocus,
+} from "@/hooks/useDialogFocus/useDialogFocus";
 import { LayerContext } from "@/hooks/useLayer/useLayer";
 import { usePageScrollPin } from "@/hooks/usePageScrollPin/usePageScrollPin";
 import { ModalContext } from "../ModalContext";
@@ -19,8 +23,12 @@ export type ModalRole = "dialog" | "alertdialog";
 export interface ModalRootProps {
 	open: boolean;
 	onOpenChange: (_open: boolean) => void;
+	/** Override which control receives focus when the dialog opens. */
+	onOpenAutoFocus?: (event: Event) => void;
 	/** @default "md" */
 	size?: ModalSize;
+	/** A lightbox leaves the area around its controls and media transparent and dismissible. */
+	variant?: "default" | "lightbox";
 	/** Lets escape and outside clicks close the modal. @default true */
 	dismissible?: boolean;
 	/** Use "alertdialog" when the user must respond before continuing. @default "dialog" */
@@ -42,6 +50,7 @@ export interface ModalRootProps {
 export const ModalRoot: Component<ModalRootProps> = (props) => {
 	// ----------------------------------------
 	// State & Hooks
+	const focus = useDialogFocus(props);
 	const parentLayer = useContext(LayerContext);
 	usePageScrollPin(() => props.open);
 
@@ -68,7 +77,8 @@ export const ModalRoot: Component<ModalRootProps> = (props) => {
 				<Dialog.Overlay
 					data-modal-overlay
 					class={classNames(
-						"fixed inset-0 bg-overlay animate-overlay-hide data-expanded:animate-overlay-show",
+						"dialog-overlay",
+						props.variant === "lightbox" ? "bg-black/80" : "bg-overlay",
 						{
 							"cursor-pointer": dismissible(),
 						},
@@ -78,13 +88,16 @@ export const ModalRoot: Component<ModalRootProps> = (props) => {
 				<div class="fixed inset-0" style={{ "z-index": layer() }}>
 					<Dialog.Content
 						role={props.role ?? "dialog"}
+						onOpenAutoFocus={focus.onOpenAutoFocus}
+						onCloseAutoFocus={focus.onCloseAutoFocus}
 						data-kb-top-layer={props.stacked ? "" : undefined}
-						class="overflow-y-auto h-full p-4 pointer-events-none! flex items-center justify-center outline-hidden animate-modal-hide data-expanded:animate-modal-show"
+						class="overflow-y-auto h-full p-2 md:p-4 pointer-events-none! flex items-center justify-center outline-hidden data-closed:invisible data-expanded:animate-modal-show"
 						onEscapeKeyDown={(event) => {
 							if (!dismissible()) event.preventDefault();
 						}}
 						onInteractOutside={(event) => {
 							if (!dismissible()) event.preventDefault();
+							else preventDialogDismiss(event);
 						}}
 					>
 						<div
@@ -106,7 +119,10 @@ export const ModalRoot: Component<ModalRootProps> = (props) => {
 									<div
 										data-modal-content
 										class={classNames(
-											"scrollbar w-full min-h-0 bg-background border border-border rounded-xl shadow-overlay overflow-x-hidden overflow-y-auto overscroll-contain pointer-events-auto",
+											"scrollbar w-full min-h-0 overflow-x-hidden overflow-y-auto overscroll-contain",
+											props.variant === "lightbox"
+												? "pointer-events-none"
+												: "rounded-xl border border-border bg-background shadow-overlay pointer-events-auto",
 											props.class,
 										)}
 									>

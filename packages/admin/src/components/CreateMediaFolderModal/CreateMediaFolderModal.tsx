@@ -6,7 +6,6 @@ import {
 	createSignal,
 } from "solid-js";
 import Button from "@/components/Button/Button";
-import ErrorMessage from "@/components/ErrorMessage/ErrorMessage";
 import Input from "@/components/Input/Input";
 import Modal from "@/components/Modal/Modal";
 import Select from "@/components/Select/Select";
@@ -123,21 +122,14 @@ const CreateMediaFolderModal: Component<{
 						label={T()("common.folder")}
 					/>
 				</Modal.Body>
-				<Modal.Footer>
-					<div class="min-w-0">
-						<ErrorMessage
-							theme="basic"
-							message={createFolder.errors()?.message}
-						/>
-						<ErrorMessage
-							theme="basic"
-							message={
-								foldersHierarchy.isError
-									? T()("errors.generic.message")
-									: undefined
-							}
-						/>
-					</div>
+				<Modal.Footer
+					error={
+						createFolder.errors()?.message ??
+						(foldersHierarchy.isError
+							? T()("errors.generic.message")
+							: undefined)
+					}
+				>
 					<Modal.Actions>
 						<Button
 							type="button"

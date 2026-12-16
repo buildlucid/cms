@@ -1,12 +1,17 @@
-import { TbOutlineTable } from "solid-icons/tb";
-import { type Component, For } from "solid-js";
+import { Dynamic, type JSX } from "@solidjs/web";
+import { TbOutlineColumns3 } from "solid-icons/tb";
+import { type Component, For, Show } from "solid-js";
 import Menu from "@/components/Menu/Menu";
+import type { TableColumn } from "@/components/Table/TableContext";
 import T from "@/translations";
 
 interface TableColumnToggleProps {
+	renderMenuItems?: () => JSX.Element;
+	onlyVisible?: number;
 	columns: Array<{
 		index: number;
 		label: string;
+		icon?: TableColumn["icon"];
 		include: boolean;
 	}>;
 	onToggle: (_index: number) => void;
@@ -14,27 +19,61 @@ interface TableColumnToggleProps {
 
 const TableColumnToggle: Component<TableColumnToggleProps> = (props) => {
 	// ----------------------------------------
+	// Memos
+	const hasColumns = () => props.columns.length > 1;
+
+	// ----------------------------------------
 	// Render
 	return (
-		<Menu.Root placement="bottom-end">
-			<Menu.Trigger class="w-7 h-7 bg-background focus-ring rounded-md flex justify-center items-center hover:bg-background-hover">
-				<span class="sr-only">{T()("tables.columns.visibility.toggle")}</span>
-				<TbOutlineTable class="text-body" size={14} />
-			</Menu.Trigger>
-			<Menu.Content>
-				<For each={props.columns}>
-					{(column) => (
-						<Menu.CheckboxItem
-							checked={column.include}
-							onChange={() => props.onToggle(column.index)}
-							textValue={column.label}
-						>
-							{column.label}
-						</Menu.CheckboxItem>
-					)}
-				</For>
-			</Menu.Content>
-		</Menu.Root>
+		<Show
+			when={hasColumns() || props.renderMenuItems}
+			fallback={<span class="sr-only">{T()("common.options")}</span>}
+		>
+			<Menu.Root placement="bottom-end">
+				<Menu.Trigger variant="ghost" size="xs" shape="square">
+					<span class="sr-only">
+						{hasColumns()
+							? T()("tables.columns.visibility.toggle")
+							: T()("common.options")}
+					</span>
+					<TbOutlineColumns3 size={14} />
+				</Menu.Trigger>
+				<Menu.Content>
+					<Show when={props.renderMenuItems?.()}>
+						{(items) => (
+							<>
+								{items()}
+								<Show when={hasColumns()}>
+									<Menu.Separator />
+								</Show>
+							</>
+						)}
+					</Show>
+					<For keyed={false} each={hasColumns() ? props.columns : []}>
+						{(column) => (
+							<Menu.CheckboxItem
+								icon={
+									column().icon && (
+										<Dynamic
+											component={column().icon}
+											size={15}
+											class="shrink-0 text-icon"
+											aria-hidden="true"
+										/>
+									)
+								}
+								disabled={props.onlyVisible === column().index}
+								checked={column().include}
+								onChange={() => props.onToggle(column().index)}
+								textValue={column().label}
+							>
+								{column().label}
+							</Menu.CheckboxItem>
+						)}
+					</For>
+				</Menu.Content>
+			</Menu.Root>
+		</Show>
 	);
 };
 

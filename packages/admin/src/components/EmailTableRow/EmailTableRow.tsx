@@ -79,7 +79,8 @@ const EmailTableRow: Component<EmailRowProps> = (props) => {
 		>
 			<Table.Pill
 				column="currentStatus"
-				text={props.email.currentStatus}
+				dot
+				text={T()(`common.status.${props.email.currentStatus}`)}
 				variant={emailStatusPills[props.email.currentStatus]}
 			/>
 			<Table.Text
@@ -102,22 +103,28 @@ const EmailTableRow: Component<EmailRowProps> = (props) => {
 			/>
 			<Table.Text
 				column="type"
-				text={props.email.type}
+				text={T()(`common.${props.email.type}`)}
 				minWidth={120}
-				class="capitalize"
 			/>
 			<Table.Text
 				column="priority"
-				text={props.email.mailDetails.priority}
+				text={
+					props.email.mailDetails.priority
+						? T()(`email.priority.${props.email.mailDetails.priority}`)
+						: undefined
+				}
 				minWidth={120}
-				class="capitalize"
 			/>
 			<Table.Text
 				column="attemptCount"
 				text={props.email.attemptCount || 0}
 				minWidth={140}
 			/>
-			<Table.Date column="lastAttemptedAt" date={props.email.lastAttemptedAt} />
+			<Table.Date
+				includeTime
+				column="lastAttemptedAt"
+				date={props.email.lastAttemptedAt}
+			/>
 		</Table.Row>
 	);
 };

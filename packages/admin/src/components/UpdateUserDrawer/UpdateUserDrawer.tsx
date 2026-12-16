@@ -17,11 +17,12 @@ import {
 import AuthMethodRow from "@/components/AuthMethodRow/AuthMethodRow";
 import AuthProviderRow from "@/components/AuthProviderRow/AuthProviderRow";
 import Button from "@/components/Button/Button";
-import ConfirmActionButton from "@/components/ConfirmActionButton/ConfirmActionButton";
+import ConfirmIconButton from "@/components/ConfirmIconButton/ConfirmIconButton";
 import CreateUpdateProfilePictureDrawer from "@/components/CreateUpdateProfilePictureDrawer/CreateUpdateProfilePictureDrawer";
+import DateText from "@/components/DateText/DateText";
 import DetailsList from "@/components/DetailsList/DetailsList";
 import Drawer from "@/components/Drawer/Drawer";
-import ErrorMessage from "@/components/ErrorMessage/ErrorMessage";
+import Modal from "@/components/Modal/Modal";
 import { OAuthConnectionsList } from "@/components/OAuthConnectionsList/OAuthConnectionsList";
 import ProfilePicturePreviewCard from "@/components/ProfilePicturePreviewCard/ProfilePicturePreviewCard";
 import RadioCards from "@/components/RadioCards/RadioCards";
@@ -52,6 +53,7 @@ const UpdateUserDrawer: Component<{
 	const [getIsLocked, setIsLocked] = createSignal(false);
 	const [getUnlinkingProviderKey, setUnlinkingProviderKey] =
 		createSignal<string>();
+	const [removePictureOpen, setRemovePictureOpen] = createSignal(false);
 	const [profilePicturePanelOpen, setProfilePicturePanelOpen] =
 		createSignal(false);
 	const [activeTab, setActiveTab] = createSignal<
@@ -98,7 +100,9 @@ const UpdateUserDrawer: Component<{
 			setUnlinkingProviderKey(params.providerKey);
 		},
 	});
-	const deleteProfilePicture = api.users.useDeleteProfilePicture();
+	const deleteProfilePicture = api.users.useDeleteProfilePicture({
+		onSuccess: () => setRemovePictureOpen(false),
+	});
 	const resetTwoFactor = api.users.useResetTwoFactor();
 	const resetPasskeys = api.users.useResetPasskeys();
 
@@ -166,7 +170,10 @@ const UpdateUserDrawer: Component<{
 		);
 	});
 	const userRoles = createMemo(() => {
-		return user.data?.data.roles?.map((role) => role.name).join(", ") || "-";
+		return (
+			user.data?.data.roles?.map((role) => role.name).join(", ") ||
+			T()("common.none")
+		);
 	});
 	// ---------------------------------
 	// Handlers
@@ -230,21 +237,11 @@ const UpdateUserDrawer: Component<{
 					<Drawer.Title>{T()("panels.users.update.title")}</Drawer.Title>
 				</Drawer.Header>
 				<Drawer.Form onSubmit={handleSubmit}>
-					<Drawer.Body class="flex flex-col gap-3">
+					<Drawer.Body stack>
 						<ProfilePicturePreviewCard
-							user={{
-								username: user.data?.data.username,
-								firstName: user.data?.data.firstName,
-								lastName: user.data?.data.lastName,
-								profilePicture: user.data?.data.profilePicture,
-							}}
+							user={user.data?.data}
 							onEdit={() => setProfilePicturePanelOpen(true)}
-							onClear={
-								user.data?.data.profilePicture && props.id()
-									? handleClearProfilePicture
-									: undefined
-							}
-							clearLoading={deleteProfilePicture.action.isPending}
+							onClear={() => setRemovePictureOpen(true)}
 						/>
 						<Drawer.Tabs
 							items={[
@@ -329,23 +326,22 @@ const UpdateUserDrawer: Component<{
 						<Show when={activeTab() === "details"}>
 							<DetailsList
 								layout="columns"
-								class="mb-6 last:mb-0"
 								items={[
 									{
 										label: T()("common.username"),
-										value: user.data?.data.username || "-",
+										value: user.data?.data.username,
 									},
 									{
 										label: T()("common.email"),
-										value: user.data?.data.email || "-",
+										value: user.data?.data.email,
 									},
 									{
 										label: T()("common.first.name"),
-										value: user.data?.data.firstName || "-",
+										value: user.data?.data.firstName,
 									},
 									{
 										label: T()("common.last.name"),
-										value: user.data?.data.lastName || "-",
+										value: user.data?.data.lastName,
 									},
 									{
 										label: T()("users.type"),
@@ -364,8 +360,8 @@ const UpdateUserDrawer: Component<{
 									{
 										label: T()("users.status.locked.label"),
 										value: user.data?.data.isLocked
-											? T()("common.yes")
-											: T()("common.no"),
+											? T()("common.status.locked")
+											: T()("common.status.unlocked"),
 										show: user.data?.data.isLocked !== undefined,
 									},
 								]}
@@ -377,7 +373,7 @@ const UpdateUserDrawer: Component<{
 									{(twoFactor) => (
 										<AuthMethodRow
 											icon={<TbOutlineShieldLock class="size-4.5" />}
-											title={T()("account.two.factor.title")}
+											title={T()("common.two.factor.label")}
 											detail={
 												twoFactor().enabled
 													? T()("users.two.factor.enabled.since", {
@@ -390,11 +386,12 @@ const UpdateUserDrawer: Component<{
 											}
 											action={
 												<Show when={twoFactor().enabled && canManage()}>
-													<ConfirmActionButton
-														variant="danger-ghost"
-														size="xs"
-														shape="square"
-														label={T()("users.two.factor.reset.action")}
+													<ConfirmIconButton
+														label={T()("modals.users.two.factor.reset.title")}
+														confirmLabel={T()("common.reset")}
+														description={T()(
+															"modals.users.two.factor.reset.description",
+														)}
 														loading={resetTwoFactor.action.isPending}
 														onConfirm={() => {
 															const userId = props.id();
@@ -403,7 +400,7 @@ const UpdateUserDrawer: Component<{
 														}}
 													>
 														<TbOutlineShieldOff class="size-3.5" />
-													</ConfirmActionButton>
+													</ConfirmIconButton>
 												</Show>
 											}
 										/>
@@ -423,11 +420,12 @@ const UpdateUserDrawer: Component<{
 											}
 											action={
 												<Show when={passkeys().length > 0 && canManage()}>
-													<ConfirmActionButton
-														variant="danger-ghost"
-														size="xs"
-														shape="square"
-														label={T()("users.passkeys.reset.action")}
+													<ConfirmIconButton
+														label={T()("modals.users.passkeys.reset.title")}
+														confirmLabel={T()("common.reset")}
+														description={T()(
+															"modals.users.passkeys.reset.description",
+														)}
 														loading={resetPasskeys.action.isPending}
 														onConfirm={() => {
 															const userId = props.id();
@@ -436,7 +434,7 @@ const UpdateUserDrawer: Component<{
 														}}
 													>
 														<TbOutlineFingerprintOff class="size-3.5" />
-													</ConfirmActionButton>
+													</ConfirmIconButton>
 												</Show>
 											}
 										/>
@@ -498,29 +496,20 @@ const UpdateUserDrawer: Component<{
 						<Show when={activeTab() === "meta"}>
 							<DetailsList
 								layout="columns"
-								class="mb-6 last:mb-0"
 								items={[
 									{
 										label: T()("common.created.at"),
-										value: user.data?.data.createdAt
-											? dateHelpers.formatDate(user.data?.data.createdAt)
-											: "-",
+										value: <DateText date={user.data?.data.createdAt} />,
 									},
 									{
 										label: T()("common.updated.at"),
-										value: user.data?.data.updatedAt
-											? dateHelpers.formatDate(user.data?.data.updatedAt)
-											: "-",
+										value: <DateText date={user.data?.data.updatedAt} />,
 									},
 								]}
 							/>
 						</Show>
 					</Drawer.Body>
-					<Drawer.Footer>
-						<ErrorMessage
-							theme="basic"
-							message={updateUser.errors()?.message}
-						/>
+					<Drawer.Footer error={updateUser.errors()?.message}>
 						<Drawer.Actions>
 							<Button
 								size="md"
@@ -542,6 +531,20 @@ const UpdateUserDrawer: Component<{
 					</Drawer.Footer>
 				</Drawer.Form>
 			</Drawer.Root>
+			<Modal.Confirm
+				open={removePictureOpen()}
+				onOpenChange={setRemovePictureOpen}
+				title={T()("account.profile.picture.clear.confirm.title")}
+				description={T()("account.profile.picture.clear.confirm.description")}
+				confirmLabel={T()("common.remove")}
+				loading={deleteProfilePicture.action.isPending}
+				onConfirm={handleClearProfilePicture}
+				onCancel={() => {
+					setRemovePictureOpen(false);
+					deleteProfilePicture.reset();
+				}}
+				error={deleteProfilePicture.errors()?.message}
+			/>
 			<Show when={props.id()}>
 				{(targetUserId) => (
 					<CreateUpdateProfilePictureDrawer

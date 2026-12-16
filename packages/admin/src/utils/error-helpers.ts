@@ -24,21 +24,21 @@ export const getBodyError = <T = ErrorResultObj>(
 	return errors.errors?.[key] as T | undefined;
 };
 
+export const isErrorCopy = (value: unknown): value is FieldError["message"] =>
+	typeof value === "object" &&
+	value !== null &&
+	"type" in value &&
+	(value.type === "lucid.copy" || value.type === "lucid.literal");
+
 export const getErrorObject = (
 	error: ErrorResultValue,
 ): ErrorResultObj | undefined => {
 	if (error === undefined) return undefined;
 	if (typeof error === "string") return undefined;
 	if (Array.isArray(error)) return undefined;
-	if (
-		"type" in error &&
-		((error as { type?: string }).type === "lucid.copy" ||
-			(error as { type?: string }).type === "lucid.literal")
-	) {
-		return undefined;
-	}
+	if (isErrorCopy(error)) return undefined;
 
-	return error as ErrorResultObj;
+	return error;
 };
 
 /**

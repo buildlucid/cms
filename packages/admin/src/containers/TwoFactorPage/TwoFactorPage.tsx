@@ -10,6 +10,7 @@ import {
 	Show,
 	Switch,
 } from "solid-js";
+import AuthHeading from "@/components/AuthShell/parts/AuthHeading";
 import AuthSkeleton from "@/components/AuthSkeleton/AuthSkeleton";
 import ConfirmActionButton from "@/components/ConfirmActionButton/ConfirmActionButton";
 import ErrorState from "@/components/ErrorState/ErrorState";
@@ -17,7 +18,6 @@ import Link from "@/components/Link/Link";
 import OrDivider from "@/components/OrDivider/OrDivider";
 import PasskeyButton from "@/components/PasskeyButton/PasskeyButton";
 import RecoveryCodesList from "@/components/RecoveryCodesList/RecoveryCodesList";
-import ThemeLogoIcon from "@/components/ThemeLogoIcon/ThemeLogoIcon";
 import type { TwoFactorProofMethod } from "@/components/TwoFactorProofField/TwoFactorProofField";
 import TwoFactorSetupForm from "@/components/TwoFactorSetupForm/TwoFactorSetupForm";
 import TwoFactorVerifyForm from "@/components/TwoFactorVerifyForm/TwoFactorVerifyForm";
@@ -105,7 +105,6 @@ const TwoFactorPage: Component = () => {
 		queryClient.clear();
 		spawnToast({
 			title: T()("toasts.common.login.success.title"),
-			message: T()("toasts.common.login.success.message"),
 			status: "success",
 		});
 		navigate(getPostLoginPath(location.search));
@@ -119,14 +118,10 @@ const TwoFactorPage: Component = () => {
 				<Match when={recoveryCodes()}>
 					{(codes) => (
 						<>
-							<ThemeLogoIcon class="h-8 mx-auto mb-6" />
-							<h1 class="mb-1 text-center">
-								{T()("routes.auth.two.factor.recovery.title")}
-							</h1>
-							<p class="text-center max-w-sm mx-auto">
+							<AuthHeading title={T()("routes.auth.two.factor.recovery.title")}>
 								{T()("routes.auth.two.factor.recovery.description")}
-							</p>
-							<div class="my-10">
+							</AuthHeading>
+							<div class="mb-6 last:mb-0">
 								<RecoveryCodesList codes={codes()} />
 								<ConfirmActionButton
 									size="lg"
@@ -147,6 +142,7 @@ const TwoFactorPage: Component = () => {
 				</Match>
 				<Match when={challenge.isError || expired()}>
 					<ErrorState
+						headingLevel={1}
 						icon={<TbOutlineLockAccess />}
 						title={T()("auth.two.factor.expired.title")}
 						description={T()("auth.two.factor.expired.description")}
@@ -164,14 +160,16 @@ const TwoFactorPage: Component = () => {
 				<Match when={challenge.data?.data}>
 					{(data) => (
 						<>
-							<ThemeLogoIcon class="h-8 mx-auto mb-6" />
-							<h1 class="mb-1 text-center">
-								{data().step === "verify"
-									? T()("routes.auth.two.factor.title")
-									: T()("routes.auth.two.factor.setup.title")}
-							</h1>
-							<p class="text-center max-w-sm mx-auto">{description()}</p>
-							<div class="my-10">
+							<AuthHeading
+								title={
+									data().step === "verify"
+										? T()("routes.auth.two.factor.title")
+										: T()("routes.auth.two.factor.setup.title")
+								}
+							>
+								{description()}
+							</AuthHeading>
+							<div class="mb-6 last:mb-0">
 								<Switch>
 									<Match when={data().step === "setup"}>
 										<TwoFactorSetupForm
@@ -196,7 +194,7 @@ const TwoFactorPage: Component = () => {
 									</Match>
 								</Switch>
 								<Show when={passkeyAlternative()}>
-									<OrDivider class="my-8" />
+									<OrDivider class="my-6" />
 									<PasskeyButton
 										label={
 											data().step === "setup"
@@ -216,12 +214,13 @@ const TwoFactorPage: Component = () => {
 										}}
 									/>
 								</Show>
-								<a
-									class="block mt-6 text-center text-sm hover:text-primary-hover transition-colors"
+								<Link
+									variant="ghost"
+									class="mx-auto mt-4 w-fit"
 									href={`/admin/login${loginSearch()}`}
 								>
 									{T()("common.back.to.login")}
-								</a>
+								</Link>
 							</div>
 						</>
 					)}

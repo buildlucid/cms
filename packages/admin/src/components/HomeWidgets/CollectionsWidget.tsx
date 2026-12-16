@@ -9,9 +9,12 @@ import {
 	Repeat,
 	Show,
 } from "solid-js";
+import Button from "@/components/Button/Button";
 import { getCollectionNavigationHref } from "@/components/CollectionNavLink/CollectionNavLink";
 import HomeCard from "@/components/HomeCard/HomeCard";
 import type { HomeWidgetSize } from "@/components/HomeWidgets/types";
+import Link from "@/components/Link/Link";
+import Tooltip from "@/components/Tooltip/Tooltip";
 import useGetCollections from "@/services/api/collections/useGetAll";
 import T from "@/translations";
 import helpers from "@/utils/helpers";
@@ -80,40 +83,41 @@ const CollectionsWidget: Component<{ size: HomeWidgetSize }> = () => {
 			<ul class="grid grid-cols-1 gap-2 @sm:grid-cols-2 @3xl:grid-cols-3">
 				<Show when={collections.isLoading}>
 					<Repeat count={Math.min(loadingCount, collapsedCount)}>
-						{() => <li class="skeleton h-10" aria-hidden="true" />}
+						{() => <li class="skeleton h-11" aria-hidden="true" />}
 					</Repeat>
 				</Show>
 				<For each={visible()}>
 					{(collection) => (
-						<li class="flex h-10 items-center rounded-md border border-border bg-input transition-colors hover:bg-card-hover">
-							<a
+						<li class="flex min-h-11 min-w-0 items-center rounded-md border border-border bg-input transition-colors hover:border-control">
+							<Tooltip
+								as="a"
 								href={getCollectionNavigationHref(collection)}
-								title={
+								content={
 									helpers.getLocaleValue({
 										value: collection.details.description,
 									}) || undefined
 								}
-								class="flex h-full min-w-0 grow items-center rounded-md ps-3 pe-2 focus-ring-inset"
+								class="flex min-w-0 grow items-center self-stretch rounded-md py-2 ps-3 pe-2 transition-colors hover:bg-card-hover focus-ring-inset"
 							>
-								<span class="truncate text-sm font-medium text-title">
+								<span class="text-sm font-medium wrap-anywhere text-title">
 									{label(collection, "plural")}
 								</span>
-							</a>
+							</Tooltip>
 							<Show when={creatable().has(collection.key)}>
-								<a
+								<Link
 									href={getDocumentRoute("create", {
 										collectionKey: collection.key,
 									})}
-									aria-label={T()("actions.create.dynamic", {
+									variant="ghost"
+									shape="square"
+									size="xs"
+									class="me-1.5"
+									tooltip={T()("actions.create.dynamic", {
 										name: label(collection, "singular"),
 									})}
-									title={T()("actions.create.dynamic", {
-										name: label(collection, "singular"),
-									})}
-									class="me-1.5 flex size-7 shrink-0 items-center justify-center rounded-md text-icon transition-colors hover:bg-background-hover hover:text-title focus-ring"
 								>
-									<TbOutlinePlus size={12} />
-								</a>
+									<TbOutlinePlus size={14} />
+								</Link>
 							</Show>
 						</li>
 					)}
@@ -123,11 +127,13 @@ const CollectionsWidget: Component<{ size: HomeWidgetSize }> = () => {
 				<span class="skeleton mt-3 block h-6 w-24" aria-hidden="true" />
 			</Show>
 			<Show when={readable().length > collapsedCount}>
-				<button
+				<Button
+					size="xs"
+					variant="ghost"
 					type="button"
 					aria-expanded={expanded() ? "true" : "false"}
 					onClick={() => setExpanded((open) => !open)}
-					class="-mx-1 mt-3 flex items-center gap-1.5 self-start rounded-md px-1 py-1 text-xs text-muted transition-colors hover:text-body focus-ring"
+					class="-ms-2 mt-2 self-start"
 				>
 					{expanded()
 						? T()("common.show_less")
@@ -135,10 +141,11 @@ const CollectionsWidget: Component<{ size: HomeWidgetSize }> = () => {
 								count: readable().length - collapsedCount,
 							})}
 					<TbOutlineChevronDown
-						size={9}
-						class={["transition-transform", { "rotate-180": expanded() }]}
+						size={12}
+						aria-hidden="true"
+						class={{ "rotate-180": expanded() }}
 					/>
-				</button>
+				</Button>
 			</Show>
 		</HomeCard>
 	);

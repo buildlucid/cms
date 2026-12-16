@@ -1,9 +1,9 @@
 import type { MediaShareLink } from "@types";
 import type { Component } from "solid-js";
+import Copy from "@/components/Copy/Copy";
 import Table from "@/components/Table/Table";
 import type useRowTarget from "@/hooks/useRowTarget/useRowTarget";
 import T from "@/translations";
-import CopyCell from "./parts/CopyCell";
 
 interface ShareLinkRowProps {
 	index: number;
@@ -48,20 +48,27 @@ const ShareLinkTableRow: Component<ShareLinkRowProps> = (props) => {
 				},
 			]}
 		>
-			<CopyCell column="url" text={props.link.url} value={props.link.url} />
-			<Table.Text column="name" text={props.link.name || "-"} />
+			<Table.Cell column="url" minWidth={152}>
+				<Copy.Button
+					value={props.link.url}
+					label={`…/${props.link.token}`}
+					title={props.link.url}
+				/>
+			</Table.Cell>
+			<Table.Text column="name" text={props.link.name} />
 			<Table.Pill
 				column="hasPassword"
 				text={props.link.hasPassword ? T()("common.yes") : T()("common.no")}
 				variant={props.link.hasPassword ? "primary-subtle" : "outline"}
 			/>
-			<Table.Date column="expiresAt" date={props.link.expiresAt} />
+			<Table.Date includeTime column="expiresAt" date={props.link.expiresAt} />
 			<Table.Pill
 				column="hasExpired"
+				dot
 				text={props.link.hasExpired ? T()("common.yes") : T()("common.no")}
 				variant={props.link.hasExpired ? "danger-subtle" : "outline"}
 			/>
-			<Table.Date column="createdAt" date={props.link.createdAt} />
+			<Table.Date includeTime column="createdAt" date={props.link.createdAt} />
 		</Table.Row>
 	);
 };

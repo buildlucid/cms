@@ -1,6 +1,9 @@
-import type { JSX } from "@solidjs/web";
+import { Dynamic, type JSX } from "@solidjs/web";
 import classnames from "classnames";
-import { type Component, Show } from "solid-js";
+import { TbOutlineArrowLeft } from "solid-icons/tb";
+import { type Component, children, Show } from "solid-js";
+import Link from "@/components/Link/Link";
+import T from "@/translations";
 import { PageLayoutCorners } from "./parts/PageLayoutCorners";
 
 export interface PageLayoutRootProps {
@@ -10,6 +13,12 @@ export interface PageLayoutRootProps {
 
 export interface PageLayoutHeaderProps {
 	title?: string;
+	/** Heading level when the layout is embedded in a larger page. @default 1 */
+	level?: 1 | 2 | 3 | 4;
+	/** Link to the parent level, shown before the title. */
+	backHref?: string;
+	/** Number of matching entries on a listing. */
+	count?: number;
 	description?: string;
 	/** Shows title and description skeletons while loading. */
 	loading?: boolean;
@@ -57,7 +66,7 @@ const PageLayoutRoot: Component<PageLayoutRootProps> = (props) => {
 		<div
 			data-page-layout-root
 			class={classnames(
-				"flex flex-col min-h-[calc(100vh-15px)] md:min-h-[calc(100vh-(--spacing(8)))] md:mb-4 border-t md:border-t-0 border-x border-border rounded-t-xl [--page-layout-sticky-top:0px] [--page-layout-sticky-bottom:0px] md:[--page-layout-sticky-top:calc(--spacing(4)+1px)] md:[--page-layout-sticky-bottom:calc(--spacing(4)+1px)]",
+				"flex flex-col min-h-[calc(100dvh-var(--spacing-mobile-nav)-(--spacing(2)))] md:min-h-[calc(100dvh-(--spacing(8)))] md:mb-4 border-x border-line rounded-t-xl [--page-layout-sticky-top:calc(--spacing(2)+1px)] [--page-layout-sticky-bottom:calc(var(--spacing-mobile-nav)+1px)] md:[--page-layout-sticky-top:calc(--spacing(4)+1px)] md:[--page-layout-sticky-bottom:calc(--spacing(4)+1px)]",
 				props.class,
 			)}
 		>
@@ -70,54 +79,76 @@ const PageLayoutRoot: Component<PageLayoutRootProps> = (props) => {
 
 const PageLayoutHeader: Component<PageLayoutHeaderProps> = (props) => {
 	// ----------------------------------------
+	// Memos
+	const actions = children(() => props.actions);
+
+	// ----------------------------------------
 	// Render
 	return (
 		<div
 			data-page-layout-header
 			class={classnames(
-				"rounded-t-xl bg-background border-b border-border",
+				"@container/header rounded-t-xl border-b border-line bg-background",
 				props.class,
 			)}
 		>
-			<div
-				class={classnames(
-					"flex flex-col md:flex-row md:justify-between items-start gap-x-8 gap-y-4 px-4 md:px-6 pt-4 md:pt-5 pb-4 rounded-t-xl",
-					{
-						"md:pb-5": !props.children,
-					},
-				)}
-			>
+			<div class="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-y-4 rounded-t-xl p-4 md:px-6 md:pt-5 md:last:pb-5 @2xl/header:flex @2xl/header:gap-x-6 md:@2xl/header:items-center">
 				<div
-					class="w-full min-w-0 md:grow"
+					class="flex min-w-0 items-start gap-2 @2xl/header:grow"
 					aria-busy={props.loading ? "true" : undefined}
 				>
-					<Show
-						when={!props.loading}
-						fallback={
-							<>
-								<div class="text-base" aria-hidden="true">
-									<span class="skeleton block w-40">&nbsp;</span>
-								</div>
-								<p class="mt-0.5 max-w-3xl text-sm" aria-hidden="true">
-									<span class="skeleton block w-full max-w-80">&nbsp;</span>
-								</p>
-							</>
-						}
-					>
-						<Show when={props.title}>
-							<h1 class="text-base">{props.title}</h1>
-						</Show>
-						<Show when={props.description}>
-							<p class="mt-0.5 max-w-3xl text-sm text-muted">
-								{props.description}
-							</p>
-						</Show>
+					<Show when={props.backHref}>
+						<Link
+							href={props.backHref}
+							variant="ghost"
+							size="sm"
+							shape="square"
+							class="-ms-2 -mt-0.5 pointer-coarse:-mt-1"
+							aria-label={T()("common.back")}
+							noscroll
+						>
+							<TbOutlineArrowLeft size={16} class="rtl:-scale-x-100" />
+						</Link>
 					</Show>
-				</div>
-				<Show when={props.actions}>
-					<div class="flex w-full items-center justify-end gap-2.5 md:w-auto md:shrink-0">
-						{props.actions}
+					<div class="min-w-0 flex-1">
+						<Show
+							when={!props.loading}
+							fallback={
+								<>
+									<div class="text-lg" aria-hidden="true">
+										<span class="skeleton block w-full max-w-40">&nbsp;</span>
+									</div>
+									<p class="mt-0.5 text-sm" aria-hidden="true">
+										<span class="skeleton block w-full max-w-80">&nbsp;</span>
+									</p>
+								</>
+							}
+						>
+							<Show when={props.title}>
+								<div class="flex items-center gap-2">
+									<Dynamic
+										component={`h${props.level ?? 1}`}
+										class="min-w-0 text-lg font-semibold wrap-anywhere text-pretty"
+									>
+										{props.title}
+									</Dynamic>
+									<Show when={props.count !== undefined}>
+										<span class="shrink-0 rounded-md bg-soft px-1.5 py-0.5 text-xs font-medium tabular-nums text-body">
+											{props.count}
+										</span>
+									</Show>
+								</div>
+							</Show>
+							<Show when={props.description}>
+								<p class="mt-0.5 max-w-prose text-sm text-pretty wrap-anywhere text-muted">
+									{props.description}
+								</p>
+							</Show>
+						</Show>
 					</div>
+				</div>
+				<Show when={actions()}>
+					<div class="page-header-actions">{actions()}</div>
 				</Show>
 			</div>
 			{props.children}
@@ -132,7 +163,7 @@ const PageLayoutBody: Component<PageLayoutBodyProps> = (props) => {
 		<div
 			data-page-layout-body
 			class={classnames(
-				"flex grow flex-col justify-between bg-background",
+				"flex grow flex-col justify-between bg-background first:rounded-t-xl",
 				{
 					"p-4": props.padding === "sm",
 					"p-4 md:p-6": props.padding === "md",

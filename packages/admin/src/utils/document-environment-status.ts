@@ -2,17 +2,17 @@ import type {
 	DocumentEnvironmentStatus,
 	InternalCollectionDocument,
 } from "@types";
-import type { StatusIndicatorVariant } from "@/components/StatusIndicator/StatusIndicator";
+import type { PillVariant } from "@/components/Pill/Pill";
 import T from "@/translations";
 
-/** How each environment status is colored as a status dot. */
+/** The pill used for a document's publishing status in each environment. */
 export const documentEnvironmentStatusVariants: Record<
 	DocumentEnvironmentStatus,
-	StatusIndicatorVariant
+	PillVariant
 > = {
 	"in-sync": "success-subtle",
 	"out-of-sync": "warning-subtle",
-	unpublished: "danger-subtle",
+	unpublished: "neutral",
 };
 
 /** Resolves whether an environment contains the latest saved document content. */

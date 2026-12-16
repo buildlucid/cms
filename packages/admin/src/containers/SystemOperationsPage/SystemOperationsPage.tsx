@@ -45,7 +45,7 @@ const SystemOperationsPage: Component = () => {
 			/>
 			<PageLayout.Body>
 				<div class="flex-1 h-full p-4 md:p-6">
-					{/* Lucid Connection */}
+					{/* Lucid connection */}
 					<InfoRow.Root
 						title={T()("connection.manage.title")}
 						description={T()("connection.manage.description")}

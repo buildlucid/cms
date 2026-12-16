@@ -30,7 +30,6 @@ const useCreateSingle = (props?: UseCreateSingleProps) => {
 		mutationFn: createSingleReq,
 		getSuccessToast: () => ({
 			title: T()("toasts.media.folder.create.title"),
-			message: T()("toasts.media.folder.create.message"),
 		}),
 		invalidates: [
 			queryKeys.mediaFolders.list(),

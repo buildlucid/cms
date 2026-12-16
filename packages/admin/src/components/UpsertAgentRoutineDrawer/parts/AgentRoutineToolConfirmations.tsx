@@ -46,7 +46,10 @@ const AgentRoutineToolConfirmations: Component<{
 	// ----------------------------------------
 	// Render
 	return (
-		<section id="agent-routine-tool-confirmations" class="mt-2 w-full">
+		<section
+			id="agent-routine-tool-confirmations"
+			class="@container/tools flex w-full flex-col gap-4"
+		>
 			<UnavailableGrants
 				keys={unavailable()}
 				title={T()("agent.routine.confirmations.unavailable.title")}
@@ -58,10 +61,10 @@ const AgentRoutineToolConfirmations: Component<{
 				<ul class="divide-y divide-border">
 					<For each={props.tools}>
 						{(tool) => (
-							<li class="group flex items-center justify-between gap-3 px-3 py-2">
+							<li class="group flex flex-col gap-1.5 p-3 @sm/tools:flex-row @sm/tools:items-center @sm/tools:justify-between @sm/tools:gap-3 @sm/tools:py-2">
 								<label
 									for={`routine-tool-${tool.key}`}
-									class="min-w-0 truncate text-sm text-body transition-colors group-focus-within:text-primary-hover"
+									class="min-w-0 text-sm text-body wrap-anywhere transition-colors group-focus-within:text-primary-hover"
 								>
 									{translateAdminCopy(tool.label)}
 								</label>
@@ -69,7 +72,8 @@ const AgentRoutineToolConfirmations: Component<{
 									id={`routine-tool-${tool.key}`}
 									name={`tools.${tool.key}`}
 									size="sm"
-									class="w-48 shrink-0"
+									aria-label={translateAdminCopy(tool.label)}
+									class="w-full shrink-0 @sm/tools:w-48"
 									disabled={props.disabled}
 									value={choiceFor(tool)}
 									options={[

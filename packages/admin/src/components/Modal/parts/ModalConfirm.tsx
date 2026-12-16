@@ -1,7 +1,6 @@
 import type { JSX } from "@solidjs/web";
-import { type Component, children, Show } from "solid-js";
+import { type Component, children, createMemo, Show } from "solid-js";
 import Button, { type ButtonVariant } from "@/components/Button/Button";
-import ErrorMessage from "@/components/ErrorMessage/ErrorMessage";
 import T from "@/translations";
 import { ModalActions } from "./ModalActions";
 import { ModalBody } from "./ModalBody";
@@ -29,7 +28,7 @@ export interface ModalConfirmProps {
 	confirmDisabled?: boolean;
 	/** An error message shown in the footer. */
 	error?: string;
-	/** Content shown at the start of the footer. */
+	/** Supplementary footer content. An error takes its place until resolved. */
 	footerStart?: JSX.Element;
 	/** Content shown between the header and footer. */
 	children?: JSX.Element;
@@ -64,6 +63,21 @@ export const ModalConfirm: Component<ModalConfirmProps> = (props) => {
 	// State & Hooks
 	//* resolved once, so conditional content only shows a body when it renders something
 	const body = children(() => props.children);
+	//* A caller can clear its target as soon as the dialog starts closing.
+	const content = createMemo<
+		Pick<
+			ModalConfirmProps,
+			"title" | "description" | "confirmLabel" | "confirmVariant"
+		>
+	>((previous) => {
+		if (!props.open && previous) return previous;
+		return {
+			title: props.title,
+			description: props.description,
+			confirmLabel: props.confirmLabel,
+			confirmVariant: props.confirmVariant,
+		};
+	});
 
 	// ----------------------------------------
 	// Functions
@@ -85,36 +99,34 @@ export const ModalConfirm: Component<ModalConfirmProps> = (props) => {
 			}}
 		>
 			<ModalHeader>
-				<ModalTitle>{props.title}</ModalTitle>
-				<Show when={props.description}>
-					<ModalDescription>{props.description}</ModalDescription>
+				<ModalTitle>{content().title}</ModalTitle>
+				<Show when={content().description}>
+					<ModalDescription>{content().description}</ModalDescription>
 				</Show>
 			</ModalHeader>
 			<Show when={body()}>
 				<ModalBody>{body()}</ModalBody>
 			</Show>
-			<ModalFooter>
-				<div class="flex min-w-0 items-center gap-2">
-					{props.footerStart}
-					<ErrorMessage theme="basic" message={props.error} />
-				</div>
+			<ModalFooter error={props.error}>
+				<Show when={!props.error}>{props.footerStart}</Show>
 				<ModalActions>
 					<Button
 						variant="outline"
 						size="md"
 						disabled={props.loading}
+						data-dialog-focus
 						onClick={handleCancel}
 					>
 						{props.cancelLabel ?? T()("common.cancel")}
 					</Button>
 					<Button
-						variant={props.confirmVariant ?? "danger"}
+						variant={content().confirmVariant ?? "danger"}
 						size="md"
 						loading={props.loading}
 						disabled={props.confirmDisabled}
 						onClick={props.onConfirm}
 					>
-						{props.confirmLabel ?? T()("common.confirm")}
+						{content().confirmLabel ?? T()("common.confirm")}
 					</Button>
 				</ModalActions>
 			</ModalFooter>

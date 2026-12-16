@@ -2,10 +2,13 @@ import type { JSX } from "@solidjs/web";
 import {
 	type Accessor,
 	type Component,
+	createMemo,
 	createSignal,
 	flush,
-	onSettled,
 } from "solid-js";
+import { prefersReducedMotion } from "@/utils/motion";
+import type { ReorderHandleProps } from "./ReorderHandle";
+import { useReorderDrag } from "./useReorderDrag";
 
 interface DragItemProps {
 	ref: string;
@@ -13,17 +16,16 @@ interface DragItemProps {
 }
 
 export interface DragDropControls {
-	getIsDragging: Accessor<boolean>;
+	getReorderProps: (ref: string, key?: string) => ReorderHandleProps;
 	getDragging: Accessor<DragItemProps | undefined>;
 	getDraggingTarget: Accessor<DragItemProps | undefined>;
 
-	onDragStart: (_e: DragEvent, _item: DragItemProps) => void;
-	onDragEnd: (_e: DragEvent) => void;
-	onDragEnter: (_e: DragEvent, _item: DragItemProps) => void;
-	onDragOver: (_e: DragEvent) => void;
+	onPointerDown: (event: PointerEvent, item: DragItemProps) => void;
 }
 
 interface DragDropProps {
+	/** Keys in their current display order. */
+	order: readonly string[];
 	sortOrder: (_ref: string, _targetRef: string) => void;
 	/** Runs as a drag starts, moves over another item and ends: the dragged item's ref and the one it's over, then undefined. */
 	onDragChange?: (drag: { ref: string; over: string } | undefined) => void;
@@ -33,9 +35,9 @@ interface DragDropProps {
 
 const DragDrop: Component<DragDropProps> = (props) => {
 	// ------------------------------
-	// State
+	// State & Hooks
 	let containerRef: HTMLDivElement | undefined;
-	const [getIsDragging, setIsDragging] = createSignal<boolean>(false);
+	const reorder = useReorderDrag();
 
 	// the item being dragged
 	const [getDragging, setDragging] = createSignal<DragItemProps | undefined>(
@@ -46,11 +48,35 @@ const DragDrop: Component<DragDropProps> = (props) => {
 	const [getDraggingTarget, setDraggingTarget] = createSignal<
 		DragItemProps | undefined
 	>(undefined);
-	const [getHasViewTransition, setHasViewTransition] =
-		createSignal<boolean>(false);
-
 	// ------------------------------
+	// Memos
+	const positions = createMemo(
+		() => new Map(props.order.map((ref, index) => [ref, index])),
+	);
+
+	// ----------------------------------------
 	// Functions
+	const getReorderProps = (ref: string, key?: string): ReorderHandleProps => ({
+		onPointerDown: key
+			? (event) => onPointerDown(event, { ref, key })
+			: undefined,
+		index: positions().get(ref) ?? -1,
+		count: props.order.length,
+		onMove: (index) => {
+			const target = props.order[index];
+			if (target === undefined || target === ref) return;
+			props.sortOrder(ref, target);
+			//* A move can remount the item, so find the grip by its stable key.
+			queueMicrotask(() => {
+				containerRef
+					?.querySelector<HTMLElement>(
+						`[data-dragref="${getDragKeySelector(ref)}"] [data-reorder-handle]`,
+					)
+					?.focus();
+			});
+		},
+	});
+
 	const getDragKeySelector = (dragKey: string) => {
 		if ("CSS" in window && typeof window.CSS.escape === "function") {
 			return window.CSS.escape(dragKey);
@@ -59,15 +85,14 @@ const DragDrop: Component<DragDropProps> = (props) => {
 		return dragKey.replace(/\\/g, "\\\\").replace(/"/g, '\\"');
 	};
 
+	const itemSelector = (key: string) =>
+		`[data-dragkey="${getDragKeySelector(key)}"][data-dragref]`;
+
 	const getDragElements = (dragKey: string) => {
 		if (!containerRef) return [];
 
-		const dragKeySelector = getDragKeySelector(dragKey);
-
 		return Array.from(
-			containerRef.querySelectorAll<HTMLElement>(
-				`[data-dragkey="${dragKeySelector}"][data-dragref]`,
-			),
+			containerRef.querySelectorAll<HTMLElement>(itemSelector(dragKey)),
 		);
 	};
 
@@ -115,7 +140,7 @@ const DragDrop: Component<DragDropProps> = (props) => {
 						},
 					],
 					{
-						duration: 200,
+						duration: 160,
 						easing: "ease",
 					},
 				);
@@ -123,34 +148,25 @@ const DragDrop: Component<DragDropProps> = (props) => {
 		});
 	};
 
-	const shouldUseViewTransition = () => {
-		if (props.animationMode === "web-animation") return false;
-		if (props.animationMode === "view-transition") {
-			return getHasViewTransition();
-		}
+	const shouldUseViewTransition = () =>
+		props.animationMode !== "web-animation" &&
+		"startViewTransition" in document;
 
-		return getHasViewTransition();
-	};
-
-	const updateSortOrder = (isDragging: boolean, target: HTMLElement) => {
-		if (!validDragTarget(target)) return;
-
+	const updateSortOrder = () => {
 		const dragging = getDragging();
 		const dragTarget = getDraggingTarget();
-
 		if (dragging === undefined || dragTarget === undefined) return;
 		if (dragging.ref === dragTarget.ref) return;
 
 		//* Flush the new DOM order before capturing the transition.
 		const updateFn = () => {
 			props.sortOrder(dragging.ref, dragTarget.ref);
-			if (isDragging) {
-				setDragging(dragTarget);
-			}
 			flush();
 		};
 
-		if (shouldUseViewTransition()) {
+		if (prefersReducedMotion()) {
+			updateFn();
+		} else if (shouldUseViewTransition()) {
 			document.startViewTransition(updateFn);
 		} else if (props.animationMode === "web-animation") {
 			animateWithWebAnimations(dragging.key, updateFn);
@@ -159,81 +175,48 @@ const DragDrop: Component<DragDropProps> = (props) => {
 		}
 	};
 
-	const validDragTarget = (target: HTMLElement) => {
-		let valid = false;
-
-		const dragging = getDragging();
-		const dragTarget = getDraggingTarget();
-		if (dragging === undefined || dragTarget === undefined) return false;
-
-		// recursively check parent nodes for valid drop target via data-zoneId attribute
-		const checkParentNodes = (node: HTMLElement) => {
-			if (node.dataset?.dragkey === dragTarget?.key) {
-				valid = true;
-				return;
-			}
-			if (node.parentNode) checkParentNodes(node.parentNode as HTMLElement);
-		};
-		checkParentNodes(target);
-
-		return valid;
-	};
-
 	// ------------------------------
 	// Events
-	const onDragStart = (e: DragEvent, item: DragItemProps) => {
-		e.dataTransfer?.setDragImage(new Image(), 0, 0);
-		e.stopPropagation();
-
-		setDragging(item);
-		setDraggingTarget(item);
-		setIsDragging(true);
-		props.onDragChange?.({ ref: item.ref, over: item.ref });
+	const onPointerDown = (event: PointerEvent, item: DragItemProps) => {
+		if (!containerRef) return;
+		reorder(event, {
+			root: containerRef,
+			onStart: () => {
+				setDragging(item);
+				setDraggingTarget(item);
+				props.onDragChange?.({ ref: item.ref, over: item.ref });
+			},
+			selector: itemSelector(item.key),
+			onEnd: onDragEnd,
+			onTarget: (element) => {
+				const ref = element?.dataset.dragref;
+				setDraggingTarget(ref ? { key: item.key, ref } : undefined);
+				props.onDragChange?.({ ref: item.ref, over: ref ?? item.ref });
+			},
+		});
 	};
 
-	const onDragEnd = (e: DragEvent) => {
-		e.preventDefault();
-		const target = e.target as HTMLElement;
-		updateSortOrder(false, target);
-
+	const onDragEnd = (dropped: boolean) => {
+		if (dropped) updateSortOrder();
 		setDragging(undefined);
 		setDraggingTarget(undefined);
-		setIsDragging(false);
 		props.onDragChange?.(undefined);
 	};
-
-	const onDragEnter = (e: DragEvent, item: DragItemProps) => {
-		e.preventDefault();
-		if (!validDragTarget(e.target as HTMLElement)) return;
-
-		setDraggingTarget(item);
-		const dragging = getDragging();
-		if (dragging) props.onDragChange?.({ ref: dragging.ref, over: item.ref });
-	};
-
-	const onDragOver = (e: DragEvent) => {
-		e.preventDefault();
-	};
-
-	// ----------------------------------
-	// Effects
-	onSettled(() => {
-		setHasViewTransition("startViewTransition" in document);
-	});
 
 	// ----------------------------------
 	// Render
 	return (
-		<div ref={containerRef} class={"w-full"}>
+		<div
+			ref={containerRef}
+			class="w-full [overflow-anchor:none] data-reordering:cursor-grabbing data-reordering:select-none"
+			data-reordering={getDragging() ? "" : undefined}
+		>
 			{props.children({
 				dragDrop: {
-					getIsDragging,
+					getReorderProps,
 					getDragging,
 					getDraggingTarget,
-					onDragStart,
-					onDragEnd,
-					onDragEnter,
-					onDragOver,
+					onPointerDown,
 				},
 			})}
 		</div>

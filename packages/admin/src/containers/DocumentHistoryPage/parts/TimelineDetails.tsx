@@ -1,13 +1,6 @@
 import { Collapsible } from "@kobalte/core/collapsible";
 import type { JSX } from "@solidjs/web";
-import type {
-	AgentRef,
-	Collection,
-	InternalCollectionDocument,
-	Permission,
-	RequestSummary,
-	UserRef,
-} from "@types";
+import type { AgentRef, UserRef } from "@types";
 import classNames from "classnames";
 import {
 	TbOutlineAlertTriangle,
@@ -20,7 +13,6 @@ import {
 	TbOutlineUser,
 } from "solid-icons/tb";
 import {
-	type Accessor,
 	type Component,
 	createMemo,
 	lazy,
@@ -33,20 +25,23 @@ import ActorDisplay from "@/components/ActorDisplay/ActorDisplay";
 import Button from "@/components/Button/Button";
 import Copy from "@/components/Copy/Copy";
 import DateText from "@/components/DateText/DateText";
+import DetailsList from "@/components/DetailsList/DetailsList";
 import Link from "@/components/Link/Link";
+import MissingValue from "@/components/MissingValue/MissingValue";
 import Pill, { type PillProps } from "@/components/Pill/Pill";
+import QueryBoundary from "@/components/QueryBoundary/QueryBoundary";
 import RequestCompactList from "@/components/RequestCompactList/RequestCompactList";
-import Skeleton from "@/components/Skeleton/Skeleton";
+import StateNote from "@/components/StateNote/StateNote";
 import type {
 	RetentionInfo,
 	TimelineItem,
+	UseDocumentHistoryState,
 } from "@/hooks/useDocumentHistoryState/useDocumentHistoryState";
 import useUserPreference from "@/hooks/useUserPreference/useUserPreference";
 import userPreferencesStore, {
 	type SectionPreferenceKey,
 } from "@/store/userPreferencesStore/userPreferencesStore";
 import T from "@/translations";
-import helpers from "@/utils/helpers";
 import { getDocumentRoute } from "@/utils/route-helpers";
 
 const JsonPreview = lazy(() => import("@/components/JsonPreview/JsonPreview"));
@@ -70,112 +65,46 @@ const getRetentionVariant = (
 
 const TimelineDetails: Component<{
 	item: TimelineItem;
-	revisionName: string;
-	onRevisionNameChange: (value: string) => void;
-	onRestore: () => void;
-	restore: {
-		loading: boolean;
-		permission: Permission | undefined;
-	};
-	collection: Accessor<Collection | undefined>;
-	document: Accessor<InternalCollectionDocument | undefined>;
-	selectedVersionDocument: Accessor<InternalCollectionDocument | undefined>;
-	selectedVersionDocumentLoading: Accessor<boolean>;
-	createdByUser: Accessor<UserRef | undefined>;
-	createdByAgent: Accessor<AgentRef | undefined>;
-	retention: Accessor<RetentionInfo>;
-	requests: Accessor<RequestSummary[]>;
-	requestsLoading: Accessor<boolean>;
+	state: UseDocumentHistoryState;
 }> = (props) => {
-	const formatTargetName = (target: string) => {
-		const environment = props
-			.collection()
-			?.publishing.environments.find(
-				(environment) => environment.key === target,
-			);
+	// ----------------------------------------
+	// State & Hooks
+	const { selectedVersionDocumentQuery: versionQuery, requestsQuery } =
+		props.state;
 
-		return (
-			helpers.getLocaleValue({
-				value: environment?.label,
-				fallback: target,
-			}) || target
-		);
-	};
-	// ----------------------------------
+	// ----------------------------------------
 	// Memos
-	const title = createMemo(() => {
-		if (props.item.type === "latest") return T()("common.status.latest");
-		if (props.item.type === "revision") {
-			return `${T()("common.revision")} #${props.item.id}`;
-		}
-		if (props.item.type === "snapshot") {
-			return `${T()("common.snapshot")} #${props.item.id}`;
-		}
-
-		return formatTargetName(props.item.version);
-	});
-	const eyebrow = createMemo(() => {
-		if (props.item.type === "environment") return T()("common.environment");
-		if (props.item.type === "latest") return T()("common.current.version");
-		if (props.item.type === "snapshot") return T()("common.snapshot");
-		return T()("common.saved.revision");
-	});
 	const viewHref = createMemo(() =>
 		getDocumentRoute("edit", {
-			collectionKey: props.collection()?.key ?? "",
-			documentId: props.document()?.id,
+			collectionKey: props.state.collectionKey(),
+			documentId: props.state.documentId(),
 			version: props.item.version,
 			versionId: props.item.id,
 		}),
 	);
-	const selectedDocument = createMemo(() => props.selectedVersionDocument());
-	const builderBrickCount = createMemo(
-		() =>
-			selectedDocument()?.bricks?.filter((brick) => brick.type === "builder")
-				.length ??
-			props.item.bricks?.builder?.length ??
-			0,
-	);
-	const fixedBrickCount = createMemo(
-		() =>
-			selectedDocument()?.bricks?.filter((brick) => brick.type === "fixed")
-				.length ??
-			props.item.bricks?.fixed?.length ??
-			0,
-	);
-	const embeddedBrickCount = createMemo(
-		() =>
-			selectedDocument()?.bricks?.filter((brick) => brick.type === "embedded")
-				.length ??
-			props.item.bricks?.embedded?.length ??
-			0,
-	);
+	const selectedDocument = props.state.selectedVersionDocument;
+	const brickCount = (type: "builder" | "fixed" | "embedded") =>
+		selectedDocument()?.bricks?.filter((brick) => brick.type === type).length ??
+		props.item.bricks?.[type]?.length ??
+		0;
 	const fieldCount = createMemo(() => selectedDocument()?.fields?.length ?? 0);
-	const requests = createMemo(() => props.requests());
+	const requests = createMemo(() => requestsQuery.data?.data ?? []);
+
 	// ----------------------------------
 	// Render
 	return (
-		<aside class="mt-4 lg:mt-6 mx-4 md:mx-6 lg:mx-0 lg:mr-6 mb-6 md:mb-8 pb-6 lg:pb-8 space-y-4">
-			<section class="rounded-md border border-border bg-card p-4 md:p-5">
-				<div class="flex items-start justify-between gap-4">
-					<div class="min-w-0">
-						<p class="text-xs font-medium uppercase text-body">{eyebrow()}</p>
-						<h3 class="mt-1 truncate text-lg font-semibold text-title">
-							{title()}
-						</h3>
-					</div>
-					<Pill variant="outline" class="shrink-0">
-						#{props.item.id}
-					</Pill>
-				</div>
-
-				<div class="mt-3 flex flex-wrap gap-2">
+		<aside class="@container/details min-w-0 space-y-4">
+			<section class="rounded-lg border border-border bg-card p-4">
+				<div class="flex flex-wrap items-center gap-2">
+					<h2 class="me-auto wrap-anywhere">
+						{props.state.itemTitle(props.item)}
+					</h2>
 					<VersionStatusPills item={props.item} />
 				</div>
 
 				<div
 					class={classNames("mt-4 grid gap-2", {
-						"sm:grid-cols-2": props.item.type === "revision",
+						"@sm/details:grid-cols-2": props.item.type === "revision",
 					})}
 				>
 					<Link variant="outline" size="sm" href={viewHref()} class="w-full">
@@ -189,10 +118,10 @@ const TimelineDetails: Component<{
 							variant="secondary"
 							size="sm"
 							class="w-full"
-							loading={props.restore.loading}
-							disabled={props.document()?.isDeleted}
-							permission={props.restore.permission}
-							onClick={props.onRestore}
+							loading={props.state.restoreRevision.action.isPending}
+							disabled={props.state.document()?.isDeleted}
+							permission={props.state.restorePermission()}
+							onClick={props.state.handleRestoreRevision}
 						>
 							{T()("documents.revisions.restore.to.latest.action")}
 						</Button>
@@ -205,58 +134,57 @@ const TimelineDetails: Component<{
 				icon={<TbOutlineInfoCircle size={14} />}
 				preferenceKey="history.inspector.versionDetails"
 			>
-				<div class="grid gap-3">
-					<div class="grid gap-2 text-sm">
-						<DetailRow
-							label={T()("common.type")}
-							value={<VersionType item={props.item} />}
-						/>
-						<DetailRow
-							label={T()("common.created.at")}
-							value={<DateText date={props.item.createdAt} />}
-						/>
-						<DetailRow
-							label={T()("common.updated.at")}
-							value={<DateText date={props.item.updatedAt} />}
-							show={
-								props.item.type === "latest" && props.item.updatedAt !== null
-							}
-						/>
-						<DetailRow
-							label={T()("common.created.by")}
-							value={
+				<DetailsList
+					layout="columns"
+					padding="sm"
+					items={[
+						{
+							label: T()("common.type"),
+							value: <VersionType item={props.item} />,
+						},
+						{
+							label: T()("common.version.id"),
+							value: `#${props.item.id}`,
+							show:
+								props.item.type === "latest" ||
+								props.item.type === "environment",
+						},
+						{
+							label: T()("common.created.at"),
+							value: <DateText date={props.item.createdAt} includeTime />,
+						},
+						{
+							label: T()("common.updated.at"),
+							value: <DateText date={props.item.updatedAt} includeTime />,
+							show:
+								props.item.type === "latest" && props.item.updatedAt !== null,
+						},
+						{
+							label: T()("common.created.by"),
+							value: (
 								<AuthorDisplay
-									user={props.createdByUser()}
-									agent={props.createdByAgent()}
+									user={props.state.selectedCreatedByUser()}
+									agent={props.state.selectedCreatedByAgent()}
 									fallbackId={props.item.createdBy}
 								/>
-							}
-						/>
-						<DetailRow
-							label={T()("common.promoted.from")}
-							value={`#${props.item.promotedFrom}`}
-							show={props.item.promotedFrom !== null}
-						/>
-						<DetailRow
-							label={T()("common.content.id")}
-							value={
-								<Show
-									when={props.item.contentId}
-									fallback={<span class="text-body">-</span>}
-								>
-									{(contentId) => (
-										<Copy.Button
-											label={contentId()}
-											value={contentId()}
-											class="text-xs"
-										/>
-									)}
+							),
+						},
+						{
+							label: T()("common.promoted.from"),
+							value: `#${props.item.promotedFrom}`,
+							show: props.item.promotedFrom !== null,
+						},
+						{
+							label: T()("common.content.id"),
+							stacked: true,
+							value: (
+								<Show when={props.item.contentId} fallback={<MissingValue />}>
+									{(contentId) => <Copy.Button value={contentId()} />}
 								</Show>
-							}
-							stacked={true}
-						/>
-					</div>
-				</div>
+							),
+						},
+					]}
+				/>
 			</InspectorSection>
 
 			<InspectorSection
@@ -264,33 +192,36 @@ const TimelineDetails: Component<{
 				icon={<TbOutlineStack2 size={14} />}
 				preferenceKey="history.inspector.contentSummary"
 			>
-				<Switch>
-					<Match when={props.selectedVersionDocumentLoading()}>
-						<Skeleton class="grid grid-cols-2 gap-2 sm:grid-cols-4">
+				<QueryBoundary
+					appearance="inline"
+					loading={versionQuery.isLoading}
+					error={versionQuery.isLoadingError}
+					onRetry={() => versionQuery.refetch()}
+					loadingFallback={
+						<div class="grid grid-cols-2 gap-2 @md/details:grid-cols-4">
 							<span class="h-16 skeleton" />
 							<span class="h-16 skeleton" />
 							<span class="h-16 skeleton" />
 							<span class="h-16 skeleton" />
-						</Skeleton>
-					</Match>
-					<Match when={true}>
-						<div class="grid grid-cols-2 gap-2 sm:grid-cols-4">
-							<Metric
-								label={T()("common.bricks")}
-								value={builderBrickCount()}
-							/>
-							<Metric
-								label={T()("builder.bricks.fixed")}
-								value={fixedBrickCount()}
-							/>
-							<Metric
-								label={T()("builder.bricks.embedded")}
-								value={embeddedBrickCount()}
-							/>
-							<Metric label={T()("common.fields")} value={fieldCount()} />
 						</div>
-					</Match>
-				</Switch>
+					}
+				>
+					<div class="grid grid-cols-2 gap-2 @md/details:grid-cols-4">
+						<Metric
+							label={T()("common.bricks")}
+							value={brickCount("builder")}
+						/>
+						<Metric
+							label={T()("builder.bricks.fixed")}
+							value={brickCount("fixed")}
+						/>
+						<Metric
+							label={T()("builder.bricks.embedded")}
+							value={brickCount("embedded")}
+						/>
+						<Metric label={T()("common.fields")} value={fieldCount()} />
+					</div>
+				</QueryBoundary>
 			</InspectorSection>
 
 			<Show when={props.item.type === "revision"}>
@@ -301,20 +232,24 @@ const TimelineDetails: Component<{
 				>
 					<div class="min-w-0">
 						<div class="flex flex-wrap items-center gap-2">
-							<Pill variant={getRetentionVariant(props.retention().state)}>
-								{props.retention().label}
+							<Pill
+								variant={getRetentionVariant(
+									props.state.selectedRetention().state,
+								)}
+							>
+								{props.state.selectedRetention().label}
 							</Pill>
-							<Show when={props.retention().expiresAt}>
+							<Show when={props.state.selectedRetention().expiresAt}>
 								{(expiresAt) => (
 									<span class="text-xs text-body">
 										{T()("documents.revisions.retention.cleanup.after")}{" "}
-										<DateText date={expiresAt()} class="text-xs" />
+										<DateText date={expiresAt()} />
 									</span>
 								)}
 							</Show>
 						</div>
 						<p class="mt-2 text-sm text-body">
-							{props.retention().description}
+							{props.state.selectedRetention().description}
 						</p>
 					</div>
 				</InspectorSection>
@@ -324,27 +259,21 @@ const TimelineDetails: Component<{
 				<InspectorSection
 					title={T()("documents.request.activity")}
 					icon={<TbOutlineSend size={14} />}
-					meta={requests().length}
+					meta={requestsQuery.data?.data.length}
 					preferenceKey="history.inspector.requestActivity"
 				>
-					<Switch>
-						<Match when={props.requestsLoading()}>
-							<div class="grid gap-2">
-								<span class="h-24 rounded-md skeleton" />
-								<span class="h-24 rounded-md skeleton" />
-							</div>
-						</Match>
-						<Match when={requests().length === 0}>
-							<div class="rounded-md border border-border bg-input/50 p-3">
-								<p class="text-sm text-body">
-									{T()("empty.states.request.activity")}
-								</p>
-							</div>
-						</Match>
-						<Match when={true}>
-							<RequestCompactList requests={requests()} />
-						</Match>
-					</Switch>
+					<QueryBoundary
+						appearance="inline"
+						loading={requestsQuery.isLoading}
+						error={requestsQuery.isLoadingError}
+						onRetry={() => requestsQuery.refetch()}
+						empty={requests().length === 0}
+						emptyFallback={
+							<StateNote>{T()("empty.states.request.activity")}</StateNote>
+						}
+					>
+						<RequestCompactList requests={requests()} />
+					</QueryBoundary>
 				</InspectorSection>
 			</Show>
 
@@ -353,22 +282,23 @@ const TimelineDetails: Component<{
 				icon={<TbOutlineFileText size={14} />}
 				preferenceKey="history.inspector.documentPayload"
 			>
-				<Switch>
-					<Match when={props.selectedVersionDocumentLoading()}>
-						<span class="block h-56 rounded-md skeleton" />
-					</Match>
-					<Match when={selectedDocument()}>
+				<QueryBoundary
+					appearance="inline"
+					loading={versionQuery.isLoading}
+					error={versionQuery.isLoadingError}
+					onRetry={() => versionQuery.refetch()}
+					loadingFallback={<span class="block h-56 rounded-md skeleton" />}
+				>
+					<Show when={selectedDocument()}>
 						{(document) => (
 							<Loading
 								fallback={<span class="block h-56 rounded-md skeleton" />}
 							>
-								<JsonPreview
-									json={document() as unknown as Record<string, unknown>}
-								/>
+								<JsonPreview json={document()} />
 							</Loading>
 						)}
-					</Match>
-				</Switch>
+					</Show>
+				</QueryBoundary>
 			</InspectorSection>
 		</aside>
 	);
@@ -394,29 +324,30 @@ const InspectorSection: Component<{
 	// Render
 	return (
 		<Collapsible open={open()} onOpenChange={setOpen}>
-			<section class="rounded-md border border-border bg-card p-4">
-				<Collapsible.Trigger class="group flex w-full items-center justify-between gap-3 rounded-md text-left focus-ring">
-					<div class="flex min-w-0 items-center gap-2 text-title">
-						<span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-input text-body">
-							{props.icon}
+			<section class="rounded-lg border border-border bg-card p-4">
+				<h3>
+					<Collapsible.Trigger class="group flex min-h-8 w-full items-center justify-between gap-3 rounded-md text-start focus-ring pointer-coarse:min-h-10">
+						<span class="flex min-w-0 items-center gap-2 text-title">
+							<span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-input text-body">
+								{props.icon}
+							</span>
+							<span class="text-sm font-medium wrap-anywhere">
+								{props.title}
+							</span>
 						</span>
-						<h4 class="truncate text-sm font-semibold">{props.title}</h4>
-					</div>
-					<div class="flex shrink-0 items-center gap-2">
-						<Show when={props.meta !== undefined}>
-							<Pill variant="outline">{props.meta}</Pill>
-						</Show>
-						<TbOutlineChevronRight
-							size={12}
-							class={classNames(
-								"shrink-0 text-body transition-transform duration-200",
-								{
+						<span class="flex shrink-0 items-center gap-2">
+							<Show when={props.meta !== undefined}>
+								<Pill variant="outline">{props.meta}</Pill>
+							</Show>
+							<TbOutlineChevronRight
+								size={12}
+								class={classNames("shrink-0 text-body", {
 									"rotate-90": open(),
-								},
-							)}
-						/>
-					</div>
-				</Collapsible.Trigger>
+								})}
+							/>
+						</span>
+					</Collapsible.Trigger>
+				</h3>
 				<Collapsible.Content class="collapsible-content">
 					<div class="pt-3">{props.children}</div>
 				</Collapsible.Content>
@@ -428,120 +359,120 @@ const InspectorSection: Component<{
 const Metric: Component<{
 	label: string;
 	value: number;
-}> = (props) => (
-	<div class="min-w-0 rounded-md border border-border bg-input/50 px-3 py-2">
-		<p class="text-base font-semibold text-title">{props.value}</p>
-		<p class="mt-0.5 truncate text-xs text-body">{props.label}</p>
-	</div>
-);
-
-const DetailRow: Component<{
-	label: string;
-	value: JSX.Element;
-	show?: boolean;
-	stacked?: boolean;
-}> = (props) => (
-	<Show when={props.show !== false}>
-		<div
-			class={classNames(
-				"flex gap-2 border-b border-border pb-2 last:border-b-0 last:pb-0",
-				{
-					"flex-col items-start": props.stacked,
-					"items-center justify-between": !props.stacked,
-				},
-			)}
-		>
-			<span class="text-sm font-medium text-subtitle">{props.label}</span>
-			<span class="min-w-0 text-sm font-medium text-muted">{props.value}</span>
+}> = (props) => {
+	// ----------------------------------------
+	// Render
+	return (
+		<div class="min-w-0 rounded-md border border-border bg-input/50 px-3 py-2">
+			<p class="text-base font-semibold tabular-nums text-title">
+				{props.value}
+			</p>
+			<p class="mt-0.5 text-xs text-body wrap-anywhere">{props.label}</p>
 		</div>
-	</Show>
-);
+	);
+};
 
 const AuthorDisplay: Component<{
 	user?: UserRef;
 	agent?: AgentRef;
 	fallbackId: number | null;
-}> = (props) => (
-	<Show
-		when={props.user || props.agent}
-		fallback={
-			<span class="inline-flex items-center gap-2">
-				<TbOutlineUser size={12} />
-				{props.fallbackId ? `#${props.fallbackId}` : "-"}
-			</span>
-		}
-	>
-		<ActorDisplay user={props.user} agent={props.agent} />
-	</Show>
-);
+}> = (props) => {
+	// ----------------------------------------
+	// Render
+	return (
+		<Show
+			when={props.user || props.agent}
+			fallback={
+				<span class="inline-flex items-center gap-2">
+					<TbOutlineUser size={12} />
+					{props.fallbackId ? `#${props.fallbackId}` : <MissingValue />}
+				</span>
+			}
+		>
+			<ActorDisplay user={props.user} agent={props.agent} />
+		</Show>
+	);
+};
 
 const VersionType: Component<{
 	item: TimelineItem;
-}> = (props) => (
-	<Switch>
-		<Match when={props.item.type === "latest"}>
-			{T()("common.status.latest")}
-		</Match>
-		<Match when={props.item.type === "environment"}>
-			{T()("common.environment")}
-		</Match>
-		<Match when={props.item.type === "revision"}>
-			{T()("common.revision")}
-		</Match>
-		<Match when={props.item.type === "snapshot"}>
-			{T()("common.snapshot")}
-		</Match>
-	</Switch>
-);
+}> = (props) => {
+	// ----------------------------------------
+	// Render
+	return (
+		<Switch>
+			<Match when={props.item.type === "latest"}>
+				{T()("common.status.latest")}
+			</Match>
+			<Match when={props.item.type === "environment"}>
+				{T()("common.environment")}
+			</Match>
+			<Match when={props.item.type === "revision"}>
+				{T()("common.revision")}
+			</Match>
+			<Match when={props.item.type === "snapshot"}>
+				{T()("common.snapshot")}
+			</Match>
+		</Switch>
+	);
+};
 
 const VersionStatusPills: Component<{
 	item: TimelineItem;
-}> = (props) => (
-	<>
-		<Switch>
-			<Match when={props.item.type === "latest"}>
-				<Pill variant="primary-subtle">{T()("common.current.version")}</Pill>
-			</Match>
-			<Match when={props.item.type === "revision"}>
-				<Pill variant="info-subtle">{T()("common.saved.revision")}</Pill>
-			</Match>
-			<Match when={props.item.type === "snapshot"}>
-				<Pill variant="info-subtle">{T()("common.snapshot")}</Pill>
-			</Match>
-			<Match when={props.item.type === "environment" && props.item.isPublished}>
-				<Pill variant="secondary">{T()("common.status.published")}</Pill>
-			</Match>
-		</Switch>
-		<Show when={props.item.type === "environment"}>
+}> = (props) => {
+	// ----------------------------------------
+	// Render
+	return (
+		<>
+			<Switch>
+				<Match when={props.item.type === "latest"}>
+					<Pill variant="primary-subtle">{T()("common.current.version")}</Pill>
+				</Match>
+				<Match when={props.item.type === "revision"}>
+					<Pill variant="info-subtle">{T()("common.saved.revision")}</Pill>
+				</Match>
+				<Match when={props.item.type === "snapshot"}>
+					<Pill variant="info-subtle">{T()("common.snapshot")}</Pill>
+				</Match>
+				<Match
+					when={props.item.type === "environment" && props.item.isPublished}
+				>
+					<Pill variant="secondary">{T()("common.status.published")}</Pill>
+				</Match>
+			</Switch>
+			<Show when={props.item.type === "environment"}>
+				<Show
+					when={props.item.inSyncWithPromotedFrom}
+					fallback={
+						<Pill variant="warning-subtle">
+							{T()("common.status.out.of.sync")}
+						</Pill>
+					}
+				>
+					<Pill variant="success-subtle">{T()("common.status.in.sync")}</Pill>
+				</Show>
+			</Show>
 			<Show
-				when={props.item.inSyncWithPromotedFrom}
-				fallback={
-					<Pill variant="warning-subtle">
-						{T()("common.status.out.of.sync")}
-					</Pill>
+				when={
+					props.item.type === "environment" && props.item.promotedFromLatest
 				}
 			>
-				<Pill variant="success-subtle">{T()("common.status.in.sync")}</Pill>
+				<Pill variant="outline">{T()("common.from.latest")}</Pill>
 			</Show>
-		</Show>
-		<Show
-			when={props.item.type === "environment" && props.item.promotedFromLatest}
-		>
-			<Pill variant="outline">{T()("common.from.latest")}</Pill>
-		</Show>
-		<Show
-			when={
-				props.item.type === "environment" &&
-				!props.item.promotedFromLatest &&
-				props.item.promotedFrom
-			}
-		>
-			<Pill variant="warning-subtle">
-				<TbOutlineAlertTriangle size={10} class="mr-1.5" />
-				{T()("common.status.not.latest")}
-			</Pill>
-		</Show>
-	</>
-);
+			<Show
+				when={
+					props.item.type === "environment" &&
+					!props.item.promotedFromLatest &&
+					props.item.promotedFrom
+				}
+			>
+				<Pill variant="warning-subtle">
+					<TbOutlineAlertTriangle size={10} aria-hidden="true" />
+					{T()("common.status.not.latest")}
+				</Pill>
+			</Show>
+		</>
+	);
+};
 
 export default TimelineDetails;

@@ -34,7 +34,7 @@ import {
 	PageBuilderHeader,
 } from "@/components/PageBuilderHeader/PageBuilderHeader";
 import type { ViewSelectorOption } from "@/components/PageBuilderHeader/parts/ViewSelector";
-import { PageLayoutCorners } from "@/components/PageLayout/parts/PageLayoutCorners";
+import PageLayout from "@/components/PageLayout/PageLayout";
 import Skeleton from "@/components/Skeleton/Skeleton";
 import WorkflowStageSelect from "@/components/WorkflowStageSelect/WorkflowStageSelect";
 import { useAgentSession } from "@/hooks/useAgentSession/useAgentSession";
@@ -279,12 +279,24 @@ const DocumentEditorPage: Component<{
 		currentKey: comparisonKey,
 		preferSource: () => !!props.request?.()?.locales,
 	});
-	const destinationContentId = () => {
+	//* Ignore a previous version's auto-save while switching between documents or versions.
+	const autoSaveMetadata = createMemo(() => {
 		const document = docState.document();
 		const metadata = mutations.autoSaveMetadata();
-		if (document && metadata?.versionId === document.versionId) {
-			return metadata.contentId;
+		if (
+			!document ||
+			!metadata ||
+			metadata.id !== document.id ||
+			metadata.versionId !== document.versionId
+		) {
+			return null;
 		}
+		return metadata;
+	});
+	const destinationContentId = () => {
+		const document = docState.document();
+		const metadata = autoSaveMetadata();
+		if (metadata) return metadata.contentId;
 		if (versionType() === "proposal") {
 			return props.requestDocument?.()?.contentId ?? undefined;
 		}
@@ -297,7 +309,7 @@ const DocumentEditorPage: Component<{
 		document: docState.document,
 		versionType,
 		versionId,
-		autoSaveMetadata: mutations.autoSaveMetadata,
+		autoSaveMetadata,
 		locale: docState.contentLocale,
 		locales: docState.contentLocales,
 		label: documentLabel,
@@ -472,9 +484,13 @@ const DocumentEditorPage: Component<{
 		);
 	});
 	const disableWorkflow = createMemo(() => !canUpdateWorkflow());
-	const requestLink = createMemo(() => {
+	/** Where to return when leaving a document held in another tab. */
+	const leaveDestination = createMemo(() => {
 		const request = props.request?.();
-		return request ? getRequestRoute({ requestId: request.id }) : undefined;
+		if (request) return getRequestRoute({ requestId: request.id });
+		return docState.collection()?.mode === "multiple"
+			? `/admin/collections/${docState.collectionKey()}`
+			: "/admin";
 	});
 	const currentViewLabel = createMemo(() => {
 		const request = props.request?.();
@@ -661,14 +677,11 @@ const DocumentEditorPage: Component<{
 		},
 	);
 
-	//* Keep the preview width while loading another version to avoid flashing navigation.
+	//* Keep the rail in sync with the preview while another version loads.
 	createEffect(
-		() => (loading() ? undefined : previewing()),
-		(tucked) => {
-			if (tucked === undefined) return;
-			navigationStore.set((s) => {
-				s.tucked = tucked;
-			});
+		() => (loading() ? skeletonLayout() === "preview" : previewing()),
+		(open) => {
+			navigationStore.setPreviewing(open);
 		},
 	);
 	//* Collapse the details when the chat opens.
@@ -693,9 +706,7 @@ const DocumentEditorPage: Component<{
 	);
 
 	onCleanup(() => {
-		navigationStore.set((s) => {
-			s.tucked = false;
-		});
+		navigationStore.setPreviewing(false);
 		if (snapshotTimeout !== undefined) clearTimeout(snapshotTimeout);
 		setHydratedViewKey(null);
 		preview.scroll.reset();
@@ -748,19 +759,6 @@ const DocumentEditorPage: Component<{
 
 		return `${option.location}?compare=${encodeURIComponent(keep)}`;
 	};
-	/** Leaves a document another tab holds, for the request or list it was opened from. */
-	const leave = () => {
-		const link = requestLink();
-		if (link) {
-			navigate(link);
-			return;
-		}
-		navigate(
-			docState.collection()?.mode === "multiple"
-				? `/admin/collections/${docState.collectionKey()}`
-				: "/admin",
-		);
-	};
 	const retryLoad = () => {
 		for (const query of [docState.collectionQuery, docState.documentQuery]) {
 			if (query.isError) void query.refetch();
@@ -805,6 +803,7 @@ const DocumentEditorPage: Component<{
 		<Switch>
 			<Match when={loadFailed()}>
 				<ErrorState
+					headingLevel={1}
 					class="min-h-screen"
 					icon={<TbOutlineAlertTriangle />}
 					actions={
@@ -823,18 +822,20 @@ const DocumentEditorPage: Component<{
 				/>
 			</Match>
 			<Match when={loading()}>
-				<DocumentEditorSkeleton
-					layout={skeletonLayout()}
-					fieldsWidth={split.size()}
-					details={
-						detailsAvailable() && sideBySide()
-							? userPreferencesStore.getSectionOpen("pageBuilder.sidebar") ===
-								false
-								? "collapsed"
-								: "open"
-							: undefined
-					}
-				/>
+				<PageLayout.Root>
+					<DocumentEditorSkeleton
+						layout={skeletonLayout()}
+						fieldsWidth={split.size()}
+						details={
+							detailsAvailable() && sideBySide()
+								? userPreferencesStore.getSectionOpen("pageBuilder.sidebar") ===
+									false
+									? "collapsed"
+									: "open"
+								: undefined
+						}
+					/>
+				</PageLayout.Root>
 			</Match>
 			<Match when={uiState.isSuccess()}>
 				<PageBuilderStateProvider
@@ -850,12 +851,13 @@ const DocumentEditorPage: Component<{
 					autoSave={autoSave}
 					navigationGuard={navigationGuard}
 				>
-					<div class="flex flex-col">
+					<PageLayout.Root>
 						<PageBuilderHeader
 							mode={props.mode}
 							version={versionType}
 							versionId={versionId}
 							currentViewLabel={currentViewLabel}
+							requestHref={props.request?.() ? leaveDestination() : undefined}
 							view={
 								viewOptions().length > 0
 									? {
@@ -871,7 +873,7 @@ const DocumentEditorPage: Component<{
 									? { fieldsWidth: split.size, setToolbar: setPreviewToolbar }
 									: undefined
 							}
-							requestLink={requestLink()}
+							documentLabel={documentLabel()}
 							onPreviewLinksRevoked={preview.restart}
 							edits={uiState.isBuilderLocked() ? undefined : edits}
 							state={{
@@ -881,7 +883,7 @@ const DocumentEditorPage: Component<{
 								collectionSingularName: docState.collectionSingularName,
 								documentId: docState.documentId,
 								document: docState.document,
-								autoSaveMetadata: mutations.autoSaveMetadata,
+								autoSaveMetadata,
 								ui: uiState,
 								autoSave: autoSave,
 								autoSaveUserEnabled: uiState.autoSaveUserEnabled,
@@ -903,13 +905,10 @@ const DocumentEditorPage: Component<{
 						/>
 						<div
 							data-document-builder
-							class={classnames(
-								"flex flex-col overflow-clip border-x border-border bg-background",
-								previewing()
-									? "mb-2 rounded-b-lg md:min-h-[calc(100dvh-3.8125rem)]"
-									: "mt-4 rounded-t-xl border-t max-md:mb-4 max-md:rounded-b-xl max-md:border-b md:mb-4 md:min-h-[calc(100dvh-6.375rem)]",
-								{ "[--comparison-bar-height:44px]": comparison.open() },
-							)}
+							class={classnames("flex grow flex-col bg-background", {
+								"[--comparison-bar-height:44px] pointer-coarse:[--comparison-bar-height:48px]":
+									comparison.open(),
+							})}
 						>
 							<Show when={comparison.open()}>
 								<div class="sticky top-(--document-header-bar-height) z-20">
@@ -949,7 +948,7 @@ const DocumentEditorPage: Component<{
 									/>
 								</div>
 							</Show>
-							<div ref={split.observe} class="flex flex-1">
+							<div ref={split.observe} class="flex flex-1 overflow-clip">
 								<div
 									class={classnames("flex flex-col", {
 										"min-w-0 flex-1": !previewing() && !comparison.open(),
@@ -1030,19 +1029,24 @@ const DocumentEditorPage: Component<{
 										documentId={docState.documentId()}
 									/>
 									<Show when={detailsBelow()}>
-										<DocumentSidebar
-											class="border-t border-border"
-											padding="lg"
-											collection={docState.collection}
-											collectionKey={docState.collectionKey}
-											document={docState.document}
-											refs={docState.refs}
-											autoSaveMetadata={mutations.autoSaveMetadata}
-											documentId={docState.documentId}
-											disabled={disableWorkflow}
-											mutations={mutations}
-											requestContext={Boolean(props.request)}
-										/>
+										<aside
+											class="border-t border-line"
+											aria-label={T()("builder.details.label")}
+										>
+											<h2 class="sr-only">{T()("builder.details.label")}</h2>
+											<DocumentSidebar
+												padding="lg"
+												collection={docState.collection}
+												collectionKey={docState.collectionKey}
+												document={docState.document}
+												refs={docState.refs}
+												autoSaveMetadata={autoSaveMetadata}
+												documentId={docState.documentId}
+												disabled={disableWorkflow}
+												mutations={mutations}
+												requestContext={Boolean(props.request)}
+											/>
+										</aside>
 									</Show>
 									<Show when={showNotices()}>
 										<div class="pointer-events-none sticky bottom-6 z-30 mt-auto mb-6 flex flex-wrap justify-center gap-4 px-4 pt-6">
@@ -1093,11 +1097,14 @@ const DocumentEditorPage: Component<{
 									<Match when={detailsBeside()}>
 										<DetailsColumn>
 											<DocumentSidebar
+												onCompare={
+													comparison.available() ? comparison.select : undefined
+												}
 												collection={docState.collection}
 												collectionKey={docState.collectionKey}
 												document={docState.document}
 												refs={docState.refs}
-												autoSaveMetadata={mutations.autoSaveMetadata}
+												autoSaveMetadata={autoSaveMetadata}
 												documentId={docState.documentId}
 												disabled={disableWorkflow}
 												mutations={mutations}
@@ -1106,8 +1113,8 @@ const DocumentEditorPage: Component<{
 										</DetailsColumn>
 									</Match>
 									<Match when={previewing()}>
-										<BuilderSplitHandle split={split} />
-										<div class="sticky top-(--document-header-bar-height) flex h-[calc(100dvh-var(--document-header-bar-height,0px)-0.5rem)] min-w-0 flex-1 self-start">
+										<div class="sticky top-(--document-header-bar-height) flex h-[calc(100dvh-var(--document-header-bar-height,0px)-(--spacing(4))-1px)] min-w-0 flex-1 self-start">
+											<BuilderSplitHandle split={split} />
 											<DocumentPreview
 												open={previewing}
 												preview={preview}
@@ -1179,9 +1186,8 @@ const DocumentEditorPage: Component<{
 									</Match>
 								</Switch>
 							</div>
-							<PageLayoutCorners position="bottom" tight={previewing()} />
 						</div>
-					</div>
+					</PageLayout.Root>
 					<Show when={docState.document()}>
 						{(document) => (
 							<AlignDocumentModal
@@ -1238,7 +1244,7 @@ const DocumentEditorPage: Component<{
 						takingOver={editors.takingOver()}
 						error={editors.takeOverError()}
 						onDismiss={editors.dismissNotice}
-						onLeave={leave}
+						onLeave={() => navigate(leaveDestination())}
 						onTakeOver={() => void editors.takeOver()}
 					/>
 				</PageBuilderStateProvider>

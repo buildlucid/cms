@@ -32,7 +32,6 @@ const useUpdatePasskey = (props?: UseUpdatePasskeyProps) => {
 		mutationFn: updatePasskeyReq,
 		getSuccessToast: () => ({
 			title: T()("toasts.account.passkey.renamed.title"),
-			message: T()("toasts.account.passkey.renamed.message"),
 		}),
 		invalidates: [queryKeys.account.session()],
 		onSuccess: props?.onSuccess,

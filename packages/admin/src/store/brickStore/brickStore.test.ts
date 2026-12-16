@@ -67,6 +67,27 @@ const setTitle = (store: ReturnType<typeof createStore>, value: string) => {
 const title = (store: ReturnType<typeof createStore>) =>
 	store.get.bricks[1]?.fields[0]?.translations?.en;
 
+test("a saved reorder keeps the open brick when two bricks have the same key", () => {
+	const store = createStore();
+	store.get.syncBricks({
+		fields: [],
+		bricks: ["other", "hero"].map((ref, order) => ({
+			id: order + 1,
+			ref,
+			key: "hero",
+			order,
+			type: "builder" as const,
+			open: false,
+			fields: [],
+		})),
+	});
+	flush();
+
+	expect(
+		store.get.bricks.filter((brick) => brick.open).map((brick) => brick.ref),
+	).toEqual(["hero"]);
+});
+
 test("comparison content, dirty state and locks are independent of the editable pane", () => {
 	const left = createBrickStore();
 	const right = createBrickStore("comparison-");

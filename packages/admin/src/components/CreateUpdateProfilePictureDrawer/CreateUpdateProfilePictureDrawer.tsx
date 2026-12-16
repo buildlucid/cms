@@ -10,7 +10,6 @@ import {
 } from "solid-js";
 import Button from "@/components/Button/Button";
 import Drawer from "@/components/Drawer/Drawer";
-import ErrorMessage from "@/components/ErrorMessage/ErrorMessage";
 import Input from "@/components/Input/Input";
 import Textarea from "@/components/Textarea/Textarea";
 import { useCreateMedia } from "@/hooks/useCreateMedia/useCreateMedia";
@@ -422,7 +421,7 @@ const CreateUpdateProfilePictureDrawer: Component<
 						<Drawer.LocaleSelect invalid={hasTranslationErrors()} />
 					</Drawer.Header>
 					<Drawer.Form onSubmit={onSubmit}>
-						<Drawer.Body class="flex flex-col gap-3">
+						<Drawer.Body stack>
 							<MediaFile.Render />
 							<Drawer.Tabs
 								items={[{ value: "details", label: T()("common.details") }]}
@@ -478,8 +477,7 @@ const CreateUpdateProfilePictureDrawer: Component<
 								)}
 							</For>
 						</Drawer.Body>
-						<Drawer.Footer>
-							<ErrorMessage theme="basic" message={mutateErrors()?.message} />
+						<Drawer.Footer error={mutateErrors()?.message}>
 							<Drawer.Actions>
 								<Button
 									size="md"

@@ -9,7 +9,6 @@ import {
 } from "solid-js";
 import Button from "@/components/Button/Button";
 import DiagnosticsReportModal from "@/components/DiagnosticsReportModal/DiagnosticsReportModal";
-import ErrorMessage from "@/components/ErrorMessage/ErrorMessage";
 import Modal from "@/components/Modal/Modal";
 import { richTextHasContent } from "@/components/RichText/helpers";
 import RichText from "@/components/RichText/RichText";
@@ -268,8 +267,7 @@ const BugReportModal: Component<{
 						</div>
 					</div>
 				</Modal.Body>
-				<Modal.Footer>
-					<ErrorMessage theme="basic" message={submit.errors()?.message} />
+				<Modal.Footer error={submit.errors()?.message}>
 					<Modal.Actions>
 						<Button
 							variant="outline"

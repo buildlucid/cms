@@ -35,7 +35,6 @@ const useUnlinkAuthProvider = (props?: UseUnlinkAccountAuthProviderProps) => {
 		onMutate: props?.onMutate,
 		getSuccessToast: () => ({
 			title: T()("toasts.common.auth.provider.unlinked.title"),
-			message: T()("toasts.common.auth.provider.unlinked.message"),
 		}),
 	});
 };

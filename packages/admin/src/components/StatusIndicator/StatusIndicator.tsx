@@ -57,6 +57,7 @@ const StatusIndicator: Component<StatusIndicatorProps> = (props) => {
 			"block shrink-0 rounded-full border",
 			{
 				"size-1.5": props.size === "xs",
+				"forced-colors:bg-[CanvasText]": !variant().endsWith("-subtle"),
 				"size-2.5": props.size === undefined || props.size === "sm",
 				"size-3": props.size === "md",
 

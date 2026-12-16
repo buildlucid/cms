@@ -1,6 +1,11 @@
+import { Dynamic } from "@solidjs/web";
 import type { AgentConfirmationMode } from "@types";
-import { TbOutlineShieldHalf } from "solid-icons/tb";
-import { type Component, For, Show } from "solid-js";
+import {
+	TbOutlineShieldHalf,
+	TbOutlineShieldBolt,
+	TbOutlineShieldQuestion,
+} from "solid-icons/tb";
+import { type Component, For, Show, createUniqueId } from "solid-js";
 import { composerLabelTriggerClasses } from "@/components/ComposerTriggerLabel/classes";
 import ComposerTriggerLabel from "@/components/ComposerTriggerLabel/ComposerTriggerLabel";
 import Menu from "@/components/Menu/Menu";
@@ -13,6 +18,13 @@ const modes = [
 	"automatic",
 ] as const satisfies readonly AgentConfirmationMode[];
 
+const triggerClasses = `${composerLabelTriggerClasses} @max-lg/composer:w-8 @max-lg/composer:shrink-0 pointer-coarse:@max-lg/composer:w-9`;
+const icons = {
+	"confirm-all": TbOutlineShieldQuestion,
+	"tool-defaults": TbOutlineShieldHalf,
+	automatic: TbOutlineShieldBolt,
+} as const;
+
 /** Chooses the next run's confirmation policy without changing any run that has already started. */
 const AgentConfirmationPicker: Component<{
 	value: AgentConfirmationMode;
@@ -21,6 +33,9 @@ const AgentConfirmationPicker: Component<{
 	onChange: (mode: AgentConfirmationMode) => void;
 }> = (props) => {
 	// ----------------------------------------
+	// State
+	const descriptionId = createUniqueId();
+	// ----------------------------------------
 	// Render
 	return (
 		<Show
@@ -28,21 +43,24 @@ const AgentConfirmationPicker: Component<{
 			fallback={
 				<Menu.Root placement="top-start">
 					<Menu.Trigger
-						class={composerLabelTriggerClasses}
-						aria-label={T()("agent.confirmation.mode.label")}
-						title={T()("agent.confirmation.mode.hint")}
+						class={triggerClasses}
+						aria-label={`${T()("agent.confirmation.mode.label")}, ${T()(`agent.confirmation.mode.${props.value}`)}`}
+						aria-describedby={descriptionId}
 						disabled={props.disabled}
 					>
 						<ComposerTriggerLabel
-							icon={<TbOutlineShieldHalf size={12} class="shrink-0" />}
+							collapse
+							icon={<Dynamic component={icons[props.value]} size={16} />}
 							label={T()(`agent.confirmation.mode.${props.value}`)}
 						/>
 					</Menu.Trigger>
+					<span hidden id={descriptionId}>
+						{T()("agent.confirmation.mode.hint")}
+					</span>
 					<Menu.Content>
 						<For each={modes}>
 							{(mode) => (
 								<Menu.Item
-									class="[&>span]:line-clamp-none"
 									textValue={T()(`agent.confirmation.mode.${mode}`)}
 									selected={props.value === mode}
 									onSelect={() => props.onChange(mode)}
@@ -63,16 +81,16 @@ const AgentConfirmationPicker: Component<{
 			{(routine) => (
 				<Tooltip
 					type="button"
-					class={composerLabelTriggerClasses}
+					class={triggerClasses}
 					content={T()("agent.routine.confirmations.open")}
-					aria-label={T()("agent.routine.confirmations.open")}
+					aria-label={`${T()("agent.routine.confirmations.open")}, ${T()("agent.confirmation.mode.tool-defaults")}`}
 					disabled={routine().disabled}
 					onClick={() => routine().onEdit()}
 				>
 					<ComposerTriggerLabel
-						icon={<TbOutlineShieldHalf size={12} class="shrink-0" />}
+						collapse
+						icon={<TbOutlineShieldHalf size={16} />}
 						label={T()("agent.confirmation.mode.tool-defaults")}
-						alwaysShowLabel={true}
 						chevron="right"
 					/>
 				</Tooltip>

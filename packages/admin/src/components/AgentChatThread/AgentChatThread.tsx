@@ -1,7 +1,7 @@
 import type { JSX } from "@solidjs/web";
 import type { AgentRoutine } from "@types";
 import classnames from "classnames";
-import { TbOutlineArrowDown } from "solid-icons/tb";
+import { TbOutlineArrowDown, TbOutlineMessageCircle } from "solid-icons/tb";
 import {
 	type Component,
 	createMemo,
@@ -15,6 +15,7 @@ import AgentChatTranscript from "@/components/AgentChatTranscript/AgentChatTrans
 import AgentTranscriptSkeleton from "@/components/AgentTranscriptSkeleton/AgentTranscriptSkeleton";
 import BranchAgentConversationModal from "@/components/BranchAgentConversationModal/BranchAgentConversationModal";
 import Button from "@/components/Button/Button";
+import EmptyState from "@/components/EmptyState/EmptyState";
 import ErrorState from "@/components/ErrorState/ErrorState";
 import Spinner from "@/components/Spinner/Spinner";
 import type { AgentChat } from "@/hooks/useAgentChat/useAgentChat";
@@ -23,6 +24,8 @@ import type { useChatScroll } from "@/hooks/useChatScroll/useChatScroll";
 import T from "@/translations";
 import { getAgentAccess } from "@/utils/agent-access";
 import AgentChatTimeline from "./parts/AgentChatTimeline";
+
+const stateClass = "min-h-24 grow overflow-y-auto scrollbar short:min-h-12";
 
 /** Scrollable chat messages shared by the chat page and agent panel. */
 const AgentChatThread: Component<{
@@ -48,6 +51,20 @@ const AgentChatThread: Component<{
 	// Memos
 	//* sub-agent chats only take steering while they run, so they can't be retried or branched
 	const subagent = createMemo(() => props.chat.parentId() !== undefined);
+	//* Only a saved, idle conversation is empty. The first message can already be streaming while history loads.
+	const empty = createMemo(() => {
+		const chat = props.chat;
+		const conversation = chat.data();
+		return (
+			chat.history.isSuccess &&
+			conversation &&
+			!conversation.latestRun &&
+			chat.messages.length === 0 &&
+			chat.inputs.length === 0 &&
+			!chat.working() &&
+			!chat.error()
+		);
+	});
 	const canBranch = createMemo(
 		() =>
 			!subagent() &&
@@ -59,11 +76,11 @@ const AgentChatThread: Component<{
 	// ----------------------------------------
 	// Render
 	return (
-		<>
+		<div class="flex min-h-0 grow flex-col overflow-y-auto scrollbar">
 			<Switch>
 				<Match when={props.chat.conversation.isError}>
 					<ErrorState
-						class="grow"
+						class={stateClass}
 						title={T()("agent.chat.missing.title")}
 						description={T()("agent.chat.missing.description")}
 						actions={props.missingAction}
@@ -71,7 +88,7 @@ const AgentChatThread: Component<{
 				</Match>
 				<Match when={props.chat.history.isError}>
 					<ErrorState
-						class="grow"
+						class={stateClass}
 						description={T()("agent.chat.history.error")}
 						actions={
 							<Button
@@ -91,7 +108,7 @@ const AgentChatThread: Component<{
 							class={classnames(
 								"w-full px-4 pb-10",
 								props.variant === "page"
-									? "mx-auto max-w-3xl pt-8 md:px-6"
+									? "mx-auto max-w-3xl pt-8 md:px-6 short:pt-4"
 									: "pt-6",
 							)}
 						>
@@ -99,8 +116,15 @@ const AgentChatThread: Component<{
 						</div>
 					</div>
 				</Match>
+				<Match when={empty()}>
+					<EmptyState
+						class={stateClass}
+						icon={<TbOutlineMessageCircle />}
+						title={T()("agent.chat.empty")}
+					/>
+				</Match>
 				<Match when={true}>
-					<div class="@container relative flex min-h-0 grow flex-col">
+					<div class="@container relative flex min-h-24 grow flex-col short:min-h-10">
 						<div
 							ref={props.scroll.setViewport}
 							class="min-h-0 grow overflow-y-auto scrollbar [overflow-anchor:none]"
@@ -109,9 +133,9 @@ const AgentChatThread: Component<{
 							<div
 								ref={props.scroll.setContent}
 								class={classnames(
-									"flex w-full flex-col gap-6 px-4",
+									"flex w-full flex-col gap-6 px-4 short:pb-4",
 									props.variant === "page"
-										? "mx-auto max-w-3xl pt-8 md:px-6"
+										? "mx-auto max-w-3xl pt-8 md:px-6 short:pt-4"
 										: "pt-6",
 									attached() ? "pb-32" : "pb-10",
 								)}
@@ -138,13 +162,13 @@ const AgentChatThread: Component<{
 						<div
 							aria-hidden="true"
 							class={classnames(
-								"pointer-events-none absolute inset-x-0 -bottom-2.5 bg-linear-to-t from-background to-transparent",
+								"pointer-events-none absolute inset-x-0 -bottom-2.5 bg-linear-to-t from-background to-transparent short:h-6",
 								attached() ? "h-18" : "h-10.5",
 							)}
 						/>
 						<div
 							aria-hidden="true"
-							class="pointer-events-none absolute inset-x-0 top-0 h-8 bg-linear-to-b from-background to-transparent"
+							class="pointer-events-none absolute inset-x-0 top-0 h-8 short:h-4 bg-linear-to-b from-background to-transparent"
 						/>
 						<AgentChatTimeline
 							messages={props.chat.messages}
@@ -159,7 +183,7 @@ const AgentChatThread: Component<{
 						<Show when={!props.scroll.following()}>
 							<div
 								class={classnames(
-									"pointer-events-none absolute inset-x-0 flex justify-center",
+									"absolute start-1/2 -translate-x-1/2 rounded-full shadow-floating short:bottom-1",
 									attached() ? "bottom-32" : "bottom-3",
 								)}
 							>
@@ -167,7 +191,7 @@ const AgentChatThread: Component<{
 									variant="secondary"
 									size="xs"
 									shape="circle"
-									class="group pointer-events-auto shadow-floating"
+									class="group"
 									aria-label={T()("agent.chat.latest")}
 									tooltip={T()("agent.chat.latest")}
 									onClick={() => props.scroll.scrollToEnd("smooth")}
@@ -199,7 +223,7 @@ const AgentChatThread: Component<{
 					class={classnames(
 						"relative w-full shrink-0",
 						props.variant === "page"
-							? "mx-auto max-w-3xl px-4 pb-4 md:px-6 md:pb-6"
+							? "mx-auto max-w-3xl px-4 pb-4 md:px-6 md:pb-6 short:pb-2"
 							: "px-3 pb-3",
 					)}
 				>
@@ -228,7 +252,7 @@ const AgentChatThread: Component<{
 				state={{ open: branchOpen(), setOpen: setBranchOpen }}
 				onBranched={props.onBranched}
 			/>
-		</>
+		</div>
 	);
 };
 

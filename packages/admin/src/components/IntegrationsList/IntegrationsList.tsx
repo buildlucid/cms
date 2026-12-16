@@ -110,7 +110,7 @@ export const IntegrationsList: Component<{
 	return (
 		<div class="flex-1 h-full p-4 md:p-6">
 			<Show when={canReadIntegrations()}>
-				{/* API Key Integrations */}
+				{/* API key integrations */}
 				<InfoRow.Root
 					title={T()("integrations.api.keys.title")}
 					description={T()("integrations.api.keys.description")}
@@ -213,7 +213,6 @@ export const IntegrationsList: Component<{
 										key: "createdAt",
 									},
 								]}
-								perPage
 								padding="none"
 							/>
 						</Show>
@@ -240,54 +239,53 @@ export const IntegrationsList: Component<{
 										{
 											label: T()("common.status"),
 											key: "enabled",
-											icon: <TbOutlineLetterT />,
+											icon: TbOutlineLetterT,
 											sortable: true,
 										},
 										{
 											label: T()("common.name"),
 											key: "name",
-											icon: <TbOutlineLetterT />,
+											icon: TbOutlineLetterT,
 											sortable: true,
 										},
 										{
 											label: T()("common.key"),
 											key: "key",
-											icon: <TbOutlineId />,
+											icon: TbOutlineId,
 										},
 										{
 											label: T()("common.description"),
 											key: "description",
-											icon: <TbOutlineLetterT />,
+											icon: TbOutlineLetterT,
 											sortable: true,
 										},
 										{
 											label: T()("common.last.used.at"),
 											key: "lastUsed",
-											icon: <TbOutlineCalendar />,
+											icon: TbOutlineCalendar,
 											minWidth: 280,
 										},
 										{
 											label: T()("common.expires.at"),
 											key: "expiresAt",
-											icon: <TbOutlineCalendar />,
+											icon: TbOutlineCalendar,
 										},
 										{
 											label: T()("common.created.at"),
 											key: "createdAt",
-											icon: <TbOutlineCalendar />,
+											icon: TbOutlineCalendar,
 											sortable: true,
 										},
 										{
 											label: T()("common.updated.at"),
 											key: "updatedAt",
-											icon: <TbOutlineCalendar />,
+											icon: TbOutlineCalendar,
 										},
 									]}
 									loading={integrations.isLoading}
 									stale={integrations.isPlaceholderData}
 									padding="sm"
 									variant="contained"
-									class="border-y-0"
 								>
 									<For keyed={false} each={integrations.data?.data || []}>
 										{(integration, i) => (
@@ -301,6 +299,7 @@ export const IntegrationsList: Component<{
 								</Table.Root>
 							</QueryBoundary>
 							<Pagination
+								perPage
 								queryState={props.state.searchParams}
 								pagination={integrations.data?.pagination}
 								loading={integrations.isLoading}
@@ -312,7 +311,7 @@ export const IntegrationsList: Component<{
 					</div>
 				</InfoRow.Root>
 
-				{/* OAuth Applications */}
+				{/* OAuth applications */}
 				<OAuthClientsList
 					createPermission={Permissions.IntegrationsCreate}
 					canUpdate={
@@ -327,7 +326,7 @@ export const IntegrationsList: Component<{
 					}
 				/>
 
-				{/* OAuth Connections */}
+				{/* OAuth connections */}
 				<InfoRow.Root
 					title={T()("oauth.connections.manage.title")}
 					description={T()("oauth.connections.manage.description")}

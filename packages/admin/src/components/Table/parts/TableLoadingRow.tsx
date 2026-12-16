@@ -35,7 +35,7 @@ const TableLoadingRow: Component<TableLoadingRowProps> = (props) => {
 				</TableCell>
 			</Show>
 			<Show when={table.isSelectable()}>
-				<TableCell width={65}>
+				<TableCell width={1} class="pe-1.5">
 					<div class="w-full h-5 skeleton" />
 				</TableCell>
 			</Show>

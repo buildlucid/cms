@@ -3,9 +3,6 @@ import contentLocaleStore from "@/store/contentLocaleStore/contentLocaleStore";
 import T from "@/translations";
 import helpers from "@/utils/helpers";
 
-export const previewButtonClass =
-	"flex size-6 items-center justify-center rounded-full border shadow-raised transition-opacity focus-ring";
-
 export const hasVisual = (media: Media) =>
 	media.type === "image" || (media.type === "video" && media.poster !== null);
 

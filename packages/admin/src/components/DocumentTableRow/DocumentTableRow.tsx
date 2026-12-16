@@ -2,13 +2,12 @@ import type { Collection, InternalCollectionDocument, Refs } from "@types";
 import { type Component, createMemo, For, Show } from "solid-js";
 import { documentListSlots } from "virtual:lucid-admin";
 import type { ActionMenuProps } from "@/components/ActionMenu/ActionMenu";
+import DocumentAuthor from "@/components/DocumentAuthor/DocumentAuthor";
 import DocumentSlotCell from "@/components/DocumentSlotCell/DocumentSlotCell";
-import TableSelectionCell from "@/components/Table/parts/TableSelectionCell";
-import Table from "@/components/Table/Table";
+import Table, { type TableRowProps } from "@/components/Table/Table";
 import { createFieldState } from "@/extensions/editor/field-state";
 import { matchSlots } from "@/extensions/match-slots";
 import type { CollectionLeafFieldConfig } from "@/types/collection-config";
-import DocumentAuthorCell from "./parts/DocumentAuthorCell";
 import DocumentDynamicCell from "./parts/DocumentDynamicCell";
 import DocumentEnvironmentStatusCell from "./parts/DocumentEnvironmentStatusCell";
 import WorkflowAssigneeCell from "./parts/WorkflowAssigneeCell";
@@ -27,12 +26,7 @@ interface DocumentRowProps {
 	showEnvironmentStatus?: boolean;
 	onClick?: () => void;
 	/** Opt-in leading checkbox the host drives itself, under the "select" column. */
-	selection?: {
-		selected: boolean;
-		onChange: () => void;
-		/** Shows the row but stops it being picked, eg. when it's already in use. */
-		disabled?: boolean;
-	};
+	selection?: TableRowProps["selection"];
 	current?: boolean;
 	reorderable?: boolean;
 }
@@ -63,26 +57,15 @@ const DocumentTableRow: Component<DocumentRowProps> = (props) => {
 		<Table.Row
 			index={props.index}
 			actions={props.actions}
-			onClick={props.selection?.disabled ? undefined : props.onClick}
+			selection={props.selection}
+			onClick={props.onClick}
 			current={props.current}
-			class={props.selection?.disabled ? "opacity-50" : undefined}
 			viewTransitionName={
 				props.reorderable
 					? `document-table-row-${props.document.collectionKey}-${props.document.id}`
 					: undefined
 			}
 		>
-			<Show when={props.selection}>
-				{(selection) => (
-					<TableSelectionCell
-						column="select"
-						type="td"
-						value={selection().selected}
-						onChange={selection().onChange}
-						disabled={selection().disabled}
-					/>
-				)}
-			</Show>
 			<For each={props.fieldInclude}>
 				{(field) => {
 					const override = createMemo(() =>
@@ -170,21 +153,21 @@ const DocumentTableRow: Component<DocumentRowProps> = (props) => {
 					refs={props.refs}
 				/>
 			</Show>
-			<DocumentAuthorCell
-				column="createdBy"
-				userId={props.document.createdBy}
-				runId={props.document.createdByRunId}
-				refs={props.refs}
-				minWidth={180}
-			/>
-			<DocumentAuthorCell
-				column="updatedBy"
-				userId={props.document.updatedBy}
-				runId={props.document.updatedByRunId}
-				refs={props.refs}
-				minWidth={180}
-			/>
-			<Table.Date column="updatedAt" date={props.document.updatedAt} />
+			<Table.Cell column="createdBy" minWidth={180}>
+				<DocumentAuthor
+					userId={props.document.createdBy}
+					runId={props.document.createdByRunId}
+					refs={props.refs}
+				/>
+			</Table.Cell>
+			<Table.Cell column="updatedBy" minWidth={180}>
+				<DocumentAuthor
+					userId={props.document.updatedBy}
+					runId={props.document.updatedByRunId}
+					refs={props.refs}
+				/>
+			</Table.Cell>
+			<Table.Date relative column="updatedAt" date={props.document.updatedAt} />
 		</Table.Row>
 	);
 };

@@ -46,7 +46,7 @@ const StoryCollection = defineCollection({
 			showInList: true,
 			useAsLabel: true,
 		}),
-		...everyField(""),
+		...everyField("", { showInList: true }),
 		field.repeater("items", {
 			fields: [
 				field.text("item_title"),

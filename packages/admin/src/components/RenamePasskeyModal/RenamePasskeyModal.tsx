@@ -84,7 +84,6 @@ const RenamePasskeyModal: Component<RenamePasskeyModalProps> = (props) => {
 						onChange={setName}
 						label={T()("common.name")}
 						required={true}
-						autofocus={true}
 						maxlength={constants.passkeys.nameMaxLength}
 						errors={getBodyError("name", updatePasskey.errors)}
 					/>

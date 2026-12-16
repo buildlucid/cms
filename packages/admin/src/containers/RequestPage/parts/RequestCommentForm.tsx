@@ -22,6 +22,7 @@ export const RequestCommentForm: Component<{
 }> = (props) => {
 	// ----------------------------------------
 	// State & Hooks
+	let trigger: HTMLButtonElement | undefined;
 	const [open, setOpen] = createSignal(false);
 	const [comment, setComment] = createSignal<RichTextJson>();
 
@@ -63,13 +64,14 @@ export const RequestCommentForm: Component<{
 			when={open()}
 			fallback={
 				<button
+					ref={trigger}
 					type="button"
 					class={classNames(
-						"relative flex w-full min-w-0 items-center text-left text-sm text-muted transition-colors focus:outline-hidden",
+						"relative flex w-full min-w-0 items-center text-start text-sm text-muted transition-colors focus-ring",
 						{
-							"gap-3 rounded-2xl border border-border bg-card px-3 py-2.5 shadow-raised hover:border-primary/60 focus-visible:border-primary":
+							"gap-3 rounded-2xl border border-border bg-card px-3 py-2.5 shadow-raised hover:border-control":
 								props.variant === "floating",
-							"gap-2.5 rounded-md hover:text-body focus-visible:text-body":
+							"min-h-8 gap-2.5 rounded-md hover:text-body focus-visible:text-body":
 								props.variant === "inline",
 						},
 					)}
@@ -85,6 +87,7 @@ export const RequestCommentForm: Component<{
 			}
 		>
 			<RequestRichTextEditor
+				returnFocus={() => trigger}
 				request={props.request}
 				id={
 					props.parentId ? `request-reply-${props.parentId}` : "request-comment"

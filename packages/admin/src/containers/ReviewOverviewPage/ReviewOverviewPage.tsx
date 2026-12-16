@@ -3,6 +3,7 @@ import PageLayout from "@/components/PageLayout/PageLayout";
 import QueryBoundary from "@/components/QueryBoundary/QueryBoundary";
 import RequestQueues from "@/components/RequestQueues/RequestQueues";
 import SectionHeading from "@/components/SectionHeading/SectionHeading";
+import StateNote from "@/components/StateNote/StateNote";
 import { useAgentScreen } from "@/hooks/useAgentScreen/useAgentScreen";
 import { usePageTitle } from "@/hooks/usePageTitle/usePageTitle";
 import api from "@/services/api";
@@ -115,6 +116,10 @@ const ReviewOverviewPage: Component = () => {
 				<QueryBoundary
 					loading={collections.isLoading || overview.isLoading}
 					error={collections.isLoadingError || overview.isLoadingError}
+					onRetry={() => {
+						if (collections.isLoadingError) void collections.refetch();
+						if (overview.isLoadingError) void overview.refetch();
+					}}
 					loadingFallback={
 						<div class="flex flex-col gap-8">
 							<div>
@@ -145,9 +150,7 @@ const ReviewOverviewPage: Component = () => {
 							<Show
 								when={rows().length > 0}
 								fallback={
-									<p class="rounded-lg border border-dashed border-border px-4 py-6 text-center text-sm text-muted">
-										{T()("review.environments.empty")}
-									</p>
+									<StateNote>{T()("review.environments.empty")}</StateNote>
 								}
 							>
 								<EnvironmentTable

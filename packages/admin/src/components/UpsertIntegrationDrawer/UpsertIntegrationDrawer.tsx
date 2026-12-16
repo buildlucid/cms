@@ -9,7 +9,6 @@ import {
 } from "solid-js";
 import Button from "@/components/Button/Button";
 import Drawer from "@/components/Drawer/Drawer";
-import ErrorMessage from "@/components/ErrorMessage/ErrorMessage";
 import GrantPicker from "@/components/GrantPicker/GrantPicker";
 import Input from "@/components/Input/Input";
 import InputGrid from "@/components/InputGrid/InputGrid";
@@ -222,7 +221,7 @@ const UpsertIntegrationDrawer: Component<UpsertIntegrationPanelProps> = (
 				<Drawer.Title>{panelTitle()}</Drawer.Title>
 			</Drawer.Header>
 			<Drawer.Form onSubmit={submit}>
-				<Drawer.Body class="flex flex-col gap-3">
+				<Drawer.Body stack>
 					<Drawer.Tabs
 						items={[
 							{
@@ -313,8 +312,7 @@ const UpsertIntegrationDrawer: Component<UpsertIntegrationPanelProps> = (
 						/>
 					</Show>
 				</Drawer.Body>
-				<Drawer.Footer>
-					<ErrorMessage theme="basic" message={errors()?.message} />
+				<Drawer.Footer error={errors()?.message}>
 					<Drawer.Actions>
 						<Button
 							size="md"

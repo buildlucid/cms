@@ -15,10 +15,12 @@ import QuerySort, {
 import ShowDeletedToggle from "@/components/ShowDeletedToggle/ShowDeletedToggle";
 import type { QueryStateResponse } from "@/hooks/useQueryState/useQueryState";
 import T from "@/translations";
+import { createListSearch } from "./list-search";
+import ListSearch from "./parts/ListSearch";
 
 export type QueryToolbarPadding = "none" | "sm" | "md";
 
-export interface QueryToolbarProps {
+export interface QueryControlsProps {
 	queryState: QueryStateResponse;
 	/** Adds a filter button and panel. */
 	filterFields?: FilterField[];
@@ -38,6 +40,11 @@ export interface QueryToolbarProps {
 	onRefresh?: () => void;
 	/** Replaces the default filter reset. */
 	onResetFilters?: () => void;
+}
+
+export interface QueryToolbarProps extends QueryControlsProps {
+	/** Show quick search for the given filter key, or the first searchable field with true. */
+	search?: boolean | string;
 	/** Adds a "show deleted" toggle button. Requires `onShowDeletedChange`. */
 	showDeleted?: boolean;
 	onShowDeletedChange?: (_value: boolean) => void;
@@ -46,7 +53,7 @@ export interface QueryToolbarProps {
 	/** Adds padding above the toolbar. */
 	paddingTop?: boolean;
 	class?: string;
-	/** Extra controls, shown after the sort menu. */
+	/** Controls that set the list's scope, shown before search and filters. */
 	children?: JSX.Element;
 }
 
@@ -81,14 +88,10 @@ const QueryToolbar: Component<QueryToolbarProps> = (props) => {
 
 	// ----------------------------------------
 	// Memos
+	const search = createListSearch(props, () => props.search);
 	const filterFields = createMemo(() => props.filterFields);
 	const filterPanelOpen = createMemo(
 		() => props.filtersOpen ?? internalFilterPanelOpen(),
-	);
-	const perPageOptions = createMemo(() =>
-		Array.isArray(props.perPage) && props.perPage.length > 0
-			? props.perPage
-			: undefined,
 	);
 
 	// ----------------------------------------
@@ -111,7 +114,7 @@ const QueryToolbar: Component<QueryToolbarProps> = (props) => {
 		<div
 			data-query-toolbar
 			class={classNames(
-				"w-full flex flex-col gap-2.5",
+				"@container/toolbar w-full flex flex-col gap-3",
 				{
 					"px-4 pb-4": props.padding === "sm",
 					"px-4 md:px-6 pb-4 md:pb-6":
@@ -124,66 +127,90 @@ const QueryToolbar: Component<QueryToolbarProps> = (props) => {
 				props.class,
 			)}
 		>
-			<div class="w-full flex flex-wrap justify-between gap-2.5">
-				<div class="flex flex-wrap gap-2.5 items-center">
-					<Show when={filterFields()}>
-						{(fields) => (
-							<FilterToggle
-								open={filterPanelOpen()}
-								onOpenChange={setFilterPanelOpen}
-								queryState={props.queryState}
-								disabled={fields().length === 0}
-								onReset={() => {
-									if (props.onResetFilters) props.onResetFilters();
-									else props.queryState.resetFilters();
-								}}
-							/>
+			<div class="flex flex-wrap items-center gap-2">
+				<div class="grid w-full min-w-0 grid-flow-col auto-cols-fr items-center gap-2 empty:hidden @lg/toolbar:flex @lg/toolbar:w-auto">
+					{props.children}
+				</div>
+				<div
+					class={
+						search.field()
+							? "flex min-w-0 grow basis-84 flex-wrap items-center gap-2"
+							: "contents"
+					}
+				>
+					<Show keyed when={search.field()}>
+						{(field) => (
+							<div class="flex min-w-0 basis-full @md/toolbar:min-w-44 @md/toolbar:flex-1">
+								<ListSearch
+									field={field}
+									queryState={props.queryState}
+									advanced={search.advanced()}
+									onOpenFilters={() => setFilterPanelOpen(true)}
+								/>
+							</div>
 						)}
 					</Show>
-					<Show when={props.sorts !== undefined}>
-						<QuerySort
-							sorts={props.sorts as QuerySortProps["sorts"]}
-							queryState={props.queryState}
-						/>
-					</Show>
-					{props.children}
-					<Show
-						when={
-							props.showDeleted !== undefined &&
-							props.onShowDeletedChange !== undefined
-						}
-					>
-						<ShowDeletedToggle
-							value={props.showDeleted ?? false}
-							onChange={(value) => props.onShowDeletedChange?.(value)}
-						/>
-					</Show>
-				</div>
-				<div class="flex flex-wrap gap-2.5 items-center md:justify-end">
-					<Show when={props.onRefresh !== undefined}>
-						<Button
-							variant="outline"
-							size="sm"
-							shape="square"
-							type="button"
-							onClick={handleRefresh}
-							disabled={isRefreshing()}
-							aria-label={T()("common.refresh")}
+					<div class="flex min-w-0 flex-wrap gap-2 items-center empty:hidden">
+						<Show when={filterFields()}>
+							{(fields) => (
+								<FilterToggle
+									open={filterPanelOpen()}
+									onOpenChange={setFilterPanelOpen}
+									queryState={props.queryState}
+									disabled={fields().length === 0}
+									count={props.search ? search.count() : undefined}
+									onReset={() => {
+										if (props.onResetFilters) props.onResetFilters();
+										else props.queryState.resetFilters();
+									}}
+								/>
+							)}
+						</Show>
+						<Show when={props.sorts}>
+							{(sorts) => (
+								<QuerySort sorts={sorts()} queryState={props.queryState} />
+							)}
+						</Show>
+						<Show
+							when={
+								props.showDeleted !== undefined &&
+								props.onShowDeletedChange !== undefined
+							}
 						>
-							<TbOutlineRefresh
-								size={12}
-								class={classNames({
-									"animate-spin": isRefreshing(),
-								})}
+							<ShowDeletedToggle
+								value={props.showDeleted ?? false}
+								onChange={(value) => props.onShowDeletedChange?.(value)}
 							/>
-						</Button>
-					</Show>
-					<Show when={props.perPage !== undefined && props.perPage !== false}>
-						<PerPageSelect
-							options={perPageOptions()}
-							queryState={props.queryState}
-						/>
-					</Show>
+						</Show>
+					</div>
+					<div class="ms-auto flex flex-wrap gap-2 items-center justify-end empty:hidden">
+						<Show when={props.onRefresh !== undefined}>
+							<Button
+								variant="outline"
+								size="sm"
+								shape="square"
+								type="button"
+								onClick={handleRefresh}
+								disabled={isRefreshing()}
+								aria-label={T()("common.refresh")}
+							>
+								<TbOutlineRefresh
+									size={12}
+									class={classNames({
+										"animate-spin": isRefreshing(),
+									})}
+								/>
+							</Button>
+						</Show>
+						<Show when={props.perPage !== undefined && props.perPage !== false}>
+							<PerPageSelect
+								options={
+									Array.isArray(props.perPage) ? props.perPage : undefined
+								}
+								queryState={props.queryState}
+							/>
+						</Show>
+					</div>
 				</div>
 			</div>
 			<Show when={filterFields()}>

@@ -1,6 +1,5 @@
-import type { JSX } from "@solidjs/web";
+import { Dynamic, type JSX } from "@solidjs/web";
 import classNames from "classnames";
-import { TbOutlineCaretUp, TbOutlineMinus } from "solid-icons/tb";
 import {
 	type Component,
 	createMemo,
@@ -9,14 +8,22 @@ import {
 	Switch,
 	useContext,
 } from "solid-js";
-import { TableContext } from "@/components/Table/TableContext";
+import {
+	nextSortDirection,
+	SortIndicator,
+} from "@/components/QuerySort/SortIndicator";
+import {
+	type TableColumn,
+	TableContext,
+} from "@/components/Table/TableContext";
 import type { QueryStateResponse } from "@/hooks/useQueryState/useQueryState";
 
 interface TableHeaderCellProps {
 	/** Head key this cell belongs to, and the sort key it reads and writes. */
 	column?: string;
 	label?: string;
-	icon?: JSX.Element;
+	hideLabel?: boolean;
+	icon?: TableColumn["icon"];
 	queryState?: QueryStateResponse;
 	sortable?: boolean;
 	width?: number;
@@ -32,42 +39,48 @@ const TableHeaderCell: Component<TableHeaderCellProps> = (props) => {
 
 	// ----------------------------------
 	// Memos
-	const sort = createMemo(() => {
-		if (props.queryState === undefined) return undefined;
-		if (props.sortable === false) return undefined;
-		if (props.column === undefined) return undefined;
-
-		return props.queryState.sorts().get(props.column);
-	});
-	const sortFull = createMemo(() => {
-		if (sort() === undefined) return undefined;
+	const variant = () => table.variant() ?? "primary";
+	const sortable = () => props.sortable && props.queryState !== undefined;
+	const sort = createMemo(() =>
+		sortable() && props.column
+			? props.queryState?.sorts().get(props.column)
+			: undefined,
+	);
+	const sortFull = () => {
 		if (sort() === "asc") return "ascending";
 		if (sort() === "desc") return "descending";
-	});
+	};
+	const label = () => (
+		<>
+			<Dynamic
+				component={props.icon}
+				size={14}
+				class="shrink-0 text-icon"
+				aria-hidden="true"
+			/>
+			{props.label}
+		</>
+	);
 
 	// ----------------------------------------
 	// Render
 	return (
 		<Show when={table.isColumnVisible(props.column)}>
 			<th
+				scope="col"
 				data-table-header-cell
 				data-column={props.column}
 				class={classNames(
-					"text-left font-normal relative gap-2.5 px-4 bg-clip-padding border-b border-border transition-colors whitespace-nowrap",
+					"relative group/heading text-start text-xs font-medium text-muted whitespace-nowrap border-b border-line transition-colors",
 					{
-						"hover:bg-card":
-							props.sortable &&
-							(table.variant() === "primary" || table.variant() === undefined),
-						"hover:bg-card-hover":
-							props.sortable &&
-							(table.variant() === "secondary" ||
-								table.variant() === "contained"),
-						"bg-background":
-							table.variant() === "primary" || table.variant() === undefined,
-						"bg-card": table.variant() === "secondary",
-						"bg-input": table.variant() === "contained",
-						"first:pl-4 md:first:pl-6 last:pr-4 md:last:pr-6":
-							table.padding() === "md",
+						"px-3": !sortable(),
+						"bg-background": variant() === "primary",
+						"bg-card": variant() === "secondary",
+						"bg-soft": variant() === "contained",
+						"hover:bg-card": sortable() && variant() === "primary",
+						"hover:bg-card-hover": sortable() && variant() !== "primary",
+						"first:ps-4 md:first:ps-6 last:pe-4 md:last:pe-6":
+							!sortable() && table.padding() === "md",
 					},
 					props.class,
 				)}
@@ -77,57 +90,35 @@ const TableHeaderCell: Component<TableHeaderCellProps> = (props) => {
 				}}
 				aria-sort={sortFull()}
 			>
-				<Switch>
-					<Match when={props.label !== undefined}>
-						<Switch>
-							<Match when={props.sortable !== true}>
-								<div class="flex h-9 items-center gap-2 text-xs font-medium text-muted">
-									<span>{props.icon}</span>
-									<span>{props.label}</span>
-								</div>
-							</Match>
-							<Match when={props.sortable === true}>
-								<button
-									class="flex h-9 w-full items-center justify-between gap-2 text-xs font-medium text-muted hover:text-title focus-ring-inset"
-									onClick={() => {
-										if (props.queryState === undefined) return;
-										if (props.column === undefined) return;
-
-										let sortValue: "asc" | "desc" | undefined;
-										if (sort() === undefined) {
-											sortValue = "asc";
-										} else if (sort() === "asc") {
-											sortValue = "desc";
-										} else if (sort() === "desc") {
-											sortValue = undefined;
-										}
-
-										props.queryState.setSort(props.column, sortValue);
-									}}
-									type="button"
-								>
-									<div class="flex items-center gap-2">
-										<span>{props.icon}</span>
-										<span>{props.label}</span>
-									</div>
-									<Switch>
-										<Match when={sort() === "desc" || sort() === "asc"}>
-											<TbOutlineCaretUp
-												aria-hidden="true"
-												class={classNames("w-3 h-3 transition-transform", {
-													"rotate-180": sort() === "desc",
-												})}
-											/>
-										</Match>
-										<Match when={sort() === undefined}>
-											<TbOutlineMinus aria-hidden="true" class="w-3 h-3 ml-2" />
-										</Match>
-									</Switch>
-								</button>
-							</Match>
-						</Switch>
+				<Switch fallback={props.children}>
+					<Match when={props.hideLabel}>
+						<span class="sr-only">{props.label}</span>
 					</Match>
-					<Match when={props.children !== undefined}>{props.children}</Match>
+					<Match when={props.label !== undefined && sortable()}>
+						<button
+							type="button"
+							class={classNames(
+								"flex h-10 w-full items-center gap-1.5 px-3 hover:text-title focus-visible:text-title focus-ring-inset",
+								{
+									"group-first/heading:ps-4 md:group-first/heading:ps-6 group-last/heading:pe-4 md:group-last/heading:pe-6":
+										table.padding() === "md",
+								},
+							)}
+							onClick={() => {
+								if (props.column)
+									props.queryState?.setSort(
+										props.column,
+										nextSortDirection(sort()),
+									);
+							}}
+						>
+							<span class="flex items-center gap-2">{label()}</span>
+							<SortIndicator direction={sort()} />
+						</button>
+					</Match>
+					<Match when={props.label !== undefined}>
+						<div class="flex h-10 items-center gap-2">{label()}</div>
+					</Match>
 				</Switch>
 			</th>
 		</Show>

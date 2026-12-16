@@ -34,7 +34,7 @@ export type { MenuTriggerProps } from "./parts/MenuTrigger";
  *
  * return (
  * 	<Menu.Root placement="bottom-end">
- * 		<Menu.Trigger class="rounded-md border border-border px-3 py-1.5 text-sm">
+ * 		<Menu.Trigger variant="outline" size="sm">
  * 			{t("common.download")}
  * 		</Menu.Trigger>
  * 		<Menu.Content>

@@ -96,7 +96,6 @@ const AgentPanelContent: Component<{
 					mediaAttachments: view.mediaAttachments,
 				}}
 			>
-				{/* full height and flush with the right edge, with only a start border, mirroring the navigation on the left */}
 				<aside
 					ref={setPanel}
 					aria-label={T()("agent.panel.label")}
@@ -107,13 +106,13 @@ const AgentPanelContent: Component<{
 						"fixed flex",
 						props.peek
 							? classNames(
-									"inset-y-0 end-0 w-96 transition-[translate] duration-300 ease-emphasized motion-reduce:transition-none",
+									"inset-y-0 end-0 w-96 transition-[translate] duration-200 ease-emphasized motion-reduce:transition-none",
 									props.peek.revealed
 										? "translate-x-0"
 										: "translate-x-full rtl:-translate-x-full",
 								)
-							: //* floats over the content until xl, where it docks beside it
-								"inset-0 md:start-auto md:w-96 xl:sticky xl:h-dvh xl:w-agent-panel",
+							: //* Only the docked panel shares the page gutters.
+								"inset-0 md:start-auto md:w-96 xl:sticky xl:h-dvh xl:w-agent-panel xl:py-4 xl:pe-4",
 					)}
 					onPointerEnter={() => props.peek?.handlers.onPointerEnter()}
 					onPointerLeave={(event) => props.peek?.handlers.onPointerLeave(event)}
@@ -125,15 +124,16 @@ const AgentPanelContent: Component<{
 							"relative flex min-w-0 grow flex-col overflow-hidden bg-background bg-clip-padding md:border-s md:border-border",
 							props.peek
 								? classNames(
-										"transition-shadow duration-300 motion-reduce:transition-none",
+										"transition-shadow duration-200 motion-reduce:transition-none",
 										{
 											"shadow-[0_20px_70px_rgba(0,0,0,0.45)]":
 												props.peek.revealed,
 										},
 									)
-								: classNames("md:shadow-floating xl:shadow-none", {
-										"motion-safe:animate-from-right": opening().slides,
-									}),
+								: classNames(
+										"md:shadow-floating xl:rounded-xl xl:border xl:border-line xl:shadow-none",
+										{ "motion-safe:animate-from-right": opening().slides },
+									),
 						)}
 					>
 						<AgentChatHeader

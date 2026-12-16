@@ -21,7 +21,7 @@ const TypeOption: Component<{
 			<Dynamic
 				component={typeIcons[props.type]}
 				size={14}
-				class="shrink-0 text-body"
+				class="shrink-0 text-icon"
 				aria-hidden="true"
 			/>
 			<span class="truncate">{props.label}</span>

@@ -10,7 +10,6 @@ import {
 } from "solid-js";
 import Tooltip from "@/components/Tooltip/Tooltip";
 import {
-	tabsIndicatorClasses,
 	tabsItemClasses,
 	tabsListClasses,
 	tabsRootClasses,
@@ -22,8 +21,6 @@ import { TabsScrollButton } from "./TabsScrollButton";
 
 //* the scroll buttons' fade, which a tab scrolled into view keeps clear of
 const SCROLL_FADE_WIDTH = 48;
-/** The thickness of the line under the current tab of an underline row. */
-const UNDERLINE_HEIGHT = 2;
 
 export interface TabsItem<TValue extends string = string> {
 	value: TValue;
@@ -61,8 +58,9 @@ interface TabsRootBaseProps<TValue extends string> {
 	 */
 	variant?: TabsVariant;
 	/**
-	 * Segmented tabs only. `xs` suits toolbars and `sm` page headers.
-	 * @default "md"
+	 * For segmented tabs, `xs` suits toolbars and `sm` page headers.
+	 * Underline tabs use "sm" in drawers and "md" below page headers.
+	 * @default "md" for segmented tabs, "sm" for underline tabs.
 	 */
 	size?: TabsSize;
 	fullWidth?: boolean;
@@ -89,29 +87,18 @@ export const TabsRoot = <TValue extends string>(
 ): JSX.Element => {
 	// ----------------------------------------
 	// State
-	const [indicatorStyle, setIndicatorStyle] = createSignal({
-		height: 0,
-		width: 0,
-		x: 0,
-		y: 0,
-	});
-	const [hoveredKey, setHoveredKey] = createSignal<TValue>();
-	const [isReady, setIsReady] = createSignal(false);
 	const [canScrollStart, setCanScrollStart] = createSignal(false);
 	const [canScrollEnd, setCanScrollEnd] = createSignal(false);
 
-	let containerRef!: HTMLDivElement;
 	let scrollerRef!: HTMLDivElement;
+	let listRef!: HTMLUListElement;
 	const itemRefs = new Map<TValue, HTMLElement>();
-	let indicatorFrame: number | undefined;
-	let indicatorRetryTimeouts: ReturnType<typeof setTimeout>[] = [];
-	let resizeObserver: ResizeObserver | undefined;
 
 	// ----------------------------------------
 	// Memos
 	const variant = createMemo(() => props.variant ?? "segmented");
-	const size = createMemo(() => props.size ?? "md");
 	const underline = createMemo(() => variant() === "underline");
+	const size = createMemo(() => props.size ?? (underline() ? "sm" : "md"));
 	const stretch = createMemo(() => props.stretch === true);
 	const fill = createMemo(() => props.fullWidth === true || stretch());
 	const items = createMemo(() => {
@@ -126,52 +113,18 @@ export const TabsRoot = <TValue extends string>(
 		if (requestedKey && items().some((item) => item.value === requestedKey)) {
 			return requestedKey;
 		}
-		return items()[0]?.value;
+		return items().find((item) => !item.disabled)?.value;
 	});
-	//* Without a selection, Tab reaches the first enabled tab.
-	const focusKey = createMemo(
-		() => activeKey() ?? items().find((item) => !item.disabled)?.value,
-	);
-	//* the thumb follows the pointer, while an underline stays on the current tab
-	const targetKey = createMemo(() =>
-		underline() ? activeKey() : (hoveredKey() ?? activeKey()),
-	);
-
-	const itemSignature = createMemo(() =>
-		items()
-			.map((item) => item.value)
-			.join("|"),
-	);
+	//* Keep one tab reachable even when the selected option becomes unavailable.
+	const focusKey = createMemo(() => {
+		const active = activeKey();
+		return items().some((item) => item.value === active && !item.disabled)
+			? active
+			: items().find((item) => !item.disabled)?.value;
+	});
 
 	// ----------------------------------------
-	// Indicator
-	const clearScheduledIndicatorUpdates = () => {
-		if (indicatorFrame !== undefined) {
-			cancelAnimationFrame(indicatorFrame);
-			indicatorFrame = undefined;
-		}
-		for (const timeout of indicatorRetryTimeouts) clearTimeout(timeout);
-		indicatorRetryTimeouts = [];
-	};
-	//* the indicator scrolls with the tabs, so it's placed within the scrolled content
-	const updateIndicator = (key = targetKey()) => {
-		if (!key || !scrollerRef) return false;
-		const item = itemRefs.get(key);
-		if (!item) return false;
-
-		const scrollerRect = scrollerRef.getBoundingClientRect();
-		const itemRect = item.getBoundingClientRect();
-		if (scrollerRect.width === 0 || itemRect.width === 0) return false;
-
-		const height = underline() ? UNDERLINE_HEIGHT : itemRect.height;
-		setIndicatorStyle({
-			height,
-			width: itemRect.width,
-			x: itemRect.left - scrollerRect.left + scrollerRef.scrollLeft,
-			y: itemRect.bottom - scrollerRect.top - height,
-		});
-		return true;
-	};
+	// Functions
 	//* scrollLeft runs negative right to left, so the distance scrolled is its size
 	const updateScrollEdges = () => {
 		const scrolled = Math.abs(scrollerRef.scrollLeft);
@@ -180,36 +133,7 @@ export const TabsRoot = <TValue extends string>(
 			scrolled + scrollerRef.clientWidth < scrollerRef.scrollWidth - 1,
 		);
 	};
-	const scheduleIndicatorUpdate = (key = targetKey()) => {
-		if (indicatorFrame !== undefined) cancelAnimationFrame(indicatorFrame);
-		indicatorFrame = requestAnimationFrame(() => {
-			indicatorFrame = undefined;
-			updateIndicator(key);
-			updateScrollEdges();
-		});
-	};
-	//* measure again after fonts and late layout shift the tabs
-	const scheduleIndicatorRetries = () => {
-		clearScheduledIndicatorUpdates();
-		scheduleIndicatorUpdate();
-		for (const delay of [50, 150, 300]) {
-			indicatorRetryTimeouts.push(
-				setTimeout(() => scheduleIndicatorUpdate(), delay),
-			);
-		}
-	};
-	const setItemRef = (key: TValue, element: HTMLElement) => {
-		const previousElement = itemRefs.get(key);
-		if (previousElement && previousElement !== element) {
-			resizeObserver?.unobserve(previousElement);
-		}
-		itemRefs.set(key, element);
-		resizeObserver?.observe(element);
-	};
-
-	// ----------------------------------------
-	// Functions
-	//* brings a tab out from under the fades, jumping rather than gliding on first paint
+	//* Keep the selected tab clear of the scroll controls, including after a resize.
 	const scrollToItem = (key: TValue | undefined, instant = false) => {
 		const item = key ? itemRefs.get(key) : undefined;
 		if (!item || scrollerRef.scrollWidth <= scrollerRef.clientWidth) return;
@@ -233,17 +157,6 @@ export const TabsRoot = <TValue extends string>(
 		scrollerRef.scrollBy({
 			left: towardsStart !== isRtl() ? -distance : distance,
 		});
-	};
-	const handleEnter = (key: TValue) => {
-		if (underline()) return;
-		//* Wrap the value to satisfy Solid's generic setter overload.
-		setHoveredKey(() => key);
-		scheduleIndicatorUpdate(key);
-	};
-	const handleLeave = () => {
-		if (underline()) return;
-		setHoveredKey(undefined);
-		scheduleIndicatorUpdate(activeKey());
 	};
 	//* arrow keys select the next tab, wrapping round, as tabs do
 	const moveFocus = (event: KeyboardEvent, value: TValue) => {
@@ -277,26 +190,20 @@ export const TabsRoot = <TValue extends string>(
 	// ----------------------------------------
 	// Effects
 	onSettled(() => {
-		scheduleIndicatorRetries();
-		requestAnimationFrame(() => scrollToItem(activeKey(), true));
-		if (typeof ResizeObserver !== "undefined") {
-			resizeObserver = new ResizeObserver(() => scheduleIndicatorUpdate());
-			resizeObserver.observe(containerRef);
-			for (const item of itemRefs.values()) resizeObserver.observe(item);
-		}
-		requestAnimationFrame(() => {
-			requestAnimationFrame(() => setIsReady(true));
-		});
-		return () => resizeObserver?.disconnect();
+		const measure = () => {
+			scrollToItem(activeKey(), true);
+			updateScrollEdges();
+		};
+		measure();
+		if (typeof ResizeObserver === "undefined") return;
+		const observer = new ResizeObserver(measure);
+		observer.observe(scrollerRef);
+		observer.observe(listRef);
+		return () => observer.disconnect();
 	});
-	onCleanup(clearScheduledIndicatorUpdates);
 	createEffect(
-		() => {
-			itemSignature();
-			return activeKey();
-		},
+		activeKey,
 		(key) => {
-			scheduleIndicatorRetries();
 			scrollToItem(key);
 		},
 		{ defer: true },
@@ -306,7 +213,6 @@ export const TabsRoot = <TValue extends string>(
 	// Render
 	return (
 		<div
-			ref={containerRef}
 			data-tabs
 			data-tabs-variant={variant()}
 			class={tabsRootClasses(variant(), size(), fill(), props.class)}
@@ -317,36 +223,27 @@ export const TabsRoot = <TValue extends string>(
 				class={tabsScrollerClasses(variant())}
 				onScroll={updateScrollEdges}
 			>
-				<span
-					data-tabs-indicator
-					class={tabsIndicatorClasses(
-						variant(),
-						isReady(),
-						hoveredKey() !== undefined,
-						targetKey() !== undefined,
-					)}
-					style={{
-						height: `${indicatorStyle().height}px`,
-						transform: `translate3d(${indicatorStyle().x}px, ${indicatorStyle().y}px, 0)`,
-						width: `${indicatorStyle().width}px`,
-					}}
-					aria-hidden="true"
-				/>
 				<ul
+					ref={listRef}
 					data-tabs-list
-					class={tabsListClasses(variant(), size(), stretch())}
-					onMouseLeave={handleLeave}
+					class={tabsListClasses(variant(), stretch())}
 					role={isNavigation() ? undefined : "tablist"}
 					aria-label={props.label}
 				>
 					<For each={items()}>
 						{(item) => {
+							const setItemRef = (element: HTMLElement) => {
+								itemRefs.set(item.value, element);
+							};
+							onCleanup(() => {
+								itemRefs.delete(item.value);
+							});
 							const itemClass = () =>
 								tabsItemClasses(
 									variant(),
 									size(),
 									stretch(),
-									targetKey() === item.value,
+									activeKey() === item.value,
 									item.invalid === true,
 									item.class,
 								);
@@ -359,7 +256,7 @@ export const TabsRoot = <TValue extends string>(
 								</>
 							);
 							const tabProps = {
-								ref: (element: HTMLElement) => setItemRef(item.value, element),
+								ref: setItemRef,
 								get id() {
 									return item.id;
 								},
@@ -371,12 +268,7 @@ export const TabsRoot = <TValue extends string>(
 									return item.disabled;
 								},
 								onClick: () => handleSelect(item),
-								onMouseEnter: () => handleEnter(item.value),
-								onFocus: () => {
-									handleEnter(item.value);
-									scrollToItem(item.value);
-								},
-								onBlur: handleLeave,
+								onFocus: () => scrollToItem(item.value, true),
 								onKeyDown: (event: KeyboardEvent) =>
 									moveFocus(event, item.value),
 								role: "tab",
@@ -413,18 +305,15 @@ export const TabsRoot = <TValue extends string>(
 									>
 										{(href) => (
 											<a
-												ref={(element) => setItemRef(item.value, element)}
+												ref={setItemRef}
 												id={item.id}
 												data-tabs-item
 												class={itemClass()}
-												href={href()}
+												href={item.disabled ? undefined : href()}
+												role={item.disabled ? "link" : undefined}
+												aria-disabled={item.disabled ? "true" : undefined}
 												onClick={() => handleSelect(item)}
-												onMouseEnter={() => handleEnter(item.value)}
-												onFocus={() => {
-													handleEnter(item.value);
-													scrollToItem(item.value);
-												}}
-												onBlur={handleLeave}
+												onFocus={() => scrollToItem(item.value, true)}
 												aria-current={
 													activeKey() === item.value ? "page" : undefined
 												}

@@ -69,7 +69,7 @@ const InstallSection: Component<{
 						},
 						{
 							label: T()("diagnostics.install.site.url"),
-							value: props.data.install.siteUrl ?? "-",
+							value: props.data.install.siteUrl,
 							wrap: true,
 						},
 						{
@@ -106,7 +106,7 @@ const InstallSection: Component<{
 							value:
 								[props.data.server.runtime, props.data.server.runtimeVersion]
 									.filter(Boolean)
-									.join(" ") || "-",
+									.join(" ") || T()("common.none"),
 						},
 						{
 							label: T()("diagnostics.server.time"),

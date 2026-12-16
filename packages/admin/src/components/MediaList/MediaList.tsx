@@ -1,4 +1,4 @@
-import type { Media, MediaCropState } from "@types";
+import type { Media, MediaCropState, MediaFolder } from "@types";
 import classNames from "classnames";
 import {
 	type Accessor,
@@ -7,7 +7,6 @@ import {
 	createMemo,
 	createSignal,
 	For,
-	onCleanup,
 	Repeat,
 	Show,
 } from "solid-js";
@@ -19,25 +18,21 @@ import CreateUpdateMediaDrawer from "@/components/CreateUpdateMediaDrawer/Create
 import DeleteAllShareLinksModal from "@/components/DeleteAllShareLinksModal/DeleteAllShareLinksModal";
 import DeleteMediaBatchModal from "@/components/DeleteMediaBatchModal/DeleteMediaBatchModal";
 import DeleteMediaBatchPermanentlyModal from "@/components/DeleteMediaBatchPermanentlyModal/DeleteMediaBatchPermanentlyModal";
-import DeleteMediaFolderModal from "@/components/DeleteMediaFolderModal/DeleteMediaFolderModal";
 import DeleteMediaModal from "@/components/DeleteMediaModal/DeleteMediaModal";
 import DeleteMediaPermanentlyModal from "@/components/DeleteMediaPermanentlyModal/DeleteMediaPermanentlyModal";
 import DownloadMediaModal from "@/components/DownloadMediaModal/DownloadMediaModal";
 import EmptyState from "@/components/EmptyState/EmptyState";
 import ExportModal from "@/components/ExportModal/ExportModal";
-import Grid from "@/components/Grid/Grid";
 import ImageCropEditorModal from "@/components/ImageCropEditorModal/ImageCropEditorModal";
-import { MediaBreadcrumbs } from "@/components/MediaBreadcrumbs/MediaBreadcrumbs";
-import MediaCard, { MediaCardLoading } from "@/components/MediaCard/MediaCard";
+import Listing, { useListing } from "@/components/Listing/Listing";
+import { MediaCardLoading } from "@/components/MediaCard/MediaCard";
 import {
 	MediaFolderCard,
 	MediaFolderCardLoading,
 } from "@/components/MediaFolderCard/MediaFolderCard";
+import MediaGridHeader from "@/components/MediaGridHeader/MediaGridHeader";
 import { MediaSelectionActions } from "@/components/MediaSelectionActions/MediaSelectionActions";
-import MoveToFolderModal, {
-	type MoveToFolderParams,
-} from "@/components/MoveToFolderModal/MoveToFolderModal";
-import Pagination from "@/components/Pagination/Pagination";
+import MoveToFolderModal from "@/components/MoveToFolderModal/MoveToFolderModal";
 import QueryBoundary from "@/components/QueryBoundary/QueryBoundary";
 import RestoreMediaBatchModal from "@/components/RestoreMediaBatchModal/RestoreMediaBatchModal";
 import RestoreMediaModal from "@/components/RestoreMediaModal/RestoreMediaModal";
@@ -47,17 +42,16 @@ import ViewMediaDrawer from "@/components/ViewMediaDrawer/ViewMediaDrawer";
 import ViewShareLinksDrawer from "@/components/ViewShareLinksDrawer/ViewShareLinksDrawer";
 import { Permissions } from "@/constants/permissions";
 import { useAgentSession } from "@/hooks/useAgentSession/useAgentSession";
-import {
-	type DragToTarget,
-	useDragToTarget,
-} from "@/hooks/useDragToTarget/useDragToTarget";
 import useMediaAltGeneration from "@/hooks/useMediaAltGeneration/useMediaAltGeneration";
-import type { QueryStateResponse } from "@/hooks/useQueryState/useQueryState";
+import {
+	type MediaMove,
+	useMediaGrid,
+} from "@/hooks/useMediaGrid/useMediaGrid";
 import useRowTarget from "@/hooks/useRowTarget/useRowTarget";
+import { useTableSelection } from "@/hooks/useTableSelection/useTableSelection";
 import { useUpdateMedia } from "@/hooks/useUpdateMedia/useUpdateMedia";
 import api from "@/services/api";
 import contentLocaleStore from "@/store/contentLocaleStore/contentLocaleStore";
-import mediaStore from "@/store/mediaStore/mediaStore";
 import userStore from "@/store/userStore/userStore";
 import T from "@/translations";
 import { canAttachMedia, mediaReferenceItem } from "@/utils/agent-references";
@@ -67,27 +61,36 @@ import {
 	type ImageCropSource,
 	resolveStoredImageCropSource,
 } from "@/utils/image-crop";
+import { mediaDisplayTitle } from "@/utils/media-file-details";
 import { getImageMeta as getFileImageMeta } from "@/utils/media-meta";
 import { recordToTranslations } from "@/utils/translation-helpers";
+import LibraryMediaCard from "./parts/LibraryMediaCard";
 
 const LOADING_CARDS = 8;
 
-type MediaDragItem = { type: "folder" | "media"; id: number };
-
-/** Opens the move modal when media or folders are dropped onto a folder. */
-export type MediaDrag = DragToTarget<MediaDragItem, number>;
-
 export const MediaList: Component<{
+	folders: ReturnType<typeof api.mediaFolders.useGetMultiple>;
 	state: {
-		searchParams: QueryStateResponse;
+		ownership: Accessor<string>;
 		showingDeleted: Accessor<boolean>;
-		setOpenCreateMediaPanel: (state: boolean) => void;
-		parentFolderId: Accessor<number | string | undefined>;
+		onUpload?: () => void;
+		parentFolderId: Accessor<number | "" | undefined>;
 	};
 }> = (props) => {
 	// ----------------------------------
 	// State & Hooks
+	const listing = useListing();
 	const session = useAgentSession();
+	const selection = useTableSelection<Media>();
+	const folderSelection = useTableSelection<MediaFolder>();
+	const selectedIds = createMemo(() => selection.rows().map(({ id }) => id));
+	const selectedFolderIds = createMemo(() =>
+		folderSelection.rows().map(({ id }) => id),
+	);
+	const clearSelection = () => {
+		selection.clear();
+		folderSelection.clear();
+	};
 	const rowTarget = useRowTarget({
 		triggers: {
 			update: false,
@@ -98,10 +101,8 @@ export const MediaList: Component<{
 			deletePermanently: false,
 			deleteBatchPermanently: false,
 			deleteBatch: false,
-			moveToFolder: false,
 			view: false,
 			updateFolder: false,
-			deleteFolder: false,
 			createShareLink: false,
 			viewShareLinks: false,
 			copyShareLinkUrl: false,
@@ -115,23 +116,12 @@ export const MediaList: Component<{
 	const [exportSelection, setExportSelection] = createSignal<number[]>();
 	const mediaAltGeneration = useMediaAltGeneration();
 	const quickCropUpdateMedia = useUpdateMedia(rowTarget.getTargetId);
-	const [getMoveModalParams, setMoveModalParams] =
-		createSignal<MoveToFolderParams>({
-			mode: "media",
-			itemId: null,
-			target: null,
-		});
-	const dragDrop = useDragToTarget<MediaDragItem, number>({
-		onDrop: ({ item, target }) => {
-			if (item.type === "folder" && item.id === target) return;
-			setMoveModalParams({
-				mode: item.type,
-				itemId: item.id,
-				target,
-			});
-			rowTarget.setTrigger("moveToFolder", true);
-		},
-	});
+	const [pendingMove, setPendingMove] = createSignal<MediaMove>();
+	const [deleting, setDeleting] = createSignal<{
+		ids: number[];
+		folderIds: number[];
+		folderName?: string;
+	}>({ ids: [], folderIds: [] });
 	const [getCreatedShareLinkIds, setCreatedShareLinkIds] =
 		createSignal<[number, number]>();
 	const [activeQuickCropSource, setActiveQuickCropSource] =
@@ -143,26 +133,19 @@ export const MediaList: Component<{
 	const isDeletedFilter = createMemo(() =>
 		props.state.showingDeleted() ? 1 : 0,
 	);
-	const ownership = createMemo(() => {
-		const value = props.state.searchParams.getFilter("ownership")?.value;
-		return typeof value === "string" && value !== "" ? value : "library";
-	});
-	const isLibraryView = createMemo(() => ownership() === "library");
-	const folderIdFilter = createMemo(() =>
-		isLibraryView() ? props.state.parentFolderId() : undefined,
-	);
+	const isLibraryView = () => props.state.parentFolderId() !== undefined;
 
 	// ----------------------------------
 	// Queries
 	const media = api.media.useGetMultiple({
 		queryParams: {
-			queryString: props.state.searchParams.queryString,
+			queryString: listing.queryState.queryString,
 			filters: {
-				folderId: folderIdFilter,
+				folderId: props.state.parentFolderId,
 				isDeleted: isDeletedFilter,
 			},
 		},
-		enabled: () => props.state.searchParams.ready(),
+		enabled: () => listing.queryState.ready(),
 	});
 	const ownerIds = createMemo(() => [
 		...new Set(
@@ -182,15 +165,6 @@ export const MediaList: Component<{
 			perPage: -1,
 		},
 		enabled: () => ownerIds().length > 0,
-	});
-	const folders = api.mediaFolders.useGetMultiple({
-		queryParams: {
-			filters: {
-				parentFolderId: props.state.parentFolderId,
-			},
-			perPage: -1,
-		},
-		enabled: isLibraryView,
 	});
 
 	// ----------------------------------
@@ -215,29 +189,30 @@ export const MediaList: Component<{
 			canReadLibrary: userStore.get.hasPermission([Permissions.MediaRead]).all,
 		});
 	};
-	//* only shown media can be added, and only selected media the panel's chat accepts
-	const attachableMedia = createMemo(() => {
-		const selected = new Set(mediaStore.get.selectedMedia);
-		return (media.data?.data ?? []).filter(
-			(item) => selected.has(item.id) && canAddToChat(item),
-		);
-	});
-	//* personal and system media belong to their owner, so only shown library media is exported
-	const exportableMedia = createMemo(() => {
-		const selected = new Set(mediaStore.get.selectedMedia);
-		return (media.data?.data ?? []).flatMap((item) =>
-			selected.has(item.id) &&
-			item.ownership.type === "library" &&
-			item.status === "ready"
-				? [item.id]
-				: [],
-		);
-	});
+	//* Chat and export work with eligible files from the current results.
+	const attachableMedia = createMemo(() =>
+		(media.data?.data ?? []).filter(
+			(item) => selection.isSelected(item) && canAddToChat(item),
+		),
+	);
+	const canExport = (item: Media) =>
+		item.ownership.type === "library" && item.status === "ready";
+	const exportableMedia = createMemo(() =>
+		(media.data?.data ?? []).flatMap((item) =>
+			selection.isSelected(item) && canExport(item) ? [item.id] : [],
+		),
+	);
 
 	// ----------------------------------------
 	// Functions
-	const openCreateMediaPanel = () => {
-		props.state.setOpenCreateMediaPanel(true);
+	const deselectFile = (id: number) => selection.clear([id]);
+	const confirmDelete = (folder?: MediaFolder) => {
+		setDeleting(
+			folder
+				? { ids: [], folderIds: [folder.id], folderName: folder.title }
+				: { ids: selectedIds(), folderIds: selectedFolderIds() },
+		);
+		rowTarget.setTrigger("deleteBatch", true);
 	};
 	const openAltGeneration = (item: Media) => {
 		if (item.type !== "image") return;
@@ -292,7 +267,7 @@ export const MediaList: Component<{
 		provenance: ImageCropProvenance,
 		state: MediaCropState,
 	) => {
-		const item = quickCropMedia();
+		const item = targetMedia();
 		if (item?.type !== "image") {
 			throw new Error(T()("media.crop.source.missing"));
 		}
@@ -326,10 +301,16 @@ export const MediaList: Component<{
 
 	// ----------------------------------------
 	// Memos
-	const foldersCount = createMemo(() => folders.data?.data.folders.length || 0);
+	const foldersCount = createMemo(
+		() => props.folders.data?.data.folders.length || 0,
+	);
 	const mediaCount = createMemo(() => media.data?.data.length || 0);
-	const quickCropMedia = createMemo(() => {
+	const targetMedia = createMemo(() => {
 		return media.data?.data.find((item) => item.id === rowTarget.getTargetId());
+	});
+	const targetName = createMemo(() => {
+		const item = targetMedia();
+		return item ? mediaDisplayTitle(item, contentLocale()) : "";
 	});
 	const isTopLevel = createMemo(() => props.state.parentFolderId() === "");
 	const ownerNames = createMemo(
@@ -342,26 +323,18 @@ export const MediaList: Component<{
 			),
 	);
 	const isError = createMemo(() => {
-		return media.isLoadingError || folders.isLoadingError;
+		return (
+			media.isLoadingError || (isLibraryView() && props.folders.isLoadingError)
+		);
 	});
 	//* nothing has settled yet: a first load, or cards kept from the previous folder or filter
 	const isSettling = createMemo(
 		() =>
 			media.isLoading ||
-			folders.isLoading ||
 			media.isPlaceholderData ||
-			folders.isPlaceholderData,
+			(isLibraryView() &&
+				(props.folders.isLoading || props.folders.isPlaceholderData)),
 	);
-	//* skeletons only stand in when there are no cards to keep on screen
-	const mediaSkeleton = createMemo(
-		() => media.isLoading || (media.isPlaceholderData && mediaCount() === 0),
-	);
-	const containerEmpty = createMemo(() => {
-		if (props.state.showingDeleted() || !isLibraryView()) {
-			return mediaCount() === 0;
-		}
-		return isTopLevel() && foldersCount() === 0 && mediaCount() === 0;
-	});
 	const noEntriesCopy = createMemo(() => {
 		if (props.state.showingDeleted()) {
 			return {
@@ -369,7 +342,7 @@ export const MediaList: Component<{
 				description: T()("empty.states.media.deleted.description"),
 			};
 		}
-		if (ownership() === "user") {
+		if (props.state.ownership() === "user") {
 			return {
 				title: T()("empty.states.media.personal.title"),
 				description: T()("empty.states.media.personal.description"),
@@ -381,40 +354,34 @@ export const MediaList: Component<{
 				description: T()("empty.states.media.filtered.description"),
 			};
 		}
-		return {
-			title: T()("empty.states.media.title"),
-			description: T()("empty.states.media.description"),
-			actionLabel: T()("media.upload.action"),
-		};
-	});
-	const createEntryCallback = createMemo(() => {
-		if (props.state.showingDeleted() || !isLibraryView()) {
-			return undefined;
-		}
-		return openCreateMediaPanel;
-	});
-	const showFoldersSection = createMemo(() => {
-		return (
-			!props.state.showingDeleted() &&
-			isLibraryView() &&
-			(!isTopLevel() || foldersCount() > 0)
-		);
-	});
-	const mediaGridNoEntriesCopy = createMemo(() => {
-		if (isTopLevel()) {
+		if (foldersCount() > 0) {
 			return {
-				title: T()("empty.states.media.title"),
-				description: T()("empty.states.media.description"),
-				actionLabel: T()("media.upload.action"),
+				title: T()("empty.states.media.files.title"),
+				description: T()("empty.states.media.files.description"),
+			};
+		}
+		if (!isTopLevel()) {
+			return {
+				title: T()("empty.states.media.folder.title"),
+				description: props.state.onUpload
+					? T()("empty.states.media.folder.description")
+					: undefined,
 			};
 		}
 		return {
-			title: T()("empty.states.media.folder.title"),
-			description: T()("empty.states.media.folder.description"),
-			actionLabel: T()("media.upload.action"),
+			title: T()("empty.states.media.title"),
+			description: props.state.onUpload
+				? T()("empty.states.media.description")
+				: undefined,
 		};
 	});
-	const canRestoreMedia = createMemo(
+	const showFoldersSection = createMemo(
+		() =>
+			isLibraryView() &&
+			!isError() &&
+			(props.folders.isLoading || foldersCount() > 0),
+	);
+	const canUpdateMedia = createMemo(
 		() => userStore.get.hasPermission([Permissions.MediaUpdate]).all,
 	);
 	const canDeleteMedia = createMemo(
@@ -423,6 +390,34 @@ export const MediaList: Component<{
 	const canExportMedia = createMemo(
 		() => userStore.get.hasPermission([Permissions.MediaRead]).all,
 	);
+	const selectableMedia = createMemo(() =>
+		(media.data?.data ?? []).filter((item) => {
+			if (item.ownership.type === "system") return false;
+			if (canDeleteMedia()) return true;
+			if (props.state.showingDeleted()) return canUpdateMedia();
+			return canAddToChat(item) || (canExportMedia() && canExport(item));
+		}),
+	);
+	const grid = useMediaGrid({
+		files: selectableMedia,
+		anchorId: () => selectedIds().at(-1),
+		captureSelection: () => {
+			const previous = selection.rows();
+			return () => {
+				selection.clear();
+				selection.set(previous, true);
+			};
+		},
+		selection,
+		disabled: isSettling,
+		move: {
+			folders: () =>
+				isLibraryView() && canUpdateMedia()
+					? (props.folders.data?.data.folders ?? [])
+					: [],
+			onDrop: setPendingMove,
+		},
+	});
 	//* exports a card's file, or the selection when it's exported from the selection bar
 	const exportIds = createMemo(() => {
 		const selected = exportSelection();
@@ -433,68 +428,56 @@ export const MediaList: Component<{
 
 	// ----------------------------------------
 	// Effects
+	//* A selection survives paging and searches, but never crosses a folder, owner type or trash boundary.
 	createEffect(
-		() => props.state.showingDeleted(),
-		() => {
-			mediaStore.get.reset();
-		},
+		() => [
+			props.state.showingDeleted(),
+			props.state.ownership(),
+			props.state.parentFolderId(),
+		],
+		clearSelection,
 	);
-
-	onCleanup(() => {
-		mediaStore.get.reset();
-	});
 
 	// ----------------------------------------
 	// Render
 	return (
 		<>
-			<QueryBoundary
-				error={isError()}
-				//* nothing has settled yet, which would otherwise read as empty and
-				//* hide the skeletons behind the empty state
-				empty={containerEmpty() && !isSettling()}
-				queryState={props.state.searchParams}
-				emptyFallback={
-					<EmptyState
-						title={noEntriesCopy()?.title}
-						description={noEntriesCopy()?.description}
-						actions={
-							createEntryCallback() ? (
-								<Button size="sm" onClick={createEntryCallback()}>
-									{noEntriesCopy()?.actionLabel ?? T()("actions.create.entry")}
-								</Button>
-							) : undefined
-						}
-					/>
-				}
-				class="flex-1 h-full p-4 md:p-6"
-			>
+			<div class="@container/library flex h-full min-w-0 flex-1 flex-col p-4 md:p-6">
 				{/* Folders */}
 				<Show when={showFoldersSection()}>
-					<MediaBreadcrumbs
-						state={{
-							parentFolderId: props.state.parentFolderId,
-							breadcrumbs: folders.data?.data.breadcrumbs ?? [],
-						}}
+					<MediaGridHeader
+						title={T()("common.folders")}
+						selectLabel={T()("media.select.folders")}
+						items={
+							canDeleteMedia() ? (props.folders.data?.data.folders ?? []) : []
+						}
+						selection={folderSelection}
+						disabled={isSettling()}
 					/>
-					<Grid
+					<ul
+						aria-label={T()("common.folders")}
+						onPointerDown={grid.onPointerDown}
 						class={classNames(
-							"border-b border-border pb-4 md:pb-6 mb-4 md:mb-6 transition-opacity",
+							"grid gap-2 @md/library:grid-cols-2 @3xl/library:grid-cols-3 @6xl/library:grid-cols-4 md:gap-4 mb-5 md:mb-6 transition-opacity",
 							{
-								"mt-4": foldersCount() > 0,
-								"list-stale": folders.isPlaceholderData,
+								"list-stale": props.folders.isPlaceholderData,
 							},
 						)}
 					>
 						<Show
-							when={folders.isLoading}
+							when={props.folders.isLoading}
 							fallback={
-								<For each={folders.data?.data.folders}>
+								<For each={props.folders.data?.data.folders}>
 									{(folder) => (
 										<MediaFolderCard
 											folder={folder}
-											dragDrop={dragDrop}
-											rowTarget={rowTarget}
+											selection={folderSelection}
+											dropTarget={grid.overFolder() === folder.id}
+											onEdit={() => {
+												rowTarget.setTargetId(folder.id);
+												rowTarget.setTrigger("updateFolder", true);
+											}}
+											onDelete={() => confirmDelete(folder)}
 										/>
 									)}
 								</For>
@@ -504,39 +487,54 @@ export const MediaList: Component<{
 								{() => <MediaFolderCardLoading />}
 							</Repeat>
 						</Show>
-					</Grid>
+					</ul>
 				</Show>
 
-				{/* Media */}
-				<Show
-					when={mediaSkeleton() || mediaCount() > 0}
-					fallback={
-						<div class="flex flex-1 items-center justify-center">
-							<EmptyState
-								title={mediaGridNoEntriesCopy().title}
-								description={mediaGridNoEntriesCopy().description}
-								actions={
-									createEntryCallback() ? (
-										<Button size="sm" onClick={createEntryCallback()}>
-											{mediaGridNoEntriesCopy().actionLabel}
-										</Button>
-									) : undefined
-								}
-							/>
-						</div>
+				{/* Search applies to files. Keep the folders available even when no files match. */}
+				<QueryBoundary
+					class="flex-1"
+					error={isError()}
+					onRetry={() => {
+						if (media.isLoadingError) void media.refetch();
+						if (isLibraryView() && props.folders.isLoadingError)
+							void props.folders.refetch();
+					}}
+					empty={mediaCount() === 0 && !isSettling()}
+					queryState={listing.queryState}
+					emptyFallback={
+						<EmptyState
+							title={noEntriesCopy().title}
+							description={noEntriesCopy().description}
+							actions={
+								props.state.onUpload && (
+									<Button size="sm" onClick={props.state.onUpload}>
+										{T()("media.upload.action")}
+									</Button>
+								)
+							}
+						/>
 					}
 				>
-					<Grid
-						class={classNames("transition-opacity", {
-							"list-stale": media.isPlaceholderData && !mediaSkeleton(),
+					<MediaGridHeader
+						title={T()("media.files")}
+						selectLabel={T()("media.select.page")}
+						items={selectableMedia()}
+						selection={selection}
+						disabled={isSettling()}
+					/>
+					<ul
+						aria-label={T()("media.files")}
+						onPointerDown={grid.onPointerDown}
+						class={classNames("media-grid", {
+							"list-stale": media.isPlaceholderData,
 						})}
 					>
 						<Show
-							when={mediaSkeleton()}
+							when={mediaCount() === 0}
 							fallback={
 								<For each={media.data?.data}>
 									{(item) => (
-										<MediaCard
+										<LibraryMediaCard
 											media={item}
 											rowTarget={rowTarget}
 											contentLocale={contentLocale()}
@@ -546,8 +544,12 @@ export const MediaList: Component<{
 													: undefined
 											}
 											showingDeleted={props.state.showingDeleted}
-											canAddToChat={canAddToChat}
-											dragDrop={dragDrop}
+											selection={selection}
+											onSelect={
+												selectableMedia().includes(item)
+													? (range) => grid.onSelect(item, range)
+													: undefined
+											}
 											onGenerateAlt={openAltGeneration}
 											onCrop={openQuickCrop}
 											aiAltAccessState={mediaAltGeneration.accessState()}
@@ -561,72 +563,73 @@ export const MediaList: Component<{
 								{() => <MediaCardLoading />}
 							</Repeat>
 						</Show>
-					</Grid>
-				</Show>
+					</ul>
+				</QueryBoundary>
+			</div>
+			<Listing.Footer
+				pagination={media.data?.pagination}
+				loading={media.isLoading}
+			/>
 
-				<MediaSelectionActions
-					state={{
-						selectedFolders: mediaStore.get.selectedFolders,
-						selectedMedia: mediaStore.get.selectedMedia,
-						showingDeleted: props.state.showingDeleted(),
-					}}
-					actions={{
-						clear: mediaStore.get.reset,
-						restore:
-							props.state.showingDeleted() && canRestoreMedia()
-								? () => rowTarget.setTrigger("restoreBatch", true)
-								: undefined,
-						delete:
-							!props.state.showingDeleted() && canDeleteMedia()
-								? () => rowTarget.setTrigger("deleteBatch", true)
-								: undefined,
-						deletePermanently:
-							props.state.showingDeleted() && canDeleteMedia()
-								? () => rowTarget.setTrigger("deleteBatchPermanently", true)
-								: undefined,
-						export:
-							!props.state.showingDeleted() &&
-							canExportMedia() &&
-							exportableMedia().length > 0
-								? () => {
+			<MediaSelectionActions
+				count={selection.count() + folderSelection.count()}
+				actions={{
+					clear: clearSelection,
+					restore:
+						props.state.showingDeleted() && canUpdateMedia()
+							? () => rowTarget.setTrigger("restoreBatch", true)
+							: undefined,
+					delete:
+						!props.state.showingDeleted() && canDeleteMedia()
+							? () => confirmDelete()
+							: undefined,
+					deletePermanently:
+						props.state.showingDeleted() && canDeleteMedia()
+							? () => rowTarget.setTrigger("deleteBatchPermanently", true)
+							: undefined,
+					export:
+						!props.state.showingDeleted() &&
+						canExportMedia() &&
+						exportableMedia().length > 0
+							? {
+									count: exportableMedia().length,
+									onSelect: () => {
 										setExportSelection(exportableMedia());
 										rowTarget.setTrigger("export", true);
-									}
-								: undefined,
-						addToChat:
-							attachableMedia().length > 0
-								? () => {
+									},
+								}
+							: undefined,
+					addToChat:
+						attachableMedia().length > 0
+							? {
+									count: attachableMedia().length,
+									onSelect: () => {
+										const files = attachableMedia();
 										session.attach(
-											attachableMedia().map((item) =>
+											files.map((item) =>
 												mediaReferenceItem(item, {
 													contentLocale: contentLocale(),
 												}),
 											),
 										);
-										mediaStore.get.reset();
-									}
-								: undefined,
-					}}
-				/>
-			</QueryBoundary>
-			<Pagination
-				queryState={props.state.searchParams}
-				pagination={media.data?.pagination}
-				loading={media.isLoading}
-				padding="md"
+										selection.set(files, false);
+									},
+								}
+							: undefined,
+				}}
 			/>
 
 			{/* Keep dialog focus scopes mounted across empty/result transitions. */}
 			<MoveToFolderModal
-				state={{
-					open: rowTarget.getTriggers().moveToFolder,
-					setOpen: (state: boolean) => {
-						rowTarget.setTrigger("moveToFolder", state);
-					},
-					params: getMoveModalParams(),
+				move={pendingMove()}
+				onClose={() => setPendingMove(undefined)}
+				onSuccess={(mode, id) => {
+					if (mode === "media") deselectFile(id);
+					else folderSelection.clear([id]);
 				}}
 			/>
 			<AddMediaToLibraryModal
+				onSuccess={deselectFile}
 				id={rowTarget.getTargetId}
 				state={{
 					open: rowTarget.getTriggers().addToLibrary,
@@ -694,7 +697,8 @@ export const MediaList: Component<{
 					exportIds().length > 1 ? "media" : `media-${exportIds()[0] ?? ""}`
 				}
 				onSuccess={() => {
-					if (exportSelection()) mediaStore.get.reset();
+					const ids = exportSelection();
+					if (ids) selection.clear(ids);
 				}}
 			/>
 			<DownloadMediaModal
@@ -716,16 +720,9 @@ export const MediaList: Component<{
 					parentFolderId: props.state.parentFolderId,
 				}}
 			/>
-			<DeleteMediaFolderModal
-				id={rowTarget.getTargetId}
-				state={{
-					open: rowTarget.getTriggers().deleteFolder,
-					setOpen: (state: boolean) => {
-						rowTarget.setTrigger("deleteFolder", state);
-					},
-				}}
-			/>
 			<DeleteMediaModal
+				name={targetName()}
+				onSuccess={deselectFile}
 				id={rowTarget.getTargetId}
 				state={{
 					open: rowTarget.getTriggers().delete,
@@ -735,6 +732,8 @@ export const MediaList: Component<{
 				}}
 			/>
 			<DeleteMediaPermanentlyModal
+				name={targetName()}
+				onSuccess={deselectFile}
 				id={rowTarget.getTargetId}
 				state={{
 					open: rowTarget.getTriggers().deletePermanently,
@@ -744,6 +743,7 @@ export const MediaList: Component<{
 				}}
 			/>
 			<RestoreMediaModal
+				onSuccess={selection.clear}
 				id={rowTarget.getTargetId}
 				state={{
 					open: rowTarget.getTriggers().restore,
@@ -762,6 +762,13 @@ export const MediaList: Component<{
 				}}
 			/>
 			<DeleteMediaBatchModal
+				onSuccess={() => {
+					selection.clear(deleting().ids);
+					folderSelection.clear(deleting().folderIds);
+				}}
+				ids={deleting().ids}
+				folderIds={deleting().folderIds}
+				folderName={deleting().folderName}
 				state={{
 					open: rowTarget.getTriggers().deleteBatch,
 					setOpen: (state: boolean) => {
@@ -770,6 +777,8 @@ export const MediaList: Component<{
 				}}
 			/>
 			<RestoreMediaBatchModal
+				onSuccess={clearSelection}
+				ids={selectedIds()}
 				state={{
 					open: rowTarget.getTriggers().restoreBatch,
 					setOpen: (state: boolean) => {
@@ -778,6 +787,8 @@ export const MediaList: Component<{
 				}}
 			/>
 			<DeleteMediaBatchPermanentlyModal
+				onSuccess={clearSelection}
+				ids={selectedIds()}
 				state={{
 					open: rowTarget.getTriggers().deleteBatchPermanently,
 					setOpen: (state: boolean) => {

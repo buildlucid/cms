@@ -7,13 +7,16 @@ import request from "@/utils/request";
 // oxlint-disable-next-line typescript/no-empty-object-type
 interface QueryParams {}
 
-const useGetProviders = (params: QueryHook<QueryParams>) => {
+const useGetProviders = (
+	params: QueryHook<QueryParams> & { displayErrorToast?: boolean },
+) => {
 	return useQuery(() => ({
 		queryKey: [...queryKeys.auth.providers(), params.key?.()],
 		queryFn: () =>
 			request<ResponseBody<AuthProviders>>({
 				url: "/api/v1/auth/providers",
 				method: "GET",
+				displayErrorToast: params.displayErrorToast,
 			}),
 		retry: 0,
 		get enabled() {

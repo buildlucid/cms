@@ -1,13 +1,13 @@
 import type { FieldError, InternalDocumentField } from "@types";
 import { type Component, createMemo, Show } from "solid-js";
-import Checkbox from "@/components/Checkbox/Checkbox";
+import CheckboxControl from "@/components/Checkbox/parts/CheckboxControl";
 import Field from "@/components/Field/Field";
 import { FieldLabelMarkers } from "@/components/FieldLabelMarkers/FieldLabelMarkers";
 import { useBrickStore } from "@/hooks/useBrickStore/useBrickStore";
 import { useFieldRenderState } from "@/hooks/useFieldRenderState/useFieldRenderState";
-import T from "@/translations";
 import type { CollectionFieldConfigByType } from "@/types/collection-config";
 import brickHelpers from "@/utils/brick-helpers";
+import { checkboxLabel } from "@/utils/checkbox-label";
 import helpers from "@/utils/helpers";
 
 interface CheckboxFieldProps {
@@ -31,12 +31,9 @@ export const CheckboxField: Component<CheckboxFieldProps> = (props) => {
 
 	// -------------------------------
 	// Memos
-	const fieldData = createMemo(() => {
-		return props.state.fieldData;
-	});
 	const fieldValue = createMemo(() => {
 		return brickHelpers.getFieldValue<boolean>({
-			fieldData: fieldData(),
+			fieldData: props.state.fieldData,
 			fieldConfig: props.state.fieldConfig,
 			contentLocale: fieldRenderState.contentLocale(),
 		});
@@ -60,19 +57,12 @@ export const CheckboxField: Component<CheckboxFieldProps> = (props) => {
 			value: props.state.fieldConfig.details.description,
 		}),
 	);
-	/**
-	 * The field name sits above, so the box names the state it is in. The
-	 * collection can word both states itself, otherwise it reads True or False.
-	 */
-	const stateLabel = createMemo(() => {
-		const copy = helpers.getLocaleValue({
-			value: fieldValue()
-				? props.state.fieldConfig.details.true
-				: props.state.fieldConfig.details.false,
-		});
-		if (copy) return copy;
-		return fieldValue() ? T()("common.true") : T()("common.false");
-	});
+	const label = createMemo(() =>
+		helpers.getLocaleValue({
+			value: props.state.fieldConfig.details.label,
+			fallback: props.state.fieldConfig.key,
+		}),
+	);
 
 	// -------------------------------
 	// Render
@@ -92,11 +82,9 @@ export const CheckboxField: Component<CheckboxFieldProps> = (props) => {
 					/>
 				}
 			>
-				{helpers.getLocaleValue({
-					value: props.state.fieldConfig.details.label,
-				})}
+				{label()}
 			</Field.Label>
-			<Checkbox
+			<CheckboxControl
 				id={id()}
 				name={props.state.fieldConfig.key}
 				value={fieldValue() ?? false}
@@ -107,11 +95,16 @@ export const CheckboxField: Component<CheckboxFieldProps> = (props) => {
 						key: props.state.fieldConfig.key,
 						ref: props.state.groupRef,
 						repeaterKey: props.state.repeaterKey,
-						value: value,
+						value,
 						contentLocale: fieldRenderState.contentLocale(),
 					});
 				}}
-				label={stateLabel()}
+				stateLabel={checkboxLabel(
+					props.state.fieldConfig,
+					fieldValue() ?? false,
+				)}
+				description={description()}
+				errors={props.state.fieldError}
 				variant="button"
 				required={required()}
 				disabled={disabled()}

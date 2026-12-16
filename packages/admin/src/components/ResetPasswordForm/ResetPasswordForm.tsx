@@ -37,7 +37,6 @@ const ResetPasswordForm: Component<ResetPasswordFormProps> = (props) => {
 				buttonFullWidth: true,
 				buttonSize: "lg",
 				submitSpacing: "lg",
-				disableErrorMessage: true,
 			}}
 			onSubmit={() => {
 				void captcha.submit((captchaToken) =>
@@ -54,10 +53,11 @@ const ResetPasswordForm: Component<ResetPasswordFormProps> = (props) => {
 				id="password"
 				name="password"
 				type="password"
+				autoComplete="new-password"
 				value={password()}
 				onChange={setPassword}
 				copy={{
-					label: T()("common.password"),
+					label: T()("common.new.password"),
 				}}
 				required={true}
 				autofocus={true}
@@ -67,6 +67,7 @@ const ResetPasswordForm: Component<ResetPasswordFormProps> = (props) => {
 				id="passwordConfirmation"
 				name="passwordConfirmation"
 				type="password"
+				autoComplete="new-password"
 				value={passwordConfirmation()}
 				onChange={setPasswordConfirmation}
 				copy={{

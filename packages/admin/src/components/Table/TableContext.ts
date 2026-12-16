@@ -1,4 +1,4 @@
-import type { JSX } from "@solidjs/web";
+import type { IconTypes } from "solid-icons";
 import { type Accessor, createContext } from "solid-js";
 
 export type TableVariant = "primary" | "secondary" | "contained";
@@ -9,7 +9,10 @@ export interface TableColumn {
 	/** Matches the cells' `column` prop, and is used as the sort key. */
 	key: string;
 	label: string;
-	icon?: JSX.Element;
+	/** Keep a control column visible and show its label only to screen readers. */
+	hideLabel?: boolean;
+	/** Pass the icon component itself so the header and visibility menu each render an instance. */
+	icon?: IconTypes;
 	/** Requires `queryState` on `Table.Root`. */
 	sortable?: boolean;
 	width?: number;
@@ -18,12 +21,11 @@ export interface TableColumn {
 
 export interface TableRowReorder {
 	enabled: boolean;
+	count: number;
+	move: (from: number, to: number) => void;
 	draggingIndex: number | null;
 	dropTargetIndex: number | null;
-	onDragStart: (_index: number, _e: DragEvent) => void;
-	onDragEnd: (_e: DragEvent) => void;
-	onDragEnter: (_index: number, _e: DragEvent) => void;
-	onDragOver: (_e: DragEvent) => void;
+	onPointerDown: (index: number, event: PointerEvent) => void;
 }
 
 export interface TableContextValue {

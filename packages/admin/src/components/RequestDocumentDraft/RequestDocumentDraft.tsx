@@ -40,7 +40,7 @@ const RequestDocumentDraft: Component<{
 	// Render
 	return (
 		<li class="rounded-md border border-border bg-card">
-			<div class="group/draft flex items-center gap-3 p-2.5">
+			<div class="group/actions flex items-center gap-3 p-2.5">
 				<DocumentThumb />
 				<div class="min-w-0 grow">
 					<Show
@@ -57,7 +57,7 @@ const RequestDocumentDraft: Component<{
 					variant="danger-ghost"
 					size="xs"
 					shape="square"
-					class="transition-opacity md:opacity-0 md:group-hover/draft:opacity-100 md:focus-visible:opacity-100"
+					class="reveal-actions"
 					aria-label={T()("requests.create.clear.document")}
 					tooltip={T()("requests.create.clear.document")}
 					onClick={props.onRemove}

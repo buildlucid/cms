@@ -24,9 +24,6 @@ const useDeleteGlossaryTerm = (props?: { onSuccess?: () => void }) => {
 			title: T()("toasts.common.deleted.title", {
 				name: T()("translations.glossary.name"),
 			}),
-			message: T()("toasts.common.deleted.message", {
-				name: T()("translations.glossary.name"),
-			}),
 		}),
 		invalidates: [queryKeys.translations.settings()],
 		onSuccess: props?.onSuccess,

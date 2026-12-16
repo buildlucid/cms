@@ -97,7 +97,7 @@ const AgentMediaPreviewV1: Component<{
 
 	const tile = (media: Media): JSX.Element => (
 		<div
-			class={classnames("group relative", tileSize())}
+			class={classnames("group/actions relative", tileSize())}
 			title={mediaLabel(media)}
 		>
 			<button
@@ -114,16 +114,13 @@ const AgentMediaPreviewV1: Component<{
 			>
 				{tileContent(media)}
 			</button>
-			<AgentPreviewAttach
-				media={media}
-				revealOnHover
-				class="absolute top-1.5 left-1.5 z-30"
-			/>
+			<div class="absolute top-1.5 start-1.5 z-30">
+				<AgentPreviewAttach media={media} />
+			</div>
 			<Show when={media.status === "ready"}>
-				<AgentPreviewActions
-					media={media}
-					class="absolute top-1.5 right-1.5 z-30 opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100"
-				/>
+				<div class="absolute top-1.5 end-1.5 z-30">
+					<AgentPreviewActions media={media} />
+				</div>
 			</Show>
 		</div>
 	);
@@ -143,7 +140,7 @@ const AgentMediaPreviewV1: Component<{
 							fallback={
 								<div
 									class={classnames(
-										"flex items-center justify-center rounded-lg border border-border bg-input text-muted",
+										"flex items-center justify-center rounded-lg border border-border bg-input text-icon",
 										tileSize(),
 										{ "animate-pulse": previews.isPending },
 									)}
@@ -171,18 +168,15 @@ const AgentMediaPreviewV1: Component<{
 									fallback={tile(media())}
 								>
 									{/* audio plays in place, so it shows as a player rather than a tile */}
-									<div class="group flex w-full max-w-96 min-w-0 items-center gap-2">
+									<div class="group/actions flex w-full max-w-[25rem] min-w-0 items-center gap-2">
 										<AudioPill
 											src={media().url}
 											label={mediaLabel(media())}
 											class="w-full max-w-80"
 										/>
 										<div class="flex shrink-0 items-center gap-1">
-											<AgentPreviewAttach media={media()} revealOnHover />
-											<AgentPreviewActions
-												media={media()}
-												class="opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100"
-											/>
+											<AgentPreviewAttach media={media()} />
+											<AgentPreviewActions media={media()} />
 										</div>
 									</div>
 								</Show>

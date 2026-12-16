@@ -216,14 +216,6 @@ const useMediaGenerationSession = (props: {
 		clearStoredPendingMediaGeneration(pending, props.targetId());
 		resetIdempotencyKey();
 		aiModalsStore.setLoading(false);
-
-		if (aiModalsStore.isOpen("mediaGeneration")) {
-			spawnToast({
-				title: T()("toasts.ai.media.generate.success.title"),
-				message: T()("toasts.ai.media.generate.success.message"),
-				status: "success",
-			});
-		}
 	}
 	function scheduleCompletionPoll(
 		pending: PendingMediaGeneration,

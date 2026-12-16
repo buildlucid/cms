@@ -1,29 +1,23 @@
 import { useParams } from "@solidjs/router";
 import {
-	TbOutlineCalendar,
 	TbOutlineClockX,
 	TbOutlineDownload,
-	TbOutlineFile,
-	TbOutlineFileMusic,
-	TbOutlineFileText,
-	TbOutlineFileZip,
 	TbOutlineLinkOff,
-	TbOutlineMovie,
-	TbOutlinePlayerPlay,
 	TbOutlineShare,
 } from "solid-icons/tb";
 import {
 	type Component,
-	createEffect,
 	createMemo,
 	createSignal,
 	Match,
 	Show,
 	Switch,
 } from "solid-js";
-import AudioPill from "@/components/AudioPill/AudioPill";
+import AuthHeading from "@/components/AuthShell/parts/AuthHeading";
+import AuthLoadError from "@/components/AuthShell/parts/AuthLoadError";
 import Button from "@/components/Button/Button";
 import CaptchaWidget from "@/components/CaptchaWidget/CaptchaWidget";
+import DetailsList from "@/components/DetailsList/DetailsList";
 import ErrorState from "@/components/ErrorState/ErrorState";
 import { Form } from "@/components/Form/Form";
 import { InsetLabelInput } from "@/components/InsetLabelInput/InsetLabelInput";
@@ -34,8 +28,9 @@ import { usePageTitle } from "@/hooks/usePageTitle/usePageTitle";
 import api from "@/services/api";
 import T from "@/translations";
 import dateHelpers from "@/utils/date-helpers";
-import { LucidError } from "@/utils/error-handling";
+import { LucidError, isInvalidLinkError } from "@/utils/error-handling";
 import helpers from "@/utils/helpers";
+import SharedMediaPreview from "./parts/SharedMediaPreview";
 
 const MediaSharePage: Component = () => {
 	// --------------------------------------------
@@ -43,10 +38,8 @@ const MediaSharePage: Component = () => {
 	const params = useParams<{ token: string }>();
 	const captcha = useCaptcha("sharePassword");
 	const [password, setPassword] = createSignal("");
-	const [showVideoPreview, setShowVideoPreview] = createSignal(false);
 	const [shareOpen, setShareOpen] = createSignal(false);
 	const pageUrl = `${window.location.origin}${window.location.pathname}`;
-	let videoPreviewRef: HTMLVideoElement | undefined;
 
 	const token = createMemo(() => params.token);
 
@@ -76,18 +69,16 @@ const MediaSharePage: Component = () => {
 		if (!access || access.passwordRequired) return undefined;
 		return access;
 	});
-	const shareUrl = createMemo(() => grantedAccess()?.media.shareUrl ?? "");
-	const posterShareUrl = createMemo(
-		() => grantedAccess()?.media.poster?.shareUrl,
-	);
+	const title = createMemo(() => {
+		const access = grantedAccess();
+		if (!access) return T()("media.share.route.page.title");
+		return (
+			access.name?.trim() || T()(`media.share.route.title.${access.media.type}`)
+		);
+	});
 	const isExpired = createMemo(() => {
 		if (accessError()?.status === 410) return true;
 		return grantedAccess()?.hasExpired === true;
-	});
-	const canRenderInlinePreview = createMemo(() => {
-		const access = grantedAccess();
-		if (!access) return false;
-		return access.media.previewable;
 	});
 	const formattedExpiresAt = createMemo(() => {
 		const expiresAt = grantedAccess()?.expiresAt;
@@ -100,24 +91,7 @@ const MediaSharePage: Component = () => {
 
 	// --------------------------------------------
 	// Effects
-	usePageTitle(() => grantedAccess()?.name);
-
-	createEffect(
-		() => {
-			posterShareUrl();
-			shareUrl();
-		},
-		() => {
-			setShowVideoPreview(false);
-		},
-	);
-
-	createEffect(showVideoPreview, (show) => {
-		if (!show) return;
-		videoPreviewRef?.play().catch(() => {
-			//* browser autoplay policies can still block playback in some contexts
-		});
-	});
+	usePageTitle(title);
 
 	// --------------------------------------------
 	// Render
@@ -131,272 +105,141 @@ const MediaSharePage: Component = () => {
 			</Match>
 			<Match when={isExpired()}>
 				<ErrorState
+					headingLevel={1}
 					icon={<TbOutlineClockX />}
 					title={T()("media.share.links.expired.title")}
 					description={T()("media.share.links.expired.message")}
 				/>
 			</Match>
+			<Match
+				when={shareAccess.isError && !isInvalidLinkError(shareAccess.error)}
+			>
+				<AuthLoadError onRetry={() => shareAccess.refetch()} />
+			</Match>
 			<Match when={shareAccess.isError}>
 				<ErrorState
+					headingLevel={1}
 					icon={<TbOutlineLinkOff />}
 					title={T()("media.share.route.error.title")}
 					description={T()("media.share.route.error.description")}
 				/>
 			</Match>
-			<Match when={shareAccess.isSuccess && accessData() !== undefined}>
-				<div class="w-full">
-					<Show
-						when={accessData()?.passwordRequired}
-						fallback={
-							<div class="w-full max-w-lg mx-auto space-y-3">
-								<div class="rounded-md border border-border bg-card overflow-hidden">
-									<div class="w-full max-w-full flex items-center justify-center rectangle-background">
-										<div class="relative z-10 w-full max-w-full flex items-center justify-center">
-											<Switch>
-												<Match
-													when={
-														canRenderInlinePreview() &&
-														grantedAccess()?.media.type === "image"
-													}
-												>
-													<img
-														src={shareUrl()}
-														alt={grantedAccess()?.name || ""}
-														class="max-w-full max-h-[40vh] object-contain"
-													/>
-												</Match>
-												<Match
-													when={
-														canRenderInlinePreview() &&
-														grantedAccess()?.media.type === "video"
-													}
-												>
-													<div class="w-full aspect-video flex items-center justify-center min-w-0">
-														<Show
-															when={posterShareUrl() && !showVideoPreview()}
-															fallback={
-																// oxlint-disable-next-line jsx-a11y/media-has-caption
-																<video
-																	ref={videoPreviewRef}
-																	src={shareUrl()}
-																	class="w-full h-full object-contain"
-																	controls
-																	autoplay
-																/>
-															}
-														>
-															<div class="w-full h-full relative bg-input overflow-hidden">
-																<img
-																	src={posterShareUrl()}
-																	alt={grantedAccess()?.name || ""}
-																	class="w-full h-full object-cover"
-																/>
-																<button
-																	type="button"
-																	aria-label={T()("media.player.video.play")}
-																	onClick={() => {
-																		setShowVideoPreview(true);
-																	}}
-																	class="absolute inset-0 flex items-center justify-center bg-black/15 text-white transition-colors hover:bg-black/25 focus-ring"
-																>
-																	<span class="w-14 h-14 rounded-full bg-black/60 border border-white/25 flex items-center justify-center">
-																		<TbOutlinePlayerPlay class="ml-1 w-5 h-5" />
-																	</span>
-																</button>
-															</div>
-														</Show>
-													</div>
-												</Match>
-												<Match
-													when={
-														canRenderInlinePreview() &&
-														grantedAccess()?.media.type === "audio"
-													}
-												>
-													<div class="w-full p-4 flex flex-col items-center gap-2">
-														<AudioPill
-															src={shareUrl()}
-															label={
-																grantedAccess()?.name || T()("common.untitled")
-															}
-															class="w-full max-w-xs"
-														/>
-													</div>
-												</Match>
-												<Match when={true}>
-													<div class="flex flex-col gap-2 items-center justify-center text-muted p-4">
-														<Switch>
-															<Match
-																when={grantedAccess()?.media.type === "archive"}
-															>
-																<TbOutlineFileZip size={40} />
-															</Match>
-															<Match
-																when={grantedAccess()?.media.type === "audio"}
-															>
-																<TbOutlineFileMusic size={40} />
-															</Match>
-															<Match
-																when={grantedAccess()?.media.type === "video"}
-															>
-																<TbOutlineMovie size={40} />
-															</Match>
-															<Match
-																when={
-																	grantedAccess()?.media.type === "document"
-																}
-															>
-																<TbOutlineFileText size={40} />
-															</Match>
-															<Match when={true}>
-																<TbOutlineFile size={40} />
-															</Match>
-														</Switch>
-														<p class="text-sm text-body">
-															{T()("media.share.route.preview.unavailable")}
-														</p>
-													</div>
-												</Match>
-											</Switch>
-										</div>
-									</div>
-								</div>
-								<div class="rounded-md border border-border bg-card p-4 space-y-4">
-									<div>
-										<h2 class="text-base truncate">
-											{grantedAccess()?.name || T()("common.untitled")}
-										</h2>
-										<Show when={grantedAccess()?.description}>
-											<p class="text-sm text-body mt-1">
-												{grantedAccess()?.description}
-											</p>
-										</Show>
-									</div>
-
-									{/* Media metadata */}
-									<div class="space-y-2 text-sm">
-										<div class="flex justify-between gap-4">
-											<span class="text-body">{T()("common.file.size")}</span>
-											<span>
-												{helpers.bytesToSize(grantedAccess()?.media.fileSize)}
-											</span>
-										</div>
-										<div class="flex justify-between gap-4">
-											<span class="text-body">{T()("common.type")}</span>
-											<span class="truncate">
-												{grantedAccess()?.media.mimeType}
-											</span>
-										</div>
-									</div>
-
-									{/* Share link metadata */}
-									<div class="border-t border-border pt-4 space-y-2 text-sm">
-										<div class="flex justify-between gap-4 items-start">
-											<span class="text-body flex items-center gap-1.5">
-												<TbOutlineCalendar class="shrink-0" />
-												{T()("common.expires.at")}
-											</span>
-											<span class="text-right">{formattedExpiresAt()}</span>
-										</div>
-									</div>
-								</div>
-								<div class="flex gap-3">
-									<Button
-										variant="outline"
-										size="md"
-										loading={requestDownload.action.isPending}
-										onClick={() => {
-											if (!token()) return;
-											requestDownload.action.mutate({ token: token() });
-										}}
-										class="flex-1"
-									>
-										<span class="flex items-center justify-center gap-2">
-											<TbOutlineDownload />
-											<span>{T()("media.share.route.download")}</span>
-										</span>
-									</Button>
-									<Button
-										variant="outline"
-										size="md"
-										onClick={() => setShareOpen(true)}
-										class="flex-1"
-									>
-										<span class="flex items-center justify-center gap-2">
-											<TbOutlineShare />
-											<span>{T()("media.share.route.share")}</span>
-										</span>
-									</Button>
-								</div>
-								<ShareLinkModal
-									url={pageUrl}
-									token={token()}
-									title={grantedAccess()?.name ?? undefined}
-									share={true}
-									state={{ open: shareOpen(), setOpen: setShareOpen }}
-								/>
+			<Match when={grantedAccess()}>
+				{(file) => (
+					<div class="mx-auto w-full max-w-lg space-y-3">
+						<SharedMediaPreview media={file().media} title={title()} />
+						<div class="space-y-4 rounded-md border border-border bg-card p-4">
+							<div>
+								<h1 class="text-lg wrap-anywhere">{title()}</h1>
+								<Show when={file().description}>
+									<p class="mt-1 text-sm wrap-anywhere">{file().description}</p>
+								</Show>
 							</div>
-						}
-					>
-						<div class="max-w-md mx-auto">
-							<h2 class="mb-1 text-center">
-								{T()("media.share.route.password.title")}
-							</h2>
-							<p class="text-sm text-body text-center mb-5">
-								{T()("media.share.route.password.description")}
-							</p>
+							<DetailsList
+								layout="columns"
+								padding="sm"
+								items={[
+									{
+										label: T()("common.file.size"),
+										value: helpers.bytesToSize(file().media.fileSize),
+									},
+									{
+										label: T()("common.type"),
+										value: file().media.mimeType,
+									},
+									{
+										label: T()("common.expires.at"),
+										value: formattedExpiresAt(),
+									},
+								]}
+							/>
 						</div>
-						<div class="max-w-md mx-auto mt-4">
-							<Form
-								state={{
-									isLoading:
-										authorizeShare.action.isPending || captcha.isPending(),
-									errors: authorizeShare.errors(),
-								}}
-								content={{
-									submit: T()("media.share.route.password.button"),
-								}}
-								options={{
-									buttonFullWidth: true,
-									buttonSize: "lg",
-									submitSpacing: "lg",
-								}}
-								onSubmit={() => {
+						<div class="flex flex-wrap gap-3">
+							<Button
+								variant="primary"
+								size="md"
+								loading={requestDownload.action.isPending}
+								onClick={() => {
 									if (!token()) return;
-									void captcha.submit((captchaToken) =>
-										authorizeShare.action.mutate(
-											{
-												token: token(),
-												body: { password: password() },
-												captchaToken,
-											},
-											{
-												onSuccess: () => {
-													setPassword("");
-													shareAccess.refetch();
-												},
-											},
-										),
-									);
+									requestDownload.action.mutate({ token: token() });
 								}}
+								class="flex-1"
 							>
-								<InsetLabelInput
-									id="sharePassword"
-									name="sharePassword"
-									type="password"
-									value={password()}
-									onChange={setPassword}
-									copy={{
-										label: T()("common.password"),
-									}}
-									required={true}
-									autofocus={true}
-									autoComplete="current-password"
-								/>
-								<CaptchaWidget captcha={captcha} />
-							</Form>
+								<TbOutlineDownload />
+								{T()("media.share.route.download")}
+							</Button>
+							<Button
+								variant="outline"
+								size="md"
+								onClick={() => setShareOpen(true)}
+								class="flex-1"
+							>
+								<TbOutlineShare />
+								{T()("media.share.route.share")}
+							</Button>
 						</div>
-					</Show>
+						<ShareLinkModal
+							url={pageUrl}
+							token={token()}
+							title={title()}
+							share={true}
+							state={{ open: shareOpen(), setOpen: setShareOpen }}
+						/>
+					</div>
+				)}
+			</Match>
+			<Match when={accessData()?.passwordRequired}>
+				<div class="mx-auto w-full max-w-md">
+					<AuthHeading title={T()("media.share.route.password.title")}>
+						{T()("media.share.route.password.description")}
+					</AuthHeading>
+					<Form
+						state={{
+							isLoading: authorizeShare.action.isPending || captcha.isPending(),
+							errors: authorizeShare.errors(),
+						}}
+						content={{
+							submit: T()("media.share.route.password.button"),
+						}}
+						options={{
+							buttonFullWidth: true,
+							buttonSize: "lg",
+							submitSpacing: "lg",
+						}}
+						onSubmit={() => {
+							if (!token()) return;
+							void captcha.submit((captchaToken) =>
+								authorizeShare.action.mutate(
+									{
+										token: token(),
+										body: { password: password() },
+										captchaToken,
+									},
+									{
+										onSuccess: () => {
+											setPassword("");
+											shareAccess.refetch();
+										},
+									},
+								),
+							);
+						}}
+					>
+						<InsetLabelInput
+							id="sharePassword"
+							name="sharePassword"
+							type="password"
+							value={password()}
+							onChange={setPassword}
+							copy={{
+								label: T()("common.password"),
+							}}
+							required={true}
+							autofocus={true}
+							autoComplete="current-password"
+						/>
+						<CaptchaWidget captcha={captcha} />
+					</Form>
 				</div>
 			</Match>
 		</Switch>

@@ -1,17 +1,18 @@
 import { useQueryClient } from "@tanstack/solid-query";
 import {
+	TbOutlineProgress,
 	TbOutlineCalendar,
 	TbOutlineLetterT,
 	TbOutlineListNumbers,
 } from "solid-icons/tb";
 import { type Component, createMemo, For, Show } from "solid-js";
+import CardState from "@/components/CardState/CardState";
 import InfoRow from "@/components/InfoRow/InfoRow";
 import JobDetailsDrawer from "@/components/JobDetailsDrawer/JobDetailsDrawer";
 import JobTableRow from "@/components/JobTableRow/JobTableRow";
 import Pagination from "@/components/Pagination/Pagination";
 import QueryBoundary from "@/components/QueryBoundary/QueryBoundary";
 import QueryToolbar from "@/components/QueryToolbar/QueryToolbar";
-import StateNote from "@/components/StateNote/StateNote";
 import Table from "@/components/Table/Table";
 import useQueryState, {
 	numberFilter,
@@ -227,21 +228,22 @@ export const JobsList: Component = () => {
 							{ label: T()("common.failed.at"), key: "failedAt" },
 							{ label: T()("common.attempts"), key: "attempts" },
 						]}
-						perPage
 						padding="none"
 					/>
 				</Show>
 				<InfoRow.Content padding="none">
 					<QueryBoundary
-						appearance="inline"
+						appearance="contained"
 						error={jobs.isLoadingError}
 						onRetry={() => jobs.refetch()}
 						empty={jobs.data?.data.length === 0}
 						queryState={searchParams}
 						emptyFallback={
-							<StateNote>{T()("empty.states.jobs.note")}</StateNote>
+							<CardState
+								icon={<TbOutlineProgress />}
+								title={T()("empty.states.jobs.title")}
+							/>
 						}
-						class={showingState() ? "p-4" : undefined}
 					>
 						<Table.Root
 							id="jobs.list"
@@ -251,42 +253,41 @@ export const JobsList: Component = () => {
 								{
 									label: T()("common.status"),
 									key: "status",
-									icon: <TbOutlineLetterT />,
+									icon: TbOutlineLetterT,
 								},
 								{
 									label: T()("common.job"),
 									key: "job",
-									icon: <TbOutlineLetterT />,
+									icon: TbOutlineLetterT,
 									minWidth: 260,
 								},
 								{
 									label: T()("jobs.trigger.type"),
 									key: "trigger",
-									icon: <TbOutlineLetterT />,
+									icon: TbOutlineLetterT,
 								},
 								{
 									label: T()("common.attempts"),
 									key: "attempts",
-									icon: <TbOutlineListNumbers />,
+									icon: TbOutlineListNumbers,
 									sortable: true,
 								},
 								{
 									label: T()("common.created.at"),
 									key: "createdAt",
-									icon: <TbOutlineCalendar />,
+									icon: TbOutlineCalendar,
 									sortable: true,
 								},
 								{
 									label: T()("common.finished.at"),
 									key: "finishedAt",
-									icon: <TbOutlineCalendar />,
+									icon: TbOutlineCalendar,
 								},
 							]}
 							loading={jobs.isLoading}
 							stale={jobs.isPlaceholderData}
 							padding="sm"
 							variant="contained"
-							class="border-y-0"
 						>
 							<For keyed={false} each={jobs.data?.data || []}>
 								{(job, i) => (
@@ -305,6 +306,8 @@ export const JobsList: Component = () => {
 						/>
 					</QueryBoundary>
 					<Pagination
+						aria-label={T()("routes.system.jobs.title")}
+						perPage
 						queryState={searchParams}
 						pagination={jobs.data?.pagination}
 						loading={jobs.isLoading}

@@ -55,15 +55,15 @@ test.describe("a collection waiting for its migration", () => {
 		await expect(
 			page.getByText("Collection schema changes detected"),
 		).toBeVisible();
-		await expect(
-			page.getByTitle("This field is missing from the database."),
-		).toHaveCount(1);
+		const warning = "This field is missing from the database.";
+		await page.getByRole("button", { name: warning }).focus();
+		await expect(page.getByRole("tooltip")).toHaveText(warning);
 	});
 
 	test("a request for its documents is blocked", async ({ page }) => {
 		await page.goto(`${server.url}/admin/requests/${requestId}`);
 
-		await expect(page.getByText("Migration Required")).toBeVisible();
+		await expect(page.getByText("Migration required")).toBeVisible();
 	});
 });
 

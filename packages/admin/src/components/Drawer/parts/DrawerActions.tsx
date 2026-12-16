@@ -12,13 +12,7 @@ export const DrawerActions: Component<DrawerActionsProps> = (props) => {
 	// ------------------------------
 	// Render
 	return (
-		<div
-			data-drawer-actions
-			class={classNames(
-				"ml-auto flex min-w-max flex-wrap items-center gap-2",
-				props.class,
-			)}
-		>
+		<div data-drawer-actions class={classNames("dialog-actions", props.class)}>
 			{props.children}
 		</div>
 	);

@@ -3,6 +3,7 @@ import { createSignal, flush } from "solid-js";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import type { PreviewRepeaterCapacity } from "@/hooks/usePreviewStructure/usePreviewStructure";
 import type { PreviewHover, PreviewHoverBlock } from "@/preview/protocol";
+import brickStore from "@/store/brickStore/brickStore";
 import { PreviewOverlay } from "./PreviewOverlay";
 
 const { spawnToast } = vi.hoisted(() => ({ spawnToast: vi.fn() }));
@@ -42,7 +43,7 @@ const setup = (
 		capacity: vi.fn(() => capacity),
 		onOpen: vi.fn(),
 		onEditField: vi.fn(),
-		onChange: vi.fn(() => 7),
+		onChange: vi.fn(() => brickStore.get.editRevision),
 		onUndo: vi.fn(),
 		onDrag: vi.fn(),
 		onDragEnd: vi.fn(),
@@ -100,6 +101,7 @@ const pointer = (type: string, target: Element, x = 0, y = 0) =>
 afterEach(() => {
 	for (const cleanup of cleanups.splice(0)) cleanup();
 	document.body.replaceChildren();
+	brickStore.get.reset();
 	spawnToast.mockClear();
 });
 
@@ -188,6 +190,8 @@ describe("preview edit controls", () => {
 	});
 
 	test("remove from the options menu, offering to undo it", async () => {
+		const dismiss = vi.fn();
+		spawnToast.mockReturnValueOnce(dismiss);
 		const { options, onChange, onUndo } = setup(
 			hoverOver(brick("a", 400), { x: 10, y: 410 }),
 		);
@@ -208,8 +212,15 @@ describe("preview edit controls", () => {
 		expect(onChange).toHaveBeenCalledWith(brick("a", 400).target, {
 			action: "remove",
 		});
+		flush();
 		spawnToast.mock.lastCall?.[0].action.onClick();
-		expect(onUndo).toHaveBeenCalledWith(7);
+		expect(onUndo).toHaveBeenCalledWith(brickStore.get.editRevision);
+		expect(dismiss).not.toHaveBeenCalled();
+		brickStore.set((state) => {
+			state.editRevision++;
+		});
+		flush();
+		expect(dismiss).toHaveBeenCalledOnce();
 	});
 
 	test("show a repeater's limit on its add button, grayed out once full", () => {

@@ -27,9 +27,9 @@ const TableCell: Component<TableCellProps> = (props) => {
 				data-table-cell
 				data-column={props.column}
 				class={classNames(
-					"relative px-4 w-full after:content-[''] after:border-b after:border-border after:block after:left-0 after:right-0 after:absolute after:bottom-0",
+					"relative px-3 after:content-[''] after:border-b after:border-line after:block after:left-0 after:right-0 after:absolute after:bottom-0",
 					{
-						"first:pl-4 md:first:pl-6 last:pr-4 md:last:pr-6":
+						"first:ps-4 md:first:ps-6 last:pe-4 md:last:pe-6":
 							table.padding() === "md",
 					},
 					props.class,
@@ -41,11 +41,11 @@ const TableCell: Component<TableCellProps> = (props) => {
 			>
 				<div
 					class={classNames(
-						"min-h-12 py-1.5 text-sm text-subtitle flex items-center",
+						"min-h-14 py-2 text-sm text-subtitle flex items-center",
 						{
 							"w-full":
 								typeof props.minWidth === "number" || props.width !== undefined,
-							"w-full min-w-37.5":
+							"w-full min-w-30":
 								props.width === undefined && props.minWidth === undefined,
 						},
 					)}

@@ -5,7 +5,7 @@ import { type Component, createMemo, For, Match, Show, Switch } from "solid-js";
 import ActionIcon, {
 	type ActionIconName,
 } from "@/components/ActionIcon/ActionIcon";
-import { getButtonClasses } from "@/components/Button/classes";
+import { startsActionGroup } from "@/components/Menu/itemClasses";
 import Menu, {
 	type MenuItemVariant,
 	type MenuPlacement,
@@ -62,13 +62,17 @@ export type ActionMenuVariant = "outline" | "ghost" | "toolbar";
 
 export interface ActionMenuProps {
 	actions: ActionMenuItem[];
+	/** A contextual name for the menu trigger, such as the row it acts on. */
+	"aria-label"?: string;
 	/** @default "xs" */
 	size?: ActionMenuSize;
 	/** `ghost` drops the trigger's background and border, like the ghost button; `toolbar` matches the toolbar button, for headers. @default "outline" */
 	variant?: ActionMenuVariant;
-	/** Which way the trigger's dots run. @default "vertical" */
+	/** Which way the trigger's dots run. @default "horizontal" */
 	orientation?: "vertical" | "horizontal";
 	placement?: MenuPlacement;
+	/** Offset from the trigger, in pixels, including any surrounding toolbar padding. */
+	gutter?: number;
 	/** Applied to the trigger button. */
 	class?: string;
 }
@@ -115,6 +119,7 @@ const ActionMenu: Component<ActionMenuProps> = (props) => {
 	// ----------------------------------------
 	// Functions
 	const handleSelect = (action: ActionMenuItem) => {
+		if (action.loading) return;
 		const access = checkPermission(action.permission);
 		if (!access.permitted) {
 			showNoPermissionToast(access.missing);
@@ -137,43 +142,26 @@ const ActionMenu: Component<ActionMenuProps> = (props) => {
 	// Render
 	return (
 		<Show when={visibleActions().length > 0}>
-			<Menu.Root placement={props.placement}>
+			<Menu.Root placement={props.placement} gutter={props.gutter}>
 				<Menu.Trigger
 					data-action-menu
 					onClick={(event) => event.stopPropagation()}
-					class={classNames(
-						"pointer-events-auto",
-						props.variant === "toolbar"
-							? getButtonClasses({
-									variant: "toolbar",
-									size: size(),
-									shape: "square",
-								})
-							: {
-									"focus-ring rounded-md flex justify-center items-center transition-colors": true,
-									"bg-input border border-border hover:bg-background-hover":
-										props.variant !== "ghost",
-									"text-muted hover:text-subtitle hover:bg-background/50":
-										props.variant === "ghost",
-									"min-w-7 w-7 h-7": size() === "xs",
-									"min-w-8 w-8 h-8": size() === "sm",
-									"min-w-9 w-9 h-9": size() === "md",
-								},
-						props.class,
-					)}
+					variant={props.variant ?? "outline"}
+					size={size()}
+					shape="square"
+					class={classNames("pointer-events-auto", props.class)}
 				>
-					<span class="sr-only">{T()("common.actions.options.show")}</span>
+					<span class="sr-only">
+						{props["aria-label"] ?? T()("common.actions.options.show")}
+					</span>
 					<Dynamic
 						component={
-							props.orientation === "horizontal"
-								? TbOutlineDots
-								: TbOutlineDotsVertical
+							props.orientation === "vertical"
+								? TbOutlineDotsVertical
+								: TbOutlineDots
 						}
-						size={props.variant === "toolbar" ? 12 : undefined}
-						class={classNames("pointer-events-none", {
-							"text-subtitle":
-								props.variant === undefined || props.variant === "outline",
-						})}
+						size={size() === "xs" ? 14 : 16}
+						class="pointer-events-none"
 					/>
 				</Menu.Trigger>
 				<Menu.Content>
@@ -193,36 +181,50 @@ const ActionList: Component<{
 	// Render
 	return (
 		<For keyed={false} each={props.actions}>
-			{(action) => (
-				<Switch
-					fallback={<ActionItem action={action()} onSelect={props.onSelect} />}
-				>
-					<Match when={(action().actions?.length ?? 0) > 0}>
-						<Menu.Sub
-							label={action().label}
-							icon={<ActionIcon icon={action().icon} />}
-							variant={action().variant}
-							unavailable={!checkPermission(action().permission).permitted}
-						>
-							<ActionList
-								actions={action().actions ?? []}
-								onSelect={props.onSelect}
-							/>
-						</Menu.Sub>
-					</Match>
-					<Match when={action().type === "checkbox"}>
-						<Menu.CheckboxItem
-							icon={
-								action().icon ? <ActionIcon icon={action().icon} /> : undefined
-							}
-							checked={action().checked === true}
-							onChange={() => props.onSelect(action())}
-							textValue={action().label}
-						>
-							{action().label}
-						</Menu.CheckboxItem>
-					</Match>
-				</Switch>
+			{(action, index) => (
+				<>
+					<Show when={startsActionGroup(props.actions, index)}>
+						<Menu.Separator />
+					</Show>
+					<Switch
+						fallback={
+							<ActionItem action={action()} onSelect={props.onSelect} />
+						}
+					>
+						<Match when={(action().actions?.length ?? 0) > 0}>
+							<Menu.Sub
+								label={action().label}
+								icon={<ActionIcon icon={action().icon} />}
+								variant={action().variant}
+								unavailable={!checkPermission(action().permission).permitted}
+							>
+								<ActionList
+									actions={action().actions ?? []}
+									onSelect={props.onSelect}
+								/>
+							</Menu.Sub>
+						</Match>
+						<Match when={action().type === "checkbox"}>
+							<Menu.CheckboxItem
+								icon={
+									action().icon ? (
+										<ActionIcon icon={action().icon} />
+									) : undefined
+								}
+								checked={action().checked === true}
+								disabled={action().loading}
+								unavailable={
+									action().disabled ||
+									!checkPermission(action().permission).permitted
+								}
+								onChange={() => props.onSelect(action())}
+								textValue={action().label}
+							>
+								{action().label}
+							</Menu.CheckboxItem>
+						</Match>
+					</Switch>
+				</>
 			)}
 		</For>
 	);

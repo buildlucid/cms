@@ -55,7 +55,6 @@ const useConfirmTwoFactorPasskey = (
 		mutationFn: confirmWithPasskey,
 		getSuccessToast: () => ({
 			title: T()("toasts.common.login.success.title"),
-			message: T()("toasts.common.login.success.message"),
 		}),
 		getErrorToast: (error) => getPasskeyErrorToast(error, "add"),
 		onSuccess: () => {

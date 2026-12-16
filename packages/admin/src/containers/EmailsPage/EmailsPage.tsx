@@ -1,8 +1,8 @@
 import { useQueryClient } from "@tanstack/solid-query";
 import type { Component } from "solid-js";
 import { EmailsList } from "@/components/EmailsList/EmailsList";
+import Listing from "@/components/Listing/Listing";
 import PageLayout from "@/components/PageLayout/PageLayout";
-import QueryToolbar from "@/components/QueryToolbar/QueryToolbar";
 import { usePageTitle } from "@/hooks/usePageTitle/usePageTitle";
 import useQueryState, {
 	numberFilter,
@@ -46,161 +46,152 @@ const EmailsPage: Component = () => {
 	// Render
 	return (
 		<PageLayout.Root>
-			<PageLayout.Header
+			<Listing.Root
 				title={T()("routes.email.title")}
 				description={T()("routes.email.description")}
+				searchKey="subject"
+				queryState={searchParams}
+				onRefresh={() => {
+					queryClient.invalidateQueries({
+						queryKey: queryKeys.email.list(),
+					});
+				}}
+				filterFields={[
+					{
+						label: T()("common.from"),
+						key: "fromAddress",
+						type: "text",
+					},
+					{
+						label: T()("common.recipient"),
+						key: "recipient",
+						type: "text",
+					},
+					{
+						label: T()("common.subject"),
+						key: "subject",
+						type: "text",
+					},
+					{
+						label: T()("email.templates.singular"),
+						key: "template",
+						type: "text",
+					},
+					{
+						label: T()("common.status"),
+						key: "currentStatus",
+						type: "select",
+						options: [
+							{
+								label: T()("common.status.sent"),
+								value: "sent",
+							},
+							{
+								label: T()("common.status.delivered"),
+								value: "delivered",
+							},
+							{
+								label: T()("common.status.failed"),
+								value: "failed",
+							},
+							{
+								label: T()("common.status.delayed"),
+								value: "delayed",
+							},
+							{
+								label: T()("common.status.complained"),
+								value: "complained",
+							},
+							{
+								label: T()("common.status.bounced"),
+								value: "bounced",
+							},
+							{
+								label: T()("common.status.clicked"),
+								value: "clicked",
+							},
+							{
+								label: T()("common.status.opened"),
+								value: "opened",
+							},
+							{
+								label: T()("common.status.scheduled"),
+								value: "scheduled",
+							},
+						],
+					},
+					{
+						label: T()("common.type"),
+						key: "type",
+						type: "select",
+						options: [
+							{
+								label: T()("common.internal"),
+								value: "internal",
+							},
+							{
+								label: T()("common.external"),
+								value: "external",
+							},
+						],
+					},
+					{
+						label: T()("common.priority"),
+						key: "priority",
+						type: "select",
+						options: [
+							{
+								label: "Low",
+								value: "low",
+							},
+							{
+								label: "Normal",
+								value: "normal",
+							},
+							{
+								label: "High",
+								value: "high",
+							},
+						],
+					},
+					{
+						label: T()("common.attempt.count"),
+						key: "attemptCount",
+						type: "number",
+					},
+					{
+						label: T()("common.last.attempt.at"),
+						key: "lastAttemptedAt",
+						type: "datetime",
+					},
+					{
+						label: T()("common.created.at"),
+						key: "createdAt",
+						type: "datetime",
+					},
+					{
+						label: T()("common.updated.at"),
+						key: "updatedAt",
+						type: "datetime",
+					},
+				]}
+				sorts={[
+					{
+						label: T()("common.attempt.count"),
+						key: "attemptCount",
+					},
+					{
+						label: T()("common.last.attempt.at"),
+						key: "lastAttemptedAt",
+					},
+					{
+						label: T()("common.created.at"),
+						key: "createdAt",
+					},
+				]}
 			>
-				<QueryToolbar
-					queryState={searchParams}
-					onRefresh={() => {
-						queryClient.invalidateQueries({
-							queryKey: queryKeys.email.list(),
-						});
-					}}
-					filterSubject={T()("routes.email.title")}
-					filterFields={[
-						{
-							label: T()("common.from"),
-							key: "fromAddress",
-							type: "text",
-						},
-						{
-							label: T()("common.recipient"),
-							key: "recipient",
-							type: "text",
-						},
-						{
-							label: T()("common.subject"),
-							key: "subject",
-							type: "text",
-						},
-						{
-							label: T()("email.templates.singular"),
-							key: "template",
-							type: "text",
-						},
-						{
-							label: T()("common.status"),
-							key: "currentStatus",
-							type: "select",
-							options: [
-								{
-									label: T()("common.status.sent"),
-									value: "sent",
-								},
-								{
-									label: T()("common.status.delivered"),
-									value: "delivered",
-								},
-								{
-									label: T()("common.status.failed"),
-									value: "failed",
-								},
-								{
-									label: T()("common.status.delayed"),
-									value: "delayed",
-								},
-								{
-									label: T()("common.status.complained"),
-									value: "complained",
-								},
-								{
-									label: T()("common.status.bounced"),
-									value: "bounced",
-								},
-								{
-									label: T()("common.status.clicked"),
-									value: "clicked",
-								},
-								{
-									label: T()("common.status.opened"),
-									value: "opened",
-								},
-								{
-									label: T()("common.status.scheduled"),
-									value: "scheduled",
-								},
-							],
-						},
-						{
-							label: T()("common.type"),
-							key: "type",
-							type: "select",
-							options: [
-								{
-									label: T()("common.internal"),
-									value: "internal",
-								},
-								{
-									label: T()("common.external"),
-									value: "external",
-								},
-							],
-						},
-						{
-							label: T()("common.priority"),
-							key: "priority",
-							type: "select",
-							options: [
-								{
-									label: "Low",
-									value: "low",
-								},
-								{
-									label: "Normal",
-									value: "normal",
-								},
-								{
-									label: "High",
-									value: "high",
-								},
-							],
-						},
-						{
-							label: T()("common.attempt.count"),
-							key: "attemptCount",
-							type: "number",
-						},
-						{
-							label: T()("common.last.attempt.at"),
-							key: "lastAttemptedAt",
-							type: "datetime",
-						},
-						{
-							label: T()("common.created.at"),
-							key: "createdAt",
-							type: "datetime",
-						},
-						{
-							label: T()("common.updated.at"),
-							key: "updatedAt",
-							type: "datetime",
-						},
-					]}
-					sorts={[
-						{
-							label: T()("common.attempt.count"),
-							key: "attemptCount",
-						},
-						{
-							label: T()("common.last.attempt.at"),
-							key: "lastAttemptedAt",
-						},
-						{
-							label: T()("common.created.at"),
-							key: "createdAt",
-						},
-					]}
-					perPage
-				/>
-			</PageLayout.Header>
-			<PageLayout.Body>
-				<EmailsList
-					state={{
-						searchParams: searchParams,
-					}}
-				/>
-			</PageLayout.Body>
+				<EmailsList />
+			</Listing.Root>
 		</PageLayout.Root>
 	);
 };

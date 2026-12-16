@@ -1,7 +1,11 @@
 import { callTool, reply, script } from "#harness/client";
 import { expect, requires, test } from "#harness/playwright";
 import { createChat, sendMessage, waitForRun } from "#shared/helpers/agent";
-import { repliesIn, sendFromComposer } from "#shared/helpers/agent-pages";
+import {
+	composerIn,
+	repliesIn,
+	sendFromComposer,
+} from "#shared/helpers/agent-pages";
 import {
 	connectLucid,
 	openGate,
@@ -16,6 +20,80 @@ test.describe("chatting with an agent", () => {
 
 	test.beforeAll(async ({ lucid }) => {
 		await connectLucid(lucid);
+	});
+
+	test("keeps composer choices accessible from the keyboard", async ({
+		page,
+		lucid,
+	}) => {
+		const chat = await createChat(await lucid.admin());
+		await page.goto(`/admin/agent/chats/${chat.id}`);
+
+		const add = page.getByRole("button", { name: "Add to message" });
+		await expect(add).toBeEnabled();
+		await add.press("Enter");
+		await expect(
+			page.getByRole("menuitem", { name: "Add media" }),
+		).toBeFocused();
+		await page.keyboard.press("ArrowRight");
+		await expect(
+			page.getByRole("menuitem", { name: "Select media" }),
+		).toBeFocused();
+		await page.keyboard.press("Escape");
+		await expect(add).toBeFocused();
+
+		const model = page.getByRole("button", { name: /Model.*Harness Standard/ });
+		await model.press("Enter");
+		const effort = page.getByRole("slider", { name: "Reasoning" });
+		await expect(effort).toHaveAttribute("aria-valuetext", "Low");
+		await effort.press("ArrowRight");
+		await expect(effort).toHaveAttribute("aria-valuetext", "High");
+		await page.keyboard.press("Escape");
+		await expect(model).toBeFocused();
+		await expect(model).toHaveAccessibleName(/High/);
+	});
+
+	test("returns to the same welcome and draft when a new chat cannot be saved", async ({
+		page,
+	}) => {
+		await page.goto("/admin");
+		const composer = composerIn(page);
+		await expect(composer).toBeEditable();
+		const heading = page.getByRole("heading", { level: 1 });
+		const welcome = (await heading.textContent()) ?? "";
+		const draft = "Could you polish this paragraph?";
+		await page.route(
+			"**/api/v1/agent/conversations",
+			(route) => route.fulfill({ status: 503 }),
+			{ times: 1 },
+		);
+
+		await sendFromComposer(page, draft);
+
+		await expect(
+			page.getByText("Request failed", { exact: true }),
+		).toBeVisible();
+		await expect(composer).toHaveText(draft);
+		await expect(heading).toHaveText(welcome);
+		await expect(page).toHaveURL(/\/admin$/);
+	});
+
+	test("remembers the latest draft and respects a cleared message on reload", async ({
+		page,
+		lucid,
+	}) => {
+		const chat = await createChat(await lucid.admin());
+		await page.goto(`/admin/agent/chats/${chat.id}`);
+		const composer = composerIn(page);
+		const draft = "Check the introduction before publishing.";
+
+		await composer.fill(draft);
+		await page.reload();
+		await expect(composer).toHaveText(draft);
+
+		await composer.clear();
+		await page.reload();
+		await expect(composer).toBeEmpty();
 	});
 
 	test("streams the agent's reply into the chat", async ({ page, lucid }) => {

@@ -1,6 +1,7 @@
 import type { AgentConversation } from "@types";
 import { type Component, Show } from "solid-js";
 import AgentRunStatus from "@/components/AgentRunStatus/AgentRunStatus";
+import MissingValue from "@/components/MissingValue/MissingValue";
 import Table from "@/components/Table/Table";
 import T from "@/translations";
 import { getAgentLabel } from "@/utils/agent-access";
@@ -54,16 +55,13 @@ const AgentConversationTableRow: Component<{
 		>
 			<Table.Text
 				column="title"
-				text={props.conversation.title}
+				text={props.conversation.title?.trim() || T()("common.untitled")}
 				href={`/admin/agent/chats/${props.conversation.id}`}
 				minWidth={320}
 				maxLines={1}
 			/>
 			<Table.Cell column="status" minWidth={140}>
-				<Show
-					when={props.conversation.latestRun}
-					fallback={<span class="text-sm text-muted">-</span>}
-				>
+				<Show when={props.conversation.latestRun} fallback={<MissingValue />}>
 					{(run) => (
 						<AgentRunStatus
 							status={run().status}

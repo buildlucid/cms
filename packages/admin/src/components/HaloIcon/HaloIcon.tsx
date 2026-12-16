@@ -16,6 +16,7 @@ const HaloIcon: Component<HaloIconProps> = (props) => {
 	return (
 		<div
 			data-halo-icon
+			aria-hidden="true"
 			class={classnames(
 				"dotted-halo grid h-21 w-33 place-items-center",
 				props.class,

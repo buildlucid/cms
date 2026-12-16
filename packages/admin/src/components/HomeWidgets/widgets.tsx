@@ -42,10 +42,34 @@ export type HomeWidget = {
 const can = (permission: Permission) =>
 	userStore.get.hasPermission([permission]).all;
 
-//* Default order puts actions first, then work and usage.
 //* Gaps allow plugins between built-ins. The default plugin order is 0.
-//* Default widget sizes fill each row.
 const builtInWidgets: HomeWidget[] = [
+	{
+		key: "lucid.storage",
+		order: -130,
+		label: () => T()("home.widget.storage.label"),
+		description: () => T()("home.widget.storage.description"),
+		size: "md",
+		sizes: ["sm", "md"],
+		hidden: false,
+		available: () => can(Permissions.SettingsRead),
+		component: StorageWidget,
+	},
+	{
+		key: "lucid.aiCredits",
+		order: -120,
+		label: () => T()("home.widget.ai.credits.label"),
+		description: () => T()("home.widget.ai.credits.description"),
+		size: "md",
+		sizes: ["sm", "md"],
+		hidden: false,
+		//* credits come through the Lucid connection, so they need it live
+		available: () =>
+			can(Permissions.SettingsRead) &&
+			siteStore.get.hasAnyAiFeatureEnabled() &&
+			siteStore.get.connection?.status === "connected",
+		component: AiCreditsWidget,
+	},
 	{
 		key: "lucid.review",
 		order: -110,
@@ -106,32 +130,6 @@ const builtInWidgets: HomeWidget[] = [
 		available: (context) =>
 			getReadableCollections(context.collections ?? []).length > 0,
 		component: CollectionsWidget,
-	},
-	{
-		key: "lucid.storage",
-		order: -70,
-		label: () => T()("home.widget.storage.label"),
-		description: () => T()("home.widget.storage.description"),
-		size: "md",
-		sizes: ["sm", "md"],
-		hidden: false,
-		available: () => can(Permissions.SettingsRead),
-		component: StorageWidget,
-	},
-	{
-		key: "lucid.aiCredits",
-		order: -60,
-		label: () => T()("home.widget.ai.credits.label"),
-		description: () => T()("home.widget.ai.credits.description"),
-		size: "md",
-		sizes: ["sm", "md"],
-		hidden: false,
-		//* credits come through the Lucid connection, so they need it live
-		available: () =>
-			can(Permissions.SettingsRead) &&
-			siteStore.get.hasAnyAiFeatureEnabled() &&
-			siteStore.get.connection?.status === "connected",
-		component: AiCreditsWidget,
 	},
 ];
 

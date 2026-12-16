@@ -1,13 +1,7 @@
-import { Dynamic, type JSX } from "@solidjs/web";
+import type { JSX } from "@solidjs/web";
 import classnames from "classnames";
-import type { IconTypes } from "solid-icons";
-import {
-	TbOutlineAlertCircle,
-	TbOutlineAlertTriangle,
-	TbOutlineCircleCheck,
-	TbOutlineInfoCircle,
-} from "solid-icons/tb";
 import type { Component } from "solid-js";
+import AlertIcon from "./parts/AlertIcon";
 
 export type AlertVariant = "info" | "success" | "warning" | "danger";
 
@@ -40,13 +34,6 @@ export interface AlertProps {
  * return <Alert variant="warning">{t("sitemap.out.of.date")}</Alert>;
  * ```
  */
-const icons: Record<AlertVariant, IconTypes> = {
-	info: TbOutlineInfoCircle,
-	success: TbOutlineCircleCheck,
-	warning: TbOutlineAlertTriangle,
-	danger: TbOutlineAlertCircle,
-};
-
 const Alert: Component<AlertProps> = (props) => {
 	// ----------------------------------------
 	// Functions
@@ -59,6 +46,7 @@ const Alert: Component<AlertProps> = (props) => {
 	return (
 		<div
 			data-alert
+			role={variant() === "danger" ? "alert" : undefined}
 			class={classnames(
 				"flex items-start gap-2.5 text-sm",
 				{
@@ -95,10 +83,10 @@ const Alert: Component<AlertProps> = (props) => {
 					"text-danger-low-foreground": !filled() && variant() === "danger",
 				})}
 			>
-				<Dynamic component={icons[variant()]} size={14} aria-hidden="true" />
+				<AlertIcon variant={variant()} size={14} />
 			</span>
 			<div
-				class={classnames("min-w-0 flex-1", {
+				class={classnames("min-w-0 flex-1 wrap-anywhere", {
 					"text-subtitle": !filled(),
 					"text-current": filled(),
 				})}

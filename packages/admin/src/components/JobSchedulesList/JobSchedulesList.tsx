@@ -5,6 +5,7 @@ import {
 	TbOutlineLetterT,
 } from "solid-icons/tb";
 import { type Component, createMemo, For, Show } from "solid-js";
+import CardState from "@/components/CardState/CardState";
 import InfoRow from "@/components/InfoRow/InfoRow";
 import JobScheduleTableRow from "@/components/JobScheduleTableRow/JobScheduleTableRow";
 import Pagination from "@/components/Pagination/Pagination";
@@ -12,7 +13,6 @@ import QueryBoundary from "@/components/QueryBoundary/QueryBoundary";
 import QueryToolbar from "@/components/QueryToolbar/QueryToolbar";
 import ScheduleDetailsDrawer from "@/components/ScheduleDetailsDrawer/ScheduleDetailsDrawer";
 import SetScheduleStateModal from "@/components/SetScheduleStateModal/SetScheduleStateModal";
-import StateNote from "@/components/StateNote/StateNote";
 import Table from "@/components/Table/Table";
 import ViewScheduleRunsDrawer from "@/components/ViewScheduleRunsDrawer/ViewScheduleRunsDrawer";
 import useQueryState, {
@@ -106,21 +106,22 @@ export const JobSchedulesList: Component = () => {
 							{ label: T()("jobs.key"), key: "jobKey" },
 							{ label: T()("jobs.schedules.next.run"), key: "nextRunAt" },
 						]}
-						perPage={[5, 10, 20]}
 						padding="none"
 					/>
 				</Show>
 				<InfoRow.Content padding="none">
 					<QueryBoundary
-						appearance="inline"
+						appearance="contained"
 						error={schedules.isLoadingError}
 						onRetry={() => schedules.refetch()}
 						empty={schedules.data?.data.length === 0}
 						queryState={searchParams}
 						emptyFallback={
-							<StateNote>{T()("empty.states.job.schedules")}</StateNote>
+							<CardState
+								icon={<TbOutlineCalendar />}
+								title={T()("empty.states.job.schedules")}
+							/>
 						}
-						class={showingState() ? "p-4" : undefined}
 					>
 						<Table.Root
 							id="jobs.schedules.list"
@@ -130,39 +131,38 @@ export const JobSchedulesList: Component = () => {
 								{
 									label: T()("common.status"),
 									key: "state",
-									icon: <TbOutlineCircleCheck />,
+									icon: TbOutlineCircleCheck,
 								},
 								{
 									label: T()("common.schedule"),
 									key: "shortKey",
-									icon: <TbOutlineLetterT />,
+									icon: TbOutlineLetterT,
 									minWidth: 260,
 									sortable: true,
 								},
 								{
 									label: T()("common.job"),
 									key: "jobKey",
-									icon: <TbOutlineLetterT />,
+									icon: TbOutlineLetterT,
 									minWidth: 260,
 									sortable: true,
 								},
 								{
 									label: T()("jobs.schedules.next.run"),
 									key: "nextRunAt",
-									icon: <TbOutlineCalendar />,
+									icon: TbOutlineCalendar,
 									sortable: true,
 								},
 								{
 									label: T()("jobs.schedules.last.result"),
 									key: "lastResult",
-									icon: <TbOutlineCircleCheck />,
+									icon: TbOutlineCircleCheck,
 								},
 							]}
 							loading={schedules.isLoading}
 							stale={schedules.isPlaceholderData}
 							padding="sm"
 							variant="contained"
-							class="border-y-0"
 						>
 							<For keyed={false} each={schedules.data?.data ?? []}>
 								{(schedule, index) => (
@@ -180,6 +180,8 @@ export const JobSchedulesList: Component = () => {
 						</Table.Root>
 					</QueryBoundary>
 					<Pagination
+						aria-label={T()("routes.system.jobs.schedules.title")}
+						perPage={[5, 10, 20]}
 						queryState={searchParams}
 						pagination={schedules.data?.pagination}
 						loading={schedules.isLoading}

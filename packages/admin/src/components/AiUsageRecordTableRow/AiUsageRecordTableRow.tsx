@@ -81,7 +81,9 @@ const AiUsageRecordTableRow: Component<{
 			<Table.Text
 				column="model"
 				text={
-					props.record.usage?.kind === "model" ? props.record.usage.model : "-"
+					props.record.usage?.kind === "model"
+						? props.record.usage.model
+						: undefined
 				}
 				maxLines={1}
 			/>

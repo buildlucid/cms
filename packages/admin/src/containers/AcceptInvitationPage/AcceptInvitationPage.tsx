@@ -13,17 +13,19 @@ import {
 	untrack,
 } from "solid-js";
 import AcceptInvitationForm from "@/components/AcceptInvitationForm/AcceptInvitationForm";
+import AuthHeading from "@/components/AuthShell/parts/AuthHeading";
+import AuthLoadError from "@/components/AuthShell/parts/AuthLoadError";
 import AuthSkeleton from "@/components/AuthSkeleton/AuthSkeleton";
 import ErrorState from "@/components/ErrorState/ErrorState";
 import Link from "@/components/Link/Link";
 import OrDivider from "@/components/OrDivider/OrDivider";
 import PasskeyButton from "@/components/PasskeyButton/PasskeyButton";
 import ProviderButton from "@/components/ProviderButton/ProviderButton";
-import ThemeLogoIcon from "@/components/ThemeLogoIcon/ThemeLogoIcon";
 import constants from "@/constants";
 import { usePageTitle } from "@/hooks/usePageTitle/usePageTitle";
 import api from "@/services/api";
 import T from "@/translations";
+import { isInvalidLinkError } from "@/utils/error-handling";
 import { getPostLoginPath } from "@/utils/passkeys";
 import spawnToast from "@/utils/spawn-toast";
 
@@ -57,6 +59,7 @@ const AcceptInvitationPage: Component = () => {
 		enabled: () => token() !== null,
 	});
 	const providers = api.auth.useGetProviders({
+		displayErrorToast: false,
 		queryParams: {},
 		enabled: () => token() !== null,
 	});
@@ -144,8 +147,23 @@ const AcceptInvitationPage: Component = () => {
 			<Match when={isLoading()}>
 				<AuthSkeleton fields={2} />
 			</Match>
+			<Match
+				when={
+					providers.isLoadingError ||
+					(validateInvitation.isError &&
+						!isInvalidLinkError(validateInvitation.error))
+				}
+			>
+				<AuthLoadError
+					onRetry={() => {
+						if (providers.isLoadingError) void providers.refetch();
+						if (validateInvitation.isError) void validateInvitation.refetch();
+					}}
+				/>
+			</Match>
 			<Match when={isInvalid()}>
 				<ErrorState
+					headingLevel={1}
 					icon={<TbOutlineMailX />}
 					title={T()("auth.invitations.token.invalid.title")}
 					description={T()("auth.invitations.token.invalid.description")}
@@ -157,18 +175,14 @@ const AcceptInvitationPage: Component = () => {
 				/>
 			</Match>
 			<Match when={isReady()}>
-				<ThemeLogoIcon class="h-8 mx-auto mb-6" />
-				<h1 class="mb-1 text-center">
-					{T()("routes.auth.accept.invitation.title")}
-				</h1>
-				<p class="text-center max-w-sm mx-auto">
+				<AuthHeading title={T()("routes.auth.accept.invitation.title")}>
 					{passwordless()
 						? T()("routes.auth.accept.invitation.passwordless.description")
 						: T()("routes.auth.accept.invitation.description")}
-				</p>
+				</AuthHeading>
 
 				<Show when={passwordEnabled() || passwordless()}>
-					<div class="my-10">
+					<div class="mb-6 last:mb-0">
 						<AcceptInvitationForm
 							token={token() as string}
 							passwordless={passwordless()}
@@ -177,11 +191,11 @@ const AcceptInvitationPage: Component = () => {
 				</Show>
 
 				<Show when={passkeyOption() || providerList().length > 0}>
-					<div class="my-8">
+					<div class="mt-6">
 						<Show when={passwordEnabled() || passwordless()}>
-							<OrDivider class="my-8" />
+							<OrDivider class="my-6" />
 						</Show>
-						<div class="flex flex-col gap-4 items-center">
+						<div class="flex flex-col items-center gap-3">
 							<Show when={passkeyOption()}>
 								<PasskeyButton
 									label={T()("auth.passkey.use.instead.option")}

@@ -4,19 +4,15 @@ import {
 	createEffect,
 	createMemo,
 	createSignal,
-	lazy,
-	Loading,
 	untrack,
 } from "solid-js";
+import LazyCodeEditor from "@/components/CodeEditor/LazyCodeEditor";
 import { FieldLabelMarkers } from "@/components/FieldLabelMarkers/FieldLabelMarkers";
-import Skeleton from "@/components/Skeleton/Skeleton";
 import { useBrickStore } from "@/hooks/useBrickStore/useBrickStore";
 import { useFieldRenderState } from "@/hooks/useFieldRenderState/useFieldRenderState";
 import type { CollectionFieldConfigByType } from "@/types/collection-config";
 import brickHelpers from "@/utils/brick-helpers";
 import helpers from "@/utils/helpers";
-
-const CodeEditor = lazy(() => import("@/components/CodeEditor/CodeEditor"));
 
 interface CodeFieldProps {
 	state: {
@@ -102,65 +98,57 @@ export const CodeField: Component<CodeFieldProps> = (props) => {
 	// -------------------------------
 	// Render
 	return (
-		<Loading
-			fallback={
-				<Skeleton class="w-full">
-					<span class="skeleton block h-36 w-full border border-border" />
-				</Skeleton>
-			}
-		>
-			<CodeEditor
-				id={brickHelpers.customFieldId({
-					scope: brickStore.idPrefix,
-					key: props.state.fieldConfig.key,
-					brickIndex: fieldRenderState.brickIndex(),
-					groupRef: props.state.groupRef,
-				})}
-				value={getValue()}
-				language={language()}
-				languages={languages()}
-				onChange={(value) => {
-					setValue(value);
-					setStoreValue(
-						value.trim() === ""
-							? null
-							: {
-									language: language(),
-									value,
-								},
-					);
-				}}
-				onLanguageChange={(newLanguage) => {
-					setLanguage(newLanguage);
-					const currentValue = getValue();
-					if (currentValue.trim() !== "") {
-						setStoreValue({
-							language: newLanguage,
-							value: currentValue,
-						});
-					}
-				}}
-				name={props.state.fieldConfig.key}
-				label={helpers.getLocaleValue({
-					value: props.state.fieldConfig.details.label,
-				})}
-				description={helpers.getLocaleValue({
-					value: props.state.fieldConfig.details.description,
-				})}
-				placeholder={helpers.getLocaleValue({
-					value: props.state.fieldConfig.details.placeholder,
-				})}
-				disabled={disabled()}
-				errors={props.state.fieldError}
-				required={props.state.fieldConfig.validation?.required || false}
-				labelStart={
-					<FieldLabelMarkers
-						altLocaleError={props.state.altLocaleError}
-						localized={props.state.localized}
-						fieldColumnIsMissing={props.state.fieldColumnIsMissing}
-					/>
+		<LazyCodeEditor
+			id={brickHelpers.customFieldId({
+				scope: brickStore.idPrefix,
+				key: props.state.fieldConfig.key,
+				brickIndex: fieldRenderState.brickIndex(),
+				groupRef: props.state.groupRef,
+			})}
+			value={getValue()}
+			language={language()}
+			languages={languages()}
+			onChange={(value) => {
+				setValue(value);
+				setStoreValue(
+					value.trim() === ""
+						? null
+						: {
+								language: language(),
+								value,
+							},
+				);
+			}}
+			onLanguageChange={(newLanguage) => {
+				setLanguage(newLanguage);
+				const currentValue = getValue();
+				if (currentValue.trim() !== "") {
+					setStoreValue({
+						language: newLanguage,
+						value: currentValue,
+					});
 				}
-			/>
-		</Loading>
+			}}
+			name={props.state.fieldConfig.key}
+			label={helpers.getLocaleValue({
+				value: props.state.fieldConfig.details.label,
+			})}
+			description={helpers.getLocaleValue({
+				value: props.state.fieldConfig.details.description,
+			})}
+			placeholder={helpers.getLocaleValue({
+				value: props.state.fieldConfig.details.placeholder,
+			})}
+			disabled={disabled()}
+			errors={props.state.fieldError}
+			required={props.state.fieldConfig.validation?.required || false}
+			labelStart={
+				<FieldLabelMarkers
+					altLocaleError={props.state.altLocaleError}
+					localized={props.state.localized}
+					fieldColumnIsMissing={props.state.fieldColumnIsMissing}
+				/>
+			}
+		/>
 	);
 };

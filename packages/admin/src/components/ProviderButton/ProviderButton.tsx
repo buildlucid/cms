@@ -1,8 +1,7 @@
 import type { AuthProviders } from "@types";
-import classNames from "classnames";
 import { TbOutlineUserCircle } from "solid-icons/tb";
-import { type Component, Show } from "solid-js";
-import { getButtonClasses } from "@/components/Button/classes";
+import type { Component } from "solid-js";
+import Button from "@/components/Button/Button";
 import T from "@/translations";
 
 /** A "Continue with" button for an auth provider, used on the login and invitation pages. */
@@ -15,35 +14,21 @@ const ProviderButton: Component<{
 	// ----------------------------------------
 	// Render
 	return (
-		<button
-			type="button"
-			class={classNames(
-				getButtonClasses({
-					variant: "outline",
-					size: "lg",
-					shape: "standard",
-					loading: props.isLoading,
-				}),
-				"w-full",
-			)}
+		<Button
+			variant="outline"
+			size="lg"
+			class="w-full"
 			onClick={props.onClick}
-			disabled={props.disabled || props.isLoading}
-			aria-busy={props.isLoading ? "true" : undefined}
+			disabled={props.disabled}
+			loading={props.isLoading}
 		>
-			<Show when={props.isLoading}>
-				<span class="loading-overlay" aria-hidden="true" />
-			</Show>
 			{props.provider.icon ? (
-				<img
-					src={props.provider.icon}
-					alt={props.provider.label}
-					class="mr-2.5 h-4 w-4"
-				/>
+				<img src={props.provider.icon} alt="" class="size-4" />
 			) : (
-				<TbOutlineUserCircle class="size-4 mr-2.5" />
+				<TbOutlineUserCircle class="size-4" />
 			)}
-			{T()("auth.providers.continue.with")} {props.provider.label}
-		</button>
+			{T()("auth.providers.continue.with", { provider: props.provider.label })}
+		</Button>
 	);
 };
 

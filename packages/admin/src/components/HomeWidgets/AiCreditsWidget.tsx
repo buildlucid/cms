@@ -1,7 +1,5 @@
-import { type Component, createMemo, Show } from "solid-js";
-import HomeCard from "@/components/HomeCard/HomeCard";
+import { type Component, createMemo } from "solid-js";
 import type { HomeWidgetSize } from "@/components/HomeWidgets/types";
-import ProgressBar from "@/components/ProgressBar/ProgressBar";
 import useGetCredits from "@/services/api/ai/useGetCredits";
 import T from "@/translations";
 import {
@@ -11,6 +9,7 @@ import {
 	getCreditsPercentUsed,
 } from "@/utils/ai-usage";
 import dateHelpers from "@/utils/date-helpers";
+import UsageCard from "./UsageCard";
 
 const AiCreditsWidget: Component<{ size: HomeWidgetSize }> = () => {
 	// ----------------------------------------
@@ -21,47 +20,39 @@ const AiCreditsWidget: Component<{ size: HomeWidgetSize }> = () => {
 	// ----------------------------------------
 	// Memos
 	const data = createMemo(() => credits.data?.data);
-	const percent = createMemo(() => getCreditsPercentUsed(data()?.allowance));
-	const labels = createMemo(() => {
-		//* a blank label keeps its line, so the card doesn't grow when the text arrives
-		if (credits.isLoading) return { start: "\u00a0" };
-		if (credits.isError) return { start: T()("home.widget.ai.credits.error") };
-
+	const resetLabel = createMemo(() => {
 		const allowance = data()?.allowance;
-		if (!allowance) return { start: T()("ai.credits.allowance.none") };
+		return allowance
+			? T()("ai.credits.resets", {
+					date: dateHelpers.formatDate(allowance.resetsAt),
+				})
+			: T()("ai.credits.allowance.none");
+	});
+	const meter = createMemo(() => {
+		const allowance = data()?.allowance;
+		if (!allowance || allowance.total <= 0) return undefined;
+		const percent = getCreditsPercentUsed(allowance);
 		return {
-			start: T()("home.widget.ai.credits.used", { percent: percent() }),
-			end: T()("ai.credits.resets", {
-				date: dateHelpers.formatDate(allowance.resetsAt),
-			}),
-		};
+			percent,
+			variant: percent >= aiCreditsWarningPercent ? "warning" : "primary",
+			start: T()("home.widget.ai.credits.used", { percent }),
+			end: resetLabel(),
+		} as const;
 	});
 
 	// ----------------------------------------
 	// Render
 	return (
-		<HomeCard
+		<UsageCard
 			title={T()("home.widget.ai.credits.label")}
 			href={aiUsageHref}
-			padding="md"
-		>
-			<div class="flex grow flex-col justify-end gap-1.5">
-				<p class="flex items-baseline gap-1.5 text-title">
-					<span class="text-2xl tabular-nums">
-						{formatAiCreditAmount(data()?.available) ?? "-"}
-					</span>
-					<Show when={data()?.available !== undefined}>
-						<span class="text-sm text-muted">{T()("ai.credits.unit")}</span>
-					</Show>
-				</p>
-				<ProgressBar
-					value={percent()}
-					size="sm"
-					variant={percent() >= aiCreditsWarningPercent ? "warning" : "primary"}
-					labels={labels()}
-				/>
-			</div>
-		</HomeCard>
+			loading={credits.isLoading}
+			onRetry={() => void credits.refetch()}
+			value={formatAiCreditAmount(data()?.available)}
+			unit={T()("ai.credits.unit", { count: data()?.available ?? 0 })}
+			meter={meter()}
+			fallback={resetLabel()}
+		/>
 	);
 };
 

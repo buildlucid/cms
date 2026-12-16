@@ -16,12 +16,11 @@ import spawnToast from "@/utils/spawn-toast";
  */
 export class LucidError extends Error {
 	errorRes: ErrorResponse;
-	/** Whether the request already told the user with an error toast. */
+	/** Whether the request already arranged to report this error. */
 	toasted: boolean;
 	constructor(message: string, errorRes: ErrorResponse, toasted = false) {
 		super(message);
 		this.name = this.constructor.name;
-		// Error.captureStackTrace(this, this.constructor);
 		this.errorRes = errorRes;
 		this.toasted = toasted;
 	}
@@ -38,8 +37,12 @@ export const isInaccessibleError = (error: unknown) => {
 	return false;
 };
 
+/** A failed connection or server error tells us nothing about the validity of a link. */
+export const isInvalidLinkError = (error: unknown) =>
+	error instanceof LucidError &&
+	[400, 401, 403, 404, 410, 422].includes(error.errorRes.status);
+
 export const validateSetError = (error: unknown) => {
-	// console.error(error);
 	if (error instanceof LucidError) {
 		return error.errorRes;
 	}
@@ -51,11 +54,25 @@ export const validateSetError = (error: unknown) => {
 	};
 };
 
+/** Give the form a chance to render the same failure before announcing a toast. */
 export const handleSiteErrors = (error: ErrorResponse) => {
-	spawnToast({
-		title: error.name,
-		message: error.message,
-		status: "error",
+	requestAnimationFrame(() => {
+		const alerts = document.querySelectorAll(
+			":is([data-modal-footer], [data-drawer-footer]) [role=alert]",
+		);
+		for (const alert of alerts) {
+			if (
+				alert.textContent === error.message &&
+				alert.getClientRects().length &&
+				!alert.closest('[aria-hidden="true"], [data-closed]')
+			)
+				return;
+		}
+		spawnToast({
+			title: error.name,
+			message: error.message,
+			status: "error",
+		});
 	});
 };
 

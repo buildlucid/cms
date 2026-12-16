@@ -14,8 +14,8 @@ type ThemeControllerOptions = {
 	storage?: ThemeStorage;
 };
 
-const LIGHT_THEME_COLOR = "#F1F2F0";
-const DARK_THEME_COLOR = "#171717";
+const LIGHT_THEME_COLOR = "#F3F5F4";
+const DARK_THEME_COLOR = "#171718";
 
 const getBrowserStorage = (): ThemeStorage | undefined => {
 	if (typeof localStorage === "undefined") return undefined;

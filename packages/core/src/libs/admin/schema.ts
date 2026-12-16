@@ -116,6 +116,7 @@ const fieldSlotType = z.enum({
 //* keyed by section, so a section missing here fails the type check
 const documentSidebarSection = z.enum({
 	workflow: "workflow",
+	publishing: "publishing",
 	requests: "requests",
 	details: "details",
 } satisfies { [Section in DocumentSidebarSectionKey]: Section });

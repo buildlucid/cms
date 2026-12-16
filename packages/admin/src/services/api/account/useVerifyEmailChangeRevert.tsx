@@ -28,6 +28,7 @@ const useVerifyEmailChangeRevert = (params: QueryHook<QueryParams>) => {
 			await request({
 				url: `/api/v1/account/email-change/revert/${queryParams().location?.token}`,
 				method: "GET",
+				displayErrorToast: false,
 			});
 			return null;
 		},

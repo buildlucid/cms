@@ -9,7 +9,7 @@ import {
 	TbOutlineUpload,
 } from "solid-icons/tb";
 import { type Component, createMemo, createSignal, Show } from "solid-js";
-import { composerTriggerClasses } from "@/components/ComposerTriggerLabel/classes";
+import { composerIconTriggerClasses } from "@/components/ComposerTriggerLabel/classes";
 import Menu from "@/components/Menu/Menu";
 import useGetCollections from "@/services/api/collections/useGetAll";
 import contentLocaleStore from "@/store/contentLocaleStore/contentLocaleStore";
@@ -130,12 +130,11 @@ const AgentReferenceMenu: Component<{
 			>
 				<Menu.Root placement="top-start">
 					<Menu.Trigger
-						class={`${composerTriggerClasses} w-7`}
+						class={composerIconTriggerClasses}
 						disabled={props.disabled}
 						aria-label={T()("agent.composer.add")}
-						title={T()("agent.composer.add")}
 					>
-						<TbOutlinePlus size={12} />
+						<TbOutlinePlus size={16} />
 					</Menu.Trigger>
 					<Menu.Content>
 						<Show when={props.onUpload || props.onGenerate || canMedia()}>

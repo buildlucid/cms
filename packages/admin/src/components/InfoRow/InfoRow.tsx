@@ -27,8 +27,8 @@ export interface InfoRowContentProps {
 
 /**
  * A settings section, with a title and description on the left and content
- * cards on the right. Below `lg` they stack, and the title pins to the top as
- * a full-width bar while the section scrolls.
+ * cards on the right. The heading stays in view alongside long sections
+ * and stacks above the cards in narrow layouts.
  *
  * @example
  * ```tsx
@@ -54,14 +54,11 @@ const InfoRowRoot: Component<InfoRowRootProps> = (props) => {
 		<div
 			data-info-row-root
 			class={classnames(
-				"w-full grid grid-cols-1 lg:grid-cols-4 gap-4 lg:gap-10 mb-5 last:mb-0",
+				"@container/settings mb-6 flex w-full flex-wrap items-start gap-x-8 gap-y-3 last:mb-0",
 				props.class,
 			)}
 		>
-			{/* stays in view while a long section scrolls. Stacked, it's a full-width bar: `before` paints its background over
-			the gap above (and the page frame's translucent top border) and bleeds over the body padding. The negative margin
-			cancels its bottom padding, so spacing at rest is unchanged */}
-			<div class="info-row-heading sticky top-[calc(var(--page-layout-sticky-top)+--spacing(4))] z-10 -mb-4 pb-4 before:absolute before:-top-4 before:bottom-0 before:-inset-x-4 before:-z-1 before:bg-background md:before:-top-5 md:before:-inset-x-6 lg:top-8 lg:col-span-1 lg:mb-0 lg:self-start lg:before:hidden">
+			<div class="w-full min-w-0 wrap-anywhere @3xl/settings:sticky @3xl/settings:top-[calc(var(--page-layout-sticky-top,0px)+--spacing(5))] @3xl/settings:w-[23%]">
 				<Show
 					when={!props.loading}
 					fallback={
@@ -76,25 +73,25 @@ const InfoRowRoot: Component<InfoRowRootProps> = (props) => {
 					}
 				>
 					<Show when={props.title}>
-						<h2 class="text-sm font-medium mb-0.5">{props.title}</h2>
+						<h2 class="mb-1 text-sm font-medium text-title">{props.title}</h2>
 					</Show>
 					<Show when={props.description}>
-						<p class="text-sm">{props.description}</p>
+						<p class="text-sm text-muted @3xl/settings:max-w-[34ch]">
+							{props.description}
+						</p>
 					</Show>
 					<Show when={props.aside}>
-						<div class="mt-4 flex flex-wrap items-center gap-2">
-							{props.aside}
-						</div>
+						{(aside) => (
+							<div class="mt-4 flex flex-wrap items-center gap-2">
+								{aside()}
+							</div>
+						)}
 					</Show>
 				</Show>
-				{/* fades content out beneath the bar, shown only once it's stuck */}
-				<span
-					aria-hidden="true"
-					class="info-row-fade pointer-events-none absolute top-full -inset-x-4 h-6 bg-linear-to-b from-background to-transparent md:-inset-x-6 lg:hidden"
-				/>
 			</div>
-			{/* keeps content z-indexes, like media previews, beneath the sticky title bar */}
-			<div class="isolate lg:col-span-3 space-y-2">{props.children}</div>
+			<div class="w-full min-w-0 space-y-3 @3xl/settings:flex-1">
+				{props.children}
+			</div>
 		</div>
 	);
 };
@@ -104,6 +101,7 @@ const InfoRowContent: Component<InfoRowContentProps> = (props) => {
 	// State & Hooks
 	//* resolved once, as reading `props.children` twice would create the content twice
 	const content = children(() => props.children);
+	const actions = children(() => props.actions);
 
 	// ----------------------------------------
 	// Render
@@ -111,45 +109,43 @@ const InfoRowContent: Component<InfoRowContentProps> = (props) => {
 		<div
 			data-info-row-content
 			class={classnames(
-				"rounded-md border border-border bg-card",
+				"@container/setting-card min-w-0 rounded-lg border border-line bg-card",
 				{
-					"p-4": props.padding !== "none",
+					"p-4 @xl/settings:px-5": props.padding !== "none",
 					"overflow-hidden": props.padding === "none",
 				},
 				props.class,
 			)}
 		>
-			<Show when={props.title || props.description || props.actions}>
+			<Show when={props.title || props.description || actions()}>
 				<div
 					class={classnames(
-						"flex flex-col gap-6 md:flex-row md:justify-between",
+						"flex flex-col gap-3 @md/setting-card:flex-row @md/setting-card:justify-between",
 						{
-							"md:items-start": props.align !== "center",
-							"md:items-center": props.align === "center",
+							"@md/setting-card:items-start": props.align !== "center",
+							"@md/setting-card:items-center": props.align === "center",
 						},
 					)}
 				>
-					<div>
+					<div class="min-w-0 wrap-anywhere">
 						<Show when={props.title}>
-							<h3 class="text-sm font-medium">{props.title}</h3>
+							<h3 class="text-sm font-medium text-title">{props.title}</h3>
 						</Show>
 						<Show when={props.description}>
-							<p class="text-sm max-w-4xl mt-1">{props.description}</p>
+							<p class="mt-0.5 max-w-2xl text-sm text-muted">
+								{props.description}
+							</p>
 						</Show>
 					</div>
-					<Show when={props.actions}>
-						<div class="flex items-center gap-2">{props.actions}</div>
+					<Show when={actions()}>
+						<div class="flex max-w-full shrink-0 flex-wrap items-center gap-2">
+							{actions()}
+						</div>
 					</Show>
 				</div>
 			</Show>
 			<Show when={content()}>
-				<div
-					class={classnames({
-						"mt-4": props.title || props.description,
-					})}
-				>
-					{content()}
-				</div>
+				<div class="mt-4 first:mt-0">{content()}</div>
 			</Show>
 		</div>
 	);
@@ -167,43 +163,49 @@ export interface InfoRowItemProps {
 	children?: JSX.Element;
 }
 
-/** A roomy row inside an `InfoRow.Content` with `padding="none"`, for cards made of divided rows. Wrap rows in a `<ul class="divide-y divide-border">`. */
+/** A roomy row inside an `InfoRow.Content` with `padding="none"`, for cards made of divided rows. Wrap rows in a `<ul class="divide-y divide-line">`. */
 const InfoRowItem: Component<InfoRowItemProps> = (props) => {
 	// ----------------------------------------
 	// State & Hooks
 	//* resolved once, as reading `props.children` twice would create the content twice
 	const content = children(() => props.children);
+	const actions = children(() => props.actions);
 
 	// ----------------------------------------
 	// Render
 	return (
-		<li class={classnames("px-5 py-4", props.class)}>
-			<Show when={props.title || props.description || props.actions}>
-				<div class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+		<li
+			class={classnames(
+				"px-4 py-3.5 @xl/settings:px-5 @xl/settings:py-4",
+				props.class,
+			)}
+		>
+			<Show when={props.title || props.description || actions()}>
+				<div class="flex flex-col gap-3 @md/setting-card:flex-row @md/setting-card:items-center @md/setting-card:justify-between">
 					<div class="min-w-0">
 						<Show when={props.title}>
-							<h3 class="flex items-center gap-2 text-sm font-medium">
-								{props.title}
+							<div class="flex items-center gap-1.5">
+								<h3 class="min-w-0 text-sm font-medium text-title wrap-anywhere">
+									{props.title}
+								</h3>
 								{props.badge}
-							</h3>
+							</div>
 						</Show>
 						<Show when={props.description}>
-							<p class="mt-0.5 max-w-2xl text-sm">{props.description}</p>
+							<p class="mt-0.5 max-w-2xl text-sm text-muted wrap-anywhere">
+								{props.description}
+							</p>
 						</Show>
 					</div>
-					<Show when={props.actions}>
-						<div class="flex shrink-0 items-center gap-2">{props.actions}</div>
+					<Show when={actions()}>
+						<div class="flex max-w-full shrink-0 flex-wrap items-center gap-2">
+							{actions()}
+						</div>
 					</Show>
 				</div>
 			</Show>
 			<Show when={content()}>
-				<div
-					class={classnames({
-						"mt-4": props.title || props.description || props.actions,
-					})}
-				>
-					{content()}
-				</div>
+				<div class="mt-4 first:mt-0">{content()}</div>
 			</Show>
 		</li>
 	);

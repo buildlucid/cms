@@ -61,10 +61,11 @@ const RequestContentPage: Component = () => {
 			fallback={
 				<Show when={!query.isLoading} fallback={<DocumentEditorSkeleton />}>
 					<PageLayout.Root>
-						<PageLayout.Body class="rounded-t-xl">
+						<PageLayout.Body>
 							<QueryBoundary
 								class="grow"
 								error={query.isLoadingError}
+								onRetry={() => query.refetch()}
 								empty={true}
 								emptyFallback={
 									<EmptyState

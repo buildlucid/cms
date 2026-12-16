@@ -1,27 +1,16 @@
-import classnames from "classnames";
 import {
 	TbOutlineCalendar,
 	TbOutlineLetterT,
 	TbOutlineShield,
 	TbOutlineWorld,
 } from "solid-icons/tb";
-import {
-	type Accessor,
-	type Component,
-	createMemo,
-	createSignal,
-	For,
-	Show,
-} from "solid-js";
+import { type Accessor, type Component, createMemo, For, Show } from "solid-js";
 import Button from "@/components/Button/Button";
 import Drawer from "@/components/Drawer/Drawer";
 import EmptyState from "@/components/EmptyState/EmptyState";
-import FilterPanel from "@/components/FilterPanel/FilterPanel";
-import FilterToggle from "@/components/FilterToggle/FilterToggle";
 import Pagination from "@/components/Pagination/Pagination";
-import PerPageSelect from "@/components/PerPageSelect/PerPageSelect";
 import QueryBoundary from "@/components/QueryBoundary/QueryBoundary";
-import QuerySort from "@/components/QuerySort/QuerySort";
+import QueryToolbar from "@/components/QueryToolbar/QueryToolbar";
 import Table from "@/components/Table/Table";
 import UserLoginTableRow from "@/components/UserLoginTableRow/UserLoginTableRow";
 import useQueryState, {
@@ -33,21 +22,19 @@ import useScopedListState from "@/hooks/useScopedListState/useScopedListState";
 import api from "@/services/api";
 import T from "@/translations";
 
-const ViewUserLoginsDrawer: Component<{
-	id?: Accessor<number | undefined>;
+interface ViewUserLoginsPanelProps {
+	id: Accessor<number | undefined>;
 	state: {
 		open: boolean;
 		setOpen: (_state: boolean) => void;
 	};
-}> = (props) => {
+}
+
+const ViewUserLoginsDrawer: Component<ViewUserLoginsPanelProps> = (props) => {
 	// ---------------------------------
 	// Render
 	return (
-		<Drawer.Root
-			open={props.state.open}
-			onOpenChange={props.state.setOpen}
-			side="bottom"
-		>
+		<Drawer.Root open={props.state.open} onOpenChange={props.state.setOpen}>
 			<Drawer.Header>
 				<Drawer.Title>{T()("panels.users.logins.title")}</Drawer.Title>
 				<Drawer.Description>
@@ -55,13 +42,7 @@ const ViewUserLoginsDrawer: Component<{
 				</Drawer.Description>
 			</Drawer.Header>
 			<Drawer.Body>
-				<ViewUserLoginsPanelContent
-					id={props.id}
-					state={{
-						open: props.state.open,
-						setOpen: props.state.setOpen,
-					}}
-				/>
+				<ViewUserLoginsPanelContent {...props} />
 			</Drawer.Body>
 			<Drawer.Footer>
 				<Drawer.Actions>
@@ -78,16 +59,12 @@ const ViewUserLoginsDrawer: Component<{
 	);
 };
 
-const ViewUserLoginsPanelContent: Component<{
-	id?: Accessor<number | undefined>;
-	state: {
-		open: boolean;
-		setOpen: (_state: boolean) => void;
-	};
-}> = (props) => {
+const ViewUserLoginsPanelContent: Component<ViewUserLoginsPanelProps> = (
+	props,
+) => {
 	// ---------------------------------
 	// Hooks
-	const loginsSearchParams = useQueryState({
+	const searchParams = useQueryState({
 		mode: "memory",
 		schema: {
 			filters: {
@@ -103,61 +80,38 @@ const ViewUserLoginsPanelContent: Component<{
 		},
 		singleSort: true,
 	});
-	const [filterSectionOpen, setFilterPanelOpen] = createSignal(false);
 
 	// ---------------------------------
 	// Memos
-	const canFetch = createMemo(() => {
-		return (
-			props.state.open && props.id !== undefined && loginsSearchParams.ready()
-		);
-	});
+	const canFetch = createMemo(
+		() => props.state.open && props.id() !== undefined && searchParams.ready(),
+	);
 
 	// ---------------------------------
 	// Queries
 	const userLogins = api.userLogins.useGetMultiple({
 		queryParams: {
-			queryString: loginsSearchParams.queryString,
+			queryString: searchParams.queryString,
 			location: {
-				userId: props.id as Accessor<number | undefined>,
+				userId: props.id,
 			},
 		},
 		enabled: canFetch,
 	});
-	const userLoginsList = useScopedListState(userLogins, () => props.id);
+	const userLoginsList = useScopedListState(userLogins, props.id);
 
 	// ---------------------------------
 	// Render
 	return (
-		<div class="flex flex-col h-full">
-			<Show when={props.id !== undefined}>
-				<div class="mb-4 flex gap-2.5 flex-wrap items-center justify-between">
-					<div class="flex gap-2.5">
-						<FilterToggle
-							open={filterSectionOpen()}
-							onOpenChange={setFilterPanelOpen}
-							queryState={loginsSearchParams}
-						/>
-						<QuerySort
-							sorts={[
-								{
-									label: T()("common.created.at"),
-									key: "createdAt",
-								},
-							]}
-							queryState={loginsSearchParams}
-						/>
-					</div>
-					<PerPageSelect
-						options={[5, 10, 20]}
-						queryState={loginsSearchParams}
-					/>
-				</div>
-				<FilterPanel
-					open={filterSectionOpen()}
-					onOpenChange={setFilterPanelOpen}
-					subject={T()("panels.users.logins.title")}
-					fields={[
+		<div class="flex h-full flex-col">
+			<Show when={props.id() !== undefined}>
+				<QueryToolbar
+					queryState={searchParams}
+					padding="none"
+					class="mb-4"
+					search="ipAddress"
+					filterSubject={T()("panels.users.logins.title")}
+					filterFields={[
 						{
 							label: T()("common.auth.method"),
 							key: "authMethod",
@@ -179,48 +133,50 @@ const ViewUserLoginsPanelContent: Component<{
 							type: "datetime",
 						},
 					]}
-					queryState={loginsSearchParams}
-					embedded={true}
+					sorts={[
+						{
+							label: T()("common.created.at"),
+							key: "createdAt",
+						},
+					]}
 				/>
 				<QueryBoundary
 					error={userLogins.isLoadingError}
+					onRetry={() => userLogins.refetch()}
 					empty={userLogins.data?.data.length === 0}
-					queryState={loginsSearchParams}
+					queryState={searchParams}
 					emptyFallback={
 						<EmptyState
 							title={T()("empty.states.user.logins.title")}
 							description={T()("empty.states.user.logins.description")}
 						/>
 					}
-					class={classnames(
-						"flex-1 h-full",
-						"bg-card border border-border rounded-md",
-					)}
+					appearance="panel"
 				>
 					<Table.Root
 						id="user.logins"
 						rowCount={userLogins.data?.data.length || 0}
-						queryState={loginsSearchParams}
+						queryState={searchParams}
 						columns={[
 							{
 								label: T()("common.auth.method"),
 								key: "authMethod",
-								icon: <TbOutlineShield />,
+								icon: TbOutlineShield,
 							},
 							{
 								label: T()("common.ip.address"),
 								key: "ipAddress",
-								icon: <TbOutlineWorld />,
+								icon: TbOutlineWorld,
 							},
 							{
 								label: T()("users.agent"),
 								key: "userAgent",
-								icon: <TbOutlineLetterT />,
+								icon: TbOutlineLetterT,
 							},
 							{
 								label: T()("common.created.at"),
 								key: "createdAt",
-								icon: <TbOutlineCalendar />,
+								icon: TbOutlineCalendar,
 								sortable: true,
 							},
 						]}
@@ -233,13 +189,15 @@ const ViewUserLoginsPanelContent: Component<{
 							{(login, i) => <UserLoginTableRow index={i} login={login()} />}
 						</For>
 					</Table.Root>
+					<Pagination
+						perPage={[5, 10, 20]}
+						queryState={searchParams}
+						pagination={userLogins.data?.pagination}
+						loading={userLoginsList.loading()}
+						padding="sm"
+						class="mt-auto"
+					/>
 				</QueryBoundary>
-				<Pagination
-					queryState={loginsSearchParams}
-					pagination={userLogins.data?.pagination}
-					loading={userLoginsList.loading()}
-					variant="inline"
-				/>
 			</Show>
 		</div>
 	);

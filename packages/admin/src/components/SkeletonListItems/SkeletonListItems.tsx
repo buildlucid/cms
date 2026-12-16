@@ -17,7 +17,7 @@ const SkeletonListItems: Component<SkeletonListItemsProps> = (props) => {
 				<Show
 					when={props.lines === 2 && props.count !== 0}
 					fallback={
-						<li class="flex h-9 items-center gap-2.5 px-2">
+						<li class="flex h-10 items-center gap-3 px-2">
 							<span class="skeleton block size-4 shrink-0 rounded-full" />
 							<span class="skeleton block h-3.5 w-1/2" />
 						</li>

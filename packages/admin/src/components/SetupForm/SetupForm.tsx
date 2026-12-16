@@ -37,7 +37,6 @@ const SetupForm: Component = () => {
 				buttonFullWidth: true,
 				buttonSize: "lg",
 				submitSpacing: "lg",
-				disableErrorMessage: true,
 			}}
 			onSubmit={() => {
 				void captcha.submit((captchaToken) =>
@@ -53,10 +52,11 @@ const SetupForm: Component = () => {
 				);
 			}}
 		>
-			<div class="grid grid-cols-2 gap-4">
+			<div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
 				<InsetLabelInput
 					id="firstName"
 					name="firstName"
+					autoComplete="given-name"
 					type="text"
 					value={firstName()}
 					onChange={setFirstName}
@@ -69,6 +69,7 @@ const SetupForm: Component = () => {
 				<InsetLabelInput
 					id="lastName"
 					name="lastName"
+					autoComplete="family-name"
 					type="text"
 					value={lastName()}
 					onChange={setLastName}
@@ -81,6 +82,7 @@ const SetupForm: Component = () => {
 			<InsetLabelInput
 				id="username"
 				name="username"
+				autoComplete="username"
 				type="text"
 				value={username()}
 				onChange={setUsername}

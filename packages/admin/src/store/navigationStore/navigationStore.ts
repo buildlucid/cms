@@ -1,20 +1,20 @@
-import { createStore } from "solid-js";
+import { createSignal } from "solid-js";
+import userPreferencesStore from "@/store/userPreferencesStore/userPreferencesStore";
 
-type NavigationStoreT = {
-	/**
-	 * Hides the desktop sidebar column, revealing it as an overlay. The owning page must restore it on
-	 * cleanup.
-	 */
-	tucked: boolean;
-};
-
-const [get, set] = createStore<NavigationStoreT>({
-	tucked: false,
-});
+//* Preview always uses the rail without overwriting the browser's saved sidebar size.
+const [previewing, setPreviewing] = createSignal(false);
+const collapsed = () =>
+	previewing() ||
+	userPreferencesStore.getSectionOpen("navigation.sidebar") === false;
 
 const navigationStore = {
-	get,
-	set,
+	previewing,
+	setPreviewing,
+	collapsed,
+	toggle() {
+		if (previewing()) return;
+		userPreferencesStore.setSectionOpen("navigation.sidebar", collapsed());
+	},
 };
 
 export default navigationStore;

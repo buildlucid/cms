@@ -1,23 +1,23 @@
 @layer base {
 	@keyframes animation-enter {
-		0% {
+		from {
 			opacity: 0;
-			transform: translateY(10px);
+			transform: translateY(-6px);
 		}
-		100% {
+		to {
 			opacity: 1;
-			transform: translateY(0px);
+			transform: translateY(0);
 		}
 	}
 
 	@keyframes animation-leave {
-		0% {
+		from {
 			opacity: 1;
 			transform: translateY(0px);
 		}
-		100% {
+		to {
 			opacity: 0;
-			transform: translateY(10px);
+			transform: translateY(-4px);
 		}
 	}
 
@@ -40,7 +40,7 @@
 	@keyframes animation-check-in {
 		from {
 			opacity: 0;
-			scale: 0.5;
+			scale: 0.75;
 		}
 	}
 
@@ -78,17 +78,6 @@
 		}
 		100% {
 			transform: translateY(0px);
-			opacity: 1;
-		}
-	}
-
-	@keyframes animation-from-left {
-		0% {
-			transform: translateX(-5px);
-			opacity: 0;
-		}
-		100% {
-			transform: translateX(0px);
 			opacity: 1;
 		}
 	}
@@ -161,85 +150,22 @@
 	}
 
 	@keyframes animate-slide-from-right-in {
-		0% {
-			transform: translateX(100%);
-			opacity: 0;
-		}
-		100% {
-			transform: translateX(0%);
-			opacity: 1;
-		}
-	}
-
-	@keyframes animate-slide-from-right-out {
-		0% {
-			transform: translateX(0%);
-			opacity: 1;
-		}
-		100% {
-			transform: translateX(100%);
+		from {
+			transform: translateX(2rem);
 			opacity: 0;
 		}
 	}
 
 	@keyframes animate-slide-from-left-in {
-		0% {
-			transform: translateX(-100%);
-			opacity: 0;
-		}
-		100% {
-			transform: translateX(0%);
-			opacity: 1;
-		}
-	}
-
-	@keyframes animate-slide-from-left-out {
-		0% {
-			transform: translateX(0%);
-			opacity: 1;
-		}
-		100% {
-			transform: translateX(-100%);
+		from {
+			transform: translateX(-2rem);
 			opacity: 0;
 		}
 	}
 
 	@keyframes animate-slide-from-bottom-in {
-		0% {
-			transform: translateY(100%);
-			opacity: 0;
-		}
-		100% {
-			transform: translateY(0%);
-			opacity: 1;
-		}
-	}
-
-	@keyframes animate-slide-from-bottom-out {
-		0% {
-			transform: translateY(0%);
-			opacity: 1;
-		}
-		100% {
-			transform: translateY(100%);
-			opacity: 0;
-		}
-	}
-
-	@keyframes animate-overlay-show {
 		from {
-			opacity: 0;
-		}
-		to {
-			opacity: 1;
-		}
-	}
-
-	@keyframes animate-overlay-hide {
-		from {
-			opacity: 1;
-		}
-		to {
+			transform: translateY(2rem);
 			opacity: 0;
 		}
 	}
@@ -247,22 +173,7 @@
 	@keyframes animate-modal-show {
 		from {
 			opacity: 0;
-			transform: translateY(8px) scale(0.97);
-		}
-		to {
-			opacity: 1;
-			transform: translateY(0) scale(1);
-		}
-	}
-
-	@keyframes animate-modal-hide {
-		from {
-			opacity: 1;
-			transform: scale(1);
-		}
-		to {
-			opacity: 0;
-			transform: scale(0.98);
+			transform: translateY(4px) scale(0.985);
 		}
 	}
 

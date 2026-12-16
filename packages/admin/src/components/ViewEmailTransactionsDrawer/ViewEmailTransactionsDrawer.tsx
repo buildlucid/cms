@@ -1,28 +1,17 @@
-import classnames from "classnames";
 import {
 	TbOutlineCalendar,
 	TbOutlineMail,
 	TbOutlineMessageDots,
 	TbOutlineTag,
 } from "solid-icons/tb";
-import {
-	type Accessor,
-	type Component,
-	createMemo,
-	createSignal,
-	For,
-	Show,
-} from "solid-js";
+import { type Accessor, type Component, createMemo, For, Show } from "solid-js";
 import Button from "@/components/Button/Button";
 import Drawer from "@/components/Drawer/Drawer";
 import EmailTransactionTableRow from "@/components/EmailTransactionTableRow/EmailTransactionTableRow";
 import EmptyState from "@/components/EmptyState/EmptyState";
-import FilterPanel from "@/components/FilterPanel/FilterPanel";
-import FilterToggle from "@/components/FilterToggle/FilterToggle";
 import Pagination from "@/components/Pagination/Pagination";
-import PerPageSelect from "@/components/PerPageSelect/PerPageSelect";
 import QueryBoundary from "@/components/QueryBoundary/QueryBoundary";
-import QuerySort from "@/components/QuerySort/QuerySort";
+import QueryToolbar from "@/components/QueryToolbar/QueryToolbar";
 import Table from "@/components/Table/Table";
 import useQueryState, {
 	pagination,
@@ -47,11 +36,7 @@ const ViewEmailTransactionsDrawer: Component<
 	// ----------------------------------
 	// Render
 	return (
-		<Drawer.Root
-			open={props.state.open}
-			onOpenChange={props.state.setOpen}
-			side="bottom"
-		>
+		<Drawer.Root open={props.state.open} onOpenChange={props.state.setOpen}>
 			<Drawer.Header>
 				<Drawer.Title>{T()("panels.email.transactions.title")}</Drawer.Title>
 				<Drawer.Description>
@@ -98,7 +83,6 @@ const ViewEmailTransactionsPanelContent: Component<
 		},
 		singleSort: true,
 	});
-	const [filterSectionOpen, setFilterPanelOpen] = createSignal(false);
 
 	// ----------------------------------
 	// Memos
@@ -122,28 +106,13 @@ const ViewEmailTransactionsPanelContent: Component<
 	return (
 		<div class="flex h-full flex-col">
 			<Show when={props.id() !== undefined}>
-				<div class="mb-4 flex flex-wrap items-center justify-between gap-2.5">
-					<div class="flex gap-2.5">
-						<FilterToggle
-							open={filterSectionOpen()}
-							onOpenChange={setFilterPanelOpen}
-							queryState={searchParams}
-						/>
-						<QuerySort
-							sorts={[
-								{ label: T()("common.created.at"), key: "createdAt" },
-								{ label: T()("common.updated.at"), key: "updatedAt" },
-							]}
-							queryState={searchParams}
-						/>
-					</div>
-					<PerPageSelect options={[5, 10, 20]} queryState={searchParams} />
-				</div>
-				<FilterPanel
-					open={filterSectionOpen()}
-					onOpenChange={setFilterPanelOpen}
-					subject={T()("panels.email.transactions.title")}
-					fields={[
+				<QueryToolbar
+					queryState={searchParams}
+					padding="none"
+					class="mb-4"
+					search="message"
+					filterSubject={T()("panels.email.transactions.title")}
+					filterFields={[
 						{
 							label: T()("common.status"),
 							key: "deliveryStatus",
@@ -171,11 +140,14 @@ const ViewEmailTransactionsPanelContent: Component<
 							type: "datetime",
 						},
 					]}
-					queryState={searchParams}
-					embedded
+					sorts={[
+						{ label: T()("common.created.at"), key: "createdAt" },
+						{ label: T()("common.updated.at"), key: "updatedAt" },
+					]}
 				/>
 				<QueryBoundary
 					error={transactions.isLoadingError}
+					onRetry={() => transactions.refetch()}
 					empty={transactions.data?.data.length === 0}
 					emptyFallback={
 						<EmptyState
@@ -183,10 +155,7 @@ const ViewEmailTransactionsPanelContent: Component<
 							description={T()("empty.states.email.transactions.description")}
 						/>
 					}
-					class={classnames(
-						"flex-1 h-full",
-						"rounded-md border border-border bg-card",
-					)}
+					appearance="panel"
 				>
 					<Table.Root
 						id="email.transactions"
@@ -196,28 +165,28 @@ const ViewEmailTransactionsPanelContent: Component<
 							{
 								label: T()("common.status"),
 								key: "status",
-								icon: <TbOutlineMail />,
+								icon: TbOutlineMail,
 							},
 							{
 								label: T()("common.adapter"),
 								key: "adapterKey",
-								icon: <TbOutlineTag />,
+								icon: TbOutlineTag,
 							},
 							{
 								label: T()("common.message"),
 								key: "message",
-								icon: <TbOutlineMessageDots />,
+								icon: TbOutlineMessageDots,
 							},
 							{
 								label: T()("common.created.at"),
 								key: "createdAt",
-								icon: <TbOutlineCalendar />,
+								icon: TbOutlineCalendar,
 								sortable: true,
 							},
 							{
 								label: T()("common.updated.at"),
 								key: "updatedAt",
-								icon: <TbOutlineCalendar />,
+								icon: TbOutlineCalendar,
 								sortable: true,
 							},
 						]}
@@ -235,13 +204,15 @@ const ViewEmailTransactionsPanelContent: Component<
 							)}
 						</For>
 					</Table.Root>
+					<Pagination
+						perPage={[5, 10, 20]}
+						queryState={searchParams}
+						pagination={transactions.data?.pagination}
+						loading={transactionsList.loading()}
+						padding="sm"
+						class="mt-auto"
+					/>
 				</QueryBoundary>
-				<Pagination
-					queryState={searchParams}
-					pagination={transactions.data?.pagination}
-					loading={transactionsList.loading()}
-					variant="inline"
-				/>
 			</Show>
 		</div>
 	);

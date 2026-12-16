@@ -1,3 +1,4 @@
+import classNames from "classnames";
 import {
 	createEffect,
 	createSignal,
@@ -10,6 +11,7 @@ import FullPageLoading from "@/components/FullPageLoading/FullPageLoading";
 import ReauthenticateModal from "@/components/ReauthenticateModal/ReauthenticateModal";
 import UpdatePasswordModal from "@/components/UpdatePasswordModal/UpdatePasswordModal";
 import useGetAuthenticatedUser from "@/services/api/account/useGetAuthenticatedUser";
+import navigationStore from "@/store/navigationStore/navigationStore";
 import userPreferencesStore from "@/store/userPreferencesStore/userPreferencesStore";
 import {
 	getLocale,
@@ -75,10 +77,13 @@ const AuthenticatedRoutes: ParentComponent = (props) => {
 				//* sketches the navigation shell. Translations may not be ready, so FullPageLoading carries the only label
 				<div class="grid min-h-screen grid-cols-1 md:grid-cols-main-layout">
 					<aside
-						class="hidden md:flex w-sidebar flex-col gap-1 bg-sidebar px-4 pt-6"
+						class={classNames(
+							"hidden flex-col gap-1 bg-sidebar pt-6 md:flex",
+							navigationStore.collapsed() ? "w-rail px-2.5" : "w-sidebar px-4",
+						)}
 						aria-hidden="true"
 					>
-						<span class="skeleton ms-2 block h-8 w-24" />
+						<span class="skeleton block h-8 w-full max-w-24" />
 						<span class="skeleton mt-4 mb-6 block h-9 w-full" />
 						<Repeat count={6}>
 							{() => <span class="skeleton block h-8 w-full" />}

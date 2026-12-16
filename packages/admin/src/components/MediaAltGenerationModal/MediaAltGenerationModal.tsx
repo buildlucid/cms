@@ -11,15 +11,14 @@ import {
 	Show,
 	untrack,
 } from "solid-js";
+import AiGenerationDialog from "@/components/AiGenerationDialog/AiGenerationDialog";
 import AiGenerationHistory, {
 	type AiGenerationHistoryItem,
 } from "@/components/AiGenerationHistory/AiGenerationHistory";
 import Button from "@/components/Button/Button";
 import { FormLabel } from "@/components/FormLabel/FormLabel";
-import Modal from "@/components/Modal/Modal";
 import Pill from "@/components/Pill/Pill";
 import Textarea from "@/components/Textarea/Textarea";
-import Tooltip from "@/components/Tooltip/Tooltip";
 import api from "@/services/api";
 import aiModalsStore, {
 	type MediaAltGenerationTarget,
@@ -32,6 +31,7 @@ import {
 } from "@/utils/ai-generated-content";
 import { prepareAiImage } from "@/utils/ai-image";
 import { LucidError } from "@/utils/error-handling";
+import { createFilePreviewUrl } from "@/utils/file-preview";
 import spawnToast from "@/utils/spawn-toast";
 import { getDefaultTranslationLocale } from "@/utils/translation-helpers";
 
@@ -68,13 +68,9 @@ const MediaAltGenerationModalContent: Component<{
 		onAccept: () => void | Promise<void>;
 		onClose: () => void;
 		onSelect: (_id: string) => void;
-		onToggleLocale: (_localeCode: string | null | null) => void;
-		onEdit: (
-			_id: string,
-			_localeCode: string | null | null,
-			_value: string,
-		) => void;
-		onRevert: (_id: string, _localeCode: string | null | null) => void;
+		onToggleLocale: (_localeCode: string | null) => void;
+		onEdit: (_id: string, _localeCode: string | null, _value: string) => void;
+		onRevert: (_id: string, _localeCode: string | null) => void;
 	};
 }> = (props) => {
 	// -----------------------------
@@ -118,7 +114,6 @@ const MediaAltGenerationModalContent: Component<{
 			props.selectedLocales.includes(locale.code),
 		),
 	);
-	const hasResponse = createMemo(() => props.generations.length > 0);
 	const isEdited = (
 		generation: MediaAltGenerationCandidate,
 		localeCode: string | null,
@@ -142,18 +137,24 @@ const MediaAltGenerationModalContent: Component<{
 		{
 			id: CURRENT_ALT_ID,
 			label: T()("ai.media.alt.generate.history.current"),
-			meta: T()("ai.media.alt.generate.response.locale.count", {
-				count: outputLocaleCount(currentOutput()),
-				total: outputLocales().length,
-			}),
+			meta:
+				props.locales.length <= 1
+					? undefined
+					: T()("ai.media.alt.generate.response.locale.count", {
+							count: outputLocaleCount(currentOutput()),
+							total: outputLocales().length,
+						}),
 		},
 		...props.generations.map((generation, index) => ({
 			id: generation.id,
 			label: generationLabel(index),
-			meta: T()("ai.media.alt.generate.response.locale.count", {
-				count: outputLocaleCount(generation.output),
-				total: outputLocales().length,
-			}),
+			meta:
+				props.locales.length <= 1
+					? undefined
+					: T()("ai.media.alt.generate.response.locale.count", {
+							count: outputLocaleCount(generation.output),
+							total: outputLocales().length,
+						}),
 		})),
 	]);
 	// -----------------------------
@@ -164,7 +165,12 @@ const MediaAltGenerationModalContent: Component<{
 	};
 	const generate = (event?: SubmitEvent) => {
 		event?.preventDefault();
-		if (props.selectedLocales.length === 0) return;
+		if (
+			props.isLoading ||
+			props.isApplying ||
+			props.selectedLocales.length === 0
+		)
+			return;
 
 		const trimmedInstructions = instructions().trim();
 		void props.callbacks.onGenerate({
@@ -185,16 +191,14 @@ const MediaAltGenerationModalContent: Component<{
 	// -----------------------------
 	// Render
 	return (
-		<Modal.Root open={props.state.open} onOpenChange={setOpen} size="lg">
-			<Modal.Title class="sr-only">
-				{T()("ai.media.alt.generate.modal.title")}
-			</Modal.Title>
-			<div class="grid min-w-0 w-full items-stretch gap-0 md:grid-cols-[minmax(24rem,0.5fr)_minmax(0,1fr)]">
-				<form
-					class="flex min-h-130 min-w-0 flex-col gap-4 border-b border-border bg-card p-4 md:border-r md:border-b-0 md:p-6"
-					onSubmit={generate}
-				>
-					<div class="rectangle-background relative flex min-h-64 min-w-0 flex-1 items-center justify-center overflow-hidden rounded-md border border-border bg-background">
+		<AiGenerationDialog
+			open={props.state.open}
+			onOpenChange={setOpen}
+			title={T()("ai.media.alt.generate.modal.title")}
+			error={props.error}
+			form={
+				<form class="flex min-w-0 flex-col gap-4" onSubmit={generate}>
+					<div class="rectangle-background relative flex h-32 min-w-0 md:h-60 items-center justify-center overflow-hidden rounded-md border border-border bg-background">
 						<Show
 							when={props.imageUrl}
 							fallback={
@@ -216,6 +220,7 @@ const MediaAltGenerationModalContent: Component<{
 						<div class="min-w-0">
 							<FormLabel
 								id="ai-media-alt-generation-locales"
+								group
 								label={T()("ai.media.alt.generate.locales.label")}
 								theme="basic"
 								rightSlot={
@@ -226,7 +231,11 @@ const MediaAltGenerationModalContent: Component<{
 									</span>
 								}
 							/>
-							<div class="flex min-w-0 flex-wrap gap-2">
+							<div
+								role="group"
+								aria-labelledby="ai-media-alt-generation-locales-label"
+								class="flex min-w-0 flex-wrap gap-2"
+							>
 								<For each={props.locales}>
 									{(locale) => {
 										const selected = createMemo(() =>
@@ -257,8 +266,14 @@ const MediaAltGenerationModalContent: Component<{
 							name="ai-media-alt-generation-instructions"
 							value={instructions()}
 							onChange={setInstructions}
-							onKeyUp={(event) => {
-								if ((event.metaKey || event.ctrlKey) && event.key === "Enter") {
+							onKeyDown={(event) => {
+								if (
+									!event.isComposing &&
+									(event.metaKey || event.ctrlKey) &&
+									event.key === "Enter"
+								) {
+									event.preventDefault();
+									if (event.repeat) return;
 									generate();
 								}
 							}}
@@ -266,22 +281,15 @@ const MediaAltGenerationModalContent: Component<{
 							placeholder={T()(
 								"ai.media.alt.generate.instructions.placeholder",
 							)}
-							rows={5}
+							rows={3}
 						/>
-						<Show when={props.error}>
-							{(error) => (
-								<div class="mt-3 min-w-0 rounded-md border border-danger-low-border bg-danger-low p-3">
-									<p class="text-sm text-danger-low-foreground">{error()}</p>
-								</div>
-							)}
-						</Show>
 					</div>
 					<div class="mt-auto">
 						<Button
 							type="submit"
 							variant="secondary"
 							size="md"
-							class="w-full min-w-0! gap-2"
+							class="w-full"
 							loading={props.isLoading}
 							disabled={
 								props.selectedLocales.length === 0 ||
@@ -289,159 +297,119 @@ const MediaAltGenerationModalContent: Component<{
 								props.isApplying
 							}
 						>
-							<TbOutlineSend size={12} aria-hidden="true" />
+							<TbOutlineSend size={14} aria-hidden="true" />
 							{T()("ai.media.alt.generate.modal.generate")}
 						</Button>
 					</div>
 				</form>
-				<div class="dotted-background relative flex max-h-[min(86vh,820px)] min-h-130 min-w-0 flex-col self-stretch overflow-hidden px-4 md:px-6">
-					<div class="relative min-h-0 min-w-0 flex-1">
-						<div class="relative z-10 flex h-full min-h-0 min-w-0 flex-col gap-3 md:grid md:grid-cols-[116px_minmax(0,1fr)] md:gap-4">
-							<AiGenerationHistory
-								id="ai-media-alt-generation-history"
-								items={historyItems()}
-								activeItemId={props.selectedGenerationId}
-								onSelect={props.callbacks.onSelect}
-								loading={props.isLoading}
-								loadingLabel={T()("ai.media.alt.generate.history.generating")}
-								loadingMeta={T()(
-									"ai.media.alt.generate.history.generating.meta",
-								)}
-							/>
-							<div class="min-h-0 min-w-0 flex-1 space-y-3 overflow-y-auto pt-0 pr-1 pb-0 md:py-6">
-								<div class="min-w-0 space-y-3">
-									<For each={visibleLocales()}>
-										{(locale) => {
-											const editableGeneration = createMemo(() => {
-												if (currentSelected()) return undefined;
-												return activeGeneration();
-											});
-											const canRevert = createMemo(() => {
-												const generation = editableGeneration();
-												if (!generation) return false;
-												return isEdited(generation, locale.code);
-											});
-											const value = createMemo(
-												() => activeOutput().get(locale.code) ?? "",
-											);
-											const fieldId = createMemo(
-												() =>
-													`ai-media-alt-generation-${props.selectedGenerationId ?? CURRENT_ALT_ID}-${locale.code}`,
-											);
-
-											return (
-												<div class="min-w-0 overflow-hidden rounded-lg border border-border bg-background">
-													<div class="flex min-w-0 items-center justify-between gap-3 border-b border-border px-3 py-2.5">
-														<label
-															for={fieldId()}
-															class="min-w-0 truncate text-sm font-medium text-body"
-														>
-															{localeLabel(locale)}
-														</label>
-														<Show when={canRevert()}>
-															<Tooltip
-																type="button"
-																class="flex h-5 w-5 shrink-0 items-center justify-center rounded-md text-muted transition-colors hover:bg-input hover:text-title focus-ring"
-																content={T()(
-																	"ai.media.alt.generate.response.revert",
-																)}
-																aria-label={T()(
-																	"ai.media.alt.generate.response.revert",
-																)}
-																onClick={() => {
-																	const generation = editableGeneration();
-																	if (!generation) return;
-
-																	props.callbacks.onRevert(
-																		generation.id,
-																		locale.code,
-																	);
-																}}
-															>
-																<TbOutlineRotate size={12} aria-hidden="true" />
-															</Tooltip>
-														</Show>
-													</div>
-													<div class="p-3">
-														<Textarea
-															id={fieldId()}
-															name={fieldId()}
-															value={value()}
-															onChange={(nextValue) => {
-																const draftId = activeDraftId();
-																if (!draftId) return;
-
-																props.callbacks.onEdit(
-																	draftId,
-																	locale.code,
-																	nextValue,
-																);
-															}}
-															rows={2}
-														/>
-													</div>
-												</div>
-											);
-										}}
-									</For>
-								</div>
-							</div>
+			}
+			history={
+				<AiGenerationHistory
+					id="ai-media-alt-generation-history"
+					items={historyItems()}
+					activeItemId={props.selectedGenerationId}
+					onSelect={props.callbacks.onSelect}
+					loading={props.isLoading}
+					disabled={props.isLoading || props.isApplying}
+					loadingLabel={T()("ai.media.alt.generate.history.generating")}
+					loadingMeta={T()("ai.media.alt.generate.history.generating.meta")}
+				/>
+			}
+			selectedId={props.selectedGenerationId}
+			action={
+				<Button
+					onClick={() => void props.callbacks.onAccept()}
+					loading={props.isApplying}
+					disabled={props.selectedLocales.length === 0 || props.isLoading}
+				>
+					{T()("ai.media.alt.generate.modal.accept")}
+				</Button>
+			}
+		>
+			<Show
+				when={!props.isLoading}
+				fallback={
+					<div
+						role="status"
+						class="flex min-h-40 flex-col items-center justify-center gap-3 text-center md:h-full"
+					>
+						<span
+							class="ai-action-button__surface flex h-11 min-w-11 items-center justify-center rounded-md border border-border text-primary"
+							data-loading="true"
+						>
+							<TbOutlineWand size={16} aria-hidden="true" />
+						</span>
+						<div class="min-w-0 max-w-60">
+							<p class="text-sm font-semibold text-title">
+								{T()("ai.media.alt.generate.loading")}
+							</p>
+							<p class="mt-1 text-sm leading-5 text-body">
+								{T()("ai.media.alt.generate.response.generating.description")}
+							</p>
 						</div>
-						<Show when={props.isLoading}>
-							<div class="absolute inset-0 z-20 flex items-center justify-center bg-background/70 p-6 backdrop-blur-sm">
-								<div class="flex min-w-0 max-w-xs flex-col items-center gap-3 text-center">
-									<span
-										class="ai-action-button__surface flex h-11 min-w-11 items-center justify-center rounded-md border border-border text-primary"
-										data-loading="true"
-									>
-										<TbOutlineWand size={16} aria-hidden="true" />
-									</span>
-									<div class="min-w-0 max-w-60">
-										<p class="text-sm font-semibold text-title">
-											{T()("ai.media.alt.generate.loading")}
-										</p>
-										<p class="mt-1 text-sm leading-5 text-body">
-											{T()(
-												"ai.media.alt.generate.response.generating.description",
-											)}
-										</p>
-									</div>
-								</div>
-							</div>
-						</Show>
 					</div>
-					<div class="relative z-10 -mx-4 flex shrink-0 flex-wrap items-center justify-end gap-3 border-t border-border bg-card/95 p-6 backdrop-blur-sm md:-mx-6">
-						<div class="flex shrink-0 items-center gap-3">
-							<Button
-								type="button"
-								variant="outline"
-								size="md"
-								onClick={() => setOpen(false)}
-							>
-								{T()("common.cancel")}
-							</Button>
-							<Show when={hasResponse() || currentSelected()}>
-								<Button
-									type="button"
-									variant="primary"
-									size="md"
-									onClick={() => {
-										void props.callbacks.onAccept();
-									}}
-									disabled={
-										props.selectedLocales.length === 0 ||
-										props.isLoading ||
-										props.isApplying
+				}
+			>
+				<div class="space-y-4 p-1">
+					<For each={visibleLocales()}>
+						{(locale) => {
+							const editableGeneration = createMemo(() => {
+								if (currentSelected()) return undefined;
+								return activeGeneration();
+							});
+							const canRevert = createMemo(() => {
+								const generation = editableGeneration();
+								if (!generation) return false;
+								return isEdited(generation, locale.code);
+							});
+							const value = createMemo(
+								() => activeOutput().get(locale.code) ?? "",
+							);
+							const fieldId = createMemo(
+								() =>
+									`ai-media-alt-generation-${props.selectedGenerationId ?? CURRENT_ALT_ID}-${locale.code}`,
+							);
+
+							return (
+								<Textarea
+									id={fieldId()}
+									name={fieldId()}
+									label={localeLabel(locale)}
+									labelEnd={
+										<Show when={canRevert()}>
+											<Button
+												variant="ghost"
+												shape="square"
+												size="xs"
+												class="-my-0.5 pointer-coarse:-my-1"
+												tooltip={T()("ai.media.alt.generate.response.revert")}
+												onClick={() => {
+													const generation = editableGeneration();
+													if (!generation) return;
+													document.getElementById(fieldId())?.focus();
+
+													props.callbacks.onRevert(generation.id, locale.code);
+												}}
+											>
+												<TbOutlineRotate size={14} aria-hidden="true" />
+											</Button>
+										</Show>
 									}
-								>
-									{T()("ai.media.alt.generate.modal.accept")}
-								</Button>
-							</Show>
-						</div>
-					</div>
+									value={value()}
+									onChange={(nextValue) => {
+										const draftId = activeDraftId();
+										if (!draftId) return;
+
+										props.callbacks.onEdit(draftId, locale.code, nextValue);
+									}}
+									rows={2}
+								/>
+							);
+						}}
+					</For>
 				</div>
-			</div>
-		</Modal.Root>
+			</Show>
+		</AiGenerationDialog>
 	);
 };
 
@@ -478,14 +446,11 @@ const MediaAltGenerationModal: Component = () => {
 	const target = createMemo(() => modal()?.data.target);
 	const targetId = createMemo(() => modal()?.data.targetId);
 	const isOpen = createMemo(() => modal() !== undefined);
-	//* Revoke the file URL when the file changes or the modal unmounts.
 	const previewUrl = createMemo(() => {
 		const source = target()?.image();
 		if (!source?.file) return source?.url ?? undefined;
 
-		const url = URL.createObjectURL(source.file);
-		onCleanup(() => URL.revokeObjectURL(url));
-		return url;
+		return createFilePreviewUrl(source.file);
 	});
 	const isLoading = createMemo(() => generateAlt.action.isPending);
 	const responseError = createMemo(() => {
@@ -594,7 +559,6 @@ const MediaAltGenerationModal: Component = () => {
 			const media = requestTarget.media();
 			const response = await generateAlt.action.mutate({
 				signal: abortController.signal,
-				shouldToast: () => aiModalsStore.isOpen("mediaAltGeneration"),
 				body: {
 					sessionId,
 					instructions: values.instructions,

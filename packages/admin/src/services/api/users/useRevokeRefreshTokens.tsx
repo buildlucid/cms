@@ -29,7 +29,6 @@ const useRevokeRefreshTokens = (props?: UseRevokeRefreshTokensProps) => {
 		mutationFn: revokeRefreshTokensReq,
 		getSuccessToast: () => ({
 			title: T()("toasts.users.revoke.sessions.title"),
-			message: T()("toasts.users.revoke.sessions.message"),
 		}),
 		invalidates: [
 			queryKeys.users.list(),

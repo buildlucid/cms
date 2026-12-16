@@ -9,22 +9,20 @@ const AuthShell: Component<{
 	// ----------------------------------------
 	// Render
 	return (
-		<div class="min-h-screen flex bg-sidebar">
-			<div class="px-2 pt-2 sm:px-4 sm:pt-4 grow">
-				<div class="bg-background border border-border border-b-0 blur-background grow min-h-[calc(100vh-8px)] sm:min-h-[calc(100vh-16px)] flex items-center justify-center rounded-t-2xl">
-					<div
-						class={classNames("m-auto w-full grow", {
-							"max-w-150 px-6 py-16 sm:px-10 sm:py-20":
-								props.width === "auth" || props.width === undefined,
-							"max-w-205 px-4 py-10 sm:px-8 sm:py-16":
-								props.width === "consent",
-							"max-w-none px-5 py-10 sm:px-8": props.width === "wide",
-						})}
-					>
-						{props.children}
-					</div>
+		<div class="flex min-h-dvh bg-sidebar p-2 md:p-4">
+			<main class="blur-background flex min-w-0 grow items-center justify-center rounded-xl border border-line bg-background">
+				<div
+					class={classNames(
+						"mx-auto w-full min-w-0 px-4 py-8 sm:px-8 sm:py-12",
+						{
+							"max-w-md": props.width === "auth" || props.width === undefined,
+							"max-w-205": props.width === "consent",
+						},
+					)}
+				>
+					{props.children}
 				</div>
-			</div>
+			</main>
 		</div>
 	);
 };

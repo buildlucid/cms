@@ -1,6 +1,6 @@
 import { browserSupportsWebAuthn } from "@simplewebauthn/browser";
 import { useNavigate } from "@solidjs/router";
-import { TbOutlineAlertTriangle, TbOutlineMail } from "solid-icons/tb";
+import { TbOutlineMail } from "solid-icons/tb";
 import {
 	type Component,
 	createEffect,
@@ -12,15 +12,15 @@ import {
 	Show,
 	Switch,
 } from "solid-js";
+import AuthHeading from "@/components/AuthShell/parts/AuthHeading";
+import AuthLoadError from "@/components/AuthShell/parts/AuthLoadError";
 import AuthSkeleton from "@/components/AuthSkeleton/AuthSkeleton";
-import ErrorState from "@/components/ErrorState/ErrorState";
 import Link from "@/components/Link/Link";
 import LoginForm from "@/components/LoginForm/LoginForm";
 import MagicLinkRequestForm from "@/components/MagicLinkRequestForm/MagicLinkRequestForm";
 import OrDivider from "@/components/OrDivider/OrDivider";
 import PasskeyButton from "@/components/PasskeyButton/PasskeyButton";
 import ProviderButton from "@/components/ProviderButton/ProviderButton";
-import ThemeLogoIcon from "@/components/ThemeLogoIcon/ThemeLogoIcon";
 import constants from "@/constants";
 import type { MagicLinkPageState } from "@/containers/MagicLinkPage/MagicLinkPage";
 import { usePageTitle } from "@/hooks/usePageTitle/usePageTitle";
@@ -49,6 +49,7 @@ const LoginPage: Component = () => {
 		queryParams: {},
 	});
 	const providers = useGetAuthProviders({
+		displayErrorToast: false,
 		queryParams: {},
 	});
 	//* pages with captcha forms wait for its settings, so the widget's space is there from the first paint
@@ -152,19 +153,18 @@ const LoginPage: Component = () => {
 				<AuthSkeleton fields={2} />
 			</Match>
 			<Match when={isError()}>
-				<ErrorState
-					icon={<TbOutlineAlertTriangle />}
-					title={T()("errors.generic.title")}
-					description={T()("errors.generic.message")}
+				<AuthLoadError
+					onRetry={() => {
+						if (setupRequired.isError) void setupRequired.refetch();
+						if (providers.isError) void providers.refetch();
+					}}
 				/>
 			</Match>
 			<Match when={isSuccess()}>
-				<ThemeLogoIcon class="h-8 mx-auto mb-6" />
-				<h1 class="mb-1 text-center">{T()("routes.auth.login.title")}</h1>
-				<p class="text-center max-w-sm mx-auto">
+				<AuthHeading title={T()("routes.auth.login.title")}>
 					{T()("routes.auth.login.description")}
-				</p>
-				<div class="my-10">
+				</AuthHeading>
+				<div class="mb-6 last:mb-0">
 					<Switch>
 						<Match when={passwordEnabled()}>
 							<LoginForm
@@ -186,11 +186,11 @@ const LoginPage: Component = () => {
 				</div>
 
 				<Show when={showAlternatives()}>
-					<div class="my-8">
+					<div class="mt-6">
 						<Show when={passwordEnabled() || magicLinkEnabled()}>
-							<OrDivider class="my-8" />
+							<OrDivider class="my-6" />
 						</Show>
-						<div class="flex flex-col gap-4 items-center">
+						<div class="flex flex-col items-center gap-3">
 							<Show when={passkeysEnabled()}>
 								<PasskeyButton
 									label={T()("auth.passkey.option")}
@@ -205,7 +205,7 @@ const LoginPage: Component = () => {
 									class="w-full"
 									href={`/admin/magic-link${location.search}`}
 								>
-									<TbOutlineMail class="size-4 mr-3" />
+									<TbOutlineMail class="size-4" />
 									{T()("auth.magic.link.option")}
 								</Link>
 							</Show>

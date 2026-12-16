@@ -2,7 +2,6 @@ import { Dialog } from "@kobalte/core/dialog";
 import type { JSX } from "@solidjs/web";
 import type { Locale } from "@types";
 import classNames from "classnames";
-import { TbOutlineAlertTriangle } from "solid-icons/tb";
 import {
 	type Accessor,
 	type Component,
@@ -15,12 +14,18 @@ import {
 	untrack,
 	useContext,
 } from "solid-js";
+import Button from "@/components/Button/Button";
 import ErrorState from "@/components/ErrorState/ErrorState";
 import Skeleton from "@/components/Skeleton/Skeleton";
+import {
+	preventDialogDismiss,
+	useDialogFocus,
+} from "@/hooks/useDialogFocus/useDialogFocus";
 import { useInterfaceDirection } from "@/hooks/useInterfaceDirection/useInterfaceDirection";
 import { LayerContext } from "@/hooks/useLayer/useLayer";
 import { usePageScrollPin } from "@/hooks/usePageScrollPin/usePageScrollPin";
 import contentLocaleStore from "@/store/contentLocaleStore/contentLocaleStore";
+import T from "@/translations";
 import {
 	DrawerContext,
 	DrawerNestingContext,
@@ -36,6 +41,8 @@ export type DrawerPadding = "sm" | "md";
 export interface DrawerRootProps {
 	open: boolean;
 	onOpenChange: (_open: boolean) => void;
+	/** Override which control receives focus when the drawer opens. */
+	onOpenAutoFocus?: (event: Event) => void;
 	/** @default "right" */
 	side?: DrawerSide;
 	/** `full` fills the full width or height, depending on the side. @default "md" */
@@ -65,8 +72,7 @@ export interface DrawerRootProps {
 export const DrawerRoot: Component<DrawerRootProps> = (props) => {
 	// ------------------------------
 	// State & Hooks
-	const [lastFocusedElement, setLastFocusedElement] =
-		createSignal<Element | null>(null);
+	const focus = useDialogFocus(props);
 	const [locale, setLocale] = createSignal<string | undefined>(undefined);
 	const [openChildren, setOpenChildren] = createSignal<Map<symbol, DrawerSide>>(
 		new Map(),
@@ -166,17 +172,13 @@ export const DrawerRoot: Component<DrawerRootProps> = (props) => {
 	);
 	onCleanup(() => parentDrawer?.setChildOpen(drawerId, false, side()));
 
-	let wasOpen = false;
 	createEffect(
 		() => (props.open ? { locale: defaultLocale() } : null),
 		(opened) => {
 			if (opened) {
-				if (!wasOpen) setLastFocusedElement(document.activeElement);
-				wasOpen = true;
 				setLocale(opened.locale);
 				return;
 			}
-			wasOpen = false;
 			untrack(() => props.onReset?.());
 		},
 	);
@@ -199,21 +201,18 @@ export const DrawerRoot: Component<DrawerRootProps> = (props) => {
 			<Dialog.Portal>
 				<Dialog.Overlay
 					data-drawer-overlay
-					class={classNames(
-						"fixed inset-0 animate-overlay-hide cursor-pointer data-expanded:animate-overlay-show",
-						{
-							"bg-overlay": stackLevel() === 0,
-							"bg-transparent": stackLevel() > 0,
-						},
-					)}
+					class={classNames("dialog-overlay cursor-pointer", {
+						"bg-overlay": stackLevel() === 0,
+						"bg-transparent": stackLevel() > 0,
+					})}
 					style={{ "z-index": zIndex() }}
 				/>
 				<div
 					class={classNames(
-						"fixed transition-transform duration-300 ease-emphasized",
+						"fixed transition-transform duration-200 ease-emphasized motion-reduce:transition-none",
 						{
-							"inset-4 flex justify-end": side() === "right",
-							"inset-x-4 bottom-0 flex items-end justify-center origin-bottom":
+							"inset-2 md:inset-4 flex justify-end": side() === "right",
+							"inset-x-2 md:inset-x-4 bottom-0 flex items-end justify-center origin-bottom":
 								side() === "bottom",
 							"top-5 [@media(min-height:500px)]:top-20 [@media(min-height:953px)]:top-56":
 								side() === "bottom" && props.size !== "full",
@@ -232,52 +231,45 @@ export const DrawerRoot: Component<DrawerRootProps> = (props) => {
 					<Dialog.Content
 						data-drawer-content
 						class={classNames(
-							"w-full relative flex flex-col scrollbar border border-border bg-background shadow-overlay outline-hidden overflow-y-auto",
+							"w-full relative flex flex-col scrollbar border border-border bg-background shadow-overlay outline-hidden overflow-y-auto data-closed:invisible",
 							{
 								"rounded-xl": side() === "right",
 								"max-w-200": side() === "right" && props.size !== "full",
-								"h-full rounded-t-xl animate-slide-from-bottom-out data-expanded:animate-slide-from-bottom-in":
+								"h-full rounded-t-xl data-expanded:animate-slide-from-bottom-in":
 									side() === "bottom",
-								"animate-slide-from-right-out data-expanded:animate-slide-from-right-in":
+								"data-expanded:animate-slide-from-right-in":
 									side() === "right" && interfaceDirection.isLtr(),
-								"animate-slide-from-left-out data-expanded:animate-slide-from-left-in":
+								"data-expanded:animate-slide-from-left-in":
 									side() === "right" && interfaceDirection.isRtl(),
 							},
 							props.class,
 						)}
-						onPointerDownOutside={(event) => {
-							const target = event.target as HTMLElement;
-							if (target.closest("[data-drawer-ignore]")) {
-								event.stopPropagation();
-								event.preventDefault();
-							}
-						}}
-						onCloseAutoFocus={() => {
-							let element = lastFocusedElement();
-							if (
-								!(element instanceof HTMLElement) ||
-								element instanceof HTMLBodyElement ||
-								!element.isConnected
-							) {
-								element = document.querySelector(
-									"button:not([tabindex='-1']), a:not([tabindex='-1'])",
-								);
-							}
-							if (element instanceof HTMLElement)
-								element.focus({ preventScroll: true });
-						}}
+						onPointerDownOutside={preventDialogDismiss}
+						onOpenAutoFocus={focus.onOpenAutoFocus}
+						onCloseAutoFocus={focus.onCloseAutoFocus}
+						aria-label={props.loading ? T()("common.loading") : props.error}
+						aria-busy={props.loading ? "true" : undefined}
 					>
 						<Switch>
-							<Match when={!props.open || props.loading}>
+							<Match when={props.open && props.loading}>
 								<Skeleton>
 									<span class="skeleton absolute inset-4 md:inset-5 rounded-xl" />
 								</Skeleton>
 							</Match>
-							<Match when={props.error}>
-								<div class="flex items-center h-full justify-center">
+							<Match when={props.open && props.error}>
+								<div class="flex min-h-full items-center justify-center">
 									<ErrorState
-										icon={<TbOutlineAlertTriangle />}
 										title={props.error}
+										actions={
+											<Button
+												variant="outline"
+												size="sm"
+												data-dialog-focus
+												onClick={close}
+											>
+												{T()("common.close")}
+											</Button>
+										}
 									/>
 								</div>
 							</Match>

@@ -115,7 +115,7 @@ const UpdatePasswordModal: Component<UpdatePasswordModalProps> = (props) => {
 					<ErrorMessage
 						theme="basic"
 						message={updateMe.errors()?.message}
-						classes="mt-4"
+						class="mt-4"
 					/>
 				</Modal.Body>
 				<Modal.Footer>

@@ -28,6 +28,7 @@ const DeleteRoleModal: Component<DeleteRoleProps> = (props) => {
 			onOpenChange={props.state.setOpen}
 			title={T()("modals.common.delete.role.title")}
 			description={T()("modals.common.delete.role.description")}
+			confirmLabel={T()("common.delete")}
 			loading={deleteRole.action.isPending}
 			error={deleteRole.errors()?.message}
 			onConfirm={() => {

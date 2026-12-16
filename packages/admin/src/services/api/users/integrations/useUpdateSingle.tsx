@@ -45,7 +45,6 @@ const bindUseUpdateSingle =
 				onSuccess: () => {
 					spawnToast({
 						title: T()("toasts.integrations.update.title"),
-						message: T()("toasts.integrations.update.message"),
 						status: "success",
 					});
 					props?.onSuccess?.();

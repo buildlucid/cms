@@ -5,6 +5,7 @@ import T from "@/translations";
 
 interface DeleteUserPermanentlyProps {
 	id: Accessor<number | undefined>;
+	onSuccess?: (_id: number) => void;
 	state: {
 		open: boolean;
 		setOpen: (_open: boolean) => void;
@@ -17,7 +18,8 @@ const DeleteUserPermanentlyModal: Component<DeleteUserPermanentlyProps> = (
 	// ----------------------------------------
 	// Mutations
 	const permaDelete = api.users.useDeleteSinglePermanently({
-		onSuccess: () => {
+		onSuccess: (id) => {
+			props.onSuccess?.(id);
 			props.state.setOpen(false);
 		},
 	});
@@ -30,13 +32,14 @@ const DeleteUserPermanentlyModal: Component<DeleteUserPermanentlyProps> = (
 			onOpenChange={props.state.setOpen}
 			title={T()("modals.common.delete.user.permanently.title")}
 			description={T()("modals.common.delete.user.permanently.description")}
+			confirmLabel={T()("actions.delete.permanently")}
 			loading={permaDelete.action.isPending}
 			error={permaDelete.errors()?.message}
 			onConfirm={() => {
 				const id = props.id();
 				if (!id) return console.error("No id provided");
 				permaDelete.action.mutate({
-					id: id,
+					id,
 				});
 			}}
 			onCancel={() => {

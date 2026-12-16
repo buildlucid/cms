@@ -1,3 +1,5 @@
+import { prefersReducedMotion } from "./motion";
+
 /** Resolves once an element matching the selector is in the document, or when the timeout passes. */
 const rendered = (selector: string, timeout: number) =>
 	new Promise<void>((resolve) => {
@@ -37,10 +39,7 @@ export const startViewTransition = (
 	update: () => void,
 	options: { ready: string; timeout?: number },
 ) => {
-	if (
-		!("startViewTransition" in document) ||
-		window.matchMedia("(prefers-reduced-motion: reduce)").matches
-	) {
+	if (!("startViewTransition" in document) || prefersReducedMotion()) {
 		update();
 		return;
 	}

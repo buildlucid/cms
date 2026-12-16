@@ -1,7 +1,6 @@
 import type { RequestDetails } from "@types";
 import { type Component, createEffect, createSignal, Show } from "solid-js";
 import Button from "@/components/Button/Button";
-import ErrorMessage from "@/components/ErrorMessage/ErrorMessage";
 import Modal from "@/components/Modal/Modal";
 import RequestScheduleFields from "@/components/RequestScheduleFields/RequestScheduleFields";
 import api from "@/services/api";
@@ -88,15 +87,13 @@ const RequestScheduleModal: Component<{
 						onChange={() => setInvalid(false)}
 					/>
 				</Modal.Body>
-				<Modal.Footer>
-					<ErrorMessage
-						theme="basic"
-						message={
-							invalid()
-								? T()("requests.schedule.future")
-								: update.errors()?.message
-						}
-					/>
+				<Modal.Footer
+					error={
+						invalid()
+							? T()("requests.schedule.future")
+							: update.errors()?.message
+					}
+				>
 					<Modal.Actions>
 						<Show when={props.request.scheduledAt}>
 							<Button

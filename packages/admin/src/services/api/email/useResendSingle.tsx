@@ -40,7 +40,6 @@ const useResendSingle = (props: UseResendSingleProps) => {
 		onSuccess: () => {
 			spawnToast({
 				title: T()("toasts.email.resent.title"),
-				message: T()("toasts.email.resent.message"),
 				status: "success",
 			});
 			props.onSuccess?.();

@@ -1,4 +1,7 @@
-import { type Component, Match, Switch } from "solid-js";
+import { type Component, Show } from "solid-js";
+import MissingValue, {
+	hasDisplayValue,
+} from "@/components/MissingValue/MissingValue";
 import Pill, { type PillProps } from "@/components/Pill/Pill";
 import TableCell from "@/components/Table/parts/TableCell";
 
@@ -8,6 +11,7 @@ export interface TablePillCellProps {
 	text?: string | number | null;
 	/** @default "neutral" */
 	variant?: PillProps["variant"];
+	dot?: boolean;
 	tooltip?: string;
 	class?: string;
 }
@@ -17,15 +21,12 @@ const TablePillCell: Component<TablePillCellProps> = (props) => {
 	// ----------------------------------
 	// Render
 	return (
-		<TableCell column={props.column} class={props.class}>
-			<Switch>
-				<Match when={props.text !== undefined}>
-					<Pill variant={props.variant || "neutral"} tooltip={props.tooltip}>
-						{props.text}
-					</Pill>
-				</Match>
-				<Match when={props.text === undefined}>{"-"}</Match>
-			</Switch>
+		<TableCell column={props.column} class={props.class} minWidth={false}>
+			<Show when={hasDisplayValue(props.text)} fallback={<MissingValue />}>
+				<Pill variant={props.variant} dot={props.dot} tooltip={props.tooltip}>
+					{props.text}
+				</Pill>
+			</Show>
 		</TableCell>
 	);
 };

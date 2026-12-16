@@ -120,9 +120,9 @@ const ShareLinkModal: Component<ShareLinkModalProps> = (props) => {
 							>
 								<Show
 									when={imageCopied()}
-									fallback={<TbOutlinePhoto class="mr-2 size-4" />}
+									fallback={<TbOutlinePhoto class="size-4" />}
 								>
-									<TbOutlineCheck class="mr-2 size-4" />
+									<TbOutlineCheck class="size-4" />
 								</Show>
 								{T()("common.copy.image")}
 							</Button>
@@ -134,12 +134,16 @@ const ShareLinkModal: Component<ShareLinkModalProps> = (props) => {
 							disabled={!props.url}
 							onClick={() => void downloadImage()}
 						>
-							<TbOutlineDownload class="mr-2 size-4" />
+							<TbOutlineDownload class="size-4" />
 							{T()("common.download")}
 						</Button>
 					</div>
 				</div>
-				<Copy.Input class="mt-3" value={props.url ?? ""} />
+				<Copy.Input
+					label={T()("common.url")}
+					class="mt-3"
+					value={props.url ?? ""}
+				/>
 				<Show when={props.share && canShare}>
 					<Button
 						type="button"
@@ -149,7 +153,7 @@ const ShareLinkModal: Component<ShareLinkModalProps> = (props) => {
 						disabled={!props.url}
 						onClick={() => void share()}
 					>
-						<TbOutlineShare class="mr-2 size-4" />
+						<TbOutlineShare class="size-4" />
 						{T()("common.share.via")}
 					</Button>
 				</Show>

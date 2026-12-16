@@ -154,7 +154,7 @@ const MediaPreview: Component<MediaPreviewProps> = (props) => {
 						</div>
 					</Match>
 					<Match when={props.media.type === "document"}>
-						<div class="relative z-10 w-full h-full flex justify-center items-center group-hover:scale-110 transition duration-100">
+						<div class="relative z-10 w-full h-full flex justify-center items-center motion-safe:group-hover:scale-110 motion-safe:transition-transform">
 							<Show
 								when={props.media.mimeType === "application/pdf"}
 								fallback={
@@ -166,7 +166,7 @@ const MediaPreview: Component<MediaPreviewProps> = (props) => {
 						</div>
 					</Match>
 					<Match when={props.media.type === "unknown"}>
-						<div class="relative z-10 w-full h-full flex justify-center items-center group-hover:scale-110 transition duration-100">
+						<div class="relative z-10 w-full h-full flex justify-center items-center motion-safe:group-hover:scale-110 motion-safe:transition-transform">
 							<TbOutlineFile size={40} class="text-icon opacity-40" />
 						</div>
 					</Match>

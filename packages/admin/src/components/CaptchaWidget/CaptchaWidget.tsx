@@ -63,14 +63,12 @@ const CaptchaWidget: Component<{
 				<ErrorMessage
 					theme="inline"
 					message={T()("captcha.unavailable")}
-					classes="w-full"
 					action={
 						<Button
 							type="button"
-							variant="ghost"
+							variant="toolbar"
 							size="sm"
 							shape="square"
-							class="text-danger-low-foreground! hover:bg-danger-low-border/60!"
 							onClick={props.captcha.retry}
 							aria-label={T()("common.try.again")}
 							tooltip={T()("common.try.again")}

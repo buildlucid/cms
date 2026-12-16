@@ -7,72 +7,55 @@ const parseDate = (date: string, localDateOnly?: boolean) => {
 	return new Date(date);
 };
 
-const browserLocale = () => {
-	const locale = globalThis.navigator?.language;
-	if (!locale) return "en-US";
-
-	const [supported] = Intl.DateTimeFormat.supportedLocalesOf([locale]);
-	return supported || "en-US";
+const createFormatters = (language: string) => {
+	const [locale = "en-US"] = Intl.DateTimeFormat.supportedLocalesOf([language]);
+	const date = { year: "numeric", month: "long", day: "numeric" } as const;
+	const time = { hour: "numeric", minute: "numeric" } as const;
+	return {
+		language,
+		date: new Intl.DateTimeFormat(locale, date),
+		time: new Intl.DateTimeFormat(locale, time),
+		full: new Intl.DateTimeFormat(locale, { ...date, ...time }),
+		compact: new Intl.DateTimeFormat(locale, {
+			day: "numeric",
+			month: "short",
+			...time,
+		}),
+		relative: new Intl.RelativeTimeFormat(locale, { numeric: "auto" }),
+	};
 };
 
-const formatDate = (
-	date?: string | null,
-	options?: {
-		includeTime?: boolean;
-		localDateOnly?: boolean;
-	},
-) => {
-	if (!date) return undefined;
-
-	const dateVal = parseDate(date, options?.localDateOnly);
-	if (Number.isNaN(dateVal.getTime())) return date;
-	const locale = browserLocale();
-
-	if (options?.includeTime) {
-		return dateVal.toLocaleString(locale, {
-			year: "numeric",
-			month: "long",
-			day: "numeric",
-			hour: "numeric",
-			minute: "numeric",
-		});
-	}
-
-	return dateVal.toLocaleDateString(locale, {
-		year: "numeric",
-		month: "long",
-		day: "numeric",
-	});
+//* A list can show several timestamps per row. Share their formatters until the browser language changes.
+let formatters: ReturnType<typeof createFormatters> | undefined;
+const getFormatters = () => {
+	const language = globalThis.navigator?.language || "en-US";
+	if (formatters?.language !== language)
+		formatters = createFormatters(language);
+	return formatters;
 };
 
-const formatFullDate = (
-	date?: string | null,
-	options?: {
-		includeTime?: boolean;
-		localDateOnly?: boolean;
-	},
-) => {
+interface DateOptions {
+	includeTime?: boolean;
+	localDateOnly?: boolean;
+}
+
+const formatDate = (date?: string | null, options?: DateOptions) => {
 	if (!date) return undefined;
+	const value = parseDate(date, options?.localDateOnly);
+	if (Number.isNaN(value.getTime())) return date;
+	const formats = getFormatters();
+	return (options?.includeTime ? formats.full : formats.date).format(value);
+};
 
-	const dateVal = parseDate(date, options?.localDateOnly);
-	if (Number.isNaN(dateVal.getTime())) return date;
-	const locale = browserLocale();
+const formatFullDate = (date?: string | null, options?: DateOptions) =>
+	formatDate(date, { ...options, includeTime: options?.includeTime ?? true });
 
-	if (options?.includeTime === false) {
-		return dateVal.toLocaleDateString(locale, {
-			year: "numeric",
-			month: "long",
-			day: "numeric",
-		});
-	}
-
-	return dateVal.toLocaleString(locale, {
-		year: "numeric",
-		month: "long",
-		day: "numeric",
-		hour: "numeric",
-		minute: "numeric",
-	});
+/** Local time for a timestamp already accompanied by its date. */
+const formatTime = (date?: string | null) => {
+	if (!date) return undefined;
+	const value = new Date(date);
+	if (Number.isNaN(value.getTime())) return undefined;
+	return getFormatters().time.format(value);
 };
 
 /** A compact timestamp: the time for today, otherwise the day, month and time. */
@@ -82,12 +65,8 @@ const formatTimestamp = (date?: string | null) => {
 	if (Number.isNaN(value.getTime())) return date;
 
 	const today = value.toDateString() === new Date().toDateString();
-	return value.toLocaleString(
-		browserLocale(),
-		today
-			? { hour: "numeric", minute: "2-digit" }
-			: { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" },
-	);
+	const formats = getFormatters();
+	return (today ? formats.time : formats.compact).format(value);
 };
 
 const DAY = 24 * 60 * 60;
@@ -106,9 +85,7 @@ const formatRelativeDate = (date?: string | null, now = Date.now()) => {
 	const value = new Date(date);
 	if (Number.isNaN(value.getTime())) return date;
 
-	const formatter = new Intl.RelativeTimeFormat(browserLocale(), {
-		numeric: "auto",
-	});
+	const formatter = getFormatters().relative;
 	const seconds = Math.round((value.getTime() - now) / 1000);
 	for (const [unit, size] of relativeUnits) {
 		if (Math.abs(seconds) >= size) {
@@ -145,6 +122,7 @@ const toDateInputValue = (utcDate?: string | null) => {
 const dateHelpers = {
 	formatDate,
 	formatFullDate,
+	formatTime,
 	formatTimestamp,
 	formatRelativeDate,
 	toDateInputValue,

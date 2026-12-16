@@ -1,6 +1,7 @@
 import { TbOutlineAlertTriangle } from "solid-icons/tb";
 import { type Component, Show } from "solid-js";
 import AgentReferenceRemoveButton from "@/components/AgentReferenceRemoveButton/AgentReferenceRemoveButton";
+import ProgressBar from "@/components/ProgressBar/ProgressBar";
 import T from "@/translations";
 import type { AgentUpload } from "@/utils/agent-references";
 
@@ -13,7 +14,7 @@ const AgentUploadFile: Component<{
 	return (
 		<div
 			class={[
-				"group relative w-24 rounded-lg border bg-card p-1 shadow-raised",
+				"group agent-attachment",
 				{
 					"border-border": props.upload.error === undefined,
 					"border-danger-low-border": props.upload.error !== undefined,
@@ -21,7 +22,7 @@ const AgentUploadFile: Component<{
 			]}
 			title={props.upload.error ?? props.upload.name}
 		>
-			<span class="flex h-14 items-center justify-center rounded-md bg-input px-3">
+			<div class="flex h-14 items-center justify-center rounded-md bg-input px-3 short:h-7 short:w-10 short:shrink-0 short:px-1">
 				<Show
 					when={props.upload.error === undefined}
 					fallback={
@@ -34,31 +35,21 @@ const AgentUploadFile: Component<{
 						</span>
 					}
 				>
-					<span
-						class="block h-1 w-full overflow-hidden rounded-full bg-border"
-						role="progressbar"
+					<ProgressBar
+						size="sm"
+						class="w-full"
 						aria-label={T()("agent.uploads.progress", {
 							name: props.upload.name,
 						})}
-						aria-valuemin={0}
-						aria-valuemax={100}
-						aria-valuenow={
+						value={
 							props.upload.progress === null
-								? undefined
+								? null
 								: Math.round(props.upload.progress)
 						}
-					>
-						<span
-							class={[
-								"block h-full rounded-full bg-primary transition-[width]",
-								{ "motion-safe:animate-pulse": props.upload.progress === null },
-							]}
-							style={{ width: `${props.upload.progress ?? 100}%` }}
-						/>
-					</span>
+					/>
 				</Show>
-			</span>
-			<span class="block truncate px-0.5 pt-1 text-2xs text-title">
+			</div>
+			<span class="block truncate px-0.5 pt-1 text-2xs text-title short:grow short:pt-0">
 				{props.upload.name}
 			</span>
 			<AgentReferenceRemoveButton
@@ -68,7 +59,7 @@ const AgentUploadFile: Component<{
 						: "agent.uploads.dismiss",
 					{ name: props.upload.name },
 				)}
-				class="inset-s-1.5 top-1.5"
+				class="start-1.5 top-1.5 short:static short:shrink-0"
 				onRemove={props.onRemove}
 			/>
 		</div>

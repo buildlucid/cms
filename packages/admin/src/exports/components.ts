@@ -67,6 +67,7 @@ export {
 export {
 	type DetailsListItem,
 	type DetailsListItemType,
+	type DetailsListLayout,
 	type DetailsListPadding,
 	type DetailsListProps,
 	type DetailsListVariant,
@@ -299,6 +300,7 @@ export {
 } from "../components/Textarea/Textarea.js";
 export {
 	default as Tooltip,
+	type TooltipAnchorProps,
 	type TooltipButtonProps,
 	type TooltipPlacement,
 	type TooltipProps,

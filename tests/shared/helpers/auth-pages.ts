@@ -8,15 +8,15 @@ export const submitLogin = async (
 	credentials: { username: string; password: string },
 ) => {
 	await page
-		.getByRole("textbox", { name: "Username or Email" })
+		.getByRole("textbox", { name: "Username or email" })
 		.fill(credentials.username);
 	await page
 		.getByRole("textbox", { name: /^Password/ })
 		.fill(credentials.password);
-	await page.getByRole("button", { name: "Login" }).click();
+	await page.getByRole("button", { name: "Log in" }).click();
 };
 
-/** Passes the "Log In Faster Next Time" stop browsers that support passkeys make after logging in. */
+/** Passes the "Log in faster next time" stop browsers that support passkeys make after logging in. */
 export const skipPasskeyPrompt = async (page: Page) => {
-	await page.getByRole("button", { name: "Not Now" }).click();
+	await page.getByRole("button", { name: "Not now" }).click();
 };

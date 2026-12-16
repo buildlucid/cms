@@ -9,7 +9,6 @@ import {
 } from "solid-js";
 import AgentChatHeader from "@/components/AgentChatHeader/AgentChatHeader";
 import AgentChatThread from "@/components/AgentChatThread/AgentChatThread";
-import AgentDetailsDialog from "@/components/AgentDetailsDialog/AgentDetailsDialog";
 import { AgentTranscriptContext } from "@/components/AgentTranscriptRow/AgentTranscriptContext";
 import DeleteAgentConversationModal from "@/components/DeleteAgentConversationModal/DeleteAgentConversationModal";
 import Link from "@/components/Link/Link";
@@ -59,8 +58,7 @@ const AgentConversationPage: Component = () => {
 	const [renameOpen, setRenameOpen] = createSignal(false);
 	const [deleteOpen, setDeleteOpen] = createSignal(false);
 	const [sidebar, setSidebar] = createSignal<HTMLElement>();
-	const [details, setDetails] = createSignal<HTMLElement>();
-	//* the sidebar shows from lg; narrower chats open details in a dialog instead
+	const [mobileCard, setMobileCard] = createSignal<"details" | "routine">();
 	const lg = useMediaQuery("(width >= 64rem)");
 	const xl = useMediaQuery("(width >= 80rem)");
 	const [routineOpen, setRoutineOpen] = createSignal(false);
@@ -78,11 +76,15 @@ const AgentConversationPage: Component = () => {
 	const routine = createMemo(() =>
 		routineQuery.isSuccess ? routineQuery.data.data : undefined,
 	);
+	const routineVisible = () =>
+		lg() ? routineCardOpen() : mobileCard() === "routine";
 	const routineCard = createMemo(() =>
-		routineCardOpen() ? routine() : undefined,
+		routineVisible() ? routine() : undefined,
 	);
-	const detailsOpen = createMemo(
-		() => userPreferencesStore.getSectionOpen("agent.chat.details") ?? false,
+	const detailsOpen = createMemo(() =>
+		lg()
+			? (userPreferencesStore.getSectionOpen("agent.chat.details") ?? false)
+			: mobileCard() === "details",
 	);
 	//* Center load errors across the full width without animating the sidebar.
 	const sidebarOpen = createMemo(
@@ -93,8 +95,15 @@ const AgentConversationPage: Component = () => {
 
 	// ----------------------------------------
 	// Functions
-	const setDetailsOpen = (open: boolean) =>
-		userPreferencesStore.setSectionOpen("agent.chat.details", open);
+	//* Phone dialogs should never change which cards the user keeps beside the chat.
+	const setDetailsOpen = (open: boolean) => {
+		if (lg()) userPreferencesStore.setSectionOpen("agent.chat.details", open);
+		else setMobileCard(open ? "details" : undefined);
+	};
+	const showRoutineCard = (open: boolean) => {
+		if (lg()) setRoutineCardOpen(open);
+		else setMobileCard(open ? "routine" : undefined);
+	};
 	/** Following a link out of the agent's pages keeps this chat open beside what it opens, where the panel docks. */
 	const dockOnLeave = (event: MouseEvent) => {
 		//* the panel docks from xl, and would cover what the link opens on smaller screens
@@ -115,6 +124,7 @@ const AgentConversationPage: Component = () => {
 	// ----------------------------------------
 	// Effects
 	usePageTitle(() => conversation()?.title || T()("agent.chat.new"));
+	createEffect(lg, () => setMobileCard(undefined), { defer: true });
 
 	//* opened in the flush that first renders the page, before anything paints, so the page never shows the chat open before it
 	createEffect(
@@ -153,6 +163,7 @@ const AgentConversationPage: Component = () => {
 		() => [params.conversationId, location.search] as const,
 		([, search]) => {
 			view.setSelectedId(undefined);
+			setMobileCard(undefined);
 			setRunsOpen(false);
 			setRunRoutineOpen(false);
 			if (!new URLSearchParams(search).has("runId")) {
@@ -169,7 +180,7 @@ const AgentConversationPage: Component = () => {
 			value={{
 				selected: view.selectedId,
 				select: view.setSelectedId,
-				sidebar: () => (lg() ? sidebar() : details()),
+				sidebar,
 				mediaAttachments: view.mediaAttachments,
 			}}
 		>
@@ -177,7 +188,7 @@ const AgentConversationPage: Component = () => {
 			<div
 				data-agent-chat
 				onClick={dockOnLeave}
-				class="flex h-[calc(100dvh-4.25rem)] flex-col overflow-hidden rounded-t-xl border-x border-t border-border bg-background bg-clip-padding md:h-[calc(100dvh-1rem)]"
+				class="flex h-[calc(100dvh-var(--spacing-mobile-nav)-(--spacing(2)))] max-md:rounded-b-xl max-md:border-b flex-col overflow-hidden rounded-t-xl border-x border-t border-border bg-background bg-clip-padding md:h-[calc(100dvh-1rem)]"
 			>
 				<AgentChatHeader
 					conversation={conversation()}
@@ -187,8 +198,8 @@ const AgentConversationPage: Component = () => {
 							routineCard={
 								routine()
 									? {
-											open: routineCardOpen(),
-											onToggle: () => setRoutineCardOpen((open) => !open),
+											open: routineVisible(),
+											onToggle: () => showRoutineCard(!routineVisible()),
 										}
 									: undefined
 							}
@@ -203,10 +214,15 @@ const AgentConversationPage: Component = () => {
 										}
 									: undefined
 							}
-							details={{
-								open: detailsOpen(),
-								onToggle: () => setDetailsOpen(!detailsOpen()),
-							}}
+							compact={!lg()}
+							details={
+								conversation()
+									? {
+											open: detailsOpen(),
+											onToggle: () => setDetailsOpen(!detailsOpen()),
+										}
+									: undefined
+							}
 							onRename={() => setRenameOpen(true)}
 							onDelete={() => setDeleteOpen(true)}
 						/>
@@ -216,7 +232,7 @@ const AgentConversationPage: Component = () => {
 					<section
 						class={classnames("flex min-w-0 grow flex-col", {
 							"lg:me-96": sidebarOpen(),
-							"transition-[margin] duration-300 ease-out":
+							"motion-safe:transition-[margin] motion-safe:duration-160 ease-out":
 								!chat.conversation.isError,
 						})}
 					>
@@ -243,16 +259,17 @@ const AgentConversationPage: Component = () => {
 							}
 						/>
 					</section>
-					<Show when={sidebarOpen() && conversation()}>
+					<Show when={(!lg() || sidebarOpen()) && conversation()}>
 						{(current) => (
 							<AgentChatSidebar
 								ref={setSidebar}
 								conversation={current()}
 								routine={routineCard()}
 								detailsOpen={detailsOpen()}
-								selectedTool={lg() ? view.selectedTool() : undefined}
-								retriedToolIds={view.retriedTools()}
+								view={view}
+								compact={!lg()}
 								onRoutineRun={(runId) => {
+									setMobileCard(undefined);
 									//* older runs may not be loaded yet, and the runId link loads pages until it finds them
 									if (chat.messages.some((message) => message.id === runId)) {
 										scroll.scrollToMessage(runId);
@@ -265,20 +282,12 @@ const AgentConversationPage: Component = () => {
 									setFocusConfirmations(false);
 									setRoutineOpen(true);
 								}}
-								onRoutineClose={() => setRoutineCardOpen(false)}
+								onRoutineClose={() => showRoutineCard(false)}
 								onDetailsClose={() => setDetailsOpen(false)}
-								onToolClose={() => view.setSelectedId(undefined)}
 							/>
 						)}
 					</Show>
 				</div>
-				<Show when={!lg()}>
-					<AgentDetailsDialog
-						view={view}
-						conversationId={params.conversationId}
-						ref={setDetails}
-					/>
-				</Show>
 				<RunAgentRoutineModal
 					id={() => routine()?.id}
 					disabled={chat.working() || view.unavailable() !== undefined}

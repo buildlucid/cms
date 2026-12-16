@@ -1,4 +1,5 @@
 import type { AgentConversation } from "@types";
+import { TbOutlineArrowUpRight } from "solid-icons/tb";
 import {
 	type Component,
 	createMemo,
@@ -9,6 +10,7 @@ import {
 	Switch,
 } from "solid-js";
 import AgentSidebarCard from "@/components/AgentSidebarCard/AgentSidebarCard";
+import DetailsList from "@/components/DetailsList/DetailsList";
 import Skeleton from "@/components/Skeleton/Skeleton";
 import WebSourceRow from "@/components/WebSourceRow/WebSourceRow";
 import api from "@/services/api";
@@ -17,7 +19,6 @@ import { getAgentLabel } from "@/utils/agent-access";
 import { resolveModelSelection } from "@/utils/agent-models";
 import { aiUsageSessionHref, canViewAiUsage } from "@/utils/ai-usage";
 import dateHelpers from "@/utils/date-helpers";
-import AgentCardDetail from "./AgentCardDetail";
 import AgentChatReferences from "./AgentChatReferences";
 import AgentChatSubagents from "./AgentChatSubagents";
 
@@ -70,51 +71,68 @@ const AgentChatDetailsCard: Component<{
 			title={props.conversation.title}
 			onClose={props.onClose}
 		>
-			<dl class="flex flex-col gap-2 text-xs">
-				<AgentCardDetail label={T()("agent.chat.details.agent")}>
-					{getAgentLabel(props.conversation.agentKey)}
-				</AgentCardDetail>
-				<Show when={subagentModel()}>
-					{(model) => (
-						<>
-							<AgentCardDetail label={T()("agent.models.label")}>
-								{model().name}
-							</AgentCardDetail>
-							<Show when={model().effort}>
-								{(effort) => (
-									<AgentCardDetail label={T()("agent.models.effort")}>
-										{T()(`agent.models.effort.${effort()}`)}
-									</AgentCardDetail>
-								)}
+			<DetailsList
+				layout="columns"
+				padding="sm"
+				items={[
+					{
+						label: T()("agent.chat.details.agent"),
+						value: getAgentLabel(props.conversation.agentKey),
+					},
+					{
+						label: T()("agent.models.label"),
+						value: subagentModel()?.name,
+						show: !!subagentModel(),
+					},
+					{
+						label: T()("agent.models.effort"),
+						value: (
+							<Show when={subagentModel()?.effort}>
+								{(effort) => T()(`agent.models.effort.${effort()}`)}
 							</Show>
-						</>
-					)}
-				</Show>
-				<AgentCardDetail label={T()("agent.confirmation.mode.label")}>
-					{T()(
-						`agent.confirmation.mode.${props.conversation.confirmationMode}`,
-					)}
-				</AgentCardDetail>
-				<AgentCardDetail label={T()("agent.chat.details.started")}>
-					<Timestamp value={props.conversation.createdAt} />
-				</AgentCardDetail>
-				<AgentCardDetail label={T()("agent.chat.details.updated")}>
-					<Timestamp value={props.conversation.updatedAt} />
-				</AgentCardDetail>
-				<Show when={canViewUsage()}>
-					<AgentCardDetail label={T()("agent.chat.details.usage")}>
-						<a
-							href={aiUsageSessionHref({
-								type: "agent",
-								id: props.conversation.id,
-							})}
-							class="rounded-sm text-xs text-body underline-offset-2 transition-colors hover:text-title hover:underline focus-ring"
-						>
-							{T()("agent.chat.details.usage.view")}
-						</a>
-					</AgentCardDetail>
-				</Show>
-			</dl>
+						),
+						show: !!subagentModel()?.effort,
+					},
+					{
+						label: T()("agent.chat.details.confirmation"),
+						value: T()(
+							`agent.confirmation.mode.${props.conversation.confirmationMode}`,
+						),
+					},
+					{
+						label: T()("agent.chat.details.started"),
+						value: props.conversation.createdAt && (
+							<Timestamp value={props.conversation.createdAt} />
+						),
+					},
+					{
+						label: T()("agent.chat.details.updated"),
+						value: props.conversation.updatedAt && (
+							<Timestamp value={props.conversation.updatedAt} />
+						),
+					},
+					{
+						label: T()("agent.chat.details.usage"),
+						show: canViewUsage(),
+						value: (
+							<a
+								href={aiUsageSessionHref({
+									type: "agent",
+									id: props.conversation.id,
+								})}
+								class="inline-flex min-h-6 items-center gap-1 rounded-sm text-body underline-offset-2 transition-colors hover:text-title hover:underline focus-ring"
+							>
+								{T()("agent.chat.details.usage.view")}
+								<TbOutlineArrowUpRight
+									size={14}
+									class="shrink-0 text-icon"
+									aria-hidden="true"
+								/>
+							</a>
+						),
+					},
+				]}
+			/>
 			{/* a sub-agent opens from the chat that started it, so it lists none of its own */}
 			<Show when={!props.conversation.parentConversationId}>
 				<AgentChatSubagents conversationId={props.conversation.id} />
@@ -127,7 +145,7 @@ const AgentChatDetailsCard: Component<{
 				aria-labelledby="agent-chat-sources-title"
 				class="flex flex-col gap-2 border-t border-border pt-4"
 			>
-				<h4
+				<h3
 					id="agent-chat-sources-title"
 					class="flex items-baseline justify-between text-xs text-muted"
 				>
@@ -135,7 +153,7 @@ const AgentChatDetailsCard: Component<{
 					<Show when={sources().length > 0}>
 						<span class="tabular-nums">{sources().length}</span>
 					</Show>
-				</h4>
+				</h3>
 				<Switch>
 					<Match when={details.isError}>
 						<p class="text-xs text-muted">
@@ -165,7 +183,7 @@ const AgentChatDetailsCard: Component<{
 						<Show when={sources().length > shownSources}>
 							<button
 								type="button"
-								class="self-start rounded-sm text-2xs text-muted transition-colors hover:text-body focus-ring"
+								class="self-start rounded-sm min-h-7 text-xs font-medium text-body transition-colors hover:text-title focus-ring"
 								aria-expanded={showAll() ? "true" : "false"}
 								onClick={() => setShowAll((value) => !value)}
 							>
@@ -183,12 +201,12 @@ const AgentChatDetailsCard: Component<{
 	);
 };
 
-const Timestamp: Component<{ value: string | null }> = (props) => {
+const Timestamp: Component<{ value: string }> = (props) => {
 	// ----------------------------------------
 	// Render
 	return (
 		<time
-			datetime={props.value ?? undefined}
+			datetime={props.value}
 			title={dateHelpers.formatFullDate(props.value, { includeTime: true })}
 		>
 			{dateHelpers.formatTimestamp(props.value)}

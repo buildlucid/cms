@@ -25,9 +25,6 @@ const useCreateGlossaryTerm = (props?: { onSuccess?: () => void }) => {
 			title: T()("toasts.common.create.title", {
 				name: T()("translations.glossary.name"),
 			}),
-			message: T()("toasts.common.create.message", {
-				name: T()("translations.glossary.name"),
-			}),
 		}),
 		invalidates: [queryKeys.translations.settings()],
 		onSuccess: props?.onSuccess,

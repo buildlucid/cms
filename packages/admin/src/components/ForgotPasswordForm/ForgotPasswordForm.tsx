@@ -2,6 +2,7 @@ import { type Component, createSignal, Show } from "solid-js";
 import CaptchaWidget from "@/components/CaptchaWidget/CaptchaWidget";
 import { Form } from "@/components/Form/Form";
 import { InsetLabelInput } from "@/components/InsetLabelInput/InsetLabelInput";
+import Link from "@/components/Link/Link";
 import { useCaptcha } from "@/hooks/useCaptcha/useCaptcha";
 import api from "@/services/api";
 import T from "@/translations";
@@ -41,11 +42,14 @@ const ForgotPasswordForm: Component<ForgotPasswordFormProps> = (props) => {
 					buttonFullWidth: true,
 					buttonSize: "lg",
 					submitSpacing: "lg",
-					disableErrorMessage: true,
 				}}
 				onSubmit={() => {
 					void captcha.submit((captchaToken) =>
-						forgotPassword.action.mutate({ email: email(), captchaToken }),
+						forgotPassword.action.mutate({
+							displayErrorToast: false,
+							email: email(),
+							captchaToken,
+						}),
 					);
 				}}
 			>
@@ -53,6 +57,7 @@ const ForgotPasswordForm: Component<ForgotPasswordFormProps> = (props) => {
 					id="email"
 					name="email"
 					type="email"
+					autoComplete="email"
 					value={email()}
 					onChange={setEmail}
 					copy={{
@@ -65,12 +70,9 @@ const ForgotPasswordForm: Component<ForgotPasswordFormProps> = (props) => {
 				<CaptchaWidget captcha={captcha} />
 			</Form>
 			<Show when={props.showBackToLogin}>
-				<a
-					class="block mt-6 text-center text-sm hover:text-primary-hover transition-colors"
-					href="/admin/login"
-				>
+				<Link variant="ghost" class="mx-auto mt-4 w-fit" href="/admin/login">
 					{T()("common.back.to.login")}
-				</a>
+				</Link>
 			</Show>
 		</>
 	);

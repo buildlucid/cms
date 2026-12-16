@@ -14,14 +14,13 @@ const AgentPicker: Component<{
 	// ----------------------------------------
 	// Render
 	return (
-		<Menu.Root placement="top-start">
+		<Menu.Root placement="bottom">
 			<Menu.Trigger
 				class={composerLabelTriggerClasses}
-				aria-label={T()("agent.select.label")}
-				title={translateAdminCopy(props.selected.label)}
+				aria-label={`${T()("agent.select.label")}, ${translateAdminCopy(props.selected.label)}`}
 			>
 				<ComposerTriggerLabel
-					icon={<TbOutlineRobot size={12} class="shrink-0" />}
+					icon={<TbOutlineRobot size={14} class="shrink-0" />}
 					label={translateAdminCopy(props.selected.label)}
 				/>
 			</Menu.Trigger>

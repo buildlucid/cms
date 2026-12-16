@@ -1,4 +1,4 @@
-import { TbOutlinePlus, TbOutlineX } from "solid-icons/tb";
+import { TbOutlineMinus, TbOutlinePlus } from "solid-icons/tb";
 import { type Component, createMemo, Match, Switch } from "solid-js";
 import Button from "@/components/Button/Button";
 import Select from "@/components/Select/Select";
@@ -74,8 +74,8 @@ export const FilterRow: Component<FilterRowProps> = (props) => {
 	// ----------------------------------
 	// Render
 	return (
-		<div class="w-full flex flex-wrap md:flex-nowrap items-center gap-2.5">
-			<div class="w-full md:flex-1 min-w-0">
+		<div class="grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-2 @sm/filters:grid-cols-[repeat(2,minmax(0,1fr))_auto] @2xl/filters:grid-cols-[repeat(3,minmax(0,1fr))_auto]">
+			<div class="col-span-full min-w-0 @2xl/filters:col-auto">
 				<Select
 					id={`${props.id}-field`}
 					name={`${props.id}-field`}
@@ -86,20 +86,14 @@ export const FilterRow: Component<FilterRowProps> = (props) => {
 					}}
 					options={props.fieldOptions}
 					aria-label={T()("filter.section.where")}
-					placeholder={props.field !== undefined ? false : undefined}
-					renderValue={({ option }) => (
-						<span class="truncate" title={option.label}>
-							{option.label}
-						</span>
-					)}
-					renderOption={({ option }) => (
-						<span class="line-clamp-1 min-w-0 text-left" title={option.label}>
-							{option.label}
-						</span>
-					)}
+					placeholder={
+						props.field !== undefined
+							? false
+							: T()("filter.section.select.field")
+					}
 				/>
 			</div>
-			<div class="w-[calc(50%-55px)] md:flex-1 min-w-0">
+			<div class="col-span-full min-w-0 @sm/filters:col-auto">
 				<Select
 					id={`${props.id}-operator`}
 					name={`${props.id}-operator`}
@@ -110,10 +104,11 @@ export const FilterRow: Component<FilterRowProps> = (props) => {
 					}}
 					options={operatorOptions()}
 					aria-label={T()("filter.section.operator")}
+					placeholder={T()("filter.section.operator")}
 					disabled={props.field === undefined}
 				/>
 			</div>
-			<div class="w-[calc(50%-55px)] md:flex-1 min-w-0">
+			<div class="min-w-0">
 				<Switch
 					fallback={
 						<CommitInput
@@ -167,25 +162,23 @@ export const FilterRow: Component<FilterRowProps> = (props) => {
 					</Match>
 				</Switch>
 			</div>
-			<div class="h-9 flex items-center gap-2.5">
+			<div class="flex items-center gap-2">
 				<Button
-					variant="danger-outline"
-					size="sm"
+					variant="outline"
+					size="md"
 					shape="square"
 					type="button"
-					class="size-9! min-w-9!"
 					onClick={props.onRemove}
 					tooltip={removeRowTitle()}
 					aria-label={removeRowTitle()}
 				>
-					<TbOutlineX size={14} />
+					<TbOutlineMinus size={14} />
 				</Button>
 				<Button
 					variant="outline"
-					size="sm"
+					size="md"
 					shape="square"
 					type="button"
-					class="size-9! min-w-9!"
 					onClick={props.onAddRow}
 					disabled={!props.canAddRow}
 					tooltip={addRowTitle()}

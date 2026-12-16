@@ -115,7 +115,7 @@ export const RequestReadiness: Component<{
 							<>
 								{T()("requests.status.approved.by", { name: approverNames() })}
 								<span aria-hidden="true"> · </span>
-								<DateText date={approvedAt()} class="text-sm" />
+								<DateText date={approvedAt()} />
 							</>
 						}
 					/>

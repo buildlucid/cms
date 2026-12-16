@@ -1,4 +1,5 @@
 import { type Accessor, createEffect, createSignal, untrack } from "solid-js";
+import { preferredScrollBehavior } from "@/utils/motion";
 
 //* how close to the end still counts as reading the latest output
 const endThreshold = 32;
@@ -49,7 +50,7 @@ export const useChatScroll = (options: UseChatScrollOptions) => {
 	//* a load that rendered nothing waits for the reader to leave the top before trying again
 	const [stalled, setStalled] = createSignal(false);
 	let lastTop = 0;
-	let intentAt = 0;
+	let intentUntil = 0;
 	let dragging = false;
 	let changedAt = 0;
 
@@ -63,15 +64,18 @@ export const useChatScroll = (options: UseChatScrollOptions) => {
 			content()?.querySelectorAll<HTMLElement>("[data-chat-message]") ?? [],
 		).find((message) => message.offsetParent !== null);
 
-	const reading = () => dragging || performance.now() - intentAt < intentWindow;
+	const reading = () => dragging || performance.now() < intentUntil;
 	const onIntent = () => {
-		intentAt = performance.now();
+		intentUntil = performance.now() + intentWindow;
 	};
 	/** Jumps to the latest output and follows it again. */
 	const scrollToEnd = (behavior: ScrollBehavior = "instant") => {
 		setFollowing(true);
 		const element = viewport();
-		element?.scrollTo({ top: element.scrollHeight, behavior });
+		element?.scrollTo({
+			top: element.scrollHeight,
+			behavior: behavior === "smooth" ? preferredScrollBehavior() : behavior,
+		});
 	};
 	const scrollToMessage = (id: string) => {
 		const element = viewport();
@@ -93,7 +97,7 @@ export const useChatScroll = (options: UseChatScrollOptions) => {
 			//* the jump is the reader's, so its first steps near the end don't follow again
 			onIntent();
 		}
-		element.scrollTo({ top, behavior: "smooth" });
+		element.scrollTo({ top, behavior: preferredScrollBehavior() });
 	};
 	const onKeyDown = (event: KeyboardEvent) => {
 		const target = event.target;
@@ -117,7 +121,9 @@ export const useChatScroll = (options: UseChatScrollOptions) => {
 		const top = element.scrollTop;
 		const distance = distanceFromEnd(element);
 		const up = top < lastTop;
-		if (up && reading()) setFollowing(false);
+		//* Clearing a draft can clamp scrollTop upwards even while the reader is at the end.
+		if (distance <= 1) setFollowing(true);
+		else if (up && reading()) setFollowing(false);
 		else if (distance <= endThreshold) setFollowing(true);
 		else if (up && performance.now() - changedAt < clampWindow) {
 			//* content that shrank and grew back within a frame clamps the position without resizing, so return to the end
@@ -173,6 +179,7 @@ export const useChatScroll = (options: UseChatScrollOptions) => {
 		window.addEventListener("keydown", onKeyDown);
 		element.addEventListener("pointerdown", onPointerDown);
 		window.addEventListener("pointerup", onPointerUp);
+		window.addEventListener("pointercancel", onPointerUp);
 		return () => {
 			cancelAnimationFrame(frame);
 			element.removeEventListener("scroll", onScroll);
@@ -181,6 +188,7 @@ export const useChatScroll = (options: UseChatScrollOptions) => {
 			window.removeEventListener("keydown", onKeyDown);
 			element.removeEventListener("pointerdown", onPointerDown);
 			window.removeEventListener("pointerup", onPointerUp);
+			window.removeEventListener("pointercancel", onPointerUp);
 		};
 	});
 	//* new output, a finished widget or a smaller viewport keeps the end in view while following
@@ -196,7 +204,8 @@ export const useChatScroll = (options: UseChatScrollOptions) => {
 			const changes = new MutationObserver(() => {
 				changedAt = performance.now();
 			});
-			observer.observe(element);
+			//* Space for attachments is padding on the transcript, so include it when following.
+			observer.observe(element, { box: "border-box" });
 			observer.observe(scroller);
 			changes.observe(element, {
 				childList: true,

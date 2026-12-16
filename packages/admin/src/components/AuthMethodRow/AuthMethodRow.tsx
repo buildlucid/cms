@@ -6,7 +6,7 @@ import RowIcon from "@/components/RowIcon/RowIcon";
 interface AuthMethodRowProps {
 	icon: JSX.Element;
 	title: string;
-	/** Shown after the title with a dot between them, such as a status pill. */
+	/** Shown next to the title, such as a status pill. */
 	badge?: JSX.Element;
 	detail: string;
 	/** Shows the detail as a warning. */
@@ -18,23 +18,18 @@ const AuthMethodRow: Component<AuthMethodRowProps> = (props) => {
 	// ----------------------------------------
 	// Render
 	return (
-		<div class="flex items-center justify-between gap-4 rounded-lg border border-border bg-input p-2">
-			<div class="flex min-w-0 items-center gap-3">
+		<div class="flex items-center justify-between gap-2.5 rounded-lg border border-border bg-input p-2">
+			<div class="flex min-w-0 items-center gap-2.5">
 				<RowIcon>{props.icon}</RowIcon>
 				<div class="flex min-w-0 flex-col">
-					<span class="flex min-w-0 items-center gap-2">
-						<span class="truncate text-sm font-medium text-title">
+					<span class="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5">
+						<span class="wrap-anywhere text-sm font-medium text-title">
 							{props.title}
 						</span>
-						<Show when={props.badge}>
-							<span class="text-sm text-body" aria-hidden="true">
-								·
-							</span>
-							{props.badge}
-						</Show>
+						{props.badge}
 					</span>
 					<span
-						class={classNames("mt-0.5 text-xs", {
+						class={classNames("mt-0.5 wrap-anywhere text-xs", {
 							"text-body": !props.warning,
 							"text-warning": props.warning,
 						})}
@@ -44,7 +39,11 @@ const AuthMethodRow: Component<AuthMethodRowProps> = (props) => {
 				</div>
 			</div>
 			<Show when={props.action}>
-				<div class="flex shrink-0 items-center gap-0.5">{props.action}</div>
+				{(action) => (
+					<div class="flex shrink-0 items-center gap-1 empty:hidden">
+						{action()}
+					</div>
+				)}
 			</Show>
 		</div>
 	);

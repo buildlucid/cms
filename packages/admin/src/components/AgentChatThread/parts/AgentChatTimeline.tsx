@@ -180,7 +180,7 @@ const AgentChatTimeline: Component<{
 									>
 										<span
 											class={classnames(
-												"h-0.5 rounded-full transition-[width,background-color] duration-200 ease-out group-focus-visible:ring-1 group-focus-visible:ring-primary",
+												"h-0.5 rounded-full motion-safe:transition-[width,background-color] motion-safe:duration-160 ease-out group-focus-visible:ring-1 group-focus-visible:ring-primary",
 												active() === message.id
 													? "bg-title"
 													: distance() === 0

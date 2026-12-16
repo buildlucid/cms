@@ -1,6 +1,6 @@
+import DialogCloseButton from "@/components/DialogCloseButton/DialogCloseButton";
 import { ModalActions } from "./parts/ModalActions";
 import { ModalBody } from "./parts/ModalBody";
-import { ModalCloseButton } from "./parts/ModalCloseButton";
 import { ModalConfirm } from "./parts/ModalConfirm";
 import { ModalDescription } from "./parts/ModalDescription";
 import { ModalFooter } from "./parts/ModalFooter";
@@ -10,7 +10,7 @@ import { ModalTitle } from "./parts/ModalTitle";
 
 export type { ModalActionsProps } from "./parts/ModalActions";
 export type { ModalBodyPadding, ModalBodyProps } from "./parts/ModalBody";
-export type { ModalCloseButtonProps } from "./parts/ModalCloseButton";
+export type { DialogCloseButtonProps as ModalCloseButtonProps } from "@/components/DialogCloseButton/DialogCloseButton";
 export type { ModalConfirmProps } from "./parts/ModalConfirm";
 export type { ModalDescriptionProps } from "./parts/ModalDescription";
 export type { ModalFooterProps } from "./parts/ModalFooter";
@@ -52,7 +52,7 @@ const Modal = {
 	Header: ModalHeader,
 	Title: ModalTitle,
 	Description: ModalDescription,
-	CloseButton: ModalCloseButton,
+	CloseButton: DialogCloseButton,
 	Body: ModalBody,
 	Footer: ModalFooter,
 	Actions: ModalActions,

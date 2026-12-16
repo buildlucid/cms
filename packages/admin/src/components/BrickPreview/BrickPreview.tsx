@@ -1,45 +1,25 @@
 import { Image } from "@kobalte/core/image";
-import classNames from "classnames";
 import { TbOutlinePhoto } from "solid-icons/tb";
 import type { Component } from "solid-js";
-import AspectRatio from "@/components/AspectRatio/AspectRatio";
 
-interface BrickPreviewProps {
-	data: {
-		brick?: {
-			title: string;
-			image?: string;
-		};
-	};
-	options?: {
-		rounded?: boolean;
-	};
-}
-
-const BrickPreview: Component<BrickPreviewProps> = (props) => {
-	// ----------------------------------
+const BrickPreview: Component<{ image?: string }> = (props) => {
+	// ----------------------------------------
 	// Render
 	return (
-		<AspectRatio ratio="16:9">
-			<Image
-				fallbackDelay={100}
-				class={classNames("w-full h-full overflow-hidden block", {
-					"rounded-md": props.options?.rounded,
-				})}
-			>
-				<Image.Img
-					src={props.data.brick?.image}
-					alt={props.data.brick?.title}
-					loading="lazy"
-					class="w-full h-full object-cover"
-				/>
-				<Image.Fallback class="w-full h-full">
-					<div class="w-full h-full flex items-center justify-center text-muted">
-						<TbOutlinePhoto size={22} />
-					</div>
-				</Image.Fallback>
-			</Image>
-		</AspectRatio>
+		<Image
+			aria-hidden="true"
+			class="mb-2.5 block aspect-[5/2] w-full overflow-hidden rounded-md bg-input"
+		>
+			<Image.Img
+				src={props.image}
+				alt=""
+				loading="lazy"
+				class="size-full object-cover object-top"
+			/>
+			<Image.Fallback class="dotted-background flex size-full items-center justify-center text-muted">
+				<TbOutlinePhoto size={20} />
+			</Image.Fallback>
+		</Image>
 	);
 };
 

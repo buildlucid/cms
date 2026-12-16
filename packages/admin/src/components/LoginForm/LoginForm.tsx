@@ -33,12 +33,11 @@ const LoginForm: Component<LoginFormProps> = (props) => {
 				errors: login.errors(),
 			}}
 			content={{
-				submit: "Login",
+				submit: T()("routes.auth.login.page.title"),
 			}}
 			options={{
 				buttonFullWidth: true,
 				buttonSize: "lg",
-				disableErrorMessage: true,
 			}}
 			onSubmit={() => {
 				void captcha.submit((captchaToken) =>
@@ -79,8 +78,7 @@ const LoginForm: Component<LoginFormProps> = (props) => {
 			/>
 			<Show when={props.showForgotPassword}>
 				<a
-					class="block text-sm mt-1 hover:text-primary-hover transition-colors"
-					type="button"
+					class="inline-flex min-h-8 items-center rounded-sm text-sm hover:text-primary-hover focus-ring"
 					href="/admin/forgot-password"
 				>
 					{T()("auth.forgot.password.action")}

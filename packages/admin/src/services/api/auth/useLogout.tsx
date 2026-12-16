@@ -43,7 +43,6 @@ const useLogout = (props?: UseLogoutProps) => {
 		mutationFn: logoutReq,
 		getSuccessToast: () => ({
 			title: T()("toasts.common.logout.success.title"),
-			message: T()("toasts.common.logout.success.message"),
 		}),
 		invalidates: [queryKeys.roles.list(), queryKeys.roles.detail()],
 		onSuccess: () => {

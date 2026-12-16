@@ -209,13 +209,13 @@ export const PermissionGroups = Object.freeze({
 				key: Permissions.MediaReadAll,
 				details: {
 					label: copy("admin:core.permissions.read.all.media", {
-						defaultMessage: "Read All",
+						defaultMessage: "Read all",
 					}),
 					description: copy(
 						"admin:core.permissions.read.all.media.description",
 						{
 							defaultMessage:
-								"View every user's personal files, such as agent chat uploads, and files managed by the system. Combine with Delete Media to remove them.",
+								"View every user's personal files, such as agent chat uploads, and files managed by the system. Removing them also requires permission to delete media.",
 						},
 					),
 				},
@@ -236,7 +236,7 @@ export const PermissionGroups = Object.freeze({
 				key: Permissions.AiGenerateImages,
 				details: {
 					label: copy("admin:core.permissions.image.generate", {
-						defaultMessage: "Generate Images",
+						defaultMessage: "Generate images",
 					}),
 				},
 				core: true,
@@ -245,7 +245,7 @@ export const PermissionGroups = Object.freeze({
 				key: Permissions.AiGenerateAudio,
 				details: {
 					label: copy("admin:core.permissions.audio.generate", {
-						defaultMessage: "Generate Audio",
+						defaultMessage: "Generate audio",
 					}),
 				},
 				core: true,
@@ -254,7 +254,7 @@ export const PermissionGroups = Object.freeze({
 				key: Permissions.AiGenerateAltText,
 				details: {
 					label: copy("admin:core.permissions.alt.generate", {
-						defaultMessage: "Generate Alt Text",
+						defaultMessage: "Generate alt text",
 					}),
 				},
 				core: true,
@@ -263,7 +263,7 @@ export const PermissionGroups = Object.freeze({
 				key: Permissions.AiTranslate,
 				details: {
 					label: copy("admin:core.permissions.translate", {
-						defaultMessage: "Translate Documents",
+						defaultMessage: "Translate documents",
 					}),
 					description: copy("admin:core.permissions.translate.description", {
 						defaultMessage:
@@ -276,7 +276,7 @@ export const PermissionGroups = Object.freeze({
 				key: Permissions.AiManageAllRoutines,
 				details: {
 					label: copy("admin:core.permissions.routines.manage.all", {
-						defaultMessage: "Manage All Routines",
+						defaultMessage: "Manage all routines",
 					}),
 					description: copy(
 						"admin:core.permissions.routines.manage.all.description",
@@ -292,7 +292,7 @@ export const PermissionGroups = Object.freeze({
 				key: Permissions.AiManageSharedMemories,
 				details: {
 					label: copy("admin:core.permissions.memories.manage", {
-						defaultMessage: "Manage Shared Memories",
+						defaultMessage: "Manage shared memories",
 					}),
 					description: copy(
 						"admin:core.permissions.memories.manage.description",
@@ -375,7 +375,7 @@ export const PermissionGroups = Object.freeze({
 				key: Permissions.JobsUpdate,
 				details: {
 					label: copy("admin:core.permissions.update.jobs", {
-						defaultMessage: "Update Schedules",
+						defaultMessage: "Update schedules",
 					}),
 				},
 				core: true,
@@ -448,7 +448,7 @@ export const PermissionGroups = Object.freeze({
 				key: Permissions.IntegrationsRegenerate,
 				details: {
 					label: copy("admin:core.permissions.regenerate.api.keys", {
-						defaultMessage: "Regenerate API Keys",
+						defaultMessage: "Regenerate API keys",
 					}),
 				},
 				core: true,
@@ -486,7 +486,7 @@ export const PermissionGroups = Object.freeze({
 				key: Permissions.ConnectionUpdate,
 				details: {
 					label: copy("admin:core.permissions.update.connection", {
-						defaultMessage: "Update Connection",
+						defaultMessage: "Update connection",
 					}),
 				},
 				core: true,
@@ -495,7 +495,7 @@ export const PermissionGroups = Object.freeze({
 				key: Permissions.CacheClear,
 				details: {
 					label: copy("admin:core.permissions.clear.cache", {
-						defaultMessage: "Clear Cache",
+						defaultMessage: "Clear cache",
 					}),
 				},
 				core: true,

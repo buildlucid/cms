@@ -46,15 +46,15 @@ export const userAvatarClasses = (props: {
 				(props.variant === "stacked" && props.size === "lg"),
 			"h-8 w-8 min-w-8 text-3xs":
 				props.variant === "stacked" && props.size === "md",
-			"h-7 w-7 min-w-7 text-[8px]":
+			"h-7 w-7 min-w-7 text-3xs":
 				(props.variant === "icon" && props.size === "sm") ||
 				(props.variant === "stacked" && props.size === "sm"),
-			"h-5 w-5 min-w-5 text-[7px]":
+			"h-5 w-5 min-w-5 text-[8px]":
 				(props.variant === "icon" && props.size === "xs") ||
 				(props.variant === "stacked" && props.size === "xs"),
-			"me-2 h-5 w-5 min-w-5 text-[7px]":
+			"me-2 h-5 w-5 min-w-5 text-[8px]":
 				props.variant === "horizontal" && props.size === "xs",
-			"me-2 h-7 w-7 min-w-7 text-[8px]":
+			"me-2 h-7 w-7 min-w-7 text-3xs":
 				props.variant === "horizontal" && props.size === "sm",
 			"me-2.5 h-8 w-8 min-w-8 text-3xs":
 				props.variant === "horizontal" &&
@@ -104,14 +104,30 @@ const UserDisplay: Component<UserDisplayProps> = (props) => {
 					props.class,
 				)}
 			>
-				<span data-user-display-avatar class={avatarClasses()}>
+				<span
+					data-user-display-avatar
+					role={variant() === "icon" ? "img" : undefined}
+					aria-label={
+						variant() === "icon"
+							? helpers.formatUserName(props.user, "name")
+							: undefined
+					}
+					aria-hidden={variant() !== "icon" ? "true" : undefined}
+					class={avatarClasses()}
+				>
 					<Show
 						when={props.user.profilePicture}
-						fallback={helpers.formatUserInitials({
-							firstName: props.user.firstName,
-							lastName: props.user.lastName,
-							username: username(),
-						})}
+						fallback={
+							<span
+								aria-hidden="true"
+								class="uppercase before:content-[attr(data-initials)]"
+								data-initials={helpers.formatUserInitials({
+									firstName: props.user.firstName,
+									lastName: props.user.lastName,
+									username: username(),
+								})}
+							/>
+						}
 					>
 						{(profilePicture) => (
 							<img
@@ -125,7 +141,7 @@ const UserDisplay: Component<UserDisplayProps> = (props) => {
 				</span>
 				<Switch>
 					<Match when={variant() === "horizontal"}>
-						<span data-user-display-name class="text-sm">
+						<span data-user-display-name class="truncate text-sm">
 							{helpers.formatUserName(
 								{ ...props.user, username: username() },
 								props.nameFormat,

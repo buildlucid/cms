@@ -1,10 +1,6 @@
 import type { Collection } from "@types";
 import classNames from "classnames";
-import {
-	TbOutlineChevronUp,
-	TbOutlineGripHorizontal,
-	TbOutlineStack2,
-} from "solid-icons/tb";
+import { TbOutlinePlus, TbOutlineStack2 } from "solid-icons/tb";
 import {
 	type Accessor,
 	type Component,
@@ -17,27 +13,33 @@ import {
 } from "solid-js";
 import AddBrickModal from "@/components/AddBrickModal/AddBrickModal";
 import { BrickBody } from "@/components/BrickBody/BrickBody";
-import BrickSlots from "@/components/BrickSlots/BrickSlots";
+import { BrickHeader } from "@/components/BrickHeader/BrickHeader";
 import Button from "@/components/Button/Button";
-import DeleteDebounceButton from "@/components/DeleteDebounceButton/DeleteDebounceButton";
+import ConfirmIconButton from "@/components/ConfirmIconButton/ConfirmIconButton";
 import DragDrop, {
 	type DragDropControls,
 } from "@/components/DragDrop/DragDrop";
-import { FieldErrorBadge } from "@/components/FieldErrorBadge/FieldErrorBadge";
-import Tooltip from "@/components/Tooltip/Tooltip";
-import { useBrickStore } from "@/hooks/useBrickStore/useBrickStore";
+import ReorderHandle from "@/components/DragDrop/ReorderHandle";
+import {
+	useBrickDisclosure,
+	useBrickStore,
+} from "@/hooks/useBrickStore/useBrickStore";
 import { useDocumentLocalization } from "@/hooks/useDocumentLocalization/useDocumentLocalization";
 import type { BrickData } from "@/store/brickStore/brickStore";
 import T from "@/translations";
 import type { CollectionBrickConfig } from "@/types/collection-config";
 import helpers from "@/utils/helpers";
-import { getPreviewStructureId } from "@/utils/preview-focus-dom";
+import {
+	focusAfterStructureAddition,
+	focusAfterStructureRemoval,
+	getPreviewStructureId,
+} from "@/utils/preview-focus-dom";
 import resolveFieldAccess from "@/utils/resolve-field-access";
 import { countFieldErrors } from "@/utils/structural-field-helpers";
 
 interface BuilderBricksProps {
 	brickConfig: CollectionBrickConfig[];
-	/** The collection's own wording for the add button, eg. "Add Field". */
+	/** The collection's own wording for the add button, eg. "Add field". */
 	addLabel?: Collection["details"]["labels"]["addBrick"];
 	collectionMigrationStatus: Collection["migrationStatus"];
 	collectionKey?: string;
@@ -53,6 +55,11 @@ export const BuilderBricks: Component<BuilderBricksProps> = (props) => {
 
 	// ------------------------------
 	// Memos
+	const addLabel = createMemo(
+		() =>
+			helpers.getLocaleValue({ value: props.addLabel }) ||
+			T()("builder.bricks.add"),
+	);
 	const configByKey = createMemo(() => {
 		return new Map(props.brickConfig.map((b) => [b.key, b]));
 	});
@@ -83,23 +90,28 @@ export const BuilderBricks: Component<BuilderBricksProps> = (props) => {
 	// Render
 	return (
 		<Show when={props.brickConfig.length > 0}>
-			<div class="flex grow flex-col p-6">
-				<div class="flex justify-between mb-4">
-					<div class="flex items-center gap-2.5">
-						<TbOutlineStack2 class="text-icon text-xl" />
-						<h2>{T()("builder.area.label")}</h2>
-					</div>
+			<div data-structure-list class="flex grow flex-col p-4 md:p-6">
+				<div class="mb-4 flex flex-wrap items-center justify-between gap-2">
+					<h2 class="flex items-center gap-2 text-sm font-medium text-title">
+						<TbOutlineStack2
+							size={16}
+							class="shrink-0 text-muted"
+							aria-hidden="true"
+						/>
+						{T()("builder.area.label")}
+					</h2>
 					<Button
+						data-structure-add
 						type="button"
-						variant="secondary"
+						variant="outline"
 						size="sm"
 						onClick={() => {
 							setSelectBrickOpen(true);
 						}}
 						disabled={isDisabled() || addableBrickConfig().length === 0}
 					>
-						{helpers.getLocaleValue({ value: props.addLabel }) ||
-							T()("builder.bricks.add")}
+						<TbOutlinePlus size={14} aria-hidden="true" />
+						{addLabel()}
 					</Button>
 				</div>
 				<Switch>
@@ -112,29 +124,30 @@ export const BuilderBricks: Component<BuilderBricksProps> = (props) => {
 						</div>
 					</Match>
 					<Match when={builderBricks().length > 0}>
-						<ol class="w-full">
-							<DragDrop
-								sortOrder={(ref, targetRef) => {
-									brickStore.get.moveBrick({
-										brickRef: ref,
-										index: builderBricks().findIndex(
-											(brick) => brick.ref === targetRef,
-										),
-									});
-								}}
-								onDragChange={(drag) => {
-									const refs = builderBricks().map((brick) => brick.ref);
-									brickStore.set((store) => {
-										store.structureDrag = drag
-											? {
-													from: refs.indexOf(drag.ref),
-													over: refs.indexOf(drag.over),
-												}
-											: null;
-									});
-								}}
-							>
-								{({ dragDrop }) => (
+						<DragDrop
+							order={builderBricks().map((brick) => brick.ref)}
+							sortOrder={(ref, targetRef) => {
+								brickStore.get.moveBrick({
+									brickRef: ref,
+									index: builderBricks().findIndex(
+										(brick) => brick.ref === targetRef,
+									),
+								});
+							}}
+							onDragChange={(drag) => {
+								const refs = builderBricks().map((brick) => brick.ref);
+								brickStore.set((store) => {
+									store.structureDrag = drag
+										? {
+												from: refs.indexOf(drag.ref),
+												over: refs.indexOf(drag.over),
+											}
+										: null;
+								});
+							}}
+						>
+							{({ dragDrop }) => (
+								<ol class="flex w-full flex-col gap-3">
 									<For each={builderBricks()}>
 										{(brick) => (
 											<BuilderBrickRow
@@ -150,16 +163,26 @@ export const BuilderBricks: Component<BuilderBricksProps> = (props) => {
 											/>
 										)}
 									</For>
-								)}
-							</DragDrop>
-						</ol>
+								</ol>
+							)}
+						</DragDrop>
 					</Match>
 				</Switch>
 			</div>
 
 			<AddBrickModal
-				state={{ open: getSelectBrickOpen(), setOpen: setSelectBrickOpen }}
-				data={{ brickConfig: addableBrickConfig() }}
+				open={getSelectBrickOpen()}
+				onOpenChange={setSelectBrickOpen}
+				title={addLabel()}
+				bricks={addableBrickConfig()}
+				onSelect={(brickConfig) => {
+					const ref = brickStore.get.addBrick({
+						open: true,
+						brickConfig,
+						locales: localization.localeCodes(),
+					});
+					focusAfterStructureAddition(ref);
+				}}
 			/>
 		</Show>
 	);
@@ -191,7 +214,7 @@ const BuilderBrickRow: Component<BuilderBrickRowProps> = (props) => {
 	const brickIndex = createMemo(() => {
 		return props.brickIndexByRef().get(props.brick.ref) ?? -1;
 	});
-	const brickOpen = createMemo(() => props.brick.open === true);
+	const disclosure = useBrickDisclosure(brickIndex);
 	const previewTriggerId = createMemo(
 		() =>
 			brickStore.idPrefix +
@@ -201,6 +224,8 @@ const BuilderBrickRow: Component<BuilderBrickRowProps> = (props) => {
 	const isDisabled = createMemo(() => {
 		return brickStore.get.locked || localization.editableLocales() !== null;
 	});
+	const contentId = () =>
+		`${brickStore.idPrefix}builder-brick-content-${props.brick.ref}`;
 	const fieldErrors = createMemo(() => {
 		return (
 			brickStore.get.brickErrors.find(
@@ -216,123 +241,53 @@ const BuilderBrickRow: Component<BuilderBrickRowProps> = (props) => {
 	});
 
 	// -------------------------------
-	// Functions
-	const toggleDropdown = () => {
-		brickStore.get.toggleBrickOpen(brickIndex());
-	};
-
-	// -------------------------------
 	// Render
 	return (
 		<li
 			data-dragkey={DRAG_DROP_KEY}
+			data-dragref={props.brick.ref}
 			style={{
-				"view-transition-name": `brick-item-${props.brick.ref}`,
+				"view-transition-name": `${brickStore.idPrefix}brick-item-${props.brick.ref}`,
 			}}
 			class={classNames(
-				"drag-item w-full bg-card border border-border rounded-md first:mt-0 last:mb-0 ring-inset ring-primary",
+				"drag-item w-full rounded-lg border bg-card ring-inset ring-primary transition-colors",
+				errorCount() > 0
+					? "border-danger-low-border bg-linear-to-b from-danger-low to-card to-30%"
+					: disclosure.open()
+						? "border-border"
+						: "border-line hover:border-body/25",
 				{
-					"mb-2": !brickOpen(),
-					"my-4": brickOpen(),
-					"border-danger-low-border bg-linear-to-b from-danger-low to-card to-30%":
-						errorCount() > 0,
 					"opacity-60": props.dragDrop.getDragging()?.ref === props.brick.ref,
-					"ring-1 ring-inset":
-						props.dragDrop.getDraggingTarget()?.ref === props.brick.ref,
+					"ring-1": props.dragDrop.getDraggingTarget()?.ref === props.brick.ref,
 				},
 			)}
-			onDragStart={(e) =>
-				props.dragDrop.onDragStart(e, {
-					ref: props.brick.ref,
-					key: DRAG_DROP_KEY,
-				})
-			}
-			onDragEnd={(e) => props.dragDrop.onDragEnd(e)}
-			onDragEnter={(e) =>
-				props.dragDrop.onDragEnter(e, {
-					ref: props.brick.ref,
-					key: DRAG_DROP_KEY,
-				})
-			}
-			onDragOver={(e) => props.dragDrop.onDragOver(e)}
 		>
-			<div
-				role="button"
-				tabindex={0}
+			<BrickHeader
 				id={previewTriggerId()}
-				data-preview-focus-open={brickOpen() ? "true" : "false"}
-				aria-expanded={brickOpen() ? "true" : "false"}
-				aria-controls={`builder-brick-content-${props.brick.ref}`}
-				aria-label={helpers.getLocaleValue({
-					value: config()?.details.label,
-					fallback: props.brick.key,
-				})}
-				onClick={toggleDropdown}
-				onKeyDown={(e) => {
-					if (e.target !== e.currentTarget) return;
-					if (e.key === "Enter" || e.key === " ") {
-						e.preventDefault();
-						toggleDropdown();
-					}
-				}}
-				class={classNames(
-					"flex cursor-pointer items-center justify-between gap-3 rounded-[calc(var(--radius-md)-1px)] px-4 py-3 transition-colors hover:bg-card-hover/60 focus-ring-inset",
-					{
-						"rounded-b-none": brickOpen(),
-					},
-				)}
-			>
-				<div class="flex min-w-0 items-center gap-2">
-					<Tooltip
-						content={T()("common.change.order")}
-						class="text-muted hover:text-primary-hover transition-colors cursor-grab active:cursor-grabbing focus-ring disabled:hover:text-icon! disabled:opacity-50 disabled:cursor-not-allowed"
-						onClick={(e) => e.stopPropagation()}
-						onDragStart={(e) =>
-							props.dragDrop.onDragStart(e, {
-								ref: props.brick.ref,
-								key: DRAG_DROP_KEY,
-							})
-						}
-						onDragEnd={(e) => props.dragDrop.onDragEnd(e)}
-						onDragEnter={(e) =>
-							props.dragDrop.onDragEnter(e, {
-								ref: props.brick.ref,
-								key: DRAG_DROP_KEY,
-							})
-						}
-						onDragOver={(e) => props.dragDrop.onDragOver(e)}
-						draggable={isDisabled() ? "false" : "true"}
+				controls={contentId()}
+				brick={props.brick}
+				config={config()}
+				collectionKey={props.collectionKey}
+				errors={fieldErrors()}
+				errorCount={errorCount()}
+				open={disclosure.open()}
+				onToggle={disclosure.toggle}
+				grip={
+					<ReorderHandle
+						{...props.dragDrop.getReorderProps(props.brick.ref, DRAG_DROP_KEY)}
 						disabled={isDisabled()}
-					>
-						<TbOutlineGripHorizontal size={14} />
-					</Tooltip>
-					<h3
-						data-preview-focus-label
-						class="flex min-h-8 min-w-0 flex-1 items-center"
-					>
-						<span class="truncate">
-							{helpers.getLocaleValue({
-								value: config()?.details.label,
-								fallback: config()?.key,
-							})}
-						</span>
-					</h3>
-				</div>
-				<div class="flex min-w-0 flex-1 items-center justify-end gap-2">
-					<BrickSlots
-						header
-						open={brickOpen()}
-						brick={props.brick}
-						config={config()}
-						errors={fieldErrors()}
-						collectionKey={props.collectionKey}
-						contentLocale={localization.contentLocale() ?? ""}
 					/>
-				</div>
-				<div class="flex shrink-0 items-center gap-2">
-					<FieldErrorBadge count={errorCount()} class="mr-1" />
-					<DeleteDebounceButton
-						callback={() => {
+				}
+				actions={
+					<ConfirmIconButton
+						label={T()("actions.delete.named", {
+							name: helpers.getLocaleValue({
+								value: config()?.details.label,
+								fallback: props.brick.key,
+							}),
+						})}
+						onConfirm={() => {
+							focusAfterStructureRemoval(previewTriggerId());
 							brickStore.get.removeBrick(brickIndex());
 						}}
 						disabled={
@@ -340,27 +295,12 @@ const BuilderBrickRow: Component<BuilderBrickRowProps> = (props) => {
 							resolveFieldAccess(config()?.permissions) !== "editable"
 						}
 					/>
-					<Tooltip
-						as="span"
-						content={
-							brickOpen() ? T()("builder.collapse") : T()("builder.expand")
-						}
-						aria-hidden="true"
-						class={classNames(
-							"flex size-7 shrink-0 items-center justify-center text-muted transition-transform duration-200",
-							{
-								"transform rotate-180": brickOpen(),
-							},
-						)}
-					>
-						<TbOutlineChevronUp size={14} />
-					</Tooltip>
-				</div>
-			</div>
+				}
+			/>
 			<BrickBody
 				brickConfig={config()}
-				id={`builder-brick-content-${props.brick.ref}`}
-				open={brickOpen()}
+				id={contentId()}
+				open={disclosure.open()}
 				brick={props.brick}
 				brickIndex={brickIndex()}
 				configFields={config()?.fields || []}
@@ -369,9 +309,6 @@ const BuilderBrickRow: Component<BuilderBrickRowProps> = (props) => {
 				missingFieldColumns={missingFieldColumns()}
 				collectionKey={props.collectionKey}
 				documentId={props.documentId}
-				options={{
-					padding: "16",
-				}}
 			/>
 		</li>
 	);

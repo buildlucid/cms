@@ -10,7 +10,6 @@ import type {
 import { createEffect, createMemo, createSignal, For, Show } from "solid-js";
 import Button from "@/components/Button/Button";
 import DocumentSelectDrawer from "@/components/DocumentSelectDrawer/DocumentSelectDrawer";
-import ErrorMessage from "@/components/ErrorMessage/ErrorMessage";
 import { FormLabel } from "@/components/FormLabel/FormLabel";
 import Input from "@/components/Input/Input";
 import Modal from "@/components/Modal/Modal";
@@ -236,11 +235,9 @@ const RequestDocumentsModal = <TDraft extends RequestDocumentInput>(props: {
 							</div>
 						</div>
 					</Modal.Body>
-					<Modal.Footer>
-						<ErrorMessage
-							theme="basic"
-							message={add.errors()?.message ?? create.errors()?.message}
-						/>
+					<Modal.Footer
+						error={add.errors()?.message ?? create.errors()?.message}
+					>
 						<Modal.Actions>
 							<Button variant="outline" onClick={() => props.setOpen(false)}>
 								{T()("common.cancel")}

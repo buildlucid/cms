@@ -17,12 +17,12 @@ export const DrawerDescription: Component<DrawerDescriptionProps> = (props) => {
 		<Dialog.Description
 			data-drawer-description
 			class={classNames(
-				"mt-1 flex items-start gap-2 pe-16 text-sm text-body",
+				"mt-1 flex items-start gap-2 pe-10 wrap-anywhere text-sm text-muted",
 				props.class,
 			)}
 		>
 			<Show when={props.icon}>
-				<span class="mt-1.5 text-warning">{props.icon}</span>
+				{(icon) => <span class="mt-0.5 shrink-0 text-warning">{icon()}</span>}
 			</Show>
 			<span>{props.children}</span>
 		</Dialog.Description>

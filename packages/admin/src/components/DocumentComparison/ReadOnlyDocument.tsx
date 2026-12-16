@@ -3,7 +3,7 @@ import { type Accessor, type Component, createMemo } from "solid-js";
 import { BuilderBricks } from "@/components/BuilderBricks/BuilderBricks";
 import { CollectionPseudoBrick } from "@/components/CollectionPseudoBrick/CollectionPseudoBrick";
 import { FixedBricks } from "@/components/FixedBricks/FixedBricks";
-import { BrickStoreProvider } from "@/hooks/useBrickStore/useBrickStore";
+import { ComparisonBrickStoreProvider } from "@/hooks/useBrickStore/useBrickStore";
 import { DocumentLocaleOverride } from "@/hooks/useDocumentLocalization/useDocumentLocalization";
 import {
 	ReadOnlyBuilderStateProvider,
@@ -30,7 +30,7 @@ const ReadOnlyDocument: Component<{
 	// ----------------------------------------
 	// Render
 	return (
-		<BrickStoreProvider store={props.store}>
+		<ComparisonBrickStoreProvider store={props.store}>
 			<ReadOnlyBuilderStateProvider document={props.document} refs={props.refs}>
 				<DocumentLocaleOverride locale={() => props.contentLocale?.()}>
 					<CollectionPseudoBrick
@@ -58,7 +58,7 @@ const ReadOnlyDocument: Component<{
 					/>
 				</DocumentLocaleOverride>
 			</ReadOnlyBuilderStateProvider>
-		</BrickStoreProvider>
+		</ComparisonBrickStoreProvider>
 	);
 };
 

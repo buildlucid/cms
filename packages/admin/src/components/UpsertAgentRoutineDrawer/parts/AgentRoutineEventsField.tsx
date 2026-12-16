@@ -117,7 +117,7 @@ const AgentRoutineEventsField: Component<{
 					{/* index by position to preserve inputs, focus and menus while editing */}
 					<For keyed={false} each={props.value}>
 						{(draft, index) => (
-							<li class="group flex items-center gap-3 rounded-md border border-border bg-card p-3">
+							<li class="group/actions flex items-center gap-3 rounded-md border border-border bg-card p-3">
 								<div class="flex min-w-0 grow flex-col gap-3">
 									<Select
 										id={`routine-event-${index}`}
@@ -235,8 +235,8 @@ const AgentRoutineEventsField: Component<{
 									type="button"
 									variant="danger-ghost"
 									size="xs"
-									shape="square"
-									class="shrink-0 rounded-full! opacity-0 transition-opacity duration-150 group-focus-within:opacity-100 group-hover:opacity-100 pointer-coarse:opacity-100"
+									shape="circle"
+									class="reveal-actions"
 									tooltip={T()("agent.routine.events.remove")}
 									aria-label={T()("agent.routine.events.remove")}
 									onClick={() =>

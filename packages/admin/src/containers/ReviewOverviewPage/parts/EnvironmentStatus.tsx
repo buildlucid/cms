@@ -1,6 +1,7 @@
 import type { DocumentEnvironmentStatus, ReviewOverview } from "@types";
+import { TbOutlineArrowUpRight } from "solid-icons/tb";
 import { type Component, createMemo, Match, Show, Switch } from "solid-js";
-import StatusIndicator from "@/components/StatusIndicator/StatusIndicator";
+import Pill from "@/components/Pill/Pill";
 import T from "@/translations";
 import {
 	documentEnvironmentStatusVariants,
@@ -12,8 +13,31 @@ export type EnvironmentCounts = Pick<
 	"inSync" | "outOfSync" | "unpublished"
 >;
 
-const linkClass =
-	"rounded-sm text-xs leading-none text-muted transition-colors hover:text-title hover:underline focus-ring";
+/** Reserve the link arrow's space in totals so counts wrap and align with the rows above. */
+const StatusCount: Component<{ href?: string; label: string }> = (props) => (
+	<Show
+		when={props.href}
+		fallback={
+			<span class="inline-flex min-h-6 items-center pe-4 wrap-anywhere">
+				{props.label}
+			</span>
+		}
+	>
+		{(href) => (
+			<a
+				href={href()}
+				class="inline-flex min-h-6 items-center gap-1 rounded-sm wrap-anywhere text-body underline-offset-2 transition-colors hover:text-title hover:underline focus-ring"
+			>
+				{props.label}
+				<TbOutlineArrowUpRight
+					size={12}
+					aria-hidden="true"
+					class="shrink-0 text-icon"
+				/>
+			</a>
+		)}
+	</Show>
+);
 
 /** Shows environment counts against latest with optional status links, or one document's status for single collections. */
 const EnvironmentStatus: Component<{
@@ -48,66 +72,44 @@ const EnvironmentStatus: Component<{
 				</span>
 			</Match>
 			<Match when={props.single}>
-				<span class="flex items-center gap-2 text-xs text-subtitle">
-					<StatusIndicator
-						size="xs"
-						variant={documentEnvironmentStatusVariants[singleStatus()]}
-					/>
+				<Pill dot variant={documentEnvironmentStatusVariants[singleStatus()]}>
 					{getDocumentEnvironmentStatusLabel(singleStatus())}
-				</span>
+				</Pill>
 			</Match>
 			<Match when={true}>
-				<div class="flex w-full max-w-60 flex-col gap-2">
+				<div class="flex w-full max-w-60 flex-col gap-1">
 					<div
-						class="flex h-1 w-full overflow-hidden rounded-full bg-input"
+						class="flex h-1 w-full overflow-hidden rounded-full bg-soft"
 						aria-hidden="true"
 					>
 						<span
-							class="bg-success transition-all"
+							class="bg-success motion-safe:transition-[width]"
 							style={{ width: percent(props.counts.inSync) }}
 						/>
 						<span
-							class="bg-warning transition-all"
+							class="bg-warning motion-safe:transition-[width]"
 							style={{ width: percent(props.counts.outOfSync) }}
 						/>
 					</div>
-					<p class="flex flex-wrap gap-x-2 gap-y-1 text-xs leading-none text-muted">
-						<Show
-							when={props.counts.outOfSync > 0 || props.counts.unpublished > 0}
-							fallback={T()("review.environments.synced")}
-						>
-							<Show when={props.counts.outOfSync > 0}>
-								<Show
-									when={props.href}
-									fallback={T()("review.environments.behind", {
-										count: props.counts.outOfSync,
-									})}
-								>
-									{(href) => (
-										<a href={href()("out-of-sync")} class={linkClass}>
-											{T()("review.environments.behind", {
-												count: props.counts.outOfSync,
-											})}
-										</a>
-									)}
-								</Show>
-							</Show>
-							<Show when={props.counts.unpublished > 0}>
-								<Show
-									when={props.href}
-									fallback={T()("review.environments.unpublished", {
-										count: props.counts.unpublished,
-									})}
-								>
-									{(href) => (
-										<a href={href()("unpublished")} class={linkClass}>
-											{T()("review.environments.unpublished", {
-												count: props.counts.unpublished,
-											})}
-										</a>
-									)}
-								</Show>
-							</Show>
+					<p class="flex min-h-6 flex-wrap items-center gap-x-3 text-xs text-muted">
+						<Show when={props.counts.inSync === total()}>
+							{T()("review.environments.synced")}
+						</Show>
+						<Show when={props.counts.outOfSync > 0}>
+							<StatusCount
+								href={props.href?.("out-of-sync")}
+								label={T()("review.environments.behind", {
+									count: props.counts.outOfSync,
+								})}
+							/>
+						</Show>
+						<Show when={props.counts.unpublished > 0}>
+							<StatusCount
+								href={props.href?.("unpublished")}
+								label={T()("review.environments.unpublished", {
+									count: props.counts.unpublished,
+								})}
+							/>
 						</Show>
 					</p>
 				</div>

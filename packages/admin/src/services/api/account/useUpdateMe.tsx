@@ -47,7 +47,7 @@ const useUpdateMe = (props?: useUpdateMeProps) => {
 				message:
 					params.email !== undefined
 						? T()("toasts.account.update.email.message")
-						: T()("toasts.account.update.message"),
+						: undefined,
 			};
 		},
 		invalidates: [

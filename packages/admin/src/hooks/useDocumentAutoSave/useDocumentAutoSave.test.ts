@@ -47,10 +47,10 @@ describe("draft validation after reverting edits", () => {
 				dispose = cleanup;
 				useDocumentAutoSave({
 					checkSingleVersionMutation: {
-						action: { isPending: false, mutate: check },
+						action: { status: "idle", variables: undefined, mutate: check },
 					},
 					updateSingleVersionMutation: {
-						action: { isPending: false, mutate: save },
+						action: { status: "idle", variables: undefined, mutate: save },
 					},
 					collection: () => ({ key: "page" }),
 					document: () => ({ id: 1, versionId: 1 }),
@@ -113,10 +113,10 @@ describe("draft validation after reverting edits", () => {
 			dispose = cleanup;
 			useDocumentAutoSave({
 				checkSingleVersionMutation: {
-					action: { isPending: false, mutate: check },
+					action: { status: "idle", variables: undefined, mutate: check },
 				},
 				updateSingleVersionMutation: {
-					action: { isPending: false, mutate: save },
+					action: { status: "idle", variables: undefined, mutate: save },
 				},
 				collection: () => ({ key: "page" }),
 				document: () => ({ id: 1, versionId: 1 }),
@@ -158,10 +158,10 @@ describe("draft validation after reverting edits", () => {
 			dispose = cleanup;
 			useDocumentAutoSave({
 				checkSingleVersionMutation: {
-					action: { isPending: false, mutate: check },
+					action: { status: "idle", variables: undefined, mutate: check },
 				},
 				updateSingleVersionMutation: {
-					action: { isPending: false, mutate: save },
+					action: { status: "idle", variables: undefined, mutate: save },
 				},
 				collection: () => ({ key: "page" }),
 				document: () => ({ id: 1, versionId: versionId() }),

@@ -1,5 +1,5 @@
 import type { Integration } from "@types";
-import { type Component, createMemo } from "solid-js";
+import { type Component, createMemo, Show } from "solid-js";
 import DateText from "@/components/DateText/DateText";
 import Table from "@/components/Table/Table";
 
@@ -13,11 +13,10 @@ const IntegrationLastUsedCell: Component<IntegrationLastUsedCellProps> = (
 ) => {
 	// ----------------------------------------
 	// Memos
-	const meta = createMemo(
-		() =>
-			`IP ${props.integration.lastUsedIp ?? "-"} / Agent ${
-				props.integration.lastUsedUserAgent ?? "-"
-			}`,
+	const meta = createMemo(() =>
+		[props.integration.lastUsedIp, props.integration.lastUsedUserAgent]
+			.filter(Boolean)
+			.join(" · "),
 	);
 
 	// ----------------------------------------
@@ -26,9 +25,11 @@ const IntegrationLastUsedCell: Component<IntegrationLastUsedCellProps> = (
 		<Table.Cell column={props.column} minWidth={280}>
 			<div class="flex min-w-0 flex-col gap-1">
 				<DateText date={props.integration.lastUsedAt} />
-				<span class="truncate text-xs text-body" title={meta()}>
-					{meta()}
-				</span>
+				<Show when={meta()}>
+					<span class="max-w-80 truncate text-xs text-muted" title={meta()}>
+						{meta()}
+					</span>
+				</Show>
 			</div>
 		</Table.Cell>
 	);

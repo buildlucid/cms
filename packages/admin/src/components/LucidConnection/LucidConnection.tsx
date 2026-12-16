@@ -250,28 +250,19 @@ const LucidConnection: Component = () => {
 									items={[
 										{
 											label: T()("connection.organization.label"),
-											value:
-												connection()?.organization?.name ??
-												T()("common.not.set"),
+											value: connection()?.organization?.name,
 											show: isConnected(),
 										},
 										{
 											label: T()("connection.name.label"),
 											value:
 												connection()?.connection?.name ??
-												connection()?.connection?.clientName ??
-												T()("common.not.set"),
+												connection()?.connection?.clientName,
 											show: isConnected(),
 										},
 										{
 											label: T()("connection.last.verified.label"),
-											value: (
-												<DateText
-													date={verified()}
-													includeTime={true}
-													class="text-sm!"
-												/>
-											),
+											value: <DateText date={verified()} includeTime={true} />,
 										},
 									]}
 								/>

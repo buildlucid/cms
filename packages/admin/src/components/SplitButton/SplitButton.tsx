@@ -1,32 +1,26 @@
 import type { JSX } from "@solidjs/web";
-import classnames from "classnames";
 import { TbOutlineChevronDown } from "solid-icons/tb";
-import { type Component, For, Show } from "solid-js";
+import { type Component, Show } from "solid-js";
 import Button, {
+	type ButtonProps,
 	type ButtonSize,
 	type ButtonVariant,
 } from "@/components/Button/Button";
-import { getButtonClasses } from "@/components/Button/classes";
-import Menu, { type MenuItemVariant } from "@/components/Menu/Menu";
+import Menu from "@/components/Menu/Menu";
 import T from "@/translations";
-
-export interface SplitButtonAction {
-	label: string;
-	icon?: JSX.Element;
-	onSelect: () => void;
-	variant?: MenuItemVariant;
-	disabled?: boolean;
-}
 
 export interface SplitButtonProps {
 	label: string;
 	onClick: () => void;
-	actions: SplitButtonAction[];
+	menu?: () => JSX.Element;
+	menuLabel?: string;
+	permission?: ButtonProps["permission"];
 	/** @default "primary" */
 	variant?: ButtonVariant;
 	/** @default "md" */
 	size?: ButtonSize;
 	loading?: boolean;
+	/** Disables only the main action. Other actions can still be available. */
 	disabled?: boolean;
 }
 
@@ -34,51 +28,31 @@ const SplitButton: Component<SplitButtonProps> = (props) => {
 	// ----------------------------------------
 	// Render
 	return (
-		<div data-split-button class="flex items-center">
+		<div data-split-button class="split-button">
 			<Button
 				variant={props.variant}
 				size={props.size}
 				loading={props.loading}
 				disabled={props.disabled}
 				onClick={props.onClick}
-				class="rounded-e-none"
+				permission={props.permission}
 			>
 				{props.label}
 			</Button>
-			<Menu.Root placement="bottom-end">
-				<Menu.Trigger
-					disabled={props.disabled || props.loading}
-					class={classnames(
-						getButtonClasses({
-							variant: props.variant ?? "primary",
-							size: props.size ?? "md",
-							shape: "square",
-							loading: props.loading,
-						}),
-						"rounded-s-none border-s border-black/10",
-					)}
-				>
-					<Show when={props.loading}>
-						<span class="loading-overlay" aria-hidden="true" />
-					</Show>
-					<span class="sr-only">{T()("common.options")}</span>
-					<TbOutlineChevronDown size={10} />
-				</Menu.Trigger>
-				<Menu.Content>
-					<For each={props.actions}>
-						{(action) => (
-							<Menu.Item
-								variant={action.variant}
-								disabled={action.disabled}
-								icon={action.icon}
-								onSelect={action.onSelect}
-							>
-								{action.label}
-							</Menu.Item>
-						)}
-					</For>
-				</Menu.Content>
-			</Menu.Root>
+			<Show when={props.menu}>
+				<Menu.Root placement="bottom-end">
+					<Menu.Trigger
+						variant={props.variant ?? "primary"}
+						size={props.size}
+						shape="square"
+						loading={props.loading}
+						aria-label={props.menuLabel ?? T()("common.options")}
+					>
+						<TbOutlineChevronDown size={12} />
+					</Menu.Trigger>
+					<Menu.Content>{props.menu?.()}</Menu.Content>
+				</Menu.Root>
+			</Show>
 		</div>
 	);
 };

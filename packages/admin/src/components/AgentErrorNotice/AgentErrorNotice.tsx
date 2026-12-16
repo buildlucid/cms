@@ -51,7 +51,7 @@ const AgentErrorNotice: Component<{
 								size="sm"
 							>
 								{T()("connection.remote.visit.action")}
-								<TbOutlineExternalLink class="ms-1.5 size-2.5" />
+								<TbOutlineExternalLink class="size-2.5" />
 							</Link>
 						</Show>
 						<Show when={props.onRetry}>
@@ -62,8 +62,8 @@ const AgentErrorNotice: Component<{
 									size="sm"
 									shape="square"
 									class="ms-auto"
-									aria-label={T()("agent.error.retry")}
-									tooltip={T()("agent.error.retry")}
+									aria-label={T()("common.try.again")}
+									tooltip={T()("common.try.again")}
 									onClick={() => retry()()}
 								>
 									<TbOutlineRotateClockwise size={12} />

@@ -1,12 +1,15 @@
 import classNames from "classnames";
 import { TbOutlineCheck, TbOutlineCopy } from "solid-icons/tb";
-import { type Component, Show } from "solid-js";
+import { type Component, Show, createUniqueId } from "solid-js";
+import T from "@/translations";
 import { createCopy } from "../copyValue";
 
 export interface CopyButtonProps {
 	value: string;
 	/** Text shown instead of the value. */
 	label?: string;
+	/** A full reference when the visible label is shortened. */
+	title?: string;
 	class?: string;
 }
 
@@ -14,6 +17,7 @@ export interface CopyButtonProps {
 export const CopyButton: Component<CopyButtonProps> = (props) => {
 	// ----------------------------------------
 	// State
+	const descriptionId = createUniqueId();
 	const [copied, copy] = createCopy(() => props.value);
 
 	// ----------------------------------------
@@ -21,13 +25,15 @@ export const CopyButton: Component<CopyButtonProps> = (props) => {
 	return (
 		<button
 			data-copy-button
+			title={props.title}
+			aria-describedby={descriptionId}
 			type="button"
 			onClick={(e) => {
 				e.stopPropagation();
 				void copy();
 			}}
 			class={classNames(
-				"flex max-w-full cursor-copy items-center whitespace-nowrap text-sm transition-colors",
+				"inline-flex min-h-6 max-w-full items-center gap-1.5 rounded-sm text-ui transition-colors focus-ring pointer-coarse:min-h-9",
 				{
 					"text-body hover:text-primary-hover": !copied(),
 					"text-success": copied(),
@@ -37,12 +43,21 @@ export const CopyButton: Component<CopyButtonProps> = (props) => {
 		>
 			<Show
 				when={copied()}
-				fallback={<TbOutlineCopy class="mr-2 shrink-0" size={14} />}
+				fallback={
+					<TbOutlineCopy
+						class="shrink-0 text-icon"
+						aria-hidden="true"
+						size={14}
+					/>
+				}
 			>
-				<TbOutlineCheck class="mr-2 shrink-0" size={14} />
+				<TbOutlineCheck class="shrink-0" aria-hidden="true" size={14} />
 			</Show>
-			<span class="overflow-hidden text-sm text-ellipsis">
-				{props.label ?? props.value}
+			<span class="truncate">
+				{props.label || props.value || T()("common.copy.value")}
+			</span>
+			<span id={descriptionId} hidden>
+				{T()("actions.copy.to.clipboard")}
 			</span>
 		</button>
 	);

@@ -1,13 +1,5 @@
 import type { DocumentRef, RelationFieldValue } from "@types";
 import {
-	TbOutlineFile,
-	TbOutlineFileMusic,
-	TbOutlineFileText,
-	TbOutlineFileZip,
-	TbOutlineMovie,
-	TbOutlineX,
-} from "solid-icons/tb";
-import {
 	type Component,
 	createMemo,
 	createSignal,
@@ -16,8 +8,9 @@ import {
 	Switch,
 } from "solid-js";
 import DocumentSelectDrawer from "@/components/DocumentSelectDrawer/DocumentSelectDrawer";
+import DrawerSelectInput from "@/components/DrawerSelectInput/DrawerSelectInput";
+import MediaIcon from "@/components/MediaPreview/MediaIcon";
 import MediaSelectDrawer from "@/components/MediaSelectDrawer/MediaSelectDrawer";
-import Tooltip from "@/components/Tooltip/Tooltip";
 import UserDisplay from "@/components/UserDisplay/UserDisplay";
 import UserSelectDrawer from "@/components/UserSelectDrawer/UserSelectDrawer";
 import type { FilterValue } from "@/hooks/useQueryState/useQueryState";
@@ -31,7 +24,7 @@ import {
 } from "@/utils/document-filter-fields";
 import { getDocumentPreviewLabel } from "@/utils/document-table-helpers";
 import helpers from "@/utils/helpers";
-import mediaUrl from "@/utils/media-url";
+import { mediaDisplayTitle } from "@/utils/media-file-details";
 import type {
 	MediaRelationRef,
 	UserRelationRef,
@@ -153,7 +146,8 @@ export const EntityValue: Component<{
 		const user = activeUserRef();
 		if (user) return helpers.formatUserName(user, "name") || `#${parts.id}`;
 		const media = activeMediaRef();
-		if (media) return mediaLabel(media, contentLocale()) || `#${parts.id}`;
+		if (media)
+			return mediaDisplayTitle(media, contentLocale()) || `#${parts.id}`;
 		return `#${parts.id}`;
 	});
 	const selectCopy = createMemo(() => {
@@ -245,39 +239,26 @@ export const EntityValue: Component<{
 	// Render
 	return (
 		<div class="relative w-full">
-			<button
-				type="button"
+			<DrawerSelectInput
 				id={props.id}
-				class="focus-field disabled:cursor-not-allowed disabled:opacity-50 flex items-center gap-2 text-sm text-left pl-3 pr-8 py-2 bg-input border border-border h-9 w-full rounded-md transition-colors"
-				onClick={() => setPanelOpen(true)}
+				open={panelOpen()}
+				onOpen={() => setPanelOpen(true)}
 				disabled={props.disabled}
-				aria-haspopup="dialog"
-				aria-expanded={panelOpen() ? "true" : "false"}
-				aria-label={selectCopy()}
-			>
-				<Show when={activeUserRef()}>
-					{(user) => <UserDisplay user={user()} variant="icon" size="xs" />}
-				</Show>
-				<Show when={activeMediaRef()}>
-					{(media) => <MediaThumb media={media()} />}
-				</Show>
-				<span
-					class={`truncate ${valueParts() !== undefined ? "text-title" : "text-muted"}`}
-				>
-					{label() || selectCopy()}
-				</span>
-			</button>
-			<Show when={currentId() !== undefined && props.disabled !== true}>
-				<Tooltip
-					type="button"
-					class="absolute right-2 top-1/2 -translate-y-1/2 text-subtitle hover:text-danger transition-colors"
-					onClick={clearValue}
-					content={T()("filter.section.entity.clear")}
-					aria-label={T()("filter.section.entity.clear")}
-				>
-					<TbOutlineX size={14} />
-				</Tooltip>
-			</Show>
+				placeholder={selectCopy()}
+				value={label()}
+				icon={
+					<>
+						<Show when={activeUserRef()}>
+							{(user) => <UserDisplay user={user()} variant="icon" size="xs" />}
+						</Show>
+						<Show when={activeMediaRef()}>
+							{(media) => <MediaIcon media={media()} />}
+						</Show>
+					</>
+				}
+				clearLabel={T()("filter.section.entity.clear")}
+				onClear={clearValue}
+			/>
 			<Switch>
 				<Match when={props.field.type === "user"}>
 					<UserSelectDrawer
@@ -331,46 +312,5 @@ export const EntityValue: Component<{
 				</Match>
 			</Switch>
 		</div>
-	);
-};
-
-const mediaLabel = (media: MediaRelationRef, contentLocale: string): string => {
-	return (
-		helpers.getTranslation(media.title, contentLocale) ||
-		helpers.formatFileNameTitle(media.fileName) ||
-		media.key ||
-		""
-	);
-};
-
-/** Compact thumbnail for the trigger - image preview or a type icon. */
-const MediaThumb: Component<{ media: MediaRelationRef }> = (props) => {
-	return (
-		<span class="h-6 w-6 min-w-6 rounded-sm border border-border overflow-hidden flex items-center justify-center bg-card">
-			<Switch
-				fallback={<TbOutlineFile size={12} class="text-icon opacity-60" />}
-			>
-				<Match when={props.media.type === "image"}>
-					<img
-						src={mediaUrl(props.media, "thumbnail-small")}
-						alt=""
-						class="h-full w-full object-cover"
-						loading="lazy"
-					/>
-				</Match>
-				<Match when={props.media.type === "video"}>
-					<TbOutlineMovie size={12} class="text-icon opacity-60" />
-				</Match>
-				<Match when={props.media.type === "audio"}>
-					<TbOutlineFileMusic size={12} class="text-icon opacity-60" />
-				</Match>
-				<Match when={props.media.type === "document"}>
-					<TbOutlineFileText size={12} class="text-icon opacity-60" />
-				</Match>
-				<Match when={props.media.type === "archive"}>
-					<TbOutlineFileZip size={12} class="text-icon opacity-60" />
-				</Match>
-			</Switch>
-		</span>
 	);
 };

@@ -7,7 +7,6 @@ import {
 	untrack,
 } from "solid-js";
 import Button from "@/components/Button/Button";
-import ErrorMessage from "@/components/ErrorMessage/ErrorMessage";
 import Input from "@/components/Input/Input";
 import Modal from "@/components/Modal/Modal";
 import Select from "@/components/Select/Select";
@@ -53,14 +52,28 @@ const GlossaryTermModal: Component<{
 		})),
 	]);
 
+	const values = createMemo(() => ({
+		term: term().trim(),
+		locale: locale() === allLocales ? null : locale(),
+		translation: translation().trim() || null,
+	}));
+	const canSave = () => {
+		const current = props.term;
+		const next = values();
+		if (!next.term) return false;
+		return (
+			!current ||
+			current.term !== next.term ||
+			current.locale !== next.locale ||
+			current.translation !== next.translation
+		);
+	};
+
 	// ----------------------------------------
 	// Functions
 	const save = () => {
-		const body = {
-			term: term().trim(),
-			locale: locale() === allLocales ? null : locale(),
-			translation: translation().trim() || null,
-		};
+		if (!canSave() || mutation().action.isPending) return;
+		const body = values();
 		if (props.term) update.action.mutate({ id: props.term.id, body });
 		else create.action.mutate({ body });
 	};
@@ -136,8 +149,7 @@ const GlossaryTermModal: Component<{
 						/>
 					</div>
 				</Modal.Body>
-				<Modal.Footer>
-					<ErrorMessage theme="basic" message={mutation().errors()?.message} />
+				<Modal.Footer error={mutation().errors()?.message}>
 					<Modal.Actions>
 						<Button variant="outline" onClick={() => props.onOpenChange(false)}>
 							{T()("common.cancel")}
@@ -145,7 +157,7 @@ const GlossaryTermModal: Component<{
 						<Button
 							type="submit"
 							loading={mutation().action.isPending}
-							disabled={!term().trim()}
+							disabled={!canSave()}
 						>
 							{T()("common.save")}
 						</Button>

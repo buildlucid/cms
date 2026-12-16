@@ -40,15 +40,10 @@ export const NavigationVersion: Component<{
 			<a
 				href="/admin/system/diagnostics"
 				title={T()("diagnostics.packages.updates.available")}
-				class="inline-flex items-center gap-1.5 rounded-sm py-1 text-3xs leading-none text-muted transition-colors hover:text-title focus-ring"
+				class="inline-flex min-h-6 items-center gap-1.5 rounded-sm py-1 pointer-coarse:min-h-8 text-3xs leading-none text-muted transition-colors hover:text-title focus-ring"
 				onClick={() => props.onNavigate?.()}
 			>
-				<StatusIndicator
-					variant="warning"
-					size="xs"
-					class="text-warning motion-safe:animate-status-pulse"
-				/>
-				v{packageJson.version}
+				<StatusIndicator variant="warning" size="xs" />v{packageJson.version}
 				<span class="sr-only">
 					{T()("diagnostics.packages.updates.available")}
 				</span>

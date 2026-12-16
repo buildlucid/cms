@@ -42,8 +42,11 @@ const GeneratingImage: Component<{
 					class={props.paused ? undefined : "motion-safe:animate-pulse"}
 					aria-hidden="true"
 				/>
-				<Show when={props.paused}>
-					<p class="text-xs font-medium" aria-hidden="true">
+				<Show when={props.paused || props.ratio === undefined}>
+					<p
+						class="max-w-56 px-3 text-center text-sm font-medium text-pretty text-body"
+						aria-hidden="true"
+					>
 						{label()}
 					</p>
 				</Show>

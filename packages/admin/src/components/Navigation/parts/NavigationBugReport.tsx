@@ -1,6 +1,6 @@
 import { TbOutlineBug } from "solid-icons/tb";
 import { type Component, createMemo, createSignal, Show } from "solid-js";
-import Tooltip from "@/components/Tooltip/Tooltip";
+import Button from "@/components/Button/Button";
 import siteStore from "@/store/siteStore/siteStore";
 import T from "@/translations";
 import lazyPage from "@/utils/lazy-page";
@@ -23,23 +23,24 @@ export const NavigationBugReport: Component = () => {
 	const label = createMemo(() =>
 		T()(connected() ? "bug.report.open" : "bug.report.unavailable"),
 	);
-	//* Mount on first open and keep mounted for the closing animation.
+	//* Load the dialog on first use.
 	const opened = createMemo<boolean>((was = false) => was || open());
 
 	// ----------------------------------------
 	// Render
 	return (
 		<>
-			<Tooltip
-				type="button"
-				class="flex size-6 items-center justify-center rounded-md text-muted transition-colors hover:bg-background-hover hover:text-title focus-ring disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-transparent disabled:hover:text-muted"
+			<Button
+				variant="toolbar"
+				size="xs"
+				shape="square"
+				aria-haspopup="dialog"
 				disabled={!connected()}
-				aria-label={label()}
-				content={label()}
+				tooltip={label()}
 				onClick={() => setOpen(true)}
 			>
 				<TbOutlineBug class="size-3.5" />
-			</Tooltip>
+			</Button>
 			<Show when={opened()}>
 				<BugReportModal open={open()} onOpenChange={setOpen} />
 			</Show>

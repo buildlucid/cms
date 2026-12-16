@@ -1,4 +1,4 @@
-import { keepPreviousData, queryOptions } from "@tanstack/solid-query";
+import { queryOptions } from "@tanstack/solid-query";
 import type {
 	Collection,
 	DocumentVersion,
@@ -18,6 +18,7 @@ import { getSingleReq as documentsDetailReq } from "../api/documents/useGetSingl
 import { getMultipleReq as mediaListReq } from "../api/media/useGetMultiple";
 import { getSingleReq as mediaDetailReq } from "../api/media/useGetSingle";
 import { queryKeys } from "../query-keys";
+import { keepPreviousRows } from "./keep-previous-rows";
 import type {
 	DocumentDetailQuery,
 	DocumentListQuery,
@@ -112,7 +113,7 @@ export const queries = {
 	},
 	documents: {
 		/**
-		 * Lists documents for a collection and version type. Retains the previous page while fetching.
+		 * Lists documents for a collection and version type. Retains any previous rows while fetching.
 		 *
 		 * @example
 		 * ```ts
@@ -148,7 +149,7 @@ export const queries = {
 						signal,
 						displayErrorToast: false,
 					}),
-				placeholderData: keepPreviousData,
+				placeholderData: keepPreviousRows,
 				enabled: collectionKey !== undefined,
 			}),
 		/**
@@ -237,7 +238,7 @@ export const queries = {
 	},
 	media: {
 		/**
-		 * Lists media and retains the previous page while fetching.
+		 * Lists media and retains any previous rows while fetching.
 		 *
 		 * @example
 		 * ```ts
@@ -259,7 +260,7 @@ export const queries = {
 				queryKey: queryKeys.media.list(query, getRequestInterfaceLocale()),
 				queryFn: ({ signal }) =>
 					mediaListReq({ query, signal, displayErrorToast: false }),
-				placeholderData: keepPreviousData,
+				placeholderData: keepPreviousRows,
 			}),
 		/**
 		 * Reads one media item. Waits until its ID is defined.

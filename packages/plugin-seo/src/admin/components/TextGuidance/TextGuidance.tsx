@@ -48,6 +48,11 @@ const TextGuidance: SlotComponent<
 				</span>
 			</div>
 			<ProgressBar
+				aria-label={t(
+					props.field.type === "textarea"
+						? "plugin.seo.guidance.description"
+						: "plugin.seo.guidance.title",
+				)}
 				size="md"
 				variant={assessment().status === "long" ? "warning" : "success"}
 				value={(assessment().count / assessment().guide) * 100}

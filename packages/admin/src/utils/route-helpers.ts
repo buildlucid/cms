@@ -32,3 +32,14 @@ export const getRequestRoute = (data: {
 	data.content
 		? `/admin/requests/${data.requestId}/content/${data.content.collectionKey}/${data.content.documentId}`
 		: `/admin/requests/${data.requestId}`;
+
+/** Keep the library filters and sort when changing folder, starting on its first page. */
+export const getMediaFolderRoute = (
+	folderId: number | null,
+	search: string,
+) => {
+	const path = folderId === null ? "/admin/media" : `/admin/media/${folderId}`;
+	const params = new URLSearchParams(search);
+	params.delete("page");
+	return params.size ? `${path}?${params}` : path;
+};

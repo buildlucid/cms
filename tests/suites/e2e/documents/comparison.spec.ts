@@ -27,7 +27,7 @@ test.describe("side by side", () => {
 
 		await page.getByRole("button", { name: /^Locale:/ }).click();
 		await page.getByRole("menuitem", { name: "French (fr)" }).click();
-		await views.getByRole("tab", { name: /^Compare Versions/ }).click();
+		await views.getByRole("tab", { name: /^Compare versions/ }).click();
 		await expect(page.getByText("Source: English")).toBeVisible();
 	});
 });

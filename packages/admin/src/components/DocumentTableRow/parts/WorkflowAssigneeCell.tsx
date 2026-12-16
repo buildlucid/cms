@@ -27,7 +27,7 @@ const WorkflowAssigneeCell: Component<{
 		<TableUserStackCell
 			column={props.column}
 			users={assignees()}
-			minWidth={200}
+			minWidth={160}
 		/>
 	);
 };

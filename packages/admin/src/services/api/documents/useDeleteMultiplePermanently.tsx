@@ -23,25 +23,19 @@ export const deleteMultiplePermanentlyReq = (params: Params) => {
 interface UseDeleteMultiplePermanentlyProps {
 	onSuccess?: () => void;
 	onError?: () => void;
-	getCollectionName: () => string;
 }
 
 const useDeleteMultiplePermanently = (
-	props: UseDeleteMultiplePermanentlyProps,
+	props?: UseDeleteMultiplePermanentlyProps,
 ) => {
 	return serviceHelpers.useMutationWrapper<Params, ResponseBody<null>>({
 		mutationFn: deleteMultiplePermanentlyReq,
-		getSuccessToast: () => ({
-			title: T()("toasts.common.deleted.title", {
-				name: props.getCollectionName(),
-			}),
-			message: T()("toasts.common.deleted.message", {
-				name: props.getCollectionName().toLowerCase(),
-			}),
+		getSuccessToast: (_, { body }) => ({
+			title: T()("toasts.documents.deleted.title", { count: body.ids.length }),
 		}),
 		invalidates: [queryKeys.documents.all(), queryKeys.requests.all()],
-		onSuccess: props.onSuccess,
-		onError: props.onError,
+		onSuccess: props?.onSuccess,
+		onError: props?.onError,
 	});
 };
 

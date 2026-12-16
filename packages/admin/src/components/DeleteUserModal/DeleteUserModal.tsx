@@ -28,6 +28,7 @@ const DeleteUserModal: Component<DeleteUserProps> = (props) => {
 			onOpenChange={props.state.setOpen}
 			title={T()("modals.common.delete.user.title")}
 			description={T()("modals.common.delete.user.description")}
+			confirmLabel={T()("common.delete")}
 			loading={deleteUser.action.isPending}
 			error={deleteUser.errors()?.message}
 			onConfirm={() => {

@@ -11,15 +11,15 @@ import {
 	Show,
 	untrack,
 } from "solid-js";
+import Button from "@/components/Button/Button";
 import { createCopy } from "@/components/Copy/copyValue";
-import Tooltip from "@/components/Tooltip/Tooltip";
 import T from "@/translations";
 import {
 	renderAgentMarkdown,
 	renderAgentMarkdownCached,
 } from "@/utils/agent-markdown";
 
-const fadeDuration = 400;
+const fadeDuration = 160;
 
 interface Chunk {
 	start: number;
@@ -51,6 +51,7 @@ const fadeChunks = (root: HTMLElement, chunks: Chunk[], now: number) => {
 			range.setEnd(node, to - start);
 			const span = document.createElement("span");
 			span.className = "agent-fade";
+			span.style.animationDuration = `${fadeDuration}ms`;
 			span.style.animationDelay = `${chunk.at - now}ms`;
 			range.surroundContents(span);
 		}
@@ -61,7 +62,7 @@ const fadeChunks = (root: HTMLElement, chunks: Chunk[], now: number) => {
 const wrapCodeBlocks = (root: HTMLElement) =>
 	Array.from(root.querySelectorAll("pre"), (pre) => {
 		const wrapper = document.createElement("div");
-		wrapper.className = "agent-code";
+		wrapper.className = "agent-code group/actions";
 		pre.replaceWith(wrapper);
 		wrapper.append(pre);
 		return wrapper;
@@ -77,17 +78,22 @@ const CopyCode: Component<{ block: HTMLElement }> = (props) => {
 	// ----------------------------------------
 	// Render
 	return (
-		<Tooltip
-			type="button"
-			class="absolute top-2 right-2 flex size-6 items-center justify-center rounded-md bg-input text-muted opacity-0 shadow-[-12px_0_8px_var(--lucid-input),8px_0_0_var(--lucid-input)] transition-[opacity,color] hover:text-body focus-ring focus-visible:opacity-100 pointer-coarse:opacity-100 [.agent-code:hover_&]:opacity-100 [.agent-markdown-bubble_&]:bg-card [.agent-markdown-bubble_&]:shadow-[-12px_0_8px_var(--lucid-card),8px_0_0_var(--lucid-card)]"
-			aria-label={T()("agent.message.copy.code")}
-			content={T()("agent.message.copy.code")}
-			onClick={() => void copy()}
-		>
-			<Show when={copied()} fallback={<TbOutlineCopy size={12} />}>
-				<TbOutlineCheck size={12} class="text-success" />
-			</Show>
-		</Tooltip>
+		<div class="reveal-actions flex pe-2 pt-2">
+			<Button
+				variant="toolbar"
+				size="xs"
+				shape="square"
+				tooltip={T()("agent.message.copy.code")}
+				onClick={() => void copy()}
+			>
+				<Show
+					when={copied()}
+					fallback={<TbOutlineCopy size={14} aria-hidden="true" />}
+				>
+					<TbOutlineCheck size={14} class="text-success" aria-hidden="true" />
+				</Show>
+			</Button>
+		</div>
 	);
 };
 
@@ -134,6 +140,19 @@ const AgentMarkdown: Component<{
 
 		if (chunks.length > 0) fadeChunks(element, chunks, now);
 		setCodeBlocks(wrapCodeBlocks(element));
+
+		//* Code and tables can overflow in a docked panel even if they fit in the full chat.
+		const blocks = element.querySelectorAll("pre, table");
+		if (!blocks.length) return;
+		const observer = new ResizeObserver((entries) => {
+			for (const { target } of entries) {
+				if (target.scrollWidth > target.clientWidth)
+					target.setAttribute("tabindex", "0");
+				else target.removeAttribute("tabindex");
+			}
+		});
+		for (const block of blocks) observer.observe(block);
+		return () => observer.disconnect();
 	});
 
 	// ----------------------------------------

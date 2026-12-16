@@ -1,5 +1,4 @@
 import { useLocation, useNavigate } from "@solidjs/router";
-import { TbOutlineAlertTriangle } from "solid-icons/tb";
 import {
 	type Component,
 	createEffect,
@@ -7,11 +6,11 @@ import {
 	Match,
 	Switch,
 } from "solid-js";
+import AuthHeading from "@/components/AuthShell/parts/AuthHeading";
+import AuthLoadError from "@/components/AuthShell/parts/AuthLoadError";
 import AuthSkeleton from "@/components/AuthSkeleton/AuthSkeleton";
-import ErrorState from "@/components/ErrorState/ErrorState";
 import MagicLinkCodeForm from "@/components/MagicLinkCodeForm/MagicLinkCodeForm";
 import MagicLinkRequestForm from "@/components/MagicLinkRequestForm/MagicLinkRequestForm";
-import ThemeLogoIcon from "@/components/ThemeLogoIcon/ThemeLogoIcon";
 import { usePageTitle } from "@/hooks/usePageTitle/usePageTitle";
 import api from "@/services/api";
 import T from "@/translations";
@@ -35,6 +34,7 @@ const MagicLinkPage: Component = () => {
 	// ----------------------------------------
 	// Queries
 	const providers = api.auth.useGetProviders({
+		displayErrorToast: false,
 		queryParams: {},
 	});
 	//* pages with captcha forms wait for its settings, so the widget's space is there from the first paint
@@ -67,39 +67,29 @@ const MagicLinkPage: Component = () => {
 				<AuthSkeleton />
 			</Match>
 			<Match when={providers.isError}>
-				<ErrorState
-					icon={<TbOutlineAlertTriangle />}
-					title={T()("errors.generic.title")}
-					description={T()("errors.generic.message")}
-				/>
+				<AuthLoadError onRetry={() => providers.refetch()} />
 			</Match>
 			<Match when={isReady() && sentTo()}>
 				{(email) => (
 					<>
-						<ThemeLogoIcon class="h-8 mx-auto mb-6" />
-						<h1 class="mb-1 text-center">
-							{T()("routes.auth.magic.link.code.title")}
-						</h1>
-						<p class="text-center max-w-sm mx-auto">
+						<AuthHeading title={T()("routes.auth.magic.link.code.title")}>
 							{T()("routes.auth.magic.link.code.description")}{" "}
 							<span class="font-medium text-subtitle break-words">
 								{email()}
 							</span>
 							.
-						</p>
-						<div class="my-10">
+						</AuthHeading>
+						<div class="mb-6 last:mb-0">
 							<MagicLinkCodeForm email={email()} />
 						</div>
 					</>
 				)}
 			</Match>
 			<Match when={isReady()}>
-				<ThemeLogoIcon class="h-8 mx-auto mb-6" />
-				<h1 class="mb-1 text-center">{T()("routes.auth.magic.link.title")}</h1>
-				<p class="text-center max-w-sm mx-auto">
+				<AuthHeading title={T()("routes.auth.magic.link.title")}>
 					{T()("routes.auth.magic.link.description")}
-				</p>
-				<div class="my-10">
+				</AuthHeading>
+				<div class="mb-6 last:mb-0">
 					<MagicLinkRequestForm
 						showBackToLogin={true}
 						onSent={(email) => {

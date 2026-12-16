@@ -58,16 +58,13 @@ const RecoveryCodesList: Component<RecoveryCodesListProps> = (props) => {
 					size="sm"
 					onClick={() => void copy()}
 				>
-					<Show
-						when={copied()}
-						fallback={<TbOutlineCopy class="mr-2 size-4" />}
-					>
-						<TbOutlineCheck class="mr-2 size-4" />
+					<Show when={copied()} fallback={<TbOutlineCopy class="size-4" />}>
+						<TbOutlineCheck class="size-4" />
 					</Show>
 					{T()("common.copy")}
 				</Button>
 				<Button type="button" variant="outline" size="sm" onClick={download}>
-					<TbOutlineDownload class="mr-2 size-4" />
+					<TbOutlineDownload class="size-4" />
 					{T()("common.download")}
 				</Button>
 			</div>

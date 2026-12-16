@@ -7,14 +7,16 @@ import {
 	Match,
 	Switch,
 } from "solid-js";
+import AuthHeading from "@/components/AuthShell/parts/AuthHeading";
+import AuthLoadError from "@/components/AuthShell/parts/AuthLoadError";
 import AuthSkeleton from "@/components/AuthSkeleton/AuthSkeleton";
 import ErrorState from "@/components/ErrorState/ErrorState";
 import Link from "@/components/Link/Link";
 import ResetPasswordForm from "@/components/ResetPasswordForm/ResetPasswordForm";
-import ThemeLogoIcon from "@/components/ThemeLogoIcon/ThemeLogoIcon";
 import { usePageTitle } from "@/hooks/usePageTitle/usePageTitle";
 import api from "@/services/api";
 import T from "@/translations";
+import { isInvalidLinkError } from "@/utils/error-handling";
 
 const ResetPasswordPage: Component = () => {
 	// ----------------------------------------
@@ -31,6 +33,7 @@ const ResetPasswordPage: Component = () => {
 	// ----------------------------------------
 	// Queries / Mutations
 	const providers = api.auth.useGetProviders({
+		displayErrorToast: false,
 		queryParams: {},
 	});
 	//* pages with captcha forms wait for its settings, so the widget's space is there from the first paint
@@ -72,15 +75,34 @@ const ResetPasswordPage: Component = () => {
 			<Match when={isLoading()}>
 				<AuthSkeleton fields={2} />
 			</Match>
+			<Match
+				when={
+					providers.isLoadingError ||
+					(checkToken.isError && !isInvalidLinkError(checkToken.error))
+				}
+			>
+				<AuthLoadError
+					onRetry={() => {
+						if (providers.isLoadingError) void providers.refetch();
+						if (checkToken.isError) void checkToken.refetch();
+					}}
+				/>
+			</Match>
 			<Match when={isError()}>
 				<ErrorState
+					headingLevel={1}
 					icon={<TbOutlineKeyOff />}
 					title={T()("auth.tokens.invalid.title")}
 					description={T()("auth.tokens.invalid.description")}
 					actions={
-						<Link variant="primary" size="sm" href="/admin/login">
-							{T()("common.back.to.login")}
-						</Link>
+						<>
+							<Link variant="primary" size="sm" href="/admin/forgot-password">
+								{T()("auth.tokens.request.new")}
+							</Link>
+							<Link variant="outline" size="sm" href="/admin/login">
+								{T()("common.back.to.login")}
+							</Link>
+						</>
 					}
 				/>
 			</Match>
@@ -91,14 +113,10 @@ const ResetPasswordPage: Component = () => {
 					providers.data?.data.disablePassword === false
 				}
 			>
-				<ThemeLogoIcon class="h-8 mx-auto mb-6" />
-				<h1 class="mb-1 text-center">
-					{T()("routes.auth.reset.password.title")}
-				</h1>
-				<p class="text-center max-w-sm mx-auto">
+				<AuthHeading title={T()("routes.auth.reset.password.title")}>
 					{T()("routes.auth.reset.password.description")}
-				</p>
-				<div class="my-10">
+				</AuthHeading>
+				<div class="mb-6 last:mb-0">
 					<ResetPasswordForm token={token() as string} />
 				</div>
 			</Match>

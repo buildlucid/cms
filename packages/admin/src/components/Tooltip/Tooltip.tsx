@@ -1,6 +1,16 @@
-import { Tooltip as KobalteTooltip } from "@kobalte/core/tooltip";
+import {
+	Tooltip as KobalteTooltip,
+	useTooltipContext,
+} from "@kobalte/core/tooltip";
 import type { JSX } from "@solidjs/web";
-import { type Component, createEffect, omit, Show, untrack } from "solid-js";
+import {
+	type Component,
+	createEffect,
+	createSignal,
+	omit,
+	onCleanup,
+	Show,
+} from "solid-js";
 import Kbd from "@/components/Kbd/Kbd";
 
 export type TooltipPlacement = "top" | "bottom" | "left" | "right";
@@ -26,13 +36,22 @@ export type TooltipSpanProps = TooltipBaseProps &
 		as: "span";
 	};
 
-export type TooltipProps = TooltipButtonProps | TooltipSpanProps;
+export type TooltipAnchorProps = TooltipBaseProps &
+	JSX.AnchorHTMLAttributes<HTMLAnchorElement> & {
+		as: "a";
+	};
+
+export type TooltipProps =
+	| TooltipButtonProps
+	| TooltipSpanProps
+	| TooltipAnchorProps;
 
 /**
  * An element with a short hint that shows on hover or keyboard focus. It
  * renders the element itself, a button by default, so it takes the element's
- * own props. A trigger with no text of its own, such as an icon button, is
- * named by the hint. A disabled button falls back to the browser's `title`,
+ * own props. Use `as="a"` for links or `as="span"` for static text.
+ * An icon-only trigger takes its name from the hint.
+ * A disabled button falls back to the browser's `title`,
  * so a hint that explains why it's disabled still shows.
  *
  * @example
@@ -52,17 +71,12 @@ export type TooltipProps = TooltipButtonProps | TooltipSpanProps;
 const Tooltip: Component<TooltipProps> = (props) => {
 	// ----------------------------------------
 	// State & Hooks
-	const rest = omit(props, "as", "content", "shortcut", "placement", "ref");
+	const internal = ["as", "content", "shortcut", "placement", "ref"] as const;
+	const [open, setOpen] = createSignal(false);
 	let trigger: HTMLElement | undefined;
-
-	// ----------------------------------------
-	// Functions
-	const setTrigger = (element: HTMLElement) => {
-		trigger = element;
-		if (typeof props.ref === "function") {
-			(props.ref as (element: HTMLElement) => void)(element);
-		}
-	};
+	const disabled = () =>
+		(!props.as || props.as === "button") &&
+		(props.disabled === true || props.disabled === "");
 
 	// ----------------------------------------
 	// Effects
@@ -70,73 +84,100 @@ const Tooltip: Component<TooltipProps> = (props) => {
 	createEffect(
 		() => props.content,
 		(content) => {
-			if (!trigger || !content) return;
-			if (trigger.hasAttribute("aria-label") && !trigger.dataset.tooltipNamed) {
+			const element = trigger;
+			if (
+				!element ||
+				!content ||
+				element.textContent?.trim() ||
+				element.hasAttribute("aria-label") ||
+				element.hasAttribute("aria-labelledby")
+			)
 				return;
-			}
-			if (trigger.textContent?.trim()) return;
-			trigger.dataset.tooltipNamed = "";
-			trigger.setAttribute("aria-label", content);
+
+			element.setAttribute("aria-label", content);
+			return () => {
+				if (element.getAttribute("aria-label") === content)
+					element.removeAttribute("aria-label");
+			};
 		},
 	);
 
 	// ----------------------------------------
 	// Render
-	const panel = () => (
-		<KobalteTooltip.Portal>
-			<KobalteTooltip.Content class="tooltip-panel">
-				<span>{props.content}</span>
-				<Show when={props.shortcut}>
-					{(shortcut) => <Kbd variant="inverse">{shortcut()}</Kbd>}
-				</Show>
-			</KobalteTooltip.Content>
-		</KobalteTooltip.Portal>
-	);
+	const Trigger = () => {
+		const { cancelOpening } = useTooltipContext();
+		//* A quick click can finish before the hover delay. Cancel the pending hint when pressing.
+		const setTrigger = <E extends HTMLElement>(
+			element: E,
+			ref: JSX.HTMLAttributes<E>["ref"],
+		) => {
+			trigger = element;
+			element.addEventListener("pointerdown", cancelOpening);
+			if (typeof ref === "function") ref(element);
+		};
+		onCleanup(() => trigger?.removeEventListener("pointerdown", cancelOpening));
 
-	//* the element type is fixed for the tooltip's lifetime
-	if (untrack(() => props.as) === "span") {
-		const spanProps = rest as Omit<
-			TooltipSpanProps,
-			keyof TooltipBaseProps | "as" | "ref"
-		>;
+		if (props.as === "a") {
+			const rest = omit(props, ...internal);
+			return (
+				<KobalteTooltip.Trigger
+					as="a"
+					{...rest}
+					ref={(element) => setTrigger(element, props.ref)}
+				/>
+			);
+		}
+		if (props.as === "span") {
+			const rest = omit(props, ...internal);
+			return (
+				<KobalteTooltip.Trigger
+					as="span"
+					{...rest}
+					ref={(element) => setTrigger(element, props.ref)}
+				/>
+			);
+		}
 
+		const rest = omit(props, ...internal);
 		return (
-			<KobalteTooltip
-				openDelay={400}
-				closeDelay={0}
-				gutter={6}
-				placement={props.placement ?? "top"}
-				disabled={!props.content}
-			>
-				<KobalteTooltip.Trigger as="span" {...spanProps} ref={setTrigger} />
-				{panel()}
-			</KobalteTooltip>
+			<KobalteTooltip.Trigger
+				as="button"
+				{...rest}
+				//* a forwarded type={undefined} must not turn this into a submit button
+				type={props.type ?? "button"}
+				title={disabled() ? props.content : undefined}
+				ref={(element) => setTrigger(element, props.ref)}
+			/>
 		);
-	}
-
-	const buttonProps = rest as Omit<
-		TooltipButtonProps,
-		keyof TooltipBaseProps | "as" | "ref"
-	>;
+	};
 
 	return (
 		<KobalteTooltip
+			open={open()}
+			onOpenChange={(next) => {
+				//* A dialog restoring focus after a tap shouldn't leave a hint over the next control.
+				if (next && trigger?.matches(":focus:not(:focus-visible):not(:hover)"))
+					return;
+				setOpen(next);
+			}}
 			openDelay={400}
-			closeDelay={0}
+			closeDelay={80}
 			gutter={6}
 			placement={props.placement ?? "top"}
-			disabled={!props.content}
+			disabled={!props.content || disabled()}
 		>
-			<KobalteTooltip.Trigger
-				as="button"
-				{...buttonProps}
-				//* after the spread, as a forwarded `type={undefined}` would otherwise turn it into a submit button
-				type={buttonProps.type ?? "button"}
-				//* a disabled button gets no pointer events, so the browser's own hint stands in
-				title={buttonProps.disabled ? props.content : undefined}
-				ref={setTrigger}
-			/>
-			{panel()}
+			<Trigger />
+			<KobalteTooltip.Portal>
+				<KobalteTooltip.Content
+					data-kb-top-layer
+					class="tooltip-panel flex items-center gap-1.5"
+				>
+					<span>{props.content}</span>
+					<Show when={props.shortcut}>
+						{(shortcut) => <Kbd variant="inverse">{shortcut()}</Kbd>}
+					</Show>
+				</KobalteTooltip.Content>
+			</KobalteTooltip.Portal>
 		</KobalteTooltip>
 	);
 };

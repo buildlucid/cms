@@ -21,6 +21,7 @@ export const resetPasswordReq = async (params: Params) => {
 		url: `/api/v1/account/reset-password/${params.token}`,
 		csrf: true,
 		method: "PATCH",
+		displayErrorToast: false,
 		body: {
 			password: params.password,
 			passwordConfirmation: params.passwordConfirmation,

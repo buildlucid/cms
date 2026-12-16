@@ -7,6 +7,7 @@ import {
 	Show,
 } from "solid-js";
 import Button from "@/components/Button/Button";
+import DateText from "@/components/DateText/DateText";
 import DetailsList from "@/components/DetailsList/DetailsList";
 import Drawer from "@/components/Drawer/Drawer";
 import ProfilePicturePreviewCard from "@/components/ProfilePicturePreviewCard/ProfilePicturePreviewCard";
@@ -56,7 +57,7 @@ const ViewUserDrawer: Component<{
 			<Drawer.Header>
 				<Drawer.Title>{T()("panels.users.view.title")}</Drawer.Title>
 			</Drawer.Header>
-			<Drawer.Body class="flex flex-col gap-3">
+			<Drawer.Body stack>
 				<ViewUserPanelContent
 					id={props.id}
 					state={{
@@ -100,7 +101,10 @@ const ViewUserPanelContent: Component<{
 	// ---------------------------------
 	// Memos
 	const userRoles = createMemo(() => {
-		return props.state.user?.roles?.map((r) => r.name).join(", ") || "-";
+		return (
+			props.state.user?.roles?.map((r) => r.name).join(", ") ||
+			T()("common.none")
+		);
 	});
 	const providersByKey = createMemo(() => {
 		const map: Record<string, AuthProviders["providers"][number]> = {};
@@ -146,14 +150,7 @@ const ViewUserPanelContent: Component<{
 	// Render
 	return (
 		<>
-			<ProfilePicturePreviewCard
-				user={{
-					username: props.state.user?.username,
-					firstName: props.state.user?.firstName,
-					lastName: props.state.user?.lastName,
-					profilePicture: props.state.user?.profilePicture,
-				}}
-			/>
+			<ProfilePicturePreviewCard user={props.state.user} />
 			<Drawer.Tabs
 				items={[
 					{ value: "details", label: T()("common.details") },
@@ -165,23 +162,22 @@ const ViewUserPanelContent: Component<{
 			<Show when={activeTab() === "details"}>
 				<DetailsList
 					layout="columns"
-					class="mb-3 last:mb-0"
 					items={[
 						{
 							label: T()("common.username"),
-							value: props.state.user?.username || "-",
+							value: props.state.user?.username,
 						},
 						{
 							label: T()("common.email"),
-							value: props.state.user?.email || "-",
+							value: props.state.user?.email,
 						},
 						{
 							label: T()("common.first.name"),
-							value: props.state.user?.firstName || "-",
+							value: props.state.user?.firstName,
 						},
 						{
 							label: T()("common.last.name"),
-							value: props.state.user?.lastName || "-",
+							value: props.state.user?.lastName,
 						},
 						{
 							label: T()("users.type"),
@@ -200,12 +196,12 @@ const ViewUserPanelContent: Component<{
 						{
 							label: T()("users.status.locked.label"),
 							value: props.state.user?.isLocked
-								? T()("common.yes")
-								: T()("common.no"),
+								? T()("common.status.locked")
+								: T()("common.status.unlocked"),
 							show: props.state.user?.isLocked !== undefined,
 						},
 						{
-							label: T()("account.two.factor.title"),
+							label: T()("common.two.factor.label"),
 							value: props.state.user?.twoFactor?.enabled
 								? T()("common.on")
 								: T()("common.off"),
@@ -229,29 +225,20 @@ const ViewUserPanelContent: Component<{
 						title={T()("account.auth.providers.title")}
 						level={3}
 					/>
-					<DetailsList
-						layout="columns"
-						class="mb-3 last:mb-0"
-						items={authProviderItems()}
-					/>
+					<DetailsList layout="columns" items={authProviderItems()} />
 				</Show>
 			</Show>
 			<Show when={activeTab() === "meta"}>
 				<DetailsList
 					layout="columns"
-					class="mb-6 last:mb-0"
 					items={[
 						{
 							label: T()("common.created.at"),
-							value: props.state.user?.createdAt
-								? dateHelpers.formatDate(props.state.user?.createdAt)
-								: "-",
+							value: <DateText date={props.state.user?.createdAt} />,
 						},
 						{
 							label: T()("common.updated.at"),
-							value: props.state.user?.updatedAt
-								? dateHelpers.formatDate(props.state.user?.updatedAt)
-								: "-",
+							value: <DateText date={props.state.user?.updatedAt} />,
 						},
 					]}
 				/>

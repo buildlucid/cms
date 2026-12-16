@@ -59,11 +59,9 @@ test.describe("logging in", () => {
 		await page.goto("/admin/login");
 		await submitLogin(page, { ...credentials, password: "not-the-password" });
 
-		await expect(
-			page.getByText(
-				"The username/email or password you entered is incorrect.",
-			),
-		).toBeVisible();
+		await expect(page.getByRole("alert")).toHaveText(
+			"The username/email or password you entered is incorrect.",
+		);
 		await expect(page).toHaveURL(/\/admin\/login/);
 	});
 
@@ -75,10 +73,10 @@ test.describe("logging in", () => {
 		const password = "Harness-browser-password-4!";
 
 		await page.goto("/admin/login");
-		await page.getByRole("link", { name: "Forgot Password?" }).click();
+		await page.getByRole("link", { name: "Forgot password?" }).click();
 		await page.getByRole("textbox", { name: "Email" }).fill(credentials.email);
 		await page
-			.getByRole("button", { name: "Send Password Reset Link" })
+			.getByRole("button", { name: "Send password reset link" })
 			.click();
 		const email = await lucid.email({
 			to: credentials.email,
@@ -88,11 +86,11 @@ test.describe("logging in", () => {
 		await page.goto(
 			`/admin/reset-password?token=${linkToken(email, "resetLink")}`,
 		);
-		await page.getByRole("textbox", { name: /^Password/ }).fill(password);
+		await page.getByRole("textbox", { name: /^New password/ }).fill(password);
 		await page
-			.getByRole("textbox", { name: /^Confirm Password/ })
+			.getByRole("textbox", { name: /^Confirm password/ })
 			.fill(password);
-		await page.getByRole("button", { name: "Reset Password" }).click();
+		await page.getByRole("button", { name: "Reset password" }).click();
 
 		await expect(page).toHaveURL(/\/admin\/login/);
 		await logIn(page, { username: credentials.username, password });

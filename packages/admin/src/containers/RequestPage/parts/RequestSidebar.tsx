@@ -63,16 +63,17 @@ export const RequestSidebar: Component<{
 	const reviewerOptions = createMemo(() =>
 		props.request.reviewers.map(toOption),
 	);
-	//* someone who approved is a reviewer even if they are not on the eligible list
-	const options = createMemo(() => [
-		...reviewerOptions(),
-		...(eligible.data?.data ?? [])
-			.filter(
-				(user) =>
-					!props.request.reviewers.some((reviewer) => reviewer.id === user.id),
-			)
-			.map(toOption),
-	]);
+	const options = createMemo(() => {
+		const users = eligible.isPlaceholderData ? [] : (eligible.data?.data ?? []);
+		if (reviewerSearch().trim()) return users.map(toOption);
+
+		//* Include current reviewers outside the first page or no longer eligible.
+		const selected = new Set(reviewerOptions().map((option) => option.value));
+		return [
+			...reviewerOptions(),
+			...users.filter((user) => !selected.has(user.id)).map(toOption),
+		];
+	});
 	const status = createMemo<DetailsListProps["items"]>(() => [
 		{
 			label: T()("common.status"),
@@ -134,18 +135,12 @@ export const RequestSidebar: Component<{
 		},
 		{
 			label: T()("requests.sidebar.approved.at"),
-			value: <DateText date={approvedAt()} class="text-sm" />,
+			value: <DateText date={approvedAt()} />,
 			show: props.request.approved && approvedAt() !== null,
 		},
 		{
 			label: T()("requests.meta.completed"),
-			value: (
-				<DateText
-					date={props.request.completedAt}
-					includeTime={true}
-					class="text-sm"
-				/>
-			),
+			value: <DateText date={props.request.completedAt} includeTime={true} />,
 			show: props.request.completedAt !== null,
 		},
 		{
@@ -160,11 +155,7 @@ export const RequestSidebar: Component<{
 		{
 			label: T()("requests.sidebar.scheduled.for"),
 			value: props.request.scheduledAt ? (
-				<DateText
-					date={props.request.scheduledAt}
-					includeTime={true}
-					class="text-sm"
-				/>
+				<DateText date={props.request.scheduledAt} includeTime={true} />
 			) : (
 				T()("requests.schedule.none")
 			),
@@ -185,11 +176,11 @@ export const RequestSidebar: Component<{
 		},
 		{
 			label: T()("common.created.at"),
-			value: <DateText date={props.request.createdAt} class="text-sm" />,
+			value: <DateText date={props.request.createdAt} />,
 		},
 		{
 			label: T()("common.updated.at"),
-			value: <DateText date={props.request.updatedAt} class="text-sm" />,
+			value: <DateText date={props.request.updatedAt} />,
 			show: props.request.updatedAt !== null,
 		},
 		{
@@ -201,19 +192,23 @@ export const RequestSidebar: Component<{
 	// ----------------------------------------
 	// Render
 	return (
-		<aside class="w-full shrink-0 rounded-t-xl border-t border-border bg-card content-xl:w-82.5 content-xl:self-stretch content-xl:rounded-none content-xl:border-t-0 content-xl:border-s">
+		<aside
+			aria-label={T()("common.details")}
+			class="w-full shrink-0 rounded-t-xl border-t border-border bg-card content-xl:w-82.5 content-xl:self-stretch content-xl:rounded-none content-xl:border-t-0 content-xl:border-s"
+		>
+			<h2 class="sr-only">{T()("common.details")}</h2>
 			<div class="flex flex-col gap-5 p-4 md:p-5 content-xl:sticky content-xl:top-(--page-layout-sticky-top)">
 				<DocumentSidebarSection
 					title={T()("requests.sidebar.status")}
-					icon={<TbOutlineCircleDot size={12} />}
+					icon={<TbOutlineCircleDot />}
 					preferenceKey="request.sidebar.status"
 				>
-					<DetailsList variant="plain" items={status()} />
+					<DetailsList layout="columns" padding="sm" items={status()} />
 				</DocumentSidebarSection>
-				<div class="border-t border-border" aria-hidden="true" />
+				<div class="border-t border-line" aria-hidden="true" />
 				<DocumentSidebarSection
 					title={T()("requests.reviewers")}
-					icon={<TbOutlineUserCheck size={12} />}
+					icon={<TbOutlineUserCheck />}
 					preferenceKey="request.sidebar.reviewers"
 					meta={props.request.reviewers.length || undefined}
 				>
@@ -261,7 +256,7 @@ export const RequestSidebar: Component<{
 								loading: eligible.isFetching,
 							}}
 							placeholder={T()("requests.reviewers.add")}
-							disabled={update.action.isPending}
+							loading={update.action.isPending}
 							variant="list"
 							renderValue={(value) => (
 								<UserSelectOption
@@ -280,13 +275,13 @@ export const RequestSidebar: Component<{
 					</Show>
 				</DocumentSidebarSection>
 				<Show when={props.request.status === "open"}>
-					<div class="border-t border-border" aria-hidden="true" />
+					<div class="border-t border-line" aria-hidden="true" />
 					<DocumentSidebarSection
 						title={T()("requests.sidebar.schedule")}
-						icon={<TbOutlineCalendar size={12} />}
+						icon={<TbOutlineCalendar />}
 						preferenceKey="request.sidebar.schedule"
 					>
-						<DetailsList variant="plain" items={schedule()} />
+						<DetailsList layout="columns" padding="sm" items={schedule()} />
 						<Show when={props.request.scheduledAt}>
 							<p class="mt-2 text-xs text-body">
 								{props.request.approved
@@ -308,13 +303,13 @@ export const RequestSidebar: Component<{
 						</Show>
 					</DocumentSidebarSection>
 				</Show>
-				<div class="border-t border-border" aria-hidden="true" />
+				<div class="border-t border-line" aria-hidden="true" />
 				<DocumentSidebarSection
 					title={T()("requests.sidebar.details")}
-					icon={<TbOutlineInfoCircle size={12} />}
+					icon={<TbOutlineInfoCircle />}
 					preferenceKey="request.sidebar.details"
 				>
-					<DetailsList variant="plain" items={details()} />
+					<DetailsList layout="columns" padding="sm" items={details()} />
 				</DocumentSidebarSection>
 			</div>
 		</aside>

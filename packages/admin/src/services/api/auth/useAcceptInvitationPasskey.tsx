@@ -51,7 +51,6 @@ const useAcceptInvitationPasskey = () => {
 		mutationFn: acceptWithPasskey,
 		getSuccessToast: () => ({
 			title: T()("toasts.common.login.success.title"),
-			message: T()("toasts.common.login.success.message"),
 		}),
 		getErrorToast: (error) => getPasskeyErrorToast(error, "add"),
 		//* the new passkey logs the user in, and they don't need asking to add one

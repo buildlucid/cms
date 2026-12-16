@@ -1,13 +1,11 @@
 import type { AiGeneratedContent } from "@lucidcms/types";
 import type { MediaAltGenerateResponse, ResponseBody } from "@types";
 import { queryKeys } from "@/services/query-keys";
-import T from "@/translations";
 import request from "@/utils/request";
 import serviceHelpers from "@/utils/service-helpers";
 
 interface Params {
 	signal?: AbortSignal;
-	shouldToast?: () => boolean;
 	body: {
 		/** Groups this attempt with others made in the same modal. */
 		sessionId?: string;
@@ -51,13 +49,6 @@ const useMediaAltGenerate = () => {
 	>({
 		mutationFn: mediaAltGenerateReq,
 		invalidates: [queryKeys.ai.usage(), queryKeys.ai.credits()],
-		getSuccessToast: (_data, params) =>
-			params.shouldToast?.() === false
-				? undefined
-				: {
-						title: T()("toasts.ai.media.alt.generate.success.title"),
-						message: T()("toasts.ai.media.alt.generate.success.message"),
-					},
 	});
 };
 

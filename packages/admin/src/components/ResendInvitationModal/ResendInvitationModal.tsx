@@ -22,6 +22,7 @@ const ResendInvitationModal: Component<{
 			onOpenChange={props.state.setOpen}
 			title={T()("modals.users.resend.invitation.title")}
 			description={T()("modals.users.resend.invitation.description")}
+			confirmLabel={T()("users.invitations.resend.action")}
 			confirmVariant="primary"
 			loading={resendInvitation.action.isPending}
 			error={resendInvitation.errors()?.message}

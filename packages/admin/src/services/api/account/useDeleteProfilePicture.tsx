@@ -24,7 +24,6 @@ const useDeleteProfilePicture = (props?: UseDeleteProfilePictureProps) => {
 		mutationFn: deleteProfilePictureReq,
 		getSuccessToast: () => ({
 			title: T()("toasts.common.profile.picture.delete.title"),
-			message: T()("toasts.common.profile.picture.delete.message"),
 		}),
 		invalidates: [
 			queryKeys.account.all(),

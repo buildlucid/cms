@@ -16,7 +16,7 @@ export const DrawerTitle: Component<DrawerTitleProps> = (props) => {
 		<Dialog.Title
 			data-drawer-title
 			class={classNames(
-				"pe-16 text-base font-semibold text-title",
+				"pe-10 wrap-anywhere text-base font-semibold text-title",
 				props.class,
 			)}
 		>

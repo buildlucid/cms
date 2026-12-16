@@ -1,10 +1,8 @@
-/** Sentence-cases configured UI subjects while retaining acronym tokens. */
-export const formatFilterSubject = (
+/** Keeps initialisms such as IP and API intact in both headings and search prompts. */
+export const formatFilterLabel = (
 	subject: string,
-	preserveCase = false,
+	position: "heading" | "inline",
 ): string => {
-	if (preserveCase) return subject;
-
 	return subject
 		.trim()
 		.split(/\s+/)
@@ -15,7 +13,8 @@ export const formatFilterSubject = (
 			if (isAcronym) return word;
 
 			const lower = word.toLocaleLowerCase();
-			if (index > 0 || lower.length === 0) return lower;
+			if (position === "inline" || index > 0 || lower.length === 0)
+				return lower;
 			return `${lower[0]?.toLocaleUpperCase() ?? ""}${lower.slice(1)}`;
 		})
 		.join(" ");

@@ -27,8 +27,7 @@ const useDeleteSingle = (props: UseDeleteProps) => {
 	return serviceHelpers.useMutationWrapper<Params, ResponseBody<User>>({
 		mutationFn: deleteSingleReq,
 		getSuccessToast: () => ({
-			title: T()("toasts.users.deleted.title"),
-			message: T()("toasts.users.deleted.message"),
+			title: T()("toasts.users.deleted.title", { count: 1 }),
 		}),
 		invalidates: [queryKeys.users.list(), queryKeys.users.detail()],
 		onSuccess: props.onSuccess,

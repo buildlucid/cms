@@ -15,10 +15,7 @@ const AgentToolDetails: Component<{
 		<Collapsible defaultOpen={props.defaultOpen}>
 			<Collapsible.Trigger class="group flex items-center gap-1 self-start rounded-sm text-2xs text-muted transition-colors hover:text-body focus-ring">
 				{T()("agent.tool.details")}
-				<TbOutlineChevronRight
-					size={8}
-					class="transition-transform duration-200 group-data-expanded:rotate-90"
-				/>
+				<TbOutlineChevronRight size={8} class="group-data-expanded:rotate-90" />
 			</Collapsible.Trigger>
 			<Collapsible.Content class="collapsible-content">
 				<div class="flex flex-col gap-4 pt-3">

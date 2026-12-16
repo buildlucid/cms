@@ -4,6 +4,8 @@ import classnames from "classnames";
 import { TbOutlineChevronDown } from "solid-icons/tb";
 import { type Component, createMemo, createSignal, Show } from "solid-js";
 import Checkbox from "@/components/Checkbox/Checkbox";
+import HelpTip from "@/components/HelpTip/HelpTip";
+import InfoRow from "@/components/InfoRow/InfoRow";
 import SelectMultiple from "@/components/SelectMultiple/SelectMultiple";
 import { Permissions, RoleReadRequirement } from "@/constants/permissions";
 import api from "@/services/api";
@@ -78,16 +80,20 @@ const NotificationTypeSettings: Component<NotificationTypeSettingsProps> = (
 	// ----------------------------------------
 	// Render
 	return (
-		//* spaced like `InfoRow.Item`, with the roles picker tucked closer beneath
-		<li data-notification-type-settings class="px-5 py-4">
-			<div class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-				<div class="min-w-0 grow">
-					<h3 class="text-sm font-medium">{props.type.label}</h3>
-					<Show when={props.type.description}>
-						<p class="mt-0.5 max-w-2xl text-sm">{props.type.description}</p>
-					</Show>
-				</div>
-				<div class="flex shrink-0 items-center gap-2">
+		<InfoRow.Item
+			title={props.type.label}
+			badge={
+				<Show when={props.type.mandatory}>
+					<HelpTip
+						label={props.type.label}
+						copy={T()("notifications.settings.mandatory")}
+					/>
+				</Show>
+			}
+			description={props.type.description ?? undefined}
+			actions={
+				<fieldset class="flex min-w-0 flex-wrap items-center gap-2">
+					<legend class="sr-only">{props.type.label}</legend>
 					<Checkbox
 						id={`${props.type.type}-enabled`}
 						value={props.type.enabled}
@@ -95,11 +101,6 @@ const NotificationTypeSettings: Component<NotificationTypeSettingsProps> = (
 						label={T()("notifications.settings.in.app")}
 						variant="button"
 						disabled={props.type.mandatory || !canUpdate() || saving()}
-						tooltip={
-							props.type.mandatory
-								? T()("notifications.settings.mandatory")
-								: undefined
-						}
 					/>
 					<Checkbox
 						id={`${props.type.type}-email`}
@@ -109,14 +110,15 @@ const NotificationTypeSettings: Component<NotificationTypeSettingsProps> = (
 						variant="button"
 						disabled={!props.type.enabled || !canUpdate() || saving()}
 					/>
-				</div>
-			</div>
+				</fieldset>
+			}
+		>
 			<Show when={shownAudience()}>
 				{(audience) => (
 					<>
 						<button
 							type="button"
-							class="mt-2 flex max-w-full items-center gap-1.5 text-xs text-muted transition-colors hover:text-body focus-ring rounded-md"
+							class="-my-1 flex min-h-6 max-w-full items-center gap-1.5 rounded-md text-start text-ui text-muted transition-colors focus-ring hover:text-body pointer-coarse:min-h-8"
 							aria-expanded={rolesOpen() ? "true" : "false"}
 							onClick={() => setRolesOpen((open) => !open)}
 						>
@@ -127,8 +129,8 @@ const NotificationTypeSettings: Component<NotificationTypeSettingsProps> = (
 								{rolesSummary()}
 							</span>
 							<TbOutlineChevronDown
-								size={9}
-								class={classnames("shrink-0 transition-transform", {
+								size={12}
+								class={classnames("shrink-0 text-icon", {
 									"rotate-180": rolesOpen(),
 								})}
 							/>
@@ -137,13 +139,15 @@ const NotificationTypeSettings: Component<NotificationTypeSettingsProps> = (
 							<SelectMultiple
 								id={`${props.type.type}-roles`}
 								name="roleIds"
+								aria-label={T()("notifications.settings.roles.label")}
 								description={T()("notifications.settings.roles.description", {
 									permission: audience().permission,
 								})}
 								placeholder={T()("notifications.settings.roles.placeholder")}
 								values={selectedRoles()}
 								options={roleOptions()}
-								disabled={!props.type.enabled || !canUpdate() || saving()}
+								disabled={!props.type.enabled || !canUpdate()}
+								loading={saving()}
 								onChange={(values) =>
 									save({
 										roleIds:
@@ -158,7 +162,7 @@ const NotificationTypeSettings: Component<NotificationTypeSettingsProps> = (
 					</>
 				)}
 			</Show>
-		</li>
+		</InfoRow.Item>
 	);
 };
 

@@ -1,37 +1,32 @@
 import { type Component, createMemo } from "solid-js";
 import Modal from "@/components/Modal/Modal";
+import type { MediaMove } from "@/hooks/useMediaGrid/useMediaGrid";
 import api from "@/services/api";
 import T from "@/translations";
 
-export type MoveToFolderParams = {
-	mode: "media" | "folder";
-	itemId: number | null;
-	target: number | null;
-};
-
 const MoveToFolderModal: Component<{
-	state: {
-		open: boolean;
-		setOpen: (_open: boolean) => void;
-		params: MoveToFolderParams;
-	};
+	move?: MediaMove;
+	onSuccess: (_mode: MediaMove["mode"], _id: number) => void;
+	onClose: () => void;
 }> = (props) => {
 	// ----------------------------------------
 	// Mutations
 	const moveMedia = api.media.useMoveFolder({
-		onSuccess: () => {
-			props.state.setOpen(false);
+		onSuccess: (id) => {
+			props.onSuccess("media", id);
+			props.onClose();
 		},
 	});
 	const updateFolder = api.mediaFolders.useUpdateSingle({
-		onSuccess: () => {
-			props.state.setOpen(false);
+		onSuccess: (id) => {
+			props.onSuccess("folder", id);
+			props.onClose();
 		},
 	});
 
 	// ----------------------------------------
 	// Memos
-	const isMedia = createMemo(() => props.state.params.mode === "media");
+	const isMedia = createMemo(() => props.move?.mode === "media");
 	const isLoading = createMemo(
 		() => moveMedia.action.isPending || updateFolder.action.isPending,
 	);
@@ -42,46 +37,47 @@ const MoveToFolderModal: Component<{
 	// ----------------------------------------
 	// Handlers
 	const onConfirm = () => {
-		if (props.state.params.mode === "media") {
-			if (!props.state.params.itemId)
-				return console.error("No media id provided");
+		const move = props.move;
+		if (!move) return;
+		if (move.mode === "media") {
 			moveMedia.action.mutate({
-				id: props.state.params.itemId,
-				body: { folderId: props.state.params.target ?? null },
+				id: move.itemId,
+				body: { folderId: move.target.id },
 			});
-			return;
+		} else {
+			updateFolder.action.mutate({
+				id: move.itemId,
+				body: { parentFolderId: move.target.id },
+			});
 		}
-
-		if (!props.state.params.itemId)
-			return console.error("No folder id provided");
-		updateFolder.action.mutate({
-			id: props.state.params.itemId,
-			body: { parentFolderId: props.state.params.target ?? null },
-		});
 	};
 
 	// ----------------------------------------
 	// Render
 	return (
 		<Modal.Confirm
-			open={props.state.open}
-			onOpenChange={props.state.setOpen}
+			open={props.move !== undefined}
+			onOpenChange={(open) => {
+				if (!open) props.onClose();
+			}}
 			title={
 				isMedia()
 					? T()("modals.common.move.media.title")
 					: T()("modals.common.move.folder.title")
 			}
-			description={
+			description={T()(
 				isMedia()
-					? T()("modals.common.move.media.description")
-					: T()("modals.common.move.folder.description")
-			}
+					? "modals.common.move.media.description"
+					: "modals.common.move.folder.description",
+				{ folder: props.move?.target.title ?? "" },
+			)}
+			confirmLabel={T()("common.move")}
 			confirmVariant="primary"
 			loading={isLoading()}
 			error={errorMessage()}
 			onConfirm={onConfirm}
 			onCancel={() => {
-				props.state.setOpen(false);
+				props.onClose();
 				moveMedia.reset();
 				updateFolder.reset();
 			}}

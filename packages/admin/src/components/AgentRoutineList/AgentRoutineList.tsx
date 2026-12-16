@@ -12,22 +12,19 @@ import { type Component, createMemo, createSignal, For } from "solid-js";
 import AgentRoutineTableRow from "@/components/AgentRoutineTableRow/AgentRoutineTableRow";
 import DeleteAgentRoutineModal from "@/components/DeleteAgentRoutineModal/DeleteAgentRoutineModal";
 import EmptyState from "@/components/EmptyState/EmptyState";
-import Pagination from "@/components/Pagination/Pagination";
+import Listing, { useListing } from "@/components/Listing/Listing";
 import QueryBoundary from "@/components/QueryBoundary/QueryBoundary";
-import Table from "@/components/Table/Table";
 import UpsertAgentRoutineDrawer from "@/components/UpsertAgentRoutineDrawer/UpsertAgentRoutineDrawer";
 import ViewAgentRoutineRunsDrawer from "@/components/ViewAgentRoutineRunsDrawer/ViewAgentRoutineRunsDrawer";
 import { Permissions } from "@/constants/permissions";
-import type { QueryStateResponse } from "@/hooks/useQueryState/useQueryState";
 import api from "@/services/api";
 import userStore from "@/store/userStore/userStore";
 import T from "@/translations";
 
-const AgentRoutineList: Component<{ searchParams: QueryStateResponse }> = (
-	props,
-) => {
+const AgentRoutineList: Component = () => {
 	// ----------------------------------------
 	// State & Hooks
+	const listing = useListing();
 	const navigate = useNavigate();
 	//* kept after a drawer closes, so its content stays put while it animates out
 	const [selectedId, setSelectedId] = createSignal<string>();
@@ -38,8 +35,8 @@ const AgentRoutineList: Component<{ searchParams: QueryStateResponse }> = (
 	// ----------------------------------------
 	// Queries & Mutations
 	const routines = api.agent.useGetRoutines({
-		queryParams: { queryString: props.searchParams.queryString },
-		enabled: () => props.searchParams.ready(),
+		queryParams: { queryString: listing.queryState.queryString },
+		enabled: () => listing.queryState.ready(),
 	});
 	const updateRoutine = api.agent.useUpdateRoutine();
 	const runRoutine = api.agent.useRunRoutine({
@@ -72,8 +69,9 @@ const AgentRoutineList: Component<{ searchParams: QueryStateResponse }> = (
 		<>
 			<QueryBoundary
 				error={routines.isLoadingError}
+				onRetry={() => routines.refetch()}
 				empty={routines.data?.data.length === 0}
-				queryState={props.searchParams}
+				queryState={listing.queryState}
 				emptyFallback={
 					<EmptyState
 						title={T()("agent.routines.empty.title")}
@@ -82,17 +80,16 @@ const AgentRoutineList: Component<{ searchParams: QueryStateResponse }> = (
 				}
 				class="h-full flex-1"
 			>
-				<Table.Root
+				<Listing.Table
 					id="agent.routines.list"
 					rowCount={routines.data?.data.length ?? 0}
-					queryState={props.searchParams}
 					loading={routines.isLoading}
 					stale={routines.isPlaceholderData}
 					columns={[
 						{
 							label: T()("common.name"),
 							key: "label",
-							icon: <TbOutlineLetterT />,
+							icon: TbOutlineLetterT,
 							sortable: true,
 							minWidth: 260,
 						},
@@ -101,7 +98,7 @@ const AgentRoutineList: Component<{ searchParams: QueryStateResponse }> = (
 									{
 										label: T()("agent.routine.owner"),
 										key: "owner",
-										icon: <TbOutlineUser />,
+										icon: TbOutlineUser,
 										minWidth: 180,
 									},
 								]
@@ -109,34 +106,34 @@ const AgentRoutineList: Component<{ searchParams: QueryStateResponse }> = (
 						{
 							label: T()("common.status"),
 							key: "enabled",
-							icon: <TbOutlineCircleCheck />,
+							icon: TbOutlineCircleCheck,
 						},
 						{
 							label: T()("agent.routine.source"),
 							key: "source",
-							icon: <TbOutlineCode />,
+							icon: TbOutlineCode,
 						},
 						{
 							label: T()("agent.select.label"),
 							key: "agentKey",
-							icon: <TbOutlineRobot />,
+							icon: TbOutlineRobot,
 							minWidth: 160,
 						},
 						{
 							label: T()("agent.routine.triggers"),
 							key: "triggers",
-							icon: <TbOutlineClock />,
+							icon: TbOutlineClock,
 							minWidth: 240,
 						},
 						{
 							label: T()("agent.routine.next.run"),
 							key: "nextRunAt",
-							icon: <TbOutlineCalendar />,
+							icon: TbOutlineCalendar,
 						},
 						{
 							label: T()("agent.routine.last.run"),
 							key: "lastRun",
-							icon: <TbOutlineCircleCheck />,
+							icon: TbOutlineCircleCheck,
 							minWidth: 140,
 						},
 					]}
@@ -165,13 +162,11 @@ const AgentRoutineList: Component<{ searchParams: QueryStateResponse }> = (
 							/>
 						)}
 					</For>
-				</Table.Root>
+				</Listing.Table>
 			</QueryBoundary>
-			<Pagination
-				queryState={props.searchParams}
+			<Listing.Footer
 				pagination={routines.data?.pagination}
 				loading={routines.isLoading}
-				padding="md"
 			/>
 			<UpsertAgentRoutineDrawer
 				routine={selected}

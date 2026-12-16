@@ -5,12 +5,14 @@ import {
 	createEffect,
 	createMemo,
 	createSignal,
+	createUniqueId,
 	For,
 	flush,
 	Show,
 	untrack,
 } from "solid-js";
 import Button from "@/components/Button/Button";
+import { focusFilterToggle } from "@/components/FilterToggle/FilterToggle";
 import type {
 	FilterValue,
 	OrFilterCondition,
@@ -29,7 +31,7 @@ import {
 	isFilterPresetActive,
 	isFilterValueEmpty,
 } from "./preset-state";
-import { formatFilterSubject } from "./utils/filter-fields";
+import { formatFilterLabel } from "./utils/filter-fields";
 
 type RowRef =
 	//* top-level filter param - only exists in single-group mode
@@ -64,7 +66,13 @@ export type {
 } from "@/utils/document-filter-fields";
 export type { FilterPreset } from "./preset-state";
 
-export type FilterPanelPadding = "sm" | "md";
+const toolbarPadding = {
+	none: "md:px-6",
+	sm: "-mx-4 -mb-4 mt-1.5 md:mt-3.5",
+	md: "-mx-4 -mb-4 mt-1.5 md:-mx-6 md:-mb-6 md:mt-3.5 md:px-6",
+};
+
+export type FilterPanelPadding = keyof typeof toolbarPadding;
 
 export interface FilterPanelProps {
 	open: boolean;
@@ -75,12 +83,13 @@ export interface FilterPanelProps {
 	preserveSubjectCase?: boolean;
 	fields: FilterField[];
 	queryState: QueryStateResponse;
-	/** @default "md" */
+	/** Surrounding padding to offset when attached to a toolbar. @default "md" */
 	padding?: FilterPanelPadding;
 	/** Shows the panel as a standalone card, rather than attached to a toolbar. */
 	embedded?: boolean;
 	/** Shows preset buttons when multiple presets exist; clicking the active preset restores defaults or clears filters if it is the default. */
 	presets?: FilterPreset[];
+	onReset?: () => void;
 	class?: string;
 }
 
@@ -123,6 +132,7 @@ const draftNewGroupId = (draft: DraftRow): number =>
 const FilterPanel: Component<FilterPanelProps> = (props) => {
 	// ----------------------------------
 	// State
+	const panelId = createUniqueId();
 	let nextDraftId = 0;
 	const [drafts, setDrafts] = createSignal<DraftRow[]>([]);
 	//* preserves insertion order as rows move between draft and URL state
@@ -130,6 +140,14 @@ const FilterPanel: Component<FilterPanelProps> = (props) => {
 
 	// ----------------------------------
 	// Memos
+	const hasPresets = () => (props.presets?.length ?? 0) > 0;
+	const title = createMemo(() =>
+		T()("filter.section.title", {
+			subject: props.preserveSubjectCase
+				? props.subject
+				: formatFilterLabel(props.subject, "heading"),
+		}),
+	);
 	const fieldsByKey = createMemo(
 		() => new Map(props.fields.map((field) => [field.key, field])),
 	);
@@ -226,6 +244,12 @@ const FilterPanel: Component<FilterPanelProps> = (props) => {
 
 	// ----------------------------------
 	// Functions
+	const rowId = (index: number) => `filter-${panelId}-${index}`;
+	const focusRow = (index: number) => {
+		requestAnimationFrame(() => {
+			document.getElementById(`${rowId(index)}-field`)?.focus();
+		});
+	};
 	const conjunctionLabel = (sameGroup: boolean) =>
 		T()(
 			sameGroup
@@ -687,8 +711,8 @@ const FilterPanel: Component<FilterPanelProps> = (props) => {
 		updateOrCondition(row.ref.groupIndex, row.ref.conditionIndex, { value });
 	};
 
-	const handleRemove = (row: RowModel) => {
-		const isLastRow = rows().length === 1;
+	const handleRemove = (row: RowModel, index: number) => {
+		const remaining = rows().length - 1;
 		if (row.ref.source === "draft") {
 			removeDraft(row.ref.draftId);
 			removeIdentity(identity(row.ref));
@@ -698,7 +722,12 @@ const FilterPanel: Component<FilterPanelProps> = (props) => {
 		} else {
 			removeOrCondition(row.ref.groupIndex, row.ref.conditionIndex);
 		}
-		if (isLastRow) props.onOpenChange(false);
+		if (remaining === 0) {
+			focusFilterToggle(props.queryState);
+			props.onOpenChange(false);
+		} else {
+			focusRow(Math.min(index, remaining - 1));
+		}
 	};
 	const isPresetActive = (preset: FilterPreset) => {
 		return isFilterPresetActive({
@@ -734,7 +763,7 @@ const FilterPanel: Component<FilterPanelProps> = (props) => {
 	};
 
 	/** Extends the row's current group, including pending OR groups. */
-	const handleAddRow = (row: RowModel) => {
+	const handleAddRow = (row: RowModel, index: number) => {
 		const target = addTargetForRow(row);
 		let newGroupId: number | undefined;
 		if (row.ref.source === "draft") {
@@ -743,6 +772,7 @@ const FilterPanel: Component<FilterPanelProps> = (props) => {
 			if (draft?.target === "new") newGroupId = draftNewGroupId(draft);
 		}
 		addDraft(target, identity(row.ref), newGroupId);
+		focusRow(index + 1);
 	};
 
 	// ----------------------------------
@@ -763,6 +793,20 @@ const FilterPanel: Component<FilterPanelProps> = (props) => {
 			if (!open) setDrafts([]);
 		},
 	);
+	//* A condition added from quick search can take an untouched AND row.
+	createEffect(topConditions, (conditions) => {
+		const draft = untrack(drafts).find(
+			(row) => row.target === 0 && row.key === undefined,
+		);
+		if (!draft) return;
+		const order = untrack(rowOrder);
+		const incoming = conditions.find(
+			({ key }) => !order.includes(`top:${key}`),
+		);
+		if (!incoming) return;
+		replaceIdentity(`draft:${draft.draftId}`, `top:${incoming.key}`);
+		removeDraft(draft.draftId);
+	});
 	//* canonicalize URL-only shapes the section does not commit itself
 	createEffect(
 		(): OrFilterGroups | undefined => {
@@ -818,20 +862,22 @@ const FilterPanel: Component<FilterPanelProps> = (props) => {
 			<div
 				data-filter-panel
 				class={classNames(
+					"p-4",
 					props.embedded
-						? "mb-4 px-4 py-4 bg-card border border-border rounded-md"
-						: props.padding === "sm"
-							? "-mx-4 -mb-4 mt-1.5 md:mt-3.5 px-4 py-4 bg-card border-t border-border"
-							: "-mx-4 md:-mx-6 -mb-4 md:-mb-6 mt-1.5 md:mt-3.5 px-4 md:px-6 py-4 bg-card border-t border-border",
+						? "mb-4 rounded-md border border-border bg-card"
+						: [
+								"border-t border-line bg-card",
+								toolbarPadding[props.padding ?? "md"],
+							],
 					props.class,
 				)}
 			>
-				<Show when={(props.presets?.length ?? 0) > 0}>
+				<Show when={hasPresets()}>
+					<h2 class="mb-2 text-sm font-medium text-title">
+						{T()("filter.section.presets")}
+					</h2>
 					<div class="mb-4 border-b border-border pb-4">
-						<h3 class="mb-2 text-sm font-medium text-title">
-							{T()("filter.section.presets")}
-						</h3>
-						<div class="scroll-fade-x hide-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4">
+						<div class="scroll-fade-x hide-scrollbar -mx-4 -my-1 flex gap-2 overflow-x-auto px-4 py-1">
 							<For each={props.presets}>
 								{(preset) => {
 									const active = () => isPresetActive(preset);
@@ -839,20 +885,20 @@ const FilterPanel: Component<FilterPanelProps> = (props) => {
 									return (
 										<Button
 											variant="outline"
-											size="sm"
+											size="md"
 											type="button"
 											aria-pressed={active() ? "true" : "false"}
-											class={
-												active()
-													? "shrink-0 gap-1.5 border-secondary! bg-secondary! text-secondary-foreground!"
-													: "shrink-0 gap-1.5"
-											}
+											class="shrink-0"
 											onClick={() => applyPreset(preset)}
 										>
 											<span>{preset.label}</span>
 											<Show when={preset.loading || preset.count !== undefined}>
-												<span class="tabular-nums opacity-65">
-													{preset.loading ? "-" : preset.count}
+												<span class="tabular-nums text-muted">
+													{preset.loading ? (
+														<span class="skeleton inline-block h-3 w-4" />
+													) : (
+														preset.count
+													)}
 												</span>
 											</Show>
 										</Button>
@@ -862,15 +908,8 @@ const FilterPanel: Component<FilterPanelProps> = (props) => {
 						</div>
 					</div>
 				</Show>
-				<h3 class="text-sm font-medium text-title mb-3">
-					{T()("filter.section.title", {
-						subject: formatFilterSubject(
-							props.subject,
-							props.preserveSubjectCase,
-						),
-					})}
-				</h3>
-				<div class="w-full flex flex-col gap-2.5">
+				<h2 class="mb-3 text-sm font-medium text-title">{title()}</h2>
+				<div class="@container/filters w-full flex flex-col gap-2.5">
 					<For keyed={false} each={rows()}>
 						{(row, index) => (
 							<>
@@ -882,7 +921,7 @@ const FilterPanel: Component<FilterPanelProps> = (props) => {
 									</span>
 								</Show>
 								<FilterRow
-									id={`filter-row-${index}`}
+									id={rowId(index)}
 									field={availableFieldForRow(row())}
 									//* query state is untyped, so it narrows on the way in
 									operator={row().operator as FilterOperator | undefined}
@@ -893,31 +932,46 @@ const FilterPanel: Component<FilterPanelProps> = (props) => {
 										handleOperatorChange(row(), operator)
 									}
 									onValueCommit={(value) => handleValueCommit(row(), value)}
-									onAddRow={() => handleAddRow(row())}
+									onAddRow={() => handleAddRow(row(), index)}
 									canAddRow={canAddRowAfter(row())}
 									addRowDisabledReason={T()(
 										"filter.section.add.row.unavailable",
 									)}
-									onRemove={() => handleRemove(row())}
+									onRemove={() => handleRemove(row(), index)}
 								/>
 							</>
 						)}
 					</For>
 				</div>
-				<div class="w-full flex items-center gap-3 mt-4">
+				<div class="mt-4 flex w-full flex-wrap items-center gap-2">
 					<Button
 						variant="outline"
-						size="sm"
+						size="md"
 						type="button"
-						class="gap-1.5"
 						tooltip={T()("filter.section.add.group")}
-						aria-label={T()("filter.section.add.group")}
-						onClick={() => addDraft("new")}
+						onClick={() => {
+							const index = rows().length;
+							addDraft("new");
+							focusRow(index);
+						}}
 					>
-						<TbOutlinePlus size={10} />
+						<TbOutlinePlus size={12} />
 						<span>{T()("filter.section.add.group.label")}</span>
 					</Button>
 					<span class="h-px flex-1 bg-border" aria-hidden="true" />
+					<Show when={props.onReset}>
+						<Button
+							size="md"
+							variant="ghost"
+							type="button"
+							onClick={() => {
+								focusFilterToggle(props.queryState);
+								props.onReset?.();
+							}}
+						>
+							{T()("actions.reset.filters")}
+						</Button>
+					</Show>
 				</div>
 			</div>
 		</Show>

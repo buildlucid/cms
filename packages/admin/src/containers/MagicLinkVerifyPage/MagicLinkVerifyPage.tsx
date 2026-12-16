@@ -7,14 +7,16 @@ import {
 	Match,
 	Switch,
 } from "solid-js";
+import AuthHeading from "@/components/AuthShell/parts/AuthHeading";
+import AuthLoadError from "@/components/AuthShell/parts/AuthLoadError";
 import AuthSkeleton from "@/components/AuthSkeleton/AuthSkeleton";
 import Button from "@/components/Button/Button";
 import ErrorState from "@/components/ErrorState/ErrorState";
 import Link from "@/components/Link/Link";
-import ThemeLogoIcon from "@/components/ThemeLogoIcon/ThemeLogoIcon";
 import { usePageTitle } from "@/hooks/usePageTitle/usePageTitle";
 import api from "@/services/api";
 import T from "@/translations";
+import { isInvalidLinkError } from "@/utils/error-handling";
 
 /**
  * Where emailed login links land. Logging in waits for a button press, as email
@@ -74,8 +76,17 @@ const MagicLinkVerifyPage: Component = () => {
 			<Match when={validateMagicLink.isLoading}>
 				<AuthSkeleton fields={0} />
 			</Match>
+			<Match
+				when={
+					validateMagicLink.isError &&
+					!isInvalidLinkError(validateMagicLink.error)
+				}
+			>
+				<AuthLoadError onRetry={() => validateMagicLink.refetch()} />
+			</Match>
 			<Match when={validateMagicLink.isError}>
 				<ErrorState
+					headingLevel={1}
 					icon={<TbOutlineMailX />}
 					title={T()("auth.magic.link.invalid.title")}
 					description={T()("auth.magic.link.invalid.description")}
@@ -93,18 +104,14 @@ const MagicLinkVerifyPage: Component = () => {
 			<Match when={validateMagicLink.data?.data}>
 				{(magicLink) => (
 					<>
-						<ThemeLogoIcon class="h-8 mx-auto mb-6" />
-						<h1 class="mb-1 text-center">
-							{T()("routes.auth.magic.link.verify.title")}
-						</h1>
-						<p class="text-center max-w-sm mx-auto">
+						<AuthHeading title={T()("routes.auth.magic.link.verify.title")}>
 							{T()("routes.auth.magic.link.verify.description")}{" "}
 							<span class="font-medium text-subtitle break-words">
 								{magicLink().email}
 							</span>
 							.
-						</p>
-						<div class="my-10">
+						</AuthHeading>
+						<div class="mb-6 last:mb-0">
 							<Button
 								type="button"
 								size="lg"

@@ -91,6 +91,7 @@ const SystemTranslationsPage: Component = () => {
 				<QueryBoundary
 					loading={settings.isLoading}
 					error={settings.isLoadingError}
+					onRetry={() => settings.refetch()}
 					loadingFallback={
 						<InfoRow.Root loading>
 							<span class="skeleton block h-48 w-full" />
@@ -113,36 +114,54 @@ const SystemTranslationsPage: Component = () => {
 						description={T()("translations.languages.description")}
 					>
 						<InfoRow.Content padding="none">
-							<ul class="divide-y divide-border">
-								<For each={contentLocaleStore.get.locales}>
-									{(locale) => (
-										<InfoRow.Item
-											title={localeName(locale.code)}
-											badge={
-												locale.isDefault ? (
-													<Pill size="sm" variant="outline">
-														{T()("translations.languages.default")}
-													</Pill>
-												) : undefined
-											}
-											description={
-												styleFor(locale.code) || T()("translations.styles.none")
-											}
-											actions={
-												<Show when={canEdit()}>
-													<Button
-														variant="outline"
-														size="sm"
-														onClick={() => openStyle(locale)}
-													>
-														{T()("translations.styles.edit")}
-													</Button>
-												</Show>
-											}
-										/>
-									)}
-								</For>
-							</ul>
+							<Show
+								when={contentLocaleStore.get.locales.length}
+								fallback={
+									<CardState
+										icon={<TbOutlineLanguage />}
+										title={T()("translations.languages.empty.title")}
+										description={T()(
+											"translations.languages.empty.description",
+										)}
+									/>
+								}
+							>
+								<ul class="divide-y divide-line">
+									<For each={contentLocaleStore.get.locales}>
+										{(locale) => (
+											<InfoRow.Item
+												title={localeName(locale.code)}
+												badge={
+													locale.isDefault ? (
+														<Pill size="sm" variant="outline">
+															{T()("translations.languages.default")}
+														</Pill>
+													) : undefined
+												}
+												description={
+													styleFor(locale.code) ||
+													T()("translations.styles.none")
+												}
+												actions={
+													<Show when={canEdit()}>
+														<Button
+															variant="outline"
+															size="sm"
+															aria-label={T()(
+																"translations.styles.edit.label",
+																{ locale: localeName(locale.code) },
+															)}
+															onClick={() => openStyle(locale)}
+														>
+															{T()("translations.styles.edit")}
+														</Button>
+													</Show>
+												}
+											/>
+										)}
+									</For>
+								</ul>
+							</Show>
 						</InfoRow.Content>
 					</InfoRow.Root>
 					<InfoRow.Root
@@ -174,22 +193,21 @@ const SystemTranslationsPage: Component = () => {
 										{
 											label: T()("translations.glossary.term"),
 											key: "term",
-											icon: <TbOutlineLetterT />,
+											icon: TbOutlineLetterT,
 										},
 										{
 											label: T()("translations.glossary.locale"),
 											key: "locale",
-											icon: <TbOutlineLanguage />,
+											icon: TbOutlineLanguage,
 										},
 										{
 											label: T()("translations.glossary.translation"),
 											key: "translation",
-											icon: <TbOutlineLetterT />,
+											icon: TbOutlineLetterT,
 										},
 									]}
 									padding="sm"
 									variant="contained"
-									class="border-y-0"
 								>
 									<For each={glossary()}>
 										{(term, index) => (

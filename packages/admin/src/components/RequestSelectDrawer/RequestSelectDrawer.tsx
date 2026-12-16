@@ -8,16 +8,13 @@ import {
 	TbOutlineUsers,
 } from "solid-icons/tb";
 import { type Component, createEffect, createSignal, For } from "solid-js";
-import Button from "@/components/Button/Button";
 import Drawer from "@/components/Drawer/Drawer";
 import EmptyState from "@/components/EmptyState/EmptyState";
-import FilterPanel from "@/components/FilterPanel/FilterPanel";
-import FilterToggle from "@/components/FilterToggle/FilterToggle";
 import Pagination from "@/components/Pagination/Pagination";
-import PerPageSelect from "@/components/PerPageSelect/PerPageSelect";
 import QueryBoundary from "@/components/QueryBoundary/QueryBoundary";
-import QuerySort from "@/components/QuerySort/QuerySort";
+import QueryToolbar from "@/components/QueryToolbar/QueryToolbar";
 import RequestTableRow from "@/components/RequestTableRow/RequestTableRow";
+import SelectionFooter from "@/components/SelectionFooter/SelectionFooter";
 import Table from "@/components/Table/Table";
 import useQueryState, {
 	booleanFilter,
@@ -50,7 +47,7 @@ interface RequestSelectDrawerProps {
 	};
 }
 
-/** Picks open requests in a bottom panel, eg. a publish or update request to add a document to. */
+/** Picks open requests that can accept the document. */
 const RequestSelectDrawer: Component<RequestSelectDrawerProps> = (props) => {
 	// ----------------------------------------
 	// Render
@@ -58,11 +55,14 @@ const RequestSelectDrawer: Component<RequestSelectDrawerProps> = (props) => {
 		<Drawer.Root
 			open={props.state.open}
 			onOpenChange={props.state.setOpen}
-			side="bottom"
 			zIndex={props.state.zIndex}
 		>
 			<Drawer.Header>
-				<Drawer.Title>{T()("requests.select.title")}</Drawer.Title>
+				<Drawer.Title>
+					{props.state.multiple
+						? T()("requests.select.title.multiple")
+						: T()("requests.select.title")}
+				</Drawer.Title>
 			</Drawer.Header>
 			<Drawer.Body>
 				<RequestSelectContent
@@ -96,7 +96,6 @@ const RequestSelectContent: Component<{
 	const [selected, setSelected] = createSignal<number[]>([]);
 	//* picked requests, kept so they still come back after changing page
 	const picked = new Map<number, RequestSummary>();
-	const [filterPanelOpen, setFilterPanelOpen] = createSignal(false);
 	const searchParams = useQueryState({
 		mode: "memory",
 		schema: {
@@ -172,32 +171,13 @@ const RequestSelectContent: Component<{
 	// Render
 	return (
 		<div class="flex h-full flex-col">
-			<div class="mb-4 flex gap-2.5 flex-wrap items-center justify-between">
-				<div class="flex gap-2.5 flex-wrap items-center">
-					<FilterToggle
-						open={filterPanelOpen()}
-						onOpenChange={setFilterPanelOpen}
-						queryState={searchParams}
-						active={searchParams.hasFiltersApplied()}
-						onReset={searchParams.clearFilters}
-					/>
-					<QuerySort
-						sorts={[
-							{ label: T()("common.updated.at"), key: "updatedAt" },
-							{ label: T()("common.created.at"), key: "createdAt" },
-							{ label: T()("common.scheduled.for"), key: "scheduledAt" },
-						]}
-						queryState={searchParams}
-					/>
-				</div>
-				<PerPageSelect options={[10, 20, 40]} queryState={searchParams} />
-			</div>
-
-			<FilterPanel
-				open={filterPanelOpen()}
-				onOpenChange={setFilterPanelOpen}
-				subject={T()("requests.title")}
-				fields={[
+			<QueryToolbar
+				queryState={searchParams}
+				padding="none"
+				class="mb-4"
+				search
+				filterSubject={T()("requests.title")}
+				filterFields={[
 					{ label: T()("common.title"), key: "title", type: "text" },
 					{
 						label: T()("requests.filter.approval"),
@@ -219,12 +199,17 @@ const RequestSelectContent: Component<{
 						type: "checkbox",
 					},
 				]}
-				queryState={searchParams}
-				embedded={true}
+				sorts={[
+					{ label: T()("common.updated.at"), key: "updatedAt" },
+					{ label: T()("common.created.at"), key: "createdAt" },
+					{ label: T()("common.scheduled.for"), key: "scheduledAt" },
+				]}
+				onResetFilters={searchParams.clearFilters}
 			/>
 
 			<QueryBoundary
 				error={requests.isLoadingError}
+				onRetry={() => requests.refetch()}
 				empty={requests.data?.data.length === 0}
 				queryState={searchParams}
 				onResetFilters={searchParams.clearFilters}
@@ -234,50 +219,50 @@ const RequestSelectContent: Component<{
 						description={T()("requests.select.empty.description")}
 					/>
 				}
-				class="flex-1 h-full grow bg-card border border-border rounded-md"
+				appearance="panel"
 			>
 				<Table.Root
 					id="requests.select"
 					rowCount={requests.data?.data.length ?? 0}
 					queryState={searchParams}
 					columns={[
-						{ label: "", key: "select" },
+						{ label: T()("common.select"), hideLabel: true, key: "select" },
 						{
 							label: T()("requests.request"),
 							key: "title",
-							icon: <TbOutlineLetterT />,
+							icon: TbOutlineLetterT,
 							minWidth: 280,
 						},
 						{
 							label: T()("requests.type"),
 							key: "type",
-							icon: <TbOutlineTag />,
+							icon: TbOutlineTag,
 						},
 						{
 							label: T()("common.status"),
 							key: "status",
-							icon: <TbOutlineCircleCheck />,
+							icon: TbOutlineCircleCheck,
 						},
 						{
 							label: T()("requests.reviewers"),
 							key: "reviewers",
-							icon: <TbOutlineUsers />,
+							icon: TbOutlineUsers,
 						},
 						{
 							label: T()("common.created.by"),
 							key: "createdBy",
-							icon: <TbOutlineUser />,
+							icon: TbOutlineUser,
 						},
 						{
 							label: T()("common.scheduled.for"),
 							key: "scheduledAt",
-							icon: <TbOutlineCalendar />,
+							icon: TbOutlineCalendar,
 							sortable: true,
 						},
 						{
 							label: T()("common.updated.at"),
 							key: "updatedAt",
-							icon: <TbOutlineCalendar />,
+							icon: TbOutlineCalendar,
 							sortable: true,
 						},
 					]}
@@ -292,7 +277,6 @@ const RequestSelectContent: Component<{
 								index={index}
 								request={request()}
 								collections={collections.data?.data ?? []}
-								onClick={() => toggleSelected(request())}
 								selection={{
 									selected: selected().includes(request().id),
 									onChange: () => toggleSelected(request()),
@@ -301,35 +285,25 @@ const RequestSelectContent: Component<{
 						)}
 					</For>
 				</Table.Root>
+				<Pagination
+					perPage={[10, 20, 40]}
+					queryState={searchParams}
+					pagination={requests.data?.pagination}
+					loading={requests.isLoading}
+					padding="sm"
+					class="mt-auto"
+				/>
 			</QueryBoundary>
-			<Pagination
-				queryState={searchParams}
-				pagination={requests.data?.pagination}
-				loading={requests.isLoading}
-				variant="inline"
-			/>
 
-			<Drawer.Footer class="-mx-4 md:-mx-6">
-				<Drawer.Actions>
-					<Button
-						type="button"
-						variant="outline"
-						size="md"
-						onClick={props.onClose}
-					>
-						{T()("common.close")}
-					</Button>
-					<Button
-						type="button"
-						variant="primary"
-						size="md"
-						onClick={confirmSelection}
-						disabled={!props.multiple && selected().length === 0}
-					>
-						{T()("common.confirm")}
-					</Button>
-				</Drawer.Actions>
-			</Drawer.Footer>
+			<SelectionFooter
+				count={selected().length}
+				allowClear={
+					props.multiple &&
+					(props.selected?.length ?? props.selectedRefs?.length ?? 0) > 0
+				}
+				onClose={props.onClose}
+				onConfirm={confirmSelection}
+			/>
 		</div>
 	);
 };

@@ -126,7 +126,6 @@ const AgentToolPanel: Component<{
 				<Match when={details.isError}>
 					<ErrorMessage
 						theme="inline"
-						icon={false}
 						message={T()("agent.tool.details.unavailable")}
 					/>
 					<Button
@@ -134,7 +133,7 @@ const AgentToolPanel: Component<{
 						size="xs"
 						onClick={() => void details.refetch()}
 					>
-						{T()("agent.error.retry")}
+						{T()("common.try.again")}
 					</Button>
 				</Match>
 				<Match when={props.part.detailsAvailable && details.isPending}>
@@ -150,9 +149,7 @@ const AgentToolPanel: Component<{
 						</p>
 					</Show>
 					<Show when={error()}>
-						{(message) => (
-							<ErrorMessage theme="inline" icon={false} message={message()} />
-						)}
+						{(message) => <ErrorMessage theme="inline" message={message()} />}
 					</Show>
 					<Switch
 						fallback={

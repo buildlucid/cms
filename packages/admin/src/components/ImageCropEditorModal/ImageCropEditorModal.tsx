@@ -1,6 +1,6 @@
 import type { MediaCropState } from "@types";
-import classNames from "classnames";
 import type Cropper from "cropperjs";
+import { TbOutlineChevronDown } from "solid-icons/tb";
 import {
 	type Component,
 	createEffect,
@@ -11,11 +11,11 @@ import {
 	Show,
 } from "solid-js";
 import Button from "@/components/Button/Button";
-import { DegreeRangeControl } from "@/components/DegreeRangeControl/DegreeRangeControl";
-import { FormLabel } from "@/components/FormLabel/FormLabel";
 import Modal from "@/components/Modal/Modal";
 import Skeleton from "@/components/Skeleton/Skeleton";
+import Slider from "@/components/Slider/Slider";
 import T from "@/translations";
+import { focusPanel } from "@/utils/focus-panel";
 import {
 	canvasToFile,
 	type ImageCropProvenance,
@@ -23,6 +23,7 @@ import {
 	isSupportedCropMimeType,
 } from "@/utils/image-crop";
 import mediaFetchUrl from "@/utils/media-fetch-url";
+import CropAreaControls from "./CropAreaControls";
 
 type RatioPreset = "free" | "original" | "square" | "16:9" | "4:3" | "3:2";
 
@@ -36,7 +37,6 @@ const RATIO_PRESETS: RatioPreset[] = [
 ];
 const INITIAL_VIEW_SCALE = 0.92;
 const SKEW_LIMIT_DEGREES = 45;
-const DESKTOP_DRAWER_MEDIA_QUERY = "(min-width: 769px)";
 
 const CROPPER_TEMPLATE = `
 	<cropper-canvas background scale-step="0.14">
@@ -44,7 +44,7 @@ const CROPPER_TEMPLATE = `
 		<cropper-shade hidden></cropper-shade>
 		<cropper-handle action="move" plain></cropper-handle>
 		<cropper-selection initial-coverage="0.5" movable resizable>
-			<cropper-grid role="grid" bordered covered></cropper-grid>
+			<cropper-grid aria-hidden="true" bordered covered></cropper-grid>
 			<cropper-crosshair centered></cropper-crosshair>
 			<cropper-handle action="move" theme-color="rgba(255, 255, 255, 0.35)"></cropper-handle>
 			<cropper-handle action="n-resize"></cropper-handle>
@@ -86,6 +86,7 @@ const ImageCropEditorModal: Component<{
 	// State
 	const [sourceUrl, setSourceUrl] = createSignal<string>();
 	const [sourceMimeType, setSourceMimeType] = createSignal<string>();
+	const [showArea, setShowArea] = createSignal(false);
 	const [isPreparing, setIsPreparing] = createSignal(false);
 	const [isReady, setIsReady] = createSignal(false);
 	const [isApplying, setIsApplying] = createSignal(false);
@@ -99,7 +100,7 @@ const ImageCropEditorModal: Component<{
 	// ------------------------------
 	// Refs
 	let stageRef: HTMLDivElement | undefined;
-	let controlsRef: HTMLDivElement | undefined;
+
 	let cropper: Cropper | undefined;
 
 	// ------------------------------
@@ -185,70 +186,25 @@ const ImageCropEditorModal: Component<{
 		};
 	}
 
-	function getInitialViewportLayout() {
-		const canvas = cropper?.getCropperCanvas();
-		if (!canvas || canvas.offsetWidth <= 0 || canvas.offsetHeight <= 0) {
-			return null;
-		}
-
-		const canvasRect = canvas.getBoundingClientRect();
-		const scaleX = canvasRect.width / canvas.offsetWidth;
-		if (!Number.isFinite(scaleX) || scaleX <= 0) return null;
-
-		const drawerWidth =
-			controlsRef && window.matchMedia(DESKTOP_DRAWER_MEDIA_QUERY).matches
-				? Math.max(
-						0,
-						(controlsRef.getBoundingClientRect().right - canvasRect.left) /
-							scaleX,
-					)
-				: 0;
-
-		return {
-			drawerWidth,
-			visibleHeight: canvas.offsetHeight,
-			visibleWidth: Math.max(1, canvas.offsetWidth - drawerWidth),
-		};
-	}
-
-	function getInitialImageScale() {
-		const cropperImage = cropper?.getCropperImage();
-		const layout = getInitialViewportLayout();
-		if (!cropperImage || !layout) return INITIAL_VIEW_SCALE;
-
-		const imageRect = getCanvasLocalRect(cropperImage);
-		if (!imageRect) return INITIAL_VIEW_SCALE;
-		if (imageRect.width <= 0 || imageRect.height <= 0) {
-			return INITIAL_VIEW_SCALE;
-		}
-
-		return Math.max(
-			0.05,
-			Math.min(
-				(layout.visibleWidth * INITIAL_VIEW_SCALE) / imageRect.width,
-				(layout.visibleHeight * INITIAL_VIEW_SCALE) / imageRect.height,
-			),
-		);
-	}
-
 	function applyInitialViewportTransform() {
-		const layout = getInitialViewportLayout();
-		const cropperImage = cropper?.getCropperImage();
-		if (!layout || !cropperImage) return;
-
-		cropperImage.$scale(getInitialImageScale());
-		const imageRect = getCanvasLocalRect(cropperImage);
-		if (!imageRect) return;
-
-		const moveX =
-			layout.drawerWidth +
-			(layout.visibleWidth - imageRect.width) / 2 -
-			imageRect.x;
-		const moveY = (layout.visibleHeight - imageRect.height) / 2 - imageRect.y;
-		if (moveX === 0 && moveY === 0) return;
-
-		cropperImage.$move(moveX, moveY);
-		cropper?.getCropperSelection()?.$move(moveX, moveY);
+		const canvas = cropper?.getCropperCanvas();
+		const image = cropper?.getCropperImage();
+		if (!canvas || !image) return;
+		const initial = getCanvasLocalRect(image);
+		if (!initial?.width || !initial.height) return;
+		const scale =
+			INITIAL_VIEW_SCALE *
+			Math.min(
+				canvas.offsetWidth / initial.width,
+				canvas.offsetHeight / initial.height,
+			);
+		image.$scale(Math.max(0.05, scale));
+		const rect = getCanvasLocalRect(image);
+		if (!rect) return;
+		const x = (canvas.offsetWidth - rect.width) / 2 - rect.x;
+		const y = (canvas.offsetHeight - rect.height) / 2 - rect.y;
+		image.$move(x, y);
+		cropper?.getCropperSelection()?.$move(x, y);
 	}
 
 	function normalizeSkew(degrees: number, fallback: number) {
@@ -400,6 +356,7 @@ const ImageCropEditorModal: Component<{
 			setSourceMimeType(undefined);
 			setNaturalRatio(null);
 			setActiveRatio("free");
+			setShowArea(false);
 			setRotationDegrees(0);
 			setSkewXDegrees(0);
 			setSkewYDegrees(0);
@@ -553,23 +510,21 @@ const ImageCropEditorModal: Component<{
 	// Render
 	return (
 		<Modal.Root
+			onOpenAutoFocus={focusPanel}
 			open={props.state.open}
 			onOpenChange={props.state.setOpen}
 			size="lg"
 		>
-			<div class="relative overflow-hidden bg-input rectangle-background">
-				<div class="relative z-10">
-					<div ref={stageRef} class="image-cropper-stage" />
+			<div class="image-cropper isolate grid md:grid-cols-[18rem_minmax(0,1fr)]">
+				<div class="relative z-10 min-w-0 bg-input rectangle-background md:col-start-2 md:row-start-1">
+					<div ref={stageRef} class="image-cropper-stage relative z-10" />
 					<Show when={isPreparing()}>
 						<Skeleton class="absolute inset-0 z-30 bg-background p-4">
 							<span class="skeleton block size-full" />
 						</Skeleton>
 					</Show>
 				</div>
-				<div
-					ref={controlsRef}
-					class="image-cropper-controls z-40 overflow-y-auto bg-background p-4"
-				>
+				<div class="image-cropper-controls scrollbar min-w-0 overflow-y-auto scroll-py-4 p-4 md:col-start-1 md:row-start-1 md:border-e md:border-line">
 					<div class="mb-4">
 						<Modal.Title>
 							{props.source?.crop
@@ -583,13 +538,11 @@ const ImageCropEditorModal: Component<{
 						</Modal.Description>
 					</div>
 					<div class="space-y-4">
-						<div>
-							<FormLabel
-								id="image-crop-aspect-ratio"
-								label={T()("media.crop.ratio.label")}
-								theme="basic"
-							/>
-							<div class="grid grid-cols-2 gap-2">
+						<fieldset>
+							<legend class="mb-1.5 text-sm font-medium text-subtitle">
+								{T()("media.crop.ratio.label")}
+							</legend>
+							<div class="grid grid-cols-3 md:grid-cols-2 gap-2">
 								<For each={RATIO_PRESETS}>
 									{(preset) => {
 										const disabled = createMemo(
@@ -600,11 +553,12 @@ const ImageCropEditorModal: Component<{
 										return (
 											<Button
 												type="button"
-												variant={
-													activeRatio() === preset ? "primary" : "outline"
+												variant="outline"
+												aria-pressed={
+													activeRatio() === preset ? "true" : "false"
 												}
 												size="sm"
-												class="h-8 text-xs"
+
 												disabled={disabled()}
 												onClick={() => applyRatioPreset(preset)}
 											>
@@ -614,53 +568,69 @@ const ImageCropEditorModal: Component<{
 									}}
 								</For>
 							</div>
+						</fieldset>
+						<div>
+							<Button
+								variant="ghost"
+								size="sm"
+								class="w-full"
+								disabled={!isReady()}
+								aria-expanded={showArea() ? "true" : "false"}
+								onClick={() => setShowArea((open) => !open)}
+							>
+								{T()("media.crop.area")}
+								<TbOutlineChevronDown
+									size={14}
+									aria-hidden="true"
+									class={showArea() ? "rotate-180" : ""}
+								/>
+							</Button>
+							<Show when={showArea() && isReady() && cropper}>
+								{(instance) => (
+									<CropAreaControls
+										cropper={instance()}
+										imageRect={getCanvasLocalRect}
+									/>
+								)}
+							</Show>
 						</div>
-						<DegreeRangeControl
+						<Slider
 							id="image-crop-rotation"
+							name="image-crop-rotation"
 							label={T()("media.crop.rotate.angle")}
-							value={rotationDegrees()}
+							value={[rotationDegrees()]}
 							min={-180}
 							max={180}
+							step={1}
 							disabled={!isReady()}
-							onChange={setRotation}
+							onChange={([degrees]) => setRotation(degrees)}
 						/>
-						<div>
-							<div class="space-y-3">
-								<DegreeRangeControl
-									id="image-crop-skew-x"
-									label={T()("media.crop.skew.x")}
-									value={skewXDegrees()}
-									min={-SKEW_LIMIT_DEGREES}
-									max={SKEW_LIMIT_DEGREES}
-									disabled={!isReady()}
-									onChange={(degrees) => setSkew("x", degrees)}
-								/>
-								<DegreeRangeControl
-									id="image-crop-skew-y"
-									label={T()("media.crop.skew.y")}
-									value={skewYDegrees()}
-									min={-SKEW_LIMIT_DEGREES}
-									max={SKEW_LIMIT_DEGREES}
-									disabled={!isReady()}
-									onChange={(degrees) => setSkew("y", degrees)}
-								/>
-							</div>
-						</div>
-						<Show when={clientError()}>
-							{(error) => (
-								<p
-									class={classNames(
-										"rounded-md border border-danger-low-border bg-danger-low p-3 text-sm text-danger-low-foreground",
-									)}
-								>
-									{error()}
-								</p>
-							)}
-						</Show>
+						<Slider
+							id="image-crop-skew-x"
+							name="image-crop-skew-x"
+							label={T()("media.crop.skew.x")}
+							value={[skewXDegrees()]}
+							step={1}
+							min={-SKEW_LIMIT_DEGREES}
+							max={SKEW_LIMIT_DEGREES}
+							disabled={!isReady()}
+							onChange={([degrees]) => setSkew("x", degrees)}
+						/>
+						<Slider
+							id="image-crop-skew-y"
+							name="image-crop-skew-y"
+							label={T()("media.crop.skew.y")}
+							value={[skewYDegrees()]}
+							step={1}
+							min={-SKEW_LIMIT_DEGREES}
+							max={SKEW_LIMIT_DEGREES}
+							disabled={!isReady()}
+							onChange={([degrees]) => setSkew("y", degrees)}
+						/>
 					</div>
 				</div>
 			</div>
-			<Modal.Footer>
+			<Modal.Footer error={clientError()}>
 				<Modal.Actions>
 					<Button
 						type="button"

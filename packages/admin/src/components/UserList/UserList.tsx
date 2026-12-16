@@ -19,14 +19,13 @@ import CopyApiKeyModal from "@/components/CopyApiKeyModal/CopyApiKeyModal";
 import DeleteUserModal from "@/components/DeleteUserModal/DeleteUserModal";
 import DeleteUserPermanentlyModal from "@/components/DeleteUserPermanentlyModal/DeleteUserPermanentlyModal";
 import EmptyState from "@/components/EmptyState/EmptyState";
-import Pagination from "@/components/Pagination/Pagination";
+import Listing, { useListing } from "@/components/Listing/Listing";
 import QueryBoundary from "@/components/QueryBoundary/QueryBoundary";
 import ResendInvitationModal from "@/components/ResendInvitationModal/ResendInvitationModal";
 import ResetPasskeysModal from "@/components/ResetPasskeysModal/ResetPasskeysModal";
 import ResetTwoFactorModal from "@/components/ResetTwoFactorModal/ResetTwoFactorModal";
-import RestoreUsers from "@/components/RestoreUserModal/RestoreUserModal";
+import RestoreUserModal from "@/components/RestoreUserModal/RestoreUserModal";
 import RevokeRefreshTokensModal from "@/components/RevokeRefreshTokensModal/RevokeRefreshTokensModal";
-import Table from "@/components/Table/Table";
 import TriggerPasswordResetModal from "@/components/TriggerPasswordResetModal/TriggerPasswordResetModal";
 import UpdateUserDrawer from "@/components/UpdateUserDrawer/UpdateUserDrawer";
 import UpsertIntegrationDrawer from "@/components/UpsertIntegrationDrawer/UpsertIntegrationDrawer";
@@ -34,7 +33,6 @@ import UserTableRow from "@/components/UserTableRow/UserTableRow";
 import ViewUserDrawer from "@/components/ViewUserDrawer/ViewUserDrawer";
 import ViewUserLoginsDrawer from "@/components/ViewUserLoginsDrawer/ViewUserLoginsDrawer";
 import { Permissions } from "@/constants/permissions";
-import type { QueryStateResponse } from "@/hooks/useQueryState/useQueryState";
 import useRowTarget from "@/hooks/useRowTarget/useRowTarget";
 import { useTableSelection } from "@/hooks/useTableSelection/useTableSelection";
 import api from "@/services/api";
@@ -43,13 +41,13 @@ import T from "@/translations";
 
 export const UserList: Component<{
 	state: {
-		searchParams: QueryStateResponse;
 		setOpenCreateUserPanel: (state: boolean) => void;
 		showingDeleted: Accessor<boolean>;
 	};
 }> = (props) => {
 	// ----------------------------------
 	// Hooks
+	const listing = useListing();
 	const rowTarget = useRowTarget({
 		triggers: {
 			createIntegration: false,
@@ -111,12 +109,12 @@ export const UserList: Component<{
 	// Queries
 	const users = api.users.useGetMultiple({
 		queryParams: {
-			queryString: props.state?.searchParams.queryString,
+			queryString: listing.queryState.queryString,
 			filters: {
 				isDeleted: isDeletedFilter,
 			},
 		},
-		enabled: () => props.state?.searchParams.ready(),
+		enabled: () => listing.queryState.ready(),
 	});
 	const providers = api.auth.useGetProviders({
 		queryParams: {},
@@ -139,8 +137,9 @@ export const UserList: Component<{
 		<>
 			<QueryBoundary
 				error={users.isLoadingError}
+				onRetry={() => users.refetch()}
 				empty={users.data?.data.length === 0}
-				queryState={props.state.searchParams}
+				queryState={listing.queryState}
 				emptyFallback={
 					<EmptyState
 						title={noEntriesCopy()?.title}
@@ -156,49 +155,48 @@ export const UserList: Component<{
 				}
 				class="flex-1 h-full"
 			>
-				<Table.Root
+				<Listing.Table
 					id="users.list"
 					rowCount={users.data?.data.length || 0}
 					data={users.data?.data}
 					selection={selection}
-					queryState={props.state.searchParams}
 					columns={[
 						{
 							label: T()("common.user"),
 							key: "user",
-							icon: <TbOutlineId />,
+							icon: TbOutlineId,
 							minWidth: 260,
 						},
 						{
 							label: T()("common.name"),
 							key: "name",
-							icon: <TbOutlineId />,
+							icon: TbOutlineId,
 						},
 						{
 							label: T()("users.type"),
 							key: "superAdmin",
-							icon: <TbOutlineUserStar />,
+							icon: TbOutlineUserStar,
 						},
 						{
 							label: T()("users.status.locked.label"),
 							key: "isLocked",
-							icon: <TbOutlineLock />,
+							icon: TbOutlineLock,
 							sortable: true,
 						},
 						{
 							label: T()("users.invitations.status.label"),
 							key: "invitationAccepted",
-							icon: <TbOutlineMail />,
+							icon: TbOutlineMail,
 						},
 						{
 							label: T()("users.password.reset.status.label"),
 							key: "triggerPasswordReset",
-							icon: <TbOutlineLock />,
+							icon: TbOutlineLock,
 						},
 						{
 							label: T()("common.created.at"),
 							key: "createdAt",
-							icon: <TbOutlineCalendar />,
+							icon: TbOutlineCalendar,
 							sortable: true,
 						},
 					]}
@@ -234,7 +232,7 @@ export const UserList: Component<{
 							/>
 						)}
 					</For>
-				</Table.Root>
+				</Listing.Table>
 				<ViewUserDrawer
 					id={rowTarget.getTargetId}
 					state={{
@@ -344,8 +342,9 @@ export const UserList: Component<{
 						},
 					}}
 				/>
-				<RestoreUsers
+				<RestoreUserModal
 					id={rowTarget.getTargetId}
+					onSuccess={selection.clear}
 					state={{
 						open: rowTarget.getTriggers().restore,
 						setOpen: (state: boolean) => {
@@ -355,6 +354,7 @@ export const UserList: Component<{
 				/>
 				<DeleteUserPermanentlyModal
 					id={rowTarget.getTargetId}
+					onSuccess={(id) => selection.clear([id])}
 					state={{
 						open: rowTarget.getTriggers().deletePermanently,
 						setOpen: (state: boolean) => {
@@ -363,11 +363,9 @@ export const UserList: Component<{
 					}}
 				/>
 			</QueryBoundary>
-			<Pagination
-				queryState={props.state.searchParams}
+			<Listing.Footer
 				pagination={users.data?.pagination}
 				loading={users.isLoading}
-				padding="md"
 			/>
 		</>
 	);

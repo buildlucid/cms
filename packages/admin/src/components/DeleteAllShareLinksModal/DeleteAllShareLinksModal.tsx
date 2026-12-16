@@ -30,6 +30,7 @@ const DeleteAllShareLinksModal: Component<DeleteAllShareLinksProps> = (
 			onOpenChange={props.state.setOpen}
 			title={T()("modals.common.delete.all.share.links.title")}
 			description={T()("modals.common.delete.all.share.links.description")}
+			confirmLabel={T()("common.delete")}
 			loading={deleteAllShareLinks.action.isPending}
 			error={deleteAllShareLinks.errors()?.message}
 			onConfirm={() => {

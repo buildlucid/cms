@@ -1,7 +1,5 @@
-import { Tooltip } from "@kobalte/core/tooltip";
 import { Dynamic } from "@solidjs/web";
 import type { Agent, AgentScreen } from "@types";
-import classnames from "classnames";
 import type { IconTypes } from "solid-icons";
 import {
 	TbOutlineCloudUpload,
@@ -12,6 +10,7 @@ import {
 	TbOutlinePhotoVideo,
 } from "solid-icons/tb";
 import { type Component, createMemo, Show } from "solid-js";
+import HelpTip from "@/components/HelpTip/HelpTip";
 import T from "@/translations";
 
 //* list screens share their navigation link's icon
@@ -31,7 +30,6 @@ const AgentScreenBadge: Component<{
 	variant: "pill" | "icon";
 	/** The agent's builder tools, which decide what the pill says it can do with a document. */
 	builder?: Agent["features"]["builder"];
-	class?: string;
 }> = (props) => {
 	// ----------------------------------------
 	// Memos
@@ -66,36 +64,17 @@ const AgentScreenBadge: Component<{
 	// ----------------------------------------
 	// Render
 	return (
-		<Tooltip openDelay={300} placement="top">
-			<Tooltip.Trigger
-				as="span"
-				tabindex={0}
-				aria-label={label()}
-				class={classnames(
-					"focus-ring",
-					props.variant === "pill"
-						? "inline-flex max-w-full min-w-0 items-center gap-1.5 rounded-full border border-border bg-input px-2.5 py-0.5 text-xs text-subtitle"
-						: "flex size-6 items-center justify-center rounded-md transition-colors hover:bg-card hover:text-body",
-					props.class,
-				)}
-			>
-				<Dynamic
-					component={icons[props.screen.type]}
-					size={props.variant === "pill" ? 12 : 11}
-					class="shrink-0"
-					aria-hidden="true"
-				/>
-				<Show when={props.variant === "pill"}>
-					<span class="truncate">{label()}</span>
-				</Show>
-			</Tooltip.Trigger>
-			<Tooltip.Portal>
-				<Tooltip.Content class="floating-panel z-60 w-64 max-w-[calc(100vw-2rem)] p-3">
-					<p class="text-pretty text-xs font-medium text-title">{label()}</p>
-					<p class="mt-0.5 text-pretty text-xs text-body">{hint()}</p>
-				</Tooltip.Content>
-			</Tooltip.Portal>
-		</Tooltip>
+		<HelpTip variant={props.variant} label={label()} copy={hint()}>
+			<Dynamic
+				component={icons[props.screen.type]}
+				size={props.variant === "pill" ? 12 : 14}
+				class="shrink-0"
+				aria-hidden="true"
+			/>
+			<Show when={props.variant === "pill"}>
+				<span class="truncate">{label()}</span>
+			</Show>
+		</HelpTip>
 	);
 };
 

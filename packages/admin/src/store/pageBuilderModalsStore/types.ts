@@ -34,6 +34,7 @@ export type ModalRegistry = {
 			width?: MediaDimensionValidation;
 			height?: MediaDimensionValidation;
 			multiple?: boolean;
+			maxItems?: number;
 			selected?: number[];
 			selectedRefs?: Array<NonNullable<MediaRef>>;
 		};
@@ -55,6 +56,7 @@ export type ModalRegistry = {
 		data: {
 			collectionKeys: string[];
 			multiple?: boolean;
+			maxItems?: number;
 			selected?: RelationFieldValue[];
 			selectedRefs?: Array<DocumentRef>;
 			excludeDocument?: RelationFieldValue;
@@ -88,6 +90,7 @@ export type ModalRegistry = {
 	userSelect: {
 		data: {
 			multiple?: boolean;
+			maxItems?: number;
 			selected?: number[];
 			selectedRefs?: Array<NonNullable<UserRef>>;
 		};

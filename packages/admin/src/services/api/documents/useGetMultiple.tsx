@@ -1,4 +1,3 @@
-import { keepPreviousData } from "@tanstack/solid-query";
 import type {
 	DocumentVersionType,
 	InternalCollectionDocument,
@@ -8,6 +7,7 @@ import type {
 } from "@types";
 import { type Accessor, createMemo } from "solid-js";
 import { useQuery } from "@/hooks/useQuery/useQuery";
+import { keepPreviousRows } from "@/services/queries/keep-previous-rows";
 import { queryKeys } from "@/services/query-keys";
 import { getRequestInterfaceLocale } from "@/translations";
 import type { QueryHook } from "@/types/utils";
@@ -86,7 +86,7 @@ const useGetMultiple = (params: QueryHook<QueryParams>) => {
 				signal,
 				displayErrorToast: false,
 			}),
-		placeholderData: keepPreviousData,
+		placeholderData: keepPreviousRows,
 		enabled:
 			helpers.resolveValue(params.queryParams.location.collectionKey) !==
 				undefined &&

@@ -1,6 +1,5 @@
 import { createHotkey, formatForDisplay } from "@tanstack/solid-hotkeys";
 import type { Locale } from "@types";
-import classNames from "classnames";
 import {
 	TbOutlineAlertTriangle,
 	TbOutlineChevronDown,
@@ -8,7 +7,6 @@ import {
 	TbOutlineLock,
 } from "solid-icons/tb";
 import { type Component, createMemo, For, Match, Show, Switch } from "solid-js";
-import { getButtonClasses } from "@/components/Button/classes";
 import Menu from "@/components/Menu/Menu";
 import Select from "@/components/Select/Select";
 import { showShortcutFeedback } from "@/components/ShortcutFeedback/ShortcutFeedback";
@@ -25,8 +23,8 @@ interface ContentLocaleSelectProps {
 	errorLocales?: string[];
 	showShortcut?: boolean;
 	locales?: Locale[];
-	/** A toolbar button showing the language icon and code, listing the full names in its menu. For headers, with the global locale only. */
-	compact?: boolean;
+	/** Show the language code in a header button and the full locale names in its menu. */
+	compact?: "toolbar" | "listing";
 	/** Locales whose translations need attention, with what to say about them, marked with a dot in the compact menu. */
 	translationNotes?: Record<string, string>;
 	/** Locales that can be viewed but not edited, with why, marked with a padlock in the compact menu. */
@@ -40,6 +38,7 @@ const shortcutText = `${formatForDisplay(shortcuts.previousLocale.hotkey)} / ${f
 const ContentLocaleSelect: Component<ContentLocaleSelectProps> = (props) => {
 	// ----------------------------------
 	// Memos
+	const listing = () => props.compact === "listing";
 	const contentLocale = createMemo(() => contentLocaleStore.get.contentLocale);
 	const locales = createMemo(
 		() => props.locales ?? contentLocaleStore.get.locales,
@@ -53,14 +52,16 @@ const ContentLocaleSelect: Component<ContentLocaleSelectProps> = (props) => {
 			})) || []
 		);
 	});
-	const currentOption = createMemo(() =>
-		options().find((option) => option.value === contentLocale()),
+	const currentLocale = createMemo(() =>
+		locales().find((locale) => locale.code === contentLocale()),
 	);
 	const lockedReason = createMemo(
 		() => props.lockedLocales?.[contentLocale() ?? ""],
 	);
 	const triggerLabel = createMemo(() => {
-		const label = currentOption()?.label ?? "";
+		const locale = currentLocale();
+		const code = locale?.code.toUpperCase() ?? "";
+		const label = locale?.label ? `${code} (${locale.label})` : code;
 		if (props.invalid) return `${label} - ${T()("builder.locale.errors")}`;
 		return lockedReason() ? `${label} - ${lockedReason()}` : label;
 	});
@@ -117,17 +118,21 @@ const ContentLocaleSelect: Component<ContentLocaleSelectProps> = (props) => {
 								? `${triggerLabel()} (${shortcutText})`
 								: triggerLabel()
 						}
-						class={classNames(
-							getButtonClasses({
-								variant: "toolbar",
-								size: "xs",
-								shape: "standard",
-							}),
-							"gap-1.5 font-medium text-subtitle",
-						)}
+						variant={listing() ? undefined : "toolbar"}
+						size="xs"
+						class={
+							listing()
+								? "listing-control @max-[21rem]/header:[&>svg]:hidden"
+								: undefined
+						}
 					>
 						<Switch
-							fallback={<TbOutlineLanguage size={12} class="text-icon" />}
+							fallback={
+								<TbOutlineLanguage
+									size={listing() ? 15 : 12}
+									class="text-icon"
+								/>
+							}
 						>
 							<Match when={props.invalid}>
 								<span class="flex size-3 shrink-0 items-center justify-center">
@@ -139,7 +144,10 @@ const ContentLocaleSelect: Component<ContentLocaleSelectProps> = (props) => {
 							</Match>
 						</Switch>
 						<span class="uppercase">{contentLocale()}</span>
-						<TbOutlineChevronDown size={10} class="text-icon" />
+						<TbOutlineChevronDown
+							size={listing() ? 12 : 10}
+							class="text-icon"
+						/>
 					</Menu.Trigger>
 					<Menu.Content>
 						<For each={options()}>

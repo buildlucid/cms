@@ -1,6 +1,7 @@
 import type { RequestOverview } from "@types";
 import classnames from "classnames";
 import { type Component, For, Show } from "solid-js";
+import MissingValue from "@/components/MissingValue/MissingValue";
 import StatusIndicator from "@/components/StatusIndicator/StatusIndicator";
 import {
 	countRequestQueue,
@@ -9,47 +10,48 @@ import {
 } from "@/utils/requests";
 
 /**
- * The open request queues as one strip of counts, each linking to its requests. Empty queues are
+ * The open request queues as counts, each linking to its requests. Empty queues are
  * muted, so the ones holding requests stand out.
  */
 const RequestQueues: Component<{
 	overview: RequestOverview | undefined;
 	loading?: boolean;
-	/** Drops the outer frame for a strip that runs edge to edge inside a card. */
-	flush?: boolean;
-	class?: string;
 }> = (props) => {
 	// ----------------------------------------
 	// Render
 	return (
-		<div class={classnames("@container", props.class)}>
-			<ul
-				class={classnames(
-					"grid grid-cols-2 gap-px overflow-hidden bg-border bg-clip-padding @lg:grid-cols-4",
-					props.flush
-						? "border-y border-border"
-						: "rounded-md border border-border",
-				)}
-			>
+		<div class="@container/queues">
+			<ul class="grid grid-cols-2 gap-2 @lg/queues:grid-cols-4">
 				<For each={requestQueues}>
 					{(queue) => (
-						<li class="bg-card">
+						<li class="min-w-0">
 							<a
 								href={getRequestQueueRoute(queue)}
-								class="flex h-full flex-col gap-1 px-4 py-3 transition-colors hover:bg-card-hover focus-ring-inset"
+								class="flex h-full flex-col gap-2 rounded-lg border border-border bg-input p-3 transition-colors hover:border-control hover:bg-card-hover focus-ring @lg/queues:p-3.5"
 							>
-								<span class="flex items-center gap-2 text-xs text-muted">
+								<span class="flex items-center gap-2 text-ui font-medium text-body">
 									<StatusIndicator size="xs" variant={queue.indicator} />
-									<span class="truncate">{queue.label()}</span>
+									<span class="wrap-anywhere">{queue.label()}</span>
 								</span>
 								<Show
 									when={!props.loading && props.overview}
-									fallback={<span class="text-2xl text-muted">-</span>}
+									fallback={
+										<Show
+											when={props.loading}
+											fallback={
+												<span class="mt-auto text-2xl">
+													<MissingValue />
+												</span>
+											}
+										>
+											<span class="skeleton mt-auto h-8 w-8" />
+										</Show>
+									}
 								>
 									{(overview) => (
 										<span
 											class={classnames(
-												"text-2xl tabular-nums",
+												"mt-auto text-2xl font-semibold tracking-tight tabular-nums",
 												countRequestQueue(overview(), queue) > 0
 													? "text-title"
 													: "text-muted",

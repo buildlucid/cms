@@ -42,7 +42,7 @@ const DetailsColumn: Component<{ children: JSX.Element }> = (props) => {
 		<aside
 			aria-label={T()("builder.details.label")}
 			class={classNames(
-				"relative shrink-0 overflow-clip border-s border-border bg-card transition-[width] duration-300 ease-emphasized motion-reduce:transition-none",
+				"relative shrink-0 overflow-clip border-s border-line bg-card motion-safe:transition-[width] motion-safe:duration-200 ease-emphasized motion-reduce:transition-none",
 				collapsed() ? "w-10" : "w-82.5",
 			)}
 		>
@@ -65,7 +65,7 @@ const DetailsColumn: Component<{ children: JSX.Element }> = (props) => {
 				}
 			>
 				<div class="scrollbar sticky top-(--document-header-bar-height) max-h-[calc(100dvh-var(--document-header-bar-height,0px)-1rem)] w-82.5 animate-fade-in overflow-y-auto">
-					<div class="sticky top-0 z-10 flex h-11 items-center justify-between gap-2 border-b border-border bg-card ps-4 pe-2 md:ps-5">
+					<div class="sticky top-0 z-10 flex h-11 items-center justify-between gap-2 border-b border-border bg-card ps-5 pe-3">
 						<h2 class="truncate text-sm font-medium text-title">
 							{T()("builder.details.label")}
 						</h2>
@@ -73,14 +73,14 @@ const DetailsColumn: Component<{ children: JSX.Element }> = (props) => {
 							ref={collapseButton}
 							type="button"
 							variant="toolbar"
-							size="xs"
+							size="sm"
 							shape="square"
 							tooltip={T()("builder.details.collapse")}
 							aria-label={T()("builder.details.collapse")}
 							aria-expanded="true"
 							onClick={() => setOpen(false)}
 						>
-							<TbOutlineLayoutSidebarRightCollapse size={12} />
+							<TbOutlineLayoutSidebarRightCollapse size={16} />
 						</Button>
 					</div>
 					{props.children}

@@ -93,7 +93,7 @@ const TwoFactorProofField: Component<TwoFactorProofFieldProps> = (props) => {
 			<button
 				type="button"
 				class={classNames(
-					"self-start text-left text-sm hover:text-primary-hover transition-colors disabled:cursor-not-allowed disabled:opacity-50",
+					"self-start min-h-8 rounded-sm text-start text-sm focus-ring hover:text-primary-hover transition-colors disabled:cursor-not-allowed disabled:opacity-50",
 					{
 						"mt-1": props.theme === "inset",
 						"mt-2.5": props.theme === "basic",

@@ -69,7 +69,7 @@ test.describe("authorizing an application", () => {
 		await expect(
 			page.getByText("This requested scope is excluded from this connection."),
 		).toBeVisible();
-		await page.getByRole("button", { name: "Allow Connection" }).click();
+		await page.getByRole("button", { name: "Allow connection" }).click();
 
 		const back = readCallback(await callback);
 		expect(back.state).toBe("harness-browser-state");
@@ -117,7 +117,7 @@ test.describe("authorizing an application", () => {
 				"This connection continues independently of your account until it is revoked.",
 			),
 		).toBeVisible();
-		await page.getByRole("button", { name: "Allow Connection" }).click();
+		await page.getByRole("button", { name: "Allow connection" }).click();
 		expect(readCallback(await callback).code).not.toBeNull();
 		await page.waitForURL(`${client.redirectUri}**`);
 

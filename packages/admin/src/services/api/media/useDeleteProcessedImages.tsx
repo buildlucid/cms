@@ -28,7 +28,6 @@ const useDeleteProcessedImages = (props: UseDeleteProcessedImagesProps) => {
 		mutationFn: deleteProcessedImagesReq,
 		getSuccessToast: () => ({
 			title: T()("toasts.common.delete.processed.images.title"),
-			message: T()("toasts.common.delete.processed.images.message"),
 		}),
 		invalidates: [queryKeys.settings.detail()],
 		onSuccess: props.onSuccess,

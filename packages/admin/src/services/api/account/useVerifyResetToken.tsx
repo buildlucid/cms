@@ -30,6 +30,7 @@ const useVerifyResetToken = (params: QueryHook<QueryParams>) => {
 			await request({
 				url: `/api/v1/account/reset-password/${queryParams().location?.token}`,
 				method: "GET",
+				displayErrorToast: false,
 			});
 			return null;
 		},

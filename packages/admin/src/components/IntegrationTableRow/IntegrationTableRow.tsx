@@ -70,6 +70,7 @@ const IntegrationTableRow: Component<IntegrationTableRowProps> = (props) => {
 		>
 			<Table.Pill
 				column="enabled"
+				dot
 				text={
 					isExpired()
 						? T()("common.status.expired")
@@ -90,7 +91,11 @@ const IntegrationTableRow: Component<IntegrationTableRowProps> = (props) => {
 				column="lastUsed"
 				integration={props.integration}
 			/>
-			<Table.Date column="expiresAt" date={props.integration.expiresAt} />
+			<Table.Date
+				includeTime
+				column="expiresAt"
+				date={props.integration.expiresAt}
+			/>
 			<Table.Date column="createdAt" date={props.integration.createdAt} />
 			<Table.Date column="updatedAt" date={props.integration.updatedAt} />
 		</Table.Row>

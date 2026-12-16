@@ -28,7 +28,6 @@ const useResetPasskeys = (props?: UseResetPasskeysProps) => {
 		mutationFn: resetPasskeysReq,
 		getSuccessToast: () => ({
 			title: T()("toasts.users.passkeys.reset.title"),
-			message: T()("toasts.users.passkeys.reset.message"),
 		}),
 		invalidates: [queryKeys.users.list(), queryKeys.users.detail()],
 		onSuccess: props?.onSuccess,

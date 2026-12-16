@@ -39,7 +39,7 @@ const useLinkModal = (config: {
 		const editor = config.editor();
 		const activeLink = editor.isActive("link");
 		if (activeLink) {
-			editor.chain().focus().extendMarkRange("link").run();
+			editor.commands.extendMarkRange("link");
 		}
 		const { from, to } = editor.state.selection;
 		const attrs: LinkAttributes = editor.getAttributes("link");
@@ -77,57 +77,41 @@ const useLinkModal = (config: {
 			const chain = chainAtLink();
 			const target = values.openInNewTab ? "_blank" : null;
 			const rel = values.openInNewTab ? "noopener noreferrer" : null;
-			let linkAttrs: {
-				href: string | null;
-				kind: "external" | "document";
-				collectionKey: string | null;
-				documentId: number | null;
-				target: string | null;
-				rel: string | null;
-			};
+			const attrs =
+				values.kind === "document"
+					? {
+							kind: values.kind,
+							href: null,
+							collectionKey: values.document.collectionKey,
+							documentId: values.document.id,
+							target,
+							rel,
+						}
+					: {
+							kind: values.kind,
+							href: values.url,
+							collectionKey: null,
+							documentId: null,
+							target,
+							rel,
+						};
 
-			if (values.kind === "document") {
-				const document = values.document;
-				if (!document) {
-					chain.unsetLink().run();
-					return;
-				}
-				linkAttrs = {
-					href: null,
-					kind: "document",
-					collectionKey: document.collectionKey,
-					documentId: document.id,
-					target,
-					rel,
-				};
-			} else {
-				const href = values.url.trim();
-				if (!href) {
-					chain.unsetLink().run();
-					return;
-				}
-				linkAttrs = {
-					href,
-					kind: "external",
-					collectionKey: null,
-					documentId: null,
-					target,
-					rel,
-				};
-			}
-
-			const label = values.label.trim();
-			if (label) {
-				chain
-					.insertContent({
-						type: "text",
-						text: label,
-						marks: [{ type: "link", attrs: linkAttrs }],
-					})
-					.run();
+			//* Changing only the destination should keep the formatting of the selected text.
+			if (
+				range &&
+				range.from !== range.to &&
+				values.label === initial().initialLabel
+			) {
+				chain.setMark("link", attrs).run();
 				return;
 			}
-			chain.setMark("link", linkAttrs).run();
+			chain
+				.insertContent({
+					type: "text",
+					text: values.label,
+					marks: [{ type: "link", attrs }],
+				})
+				.run();
 		});
 	};
 

@@ -1,4 +1,5 @@
 import { type Component, Show } from "solid-js";
+import MissingValue from "@/components/MissingValue/MissingValue";
 import Table from "@/components/Table/Table";
 
 interface ColorCellProps {
@@ -12,7 +13,7 @@ const ColorCell: Component<ColorCellProps> = (props) => {
 
 	return (
 		<Table.Cell column={props.column} minWidth={props.minWidth}>
-			<Show when={colorValue()} fallback={<span class="text-sm">-</span>}>
+			<Show when={colorValue()} fallback={<MissingValue />}>
 				{(value) => (
 					<div class="flex min-w-0 items-center gap-2" title={value()}>
 						<span

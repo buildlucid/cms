@@ -23,9 +23,9 @@ const MenuRadioItem: Component<MenuRadioItemProps> = (props) => {
 			disabled={props.disabled}
 			class={menuItemClasses(props)}
 		>
-			<span class="flex-1">{props.children}</span>
+			<span class="min-w-0 flex-1 wrap-anywhere">{props.children}</span>
 			<KobalteMenu.ItemIndicator>
-				<TbOutlineCheck class="size-3 text-primary" />
+				<TbOutlineCheck size={14} class="text-title" aria-hidden="true" />
 			</KobalteMenu.ItemIndicator>
 		</KobalteMenu.RadioItem>
 	);

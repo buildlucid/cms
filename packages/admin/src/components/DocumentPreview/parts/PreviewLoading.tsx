@@ -8,6 +8,7 @@ import T from "@/translations";
 export const PreviewLoading: Component<{
 	/** The frame's width on screen. Fills the space when left out. */
 	width?: number;
+	inset?: boolean;
 }> = (props) => {
 	// ----------------------------------------
 	// Render
@@ -15,12 +16,18 @@ export const PreviewLoading: Component<{
 		<div
 			role="status"
 			aria-live="polite"
-			class="absolute inset-0 z-20 flex justify-center overflow-hidden bg-card dotted-background"
+			class={[
+				"absolute inset-0 z-20 flex justify-center overflow-hidden dotted-background",
+				props.inset ? "bg-inset p-4" : "bg-card",
+			]}
 		>
 			<span class="sr-only">{T()("preview.loading")}</span>
 			<div
 				aria-hidden="true"
-				class="@container relative flex h-full w-full flex-col gap-10 overflow-hidden bg-background/60 px-6 py-5 opacity-60"
+				class={[
+					"@container relative flex h-full w-full flex-col gap-10 overflow-hidden bg-background/60 px-6 py-5 opacity-60",
+					props.inset && "rounded-md",
+				]}
 				style={props.width ? { "max-width": `${props.width}px` } : undefined}
 			>
 				<div class="flex items-center justify-between gap-4">

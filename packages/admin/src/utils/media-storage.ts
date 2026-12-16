@@ -1,24 +1,17 @@
 import type { Settings } from "@types";
 
-/**
- * How much of the media storage limit is used, as a whole percentage. A null
- * total or remaining means no limit is set, so nothing counts as used.
- */
-export const getStorageUsage = (
-	storage: NonNullable<Settings["media"]>["storage"] | undefined | null,
+/** Only draw a meter when the used space and a positive storage limit are known. */
+export const getStorageMeter = (
+	storage: NonNullable<Settings["media"]>["storage"] | undefined,
 ) => {
-	const unlimited =
-		storage !== undefined &&
-		storage !== null &&
-		(storage.total === null || storage.remaining === null);
-	const total = storage?.total ?? 0;
-	const used = storage?.used ?? 0;
-
+	if (storage?.used == null || storage.total == null || storage.total <= 0)
+		return;
+	const { used, total } = storage;
+	const percent = Math.max(0, Math.min(100, Math.floor((used / total) * 100)));
 	return {
-		unlimited,
-		percent:
-			unlimited || total <= 0 || used <= 0
-				? 0
-				: Math.min(100, Math.floor((used / total) * 100)),
-	};
+		used,
+		total,
+		percent,
+		variant: percent >= 100 ? "danger" : percent >= 90 ? "warning" : "primary",
+	} as const;
 };

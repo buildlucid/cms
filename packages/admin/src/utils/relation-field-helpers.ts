@@ -5,6 +5,7 @@ import type {
 	InternalCollectionDocument,
 	Media,
 	MediaRef,
+	RelationFieldValue,
 	User,
 	UserRef,
 } from "@types";
@@ -12,6 +13,9 @@ import brickHelpers from "@/utils/brick-helpers";
 
 export type MediaRelationRef = NonNullable<MediaRef>;
 export type UserRelationRef = NonNullable<UserRef>;
+
+export const getDocumentKey = (document: RelationFieldValue) =>
+	`${document.collectionKey}:${document.id}`;
 
 export const mediaResponseToRef = (media: Media): MediaRelationRef => media;
 

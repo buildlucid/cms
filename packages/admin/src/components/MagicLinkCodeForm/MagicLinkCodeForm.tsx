@@ -10,6 +10,7 @@ import Button from "@/components/Button/Button";
 import CaptchaWidget from "@/components/CaptchaWidget/CaptchaWidget";
 import { Form } from "@/components/Form/Form";
 import { InsetLabelInput } from "@/components/InsetLabelInput/InsetLabelInput";
+import Link from "@/components/Link/Link";
 import constants from "@/constants";
 import { useCaptcha } from "@/hooks/useCaptcha/useCaptcha";
 import api from "@/services/api";
@@ -117,7 +118,6 @@ const MagicLinkCodeForm: Component<MagicLinkCodeFormProps> = (props) => {
 						buttonFullWidth: true,
 						buttonSize: "lg",
 						submitSpacing: "lg",
-						disableErrorMessage: true,
 					}}
 					onSubmit={() => submit(code())}
 				>
@@ -147,7 +147,7 @@ const MagicLinkCodeForm: Component<MagicLinkCodeFormProps> = (props) => {
 					<Show
 						when={resendSeconds() === 0}
 						fallback={
-							<span class="text-muted tabular-nums">
+							<span class="inline-flex min-h-8 items-center text-muted tabular-nums pointer-coarse:min-h-9">
 								{T()("auth.magic.link.resend.countdown", {
 									seconds: resendSeconds(),
 								})}
@@ -156,7 +156,7 @@ const MagicLinkCodeForm: Component<MagicLinkCodeFormProps> = (props) => {
 					>
 						<button
 							type="button"
-							class="font-medium text-subtitle hover:text-primary-hover transition-colors disabled:cursor-not-allowed disabled:opacity-50"
+							class="inline-flex min-h-8 items-center rounded-sm font-medium text-subtitle hover:text-primary-hover focus-ring pointer-coarse:min-h-9 disabled:cursor-not-allowed disabled:opacity-50"
 							onClick={resend}
 							disabled={sendMagicLink.action.isPending || captcha.isPending()}
 						>
@@ -164,12 +164,9 @@ const MagicLinkCodeForm: Component<MagicLinkCodeFormProps> = (props) => {
 						</button>
 					</Show>
 				</p>
-				<a
-					class="text-sm hover:text-primary-hover transition-colors"
-					href={`/admin/login${location.search}`}
-				>
+				<Link variant="ghost" href={`/admin/login${location.search}`}>
 					{T()("common.back.to.login")}
-				</a>
+				</Link>
 			</div>
 			{/* only needed for resending, so it waits until that's possible */}
 			<Show when={resendSeconds() === 0}>

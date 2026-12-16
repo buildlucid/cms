@@ -15,7 +15,10 @@ export const ModalTitle: Component<ModalTitleProps> = (props) => {
 	return (
 		<Dialog.Title
 			data-modal-title
-			class={classNames("text-base font-semibold text-title", props.class)}
+			class={classNames(
+				"wrap-anywhere text-base font-semibold text-title",
+				props.class,
+			)}
 		>
 			{props.children}
 		</Dialog.Title>

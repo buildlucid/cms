@@ -22,7 +22,7 @@ const ShortcutFeedback: Component = () => {
 	return (
 		<div
 			role="status"
-			class="pointer-events-none fixed inset-x-0 bottom-6 z-1000 flex justify-center px-4"
+			class="pointer-events-none fixed inset-x-0 bottom-[calc(var(--spacing-mobile-nav)+--spacing(2))] md:bottom-6 z-1000 flex justify-center px-4"
 		>
 			<span
 				class={classNames(

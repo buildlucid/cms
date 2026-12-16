@@ -5,8 +5,8 @@ import CreateMenu, {
 	type CreateMenuAction,
 } from "@/components/CreateMenu/CreateMenu";
 import type { FilterField } from "@/components/FilterPanel/FilterPanel";
+import Listing from "@/components/Listing/Listing";
 import PageLayout from "@/components/PageLayout/PageLayout";
-import QueryToolbar from "@/components/QueryToolbar/QueryToolbar";
 import UpsertAgentRoutineDrawer from "@/components/UpsertAgentRoutineDrawer/UpsertAgentRoutineDrawer";
 import { usePageTitle } from "@/hooks/usePageTitle/usePageTitle";
 import useQueryState, {
@@ -87,31 +87,25 @@ const AgentRoutinesPage: Component = () => {
 	// Render
 	return (
 		<PageLayout.Root>
-			<PageLayout.Header
+			<Listing.Root
 				title={T()("routes.agent.routines")}
 				description={T()("routes.agent.routines.description")}
 				actions={<CreateMenu actions={createActions()} />}
+				queryState={searchParams}
+				onRefresh={() =>
+					queryClient.invalidateQueries({
+						queryKey: queryKeys.agent.routines(),
+					})
+				}
+				filterFields={filterFields()}
+				sorts={[
+					{ label: T()("common.name"), key: "label" },
+					{ label: T()("common.created.at"), key: "createdAt" },
+					{ label: T()("common.updated.at"), key: "updatedAt" },
+				]}
 			>
-				<QueryToolbar
-					queryState={searchParams}
-					onRefresh={() =>
-						queryClient.invalidateQueries({
-							queryKey: queryKeys.agent.routines(),
-						})
-					}
-					filterSubject={T()("routes.agent.routines")}
-					filterFields={filterFields()}
-					sorts={[
-						{ label: T()("common.name"), key: "label" },
-						{ label: T()("common.created.at"), key: "createdAt" },
-						{ label: T()("common.updated.at"), key: "updatedAt" },
-					]}
-					perPage
-				/>
-			</PageLayout.Header>
-			<PageLayout.Body>
-				<AgentRoutineList searchParams={searchParams} />
-			</PageLayout.Body>
+				<AgentRoutineList />
+			</Listing.Root>
 			<UpsertAgentRoutineDrawer
 				state={{ open: createOpen(), setOpen: setCreateOpen }}
 			/>

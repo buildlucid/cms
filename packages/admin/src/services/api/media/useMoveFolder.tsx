@@ -21,7 +21,7 @@ export const moveFolderReq = (params: Params) => {
 };
 
 interface UseMoveFolderProps {
-	onSuccess?: () => void;
+	onSuccess?: (_id: number) => void;
 	onError?: () => void;
 }
 
@@ -29,15 +29,14 @@ const useMoveFolder = (props?: UseMoveFolderProps) => {
 	return serviceHelpers.useMutationWrapper<Params, ResponseBody<null>>({
 		mutationFn: moveFolderReq,
 		getSuccessToast: () => ({
-			title: T()("toasts.common.update.title", { name: T()("common.media") }),
-			message: T()("toasts.media.update.message"),
+			title: T()("toasts.media.moved.title"),
 		}),
 		invalidates: [
 			queryKeys.media.all(),
 			queryKeys.mediaFolders.list(),
 			queryKeys.mediaFolders.hierarchy(),
 		],
-		onSuccess: props?.onSuccess,
+		onSuccess: (_, { id }) => props?.onSuccess?.(id),
 		onError: props?.onError,
 	});
 };

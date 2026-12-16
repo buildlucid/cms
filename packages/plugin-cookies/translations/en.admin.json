@@ -1,6 +1,6 @@
 {
 	"plugin.cookies.group.label": "Privacy",
-	"plugin.cookies.collection.label": "Cookie Consent",
+	"plugin.cookies.collection.label": "Cookie consent",
 	"plugin.cookies.collection.description": "Manage the cookie banner, preferences dialog and cookies your site declares.",
 	"plugin.cookies.tabs.banner": "Banner",
 	"plugin.cookies.tabs.preferences": "Preferences",
@@ -36,7 +36,7 @@
 	"plugin.cookies.fields.provider": "Provider",
 	"plugin.cookies.fields.purpose": "Purpose",
 	"plugin.cookies.fields.duration": "Duration",
-	"plugin.cookies.export.title": "Consent Records",
+	"plugin.cookies.export.title": "Consent records",
 	"plugin.cookies.export.description": "Download the decisions visitors made as a CSV file.",
 	"plugin.cookies.export.period": "Period",
 	"plugin.cookies.export.period.days": "Last {{days}} days",

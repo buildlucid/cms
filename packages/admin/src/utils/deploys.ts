@@ -6,13 +6,13 @@ import userStore from "@/store/userStore/userStore";
 import T from "@/translations";
 import dateHelpers from "@/utils/date-helpers";
 
-/** Viewing any configured deploy, which the deploys page and navigation control need. */
+/** The deploys page requires read access to at least one configured deploy. */
 export const getDeploysViewRequirement = () => ({
 	some: useAdminConfig().deploys.map((key) => getDeployPermission(key, "read")),
 });
 
 /**
- * Whether the person can view any configured deploy, which shows the deploy controls.
+ * Whether the person can view any configured deploy.
  * @remarks Read inside a memo or effect to track changes.
  */
 export const canViewDeploys = () =>
@@ -45,7 +45,7 @@ export const getDeployRunCancellation = (
 	return run.status === "running" && deploy.cancelable ? "host" : "waiting";
 };
 
-/** The action's label, such as "Cancel Run" or "Stop Waiting". */
+/** The action's label, such as "Cancel run" or "Stop waiting". */
 export const getDeployRunCancelLabel = (
 	deploy: Pick<Deploy, "cancelable">,
 	run: Pick<DeployRun, "status">,
@@ -198,8 +198,6 @@ export type DeploySummary = {
 	label: string;
 	/** A short line such as "Live 4 minutes ago" or "Deploying · 1:20". */
 	detail: string;
-	/** When the summary last changed, for picking the most recent among equals. */
-	at: number;
 	/**
 	 * How far the running run is through a typical run, from 0 to 1. Null while there's nothing to
 	 * compare against, or once the run takes longer than usual.
@@ -207,7 +205,7 @@ export type DeploySummary = {
 	progress: number | null;
 };
 
-/** Where a deploy stands, for the navigation control, the deploys page and the Home widget. */
+/** The current status shown on deploy cards and agent references. */
 export const getDeploySummary = (
 	deploy: Deploy,
 	now: number,
@@ -218,7 +216,6 @@ export const getDeploySummary = (
 			tone: "muted",
 			label: T()("deploys.summary.off"),
 			detail: T()("deploys.summary.off"),
-			at: Date.parse(deploy.disabledAt ?? "") || 0,
 			progress: null,
 		};
 	}
@@ -237,7 +234,6 @@ export const getDeploySummary = (
 			detail: T()("deploys.summary.deploying", {
 				time: formatElapsed(elapsed),
 			}),
-			at: startedAt,
 			progress:
 				typical !== null && elapsed < typical
 					? Math.max(elapsed / typical, 0.04)
@@ -259,7 +255,6 @@ export const getDeploySummary = (
 								dateHelpers.formatRelativeDate(deploy.pending?.readyAt, now) ??
 								"",
 						}),
-			at: now,
 			progress: null,
 		};
 	}
@@ -271,14 +266,12 @@ export const getDeploySummary = (
 			tone: "muted",
 			label: T()("deploys.summary.ready"),
 			detail: T()("deploys.summary.ready"),
-			at: 0,
 			progress: null,
 		};
 	}
 
 	const finishedAt = last.finishedAt ?? last.createdAt;
 	const time = dateHelpers.formatRelativeDate(finishedAt, now) ?? "";
-	const at = Date.parse(finishedAt ?? "") || 0;
 	const tone = deployRunTones[last.status];
 	switch (last.status) {
 		case "succeeded":
@@ -287,7 +280,6 @@ export const getDeploySummary = (
 				tone,
 				label: T()("deploys.summary.live"),
 				detail: T()("deploys.summary.succeeded", { time }),
-				at,
 				progress: null,
 			};
 		case "triggered":
@@ -296,7 +288,6 @@ export const getDeploySummary = (
 				tone,
 				label: T()("deploys.status.triggered"),
 				detail: T()("deploys.summary.triggered", { time }),
-				at,
 				progress: null,
 			};
 		case "failed":
@@ -305,7 +296,6 @@ export const getDeploySummary = (
 				tone,
 				label: T()("deploys.status.failed"),
 				detail: T()("deploys.summary.failed", { time }),
-				at,
 				progress: null,
 			};
 		case "timed-out":
@@ -314,7 +304,6 @@ export const getDeploySummary = (
 				tone,
 				label: T()("deploys.status.timed.out"),
 				detail: T()("deploys.summary.timed.out", { time }),
-				at,
 				progress: null,
 			};
 		default:
@@ -323,44 +312,9 @@ export const getDeploySummary = (
 				tone: "muted",
 				label: T()("deploys.status.canceled"),
 				detail: T()("deploys.summary.canceled", { time }),
-				at,
 				progress: null,
 			};
 	}
-};
-
-/**
- * Lower ranks lead when several deploys share one summary: work in progress, then everything
- * that's finished or never run, then deploys that are off.
- */
-const stateRanks: Record<DeployState, number> = {
-	deploying: 0,
-	queued: 1,
-	failed: 2,
-	"timed-out": 2,
-	succeeded: 2,
-	triggered: 2,
-	canceled: 2,
-	ready: 2,
-	off: 3,
-};
-
-/** Selects an active deploy first, otherwise the most recently changed deploy. */
-export const getLeadingDeploy = (deploys: Deploy[], now: number) =>
-	deploys
-		.map((deploy) => ({ deploy, summary: getDeploySummary(deploy, now) }))
-		.sort(
-			(a, b) =>
-				stateRanks[a.summary.state] - stateRanks[b.summary.state] ||
-				b.summary.at - a.summary.at,
-		)[0];
-
-/** What the rocket button does, which queues a run behind the one already going. */
-export const getDeployRunLabel = (deploy: Deploy) => {
-	if (!deploy.enabled) return T()("deploys.off.hint");
-	return deploy.runningRun
-		? T()("deploys.run.queue.label", { name: deploy.label })
-		: T()("deploys.run.label", { name: deploy.label });
 };
 
 /** Where the deploys page shows a deploy, so other screens can link straight to it. */

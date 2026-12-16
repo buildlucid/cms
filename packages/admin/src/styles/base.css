@@ -58,9 +58,28 @@
 
 	/* Focus */
 
+	/* Leave space for the fixed frame and the quick navigation bar when tabbing. */
+	:root:has(#main) {
+		--selection-clearance: 0px;
+		@apply scroll-pt-4 scroll-pb-[calc(var(--spacing-mobile-nav)+--spacing(2)+var(--selection-clearance))] md:scroll-pt-6 md:scroll-pb-[calc(--spacing(6)+var(--selection-clearance))];
+
+		/* Scroll padding keeps a focused control in view without lengthening the page. */
+		&:has([data-selection-bar]) {
+			--selection-clearance: --spacing(18);
+		}
+	}
+
+	/* The builder toolbar and comparison bar stay above the fields as the page scrolls. */
+	#main :focus-visible,
+	#main [data-structure-list] [data-dragref] {
+		scroll-margin-block-start: calc(
+			var(--document-header-bar-height, 0px) + var(--comparison-bar-height, 0px)
+		);
+	}
+
 	/* the keyboard focus ring, matching the `focus-ring` utility, for links and buttons that don't style their own */
 	:where(a, button, summary, [role="button"], [role="tab"]):focus-visible {
-		outline: 2px solid var(--lucid-primary);
+		outline: 2px solid var(--lucid-focus);
 		outline-offset: 2px;
 	}
 
@@ -70,7 +89,13 @@
 	svg[viewBox="0 0 24 24"][stroke-linejoin="round"] {
 		scale: 1.2;
 		/* an icon that turns to show state, such as a chevron on an open section, turns smoothly */
-		transition: rotate 200ms var(--ease-out-quint);
+		transition:
+			rotate 140ms var(--ease-out-quint),
+			color var(--default-transition-duration);
+
+		@media (prefers-reduced-motion: reduce) {
+			transition: none;
+		}
 	}
 
 	/* Other */
@@ -104,6 +129,8 @@
 	/* things that slide, scale or pop into place fade in instead */
 	@media (prefers-reduced-motion: reduce) {
 		:root {
+			--animate-spin: none;
+			--animate-pulse: none;
 			--animate-enter: animation-fade-in 100ms ease-out;
 			--animate-leave: animation-fade-out 100ms ease-in forwards;
 			--animate-dropdown: animation-fade-in 100ms ease-out;
@@ -112,21 +139,35 @@
 			--animate-check-in: none;
 			--animate-collapsible-open: none;
 			--animate-collapsible-close: none;
-			--animate-from-left: animation-fade-in 100ms ease-out;
-			--animate-from-right: animation-fade-in 100ms ease-out;
 			--animate-rise-in: animation-fade-in 100ms ease-out;
 			--animate-slide-from-right-in: animation-fade-in 100ms ease-out;
-			--animate-slide-from-right-out: animation-fade-out 100ms ease-in forwards;
 			--animate-slide-from-left-in: animation-fade-in 100ms ease-out;
-			--animate-slide-from-left-out: animation-fade-out 100ms ease-in forwards;
 			--animate-slide-from-bottom-in: animation-fade-in 100ms ease-out;
-			--animate-slide-from-bottom-out: animation-fade-out 100ms ease-in forwards;
 			--animate-modal-show: animation-fade-in 100ms ease-out;
-			--animate-modal-hide: animation-fade-out 100ms ease-in forwards;
 		}
+	}
+}
 
-		.pressable:active {
-			scale: none;
+/* Keep keyboard focus visible when forced colors remove shadows. */
+@media (forced-colors: active) {
+	:root {
+		--lucid-focus: Highlight;
+		--lucid-primary-foreground: ButtonText;
+		--lucid-secondary-foreground: ButtonText;
+		--lucid-danger-foreground: ButtonText;
+	}
+
+	:focus-visible {
+		outline: 2px solid Highlight;
+	}
+
+	/* A dashed edge marks a pressed control even when its fill is removed. */
+	:is([aria-pressed="true"], .rich-text-control[data-active]) {
+		outline: 1px dashed ButtonText;
+		outline-offset: -3px;
+
+		&:focus-visible {
+			outline: 2px dashed Highlight;
 		}
 	}
 }

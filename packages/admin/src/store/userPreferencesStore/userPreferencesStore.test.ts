@@ -51,6 +51,23 @@ describe("synced preferences", () => {
 		});
 	});
 
+	it("sends the finished overview layout with pending changes as soon as the user selects Done", () => {
+		vi.useFakeTimers();
+		const save = vi.fn(() => Promise.resolve());
+		const store = createUserPreferencesStore({ save });
+		store.setHomeView("overview");
+		store.setHomeWidgets([{ key: "lucid.review", size: "full" }]);
+
+		expect(save).toHaveBeenCalledWith({
+			home: {
+				view: "overview",
+				widgets: [{ key: "lucid.review", size: "full" }],
+			},
+		});
+		vi.advanceTimersByTime(SYNCED_SAVE_DELAY);
+		expect(save).toHaveBeenCalledOnce();
+	});
+
 	it("keeps unsaved changes when the account's preferences load", () => {
 		vi.useFakeTimers();
 		const store = createUserPreferencesStore({

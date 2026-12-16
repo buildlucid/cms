@@ -1,7 +1,5 @@
-import classNames from "classnames";
 import { TbOutlineChevronDown } from "solid-icons/tb";
 import { type Accessor, type Component, For } from "solid-js";
-import { getButtonClasses } from "@/components/Button/classes";
 import Menu from "@/components/Menu/Menu";
 import T from "@/translations";
 import type { PreviewZoom } from "./PreviewCanvas";
@@ -17,28 +15,22 @@ export const PreviewZoomControl: Component<{
 }> = (props) => {
 	// ----------------------------------------
 	// Functions
+	const scale = () => Math.round(props.zoomScale() * 100);
 	const zoomLabel = (zoom: PreviewZoom) =>
-		zoom === "fit"
-			? T()("preview.zoom.fit", { zoom: Math.round(props.zoomScale() * 100) })
-			: `${zoom}%`;
+		zoom === "fit" ? T()("preview.zoom.fit", { zoom: scale() }) : `${zoom}%`;
 
 	// ----------------------------------------
 	// Render
 	return (
 		<Menu.Root placement="bottom-start">
 			<Menu.Trigger
-				aria-label={T()("preview.zoom")}
+				aria-label={`${T()("preview.zoom")} ${scale()}%`}
 				title={T()("preview.zoom")}
-				class={classNames(
-					getButtonClasses({
-						variant: "toolbar",
-						size: "xs",
-						shape: "standard",
-					}),
-					"gap-1 font-medium tabular-nums text-subtitle",
-				)}
+				variant="toolbar"
+				size="xs"
+				class="tabular-nums"
 			>
-				{Math.round(props.zoomScale() * 100)}%
+				{scale()}%
 				<TbOutlineChevronDown size={10} class="text-icon" />
 			</Menu.Trigger>
 			<Menu.Content>

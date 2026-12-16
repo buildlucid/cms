@@ -172,6 +172,7 @@ export const createBrickStore = (idPrefix = "") => {
 			payload: BrickSnapshotPayload,
 		) => BrickSnapshot[];
 		addBrick: (props: {
+			open?: boolean;
 			brickConfig: CollectionBrickConfig;
 			locales: string[];
 			/** The order to insert the brick at, moving later builder bricks down. Appends without one. */
@@ -219,6 +220,7 @@ export const createBrickStore = (idPrefix = "") => {
 			locales: string[];
 		}) => void;
 		addRepeaterGroup: (params: {
+			open?: boolean;
 			brickIndex: number;
 			fieldConfig: CollectionNonTabFieldConfig[];
 			key: string;
@@ -456,7 +458,7 @@ export const createBrickStore = (idPrefix = "") => {
 						key: props.brickConfig.key,
 						order: props.order ?? (largestOrder ? largestOrder.order + 1 : 0),
 						type: "builder",
-						open: false,
+						open: props.open ?? false,
 						fields: createBrickFields({
 							...props,
 							collectionLocalized: state.collectionLocalized,
@@ -716,38 +718,24 @@ export const createBrickStore = (idPrefix = "") => {
 						);
 					}
 
-					if (field.groups.length === 0) {
-						field.groups = [
-							{
-								ref: groupRef,
-								order: 0,
-								open: false,
-								fields: groupFields,
-							},
-						];
-					} else if (params.index !== undefined) {
-						//* groups are renumbered in their current order, with a gap for the new one
+					const entry = {
+						ref: groupRef,
+						open: params.open ?? false,
+						fields: groupFields,
+					};
+					const index = params.index;
+					if (index !== undefined) {
 						field.groups.sort((a, b) => a.order - b.order);
-						field.groups.forEach((group, index) => {
-							group.order = index < (params.index ?? 0) ? index : index + 1;
-						});
-						field.groups.splice(params.index, 0, {
-							ref: groupRef,
-							order: Math.min(params.index, field.groups.length),
-							open: false,
-							fields: groupFields,
+						field.groups.splice(index, 0, { ...entry, order: index });
+						field.groups.forEach((group, position) => {
+							group.order = position;
 						});
 					} else {
-						const largestOrder = field.groups.reduce((prev, current) => {
-							return prev.order > current.order ? prev : current;
-						});
-
-						field.groups.push({
-							ref: groupRef,
-							order: largestOrder.order + 1,
-							open: false,
-							fields: groupFields,
-						});
+						const lastOrder = field.groups.reduce(
+							(last, group) => Math.max(last, group.order),
+							-1,
+						);
+						field.groups.push({ ...entry, order: lastOrder + 1 });
 					}
 					groupAdded = true;
 

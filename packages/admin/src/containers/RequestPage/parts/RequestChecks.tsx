@@ -139,7 +139,7 @@ export const RequestChecks: Component<{
 			}
 		>
 			<div class="grid w-full gap-3">
-				<ul class="divide-y divide-border rounded-md border border-border bg-input">
+				<ul class="divide-y divide-border rounded-md border border-line bg-inset">
 					<Show when={failed()}>
 						<RequestCheckRow
 							tone="danger"
@@ -227,10 +227,10 @@ export const RequestChecks: Component<{
 											<Checkbox
 												id={`acknowledge-target-${props.document.id}-${group.target.target}`}
 												value={group.target.acknowledged}
-												label={T()("requests.checks.published", {
+												aria-label={T()("requests.checks.published", {
 													target: group.label,
 												})}
-												class="**:data-checkbox-label:sr-only"
+
 												disabled={
 													!props.document.permissions.edit ||
 													acknowledge.action.isPending

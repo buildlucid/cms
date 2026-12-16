@@ -3,7 +3,6 @@ import { queryKeys } from "@/services/query-keys";
 import T from "@/translations";
 import request from "@/utils/request";
 import serviceHelpers from "@/utils/service-helpers";
-import spawnToast from "@/utils/spawn-toast";
 
 interface Params {
 	id: number;
@@ -39,16 +38,8 @@ const useUpdateSingle = (props?: UseUpdateSingleProps) => {
 			queryKeys.roles.detail(),
 			queryKeys.users.detail(),
 		],
-		onSuccess: () => {
-			spawnToast({
-				title: T()("toasts.roles.update.title"),
-				message: T()("toasts.roles.update.message", {
-					name: T()("common.role"),
-				}),
-				status: "success",
-			});
-			props?.onSuccess?.();
-		},
+		getSuccessToast: () => ({ title: T()("toasts.roles.update.title") }),
+		onSuccess: props?.onSuccess,
 		onError: props?.onError,
 	});
 };

@@ -34,15 +34,16 @@ const ViewAllLink: Component<ViewAllLinkProps> = (props) => {
 	// Functions
 	const classes = () =>
 		classnames(
-			"group flex items-center gap-1.5 rounded-md px-1 text-xs text-muted transition-colors hover:text-body focus-ring",
+			"group flex min-h-7 items-center gap-1.5 rounded-md px-1 text-start text-xs text-muted transition-colors hover:text-body focus-ring pointer-coarse:min-h-8",
 			props.class,
 		);
 	const content = () => (
 		<>
 			{props.label ?? T()("common.view.all")}
 			<TbOutlineArrowRight
-				size={9}
-				class="transition-transform group-hover:translate-x-0.5 rtl:rotate-180"
+				size={10}
+				aria-hidden="true"
+				class="shrink-0 text-icon motion-safe:transition-transform motion-safe:group-hover:translate-x-0.5 rtl:rotate-180 motion-safe:rtl:group-hover:-translate-x-0.5"
 			/>
 		</>
 	);

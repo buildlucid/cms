@@ -1,17 +1,12 @@
 import type { JSX } from "@solidjs/web";
-import classnames from "classnames";
 import { TbOutlineId, TbOutlineLetterT, TbOutlineMail } from "solid-icons/tb";
-import { type Component, createMemo, createSignal, For, Show } from "solid-js";
-import Button from "@/components/Button/Button";
+import { type Component, createMemo, For, Show } from "solid-js";
 import Drawer from "@/components/Drawer/Drawer";
 import EmptyState from "@/components/EmptyState/EmptyState";
-import FilterPanel from "@/components/FilterPanel/FilterPanel";
-import FilterToggle from "@/components/FilterToggle/FilterToggle";
 import Pagination from "@/components/Pagination/Pagination";
-import PerPageSelect from "@/components/PerPageSelect/PerPageSelect";
 import QueryBoundary from "@/components/QueryBoundary/QueryBoundary";
-import QuerySort from "@/components/QuerySort/QuerySort";
-import TableSelectionCell from "@/components/Table/parts/TableSelectionCell";
+import QueryToolbar from "@/components/QueryToolbar/QueryToolbar";
+import SelectionFooter from "@/components/SelectionFooter/SelectionFooter";
 import Table from "@/components/Table/Table";
 import UserDisplay from "@/components/UserDisplay/UserDisplay";
 import { Permissions, RoleReadRequirement } from "@/constants/permissions";
@@ -22,43 +17,55 @@ import useQueryState, {
 	sort,
 	textFilter,
 } from "@/hooks/useQueryState/useQueryState";
+import {
+	type ReferenceSelectionProps,
+	type ReferenceSelectionResult,
+	useReferenceSelection,
+} from "@/hooks/useReferenceSelection/useReferenceSelection";
 import api from "@/services/api";
 import userStore from "@/store/userStore/userStore";
 import T from "@/translations";
-import type { UserRelationRef } from "@/utils/relation-field-helpers";
-import { userResponseToRef } from "@/utils/relation-field-helpers";
+import {
+	type UserRelationRef,
+	userResponseToRef,
+} from "@/utils/relation-field-helpers";
 
-interface UserSelectPanelProps {
-	state: {
+interface UserSelectDrawerProps {
+	state: ReferenceSelectionProps<UserRelationRef> & {
 		open: boolean;
 		setOpen: (state: boolean) => void;
 		zIndex?: number;
-		multiple?: boolean;
-		selected?: number[];
-		selectedRefs?: UserRelationRef[];
 	};
-	callbacks: {
-		onSelect: (selection: { value: number[]; refs: UserRelationRef[] }) => void;
-	};
+	callbacks: Pick<UserSelectContentProps, "onSelect">;
 }
 
-/** Renders the reusable user selector in a bottom panel. */
-const UserSelectDrawer: Component<UserSelectPanelProps> = (props) => {
+interface UserSelectContentProps extends ReferenceSelectionProps<UserRelationRef> {
+	topbarSlot?: JSX.Element;
+	nextStep?: boolean;
+	onClose: () => void;
+	onSelect: (selection: ReferenceSelectionResult<UserRelationRef>) => void;
+}
+
+const UserSelectDrawer: Component<UserSelectDrawerProps> = (props) => {
 	// ----------------------------------------
 	// Render
 	return (
 		<Drawer.Root
 			open={props.state.open}
 			onOpenChange={props.state.setOpen}
-			side="bottom"
 			zIndex={props.state.zIndex}
 		>
 			<Drawer.Header>
-				<Drawer.Title>{T()("users.select.title")}</Drawer.Title>
+				<Drawer.Title>
+					{props.state.multiple
+						? T()("users.select.title.multiple")
+						: T()("users.select.title")}
+				</Drawer.Title>
 			</Drawer.Header>
 			<Drawer.Body>
 				<UserSelectContent
 					multiple={props.state.multiple}
+					maxItems={props.state.maxItems}
 					selected={props.state.selected}
 					selectedRefs={props.state.selectedRefs}
 					onClose={() => props.state.setOpen(false)}
@@ -72,27 +79,8 @@ const UserSelectDrawer: Component<UserSelectPanelProps> = (props) => {
 	);
 };
 
-interface UserSelectContentProps {
-	multiple?: boolean;
-	selected?: number[];
-	selectedRefs?: UserRelationRef[];
-	topbarSlot?: JSX.Element;
-	onClose: () => void;
-	onSelect: (selection: { value: number[]; refs: UserRelationRef[] }) => void;
-}
-
 export const UserSelectContent: Component<UserSelectContentProps> = (props) => {
-	//* ids drive selection - refs only exist for users picked this session, so
-	//* URL-hydrated ids without refs still pre-select their rows
-	const [selectedIds, setSelectedIds] = createSignal(
-		() => props.selected ?? (props.selectedRefs ?? []).map((user) => user.id),
-	);
-	const [selectedUsers, setSelectedUsers] = createSignal(
-		() => props.selectedRefs ?? [],
-	);
-	const [filterSectionOpen, setFilterPanelOpen] = createSignal(false);
-	const isMultiple = createMemo(() => props.multiple === true);
-	const selectedUserIds = createMemo(() => selectedIds());
+	const selection = useReferenceSelection(props, userResponseToRef);
 	const searchParams = useQueryState({
 		mode: "memory",
 		schema: {
@@ -147,80 +135,17 @@ export const UserSelectContent: Component<UserSelectContentProps> = (props) => {
 		})),
 	);
 
-	const toggleSelectedUser = (
-		user: Parameters<typeof userResponseToRef>[0],
-	) => {
-		const nextRef = userResponseToRef(user);
-
-		if (selectedIds().includes(nextRef.id)) {
-			setSelectedIds((ids) => ids.filter((id) => id !== nextRef.id));
-			setSelectedUsers((refs) => refs.filter((ref) => ref.id !== nextRef.id));
-			return;
-		}
-		if (!isMultiple()) {
-			setSelectedIds([nextRef.id]);
-			setSelectedUsers([nextRef]);
-			return;
-		}
-		setSelectedIds((ids) => [...ids, nextRef.id]);
-		setSelectedUsers((refs) => [...refs, nextRef]);
-	};
-	const confirmSelection = () => {
-		props.onSelect({
-			value: selectedIds(),
-			refs: selectedUsers(),
-		});
-	};
-
+	// ----------------------------------------
+	// Render
 	return (
 		<div class="flex h-full flex-col">
-			<div class="mb-4 flex gap-2.5 flex-wrap items-center justify-between">
-				<div class="flex gap-2.5 flex-wrap items-center">
-					<FilterToggle
-						open={filterSectionOpen()}
-						onOpenChange={setFilterPanelOpen}
-						queryState={searchParams}
-						active={searchParams.hasFiltersApplied()}
-						onReset={searchParams.clearFilters}
-					/>
-					<QuerySort
-						sorts={[
-							{
-								label: T()("common.username"),
-								key: "username",
-							},
-							{
-								label: T()("common.first.name"),
-								key: "firstName",
-							},
-							{
-								label: T()("common.last.name"),
-								key: "lastName",
-							},
-							...(canReadEmails()
-								? [{ label: T()("common.email"), key: "email" }]
-								: []),
-							{
-								label: T()("users.status.locked.label"),
-								key: "isLocked",
-							},
-							{
-								label: T()("common.created.at"),
-								key: "createdAt",
-							},
-						]}
-						queryState={searchParams}
-					/>
-					{props.topbarSlot}
-				</div>
-				<PerPageSelect options={[10, 20, 40]} queryState={searchParams} />
-			</div>
-
-			<FilterPanel
-				open={filterSectionOpen()}
-				onOpenChange={setFilterPanelOpen}
-				subject={T()("common.user")}
-				fields={[
+			<QueryToolbar
+				queryState={searchParams}
+				padding="none"
+				class="mb-4"
+				search
+				filterSubject={T()("common.user")}
+				filterFields={[
 					{
 						label: T()("common.username"),
 						key: "username",
@@ -263,12 +188,39 @@ export const UserSelectContent: Component<UserSelectContentProps> = (props) => {
 						falseLabel: T()("common.status.unlocked"),
 					},
 				]}
-				queryState={searchParams}
-				embedded={true}
-			/>
+				sorts={[
+					{
+						label: T()("common.username"),
+						key: "username",
+					},
+					{
+						label: T()("common.first.name"),
+						key: "firstName",
+					},
+					{
+						label: T()("common.last.name"),
+						key: "lastName",
+					},
+					...(canReadEmails()
+						? [{ label: T()("common.email"), key: "email" }]
+						: []),
+					{
+						label: T()("users.status.locked.label"),
+						key: "isLocked",
+					},
+					{
+						label: T()("common.created.at"),
+						key: "createdAt",
+					},
+				]}
+				onResetFilters={searchParams.clearFilters}
+			>
+				{props.topbarSlot}
+			</QueryToolbar>
 
 			<QueryBoundary
 				error={users.isLoadingError}
+				onRetry={() => users.refetch()}
 				empty={users.data?.data.length === 0}
 				queryState={searchParams}
 				onResetFilters={searchParams.clearFilters}
@@ -278,10 +230,7 @@ export const UserSelectContent: Component<UserSelectContentProps> = (props) => {
 						description={T()("empty.states.users.description")}
 					/>
 				}
-				class={classnames(
-					"flex-1 h-full",
-					"grow bg-card border border-border rounded-md",
-				)}
+				appearance="panel"
 			>
 				<Table.Root
 					id="users.select"
@@ -289,30 +238,31 @@ export const UserSelectContent: Component<UserSelectContentProps> = (props) => {
 					queryState={searchParams}
 					columns={[
 						{
-							label: "",
+							label: T()("common.select"),
+							hideLabel: true,
 							key: "select",
 						},
 						{
 							label: T()("common.username"),
 							key: "username",
-							icon: <TbOutlineId />,
+							icon: TbOutlineId,
 						},
 						{
 							label: T()("common.first.name"),
 							key: "firstName",
-							icon: <TbOutlineLetterT />,
+							icon: TbOutlineLetterT,
 						},
 						{
 							label: T()("common.last.name"),
 							key: "lastName",
-							icon: <TbOutlineLetterT />,
+							icon: TbOutlineLetterT,
 						},
 						...(canReadEmails()
 							? [
 									{
 										label: T()("common.email"),
 										key: "email",
-										icon: <TbOutlineMail />,
+										icon: TbOutlineMail,
 									},
 								]
 							: []),
@@ -324,13 +274,14 @@ export const UserSelectContent: Component<UserSelectContentProps> = (props) => {
 				>
 					<For keyed={false} each={users.data?.data || []}>
 						{(user, i) => (
-							<Table.Row index={i} onClick={() => toggleSelectedUser(user())}>
-								<TableSelectionCell
-									column="select"
-									type="td"
-									value={selectedUserIds().includes(user().id)}
-									onChange={() => toggleSelectedUser(user())}
-								/>
+							<Table.Row
+								index={i}
+								selection={{
+									selected: selection.isSelected(user()),
+									disabled: selection.disabled(user()),
+									onChange: () => selection.toggle(user()),
+								}}
+							>
 								<Table.Cell column="username">
 									<UserDisplay
 										user={{
@@ -353,39 +304,27 @@ export const UserSelectContent: Component<UserSelectContentProps> = (props) => {
 						)}
 					</For>
 				</Table.Root>
+				<Pagination
+					perPage={[10, 20, 40]}
+					queryState={searchParams}
+					pagination={users.data?.pagination}
+					loading={users.isLoading}
+					padding="sm"
+					class="mt-auto"
+				/>
 			</QueryBoundary>
-			<Pagination
-				queryState={searchParams}
-				pagination={users.data?.pagination}
-				loading={users.isLoading}
-				variant="inline"
-			/>
 
-			<Drawer.Footer class="-mx-4 md:-mx-6">
-				<div class="flex flex-wrap items-center gap-3">
-					<p class="text-sm text-subtitle">
-						{selectedUserIds().length} {T()("common.selected").toLowerCase()}
-					</p>
-				</div>
-				<Drawer.Actions>
-					<Button
-						type="button"
-						variant="outline"
-						size="md"
-						onClick={props.onClose}
-					>
-						{T()("common.close")}
-					</Button>
-					<Button
-						type="button"
-						variant="primary"
-						size="md"
-						onClick={confirmSelection}
-					>
-						{T()("common.confirm")}
-					</Button>
-				</Drawer.Actions>
-			</Drawer.Footer>
+			<SelectionFooter
+				count={selection.count()}
+				max={selection.limit()}
+				allowClear={
+					!props.nextStep &&
+					(props.selected?.length ?? props.selectedRefs?.length ?? 0) > 0
+				}
+				confirmLabel={props.nextStep ? T()("common.continue") : undefined}
+				onClose={props.onClose}
+				onConfirm={() => props.onSelect(selection.result())}
+			/>
 		</div>
 	);
 };

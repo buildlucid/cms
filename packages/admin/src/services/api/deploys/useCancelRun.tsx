@@ -24,7 +24,6 @@ const useCancelRun = () =>
 				case "queued":
 					return {
 						title: T()("toasts.deploys.run.canceled.queued.title"),
-						message: T()("toasts.deploys.run.canceled.queued.message"),
 					};
 				case "host":
 					return {

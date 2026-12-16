@@ -23,7 +23,7 @@ test.describe("signing in", () => {
 		const authenticator = await addVirtualAuthenticator(page);
 
 		await page.goto("/admin/account");
-		await page.getByRole("button", { name: "Add Passkey" }).click();
+		await page.getByRole("button", { name: "Add passkey" }).click();
 		await expect(page.getByText("Passkey added")).toBeVisible();
 		expect(await authenticator.credentials()).toHaveLength(1);
 
@@ -32,9 +32,11 @@ test.describe("signing in", () => {
 		await page.goto("/admin/login");
 		//* and the prompt to add a passkey skips itself for someone who has one
 		await expect(page).toHaveURL(/\/admin$/);
-		await expect(page.getByRole("button", { name: "Account" })).toContainText(
-			user.credentials.username,
-		);
+		await page.getByRole("button", { name: /^Account, / }).click();
+		await page.getByRole("menuitem", { name: "Account", exact: true }).click();
+		await expect(
+			page.getByText(user.credentials.username, { exact: true }),
+		).toBeVisible();
 	});
 
 	test("with a magic link, by opening the emailed link", async ({
@@ -45,11 +47,11 @@ test.describe("signing in", () => {
 		const { credentials } = await lucid.user();
 
 		await page.goto("/admin/login");
-		await page.getByRole("link", { name: "Send Magic Link" }).click();
+		await page.getByRole("link", { name: "Send magic link" }).click();
 		await page.getByRole("textbox", { name: "Email" }).fill(credentials.email);
-		await page.getByRole("button", { name: "Send Magic Link" }).click();
+		await page.getByRole("button", { name: "Send magic link" }).click();
 		await expect(
-			page.getByRole("heading", { name: "Check Your Email" }),
+			page.getByRole("heading", { name: "Check your email" }),
 		).toBeVisible();
 
 		const email = await lucid.email({
@@ -60,9 +62,9 @@ test.describe("signing in", () => {
 			`/admin/magic-link/verify?token=${linkToken(email, "loginLink")}`,
 		);
 		await expect(
-			page.getByRole("heading", { name: "Finish Logging In" }),
+			page.getByRole("heading", { name: "Finish logging in" }),
 		).toBeVisible();
-		await page.getByRole("button", { name: "Log In" }).click();
+		await page.getByRole("button", { name: "Log in" }).click();
 		await skipPasskeyPrompt(page);
 		await expect(page).toHaveURL(/\/admin$/);
 	});
@@ -76,16 +78,16 @@ test.describe("signing in", () => {
 
 		await page.goto("/admin/magic-link");
 		await page.getByRole("textbox", { name: "Email" }).fill(credentials.email);
-		await page.getByRole("button", { name: "Send Magic Link" }).click();
+		await page.getByRole("button", { name: "Send magic link" }).click();
 		const email = await lucid.email({
 			to: credentials.email,
 			template: "magic-link",
 		});
 
-		await page.getByRole("button", { name: "Enter Code Manually" }).click();
+		await page.getByRole("button", { name: "Enter code manually" }).click();
 		//* the code logs in as soon as all six digits are in
 		await page
-			.getByRole("textbox", { name: "Login Code" })
+			.getByRole("textbox", { name: "Login code" })
 			.fill(String(email.data.code));
 		await skipPasskeyPrompt(page);
 		await expect(page).toHaveURL(/\/admin$/);
@@ -106,7 +108,7 @@ test.describe("signing in", () => {
 
 		await page.goto("/admin/login");
 		await page
-			.getByRole("button", { name: "Continue With Harness OAuth" })
+			.getByRole("button", { name: "Continue with Harness OAuth" })
 			.click();
 		await page.getByRole("textbox", { name: "Account" }).fill(subject);
 		await page.getByRole("button", { name: "Continue" }).click();
@@ -125,9 +127,9 @@ test.describe("signing in", () => {
 			.getByRole("textbox", { name: /^Password/ })
 			.fill(credentials.password);
 		await page
-			.getByRole("textbox", { name: /^Confirm Password/ })
+			.getByRole("textbox", { name: /^Confirm password/ })
 			.fill(credentials.password);
-		await page.getByRole("button", { name: "Accept Invitation" }).click();
+		await page.getByRole("button", { name: "Accept invitation" }).click();
 
 		await expect(page).toHaveURL(/\/admin\/login/);
 		await submitLogin(page, credentials);
@@ -166,10 +168,10 @@ test.describe("confirming it's you", () => {
 		});
 
 		await page.goto("/admin/account");
-		await page.getByRole("button", { name: "Add Passkey" }).click();
+		await page.getByRole("button", { name: "Add passkey" }).click();
 		const modal = page.getByRole("dialog");
 		await expect(
-			modal.getByRole("heading", { name: "Confirm It's You" }),
+			modal.getByRole("heading", { name: "Confirm it’s you" }),
 		).toBeVisible();
 		await modal
 			.getByRole("textbox", { name: /^Password/ })

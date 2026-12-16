@@ -13,7 +13,6 @@ import {
 } from "solid-js";
 import Button from "@/components/Button/Button";
 import Drawer from "@/components/Drawer/Drawer";
-import ErrorMessage from "@/components/ErrorMessage/ErrorMessage";
 import Input from "@/components/Input/Input";
 import RadioCards from "@/components/RadioCards/RadioCards";
 import SectionHeading from "@/components/SectionHeading/SectionHeading";
@@ -197,7 +196,7 @@ const UpsertAgentRoutineDrawer: Component<{
 					}
 				}}
 			>
-				<Drawer.Body class="flex flex-col gap-4">
+				<Drawer.Body stack>
 					<Drawer.Tabs
 						items={[
 							{
@@ -389,8 +388,7 @@ const UpsertAgentRoutineDrawer: Component<{
 						/>
 					</Show>
 				</Drawer.Body>
-				<Drawer.Footer>
-					<ErrorMessage theme="basic" message={errors()?.message} />
+				<Drawer.Footer error={errors()?.message}>
 					<Drawer.Actions>
 						<Button variant="outline" onClick={close}>
 							{T()("common.close")}

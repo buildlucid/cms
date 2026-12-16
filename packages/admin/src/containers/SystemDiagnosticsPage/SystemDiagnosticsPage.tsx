@@ -6,26 +6,21 @@ import DiagnosticsReportModal from "@/components/DiagnosticsReportModal/Diagnost
 import InfoRow from "@/components/InfoRow/InfoRow";
 import PageLayout from "@/components/PageLayout/PageLayout";
 import Pill from "@/components/Pill/Pill";
-import ProgressBar from "@/components/ProgressBar/ProgressBar";
 import QueryBoundary from "@/components/QueryBoundary/QueryBoundary";
 import StateNote from "@/components/StateNote/StateNote";
 import ToolGroupsReveal from "@/components/ToolGroupsReveal/ToolGroupsReveal";
 import { useDiagnostics } from "@/hooks/useDiagnostics/useDiagnostics";
 import { usePageTitle } from "@/hooks/usePageTitle/usePageTitle";
 import T from "@/translations";
-import helpers from "@/utils/helpers";
-import { getStorageUsage } from "@/utils/media-storage";
 import AiStatusSection from "./parts/AiStatusSection";
 import ContentSection from "./parts/ContentSection";
 import HealthChecksSection from "./parts/HealthChecksSection";
 import InstallSection from "./parts/InstallSection";
 import JobsSection from "./parts/JobsSection";
+import MediaSection from "./parts/MediaSection";
 import PackagesSection from "./parts/PackagesSection";
 import PluginsSection from "./parts/PluginsSection";
 import SignInSection from "./parts/SignInSection";
-
-/** Past this much of the storage limit the usage bar warns. */
-const STORAGE_DANGER_PERCENT = 90;
 
 const SystemDiagnosticsPage: Component = () => {
 	// ----------------------------------------
@@ -38,37 +33,14 @@ const SystemDiagnosticsPage: Component = () => {
 
 	// ----------------------------------------
 	// Memos
-	const storageInfo = createMemo(
-		() => settingsData.data?.data?.media?.storage ?? null,
-	);
-	const storageUsage = createMemo(() => getStorageUsage(storageInfo()));
-	const clampedRemainingStorage = createMemo(() =>
-		Math.max(0, storageInfo()?.remaining ?? 0),
-	);
-	const storageTitle = createMemo(() => {
-		if (storageUsage().unlimited) return T()("media.storage.unlimited.title");
-		return T()("media.storage.remaining.title", {
-			storage: helpers.bytesToSize(clampedRemainingStorage()),
-		});
-	});
-	const storageBarLabels = createMemo(() => {
-		if (storageUsage().unlimited) {
-			return {
-				start: helpers.bytesToSize(storageInfo()?.used),
-				end: T()("common.unlimited"),
-			};
-		}
-		return {
-			start: helpers.bytesToSize(storageInfo()?.used),
-			end: helpers.bytesToSize(storageInfo()?.total),
-		};
-	});
 	const systemInfo = createMemo(() => settingsData.data?.data?.system);
 	const emailInfo = createMemo(() => settingsData.data?.data?.email);
 	const mcpInfo = createMemo(() => settingsData.data?.data?.mcp);
 	const emailFromValue = createMemo(() => {
 		const from = emailInfo()?.from;
-		return from ? `${from.name} <${from.email}>` : "-";
+		return from?.name && from.email
+			? `${from.name} <${from.email}>`
+			: from?.email || from?.name;
 	});
 	const emailTemplates = createMemo(() => emailInfo()?.templates ?? []);
 	const mcpTools = createMemo(() => mcpInfo()?.tools ?? []);
@@ -76,7 +48,6 @@ const SystemDiagnosticsPage: Component = () => {
 
 	// ----------------------------------------
 	// Render
-
 	return (
 		<PageLayout.Root>
 			<PageLayout.Header
@@ -90,7 +61,7 @@ const SystemDiagnosticsPage: Component = () => {
 						disabled={state.report() === undefined}
 						onClick={() => setReportOpen(true)}
 					>
-						<TbOutlineFileText class="mr-2 size-4" />
+						<TbOutlineFileText class="size-4" />
 						{T()("diagnostics.report.open")}
 					</Button>
 				}
@@ -137,39 +108,41 @@ const SystemDiagnosticsPage: Component = () => {
 											items={[
 												{
 													label: T()("common.runtime"),
-													value: systemInfo()?.runtime ?? "-",
+													value: systemInfo()?.runtime,
 												},
 												{
 													label: T()("common.database"),
-													value: systemInfo()?.database ?? "-",
+													value: systemInfo()?.database,
 												},
 												{
 													label: T()("common.kv"),
-													value: systemInfo()?.kv ?? "-",
+													value: systemInfo()?.kv,
 												},
 												{
 													label: T()("common.queue"),
-													value: systemInfo()?.queue ?? "-",
+													value: systemInfo()?.queue,
 												},
 												{
 													label: T()("common.media"),
-													value: systemInfo()?.mediaStorage.join(", ") || "-",
+													value:
+														systemInfo()?.mediaStorage.join(", ") ||
+														T()("common.none"),
 												},
 												{
 													label: T()("common.email"),
-													value: systemInfo()?.email ?? "-",
+													value: systemInfo()?.email,
 												},
 												{
 													label: T()("common.media.delivery"),
-													value: systemInfo()?.mediaDelivery ?? "-",
+													value: systemInfo()?.mediaDelivery,
 												},
 												{
 													label: T()("common.captcha"),
-													value: systemInfo()?.captcha ?? "-",
+													value: systemInfo()?.captcha,
 												},
 												{
 													label: T()("common.cdn"),
-													value: systemInfo()?.cdn ?? "-",
+													value: systemInfo()?.cdn,
 												},
 											]}
 										/>
@@ -198,65 +171,16 @@ const SystemDiagnosticsPage: Component = () => {
 												},
 												{
 													label: T()("diagnostics.database.migrations.latest"),
-													value:
-														diagnostics().database.migrations.latest ?? "-",
+													value: diagnostics().database.migrations.latest,
 												},
 											]}
 										/>
 									</InfoRow.Content>
 								</InfoRow.Root>
 								<ContentSection data={diagnostics()} />
-								<InfoRow.Root
-									title={T()("media.info.title")}
-									description={T()("media.info.description")}
-								>
-									<InfoRow.Content title={storageTitle()}>
-										<ProgressBar
-											value={storageUsage().percent}
-											variant={
-												storageUsage().percent > STORAGE_DANGER_PERCENT
-													? "danger"
-													: "primary"
-											}
-											labels={storageBarLabels()}
-										/>
-									</InfoRow.Content>
-									<InfoRow.Content
-										title={T()("media.processed.title")}
-										description={T()("media.processed.settings.message", {
-											limit:
-												settingsData.data?.data?.media?.processed.imageLimit ||
-												0,
-										})}
-									>
-										<DetailsList
-											layout="columns"
-											variant="plain"
-											items={[
-												{
-													label: T()("common.stored"),
-													value: settingsData.data?.data?.media?.processed
-														.stored
-														? T()("common.yes")
-														: T()("common.no"),
-												},
-												{
-													label: T()("common.limit"),
-													value:
-														settingsData.data?.data?.media?.processed
-															.imageLimit ?? 0,
-												},
-												{
-													label: T()("common.total"),
-													value:
-														settingsData.data?.data?.media?.processed.total ??
-														0,
-												},
-											]}
-										/>
-									</InfoRow.Content>
-								</InfoRow.Root>
-
+								<Show when={settingsData.data?.data.media}>
+									{(media) => <MediaSection media={media()} />}
+								</Show>
 								<InfoRow.Root
 									title={T()("system.email.info.title")}
 									description={T()("system.email.info.description")}
@@ -284,9 +208,7 @@ const SystemDiagnosticsPage: Component = () => {
 										<Show
 											when={emailTemplates().length > 0}
 											fallback={
-												<p class="text-sm text-muted">
-													{T()("empty.states.templates")}
-												</p>
+												<StateNote>{T()("empty.states.templates")}</StateNote>
 											}
 										>
 											<div class="flex flex-wrap gap-2">
@@ -360,7 +282,7 @@ const SystemDiagnosticsPage: Component = () => {
 																value:
 																	agent.routines
 																		.map((routine) => routine.label)
-																		.join(", ") || "-",
+																		.join(", ") || T()("common.none"),
 															},
 															{
 																label: T()("system.agents.tools"),

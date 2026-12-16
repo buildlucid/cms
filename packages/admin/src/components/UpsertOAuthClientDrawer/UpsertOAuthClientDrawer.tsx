@@ -17,7 +17,6 @@ import {
 import Button from "@/components/Button/Button";
 import CompactImageUpload from "@/components/CompactImageUpload/CompactImageUpload";
 import Drawer from "@/components/Drawer/Drawer";
-import ErrorMessage from "@/components/ErrorMessage/ErrorMessage";
 import { FormLabel } from "@/components/FormLabel/FormLabel";
 import Input from "@/components/Input/Input";
 import InputGrid from "@/components/InputGrid/InputGrid";
@@ -284,7 +283,7 @@ const UpsertOAuthClientDrawer: Component<{
 				</Drawer.Description>
 			</Drawer.Header>
 			<Drawer.Form onSubmit={submit}>
-				<Drawer.Body class="flex flex-col gap-3">
+				<Drawer.Body stack>
 					{/* Status */}
 					<Switch
 						id="oauth-client-enabled"
@@ -420,8 +419,7 @@ const UpsertOAuthClientDrawer: Component<{
 					/>
 					<LogoFile.RenderImageCropEditor />
 				</Drawer.Body>
-				<Drawer.Footer>
-					<ErrorMessage theme="basic" message={mutateErrors()?.message} />
+				<Drawer.Footer error={mutateErrors()?.message}>
 					<Drawer.Actions>
 						<Button
 							size="md"

@@ -171,6 +171,17 @@ const AgentChatComposer: Component<{
 
 	// ----------------------------------------
 	// Render
+	const renderContext = () => (
+		<Show when={props.chat.context()}>
+			{(context) => (
+				<AgentContextRing
+					context={context()}
+					busy={props.chat.working()}
+					onCompact={() => void props.chat.compact()}
+				/>
+			)}
+		</Show>
+	);
 	return (
 		<>
 			<AgentComposerStack
@@ -226,7 +237,7 @@ const AgentChatComposer: Component<{
 						autofocus={true}
 						draftKey={props.conversationId}
 						screen={session.screen.current()}
-						floatAttachments={true}
+						variant="reply"
 						onAttachedChange={props.onAttachedChange}
 						onReferencesChange={props.onReferencesChange}
 						referenceDetails={props.referenceDetails}
@@ -258,25 +269,29 @@ const AgentChatComposer: Component<{
 						controls={
 							<Show when={!subagent() && conversation()}>
 								{(current) => (
-									<AgentConfirmationPicker
-										routine={
-											current().routineId
-												? {
-														disabled:
-															!props.routine ||
-															!props.onEditRoutineConfirmations,
-														onEdit: () => props.onEditRoutineConfirmations?.(),
-													}
-												: undefined
-										}
-										value={current().confirmationMode}
-										onChange={(confirmationMode) =>
-											updateConversation.action.mutate({
-												id: props.conversationId,
-												body: { confirmationMode },
-											})
-										}
-									/>
+									<>
+										<AgentConfirmationPicker
+											routine={
+												current().routineId
+													? {
+															disabled:
+																!props.routine ||
+																!props.onEditRoutineConfirmations,
+															onEdit: () =>
+																props.onEditRoutineConfirmations?.(),
+														}
+													: undefined
+											}
+											value={current().confirmationMode}
+											onChange={(confirmationMode) =>
+												updateConversation.action.mutate({
+													id: props.conversationId,
+													body: { confirmationMode },
+												})
+											}
+										/>
+										{renderContext()}
+									</>
 								)}
 							</Show>
 						}
@@ -284,15 +299,7 @@ const AgentChatComposer: Component<{
 						onEditLast={editLast}
 						end={
 							<>
-								<Show when={props.chat.context()}>
-									{(context) => (
-										<AgentContextRing
-											context={context()}
-											busy={props.chat.working()}
-											onCompact={() => void props.chat.compact()}
-										/>
-									)}
-								</Show>
+								<Show when={subagent()}>{renderContext()}</Show>
 								<Show when={!subagent() && conversation()}>
 									{(current) => (
 										<AgentModelPicker

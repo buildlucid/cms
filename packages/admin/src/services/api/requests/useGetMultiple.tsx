@@ -1,10 +1,10 @@
-import { keepPreviousData } from "@tanstack/solid-query";
 import type { RequestSummary, ResponseBody } from "@types";
 import { type Accessor, createMemo } from "solid-js";
 import { useQuery } from "@/hooks/useQuery/useQuery";
+import { keepPreviousRows } from "@/services/queries/keep-previous-rows";
 import { queryKeys } from "@/services/query-keys";
 import type { QueryHook } from "@/types/utils";
-import request from "@/utils/request";
+import request, { type RequestParams } from "@/utils/request";
 import serviceHelpers from "@/utils/service-helpers";
 
 interface QueryParams {
@@ -26,7 +26,9 @@ interface QueryParams {
 	perPage?: number;
 }
 
-const useGetMultiple = (params: QueryHook<QueryParams>) => {
+const useGetMultiple = (
+	params: QueryHook<QueryParams> & Pick<RequestParams, "displayErrorToast">,
+) => {
 	const queryParams = createMemo(() =>
 		serviceHelpers.getQueryParams<QueryParams>(params.queryParams),
 	);
@@ -41,8 +43,9 @@ const useGetMultiple = (params: QueryHook<QueryParams>) => {
 				url: "/api/v1/requests",
 				query: queryParams(),
 				method: "GET",
+				displayErrorToast: params.displayErrorToast,
 			}),
-		placeholderData: keepPreviousData,
+		placeholderData: keepPreviousRows,
 		get enabled() {
 			return params.enabled ? params.enabled() : true;
 		},

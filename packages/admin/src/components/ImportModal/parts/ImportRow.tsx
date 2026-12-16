@@ -132,6 +132,7 @@ export const ImportRow: Component<ImportRowProps> = (props) => {
 			<Show when={props.progress !== undefined && props.busy}>
 				<div class="absolute right-0 bottom-0 left-0">
 					<ProgressBar
+						aria-label={props.label}
 						value={props.progress ?? 0}
 						variant="primary-subtle"
 						size="sm"

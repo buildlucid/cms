@@ -6,6 +6,7 @@ interface Params {
 	email: string;
 	redirectPath?: string;
 	captchaToken?: string;
+	displayErrorToast?: boolean;
 }
 
 export const sendMagicLinkReq = (params: Params) => {
@@ -13,6 +14,7 @@ export const sendMagicLinkReq = (params: Params) => {
 		url: "/api/v1/auth/magic-link",
 		csrf: true,
 		method: "POST",
+		displayErrorToast: params.displayErrorToast,
 		body: {
 			email: params.email,
 			redirectPath: params.redirectPath,

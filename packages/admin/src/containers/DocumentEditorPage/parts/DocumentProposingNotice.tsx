@@ -29,12 +29,12 @@ const DocumentProposingNotice: Component<{
 			<Show
 				when={props.ownRequest}
 				fallback={T()("documents.proposing.message", {
-					name: props.collectionName.toLowerCase(),
+					name: props.collectionName,
 				})}
 			>
 				{(request) =>
 					T()("documents.proposing.existing", {
-						name: props.collectionName.toLowerCase(),
+						name: props.collectionName,
 						request: request().title,
 					})
 				}

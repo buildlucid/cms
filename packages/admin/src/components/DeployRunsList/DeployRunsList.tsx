@@ -7,12 +7,12 @@ import {
 	TbOutlineLetterT,
 } from "solid-icons/tb";
 import { type Component, createMemo, For, Show } from "solid-js";
+import CardState from "@/components/CardState/CardState";
 import DeployRunTableRow from "@/components/DeployRunTableRow/DeployRunTableRow";
 import InfoRow from "@/components/InfoRow/InfoRow";
 import Pagination from "@/components/Pagination/Pagination";
 import QueryBoundary from "@/components/QueryBoundary/QueryBoundary";
 import QueryToolbar from "@/components/QueryToolbar/QueryToolbar";
-import StateNote from "@/components/StateNote/StateNote";
 import Table from "@/components/Table/Table";
 import { useAdminConfig } from "@/hooks/useAdminConfig/useAdminConfig";
 import useQueryState, {
@@ -49,16 +49,16 @@ export const DeployRunsList: Component<{
 
 	// ----------------------------------------
 	// Queries
+	const configured = () => useAdminConfig().deploys.length > 0;
 	const runs = api.deploys.useGetRuns({
 		queryParams: { queryString: searchParams.queryString },
-		enabled: () => useAdminConfig().deploys.length > 0 && searchParams.ready(),
+		enabled: () => configured() && searchParams.ready(),
 	});
 
 	// ----------------------------------------
 	// Memos
-	const showingState = createMemo(
-		() => runs.isLoadingError || runs.data?.data.length === 0,
-	);
+	const empty = () => !configured() || runs.data?.data.length === 0;
+	const showingState = () => runs.isLoadingError || empty();
 	const showToolbar = createMemo(
 		() => !showingState() || !searchParams.filtersAreDefault(),
 	);
@@ -127,19 +127,22 @@ export const DeployRunsList: Component<{
 							],
 						},
 					]}
-					perPage
 					padding="none"
 				/>
 			</Show>
 			<InfoRow.Content padding="none">
 				<QueryBoundary
-					appearance="inline"
+					appearance="contained"
 					error={runs.isLoadingError}
 					onRetry={() => runs.refetch()}
-					empty={runs.data?.data.length === 0}
+					empty={empty()}
 					queryState={searchParams}
-					emptyFallback={<StateNote>{T()("deploys.runs.empty")}</StateNote>}
-					class={showingState() ? "p-4" : undefined}
+					emptyFallback={
+						<CardState
+							icon={<TbOutlineClock />}
+							title={T()("deploys.runs.empty")}
+						/>
+					}
 				>
 					<Table.Root
 						id="deploys.runs"
@@ -149,33 +152,33 @@ export const DeployRunsList: Component<{
 							{
 								label: T()("common.status"),
 								key: "status",
-								icon: <TbOutlineCircleCheck />,
+								icon: TbOutlineCircleCheck,
 							},
 							{
 								label: T()("deploys.deploy"),
 								key: "deploy",
-								icon: <TbOutlineLetterT />,
+								icon: TbOutlineLetterT,
 							},
 							{
 								label: T()("deploys.source"),
 								key: "source",
-								icon: <TbOutlineLetterT />,
+								icon: TbOutlineLetterT,
 							},
 							{
 								label: T()("common.started.at"),
 								key: "createdAt",
-								icon: <TbOutlineCalendar />,
+								icon: TbOutlineCalendar,
 								sortable: true,
 							},
 							{
 								label: T()("common.duration"),
 								key: "duration",
-								icon: <TbOutlineClock />,
+								icon: TbOutlineClock,
 							},
 							{
 								label: T()("common.message"),
 								key: "message",
-								icon: <TbOutlineLetterT />,
+								icon: TbOutlineLetterT,
 							},
 						]}
 						//* background polls keep the rows still, so only new queries show loading
@@ -183,7 +186,6 @@ export const DeployRunsList: Component<{
 						stale={runs.isPlaceholderData}
 						padding="sm"
 						variant="contained"
-						class="border-y-0"
 					>
 						<For keyed={false} each={runs.data?.data ?? []}>
 							{(run, index) => (
@@ -198,6 +200,7 @@ export const DeployRunsList: Component<{
 					</Table.Root>
 				</QueryBoundary>
 				<Pagination
+					perPage
 					queryState={searchParams}
 					pagination={runs.data?.pagination}
 					loading={runs.isLoading}

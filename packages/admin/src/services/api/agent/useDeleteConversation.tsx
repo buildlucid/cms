@@ -15,7 +15,6 @@ const useDeleteConversation = (props?: { onSuccess?: () => void }) => {
 			}),
 		getSuccessToast: () => ({
 			title: T()("toasts.agent.conversation.deleted.title"),
-			message: T()("toasts.agent.conversation.deleted.message"),
 		}),
 		invalidates: [
 			queryKeys.agent.conversationLists(),

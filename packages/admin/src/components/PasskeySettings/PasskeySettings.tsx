@@ -1,12 +1,14 @@
 import { browserSupportsWebAuthn } from "@simplewebauthn/browser";
 import type { Passkey } from "@types";
 import { TbOutlineFingerprint, TbOutlinePencil } from "solid-icons/tb";
-import { type Component, createMemo, createSignal, For } from "solid-js";
+import { type Component, createMemo, createSignal, For, Show } from "solid-js";
 import AuthMethodRow from "@/components/AuthMethodRow/AuthMethodRow";
 import Button from "@/components/Button/Button";
-import DeleteDebounceButton from "@/components/DeleteDebounceButton/DeleteDebounceButton";
+import ConfirmIconButton from "@/components/ConfirmIconButton/ConfirmIconButton";
 import InfoRow from "@/components/InfoRow/InfoRow";
+import Pill from "@/components/Pill/Pill";
 import RenamePasskeyModal from "@/components/RenamePasskeyModal/RenamePasskeyModal";
+import StateNote from "@/components/StateNote/StateNote";
 import constants from "@/constants";
 import api from "@/services/api";
 import T from "@/translations";
@@ -74,7 +76,9 @@ const PasskeySettings: Component<PasskeySettingsProps> = (props) => {
 		<>
 			<InfoRow.Item
 				title={T()("account.passkeys.title")}
-				description={T()("account.passkeys.description")}
+				description={
+					addUnavailableReason() ?? T()("account.passkeys.description")
+				}
 				actions={
 					<Button
 						variant="outline"
@@ -99,12 +103,13 @@ const PasskeySettings: Component<PasskeySettingsProps> = (props) => {
 									title={passkey.name}
 									badge={
 										passkey.backedUp ? (
-											<span
-												class="text-2xs leading-4 font-medium text-subtitle"
-												title={T()("account.passkeys.synced.tooltip")}
+											<Pill
+												variant="outline"
+												size="xs"
+												tooltip={T()("account.passkeys.synced.tooltip")}
 											>
 												{T()("account.passkeys.synced")}
-											</span>
+											</Pill>
 										) : undefined
 									}
 									detail={describePasskey(passkey)}
@@ -123,13 +128,13 @@ const PasskeySettings: Component<PasskeySettingsProps> = (props) => {
 											>
 												<TbOutlinePencil class="size-3.5" />
 											</Button>
-											<DeleteDebounceButton
-												disabled={
-													deletePasskey.action.isPending ||
-													keepLastReason() !== undefined
-												}
-												title={keepLastReason()}
-												callback={() => {
+											<ConfirmIconButton
+												label={T()("actions.delete.named", {
+													name: passkey.name,
+												})}
+												disabled={deletePasskey.action.isPending}
+												disabledReason={keepLastReason()}
+												onConfirm={() => {
 													deletePasskey.action.mutate({ id: passkey.id });
 												}}
 											/>
@@ -138,6 +143,9 @@ const PasskeySettings: Component<PasskeySettingsProps> = (props) => {
 								/>
 							)}
 						</For>
+						<Show when={keepLastReason()}>
+							{(reason) => <StateNote>{reason()}</StateNote>}
+						</Show>
 					</div>
 				) : undefined}
 			</InfoRow.Item>

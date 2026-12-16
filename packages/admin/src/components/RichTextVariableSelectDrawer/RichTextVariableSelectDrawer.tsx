@@ -6,12 +6,15 @@ import {
 	createEffect,
 	createMemo,
 	createSignal,
-	For,
+	onSettled,
 	Show,
 } from "solid-js";
 import Button from "@/components/Button/Button";
 import { DocumentSelectContent } from "@/components/DocumentSelectDrawer/DocumentSelectDrawer";
 import Drawer from "@/components/Drawer/Drawer";
+import RadioCards, {
+	type RadioCardOption,
+} from "@/components/RadioCards/RadioCards";
 import {
 	getRichTextUserFieldText,
 	isRichTextUserVariableField,
@@ -21,6 +24,7 @@ import type {
 	RichTextVariableSelection,
 } from "@/components/RichText/types";
 import Select from "@/components/Select/Select";
+import SelectionFooter from "@/components/SelectionFooter/SelectionFooter";
 import { UserSelectContent } from "@/components/UserSelectDrawer/UserSelectDrawer";
 import { resolveCollectionContentLocales } from "@/hooks/useDocumentLocalization/useDocumentLocalization";
 import { usePageBuilderState } from "@/hooks/usePageBuilderState/usePageBuilderState";
@@ -33,12 +37,6 @@ import helpers from "@/utils/helpers";
 
 type VariableSource = RichTextVariableReference["source"];
 type UserReference = NonNullable<UserRef>;
-type RichTextVariableFieldOption = {
-	key: string;
-	label: string;
-	value: string;
-};
-
 const RichTextVariableSelectDrawer: Component<{
 	state: {
 		open: boolean;
@@ -117,6 +115,15 @@ const RichTextVariableSelectDrawer: Component<{
 		}
 		return options;
 	});
+	const stepDescription = createMemo(() => {
+		if (step() === "field")
+			return T()("editor.rich.text.variable.select.field");
+		if (sourceOptions().length > 1)
+			return T()("editor.rich.text.variable.select.description");
+		return source() === "user"
+			? T()("editor.rich.text.variable.select.user")
+			: T()("editor.rich.text.variable.select.document");
+	});
 	const documentFields = createMemo(() =>
 		(collection()?.fields ?? []).filter(
 			(field): field is CollectionLeafFieldConfig =>
@@ -144,28 +151,29 @@ const RichTextVariableSelectDrawer: Component<{
 	});
 	const documentFieldOptions = (
 		contentLocale: string,
-	): RichTextVariableFieldOption[] =>
+	): RadioCardOption<string>[] =>
 		documentFields().map((field) => ({
-			key: field.key,
+			value: field.key,
 			label: helpers.getLocaleValue({
 				value: field.details.label,
 				fallback: field.key,
 			}),
-			value:
+			description:
 				formatDocumentFieldValue({
 					fieldConfig: field,
 					fieldData: documentRef()?.fields?.[field.key],
 					contentLocale,
 					collectionLocalized: Boolean(collection()?.localized),
-				}) ?? "",
+				}) || T()("common.empty"),
 		}));
-	const userFieldOptions = createMemo<RichTextVariableFieldOption[]>(() => {
+	const userFieldOptions = createMemo<RadioCardOption<string>[]>(() => {
 		const user = userRef();
 		if (!user) return [];
 		return props.state.userFields.map((fieldKey) => ({
-			key: fieldKey,
+			value: fieldKey,
 			label: getUserFieldLabel(fieldKey),
-			value: getRichTextUserFieldText(user, fieldKey),
+			description:
+				getRichTextUserFieldText(user, fieldKey) || T()("common.empty"),
 		}));
 	});
 	const variableFieldOptions = (contentLocale: string) =>
@@ -265,7 +273,6 @@ const RichTextVariableSelectDrawer: Component<{
 		<Drawer.Root
 			open={props.state.open}
 			onOpenChange={props.state.setOpen}
-			side="bottom"
 			loading={
 				source() === "document" && step() === "field" && collectionIsLoading()
 			}
@@ -280,12 +287,30 @@ const RichTextVariableSelectDrawer: Component<{
 			{(contentLocale) => (
 				<>
 					<Drawer.Header>
-						<Drawer.Title>
-							{T()("editor.rich.text.variable.select.title")}
-						</Drawer.Title>
-						<Drawer.Description>
-							{T()("editor.rich.text.variable.select.description")}
-						</Drawer.Description>
+						<div class="flex items-start gap-2">
+							<Show when={step() === "field"}>
+								<Button
+									type="button"
+									variant="ghost"
+									size="xs"
+									shape="square"
+									class="-ms-1.5 -mt-0.5 pointer-coarse:-mt-1"
+									aria-label={T()("common.back")}
+									tooltip={T()("common.back")}
+									onClick={() => setStep("target")}
+								>
+									<TbOutlineArrowLeft size={16} class="rtl:-scale-x-100" />
+								</Button>
+							</Show>
+							<div class="min-w-0 flex-1">
+								<Drawer.Title>
+									{props.state.selected
+										? T()("editor.rich.text.variable.select.edit")
+										: T()("editor.rich.text.variable.select.title")}
+								</Drawer.Title>
+								<Drawer.Description>{stepDescription()}</Drawer.Description>
+							</div>
+						</div>
 					</Drawer.Header>
 					<Drawer.Body>
 						<div class="flex h-full min-h-0 flex-col">
@@ -307,6 +332,7 @@ const RichTextVariableSelectDrawer: Component<{
 														) : undefined
 													}
 													multiple={false}
+													nextStep
 													selected={currentUserSelection()?.values}
 													selectedRefs={currentUserSelection()?.refs}
 													onClose={() => props.state.setOpen(false)}
@@ -332,6 +358,7 @@ const RichTextVariableSelectDrawer: Component<{
 												}
 												collectionKeys={props.state.collectionKeys}
 												multiple={false}
+												nextStep
 												selected={currentDocumentSelection()?.values}
 												selectedRefs={currentDocumentSelection()?.refs}
 												onClose={() => props.state.setOpen(false)}
@@ -347,102 +374,21 @@ const RichTextVariableSelectDrawer: Component<{
 									}
 								>
 									<div class="flex h-full flex-col">
-										<div
-											class="grid grow auto-rows-min grid-cols-1 gap-2 md:grid-cols-2 lg:grid-cols-3"
-											role="radiogroup"
-										>
-											<For each={variableFieldOptions(contentLocale() ?? "")}>
-												{(field) => (
-													<label
-														class={[
-															"relative flex min-h-16 cursor-pointer items-start gap-3 rounded-md border border-border bg-card p-3 text-left transition-colors hover:border-primary-low-border hover:bg-card-hover",
-															{
-																"border-primary ring-1 ring-primary-low-border":
-																	selectedFieldKey() === field.key,
-															},
-														]}
-													>
-														<input
-															type="radio"
-															name="rich-text-variable-field"
-															value={field.key}
-															checked={selectedFieldKey() === field.key}
-															onChange={() => setSelectedFieldKey(field.key)}
-															class="peer sr-only"
-														/>
-														<span class="pointer-events-none absolute inset-0 rounded-md peer-focus-visible:outline-2 peer-focus-visible:outline-primary-low-border" />
-														<span
-															class={[
-																"mt-0.5 flex size-4 shrink-0 items-center justify-center rounded-full border border-border bg-input",
-																{
-																	"border-primary":
-																		selectedFieldKey() === field.key,
-																},
-															]}
-															aria-hidden="true"
-														>
-															<Show when={selectedFieldKey() === field.key}>
-																<span class="size-2 rounded-full bg-primary" />
-															</Show>
-														</span>
-														<span class="min-w-0 grow">
-															<span class="block truncate text-sm font-medium text-title">
-																{field.label}
-															</span>
-															<span class="mt-0.5 block truncate text-xs text-subtitle">
-																{field.value || T()("common.empty")}
-															</span>
-														</span>
-													</label>
-												)}
-											</For>
-										</div>
-										<Show
-											when={
-												variableFieldOptions(contentLocale() ?? "").length === 0
+										<VariableFields
+											options={variableFieldOptions(contentLocale() ?? "")}
+											value={selectedFieldKey()}
+											onChange={setSelectedFieldKey}
+										/>
+										<SelectionFooter
+											count={selectedFieldKey() ? 1 : 0}
+											confirmLabel={
+												props.state.selected
+													? T()("common.update")
+													: T()("editor.rich.text.variable.insert")
 											}
-										>
-											<p class="text-sm text-subtitle">
-												{T()("editor.rich.text.variable.select.empty")}
-											</p>
-										</Show>
-										<Drawer.Footer class="-mx-4 md:-mx-6">
-											<div class="flex flex-wrap items-center gap-3">
-												<Button
-													type="button"
-													variant="outline"
-													size="md"
-													class="gap-2"
-													onClick={() => setStep("target")}
-												>
-													<TbOutlineArrowLeft size={12} />
-													<span>{T()("common.back")}</span>
-												</Button>
-												<p class="text-sm text-subtitle">
-													{selectedFieldKey() ? 1 : 0}{" "}
-													{T()("common.selected").toLowerCase()}
-												</p>
-											</div>
-											<Drawer.Actions>
-												<Button
-													type="button"
-													variant="outline"
-													size="md"
-													onClick={() => props.state.setOpen(false)}
-												>
-													{T()("common.close")}
-												</Button>
-												<Button
-													type="button"
-													variant="primary"
-													size="md"
-													onClick={confirmSelection}
-													disabled={!selectedFieldKey()}
-												>
-													{T()("common.confirm")}
-												</Button>
-											</Drawer.Actions>
-										</Drawer.Footer>
+											onClose={() => props.state.setOpen(false)}
+											onConfirm={confirmSelection}
+										/>
 									</div>
 								</Show>
 							</div>
@@ -454,12 +400,51 @@ const RichTextVariableSelectDrawer: Component<{
 	);
 };
 
+/** The button for the first step disappears, so move focus to the selected field or the first choice. */
+const VariableFields: Component<{
+	options: RadioCardOption<string>[];
+	value?: string;
+	onChange: (fieldKey: string) => void;
+}> = (props) => {
+	// ----------------------------------------
+	// State & Hooks
+	let fields!: HTMLDivElement;
+	onSettled(() => {
+		const current = fields.querySelector<HTMLInputElement>("input:checked");
+		(current ?? fields.querySelector<HTMLInputElement>("input"))?.focus();
+	});
+
+	// ----------------------------------------
+	// Render
+	return (
+		<div ref={fields} class="grow">
+			<Show
+				when={props.options.length > 0}
+				fallback={
+					<p role="status" class="text-sm text-subtitle">
+						{T()("editor.rich.text.variable.select.empty")}
+					</p>
+				}
+			>
+				<RadioCards
+					id="rich-text-variable-field"
+					label={T()("common.fields")}
+					columns={2}
+					value={props.value ?? ""}
+					options={props.options}
+					onChange={props.onChange}
+				/>
+			</Show>
+		</div>
+	);
+};
+
 const VariableSourceSelect: Component<{
 	source: VariableSource;
 	options: Array<{ value: VariableSource; label: string }>;
 	onChange: (source: VariableSource) => void;
 }> = (props) => (
-	<div class="w-44 max-w-full">
+	<div class="w-full @lg/toolbar:w-44">
 		<Select
 			id="rich-text-variable-source"
 			name="rich-text-variable-source"

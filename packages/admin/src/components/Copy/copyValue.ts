@@ -6,25 +6,31 @@ import spawnToast from "@/utils/spawn-toast";
  * Copies text or PNG data, shows a toast and returns success. Pass image promises to preserve
  * Safari's click activation.
  */
-export const copyValue = (value: string | Promise<Blob>): Promise<boolean> =>
-	(typeof value === "string"
-		? navigator.clipboard.writeText(value)
-		: navigator.clipboard.write([new ClipboardItem({ "image/png": value })])
-	)
-		.then(() => {
-			spawnToast({
-				title: T()("toasts.common.copy.to.clipboard.title"),
-				status: "success",
-			});
-			return true;
-		})
-		.catch(() => {
-			spawnToast({
-				title: T()("toasts.common.copy.to.clipboard.error"),
-				status: "error",
-			});
-			return false;
+export const copyValue = async (
+	value: string | Promise<Blob>,
+): Promise<boolean> => {
+	try {
+		if (typeof value === "string") {
+			await navigator.clipboard.writeText(value);
+		} else {
+			await navigator.clipboard.write([
+				new ClipboardItem({ "image/png": value }),
+			]);
+		}
+	} catch {
+		spawnToast({
+			title: T()("toasts.common.copy.to.clipboard.error"),
+			status: "error",
 		});
+		return false;
+	}
+
+	spawnToast({
+		title: T()("toasts.common.copy.to.clipboard.title"),
+		status: "success",
+	});
+	return true;
+};
 
 /** Returns a copy function and a flag that stays true for two seconds after success. */
 export const createCopy = (value: () => string | Promise<Blob>) => {

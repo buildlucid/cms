@@ -88,16 +88,20 @@ const Button: Component<ButtonProps> = (props) => {
 		"children",
 		"onClick",
 		"disabled",
+		"tabindex",
 	);
 
 	// ----------------------------------------
 	// Memos
+	//* Focus traps match tabindex even on disabled buttons. Keep the active ends of the tab order accurate.
+	const tabIndex = () =>
+		props.disabled || props.loading ? -1 : props.tabindex;
 	const access = createMemo(() => checkPermission(props.permission));
 	const classes = createMemo(() =>
 		getButtonClasses({
-			variant: props.variant ?? "primary",
-			size: props.size ?? "md",
-			shape: props.shape ?? "standard",
+			variant: props.variant,
+			size: props.size,
+			shape: props.shape,
 			permitted: access().permitted,
 			loading: props.loading,
 		}),
@@ -144,6 +148,7 @@ const Button: Component<ButtonProps> = (props) => {
 				})}
 				onClick={buttonOnClick}
 				disabled={props.disabled || props.loading}
+				tabindex={tabIndex()}
 				aria-busy={props.loading ? "true" : undefined}
 			>
 				{content()}
@@ -162,6 +167,7 @@ const Button: Component<ButtonProps> = (props) => {
 			})}
 			onClick={buttonOnClick}
 			disabled={props.disabled || props.loading}
+			tabindex={tabIndex()}
 			aria-busy={props.loading ? "true" : undefined}
 		>
 			{content()}

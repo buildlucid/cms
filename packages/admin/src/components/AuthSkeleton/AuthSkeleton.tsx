@@ -14,10 +14,10 @@ const AuthSkeleton: Component<AuthSkeletonProps> = (props) => {
 	// Render
 	return (
 		<Skeleton class="w-full">
-			<span class="skeleton mx-auto mb-6 block size-8" />
-			<span class="skeleton mx-auto mb-2 block h-6 w-44" />
+			<span class="skeleton mx-auto mb-5 block size-8" />
+			<span class="skeleton mx-auto mb-1.5 block h-8 w-44" />
 			<span class="skeleton mx-auto block h-5 w-64 max-w-full" />
-			<div class="my-10 flex flex-col gap-3">
+			<div class="my-7 flex flex-col gap-3">
 				<Repeat count={props.fields ?? 1}>
 					{() => <span class="skeleton block h-15.5 w-full" />}
 				</Repeat>

@@ -12,13 +12,7 @@ export const ModalActions: Component<ModalActionsProps> = (props) => {
 	// ----------------------------------------
 	// Render
 	return (
-		<div
-			data-modal-actions
-			class={classNames(
-				"ml-auto flex min-w-max items-center gap-2",
-				props.class,
-			)}
-		>
+		<div data-modal-actions class={classNames("dialog-actions", props.class)}>
 			{props.children}
 		</div>
 	);

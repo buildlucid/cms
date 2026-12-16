@@ -6,8 +6,8 @@ import CreateMenu, {
 	type CreateMenuAction,
 } from "@/components/CreateMenu/CreateMenu";
 import type { FilterField } from "@/components/FilterPanel/FilterPanel";
+import Listing from "@/components/Listing/Listing";
 import PageLayout from "@/components/PageLayout/PageLayout";
-import QueryToolbar from "@/components/QueryToolbar/QueryToolbar";
 import { usePageTitle } from "@/hooks/usePageTitle/usePageTitle";
 import useQueryState, {
 	sort,
@@ -110,33 +110,28 @@ const AgentHistoryPage: Component = () => {
 	// Render
 	return (
 		<PageLayout.Root>
-			<PageLayout.Header
+			<Listing.Root
 				title={T()("routes.agent.history")}
 				description={T()("routes.agent.history.description")}
 				actions={<CreateMenu actions={createActions()} />}
+				queryState={searchParams}
+				onRefresh={() =>
+					queryClient.invalidateQueries({
+						queryKey: queryKeys.agent.conversationLists(),
+					})
+				}
+				filterSubject={T()("agent.history.subject")}
+				filterFields={filterFields()}
+				filtersOpen={filtersOpen()}
+				onFiltersOpenChange={setFiltersOpen}
+				sorts={[
+					{ label: T()("common.updated.at"), key: "updatedAt" },
+					{ label: T()("common.created.at"), key: "createdAt" },
+					{ label: T()("common.title"), key: "title" },
+				]}
 			>
-				<QueryToolbar
-					queryState={searchParams}
-					onRefresh={() =>
-						queryClient.invalidateQueries({
-							queryKey: queryKeys.agent.conversationLists(),
-						})
-					}
-					filterSubject={T()("agent.history.subject")}
-					filterFields={filterFields()}
-					filtersOpen={filtersOpen()}
-					onFiltersOpenChange={setFiltersOpen}
-					sorts={[
-						{ label: T()("common.updated.at"), key: "updatedAt" },
-						{ label: T()("common.created.at"), key: "createdAt" },
-						{ label: T()("common.title"), key: "title" },
-					]}
-					perPage
-				/>
-			</PageLayout.Header>
-			<PageLayout.Body>
-				<AgentHistoryList searchParams={searchParams} />
-			</PageLayout.Body>
+				<AgentHistoryList />
+			</Listing.Root>
 		</PageLayout.Root>
 	);
 };

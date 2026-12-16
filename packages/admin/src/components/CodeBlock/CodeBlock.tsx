@@ -16,7 +16,7 @@ export interface CodeBlockProps {
 	value: string;
 	/** Such as "html" or "typescript". Unknown languages show as plain text. */
 	language: string;
-	/** Shows a copy button at the top right on hover. @default true */
+	/** Shows a copy button on hover, focus and touch screens. @default true */
 	copy?: boolean;
 	/** Applied to the block. Set a `max-h-*` or height to scroll long code. */
 	class?: string;
@@ -49,6 +49,13 @@ const CodeBlock: Component<CodeBlockProps> = (props) => {
 			EditorView.theme({ "&": { height: "100%", maxHeight: "none" } }),
 		),
 	]);
+	createExtension(() =>
+		EditorView.contentAttributes.of({
+			"aria-label": T()("fields.code.preview", { language: props.language }),
+			"aria-readonly": "true",
+			tabindex: "0",
+		}),
+	);
 	createCodeAppearance({
 		editorView,
 		createExtension,
@@ -66,14 +73,14 @@ const CodeBlock: Component<CodeBlockProps> = (props) => {
 		<div
 			data-code-block
 			class={classnames(
-				"group relative flex flex-col overflow-hidden rounded-md border border-border bg-input",
+				"group relative flex flex-col overflow-hidden rounded-md border border-border bg-input focus-field",
 				props.class,
 			)}
 		>
 			{/* fills a block given a height, and scrolls once the code outgrows a max height */}
 			<div ref={ref} class="scrollbar min-h-0 flex-1 overflow-auto" />
 			<Show when={props.copy !== false}>
-				<div class="absolute end-2 top-2 opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100">
+				<div class="absolute end-2 top-2 opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100 pointer-coarse:opacity-100">
 					<Button
 						type="button"
 						variant="outline"

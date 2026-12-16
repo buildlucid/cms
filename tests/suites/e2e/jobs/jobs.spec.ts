@@ -19,7 +19,7 @@ test.describe("jobs in the admin", () => {
 		);
 		const row = page.getByRole("row").filter({ hasText: PROBE_JOBS.probe });
 		await expect(row).toHaveCount(1);
-		await expect(row.getByRole("cell").first()).toHaveText("failed");
+		await expect(row.getByRole("cell").first()).toHaveText("Failed");
 		await row.click();
 
 		const drawer = page.getByRole("dialog", {
@@ -32,7 +32,7 @@ test.describe("jobs in the admin", () => {
 			`Attempts${PROBE_RETRY.maxAttempts}/${PROBE_RETRY.maxAttempts}`,
 		);
 
-		await drawer.getByRole("button", { name: "Stack Trace" }).click();
+		await drawer.getByRole("button", { name: "Stack trace" }).click();
 		await expect(drawer.getByText(`Error: ${message}`)).toBeVisible();
 	});
 

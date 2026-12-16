@@ -30,6 +30,7 @@ const TriggerPasswordResetModal: Component<TriggerPasswordResetProps> = (
 			onOpenChange={props.state.setOpen}
 			title={T()("modals.users.password.reset.title")}
 			description={T()("modals.users.password.reset.description")}
+			confirmLabel={T()("modals.users.password.reset.title")}
 			confirmVariant="primary"
 			loading={updateUser.action.isPending}
 			error={updateUser.errors()?.message}

@@ -31,6 +31,7 @@ const DeleteAllShareLinksSystemModal: Component<
 			description={T()(
 				"modals.common.delete.all.share.links.system.description",
 			)}
+			confirmLabel={T()("common.delete")}
 			loading={deleteAllShareLinksSystem.action.isPending}
 			error={deleteAllShareLinksSystem.errors()?.message}
 			onConfirm={() => {

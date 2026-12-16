@@ -27,6 +27,7 @@ const useSetupRequired = (params?: QueryHook<QueryParams>) => {
 			request<ResponseBody<SetupRequiredResponse>>({
 				url: "/api/v1/auth/setup-required",
 				method: "GET",
+				displayErrorToast: false,
 			}),
 		get enabled() {
 			return params?.enabled ? params.enabled() : true;

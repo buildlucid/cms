@@ -1,10 +1,19 @@
 import type { JSX } from "@solidjs/web";
-import { type Component, onSettled, useContext } from "solid-js";
+import {
+	type Component,
+	children,
+	createEffect,
+	onCleanup,
+	Show,
+	useContext,
+} from "solid-js";
 import { FormLabel } from "@/components/FormLabel/FormLabel";
 import { FieldContext } from "../FieldContext";
 
 export interface FieldLabelProps {
 	start?: JSX.Element;
+	/** Extra help shown with the field description. */
+	tooltip?: string;
 	end?: JSX.Element;
 	class?: string;
 	/** Defaults to the label of the field passed to Field.Root. */
@@ -21,30 +30,38 @@ export const FieldLabel: Component<FieldLabelProps> = (props) => {
 	const { id, required, focused, field, markers, description, setLabeled } =
 		useContext(FieldContext);
 
+	const label = children(() => props.children ?? field()?.label);
+	const end = children(() => props.end);
+	const visible = () =>
+		label() !== undefined || end() !== undefined || props.tooltip !== undefined;
+
 	// ----------------------------------------
-	// Lifecycle
-	onSettled(() => {
-		setLabeled(true);
-		return () => setLabeled(false);
+	// Effects
+	createEffect(visible, (shown) => {
+		setLabeled(shown);
 	});
+	onCleanup(() => setLabeled(false));
 
 	// ----------------------------------------
 	// Render
 	return (
-		<FormLabel
-			id={id()}
-			label={props.children ?? field()?.label}
-			focused={focused()}
-			required={required()}
-			theme="basic"
-			markers={markers() !== undefined}
-			localized={markers()?.localized}
-			altLocaleError={markers()?.altLocaleError}
-			fieldColumnIsMissing={markers()?.fieldColumnIsMissing}
-			startSlot={props.start}
-			rightSlot={props.end}
-			description={description()}
-			class={props.class}
-		/>
+		<Show when={visible()}>
+			<FormLabel
+				id={id()}
+				label={label()}
+				focused={focused()}
+				required={required()}
+				theme="basic"
+				markers={markers() !== undefined}
+				localized={markers()?.localized}
+				altLocaleError={markers()?.altLocaleError}
+				fieldColumnIsMissing={markers()?.fieldColumnIsMissing}
+				startSlot={props.start}
+				rightSlot={end()}
+				description={description()}
+				tooltip={props.tooltip}
+				class={props.class}
+			/>
+		</Show>
 	);
 };

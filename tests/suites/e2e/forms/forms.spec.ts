@@ -66,7 +66,7 @@ test.describe("forms in the admin", () => {
 		);
 
 		await page.goto(`/admin/collections/${FORMS_KEY}/latest/${id}`);
-		await expect(page.getByRole("button", { name: "Add Field" })).toBeVisible();
+		await expect(page.getByRole("button", { name: "Add field" })).toBeVisible();
 		//* closed bricks say which field they are, rather than only its type
 		await expect(page.getByTestId("form-field-summary")).toHaveText([
 			"First name",
@@ -150,13 +150,15 @@ test.describe("forms in the admin", () => {
 		await page.goto(`/admin/collections/${FORMS_KEY}/latest/${id}`);
 
 		//* the sidebar gives way to the preview, which forms open with
-		await page.getByRole("tab", { name: "Fields Only" }).click();
+		await page.getByRole("tab", { name: "Fields only" }).click();
 		await page.getByRole("tab", { name: "Emails" }).click();
 
 		await expect(page.getByTestId("form-plugin-emails")).toHaveText(
 			FORMS_EVERY_EMAIL,
 		);
-		await page.getByRole("button", { name: "Expand", exact: true }).click();
+		await page
+			.getByRole("button", { name: "#1 team@example.com", expanded: false })
+			.click();
 		await expect(
 			page.getByText("Include a link to the submission"),
 		).toBeVisible();

@@ -20,6 +20,7 @@ export const RequestDescription: Component<{
 }> = (props) => {
 	// ----------------------------------------
 	// State & Hooks
+	let trigger: HTMLButtonElement | undefined;
 	const [editing, setEditing] = createSignal(false);
 	const [body, setBody] = createSignal<RichTextJson>();
 
@@ -71,6 +72,7 @@ export const RequestDescription: Component<{
 				actions={
 					<Show when={props.request.permissions.edit && !editing()}>
 						<Button
+							ref={trigger}
 							variant="ghost"
 							size="xs"
 							shape="square"
@@ -104,6 +106,7 @@ export const RequestDescription: Component<{
 				}
 			>
 				<RequestRichTextEditor
+					returnFocus={() => trigger}
 					request={props.request}
 					id="request-description"
 					value={body()}

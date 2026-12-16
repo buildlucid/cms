@@ -65,17 +65,20 @@ const DeployRunTableRow: Component<{
 				text={props.deploy?.label ?? props.run.deployKey}
 				maxLines={1}
 			/>
-			<Table.Text
-				column="source"
-				text={getDeployRunSourceLabel(props.run)}
-				maxLines={1}
-			/>
+			<Table.Text column="source" text={getDeployRunSourceLabel(props.run)} />
 			<Table.Date
+				includeTime
 				column="createdAt"
 				date={props.run.startedAt ?? props.run.createdAt}
 			/>
-			<Table.Text column="duration" text={duration() ?? "-"} />
-			<Table.Text column="message" text={props.run.message} minWidth={220} />
+			<Table.Text column="duration" text={duration()} />
+			<Table.Text
+				column="message"
+				text={props.run.message}
+				minWidth={208}
+				maxLines={3}
+				expandable
+			/>
 		</Table.Row>
 	);
 };

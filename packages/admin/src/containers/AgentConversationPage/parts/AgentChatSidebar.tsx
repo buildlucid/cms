@@ -1,36 +1,30 @@
 import type { AgentConversation, AgentRoutine } from "@types";
 import { type Component, Show } from "solid-js";
+import AgentDetailsDialog from "@/components/AgentDetailsDialog/AgentDetailsDialog";
 import AgentToolPanel from "@/components/AgentToolPanel/AgentToolPanel";
-import type { AgentToolPart } from "@/utils/agent-tools";
+import type { AgentChatView } from "@/hooks/useAgentChatView/useAgentChatView";
+import T from "@/translations";
 import AgentChatDetailsCard from "./AgentChatDetailsCard";
 import AgentRoutineCard from "./AgentRoutineCard";
 
-/**
- * The cards floating beside the chat on wide screens: the routine card, the
- * chat's details, then any selected tool call. Transcript rows portal their
- * panels in through `ref`.
- */
+/** On narrow screens the active card opens over the chat. Transcript rows portal their panels through the same ref. */
 const AgentChatSidebar: Component<{
 	ref: (element: HTMLElement) => void;
 	conversation: AgentConversation;
 	routine?: AgentRoutine;
 	detailsOpen: boolean;
-	selectedTool?: { messageId: string; part: AgentToolPart };
-	retriedToolIds: ReadonlySet<string>;
+	compact: boolean;
+	view: AgentChatView;
 	onRoutineRun: (runId: string) => void;
 	onRoutineRuns: () => void;
 	onRoutineOpen: () => void;
 	onRoutineClose: () => void;
 	onDetailsClose: () => void;
-	onToolClose: () => void;
 }> = (props) => {
 	// ----------------------------------------
 	// Render
-	return (
-		<div
-			ref={props.ref}
-			class="absolute top-0 inset-e-0 z-20 hidden max-h-full w-96 flex-col gap-4 overflow-x-hidden overflow-y-auto p-4 scrollbar lg:flex"
-		>
+	const cards = () => (
+		<>
 			<Show when={props.routine}>
 				{(routine) => (
 					<AgentRoutineCard
@@ -49,19 +43,52 @@ const AgentChatSidebar: Component<{
 					onClose={props.onDetailsClose}
 				/>
 			</Show>
-			<Show when={props.selectedTool}>
-				{(tool) => (
-					<AgentToolPanel
-						conversationId={props.conversation.id}
-						messageId={tool().messageId}
-						part={tool().part}
-						retried={props.retriedToolIds.has(tool().part.id)}
-						onClose={props.onToolClose}
-						class="flex shrink-0"
-					/>
-				)}
-			</Show>
-		</div>
+		</>
+	);
+	return (
+		<Show
+			when={!props.compact}
+			fallback={
+				<AgentDetailsDialog
+					ref={props.ref}
+					view={props.view}
+					conversationId={props.conversation.id}
+					card={
+						props.routine
+							? {
+									label: T()("agent.routine.label"),
+									onClose: props.onRoutineClose,
+								}
+							: props.detailsOpen
+								? {
+										label: T()("agent.chat.details.title"),
+										onClose: props.onDetailsClose,
+									}
+								: undefined
+					}
+				>
+					{cards()}
+				</AgentDetailsDialog>
+			}
+		>
+			<div
+				ref={props.ref}
+				class="absolute top-0 inset-e-0 z-20 flex max-h-full w-96 flex-col gap-4 overflow-x-hidden overflow-y-auto p-4 scrollbar"
+			>
+				{cards()}
+				<Show when={props.view.selectedTool()}>
+					{(tool) => (
+						<AgentToolPanel
+							conversationId={props.conversation.id}
+							messageId={tool().messageId}
+							part={tool().part}
+							retried={props.view.retriedTools().has(tool().part.id)}
+							onClose={() => props.view.setSelectedId(undefined)}
+						/>
+					)}
+				</Show>
+			</div>
+		</Show>
 	);
 };
 

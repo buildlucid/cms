@@ -85,17 +85,19 @@ export const createUserPreferencesStore = (
 		});
 	};
 
-	/** Applies preference changes immediately and queues a debounced account save. */
+	/** Batch quick changes unless the user explicitly finishes an edit. */
 	const updateSynced = <K extends keyof UserPreferences>(
 		key: K,
 		value: UserPreferences[K],
+		timing: "debounced" | "immediate" = "debounced",
 	) => {
 		setSynced((preferences) => {
 			preferences[key] = value;
 		});
 		pendingSynced[key] = value;
 		clearTimeout(saveTimeout);
-		saveTimeout = setTimeout(saveSynced, SYNCED_SAVE_DELAY);
+		if (timing === "immediate") saveSynced();
+		else saveTimeout = setTimeout(saveSynced, SYNCED_SAVE_DELAY);
 	};
 
 	const getBuilderDocumentState = (
@@ -375,7 +377,7 @@ export const createUserPreferencesStore = (
 
 		/** Saves the overview layout. Undefined goes back to the defaults. */
 		setHomeWidgets(widgets: HomeWidgetPreference[] | undefined) {
-			updateSynced("home", { ...snapshot(synced).home, widgets });
+			updateSynced("home", { ...snapshot(synced).home, widgets }, "immediate");
 		},
 
 		setHiddenTableColumns(tableKey: string, hiddenColumns: string[]) {

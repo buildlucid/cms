@@ -37,7 +37,6 @@ const useUpdateWorkflow = (props?: UseUpdateWorkflowProps) => {
 			? undefined
 			: () => ({
 					title: T()("toasts.common.workflow.updated.title"),
-					message: T()("toasts.common.workflow.updated.message"),
 				}),
 		invalidates: [queryKeys.documents.all(), ...requestChangeKeys()],
 		onSuccess: props?.onSuccess,

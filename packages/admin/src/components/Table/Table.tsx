@@ -10,7 +10,7 @@ export type { TableDateCellProps } from "./parts/TableDateCell";
 export type { TablePillCellProps } from "./parts/TablePillCell";
 export type { TableRootProps } from "./parts/TableRoot";
 export type { TableRowProps } from "./parts/TableRow";
-export type { TableSelectActionItem } from "./parts/TableSelectAction";
+export type { TableSelectActionItem } from "./selection";
 export type { TableTextCellProps } from "./parts/TableTextCell";
 export type { TableColumn, TablePadding, TableVariant } from "./TableContext";
 
@@ -19,6 +19,7 @@ export type { TableColumn, TablePadding, TableVariant } from "./TableContext";
  *
  * @example
  * ```tsx
+ * import { TbOutlineCalendar } from "solid-icons/tb";
  * import { Table } from "@lucidcms/admin/components";
  * import { useTranslation } from "@lucidcms/admin/hooks";
  *
@@ -34,7 +35,7 @@ export type { TableColumn, TablePadding, TableVariant } from "./TableContext";
  * 		columns={[
  * 			{ key: "from", label: t("redirects.from"), sortable: true },
  * 			{ key: "status", label: t("common.status") },
- * 			{ key: "createdAt", label: t("common.created.at"), sortable: true },
+ * 			{ key: "createdAt", label: t("common.created.at"), icon: TbOutlineCalendar, sortable: true },
  * 		]}
  * 	>
  * 		<For keyed={false} each={redirects.data?.data}>
@@ -46,7 +47,7 @@ export type { TableColumn, TablePadding, TableVariant } from "./TableContext";
  * 					]}
  * 				>
  * 					<Table.Text column="from" text={redirect().from} />
- * 					<Table.Pill column="status" text={redirect().status} />
+ * 					<Table.Pill column="status" dot text={redirect().status} />
  * 					<Table.Date column="createdAt" date={redirect().createdAt} />
  * 				</Table.Row>
  * 			)}

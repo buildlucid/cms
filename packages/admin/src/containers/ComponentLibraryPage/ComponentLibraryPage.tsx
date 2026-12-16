@@ -5,12 +5,12 @@ import {
 	TbOutlineAlertTriangle,
 	TbOutlineEye,
 	TbOutlineKey,
+	TbOutlineHome,
 	TbOutlineLinkOff,
 	TbOutlineLock,
 	TbOutlinePencil,
 	TbOutlinePlus,
 	TbOutlineTrash,
-	TbOutlineX,
 } from "solid-icons/tb";
 import { type Component, createSignal, For, Repeat } from "solid-js";
 import ActionMenu, {
@@ -467,9 +467,7 @@ const ComponentLibraryPage: Component = () => {
 							<div class="flex flex-col gap-2">
 								<For each={ALERT_VARIANTS}>
 									{(variant) => (
-										<Alert variant={variant}>
-											{`This is a ${variant} message.`}
-										</Alert>
+										<Alert variant={variant}>{`variant="${variant}"`}</Alert>
 									)}
 								</For>
 							</div>
@@ -544,7 +542,12 @@ const ComponentLibraryPage: Component = () => {
 								<For each={BUTTON_SHAPES}>
 									{(shape) => (
 										<Row label={`shape="${shape}"`}>
-											<Button variant="primary" size="md" shape={shape}>
+											<Button
+												variant="primary"
+												size="md"
+												shape={shape}
+												tooltip={shape === "standard" ? undefined : "Add"}
+											>
 												{shape === "standard" ? "Button" : <TbOutlinePlus />}
 											</Button>
 										</Row>
@@ -686,7 +689,6 @@ const ComponentLibraryPage: Component = () => {
 									<Copy.Button
 										value="https://example.com/media/hero.jpg"
 										label="hero.jpg"
-										class="text-xs"
 									/>
 								</Row>
 							</div>
@@ -730,7 +732,7 @@ const ComponentLibraryPage: Component = () => {
 						title={"DetailsList"}
 						description={"items, variant, padding, layout"}
 					>
-						<InfoRow.Content title={"Card"}>
+						<InfoRow.Content title={"Spread"}>
 							<DetailsList
 								items={[
 									{ label: "Created at", value: "23 June 2025" },
@@ -761,12 +763,16 @@ const ComponentLibraryPage: Component = () => {
 								]}
 							/>
 						</InfoRow.Content>
-						<InfoRow.Content title={"Small padding"}>
+						<InfoRow.Content title={"Compact columns for sidebars"}>
 							<DetailsList
+								variant="card"
 								padding="sm"
+								layout="columns"
 								items={[
 									{ label: "Locale", value: "en-GB" },
 									{ label: "Revision", value: 12 },
+									{ label: "Views", value: 0 },
+									{ label: "Author", value: null },
 								]}
 							/>
 						</InfoRow.Content>
@@ -1150,8 +1156,14 @@ const ComponentLibraryPage: Component = () => {
 								<For each={LINK_SHAPES}>
 									{(shape) => (
 										<Row label={`shape="${shape}"`}>
-											<Link href="#" variant="primary" size="md" shape={shape}>
-												{shape === "standard" ? "Link" : <TbOutlineX />}
+											<Link
+												href="/admin"
+												variant="primary"
+												size="md"
+												shape={shape}
+												tooltip={shape === "standard" ? undefined : "Go Home"}
+											>
+												{shape === "standard" ? "Link" : <TbOutlineHome />}
 											</Link>
 										</Row>
 									)}
@@ -1167,7 +1179,7 @@ const ComponentLibraryPage: Component = () => {
 					>
 						<InfoRow.Content title={"Items"}>
 							<Menu.Root>
-								<Menu.Trigger class="rounded-md border border-border bg-card px-3 py-1.5 text-sm">
+								<Menu.Trigger variant="outline" size="sm">
 									Open menu
 								</Menu.Trigger>
 								<Menu.Content>
@@ -1187,10 +1199,10 @@ const ComponentLibraryPage: Component = () => {
 						</InfoRow.Content>
 						<InfoRow.Content title={"Checkboxes, radios and submenus"}>
 							<Menu.Root>
-								<Menu.Trigger class="rounded-md border border-border bg-card px-3 py-1.5 text-sm">
+								<Menu.Trigger variant="outline" size="sm">
 									View options
 								</Menu.Trigger>
-								<Menu.Content dividers={false}>
+								<Menu.Content>
 									<Menu.Label>Columns</Menu.Label>
 									<Menu.CheckboxItem
 										checked={switchValue()}
@@ -1324,13 +1336,13 @@ const ComponentLibraryPage: Component = () => {
 					<InfoRow.Root title={"PageLayout"} description={"Root, Header, Body"}>
 						<InfoRow.Content title={"A page"}>
 							<p class="mb-3 text-sm">
-								Root stacks whatever you give it. Anything before the header is
-								a top bar, anything after the body is pinned beneath it, and
-								Body is the part that grows.
+								The body fills the space between the header and footer. Set the
+								heading level when embedding a page.
 							</p>
 							<div class="overflow-hidden rounded-md border border-border">
 								<PageLayout.Header
 									title="Reports"
+									level={4}
 									description="Everything the crawler has found."
 									actions={
 										<Button variant="primary" size="sm">
@@ -1345,7 +1357,7 @@ const ComponentLibraryPage: Component = () => {
 						</InfoRow.Content>
 						<InfoRow.Content title={"A header with a second row"}>
 							<div class="overflow-hidden rounded-md border border-border">
-								<PageLayout.Header title="Settings">
+								<PageLayout.Header title="Settings" level={4}>
 									<div class="px-4 pb-4 md:px-6">
 										<Pill variant="primary-subtle">Tabs go here</Pill>
 									</div>
@@ -1368,6 +1380,7 @@ const ComponentLibraryPage: Component = () => {
 												{`variant="${variant}"`}
 											</code>
 											<Pagination
+												aria-label={`${variant} pagination`}
 												variant={variant}
 												padding="sm"
 												queryState={queryState}
@@ -1436,7 +1449,12 @@ const ComponentLibraryPage: Component = () => {
 									{(variant) => (
 										<div>
 											<code class="text-xs text-muted">{`variant="${variant}"`}</code>
-											<ProgressBar class="mt-1" variant={variant} value={95} />
+											<ProgressBar
+												class="mt-1"
+												aria-label={variant}
+												variant={variant}
+												value={95}
+											/>
 										</div>
 									)}
 								</For>
@@ -1448,7 +1466,12 @@ const ComponentLibraryPage: Component = () => {
 									{(size) => (
 										<div>
 											<code class="text-xs text-muted">{`size="${size}"`}</code>
-											<ProgressBar class="mt-1" size={size} value={60} />
+											<ProgressBar
+												class="mt-1"
+												aria-label={size}
+												size={size}
+												value={60}
+											/>
 										</div>
 									)}
 								</For>
@@ -1459,7 +1482,7 @@ const ComponentLibraryPage: Component = () => {
 								<div class="bg-card p-4 text-sm">
 									Sits flush against the edge of a card.
 								</div>
-								<ProgressBar value={40} size="md" square />
+								<ProgressBar aria-label="Square" value={40} size="md" square />
 							</div>
 						</InfoRow.Content>
 						<InfoRow.Content title={"Reacting to the value"}>
@@ -1499,6 +1522,11 @@ const ComponentLibraryPage: Component = () => {
 						</InfoRow.Content>
 						<InfoRow.Content title={"Error"}>
 							<QueryBoundary error={true}>
+								<span />
+							</QueryBoundary>
+						</InfoRow.Content>
+						<InfoRow.Content title={"Panel empty state"}>
+							<QueryBoundary appearance="panel" empty={true}>
 								<span />
 							</QueryBoundary>
 						</InfoRow.Content>
@@ -1603,7 +1631,7 @@ const ComponentLibraryPage: Component = () => {
 					{/* ---------------------------------------------- RichText */}
 					<InfoRow.Root
 						title={"RichText"}
-						description={"every control is on unless you turn it off"}
+						description={"appearance, compact, formatting controls, mentions"}
 					>
 						<InfoRow.Content title={"Full toolbar"}>
 							<RichText
@@ -1634,19 +1662,22 @@ const ComponentLibraryPage: Component = () => {
 								onChange={setRichTextValue}
 							/>
 						</InfoRow.Content>
-						<InfoRow.Content title={"Trimmed down, as a comment box"}>
-							<RichText
-								id="rich-text-comment"
-								name="rich-text-comment"
-								label="Comment"
-								placeholder="Leave a comment..."
-								description="Headings, underline and strikethrough turned off."
-								headings={false}
-								underline={false}
-								strikethrough={false}
-								value={richTextValue()}
-								onChange={setRichTextValue}
-							/>
+						<InfoRow.Content title={"Embedded comment"}>
+							<div class="rounded-md border field-border bg-input focus-field">
+								<RichText
+									id="rich-text-comment"
+									appearance="embedded"
+									compact
+									name="rich-text-comment"
+									aria-label="Comment"
+									placeholder="Leave a comment…"
+									headings={false}
+									underline={false}
+									strikethrough={false}
+									value={richTextValue()}
+									onChange={setRichTextValue}
+								/>
+							</div>
 						</InfoRow.Content>
 					</InfoRow.Root>
 
@@ -1715,7 +1746,11 @@ const ComponentLibraryPage: Component = () => {
 									label="search"
 									value={selectValue()}
 									onChange={setSelectValue}
-									options={selectOptions}
+									options={selectOptions.filter((o) =>
+										o.label
+											.toLowerCase()
+											.includes(selectSearch().trim().toLowerCase()),
+									)}
 									search={{
 										value: selectSearch(),
 										onChange: setSelectSearch,
@@ -1771,9 +1806,9 @@ const ComponentLibraryPage: Component = () => {
 						<InfoRow.Content title={"Shaped like the content"}>
 							<Skeleton class="flex items-center gap-3">
 								<span class="skeleton block size-9 shrink-0" />
-								<div class="grow">
+								<div class="min-w-0 grow">
 									<div class="text-sm">
-										<span class="skeleton block w-40">&nbsp;</span>
+										<span class="skeleton block w-40 max-w-full">&nbsp;</span>
 									</div>
 									<div class="mt-0.5 text-xs">
 										<span class="skeleton block w-64 max-w-full">&nbsp;</span>
@@ -1906,6 +1941,7 @@ const ComponentLibraryPage: Component = () => {
 											<Table.Text column="name" text={row().name} />
 											<Table.Pill
 												column="status"
+												dot
 												text={row().status}
 												variant={
 													row().status === "Published"

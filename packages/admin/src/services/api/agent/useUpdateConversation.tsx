@@ -37,7 +37,6 @@ const useUpdateConversation = (props?: { onSuccess?: () => void }) => {
 				? undefined
 				: {
 						title: T()("toasts.agent.conversation.renamed.title"),
-						message: T()("toasts.agent.conversation.renamed.message"),
 					},
 		invalidates: [queryKeys.agent.conversationLists()],
 		onSuccess: (response, params) => {

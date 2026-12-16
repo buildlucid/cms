@@ -9,27 +9,27 @@ import {
 	Show,
 	untrack,
 } from "solid-js";
-import Button from "@/components/Button/Button";
 import ClearProcessedImagesModal from "@/components/ClearProcessedImagesModal/ClearProcessedImagesModal";
 import Drawer from "@/components/Drawer/Drawer";
 import EmptyState from "@/components/EmptyState/EmptyState";
-import FilterPanel from "@/components/FilterPanel/FilterPanel";
-import FilterToggle from "@/components/FilterToggle/FilterToggle";
-import Grid from "@/components/Grid/Grid";
-import MediaBasicCard, {
-	MediaBasicCardLoading,
-} from "@/components/MediaBasicCard/MediaBasicCard";
+import { MediaCardLoading } from "@/components/MediaCard/MediaCard";
+import MediaGridHeader from "@/components/MediaGridHeader/MediaGridHeader";
 import Pagination from "@/components/Pagination/Pagination";
-import PerPageSelect from "@/components/PerPageSelect/PerPageSelect";
 import QueryBoundary from "@/components/QueryBoundary/QueryBoundary";
-import QuerySort from "@/components/QuerySort/QuerySort";
+import QueryToolbar from "@/components/QueryToolbar/QueryToolbar";
 import RestoreMediaModal from "@/components/RestoreMediaModal/RestoreMediaModal";
-import ShowDeletedToggle from "@/components/ShowDeletedToggle/ShowDeletedToggle";
+import SelectionFooter from "@/components/SelectionFooter/SelectionFooter";
+import { useMediaGrid } from "@/hooks/useMediaGrid/useMediaGrid";
 import useQueryState, {
 	pagination,
 	sort,
 	textFilter,
 } from "@/hooks/useQueryState/useQueryState";
+import {
+	type ReferenceSelectionProps,
+	type ReferenceSelectionResult,
+	useReferenceSelection,
+} from "@/hooks/useReferenceSelection/useReferenceSelection";
 import useRowTarget from "@/hooks/useRowTarget/useRowTarget";
 import api from "@/services/api";
 import contentLocaleStore from "@/store/contentLocaleStore/contentLocaleStore";
@@ -38,56 +38,56 @@ import userStore from "@/store/userStore/userStore";
 import T from "@/translations";
 import type { MediaRelationRef } from "@/utils/relation-field-helpers";
 import { mediaResponseToRef } from "@/utils/relation-field-helpers";
+import MediaPickerCard from "./parts/MediaPickerCard";
 import buildMediaSelectorFilterSchema from "./utils/build-media-selector-filter-schema";
 
-interface MediaSelectPanelProps {
-	state: {
+interface MediaSelectOptions extends ReferenceSelectionProps<MediaRelationRef> {
+	extensions?: string;
+	type?: string;
+	types?: MediaType[];
+	width?: MediaDimensionValidation;
+	height?: MediaDimensionValidation;
+	/** Restricts selection to public files. Defaults to true. */
+	publicOnly?: boolean;
+	/** Includes a filter for the user's own personal media, such as agent chat uploads. Content fields leave this off, as they only take library media. */
+	includePersonal?: boolean;
+}
+
+interface MediaSelectDrawerProps {
+	state: MediaSelectOptions & {
 		open: boolean;
 		setOpen: (state: boolean) => void;
 		zIndex?: number;
-		extensions?: string;
-		type?: string;
-		types?: MediaType[];
-		width?: MediaDimensionValidation;
-		height?: MediaDimensionValidation;
-		multiple?: boolean;
-		/** Restricts selection to public files. Defaults to true. */
-		publicOnly?: boolean;
-		/** Adds a tab for the user's own personal media, such as agent chat uploads. Content fields leave this off, as they only take library media. */
-		includePersonal?: boolean;
-		selected?: number[];
-		selectedRefs?: MediaRelationRef[];
 	};
-	callbacks: {
-		onSelect: (selection: {
-			value: number[];
-			refs: MediaRelationRef[];
-		}) => void;
-	};
+	callbacks: Pick<MediaSelectContentProps, "onSelect">;
 }
 
-/** Renders the reusable media selector in a bottom panel. */
-const MediaSelectDrawer: Component<MediaSelectPanelProps> = (props) => {
+interface MediaSelectContentProps extends MediaSelectOptions {
+	onClose: () => void;
+	onSelect: (selection: ReferenceSelectionResult<MediaRelationRef>) => void;
+}
+
+const MediaSelectDrawer: Component<MediaSelectDrawerProps> = (props) => {
 	// ---------------------------------
 	// Render
 	return (
 		<Drawer.Root
 			open={props.state.open}
 			onOpenChange={props.state.setOpen}
-			side="bottom"
 			zIndex={props.state.zIndex}
 		>
 			<Drawer.Header>
 				<Drawer.Title>{T()("media.select.title")}</Drawer.Title>
 			</Drawer.Header>
 			<Drawer.Body>
-				<SelectMediaContent
+				<MediaSelectContent
 					extensions={props.state.extensions}
 					type={props.state.type}
 					types={props.state.types}
 					width={props.state.width}
 					height={props.state.height}
 					multiple={props.state.multiple}
+					maxItems={props.state.maxItems}
 					publicOnly={props.state.publicOnly}
 					includePersonal={props.state.includePersonal}
 					selected={props.state.selected}
@@ -103,22 +103,7 @@ const MediaSelectDrawer: Component<MediaSelectPanelProps> = (props) => {
 	);
 };
 
-interface SelectMediaContentProps {
-	extensions?: string;
-	type?: string;
-	types?: MediaType[];
-	width?: MediaDimensionValidation;
-	height?: MediaDimensionValidation;
-	multiple?: boolean;
-	publicOnly?: boolean;
-	includePersonal?: boolean;
-	selected?: number[];
-	selectedRefs?: MediaRelationRef[];
-	onClose: () => void;
-	onSelect: (selection: { value: number[]; refs: MediaRelationRef[] }) => void;
-}
-
-const SelectMediaContent: Component<SelectMediaContentProps> = (props) => {
+const MediaSelectContent: Component<MediaSelectContentProps> = (props) => {
 	// ------------------------------
 	// Hooks
 	const validationFilterSchema = untrack(() =>
@@ -157,22 +142,12 @@ const SelectMediaContent: Component<SelectMediaContentProps> = (props) => {
 		singleSort: true,
 	});
 	const [showingDeleted, setShowingDeleted] = createSignal<0 | 1>(0);
-	const [filterSectionOpen, setFilterPanelOpen] = createSignal(false);
-	//* ids drive selection - refs only exist for media picked this session, so
-	//* URL-hydrated ids without refs still pre-select their cards
-	const [selectedIds, setSelectedIds] = createSignal<number[]>(
-		() => props.selected ?? (props.selectedRefs ?? []).map((media) => media.id),
-	);
-	const [selectedMedia, setSelectedMedia] = createSignal<MediaRelationRef[]>(
-		() => props.selectedRefs ?? [],
-	);
+	const selection = useReferenceSelection(props, mediaResponseToRef);
 
 	// ----------------------------------
 	// Memos
 	const contentLocale = createMemo(() => contentLocaleStore.get.contentLocale);
-	const isMultiple = createMemo(() => props.multiple === true);
 	const isShowingDeleted = createMemo(() => showingDeleted() === 1);
-	const selectedMediaIds = createMemo(() => selectedIds());
 
 	// ----------------------------------
 	// Queries
@@ -190,103 +165,47 @@ const SelectMediaContent: Component<SelectMediaContentProps> = (props) => {
 			},
 		},
 	});
-	//* skeletons only stand in when there are no cards to keep on screen
-	const mediaSkeleton = createMemo(
-		() =>
-			media.isLoading ||
-			(media.isPlaceholderData && media.data?.data.length === 0),
-	);
 
 	// ----------------------------------
-	// Functions
-	const toggleSelectedMedia = (
-		mediaItem: Parameters<typeof mediaResponseToRef>[0],
-	) => {
-		const nextRef = mediaResponseToRef(mediaItem);
-
-		if (selectedIds().includes(nextRef.id)) {
-			setSelectedIds((ids) => ids.filter((id) => id !== nextRef.id));
-			setSelectedMedia((refs) => refs.filter((ref) => ref.id !== nextRef.id));
-			return;
-		}
-		if (!isMultiple()) {
-			setSelectedIds([nextRef.id]);
-			setSelectedMedia([nextRef]);
-			return;
-		}
-		setSelectedIds((ids) => [...ids, nextRef.id]);
-		setSelectedMedia((refs) => [...refs, nextRef]);
+	// Selection
+	const files = () => media.data?.data ?? [];
+	const pending = () => media.isLoading || media.isPlaceholderData;
+	const grid = useMediaGrid({
+		files,
+		selection,
+		anchorId: () => selection.result().value.at(-1),
+		captureSelection: selection.capture,
+		disabled: pending,
+	});
+	const showSelectAll = () => {
+		const max = selection.limit();
+		return (
+			props.multiple &&
+			files().length > 1 &&
+			(max === undefined || max >= files().length)
+		);
 	};
-	const confirmSelection = () => {
-		props.onSelect({
-			value: selectedIds(),
-			refs: selectedMedia(),
-		});
+	const pageExceedsLimit = () => {
+		const max = selection.limit();
+		return (
+			max !== undefined &&
+			selection.count() +
+				files().filter((item) => !selection.isSelected(item)).length >
+				max
+		);
 	};
 
 	// ----------------------------------
 	// Render
 	return (
-		<div class="flex h-full flex-col">
-			<div class="mb-4 flex gap-2.5 flex-wrap items-center justify-between">
-				<div class="flex gap-2.5 flex-wrap items-center">
-					<FilterToggle
-						open={filterSectionOpen()}
-						onOpenChange={setFilterPanelOpen}
-						queryState={searchParams}
-						active={searchParams.hasFiltersApplied()}
-						onReset={searchParams.clearFilters}
-					/>
-					<QuerySort
-						sorts={[
-							{
-								label: T()("common.title"),
-								key: "title",
-							},
-							{
-								label: T()("common.file.size"),
-								key: "fileSize",
-							},
-							{
-								label: T()("common.mime.type"),
-								key: "mimeType",
-							},
-							{
-								label: T()("common.file.extension"),
-								key: "extension",
-							},
-							{
-								label: T()("common.width"),
-								key: "width",
-							},
-							{
-								label: T()("common.height"),
-								key: "height",
-							},
-							{
-								label: T()("common.created.at"),
-								key: "createdAt",
-							},
-							{
-								label: T()("common.updated.at"),
-								key: "updatedAt",
-							},
-						]}
-						queryState={searchParams}
-					/>
-					<ShowDeletedToggle
-						value={showingDeleted() === 1}
-						onChange={(value) => setShowingDeleted(value ? 1 : 0)}
-					/>
-				</div>
-				<PerPageSelect options={[10, 20, 40]} queryState={searchParams} />
-			</div>
-
-			<FilterPanel
-				open={filterSectionOpen()}
-				onOpenChange={setFilterPanelOpen}
-				subject={T()("common.media")}
-				fields={[
+		<div class="@container/library flex h-full min-w-0 flex-col">
+			<QueryToolbar
+				queryState={searchParams}
+				padding="none"
+				class="mb-4"
+				search
+				filterSubject={T()("common.media")}
+				filterFields={[
 					{
 						label: T()("common.name"),
 						key: "title",
@@ -384,92 +303,122 @@ const SelectMediaContent: Component<SelectMediaContentProps> = (props) => {
 						],
 					},
 				]}
-				queryState={searchParams}
-				embedded={true}
+				sorts={[
+					{
+						label: T()("common.title"),
+						key: "title",
+					},
+					{
+						label: T()("common.file.size"),
+						key: "fileSize",
+					},
+					{
+						label: T()("common.mime.type"),
+						key: "mimeType",
+					},
+					{
+						label: T()("common.file.extension"),
+						key: "extension",
+					},
+					{
+						label: T()("common.width"),
+						key: "width",
+					},
+					{
+						label: T()("common.height"),
+						key: "height",
+					},
+					{
+						label: T()("common.created.at"),
+						key: "createdAt",
+					},
+					{
+						label: T()("common.updated.at"),
+						key: "updatedAt",
+					},
+				]}
+				onResetFilters={searchParams.clearFilters}
+				showDeleted={isShowingDeleted()}
+				onShowDeletedChange={(value) => setShowingDeleted(value ? 1 : 0)}
 			/>
 
 			<QueryBoundary
 				error={media.isLoadingError}
-				//* keepPreviousData holds the last page while the next one loads, so an
-				//* empty one would otherwise cover the skeletons until it lands
-				empty={media.data?.data.length === 0 && !media.isPlaceholderData}
+				onRetry={() => media.refetch()}
+				empty={media.data?.data.length === 0}
 				queryState={searchParams}
 				onResetFilters={searchParams.clearFilters}
 				emptyFallback={
 					<EmptyState
 						title={T()("empty.states.media.title")}
-						description={T()("empty.states.media.description")}
+						description={T()("empty.states.media.select.description")}
 					/>
 				}
-				class={classNames(
-					"flex-1 h-full",
-					classNames("grow", {
-						"bg-card border border-border rounded-md":
-							media.data?.data.length === 0,
-					}),
-				)}
+				appearance={
+					media.data?.data.length === 0 || media.isLoadingError
+						? "panel"
+						: "page"
+				}
+				class="flex-1"
 			>
-				<Grid
-					class={classNames("transition-opacity", {
-						"list-stale": media.isPlaceholderData && !mediaSkeleton(),
+				<Show when={showSelectAll()}>
+					<MediaGridHeader
+						title={T()("media.files")}
+						heading="p"
+						selectLabel={T()("media.select.page")}
+						items={files()}
+						selection={selection}
+						disabled={pending() || pageExceedsLimit()}
+					/>
+				</Show>
+				<ul
+					aria-label={T()("media.files")}
+					onPointerDown={props.multiple ? grid.onPointerDown : undefined}
+					class={classNames("media-grid", {
+						"list-stale": media.isPlaceholderData,
 					})}
 				>
 					<Show
-						when={mediaSkeleton()}
+						when={media.isLoading}
 						fallback={
-							<For each={media.data?.data || []}>
+							<For each={files()}>
 								{(mediaItem) => (
-									<MediaBasicCard
+									<MediaPickerCard
 										media={mediaItem}
-										current={selectedMediaIds().includes(mediaItem.id)}
-										selected={selectedMediaIds().includes(mediaItem.id)}
-										isSelectable={true}
+										selected={selection.isSelected(mediaItem)}
+										disabled={selection.disabled(mediaItem)}
 										contentLocale={contentLocale()}
 										rowTarget={rowTarget}
-										showingDeleted={isShowingDeleted}
-										onClick={() => toggleSelectedMedia(mediaItem)}
-										onSelect={() => toggleSelectedMedia(mediaItem)}
+										showingDeleted={isShowingDeleted()}
+										onSelect={(range) =>
+											grid.onSelect(mediaItem, !!props.multiple && range)
+										}
 									/>
 								)}
 							</For>
 						}
 					>
-						<Repeat count={8}>{() => <MediaBasicCardLoading />}</Repeat>
+						<Repeat count={8}>{() => <MediaCardLoading />}</Repeat>
 					</Show>
-				</Grid>
+				</ul>
 			</QueryBoundary>
 			<Pagination
 				queryState={searchParams}
 				pagination={media.data?.pagination}
 				loading={media.isLoading}
 				variant="inline"
+				perPage={[10, 20, 40]}
 			/>
 
-			<Drawer.Footer class="-mx-4 md:-mx-6">
-				<div class="flex flex-wrap items-center gap-3">
-					<p class="text-sm text-subtitle">
-						{selectedMediaIds().length} {T()("common.selected").toLowerCase()}
-					</p>
-				</div>
-				<Drawer.Actions>
-					<Button
-						type="button"
-						variant="outline"
-						size="md"
-						onClick={props.onClose}
-					>
-						{T()("common.close")}
-					</Button>
-					<Button
-						type="button"
-						variant="primary"
-						size="md"
-						onClick={confirmSelection}
-					>
-						{T()("common.confirm")}
-					</Button>
-				</Drawer.Actions>
-			</Drawer.Footer>
+			<SelectionFooter
+				count={selection.count()}
+				max={selection.limit()}
+				allowClear={
+					(props.selected?.length ?? props.selectedRefs?.length ?? 0) > 0
+				}
+				onClose={props.onClose}
+				onConfirm={() => props.onSelect(selection.result())}
+			/>
 
 			<ClearProcessedImagesModal
 				id={rowTarget.getTargetId}

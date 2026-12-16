@@ -56,51 +56,49 @@ const AgentMemoryTable: Component<{
 	// ----------------------------------------
 	// Render
 	return (
-		<div class="overflow-hidden rounded-md border border-border bg-card">
-			<Table.Root
-				id={props.id}
-				rowCount={props.memories.length}
-				data={props.memories}
-				selection={selection}
-				loading={props.loading}
-				loadingRows={3}
-				selectActions={selectActions()}
-				padding="sm"
-				variant="secondary"
-				class="-mb-px"
-				columns={[
-					{
-						label: T()("agent.memory.content"),
-						key: "content",
-						icon: <TbOutlineLetterT />,
-						minWidth: 360,
-					},
-					{
-						label: T()("agent.memory.updated.by"),
-						key: "updatedBy",
-						icon: <TbOutlineUser />,
-						minWidth: 180,
-					},
-					{
-						label: T()("common.updated.at"),
-						key: "updatedAt",
-						icon: <TbOutlineCalendar />,
-					},
-				]}
-			>
-				<For keyed={false} each={props.memories}>
-					{(memory, index) => (
-						<AgentMemoryTableRow
-							index={index}
-							memory={memory()}
-							editable={props.editable}
-							onEdit={() => props.onEdit(memory())}
-							onDelete={() => props.onDelete(memory())}
-						/>
-					)}
-				</For>
-			</Table.Root>
-		</div>
+		<Table.Root
+			id={props.id}
+			rowCount={props.memories.length}
+			data={props.memories}
+			selection={selection}
+			loading={props.loading}
+			loadingRows={3}
+			selectActions={selectActions()}
+			padding="sm"
+			variant="secondary"
+			class="-mb-px"
+			columns={[
+				{
+					label: T()("agent.memory.content"),
+					key: "content",
+					icon: TbOutlineLetterT,
+					minWidth: 360,
+				},
+				{
+					label: T()("common.updated.by"),
+					key: "updatedBy",
+					icon: TbOutlineUser,
+					minWidth: 180,
+				},
+				{
+					label: T()("common.updated.at"),
+					key: "updatedAt",
+					icon: TbOutlineCalendar,
+				},
+			]}
+		>
+			<For keyed={false} each={props.memories}>
+				{(memory, index) => (
+					<AgentMemoryTableRow
+						index={index}
+						memory={memory()}
+						editable={props.editable}
+						onEdit={() => props.onEdit(memory())}
+						onDelete={() => props.onDelete(memory())}
+					/>
+				)}
+			</For>
+		</Table.Root>
 	);
 };
 

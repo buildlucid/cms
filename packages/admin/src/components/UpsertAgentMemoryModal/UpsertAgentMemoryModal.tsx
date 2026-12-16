@@ -8,7 +8,6 @@ import {
 	Show,
 } from "solid-js";
 import Button from "@/components/Button/Button";
-import ErrorMessage from "@/components/ErrorMessage/ErrorMessage";
 import Modal from "@/components/Modal/Modal";
 import RadioCards from "@/components/RadioCards/RadioCards";
 import Textarea from "@/components/Textarea/Textarea";
@@ -128,8 +127,7 @@ const UpsertAgentMemoryModal: Component<{
 						</Show>
 					</div>
 				</Modal.Body>
-				<Modal.Footer>
-					<ErrorMessage theme="basic" message={errors()?.message} />
+				<Modal.Footer error={errors()?.message}>
 					<Modal.Actions>
 						<Button
 							variant="outline"

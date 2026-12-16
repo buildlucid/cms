@@ -55,7 +55,10 @@ const NotificationRow: Component<NotificationRowProps> = (props) => {
 	// ----------------------------------------
 	// Render
 	return (
-		<li class="group relative flex items-center" data-notification-row>
+		<li
+			class="@container/notification group relative flex flex-wrap items-center"
+			data-notification-row
+		>
 			<Dynamic
 				component={props.notification.href ? "a" : "button"}
 				href={props.notification.href ?? undefined}
@@ -63,23 +66,22 @@ const NotificationRow: Component<NotificationRowProps> = (props) => {
 				rel={external() ? "noopener noreferrer" : undefined}
 				type={props.notification.href ? undefined : "button"}
 				onClick={openNotification}
-				class="flex min-w-0 grow items-center gap-2.5 rounded-md px-2 py-2 text-start transition-colors hover:bg-card-hover focus-ring-inset"
+				class="flex min-h-11 min-w-0 flex-1 items-center pointer-coarse:@max-xs/notification:basis-full gap-2.5 rounded-md px-2 py-2 text-start transition-colors hover:bg-card-hover focus-ring-inset"
 			>
 				<span class="flex w-4 shrink-0 justify-center text-muted">
 					<NotificationIcon notification={props.notification} />
 				</span>
-				<span class="flex min-w-0 grow flex-col">
-					<span class="flex h-5 items-center gap-3">
+				<span class="flex min-w-0 grow flex-col gap-0.5">
+					<span class="flex items-start gap-2">
 						<span
 							class={classnames(
-								"min-w-0 grow truncate text-sm",
+								"min-w-0 grow line-clamp-2 text-sm wrap-anywhere",
 								unread() ? "font-medium text-title" : "text-subtitle",
 							)}
-							title={props.notification.title}
 						>
 							{props.notification.title}
 						</span>
-						<span class="flex shrink-0 items-center gap-2 text-2xs leading-4 text-muted">
+						<span class="flex shrink-0 items-center gap-2 text-xs leading-5 tabular-nums text-muted">
 							<span class="whitespace-nowrap">
 								{dateHelpers.formatRelativeDate(props.notification.updatedAt)}
 							</span>
@@ -91,16 +93,16 @@ const NotificationRow: Component<NotificationRowProps> = (props) => {
 								/>
 							</Show>
 							<Show when={unread()}>
-								<span
-									class="size-1.5 rounded-full bg-primary"
-									role="img"
-									aria-label={T()("notifications.unread")}
+								<StatusIndicator
+									variant="primary"
+									size="xs"
+									label={T()("notifications.unread")}
 								/>
 							</Show>
 						</span>
 					</span>
 					<Show when={props.notification.body}>
-						<span class="truncate text-xs text-muted">
+						<span class="line-clamp-2 text-ui wrap-anywhere text-muted">
 							{props.notification.body}
 						</span>
 					</Show>
@@ -109,7 +111,7 @@ const NotificationRow: Component<NotificationRowProps> = (props) => {
 			{/* on coarse pointers the actions sit beside the row rather than over it */}
 			<div
 				class={classnames(
-					"flex shrink-0 items-center gap-0.5 pointer-fine:absolute pointer-fine:end-2 pointer-fine:top-1/2 pointer-fine:-translate-y-1/2 pointer-fine:rounded-md pointer-fine:p-0.5 pointer-fine:shadow-raised pointer-fine:opacity-0 pointer-fine:transition-opacity pointer-fine:group-hover:opacity-100 pointer-fine:focus-within:opacity-100",
+					"ms-auto flex shrink-0 items-center gap-0.5 pointer-coarse:@max-xs/notification:pe-1 pointer-fine:absolute pointer-fine:end-2 pointer-fine:top-1/2 pointer-fine:-translate-y-1/2 pointer-fine:rounded-md pointer-fine:p-0.5 pointer-fine:shadow-raised pointer-fine:opacity-0 pointer-fine:transition-opacity pointer-fine:group-hover:opacity-100 pointer-fine:focus-within:opacity-100",
 					props.surface === "popover"
 						? "pointer-fine:bg-popover"
 						: "pointer-fine:bg-card",

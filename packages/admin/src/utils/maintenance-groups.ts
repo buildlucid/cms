@@ -16,8 +16,8 @@ const groupRank = (key: string) => {
 };
 
 /**
- * Groups tiles as Clear and Rebuild, custom groups in appearance order, then Remove. Ungrouped
- * tiles default to Clear and Rebuild.
+ * Groups tiles as Clear and rebuild, custom groups in appearance order, then Remove. Ungrouped
+ * tiles default to Clear and rebuild.
  */
 export const groupMaintenanceTiles = <T extends { group?: MaintenanceGroup }>(
 	tiles: readonly T[],

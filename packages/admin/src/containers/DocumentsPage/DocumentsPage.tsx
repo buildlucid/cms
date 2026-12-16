@@ -20,8 +20,9 @@ import {
 	findActiveFilterPreset,
 } from "@/components/FilterPanel/preset-state";
 import ImportModal from "@/components/ImportModal/ImportModal";
+import Listing from "@/components/Listing/Listing";
 import PageLayout from "@/components/PageLayout/PageLayout";
-import QueryToolbar from "@/components/QueryToolbar/QueryToolbar";
+import ShowDeletedToggle from "@/components/ShowDeletedToggle/ShowDeletedToggle";
 import { useAgentScreen } from "@/hooks/useAgentScreen/useAgentScreen";
 import { createDocumentLocalization } from "@/hooks/useDocumentLocalization/useDocumentLocalization";
 import { usePageTitle } from "@/hooks/usePageTitle/usePageTitle";
@@ -29,7 +30,6 @@ import useQueryState, { sort } from "@/hooks/useQueryState/useQueryState";
 import api from "@/services/api";
 import { queryKeys } from "@/services/query-keys";
 import contentLocaleStore from "@/store/contentLocaleStore/contentLocaleStore";
-import userStore from "@/store/userStore/userStore";
 import T from "@/translations";
 import { screenLabel } from "@/utils/agent-screen";
 import {
@@ -39,6 +39,7 @@ import {
 import {
 	collectionFieldIncludes,
 	collectionFieldSorts,
+	getDocumentSearchKey,
 } from "@/utils/document-table-helpers";
 import helpers from "@/utils/helpers";
 import { getDocumentCreateActions, getLatestAccess } from "@/utils/requests";
@@ -122,6 +123,7 @@ const DocumentsPage: Component = () => {
 			requests: canSeeRequests(),
 		}),
 	);
+	const searchKey = createMemo(() => getDocumentSearchKey(collectionData()));
 	const getFilterPresets = createMemo((): FilterPreset[] => [
 		...(canSeeRequests()
 			? [
@@ -192,21 +194,12 @@ const DocumentsPage: Component = () => {
 			value: collectionData()?.details.labels.singular,
 		}),
 	);
-	const collectionSummary = createMemo(() => {
-		const fallback = T()("builder.header.summary.fallback", {
-			collectionSingle: collectionSingularName(),
-		});
-		const summary = helpers.getLocaleValue({
-			value: collectionData()?.details.description,
-			fallback,
-		});
-
-		return summary.trim() || fallback;
-	});
-	const canReorderDocuments = createMemo(
-		() =>
-			collectionData()?.orderable === true &&
-			userStore.get.hasPermission([collectionData()?.permissions.update]).some,
+	const collectionSummary = createMemo(() =>
+		helpers
+			.getLocaleValue({
+				value: collectionData()?.details.description,
+			})
+			.trim(),
 	);
 
 	// ----------------------------------
@@ -354,125 +347,103 @@ const DocumentsPage: Component = () => {
 					{T()("collections.locked.message")}
 				</Alert>
 			</Show>
-			<PageLayout.Header
+			<Listing.Root
 				title={collectionName()}
 				description={collectionSummary()}
 				loading={collection.isLoading}
 				actions={
 					<>
-						<Show when={(contentLocales()?.length ?? 0) > 1}>
-							<div class="w-full md:max-w-42">
-								<ContentLocaleSelect
-									locales={contentLocales()}
-									showShortcut={true}
+						<Show when={orderMode()}>
+							<Button
+								size="sm"
+								variant="outline"
+								type="button"
+								onClick={exitOrderMode}
+							>
+								<TbOutlineSortDescending
+									size={14}
+									class="@max-lg/header:hidden"
 								/>
-							</div>
+								{T()("documents.order.mode.exit")}
+							</Button>
 						</Show>
 						<CreateMenu actions={createActions()} />
 					</>
 				}
-			>
-				<QueryToolbar
-					queryState={searchParams}
-					showDeleted={
-						orderMode() || showingRequests() ? undefined : showingDeleted()
-					}
-					onShowDeletedChange={
-						orderMode() || showingRequests()
-							? undefined
-							: (value: boolean) => {
-									setShowingDeleted(value);
-								}
-					}
-					onResetFilters={() => {
-						searchParams.resetFilters();
-						setFilterPanelOpen(false);
-					}}
-					onRefresh={() => {
-						queryClient.invalidateQueries({
-							queryKey: queryKeys.documents.all(),
-						});
-					}}
-					filtersOpen={filterSectionOpen()}
-					onFiltersOpenChange={setFilterPanelOpen}
-					filterSubject={collectionName()}
-					preserveFilterSubjectCase
-					filterFields={orderMode() ? undefined : getFilterFields()}
-					filterPresets={orderMode() ? undefined : getFilterPresets()}
-					sorts={
-						orderMode()
-							? undefined
-							: [
-									...getCollectionFieldSorts(),
-									...(collectionData()?.orderable === true
-										? [
-												{
-													label: T()("documents.order.sort.label"),
-													key: "order",
-												},
-											]
-										: []),
-									{
-										label: T()("common.updated.at"),
-										key: "updatedAt",
-									},
-									{
-										label: T()("common.created.at"),
-										key: "createdAt",
-									},
-								]
-					}
-					perPage
-				>
-					<Show
-						when={
-							canReorderDocuments() && !showingDeleted() && !showingRequests()
-						}
-					>
-						{/* icon only until order mode, where its label says how to leave */}
-						<Button
-							variant={orderMode() ? "primary" : "outline"}
-							size="sm"
-							shape={orderMode() ? "standard" : "square"}
-							type="button"
-							class="gap-2"
-							aria-pressed={orderMode() ? "true" : "false"}
-							aria-label={
-								orderMode() ? undefined : T()("documents.order.mode.action")
-							}
-							tooltip={
-								orderMode() ? undefined : T()("documents.order.mode.action")
-							}
-							onClick={() => {
-								if (orderMode()) {
-									exitOrderMode();
-								} else {
-									enterOrderMode();
-								}
-							}}
+				toolbarActions={
+					<>
+						<Show when={(contentLocales()?.length ?? 0) > 1}>
+							<ContentLocaleSelect
+								compact="listing"
+								locales={contentLocales()}
+								showShortcut={true}
+							/>
+						</Show>
+						<Show
+							when={!orderMode() && (!showingRequests() || showingDeleted())}
 						>
-							<TbOutlineSortDescending size={14} />
-							<Show when={orderMode()}>
-								<span>{T()("documents.order.mode.exit")}</span>
-							</Show>
-						</Button>
-					</Show>
-				</QueryToolbar>
-			</PageLayout.Header>
-			<ImportModal
-				open={importOpen()}
-				onOpenChange={setImportOpen}
-				title={T()("transfer.import.collection.title", {
-					name: collectionName(),
-				})}
-			/>
-			<PageLayout.Body>
+							<ShowDeletedToggle
+								variant="listing"
+								value={showingDeleted()}
+								onChange={setShowingDeleted}
+							/>
+						</Show>
+					</>
+				}
+				queryState={searchParams}
+				onResetFilters={() => {
+					searchParams.resetFilters();
+					setFilterPanelOpen(false);
+				}}
+				onRefresh={() => {
+					queryClient.invalidateQueries({
+						queryKey: queryKeys.documents.all(),
+					});
+				}}
+				filtersOpen={filterSectionOpen()}
+				onFiltersOpenChange={setFilterPanelOpen}
+				searchKey={searchKey()}
+				preserveFilterSubjectCase
+				filterFields={orderMode() ? undefined : getFilterFields()}
+				filterPresets={orderMode() ? undefined : getFilterPresets()}
+				sorts={
+					orderMode()
+						? undefined
+						: [
+								...getCollectionFieldSorts(),
+								...(collectionData()?.orderable === true
+									? [
+											{
+												label: T()("documents.order.sort.label"),
+												key: "order",
+											},
+										]
+									: []),
+								{
+									label: T()("common.updated.at"),
+									key: "updatedAt",
+								},
+								{
+									label: T()("common.created.at"),
+									key: "createdAt",
+								},
+							]
+				}
+			>
+				<ImportModal
+					open={importOpen()}
+					onOpenChange={setImportOpen}
+					title={T()("transfer.import.collection.title", {
+						name: collectionName(),
+					})}
+				/>
+
 				<DocumentsList
+					onEnterOrderMode={enterOrderMode}
 					state={{
 						collection: collectionData(),
 						listing: getCollectionFieldIncludes,
 						relationCollections: relationCollectionData,
-						searchParams: searchParams,
 						isLoading: collection.isLoading,
 						collectionIsSuccess: collectionIsSuccess,
 						showingDeleted: showingDeleted,
@@ -480,7 +451,7 @@ const DocumentsPage: Component = () => {
 						orderMode: orderMode,
 					}}
 				/>
-			</PageLayout.Body>
+			</Listing.Root>
 		</PageLayout.Root>
 	);
 };

@@ -53,7 +53,6 @@ const useVerifyTwoFactorPasskey = (props?: UseVerifyTwoFactorPasskeyProps) => {
 		mutationFn: verifyWithPasskey,
 		getSuccessToast: () => ({
 			title: T()("toasts.common.login.success.title"),
-			message: T()("toasts.common.login.success.message"),
 		}),
 		getErrorToast: (error) => getPasskeyErrorToast(error, "use"),
 		onSuccess: () => {

@@ -1,6 +1,7 @@
 import classnames from "classnames";
 import { TbOutlineArrowRight } from "solid-icons/tb";
 import { type Component, createMemo, For, Show } from "solid-js";
+import StatusIndicator from "@/components/StatusIndicator/StatusIndicator";
 import useGetConversations from "@/services/api/agent/useGetConversations";
 import T from "@/translations";
 import dateHelpers from "@/utils/date-helpers";
@@ -49,23 +50,23 @@ const AgentWaitingChats: Component<{
 				aria-labelledby="agent-waiting"
 			>
 				<div class="flex items-center justify-between gap-3 px-1">
-					<h3
+					<h2
 						id="agent-waiting"
-						class="flex items-center gap-2 text-xs font-normal text-muted"
+						class="flex items-center gap-2 text-ui font-medium text-body"
 					>
 						{T()("agent.home.waiting")}
 						<span class="rounded-full bg-warning-low px-1.5 text-2xs leading-4 tabular-nums text-warning-low-foreground">
 							{total()}
 						</span>
-					</h3>
+					</h2>
 					<a
 						href={historyHref()}
-						class="group flex items-center gap-1.5 rounded-md px-1 text-xs text-muted transition-colors hover:text-body focus-ring"
+						class="group flex min-h-7 items-center gap-1.5 rounded-md px-1 text-ui text-muted transition-colors hover:text-body focus-ring"
 					>
 						{T()("agent.home.waiting.all")}
 						<TbOutlineArrowRight
-							size={9}
-							class="transition-transform group-hover:translate-x-0.5 rtl:rotate-180"
+							size={12}
+							class="motion-safe:transition-transform motion-safe:group-hover:translate-x-0.5 rtl:rotate-180 motion-safe:rtl:group-hover:-translate-x-0.5"
 						/>
 					</a>
 				</div>
@@ -77,10 +78,7 @@ const AgentWaitingChats: Component<{
 									href={`/admin/agent/chats/${conversation.id}`}
 									class="group -mx-1 flex items-center gap-2.5 rounded-lg px-2 py-1.5 text-sm transition-colors hover:bg-card-hover focus-ring"
 								>
-									<span
-										class="size-1.5 shrink-0 rounded-full bg-warning"
-										aria-hidden="true"
-									/>
+									<StatusIndicator size="xs" variant="warning" />
 									<span class="min-w-0 grow truncate text-body transition-colors group-hover:text-title">
 										{conversation.title}
 									</span>

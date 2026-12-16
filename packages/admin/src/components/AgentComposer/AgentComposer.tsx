@@ -63,7 +63,7 @@ export interface AgentComposerProps {
 	/** What the agent can do, shown on attached files and in the toolbar. */
 	capabilities?: Agent["capabilities"];
 	/**
-	 * Shows what the agent can do, eg. search the web, as icons in the toolbar.
+	 * Shows the agent's capabilities in the toolbar.
 	 * @default true
 	 */
 	capabilityHints?: boolean;
@@ -86,34 +86,24 @@ export interface AgentComposerProps {
 	autofocus?: boolean;
 	/** Reports whether the composer is empty, including a restored draft. */
 	onBlankChange?: (blank: boolean) => void;
-	/**
-	 * Lifts attached files out of the flow, floating them above the nearest
-	 * positioned container so content scrolls behind them.
-	 */
-	floatAttachments?: boolean;
+	/** A new chat expands into the space left by suggestions. Replies float attachments above the box. */
+	variant: "new" | "expanded" | "panel" | "reply";
 	/** Reports whether any files are attached, so a page can make room for them. */
 	onAttachedChange?: (attached: boolean) => void;
 	/** Reports the attached resources, so a page can show which ones are selected. Undefined once the box closes. */
 	onReferencesChange?: (references: AgentReferenceItem[] | undefined) => void;
 	/** Keeps an unsent draft for the browser session. */
 	draftKey?: string;
-	/** Toolbar slots along the bottom edge. `start` comes before the add menu, as it can change what the menu offers. */
-	start?: JSX.Element;
+	/** Controls before the add menu. */
 	controls?: JSX.Element;
 	header?: JSX.Element;
 	/** The admin screen the message goes with, shown as a pill above it. */
 	screen?: AgentScreen;
 	end?: JSX.Element;
-	/** @default "md" */
-	size?: "md" | "lg";
-	/** Pixels added to the editor's resting height, animated as it changes. */
-	grow?: number;
 	class?: string;
 	/** Receives the box's handle, then undefined once it unmounts, eg. while an interaction replaces it. */
 	ref?: (handle: AgentComposerHandle | undefined) => void;
 }
-
-const editorHeight = { md: "1.5rem", lg: "4.5rem" } as const;
 
 /**
  * The message box for talking to the agent. It supports markdown formatting as
@@ -157,6 +147,7 @@ const AgentComposer: Component<AgentComposerProps> = (props) => {
 
 	// ----------------------------------------
 	// Memos
+	const label = createMemo(() => T()("agent.composer.label"));
 	const canUpload = createMemo(
 		() =>
 			props.agentKey !== undefined &&
@@ -194,6 +185,15 @@ const AgentComposer: Component<AgentComposerProps> = (props) => {
 		);
 	//* the key is taken when the save is scheduled, so switching chats never mixes drafts
 	const saveDraft = debounce(writeDraft, 300);
+	const flushDraft = (key: string | undefined) => {
+		saveDraft.clear();
+		const instance = editor();
+		if (!instance) return;
+		writeDraft(key, {
+			text: instance.getMarkdown(),
+			references: references(),
+		});
+	};
 	const updateDraft = (
 		instance: Editor,
 		key: string | undefined,
@@ -277,14 +277,13 @@ const AgentComposer: Component<AgentComposerProps> = (props) => {
 			autofocus: false,
 			editable: !props.disabled,
 			editorProps: {
-				attributes: {
+				attributes: () => ({
 					class:
-						"agent-markdown agent-markdown-compact grow px-4 pt-4.5 pb-3.5 outline-hidden",
-					style: `min-height: ${editorHeight[props.size ?? "md"]}`,
-					"aria-label": T()("agent.composer.label"),
+						"agent-markdown agent-markdown-compact grow shrink-0 px-4 pt-2.5 pb-3.5 outline-hidden group-data-screen/message:pt-0 short:py-0",
+					"aria-label": untrack(label),
 					"aria-multiline": "true",
 					role: "textbox",
-				},
+				}),
 			},
 			onUpdate: ({ editor: updated }) => {
 				updateDraft(updated, props.draftKey, references());
@@ -321,8 +320,12 @@ const AgentComposer: Component<AgentComposerProps> = (props) => {
 			focus: () => instance.commands.focus("end"),
 		});
 		//* a route can mount before it is shown, so focusing waits a frame for the box to be on screen
-		if (props.autofocus) {
-			const frame = requestAnimationFrame(() => instance.commands.focus("end"));
+		if (props.autofocus && window.matchMedia("(pointer: fine)").matches) {
+			const frame = requestAnimationFrame(() => {
+				//* Respect a control already in use, such as the Home view tabs.
+				if (document.activeElement === document.body)
+					instance.commands.focus("end");
+			});
 			return () => cancelAnimationFrame(frame);
 		}
 	});
@@ -334,11 +337,7 @@ const AgentComposer: Component<AgentComposerProps> = (props) => {
 			const instance = untrack(editor);
 			if (!instance) return;
 			uploads.clear();
-			saveDraft.clear();
-			writeDraft(previous, {
-				text: instance.getMarkdown(),
-				references: untrack(references),
-			});
+			untrack(() => flushDraft(previous));
 			const restored = readDraft(key);
 			setReferences(restored.references);
 			instance.commands.setContent(restored.text, {
@@ -355,9 +354,9 @@ const AgentComposer: Component<AgentComposerProps> = (props) => {
 		},
 		{ defer: true },
 	);
-	//* placeholders are decorations, so they only redraw on a transaction
+	//* Redraw the placeholder and accessible name without rebuilding the editor or losing the draft.
 	createEffect(
-		() => props.placeholder,
+		() => [props.placeholder, label()] as const,
 		() => {
 			const instance = untrack(editor);
 			instance?.view.dispatch(instance.state.tr);
@@ -382,17 +381,14 @@ const AgentComposer: Component<AgentComposerProps> = (props) => {
 		},
 	);
 
-	//* a pending save is written rather than dropped, so leaving never loses or revives text
+	//* A reload can interrupt a pending save without unmounting the composer.
+	const onPageHide = () => flushDraft(props.draftKey);
+	window.addEventListener("pagehide", onPageHide);
 	onCleanup(() => {
+		window.removeEventListener("pagehide", onPageHide);
 		props.ref?.(undefined);
-		saveDraft.clear();
-		const instance = editor();
-		if (!instance) return;
-		writeDraft(props.draftKey, {
-			text: instance.getMarkdown(),
-			references: references(),
-		});
-		instance.destroy();
+		flushDraft(props.draftKey);
+		editor()?.destroy();
 	});
 
 	// ----------------------------------------
@@ -417,8 +413,8 @@ const AgentComposer: Component<AgentComposerProps> = (props) => {
 				onRemoveUpload={(upload) => uploads.remove(upload.id)}
 				capabilities={props.capabilities}
 				class={
-					props.floatAttachments
-						? "pointer-events-none absolute inset-x-0 bottom-full z-10 mb-2 [&>li]:pointer-events-auto"
+					props.variant === "reply"
+						? "pointer-events-none absolute inset-x-0 bottom-full z-10 mb-2 short:static short:mb-0 short:pointer-events-auto [&>li]:pointer-events-auto"
 						: "-mx-1"
 				}
 				onRemove={(removed) =>
@@ -431,10 +427,7 @@ const AgentComposer: Component<AgentComposerProps> = (props) => {
 				}
 			/>
 			<form
-				class={classnames(
-					"@container/composer relative rounded-2xl border bg-card shadow-raised transition-colors focus-field",
-					props.header ? "border-primary-low-border" : "border-border",
-				)}
+				class="@container/composer relative rounded-2xl border field-border bg-input shadow-raised transition-colors focus-field"
 				onSubmit={(event) => {
 					event.preventDefault();
 					void submit("send");
@@ -446,11 +439,13 @@ const AgentComposer: Component<AgentComposerProps> = (props) => {
 					</div>
 				</Show>
 				<Show when={props.header}>
-					<div class="overflow-hidden rounded-t-2xl">{props.header}</div>
+					{(header) => (
+						<div class="overflow-hidden rounded-t-2xl">{header()}</div>
+					)}
 				</Show>
 				<Show when={props.screen}>
 					{(screen) => (
-						<div class="-mb-3 flex px-3 pt-3">
+						<div class="flex px-3 pt-3">
 							<AgentScreenBadge
 								screen={screen()}
 								variant="pill"
@@ -461,7 +456,7 @@ const AgentComposer: Component<AgentComposerProps> = (props) => {
 				</Show>
 				<ErrorMessage
 					theme="basic"
-					classes="px-4 pt-3"
+					class="px-4 pt-3"
 					message={
 						unsupportedReferences()
 							? T()("agent.references.unsupported")
@@ -470,32 +465,34 @@ const AgentComposer: Component<AgentComposerProps> = (props) => {
 				/>
 				<div
 					ref={container}
+					data-screen={props.screen ? "" : undefined}
 					class={classnames(
-						"flex max-h-[min(40vh,20rem)] flex-col overflow-y-auto",
+						"group/message mt-2 flex max-h-[min(40vh,20rem)] flex-col overflow-y-auto",
+						//* Round to whole lines on short screens so the first visible line isn't clipped.
+						"short:mb-2 short:min-h-6 short:max-h-[round(18dvh,1.5rem)]",
 						{
-							"transition-[min-height] duration-300 ease-emphasized motion-reduce:transition-none":
-								props.grow !== undefined && painted(),
+							"min-h-16": props.variant === "new",
+							"min-h-40": props.variant === "expanded",
+							"min-h-24": props.variant === "panel",
+							"transition-[min-height] duration-160 ease-emphasized motion-reduce:transition-none":
+								(props.variant === "new" || props.variant === "expanded") &&
+								painted(),
 						},
 					)}
-					style={
-						props.grow !== undefined
-							? {
-									"min-height": `calc(${editorHeight[props.size ?? "md"]} + ${props.grow}px)`,
-								}
-							: undefined
-					}
 				>
 					{/* Keep the fade sticky and ordered after TipTap's appended editor. */}
 					<div
 						aria-hidden="true"
-						class="pointer-events-none sticky bottom-0 z-1 order-last -mt-2.5 h-2.5 shrink-0 bg-linear-to-t from-card to-transparent"
+						class="pointer-events-none sticky bottom-0 z-1 order-last -mt-2.5 h-2.5 shrink-0 bg-linear-to-t from-input to-transparent short:hidden"
 					/>
 				</div>
 				<Show when={editor()}>
 					{(instance) => <AgentMarkdownPill editor={instance()} />}
 				</Show>
-				<div class="flex min-w-0 items-center gap-0.5 px-3 pb-3">
-					{props.start}
+				<div class="flex min-w-0 flex-wrap items-center gap-1 px-2 pb-2 @lg/composer:flex-nowrap @xl/composer:px-3 @xl/composer:pb-3">
+					<div class="contents @lg/composer:flex @lg/composer:min-w-0 @lg/composer:max-w-[50cqi] @lg/composer:items-center @lg/composer:gap-1 @lg/composer:empty:hidden">
+						{props.controls}
+					</div>
 					<AgentReferenceMenu
 						features={props.features}
 						references={references()}
@@ -513,33 +510,32 @@ const AgentComposer: Component<AgentComposerProps> = (props) => {
 							])
 						}
 					/>
-					{props.controls}
 					<Show when={props.capabilityHints !== false}>
 						<AgentCapabilityHints capabilities={props.capabilities} />
 					</Show>
-					<div class="ms-auto flex min-w-0 items-center gap-0.5">
+					<div class="ms-auto flex min-w-0 flex-1 items-center justify-end gap-1">
 						{props.end}
 						<Show
 							when={!(props.onStop && blank())}
 							fallback={
 								<Button
 									shape="circle"
-									size="xs"
+									size="sm"
 									variant="secondary"
-									class="shrink-0 -outline-offset-2!"
+									class="shrink-0"
 									onClick={() => props.onStop?.()}
 									aria-label={T()("agent.composer.stop")}
 									tooltip={T()("agent.composer.stop")}
 								>
-									<TbOutlinePlayerStop size={10} />
+									<TbOutlinePlayerStop size={14} />
 								</Button>
 							}
 						>
 							<Button
 								type="submit"
 								shape="circle"
-								size="xs"
-								class="shrink-0 -outline-offset-2!"
+								size="sm"
+								class="shrink-0"
 								disabled={
 									blank() ||
 									uploads.uploading() ||
@@ -557,7 +553,7 @@ const AgentComposer: Component<AgentComposerProps> = (props) => {
 										: "agent.composer.send",
 								)}
 							>
-								<TbOutlineArrowUp size={12} />
+								<TbOutlineArrowUp size={16} />
 							</Button>
 						</Show>
 					</div>

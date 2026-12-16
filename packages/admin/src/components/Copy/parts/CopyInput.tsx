@@ -1,6 +1,7 @@
 import classNames from "classnames";
 import { TbOutlineCheck, TbOutlineCopy } from "solid-icons/tb";
-import { type Component, Show } from "solid-js";
+import { type Component, Show, createUniqueId } from "solid-js";
+import Button from "@/components/Button/Button";
 import T from "@/translations";
 import { createCopy } from "../copyValue";
 
@@ -15,6 +16,7 @@ export interface CopyInputProps {
 export const CopyInput: Component<CopyInputProps> = (props) => {
 	// ----------------------------------------
 	// State
+	const descriptionId = createUniqueId();
 	const [copied, copy] = createCopy(() => props.value);
 
 	// ----------------------------------------
@@ -23,33 +25,39 @@ export const CopyInput: Component<CopyInputProps> = (props) => {
 		<div
 			data-copy-input
 			class={classNames(
-				"relative flex w-full items-stretch overflow-hidden rounded-md border border-border bg-input",
+				"flex h-9 w-full min-w-0 items-center gap-1 rounded-md border field-border bg-input ps-2.5 pe-1 focus-field pointer-coarse:h-10",
 				props.class,
 			)}
 		>
 			<input
-				class="h-10 flex-1 bg-transparent pr-2.5 pl-10 text-sm font-medium text-subtitle focus:outline-hidden"
+				class="h-full min-w-0 flex-1 bg-transparent text-sm text-title focus:outline-hidden"
 				type="text"
 				value={props.value}
-				disabled={true}
-				aria-label={props.label}
+				readonly
+				aria-label={props.label ?? T()("common.copy.value")}
 			/>
-			<button
+			<Button
 				type="button"
+				shape="square"
+				size="xs"
+				variant="toolbar"
 				onClick={() => void copy()}
-				class={classNames(
-					"absolute top-1/2 left-2.5 flex h-6 w-6 -translate-y-1/2 cursor-pointer items-center justify-center rounded-md bg-input transition-colors focus-ring",
-					{
-						"text-body hover:text-title": !copied(),
-						"text-success hover:text-success!": copied(),
-					},
-				)}
 				aria-label={T()("actions.copy.to.clipboard")}
+				aria-describedby={props.label ? descriptionId : undefined}
+				tooltip={T()("actions.copy.to.clipboard")}
 			>
-				<Show when={copied()} fallback={<TbOutlineCopy />}>
-					<TbOutlineCheck />
+				<Show
+					when={copied()}
+					fallback={<TbOutlineCopy size={14} aria-hidden="true" />}
+				>
+					<TbOutlineCheck size={14} class="text-success" aria-hidden="true" />
 				</Show>
-			</button>
+			</Button>
+			<Show when={props.label}>
+				<span hidden id={descriptionId}>
+					{props.label}
+				</span>
+			</Show>
 		</div>
 	);
 };

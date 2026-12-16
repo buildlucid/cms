@@ -23,6 +23,7 @@ import {
 import Button from "@/components/Button/Button";
 import Modal from "@/components/Modal/Modal";
 import ProgressBar from "@/components/ProgressBar/ProgressBar";
+import UploadPrompt from "@/components/UploadPrompt/UploadPrompt";
 import { createSingleReq } from "@/services/api/media/useCreateSingle";
 import { createUploadSessionReq } from "@/services/api/media/useCreateUploadSession";
 import { queryKeys } from "@/services/query-keys";
@@ -30,6 +31,7 @@ import T from "@/translations";
 import { validateSetError } from "@/utils/error-handling";
 import helpers from "@/utils/helpers";
 import { getAudioMeta, getImageMeta, getVideoMeta } from "@/utils/media-meta";
+import { preferredScrollBehavior } from "@/utils/motion";
 import { uploadMediaFile } from "@/utils/upload-session";
 
 type UploadStatus = "queued" | "uploading" | "creating" | "success" | "error";
@@ -79,6 +81,17 @@ const BulkUploadMediaModal: Component<BulkUploadMediaModalProps> = (props) => {
 	const allSuccessful = createMemo(
 		() => totalCount() > 0 && successCount() === totalCount(),
 	);
+	const summary = createMemo(() => {
+		const total = totalCount();
+		const completed = successCount();
+		const failed = errorCount();
+		if (!total) return;
+		if (failed)
+			return T()("media.upload.bulk.summary", { total, completed, failed });
+		if (isProcessing() || completed)
+			return T()("media.upload.bulk.progress", { total, completed });
+		return T()("media.files.count", { count: total });
+	});
 	const primaryLabel = createMemo(() => {
 		if (isProcessing()) return T()("common.uploading");
 		if (queuedCount() > 0) return T()("common.upload");
@@ -87,7 +100,7 @@ const BulkUploadMediaModal: Component<BulkUploadMediaModalProps> = (props) => {
 		return T()("common.upload");
 	});
 	const secondaryLabel = createMemo(() => {
-		if (!isProcessing() && (errorCount() > 0 || allSuccessful())) {
+		if (!isProcessing() && errorCount() > 0) {
 			return T()("common.done");
 		}
 		return T()("common.close");
@@ -111,7 +124,7 @@ const BulkUploadMediaModal: Component<BulkUploadMediaModalProps> = (props) => {
 		if (inputRef) inputRef.value = "";
 	};
 	const addFiles = (files: File[]) => {
-		if (files.length === 0) return;
+		if (!files.length || isProcessing()) return;
 
 		setRows((currentRows) => {
 			const fingerprints = new Set(
@@ -157,7 +170,10 @@ const BulkUploadMediaModal: Component<BulkUploadMediaModalProps> = (props) => {
 	};
 	const scrollRowToTop = (id: string) => {
 		window.requestAnimationFrame(() => {
-			rowRefs.get(id)?.scrollIntoView({ block: "start", behavior: "smooth" });
+			rowRefs.get(id)?.scrollIntoView({
+				block: "start",
+				behavior: preferredScrollBehavior(),
+			});
 		});
 	};
 	const invalidateMediaQueries = () => {
@@ -345,6 +361,7 @@ const BulkUploadMediaModal: Component<BulkUploadMediaModalProps> = (props) => {
 			<input
 				ref={inputRef}
 				type="file"
+				tabindex={-1}
 				multiple
 				class="hidden"
 				onChange={(event) => {
@@ -359,7 +376,7 @@ const BulkUploadMediaModal: Component<BulkUploadMediaModalProps> = (props) => {
 				})}
 				onDragOver={(event) => {
 					event.preventDefault();
-					setDragOver(true);
+					if (!isProcessing()) setDragOver(true);
 				}}
 				onDragLeave={(event) => {
 					event.preventDefault();
@@ -389,21 +406,8 @@ const BulkUploadMediaModal: Component<BulkUploadMediaModalProps> = (props) => {
 				<Show
 					when={rows().length > 0}
 					fallback={
-						<div class="mt-4 flex min-h-72 flex-col items-center justify-center rounded-md border-2 border-dashed border-border p-6 text-center">
-							<TbOutlineUpload size={18} class="mb-2 text-muted" />
-							<p class="text-sm font-medium text-subtitle">
-								{T()("media.upload.bulk.drop.title")}{" "}
-								<button
-									type="button"
-									class="rounded-sm font-medium text-primary hover:text-primary-hover"
-									onClick={openFileBrowser}
-								>
-									{T()("media.upload.drop.here")}
-								</button>
-							</p>
-							<p class="mt-1 text-xs text-body">
-								{T()("media.upload.bulk.drop.description")}
-							</p>
+						<div class="mt-4 flex min-h-44 items-center justify-center rounded-lg border border-dashed border-control p-4 md:min-h-56">
+							<UploadPrompt multiple onChoose={openFileBrowser} />
 						</div>
 					}
 				>
@@ -420,7 +424,7 @@ const BulkUploadMediaModal: Component<BulkUploadMediaModalProps> = (props) => {
 										},
 									)}
 								>
-									<div class="grid grid-cols-[2rem_1fr_auto] items-center gap-3">
+									<div class="grid grid-cols-[2rem_minmax(0,1fr)_auto] items-center gap-2 md:gap-3">
 										<div class="flex h-8 w-8 items-center justify-center rounded-md bg-input text-icon">
 											<Show
 												when={row.status === "success"}
@@ -437,10 +441,10 @@ const BulkUploadMediaModal: Component<BulkUploadMediaModalProps> = (props) => {
 											</Show>
 										</div>
 										<div class="min-w-0">
-											<p class="truncate text-sm font-medium text-subtitle">
+											<p class="wrap-anywhere text-ui font-medium text-subtitle">
 												{row.file.name}
 											</p>
-											<div class="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
+											<div class="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 wrap-anywhere">
 												<span class="text-xs text-body">
 													{helpers.bytesToSize(row.file.size)}
 												</span>
@@ -467,7 +471,9 @@ const BulkUploadMediaModal: Component<BulkUploadMediaModalProps> = (props) => {
 												shape="square"
 												onClick={() => removeRow(row.id)}
 												disabled={isProcessing()}
-												aria-label={T()("common.remove")}
+												aria-label={T()("media.upload.remove", {
+													name: row.file.name,
+												})}
 											>
 												<TbOutlineX size={14} />
 											</Button>
@@ -480,6 +486,7 @@ const BulkUploadMediaModal: Component<BulkUploadMediaModalProps> = (props) => {
 									>
 										<div class="absolute right-0 bottom-0 left-0">
 											<ProgressBar
+												aria-label={row.file.name}
 												value={row.progress}
 												variant="primary-subtle"
 												size="sm"
@@ -490,42 +497,39 @@ const BulkUploadMediaModal: Component<BulkUploadMediaModalProps> = (props) => {
 								</div>
 							)}
 						</For>
-						<button
-							type="button"
-							class="mt-2 flex min-h-14 items-center justify-center rounded-md border border-dashed border-border px-4 text-sm font-medium text-body transition-colors hover:border-primary hover:bg-primary-low focus-ring"
+						<Button
+							variant="outline"
+							size="sm"
+							class="mt-1"
 							onClick={openFileBrowser}
 							disabled={isProcessing()}
 						>
-							<TbOutlineUpload class="mr-2" size={14} />
+							<TbOutlineUpload size={14} aria-hidden="true" />
 							{T()("media.upload.add.more.files")}
-						</button>
+						</Button>
 					</div>
 				</Show>
 			</div>
 			<Modal.Footer>
-				<p class="text-sm text-subtitle">
-					{T()("media.upload.bulk.summary", {
-						total: totalCount(),
-						completed: successCount(),
-						failed: errorCount(),
-					})}
-				</p>
-				<Modal.Actions class="flex-wrap">
+				<Show when={summary()}>
+					<p class="text-ui text-subtitle tabular-nums" role="status">
+						{summary()}
+					</p>
+				</Show>
+				<Modal.Actions>
+					<Show when={!allSuccessful()}>
+						<Button
+							variant="outline"
+							onClick={closeModal}
+							disabled={isProcessing()}
+						>
+							{secondaryLabel()}
+						</Button>
+					</Show>
 					<Button
-						type="button"
-						variant="outline"
-						size="md"
-						onClick={closeModal}
-						disabled={isProcessing()}
-					>
-						{secondaryLabel()}
-					</Button>
-					<Button
-						type="button"
 						variant={
 							errorCount() > 0 && queuedCount() === 0 ? "danger" : "primary"
 						}
-						size="md"
 						onClick={primaryAction}
 						loading={isProcessing()}
 						disabled={primaryDisabled()}

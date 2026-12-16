@@ -1,6 +1,301 @@
+/* Keep small status text readable against its tinted background in both themes. */
+@utility pill-text-* {
+	color: color-mix(in oklab, --value(--color-*) 85%, var(--lucid-title));
+}
+
+/* Separate fixed controls from columns that continue underneath them. */
+@utility table-actions {
+	@apply w-px;
+	/* A configured row menu can have no actions available for this row. */
+	&:has(button) {
+		@apply sticky end-0;
+		&::before {
+			@apply pointer-events-none absolute inset-y-0 end-full w-3 bg-linear-to-r rtl:bg-linear-to-l from-transparent to-black/6 opacity-0 transition-opacity content-[''];
+		}
+		@variant dark {
+			&::before {
+				@apply to-black/35;
+			}
+		}
+		[data-more-columns] &::before {
+			@apply opacity-100;
+		}
+	}
+}
+
+/* Formatting marks, heading selectors and insert controls share the same hit area. */
+@utility rich-text-control {
+	@apply inline-flex h-7 shrink-0 items-center rounded-md border border-transparent text-icon transition-colors focus-ring pointer-coarse:h-9 enabled:hover:bg-background-hover enabled:hover:text-icon-hover disabled:cursor-not-allowed disabled:opacity-50;
+	&:is([aria-pressed="true"], [data-active]) {
+		@apply border-primary-low-border bg-primary-low text-primary-low-foreground;
+	}
+}
+
+/* Nested fields size their columns against the space available inside each group. */
+@utility field-grid {
+	@apply @container/fields grid grid-cols-12 gap-3;
+}
+
+@utility field-group-header {
+	@apply flex min-h-11 w-full items-center justify-between gap-2 bg-input px-3 py-2;
+}
+
+/* Let the library and picker use the same thumbnail density at a given width. */
+@utility media-grid {
+	@apply grid grid-cols-2 gap-x-3 gap-y-5 @lg/library:grid-cols-3 @3xl/library:grid-cols-4 @6xl/library:grid-cols-5 @min-[90rem]/library:grid-cols-6 md:gap-x-4 md:gap-y-6 transition-opacity;
+}
+
+/* In a narrow player the timer, speed and mute controls move below the waveform. */
+@utility audio-player {
+	display: grid;
+	grid-template-columns: auto minmax(0, 1fr) auto;
+	grid-template-areas:
+		"play title title"
+		"play seek seek"
+		"time time controls";
+
+	@container audio (width >= 18rem) {
+		grid-template-columns: auto minmax(0, 1fr) auto auto;
+		grid-template-areas:
+			"play title time controls"
+			"play seek seek controls";
+	}
+}
+@utility navigation-transition {
+	@apply transition-colors duration-60;
+}
+
+@utility icon-button {
+	@apply shrink-0 p-0;
+}
+
+/* Only the two outside corners of each half of a split button are rounded. */
+@utility split-button {
+	@apply flex items-stretch;
+	& > [data-button]:not(:only-child) {
+		@apply rounded-e-none;
+	}
+	& > [data-menu-trigger] {
+		@apply rounded-s-none border-s border-current/10 h-auto;
+	}
+}
+
+@utility page-header-actions {
+	@apply col-span-full flex items-center justify-end gap-2 @2xl/header:shrink-0 max-md:@2xl/header:-mt-1;
+
+	@variant @max-2xl/header {
+		/* Keep the primary icon beside the title. Search gets its own row. */
+		&:has(
+			> [data-create-trigger],
+			> .icon-button:only-child,
+			> [data-list-search]:first-child + .icon-button:last-child
+		) {
+			@apply contents;
+
+			& > .icon-button {
+				@apply col-start-2 row-start-1 -mt-1 ms-3;
+			}
+
+			& > :not(.icon-button) {
+				@apply col-span-full;
+			}
+		}
+
+		@variant @lg/header {
+			&:not(:has(> [data-list-search])) {
+				@apply col-start-2 col-span-1 row-start-1 ms-4 self-center;
+			}
+		}
+
+		@variant @max-lg/header {
+			& > :is(button, a):only-child:not(.icon-button) {
+				@apply grow;
+			}
+		}
+	}
+}
+
+@utility menu-dividers {
+	& [data-menu-row] + [data-menu-row] {
+		@apply mt-2 before:absolute before:inset-x-0 before:-top-1 before:h-px before:bg-border;
+	}
+}
+
+/* Use one row for the thumbnail, file name and remove button on short screens. */
+@utility agent-attachment {
+	@apply relative w-24 rounded-lg border bg-card p-1 shadow-raised short:flex short:w-52 short:items-center short:gap-2;
+}
+
+/* Leave room for the message and recovery action on short landscape screens. */
+@utility page-state-content {
+	@apply flex w-full max-w-xl flex-col items-center px-4 py-8 text-center md:px-6 md:py-10;
+
+	@variant short {
+		@apply py-3;
+
+		& > [data-halo-icon] {
+			display: none;
+		}
+	}
+}
+
+/* Fields share one continuous edge. Keep stronger boundaries for increased contrast. */
+@utility field-border {
+	border-color: var(--lucid-field-border);
+	@media (prefers-contrast: more) {
+		border-color: var(--lucid-muted);
+	}
+}
+@utility field-control {
+	&[aria-invalid="true"]:not(:focus-within) {
+		@apply border-danger;
+	}
+
+	@apply w-full min-w-0 rounded-md border field-border bg-input text-sm text-title placeholder:text-muted focus-field disabled:cursor-not-allowed disabled:border-border disabled:bg-soft disabled:text-muted pointer-coarse:min-h-10;
+
+	&:where(
+		:enabled:hover:not(:focus-within, [data-expanded], [aria-invalid="true"])
+	) {
+		@media (prefers-contrast: no-preference) {
+			border-color: color-mix(
+				in oklab,
+				var(--lucid-field-border),
+				var(--lucid-control)
+			);
+		}
+	}
+}
+
+/* Use a compact button column when a narrow dialog needs room for feedback. */
+@utility dialog-actions {
+	@apply ms-auto flex min-w-0 flex-wrap items-center justify-end gap-2;
+
+	[data-footer-error] > & {
+		max-width: 55%;
+
+		@container footer (width < 22rem) {
+			@apply flex-col items-stretch;
+			max-width: 42%;
+		}
+	}
+}
+
+/* A single page has a free end beside the range. Leave space inside the frame
+   for a second row only when the paging buttons and batch actions cannot fit. */
+[data-page-layout-root]:has([data-selection-bar]) {
+	container: batch / inline-size;
+}
+
+@container batch (width < 68rem) {
+	[data-page-layout-body]:has([data-selection-bar]):has([data-pagination] nav) {
+		padding-bottom: --spacing(16);
+	}
+
+	@media (width >= 48rem) {
+		[data-page-layout-body]:has([data-pagination]):not(
+				:has([data-pagination] nav)
+			)
+			[data-selection-bar] {
+			@apply justify-end pe-6;
+		}
+	}
+}
+
+@container batch (width < 38rem) {
+	[data-page-layout-body]:has([data-selection-bar])
+		[data-pagination]:not(:has(nav))
+		[role="status"] {
+		@apply sr-only;
+	}
+}
+
+@media (width < 48rem) {
+	[data-page-layout-body]:has([data-selection-bar]) {
+		padding-bottom: --spacing(16);
+	}
+}
+
+/* Card actions stay visible on touchscreens and while keyboard focus or an open menu needs them. */
+@utility reveal-actions {
+	@apply transition-opacity pointer-fine:opacity-0 pointer-fine:group-hover/actions:opacity-100 pointer-fine:focus-within:opacity-100 pointer-fine:has-data-expanded:opacity-100 pointer-fine:data-expanded:opacity-100;
+}
+
+@utility reorder-action {
+	@apply flex min-h-9 items-center gap-2 rounded-md px-2 text-start text-sm pointer-coarse:min-h-11 text-body transition-colors focus-ring-inset enabled:hover:bg-card-hover enabled:hover:text-title disabled:opacity-50;
+}
+
+@utility drawer-stack {
+	@apply flex min-w-0 flex-col gap-3;
+
+	/* Leave more space above the first detail than between rows with a divider. */
+	& > [data-tabs-variant="underline"] + [data-details-list] {
+		@apply mt-2;
+	}
+
+	& > [data-section-heading] {
+		@apply mb-1;
+	}
+}
+
+@utility listing-toolbar {
+	@apply flex flex-wrap items-center gap-1 border-t border-line bg-card px-2 py-1.5 md:px-4 @lg/header:py-2;
+}
+
+@utility listing-control {
+	@apply flex h-8 min-w-8 shrink-0 items-center pointer-coarse:h-10 pointer-coarse:min-w-10 justify-center gap-1 rounded-md px-2 text-ui font-medium whitespace-nowrap text-body select-none focus-ring pressable hover:text-title aria-expanded:text-primary-low-foreground disabled:cursor-not-allowed disabled:opacity-50 @lg/header:gap-1.5;
+}
+
+/* Keep the skip link's destination visible without outlining the entire page. */
+#main:focus-visible:has(h1:not(.sr-only)) {
+	outline-color: transparent;
+
+	& h1:not(.sr-only) {
+		@apply rounded-sm outline-2 outline-offset-2 outline-focus;
+	}
+}
+
+/* Keep the badge inside the active background without shifting the icon. */
+:is(.navigation-item, .navigation-shortcut)[aria-current]
+	[data-navigation-count="floating"] {
+	@apply bg-primary text-primary-foreground;
+}
+
+@utility navigation-item {
+	@apply flex min-h-11 w-full min-w-0 items-center gap-2.5 rounded-lg px-3 text-start text-sm font-[460] text-body navigation-transition focus-ring-inset md:min-h-8.5 hover:bg-background-hover hover:text-title data-expanded:bg-background-hover;
+
+	[data-navigation-compact] & {
+		@apply relative min-h-10 justify-center gap-0 px-0 text-muted hover:text-title;
+	}
+
+	&[aria-current] {
+		@apply bg-primary-low font-[550] text-primary-low-foreground forced-colors:outline forced-colors:-outline-offset-3;
+	}
+}
+
+@utility navigation-shortcut {
+	@apply relative flex min-w-11 grow flex-col items-center justify-center gap-1.5 rounded-lg px-0.5 text-2xs font-medium text-body navigation-transition focus-ring-inset hover:bg-background-hover hover:text-title data-expanded:bg-background-hover;
+
+	& > span:not([data-navigation-count]) {
+		@apply max-w-full truncate;
+	}
+
+	& svg {
+		@apply text-muted;
+	}
+
+	&[aria-current] {
+		@apply bg-primary-low text-primary-low-foreground forced-colors:outline forced-colors:-outline-offset-3;
+
+		& svg {
+			color: inherit;
+		}
+	}
+}
+
 @layer base {
-	.navigation-link-active {
-		@apply bg-secondary! text-secondary-foreground!;
+	/* Leave space for the action column without moving the table when its pinned buttons get focus. */
+	[data-table] :is(th, td):not(.table-actions) :focus {
+		scroll-margin-inline-end: 4rem;
 	}
 
 	.scrollbar {
@@ -8,52 +303,53 @@
 		scrollbar-width: thin;
 	}
 
-	/* Fade the sticky actions cell into the row color over 2rem. */
-	[data-overflowing="true"] .row-actions-td {
-		background-color: var(--table-row-bg);
-		transition: background-color 200ms;
-	}
-	[data-overflowing="true"] .row-actions-td::before {
-		content: "";
-		position: absolute;
-		top: 0;
-		bottom: 1px;
-		right: 100%;
-		width: 2rem;
-		pointer-events: none;
-		background: linear-gradient(to right, transparent, var(--table-row-bg));
-	}
 	.inverted-corner-top-left {
 		mask: radial-gradient(
-			calc(var(--inverted-corner-radius, var(--radius-xl)) - 0.3px) at bottom
-				right,
-			transparent calc(var(--inverted-corner-radius, var(--radius-xl)) - 0.3px),
-			black calc(var(--inverted-corner-radius, var(--radius-xl)) + 0.3px)
+			calc(var(--radius-xl) - 0.3px) at bottom right,
+			transparent calc(var(--radius-xl) - 0.3px),
+			black calc(var(--radius-xl) + 0.3px)
 		);
 	}
 	.inverted-corner-top-right {
 		mask: radial-gradient(
-			calc(var(--inverted-corner-radius, var(--radius-xl)) - 0.3px) at bottom
-				left,
-			transparent calc(var(--inverted-corner-radius, var(--radius-xl)) - 0.3px),
-			black calc(var(--inverted-corner-radius, var(--radius-xl)) + 0.3px)
+			calc(var(--radius-xl) - 0.3px) at bottom left,
+			transparent calc(var(--radius-xl) - 0.3px),
+			black calc(var(--radius-xl) + 0.3px)
 		);
 	}
 	.inverted-corner-bottom-left {
 		mask: radial-gradient(
-			calc(var(--inverted-corner-radius, var(--radius-xl)) - 0.3px) at top right,
-			transparent calc(var(--inverted-corner-radius, var(--radius-xl)) - 0.3px),
-			black calc(var(--inverted-corner-radius, var(--radius-xl)) + 0.3px)
+			calc(var(--radius-xl) - 0.3px) at top right,
+			transparent calc(var(--radius-xl) - 0.3px),
+			black calc(var(--radius-xl) + 0.3px)
 		);
 	}
 	.inverted-corner-bottom-right {
 		mask: radial-gradient(
-			calc(var(--inverted-corner-radius, var(--radius-xl)) - 0.3px) at top left,
-			transparent calc(var(--inverted-corner-radius, var(--radius-xl)) - 0.3px),
-			black calc(var(--inverted-corner-radius, var(--radius-xl)) + 0.3px)
+			calc(var(--radius-xl) - 0.3px) at top left,
+			transparent calc(var(--radius-xl) - 0.3px),
+			black calc(var(--radius-xl) + 0.3px)
 		);
 	}
-	/* the surface shared by menus, popovers and hover cards. It grows from the edge Kobalte anchors it to */
+	[data-toast][data-swipe="move"] {
+		translate: var(--kb-toast-swipe-move-x) 0;
+	}
+	[data-toast][data-swipe="cancel"] {
+		@media (prefers-reduced-motion: no-preference) {
+			transition: translate 120ms var(--ease-out-quint);
+		}
+	}
+	[data-toast][data-swipe="end"] {
+		translate: var(--kb-toast-swipe-end-x) 0;
+		pointer-events: none;
+	}
+
+	/* Dialogs unmount immediately. Hide the closing frame while the content resets. */
+	.dialog-overlay {
+		@apply fixed inset-0 data-expanded:animate-fade-in data-closed:invisible;
+	}
+
+	/* The surface shared by menus, popovers and hover cards. It grows from the edge Kobalte anchors it to. */
 	.floating-panel {
 		@apply rounded-lg border border-border bg-popover shadow-floating animate-pop-in;
 		transform-origin: var(
@@ -74,12 +370,12 @@
 
 	/* Use inverse colors to distinguish tooltips from the surface below. */
 	.tooltip-panel {
-		@apply pointer-events-none z-1000 flex max-w-64 items-center gap-1.5 rounded-md bg-secondary px-2 py-1 text-xs font-medium text-secondary-foreground shadow-floating animate-pop-in;
-		transform-origin: var(--kb-tooltip-content-transform-origin, center);
+		@apply z-1000 max-w-[min(20rem,calc(100vw-2rem))] rounded-md bg-secondary px-2 py-1 text-xs font-medium text-secondary-foreground wrap-anywhere shadow-floating animate-pop-in;
+		transform-origin: var(--kb-popper-content-transform-origin, center);
 	}
 
 	.tooltip-panel[data-closed] {
-		@apply animate-pop-out;
+		@apply pointer-events-none animate-pop-out;
 	}
 
 	/* a Kobalte collapsible's content, which slides open and shut */
@@ -107,34 +403,16 @@
 
 	/* rows or cards kept on screen while newer ones load. Dimming waits a moment, so a quick response doesn't flicker */
 	.list-stale {
-		@apply pointer-events-none opacity-50 transition-opacity delay-150 duration-200;
+		@apply pointer-events-none opacity-95 transition-opacity delay-150 duration-200;
 	}
 
 	.skeleton {
-		@apply bg-input rounded-md animate-pulse;
+		@apply bg-soft rounded-md animate-pulse;
 	}
 
 	/* Pulse in the control's text color. Requires a positioned parent. */
 	.loading-overlay {
 		@apply pointer-events-none absolute inset-0 z-10 rounded-[inherit] bg-current/15 animate-pulse;
-	}
-
-	/*
-	 * Below lg, sticky InfoRow titles fade underlying content where scroll-state queries are
-	 * supported.
-	 */
-	.info-row-heading {
-		container-type: scroll-state;
-	}
-
-	.info-row-fade {
-		opacity: 0;
-	}
-
-	@container scroll-state(stuck: top) {
-		.info-row-fade {
-			opacity: 1;
-		}
 	}
 
 	.skeleton-shimmer {
@@ -172,10 +450,12 @@
 	}
 
 	.agent-reference-file {
-		rotate: var(--agent-reference-tilt, 0deg);
+		@media (height >= 32rem) {
+			rotate: var(--agent-reference-tilt, 0deg);
+		}
 		transition:
-			rotate 200ms var(--ease-emphasized),
-			translate 200ms var(--ease-emphasized);
+			rotate 160ms var(--ease-emphasized),
+			translate 160ms var(--ease-emphasized);
 
 		&:hover,
 		&:focus-within {
@@ -293,72 +573,57 @@
 		}
 	}
 
-	.degree-range-input {
-		appearance: none;
-		height: 0.5rem;
-		border: 1px solid var(--lucid-border);
-		border-radius: 9999px;
-		background: linear-gradient(
-			to right,
-			var(--lucid-primary) 0 var(--degree-range-progress),
-			var(--lucid-input) var(--degree-range-progress) 100%
+	/* Each native range includes a full thumb. The rail starts and ends at its centre. */
+	.slider-track {
+		--slider-travel: calc(100% - 1.5rem);
+		--slider-split: calc(
+			0.75rem + var(--slider-travel) *
+				(var(--slider-start) + var(--slider-end)) / 2
 		);
-		outline: none;
 	}
 
-	.degree-range-input:focus-visible {
-		box-shadow: 0 0 0 2px var(--lucid-primary-low-border);
+	.slider-track input {
+		@apply absolute inset-y-0 m-0 h-full w-full min-w-0 cursor-pointer appearance-none border-0 bg-transparent p-0 outline-none disabled:cursor-not-allowed;
 	}
 
-	.degree-range-input::-webkit-slider-runnable-track {
-		height: 0.5rem;
-		border-radius: 9999px;
-		background: transparent;
+	.slider-track:has(.slider-end) > input {
+		width: calc(1.5rem + var(--slider-travel) * var(--slider-end));
 	}
 
-	.degree-range-input::-webkit-slider-thumb {
-		appearance: none;
-		width: 1.125rem;
-		height: 1.125rem;
-		margin-top: -0.3125rem;
-		border: 2px solid var(--lucid-background);
-		border-radius: 9999px;
-		background: var(--lucid-primary);
-		box-shadow: 0 1px 3px var(--lucid-border);
+	/* A press between the thumbs should move the nearer one. */
+	.slider-end {
+		clip-path: inset(0 0 0 var(--slider-split));
 	}
 
-	.degree-range-input::-moz-range-track {
-		height: 0.5rem;
-		border: 0;
-		border-radius: 9999px;
-		background: transparent;
+	[dir="rtl"] .slider-end {
+		clip-path: inset(0 var(--slider-split) 0 0);
 	}
 
-	.degree-range-input::-moz-range-progress {
-		background: transparent;
+	.slider-end input {
+		width: calc(100% - var(--slider-travel) * var(--slider-start));
 	}
 
-	.degree-range-input::-moz-range-thumb {
-		width: 1.125rem;
-		height: 1.125rem;
-		border: 2px solid var(--lucid-background);
-		border-radius: 9999px;
-		background: var(--lucid-primary);
-		box-shadow: 0 1px 3px var(--lucid-border);
+	.slider-track input::-webkit-slider-thumb {
+		@apply size-6 appearance-none rounded-full border-2 border-background bg-title shadow-raised;
+	}
+
+	.slider-track input::-moz-range-thumb {
+		@apply size-6 box-border rounded-full border-2 border-background bg-title shadow-raised;
+	}
+
+	.slider-track input:focus-visible::-webkit-slider-thumb {
+		@apply outline-2 outline-focus;
+	}
+
+	.slider-track input:focus-visible::-moz-range-thumb {
+		@apply outline-2 outline-focus;
 	}
 
 	.image-cropper-stage cropper-canvas {
 		display: block;
 		width: 100%;
-		height: min(58vh, 560px);
-		min-height: 320px;
+		height: clamp(12rem, 36dvh, 24rem);
 		contain: layout paint;
-	}
-
-	.image-cropper-controls {
-		position: relative;
-		margin: 0;
-		max-height: none;
 	}
 
 	.image-cropper-stage cropper-image,
@@ -371,21 +636,17 @@
 		outline: 1px solid var(--lucid-cropper-outline);
 	}
 
-	@media (min-width: 769px) {
-		.image-cropper-stage cropper-canvas {
-			height: min(72vh, 800px);
-			min-height: 460px;
+	@media (width < 48rem) and (height >= 32rem) {
+		.image-cropper {
+			/* Keep the preview and Apply action visible when the controls scroll. */
+			max-height: calc(100dvh - 6rem);
+			grid-template-rows: auto minmax(0, 1fr);
 		}
-
+	}
+	@media (width >= 48rem) {
+		.image-cropper-stage cropper-canvas,
 		.image-cropper-controls {
-			@apply rounded-md border border-border shadow-floating backdrop-blur;
-			position: absolute;
-			top: 0.75rem;
-			bottom: 0.75rem;
-			left: 0.75rem;
-			width: 18rem;
-			margin: 0;
-			max-height: calc(100% - 1.5rem);
+			height: clamp(16rem, 72dvh, 50rem);
 		}
 	}
 
@@ -483,7 +744,7 @@
 	}
 
 	::view-transition-group(*) {
-		animation-duration: 200ms;
+		animation-duration: 160ms;
 	}
 
 	.agent-composer-morph {
@@ -492,7 +753,7 @@
 
 	::view-transition-group(agent-composer) {
 		z-index: 100;
-		animation-duration: 350ms;
+		animation-duration: 220ms;
 		animation-timing-function: cubic-bezier(0.2, 0, 0, 1);
 	}
 
@@ -504,13 +765,13 @@
 	}
 
 	::view-transition-old(agent-composer) {
-		animation-duration: 140ms;
+		animation-duration: 90ms;
 		animation-timing-function: ease-in;
 	}
 
 	::view-transition-new(agent-composer) {
-		animation-delay: 40ms;
-		animation-duration: 200ms;
+		animation-delay: 20ms;
+		animation-duration: 140ms;
 		animation-timing-function: ease-out;
 	}
 
@@ -546,6 +807,8 @@
 	}
 
 	@media (prefers-reduced-motion: reduce) {
+		.ai-action-button__surface[data-loading="true"],
+		.ai-action-button__surface[data-quick-action-active="true"],
 		.ai-action-button:hover
 			.ai-action-button__surface[data-quick-action-on-hover="true"],
 		.ai-action-button:focus-visible
@@ -607,15 +870,19 @@
 	}
 
 	.agent-markdown .agent-code {
-		@apply relative;
+		@apply grid grid-cols-[minmax(0,1fr)_auto] overflow-hidden rounded-lg border border-line bg-card;
+	}
+
+	.agent-markdown .agent-code:has(> pre:focus-visible) {
+		@apply outline-2 -outline-offset-2 outline-focus;
 	}
 
 	.agent-markdown .agent-code > pre {
-		@apply my-0;
+		@apply my-0 min-w-0 rounded-none bg-transparent outline-hidden;
 	}
 
 	.agent-markdown .agent-fade {
-		animation: animation-fade-in 400ms ease-out both;
+		animation: animation-fade-in ease-out both;
 	}
 
 	.agent-markdown :where(h1, h2, h3, h4) {
@@ -676,11 +943,11 @@
 	}
 
 	.agent-markdown code {
-		@apply rounded bg-input px-1.5 py-0.5 font-mono text-[0.8125rem];
+		@apply rounded bg-soft px-1.5 py-0.5 font-mono text-ui;
 	}
 
 	.agent-markdown pre {
-		@apply overflow-x-auto rounded-lg bg-input px-4 py-3 text-[0.8125rem] leading-6;
+		@apply overflow-x-auto rounded-lg bg-soft px-4 py-3 text-ui leading-6;
 	}
 
 	.agent-markdown pre code {
@@ -688,19 +955,18 @@
 	}
 
 	.agent-markdown table {
-		@apply block w-max max-w-full overflow-x-auto border-collapse text-sm;
+		@apply block w-max max-w-full overflow-x-auto border-collapse text-sm focus-ring-inset;
 	}
 
 	.agent-markdown :is(td, th) {
-		@apply border border-border px-3 py-1.5 text-left align-top;
+		@apply border border-border px-3 py-1.5 text-start align-top;
 	}
 
 	.agent-markdown th {
 		@apply bg-card font-medium;
 	}
 
-	/* inside a user message bubble, which is already the input color */
-	.agent-markdown.agent-markdown-bubble :is(code, pre) {
+	.agent-markdown-bubble :not(pre) > code {
 		@apply bg-card;
 	}
 
@@ -792,5 +1058,22 @@
 	.agent-markdown p.is-editor-empty:first-child::before {
 		@apply pointer-events-none float-left h-0 text-muted;
 		content: attr(data-placeholder);
+	}
+}
+
+/* Small editable text zooms the page when focused in mobile Safari. Keep the surrounding UI compact. */
+@layer utilities {
+	@media (pointer: coarse) {
+		input:not(
+			[type="checkbox"],
+			[type="radio"],
+			[type="range"],
+			[type="color"]
+		),
+		textarea:not([readonly]),
+		[contenteditable="true"][role="textbox"],
+		.ProseMirror[contenteditable="true"] {
+			font-size: 1rem;
+		}
 	}
 }

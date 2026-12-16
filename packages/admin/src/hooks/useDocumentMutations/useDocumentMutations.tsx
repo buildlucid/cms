@@ -21,6 +21,7 @@ import { useBrickStore } from "@/hooks/useBrickStore/useBrickStore";
 import api from "@/services/api";
 import { queryKeys } from "@/services/query-keys";
 import brickHelpers from "@/utils/brick-helpers";
+import { handleSiteErrors } from "@/utils/error-handling";
 import { getBodyError } from "@/utils/error-helpers";
 import { getDocumentRoute, getRequestRoute } from "@/utils/route-helpers";
 
@@ -249,7 +250,8 @@ export function useDocumentMutations(props: {
 		},
 		onError: (errors, params) => {
 			if (!isCurrentDraftCheck(params)) return;
-			showSaveErrors(errors);
+			const hasFieldErrors = showSaveErrors(errors);
+			if (!hasFieldErrors && errors) handleSiteErrors(errors);
 		},
 	});
 
@@ -326,10 +328,13 @@ export function useDocumentMutations(props: {
 	};
 	/** Shows the field and brick errors a refused save came back with. */
 	const showSaveErrors = (errors: ErrorResponse | undefined) => {
+		const fields = getBodyError<FieldError[]>("fields", errors) ?? [];
+		const bricks = getBodyError<BrickError[]>("bricks", errors) ?? [];
 		brickStore.set((state) => {
-			state.fieldsErrors = getBodyError<FieldError[]>("fields", errors) || [];
-			state.brickErrors = getBodyError<BrickError[]>("bricks", errors) || [];
+			state.fieldsErrors = fields;
+			state.brickErrors = bricks;
 		});
+		return fields.length > 0 || bricks.length > 0;
 	};
 
 	const autoSaveDocument = async (versionId: number) => {

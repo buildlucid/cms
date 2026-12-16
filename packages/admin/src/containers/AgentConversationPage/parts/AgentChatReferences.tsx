@@ -1,19 +1,19 @@
 import type { JSX } from "@solidjs/web";
 import type { AgentReference } from "@types";
-import { TbOutlineLock } from "solid-icons/tb";
+import { TbOutlineLock, TbOutlineX } from "solid-icons/tb";
 import {
 	type Component,
+	createEffect,
 	createMemo,
 	createSignal,
 	For,
 	Match,
-	Repeat,
 	Show,
 	Switch,
 } from "solid-js";
-import AgentReferenceRemoveButton from "@/components/AgentReferenceRemoveButton/AgentReferenceRemoveButton";
 import AgentReferenceRow from "@/components/AgentReferenceRow/AgentReferenceRow";
 import AgentReferenceThumb from "@/components/AgentReferenceThumb/AgentReferenceThumb";
+import ConfirmIconButton from "@/components/ConfirmIconButton/ConfirmIconButton";
 import DeployReferenceStatus from "@/components/DeployReferenceStatus/DeployReferenceStatus";
 import Skeleton from "@/components/Skeleton/Skeleton";
 import Tooltip from "@/components/Tooltip/Tooltip";
@@ -22,9 +22,7 @@ import api from "@/services/api";
 import T, { translateAdminCopy } from "@/translations";
 import helpers from "@/utils/helpers";
 
-//* matches `grid-cols-4`; the card only renders in the fixed-width sidebar, so the grid never reflows
-const mediaColumns = 4;
-const shownMedia = mediaColumns * 2;
+const shownMedia = 8;
 const shownRows = 4;
 
 /** Lists a chat's linked media, documents, requests and deploys. */
@@ -42,6 +40,8 @@ const AgentChatReferences: Component<{
 	const deleteReference = api.agent.useDeleteReference();
 	const [mediaId, setMediaId] = createSignal<number>();
 	const [showAll, setShowAll] = createSignal(false);
+	let section: HTMLElement | undefined;
+	let removed: { id: string; index: number } | undefined;
 
 	// ----------------------------------------
 	// Memos
@@ -53,10 +53,6 @@ const AgentChatReferences: Component<{
 	);
 	const visibleMedia = createMemo(() =>
 		showAll() ? media() : media().slice(0, shownMedia),
-	);
-	const ghostTiles = createMemo(
-		() =>
-			(mediaColumns - (visibleMedia().length % mediaColumns)) % mediaColumns,
 	);
 	const rows = createMemo(() =>
 		items().flatMap((reference) =>
@@ -92,6 +88,30 @@ const AgentChatReferences: Component<{
 
 	// ----------------------------------------
 	// Functions
+	//* Wait for the refreshed list before choosing the next reference. Leave focus alone if the user has moved on.
+	const restoreFocus = (trigger?: Element | null) => {
+		if (!removed) return;
+		const { index } = removed;
+		removed = undefined;
+		if (document.activeElement !== document.body || !section?.isConnected)
+			return;
+		if (
+			trigger instanceof HTMLElement &&
+			trigger.isConnected &&
+			!trigger.matches(":disabled")
+		) {
+			trigger.focus({ preventScroll: true });
+			return;
+		}
+		const remaining = section.querySelectorAll<HTMLElement>(
+			"[data-chat-reference] > :is(button,a):first-child",
+		);
+		const target =
+			remaining[Math.min(index, remaining.length - 1)] ??
+			section.querySelector("h3");
+		target?.focus();
+	};
+
 	const sourceLabel = (reference: AgentReference) => {
 		if (reference.source.type === "message") {
 			return T()("agent.references.source.message");
@@ -102,15 +122,52 @@ const AgentChatReferences: Component<{
 			? T()("agent.references.source.managed", { tool })
 			: T()("agent.references.source.tool", { tool });
 	};
-	const unlinkLabels = (label: string) => ({
-		label: T()("agent.references.unlink", { label }),
-		confirmLabel: T()("agent.references.unlink.confirm", { label }),
-	});
-	const remove = (reference: AgentReference) =>
-		deleteReference.action.mutate({
-			conversationId: props.conversationId,
-			referenceId: reference.id,
-		});
+	const remove = (reference: AgentReference) => {
+		const targets = Array.from(
+			section?.querySelectorAll("[data-chat-reference]") ?? [],
+		);
+		const index = targets.findIndex(
+			(target) => target.getAttribute("data-chat-reference") === reference.id,
+		);
+		const trigger = document.activeElement;
+		removed = { id: reference.id, index };
+		deleteReference.action.mutate(
+			{
+				conversationId: props.conversationId,
+				referenceId: reference.id,
+			},
+			{
+				onError: () => requestAnimationFrame(() => restoreFocus(trigger)),
+			},
+		);
+	};
+	const referenceAction = (reference: AgentReference) => {
+		if (reference.managed) {
+			const label = T()("agent.references.managed", { label: reference.label });
+			return (
+				<span
+					role="img"
+					class="flex size-7 items-center justify-center rounded-md border border-border bg-input text-icon pointer-coarse:size-8"
+					aria-label={label}
+					title={label}
+				>
+					<TbOutlineLock size={14} aria-hidden="true" />
+				</span>
+			);
+		}
+
+		return (
+			<ConfirmIconButton
+				variant="danger-outline"
+				label={T()("agent.references.unlink", { label: reference.label })}
+				confirmLabel={T()("common.remove")}
+				disabled={deleteReference.action.isPending}
+				onConfirm={() => remove(reference)}
+			>
+				<TbOutlineX size={14} aria-hidden="true" />
+			</ConfirmIconButton>
+		);
+	};
 	const rowDetails = (
 		reference: Exclude<AgentReference, { type: "media" }>,
 	): JSX.Element => {
@@ -136,21 +193,30 @@ const AgentChatReferences: Component<{
 	};
 
 	// ----------------------------------------
+	// Effects
+	createEffect(items, (current) => {
+		const id = removed?.id;
+		if (id && !current.some((item) => item.id === id)) restoreFocus();
+	});
+
+	// ----------------------------------------
 	// Render
 	return (
 		<section
+			ref={section}
 			aria-labelledby="agent-chat-references-title"
 			class="flex flex-col gap-2 border-t border-border pt-4"
 		>
-			<h4
+			<h3
+				tabindex="-1"
 				id="agent-chat-references-title"
-				class="flex items-baseline justify-between text-xs text-muted"
+				class="flex items-baseline justify-between rounded-sm text-xs text-muted focus-ring"
 			>
 				{T()("agent.references.title")}
 				<Show when={items().length}>
 					<span class="tabular-nums">{items().length}</span>
 				</Show>
-			</h4>
+			</h3>
 			<Switch>
 				<Match when={references.isError}>
 					<p class="text-xs text-muted">
@@ -168,12 +234,15 @@ const AgentChatReferences: Component<{
 				<Match when={true}>
 					<Show when={media().length}>
 						<ul
-							class="grid grid-cols-4 gap-1.5"
+							class="grid grid-cols-4 gap-1.5 pointer-coarse:grid-cols-3"
 							aria-label={T()("agent.references.media")}
 						>
 							<For each={visibleMedia()}>
 								{(reference) => (
-									<li class="group relative">
+									<li
+										data-chat-reference={reference.id}
+										class="group/actions relative"
+									>
 										<Tooltip
 											type="button"
 											class="block aspect-square w-full overflow-hidden rounded-md border border-border transition-opacity hover:opacity-80 focus-ring"
@@ -183,41 +252,12 @@ const AgentChatReferences: Component<{
 											<AgentReferenceThumb reference={reference} />
 											<span class="sr-only">{reference.label}</span>
 										</Tooltip>
-										<Show
-											when={!reference.managed}
-											fallback={
-												<span
-													role="img"
-													class="absolute flex size-5 items-center justify-center rounded-sm border border-border bg-input text-subtitle opacity-0 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100 pointer-coarse:opacity-100 inset-e-1 top-1"
-													aria-label={T()("agent.references.managed", {
-														label: reference.label,
-													})}
-													title={T()("agent.references.managed", {
-														label: reference.label,
-													})}
-												>
-													<TbOutlineLock size={10} />
-												</span>
-											}
-										>
-											<AgentReferenceRemoveButton
-												{...unlinkLabels(reference.label)}
-												class="inset-e-1 top-1"
-												onRemove={() => remove(reference)}
-											/>
-										</Show>
+										<div class="reveal-actions absolute end-1 top-1">
+											{referenceAction(reference)}
+										</div>
 									</li>
 								)}
 							</For>
-							{/* placeholders complete the last row, so a few files do not leave a ragged grid */}
-							<Repeat count={ghostTiles()}>
-								{() => (
-									<li
-										aria-hidden="true"
-										class="aspect-square rounded-md border border-dashed border-border"
-									/>
-								)}
-							</Repeat>
 						</ul>
 					</Show>
 					<Show when={rows().length}>
@@ -230,31 +270,11 @@ const AgentChatReferences: Component<{
 									<AgentReferenceRow
 										reference={reference}
 										details={rowDetails(reference)}
-										class="-mx-1.5 pe-8"
+										class="-mx-1.5 pe-10"
 										end={
-											<Show
-												when={!reference.managed}
-												fallback={
-													<span
-														role="img"
-														class="absolute flex size-5 items-center justify-center rounded-sm border border-border bg-input text-subtitle opacity-0 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100 pointer-coarse:opacity-100 inset-e-0 top-1/2 -translate-y-1/2"
-														aria-label={T()("agent.references.managed", {
-															label: reference.label,
-														})}
-														title={T()("agent.references.managed", {
-															label: reference.label,
-														})}
-													>
-														<TbOutlineLock size={10} />
-													</span>
-												}
-											>
-												<AgentReferenceRemoveButton
-													{...unlinkLabels(reference.label)}
-													class="inset-e-0 top-1/2 -translate-y-1/2"
-													onRemove={() => remove(reference)}
-												/>
-											</Show>
+											<div class="reveal-actions absolute end-0 top-1/2 -translate-y-1/2">
+												{referenceAction(reference)}
+											</div>
 										}
 									/>
 								)}
@@ -264,7 +284,7 @@ const AgentChatReferences: Component<{
 					<Show when={hidden() > 0}>
 						<button
 							type="button"
-							class="self-start rounded-sm text-2xs text-muted hover:text-body focus-ring"
+							class="self-start rounded-sm min-h-7 text-xs font-medium text-body hover:text-title focus-ring"
 							aria-expanded={showAll() ? "true" : "false"}
 							onClick={() => setShowAll((value) => !value)}
 						>

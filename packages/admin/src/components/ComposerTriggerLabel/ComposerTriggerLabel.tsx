@@ -1,12 +1,14 @@
 import { Dynamic, type JSX } from "@solidjs/web";
+import classnames from "classnames";
 import { TbOutlineChevronDown, TbOutlineChevronRight } from "solid-icons/tb";
 import type { Component } from "solid-js";
 
-/** Renders a trigger icon, label and chevron; provide a title because narrow composers can hide the label. */
+/** Keeps the icon and chevron visible even for long labels. */
 const ComposerTriggerLabel: Component<{
 	icon: JSX.Element;
 	label: string;
-	alwaysShowLabel?: boolean;
+	/** Keep only the icon when the composer is narrow. The trigger must have an accessible name. */
+	collapse?: boolean;
 	/** `right` for triggers that open somewhere else rather than a menu. @default "down" */
 	chevron?: "down" | "right";
 }> = (props) => {
@@ -16,11 +18,10 @@ const ComposerTriggerLabel: Component<{
 		<>
 			{props.icon}
 			<span
-				class={
-					props.alwaysShowLabel
-						? "truncate"
-						: "hidden truncate @md/composer:inline"
-				}
+				class={classnames(
+					"truncate",
+					props.collapse && "@max-lg/composer:hidden",
+				)}
 			>
 				{props.label}
 			</span>
@@ -30,8 +31,11 @@ const ComposerTriggerLabel: Component<{
 						? TbOutlineChevronRight
 						: TbOutlineChevronDown
 				}
-				size={9}
-				class="shrink-0"
+				size={10}
+				class={classnames(
+					"shrink-0",
+					props.collapse && "@max-lg/composer:hidden",
+				)}
 			/>
 		</>
 	);

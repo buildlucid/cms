@@ -49,9 +49,9 @@ const AgentReferenceRow: Component<{
 					</Show>
 				</span>
 				<Show when={props.details}>
-					<span class="block truncate text-2xs text-muted">
-						{props.details}
-					</span>
+					{(details) => (
+						<span class="block truncate text-2xs text-muted">{details()}</span>
+					)}
 				</Show>
 			</span>
 		</>
@@ -60,7 +60,7 @@ const AgentReferenceRow: Component<{
 	// ----------------------------------------
 	// Render
 	return (
-		<li class="group relative">
+		<li data-chat-reference={props.reference.id} class="group/actions relative">
 			<Show
 				when={props.reference.type !== "media" && props.reference}
 				fallback={

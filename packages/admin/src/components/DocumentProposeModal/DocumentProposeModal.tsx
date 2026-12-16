@@ -9,7 +9,6 @@ import {
 } from "solid-js";
 import Button from "@/components/Button/Button";
 import { RequestPickerField } from "@/components/DocumentPublishModal/parts/RequestPickerField";
-import ErrorMessage from "@/components/ErrorMessage/ErrorMessage";
 import Input from "@/components/Input/Input";
 import Modal from "@/components/Modal/Modal";
 import RequestSelectDrawer from "@/components/RequestSelectDrawer/RequestSelectDrawer";
@@ -159,8 +158,7 @@ const DocumentProposeModal: Component<{
 						</Show>
 					</Show>
 				</Modal.Body>
-				<Modal.Footer>
-					<ErrorMessage theme="basic" message={props.error} />
+				<Modal.Footer error={props.error}>
 					<Modal.Actions>
 						<Button variant="outline" onClick={() => props.setOpen(false)}>
 							{T()("common.cancel")}

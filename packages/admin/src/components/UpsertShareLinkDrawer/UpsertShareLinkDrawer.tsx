@@ -9,7 +9,6 @@ import {
 import Button from "@/components/Button/Button";
 import Checkbox from "@/components/Checkbox/Checkbox";
 import Drawer from "@/components/Drawer/Drawer";
-import ErrorMessage from "@/components/ErrorMessage/ErrorMessage";
 import Input from "@/components/Input/Input";
 import Textarea from "@/components/Textarea/Textarea";
 import api from "@/services/api";
@@ -209,7 +208,7 @@ const UpsertShareLinkDrawer: Component<UpsertShareLinkPanelProps> = (props) => {
 					}
 				}}
 			>
-				<Drawer.Body class="flex flex-col gap-3">
+				<Drawer.Body stack>
 					<Input
 						id="share-link-name"
 						value={getName() || ""}
@@ -284,8 +283,7 @@ const UpsertShareLinkDrawer: Component<UpsertShareLinkPanelProps> = (props) => {
 						errors={getBodyError("expiresAt", errors)}
 					/>
 				</Drawer.Body>
-				<Drawer.Footer>
-					<ErrorMessage theme="basic" message={errors()?.message} />
+				<Drawer.Footer error={errors()?.message}>
 					<Drawer.Actions>
 						<Button
 							size="md"

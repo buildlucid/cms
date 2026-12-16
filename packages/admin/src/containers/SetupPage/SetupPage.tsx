@@ -1,11 +1,10 @@
 import { useNavigate } from "@solidjs/router";
-import { TbOutlineAlertTriangle } from "solid-icons/tb";
 import { type Component, createEffect, Match, Switch } from "solid-js";
+import AuthHeading from "@/components/AuthShell/parts/AuthHeading";
+import AuthLoadError from "@/components/AuthShell/parts/AuthLoadError";
 import AuthSkeleton from "@/components/AuthSkeleton/AuthSkeleton";
-import ErrorState from "@/components/ErrorState/ErrorState";
 import Link from "@/components/Link/Link";
 import SetupForm from "@/components/SetupForm/SetupForm";
-import ThemeLogoIcon from "@/components/ThemeLogoIcon/ThemeLogoIcon";
 import { usePageTitle } from "@/hooks/usePageTitle/usePageTitle";
 import useSetupRequired from "@/services/api/auth/useSetupRequired";
 import useGetCaptchaSettings from "@/services/api/captcha/useGetSettings";
@@ -42,25 +41,19 @@ const SetupPage: Component = () => {
 				<AuthSkeleton fields={6} />
 			</Match>
 			<Match when={setupRequired.isError}>
-				<ErrorState
-					icon={<TbOutlineAlertTriangle />}
-					title={T()("errors.generic.title")}
-					description={T()("errors.generic.message")}
-					actions={
-						<Link variant="primary" size="sm" href="/admin/login">
-							{T()("common.back.to.login")}
-						</Link>
-					}
-				/>
+				<AuthLoadError onRetry={() => setupRequired.refetch()}>
+					<Link variant="outline" size="sm" href="/admin/login">
+						{T()("common.back.to.login")}
+					</Link>
+				</AuthLoadError>
 			</Match>
 			<Match
 				when={setupRequired.isSuccess && setupRequired.data.data.setupRequired}
 			>
-				<div class="mb-10 text-center">
-					<ThemeLogoIcon class="h-8 mx-auto mb-6" />
-					<h1 class="mb-1">{T()("routes.auth.setup.title")}</h1>
-					<p class="max-w-sm mx-auto">{T()("routes.auth.setup.description")}</p>
-				</div>
+				<AuthHeading title={T()("routes.auth.setup.title")}>
+					{T()("routes.auth.setup.description")}
+				</AuthHeading>
+
 				<SetupForm />
 			</Match>
 		</Switch>

@@ -39,7 +39,8 @@ const JobTableRow: Component<JobRowProps> = (props) => {
 		>
 			<Table.Pill
 				column="status"
-				text={props.job.status}
+				dot
+				text={T()(`common.status.${props.job.status}`)}
 				variant={jobStatusPills[props.job.status]}
 			/>
 			<JobDetailsCell column="job" job={props.job} />
@@ -58,8 +59,9 @@ const JobTableRow: Component<JobRowProps> = (props) => {
 				text={`${props.job.attempts}/${props.job.maxAttempts}`}
 				variant={"outline"}
 			/>
-			<Table.Date column="createdAt" date={props.job.createdAt} />
+			<Table.Date includeTime column="createdAt" date={props.job.createdAt} />
 			<Table.Date
+				includeTime
 				column="finishedAt"
 				date={
 					props.job.completedAt ?? props.job.failedAt ?? props.job.canceledAt

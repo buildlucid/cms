@@ -2,14 +2,24 @@ import { Popover } from "@kobalte/core/popover";
 import type { JSX } from "@solidjs/web";
 import classnames from "classnames";
 import {
+	TbOutlineCheck,
 	TbOutlineChevronDown,
 	TbOutlineRotateClockwise2,
 } from "solid-icons/tb";
-import { type Component, createMemo, For, Match, Show, Switch } from "solid-js";
+import {
+	type Component,
+	createMemo,
+	For,
+	Match,
+	Show,
+	Switch,
+	createUniqueId,
+} from "solid-js";
 import { composerTriggerClasses } from "@/components/ComposerTriggerLabel/classes";
-import { FormTooltip } from "@/components/FormTooltip/FormTooltip";
+import HelpTip from "@/components/HelpTip/HelpTip";
 import Spinner from "@/components/Spinner/Spinner";
 import T from "@/translations";
+import { focusPanel } from "@/utils/focus-panel";
 
 type ModelPickerOption = {
 	id: string;
@@ -34,7 +44,7 @@ const ModelPicker: Component<{
 	onRetry?: () => void;
 	disabled?: boolean;
 	/** Shown on the trigger after the model name, such as a reasoning effort. */
-	triggerEnd?: JSX.Element;
+	triggerEnd?: string;
 	/** Shown above the list, such as a note that the saved model was removed. */
 	notice?: JSX.Element;
 	/** Shown below the list, such as further settings for the checked model. */
@@ -43,19 +53,17 @@ const ModelPicker: Component<{
 }> = (props) => {
 	// ----------------------------------------
 	// Memos
+	const descriptionId = createUniqueId();
 	const triggerName = createMemo(() => {
 		const id = props.triggerValue ?? props.value;
 		return props.models?.find((model) => model.id === id)?.name;
-	});
-	const triggerLabel = createMemo(() => {
-		const name = triggerName();
-		return name ? T()("ai.models.current", { name }) : T()("ai.models.label");
 	});
 
 	// ----------------------------------------
 	// Render
 	return (
 		<Popover
+			modal
 			placement="top-end"
 			gutter={8}
 			open={props.open}
@@ -71,37 +79,43 @@ const ModelPicker: Component<{
 				type="button"
 				class={classnames(
 					composerTriggerClasses,
-					"min-w-0 max-w-56 px-2 disabled:opacity-50",
+					"min-w-0 max-w-56 px-1.5 disabled:opacity-50",
 					props.class,
 				)}
-				aria-label={triggerLabel()}
-				title={
-					props.error && !props.loading
-						? T()("ai.models.retry.hint")
-						: triggerLabel()
+				aria-describedby={
+					props.error && !props.loading ? descriptionId : undefined
 				}
 				disabled={props.disabled || props.loading}
 			>
+				<Show when={triggerName()}>
+					<span class="sr-only">{T()("ai.models.label")}</span>
+				</Show>
 				<span class="truncate">{triggerName() ?? T()("ai.models.label")}</span>
-				{props.triggerEnd}
+				<Show when={props.triggerEnd}>
+					<span class="shrink-0 text-muted @max-xs/composer:sr-only @lg/composer:@max-xl/composer:sr-only">
+						{props.triggerEnd}
+					</span>
+				</Show>
 				<Switch fallback={<TbOutlineChevronDown size={9} class="shrink-0" />}>
 					<Match when={props.loading}>
-						<Spinner size="sm" class="shrink-0 [&_svg]:size-3" />
+						<Spinner size="xs" class="shrink-0" />
 					</Match>
 					<Match when={props.error}>
 						<TbOutlineRotateClockwise2 size={9} class="shrink-0" />
 					</Match>
 				</Switch>
 			</Popover.Trigger>
+			<Show when={props.error && !props.loading}>
+				<span hidden id={descriptionId}>
+					{T()("ai.models.retry.hint")}
+				</span>
+			</Show>
 			<Popover.Portal>
 				<Popover.Content
+					aria-label={T()("ai.models.label")}
 					//* capped to the space Kobalte measures, so only the model list scrolls and the footer stays in view
 					class="z-70 flex w-72 max-w-[calc(100vw-2rem)] max-h-(--kb-popper-content-available-height) flex-col floating-panel focus:outline-hidden"
-					//* the panel takes focus rather than the first model, so Tab still moves through it without a stray focus ring
-					onOpenAutoFocus={(event) => {
-						event.preventDefault();
-						(event.currentTarget as HTMLElement | null)?.focus();
-					}}
+					onOpenAutoFocus={focusPanel}
 				>
 					<Show when={props.models}>
 						{(models) => (
@@ -115,13 +129,13 @@ const ModelPicker: Component<{
 										{(option) => (
 											<div
 												class={classnames(
-													"flex items-center gap-2 rounded-md pe-1.5 transition-colors has-focus-visible:ring-1 has-focus-visible:ring-inset has-focus-visible:ring-primary",
+													"flex items-center gap-2 rounded-md pe-1.5 transition-colors has-focus-visible:outline-2 has-focus-visible:-outline-offset-2 has-focus-visible:outline-focus",
 													option.id === props.value
-														? "bg-input text-title"
+														? "bg-primary-low text-primary-low-foreground"
 														: "text-body hover:bg-card-hover hover:text-subtitle",
 												)}
 											>
-												<label class="min-w-0 grow cursor-pointer truncate px-2 py-1.5 text-sm">
+												<label class="flex min-h-9 min-w-0 grow cursor-pointer items-center gap-2 px-2 py-1.5 text-sm wrap-anywhere pointer-coarse:min-h-10">
 													<input
 														type="radio"
 														name={props.name}
@@ -130,11 +144,18 @@ const ModelPicker: Component<{
 														class="sr-only"
 														onChange={() => props.onSelect(option.id)}
 													/>
-													{option.name}
+													<span class="min-w-0 grow">{option.name}</span>
+													<Show when={option.id === props.value}>
+														<TbOutlineCheck
+															size={16}
+															class="shrink-0"
+															aria-hidden="true"
+														/>
+													</Show>
 												</label>
-												<FormTooltip
+												<HelpTip
 													copy={option.description}
-													variant="ghost"
+													label={option.name}
 												/>
 											</div>
 										)}

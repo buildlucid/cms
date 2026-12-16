@@ -7,6 +7,7 @@ import {
 	TbOutlineWorld,
 } from "solid-icons/tb";
 import { type Component, createMemo, Match, Show, Switch } from "solid-js";
+import HelpTip from "@/components/HelpTip/HelpTip";
 import Tooltip from "@/components/Tooltip/Tooltip";
 import { useDocumentLocalization } from "@/hooks/useDocumentLocalization/useDocumentLocalization";
 import { useFieldAccess } from "@/hooks/useFieldAccess/useFieldAccess";
@@ -46,42 +47,36 @@ export const FieldLabelMarkers: Component<FieldLabelMarkersProps> = (props) => {
 	// ----------------------------------------
 	// Render
 	return (
-		<span class="mr-1 inline-flex items-center gap-1.5 empty:hidden">
+		<span class="inline-flex items-center empty:hidden">
 			<Show when={access() === "locked"}>
-				<span class="inline" title={lockReason()}>
-					<TbOutlineLock size={12} />
-				</span>
+				<HelpTip copy={lockReason()}>
+					<TbOutlineLock size={13} />
+				</HelpTip>
 			</Show>
 			<Show when={props.fieldColumnIsMissing}>
-				<span class="text-danger inline" title={T()("fields.database.missing")}>
-					<TbOutlineDatabase size={12} />
-				</span>
+				<HelpTip copy={T()("fields.database.missing")}>
+					<TbOutlineDatabase size={13} class="text-danger" />
+				</HelpTip>
 			</Show>
 			<Switch>
 				<Match when={translation.state() === "machine"}>
-					<span
-						class="inline text-primary"
-						title={T()("fields.translation.machine")}
-					>
-						<TbOutlineSparkles size={12} />
-					</span>
+					<HelpTip copy={T()("fields.translation.machine")}>
+						<TbOutlineSparkles size={13} class="text-primary" />
+					</HelpTip>
 				</Match>
 				<Match when={translation.state() === "outdated"}>
 					<Show
 						when={translation.markChecked}
 						fallback={
-							<span
-								class="inline text-warning"
-								title={T()("fields.translation.outdated")}
-							>
-								<TbOutlineClockExclamation size={12} />
-							</span>
+							<HelpTip copy={T()("fields.translation.outdated")}>
+								<TbOutlineClockExclamation size={13} class="text-warning" />
+							</HelpTip>
 						}
 					>
 						{(markChecked) => (
 							<Tooltip
 								type="button"
-								class="inline-flex text-warning rounded-sm hover:text-title focus-ring"
+								class="-my-0.5 inline-flex size-6 items-center justify-center rounded-md text-warning focus-ring hover:bg-card-hover hover:text-title pointer-coarse:-my-1.5 pointer-coarse:size-8"
 								content={T()("fields.translation.outdated.check")}
 								aria-label={T()("fields.translation.outdated.check")}
 								onClick={(event) => {
@@ -97,18 +92,18 @@ export const FieldLabelMarkers: Component<FieldLabelMarkersProps> = (props) => {
 				</Match>
 			</Switch>
 			<Show when={props.localized}>
-				<span
-					class={classnames("inline", {
-						"text-danger": props.altLocaleError,
-					})}
-					title={
+				<HelpTip
+					copy={
 						props.altLocaleError
 							? T()("fields.validation.other.locales.errors")
 							: T()("fields.localized.supported")
 					}
 				>
-					<TbOutlineWorld size={12} />
-				</span>
+					<TbOutlineWorld
+						size={13}
+						class={classnames({ "text-danger": props.altLocaleError })}
+					/>
+				</HelpTip>
 			</Show>
 		</span>
 	);

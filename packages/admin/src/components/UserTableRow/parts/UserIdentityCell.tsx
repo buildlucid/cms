@@ -1,8 +1,8 @@
 import type { User } from "@types";
-import { type Component, Show } from "solid-js";
+import type { Component } from "solid-js";
+import MissingValue from "@/components/MissingValue/MissingValue";
 import Table from "@/components/Table/Table";
-import helpers from "@/utils/helpers";
-import mediaUrl from "@/utils/media-url";
+import UserDisplay from "@/components/UserDisplay/UserDisplay";
 
 interface UserIdentityCellProps {
 	column?: string;
@@ -16,31 +16,15 @@ const UserIdentityCell: Component<UserIdentityCellProps> = (props) => {
 	return (
 		<Table.Cell column={props.column} minWidth={260}>
 			<div class="flex min-w-0 items-center gap-2.5">
-				<span class="flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-full border border-border bg-input text-[9px] font-bold text-title">
-					<Show
-						when={props.user.profilePicture}
-						fallback={helpers.formatUserInitials({
-							firstName: props.user.firstName,
-							lastName: props.user.lastName,
-							username: props.user.username,
-						})}
-					>
-						{(profilePicture) => (
-							<img
-								src={mediaUrl(profilePicture(), "thumbnail-small")}
-								alt=""
-								class="h-full w-full rounded-full object-cover"
-								loading="lazy"
-							/>
-						)}
-					</Show>
+				<span aria-hidden="true">
+					<UserDisplay user={props.user} variant="icon" size="sm" />
 				</span>
 				<div class="flex min-w-0 flex-col gap-0.5">
 					<span class="truncate text-sm text-title" title={props.username}>
-						{props.username || "-"}
+						{props.username || <MissingValue />}
 					</span>
-					<span class="truncate text-xs text-body" title={props.user.email}>
-						{props.user.email || "-"}
+					<span class="truncate text-xs text-muted" title={props.user.email}>
+						{props.user.email || <MissingValue />}
 					</span>
 				</div>
 			</div>

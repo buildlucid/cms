@@ -18,7 +18,7 @@ export const deleteSingleReq = (params: Params) => {
 };
 
 interface UseDeleteProps {
-	onSuccess?: () => void;
+	onSuccess?: (_id: number) => void;
 	onError?: () => void;
 	getCollectionName: () => string;
 }
@@ -32,12 +32,9 @@ const useDeleteSingle = (props: UseDeleteProps) => {
 			title: T()("toasts.common.deleted.title", {
 				name: props.getCollectionName(),
 			}),
-			message: T()("toasts.common.deleted.message", {
-				name: props.getCollectionName().toLowerCase(),
-			}),
 		}),
 		invalidates: [queryKeys.documents.all(), queryKeys.requests.all()],
-		onSuccess: props.onSuccess,
+		onSuccess: (_, { id }) => props.onSuccess?.(id),
 		onError: props.onError,
 	});
 };

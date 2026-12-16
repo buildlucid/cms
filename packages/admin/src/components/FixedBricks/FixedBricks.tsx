@@ -1,17 +1,14 @@
 import type { Collection } from "@types";
 import classNames from "classnames";
-import { TbOutlineChevronUp, TbOutlineShield } from "solid-icons/tb";
 import { type Accessor, type Component, createMemo, For } from "solid-js";
 import { BrickBody } from "@/components/BrickBody/BrickBody";
-import BrickSlots from "@/components/BrickSlots/BrickSlots";
-import { FieldErrorBadge } from "@/components/FieldErrorBadge/FieldErrorBadge";
-import Tooltip from "@/components/Tooltip/Tooltip";
-import { useBrickStore } from "@/hooks/useBrickStore/useBrickStore";
-import { useDocumentLocalization } from "@/hooks/useDocumentLocalization/useDocumentLocalization";
+import { BrickHeader } from "@/components/BrickHeader/BrickHeader";
+import {
+	useBrickDisclosure,
+	useBrickStore,
+} from "@/hooks/useBrickStore/useBrickStore";
 import type { BrickData } from "@/store/brickStore/brickStore";
-import T from "@/translations";
 import type { CollectionBrickConfig } from "@/types/collection-config";
-import helpers from "@/utils/helpers";
 import { getPreviewStructureId } from "@/utils/preview-focus-dom";
 import { countFieldErrors } from "@/utils/structural-field-helpers";
 
@@ -80,7 +77,6 @@ const FixedBrickRow: Component<FixedBrickRowProps> = (props) => {
 	// ------------------------------
 	// State & Hooks
 	const brickStore = useBrickStore();
-	const localization = useDocumentLocalization();
 
 	// ------------------------------
 	// Memos
@@ -90,12 +86,14 @@ const FixedBrickRow: Component<FixedBrickRowProps> = (props) => {
 	const brickIndex = createMemo(() => {
 		return props.brickIndexByRef().get(props.brick.ref) ?? -1;
 	});
-	const brickOpen = createMemo(() => props.brick.open === true);
+	const disclosure = useBrickDisclosure(brickIndex);
 	const previewTriggerId = createMemo(
 		() =>
 			brickStore.idPrefix +
 			getPreviewStructureId({ brickIndex: brickIndex(), type: "brick" }),
 	);
+	const contentId = () =>
+		`${brickStore.idPrefix}fixed-brick-content-${props.brick.key}`;
 	const fieldErrors = createMemo(() => {
 		return (
 			brickStore.get.brickErrors.find(
@@ -111,83 +109,30 @@ const FixedBrickRow: Component<FixedBrickRowProps> = (props) => {
 	});
 
 	// -------------------------------
-	// Functions
-	const toggleDropdown = () => {
-		brickStore.get.toggleBrickOpen(brickIndex());
-	};
-
-	// -------------------------------
 	// Render
 	return (
 		<li
 			class={classNames("w-full", {
-				"border-b border-border": props.hasDivider || !brickOpen(),
+				"border-b border-line": props.hasDivider,
 				"bg-linear-to-b from-danger-low to-transparent to-30%":
 					errorCount() > 0,
 			})}
 		>
-			{/* Header */}
-			<div
-				role="button"
-				tabindex={0}
+			<BrickHeader
 				id={previewTriggerId()}
-				data-preview-focus-open={brickOpen() ? "true" : "false"}
-				class="flex cursor-pointer items-center gap-3 px-4 py-4 transition-colors hover:bg-card-hover/60 focus-ring-inset md:px-6 md:py-5"
-				onClick={toggleDropdown}
-				onKeyDown={(e) => {
-					if (e.target !== e.currentTarget) return;
-					if (e.key === "Enter" || e.key === " ") {
-						e.preventDefault();
-						toggleDropdown();
-					}
-				}}
-				aria-expanded={brickOpen() ? "true" : "false"}
-				aria-controls={`fixed-brick-content-${props.brick.key}`}
-				aria-label={helpers.getLocaleValue({
-					value: config()?.details.label,
-					fallback: props.brick.key,
-				})}
-			>
-				<div class="flex min-h-8 min-w-0 flex-1 items-center gap-2.5 text-left">
-					<TbOutlineShield class="text-icon text-lg" />
-					<span class="text-base font-medium text-title">
-						{helpers.getLocaleValue({
-							value: config()?.details.label,
-							fallback: config()?.key,
-						})}
-					</span>
-				</div>
-				<BrickSlots
-					header
-					open={brickOpen()}
-					brick={props.brick}
-					config={config()}
-					errors={fieldErrors()}
-					collectionKey={props.collectionKey}
-					contentLocale={localization.contentLocale() ?? ""}
-				/>
-				<FieldErrorBadge count={errorCount()} />
-				<Tooltip
-					as="span"
-					content={
-						brickOpen() ? T()("builder.collapse") : T()("builder.expand")
-					}
-					class="flex size-8 shrink-0 items-center justify-center text-muted"
-					aria-hidden="true"
-				>
-					<TbOutlineChevronUp
-						size={14}
-						class={classNames("transition-transform duration-200", {
-							"rotate-180": brickOpen(),
-						})}
-					/>
-				</Tooltip>
-			</div>
-			{/* Body */}
+				controls={contentId()}
+				brick={props.brick}
+				config={config()}
+				collectionKey={props.collectionKey}
+				errors={fieldErrors()}
+				errorCount={errorCount()}
+				open={disclosure.open()}
+				onToggle={disclosure.toggle}
+			/>
 			<BrickBody
 				brickConfig={config()}
-				id={`fixed-brick-content-${props.brick.key}`}
-				open={brickOpen()}
+				id={contentId()}
+				open={disclosure.open()}
 				brick={props.brick}
 				brickIndex={brickIndex()}
 				configFields={config()?.fields || []}
@@ -196,10 +141,6 @@ const FixedBrickRow: Component<FixedBrickRowProps> = (props) => {
 				missingFieldColumns={missingFieldColumns()}
 				collectionKey={props.collectionKey}
 				documentId={props.documentId}
-				options={{
-					padding: "24",
-					bleedTop: true,
-				}}
 			/>
 		</li>
 	);

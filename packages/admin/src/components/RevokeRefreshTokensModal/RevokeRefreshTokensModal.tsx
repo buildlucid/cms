@@ -30,6 +30,7 @@ const RevokeRefreshTokensModal: Component<RevokeRefreshTokensProps> = (
 			onOpenChange={props.state.setOpen}
 			title={T()("modals.users.revoke.sessions.title")}
 			description={T()("modals.users.revoke.sessions.description")}
+			confirmLabel={T()("common.logout.everywhere")}
 			loading={revokeRefreshTokens.action.isPending}
 			error={revokeRefreshTokens.errors()?.message}
 			onConfirm={() => {

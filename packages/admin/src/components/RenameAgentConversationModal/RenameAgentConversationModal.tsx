@@ -7,10 +7,8 @@ import {
 	createSignal,
 	Show,
 } from "solid-js";
-import AiDraftReviewPill from "@/components/AiDraftReviewPill/AiDraftReviewPill";
-import AiIconButton from "@/components/AiIconButton/AiIconButton";
+import AiFieldAction from "@/components/AiFieldAction/AiFieldAction";
 import Button from "@/components/Button/Button";
-import ErrorMessage from "@/components/ErrorMessage/ErrorMessage";
 import Input from "@/components/Input/Input";
 import Modal from "@/components/Modal/Modal";
 import useSuperKeyHeld from "@/hooks/useSuperKeyHeld/useSuperKeyHeld";
@@ -107,49 +105,41 @@ const RenameAgentConversationModal: Component<{
 						label={T()("common.title")}
 						labelEnd={
 							<Show when={generateEnabled()}>
-								<div class="relative">
-									<AiIconButton
-										label={T()("modals.agent.conversation.rename.generate")}
-										tooltip={T()(
-											"modals.agent.conversation.rename.generate.tooltip",
-										)}
-										loading={generate.action.isPending}
-										quickActionActive={superKeyHeld() && canGenerate()}
-										quickActionOnHover={canGenerate()}
-										disabled={!canGenerate()}
-										onClick={() => {
-											const id = props.conversation()?.id;
-											if (id) {
-												generate.action.mutate({
-													id,
-													openingId,
-													originalTitle: title(),
-												});
-											}
-										}}
-									/>
-									<Show when={originalTitle() !== undefined}>
-										<AiDraftReviewPill
-											label={T()(
-												"modals.agent.conversation.rename.review.label",
-											)}
-											onAccept={() => setOriginalTitle(undefined)}
-											onReject={() => {
-												setTitle(originalTitle() ?? "");
-												setOriginalTitle(undefined);
-											}}
-										/>
-									</Show>
-								</div>
+								<AiFieldAction
+									label={T()("modals.agent.conversation.rename.generate")}
+									tooltip={T()(
+										"modals.agent.conversation.rename.generate.tooltip",
+									)}
+									loading={generate.action.isPending}
+									quickActionActive={superKeyHeld() && canGenerate()}
+									quickActionOnHover={canGenerate()}
+									disabled={!canGenerate()}
+									onGenerate={() => {
+										const id = props.conversation()?.id;
+										if (id) {
+											generate.action.mutate({
+												id,
+												openingId,
+												originalTitle: title(),
+											});
+										}
+									}}
+									reviewing={originalTitle() !== undefined}
+									onAccept={() => setOriginalTitle(undefined)}
+									onReject={() => {
+										setTitle(originalTitle() ?? "");
+										setOriginalTitle(undefined);
+									}}
+								/>
 							</Show>
 						}
 						disabled={generate.action.isPending}
 						errors={getBodyError("title", update.errors)}
 					/>
 				</Modal.Body>
-				<Modal.Footer>
-					<ErrorMessage theme="basic" message={update.errors()?.message} />
-					<ErrorMessage theme="basic" message={generate.errors()?.message} />
+				<Modal.Footer
+					error={update.errors()?.message ?? generate.errors()?.message}
+				>
 					<Modal.Actions>
 						<Button
 							variant="outline"

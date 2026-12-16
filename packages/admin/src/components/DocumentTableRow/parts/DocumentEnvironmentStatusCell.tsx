@@ -1,6 +1,5 @@
 import type { InternalCollectionDocument } from "@types";
 import { type Component, createMemo } from "solid-js";
-import StatusIndicator from "@/components/StatusIndicator/StatusIndicator";
 import Table from "@/components/Table/Table";
 import {
 	documentEnvironmentStatusVariants,
@@ -25,16 +24,12 @@ const DocumentEnvironmentStatusCell: Component<{
 	// ----------------------------------
 	// Render
 	return (
-		<Table.Cell column={props.column} minWidth={140}>
-			<div class="flex items-center gap-2 whitespace-nowrap">
-				<StatusIndicator
-					variant={documentEnvironmentStatusVariants[status()]}
-				/>
-				<span class="text-sm text-subtitle">
-					{getDocumentEnvironmentStatusLabel(status())}
-				</span>
-			</div>
-		</Table.Cell>
+		<Table.Pill
+			column={props.column}
+			dot
+			variant={documentEnvironmentStatusVariants[status()]}
+			text={getDocumentEnvironmentStatusLabel(status())}
+		/>
 	);
 };
 

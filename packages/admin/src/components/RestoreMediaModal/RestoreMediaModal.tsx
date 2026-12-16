@@ -5,6 +5,7 @@ import T from "@/translations";
 
 interface RestoreMediaProps {
 	id: Accessor<number | undefined>;
+	onSuccess?: (_ids: number[]) => void;
 	state: {
 		open: boolean;
 		setOpen: (_open: boolean) => void;
@@ -15,7 +16,8 @@ const RestoreMediaModal: Component<RestoreMediaProps> = (props) => {
 	// ----------------------------------------
 	// Mutations
 	const restoreMedia = api.media.useRestore({
-		onSuccess: () => {
+		onSuccess: (ids) => {
+			props.onSuccess?.(ids);
 			props.state.setOpen(false);
 		},
 	});
@@ -28,6 +30,7 @@ const RestoreMediaModal: Component<RestoreMediaProps> = (props) => {
 			onOpenChange={props.state.setOpen}
 			title={T()("modals.common.restore.media.title")}
 			description={T()("modals.common.restore.media.description")}
+			confirmLabel={T()("common.restore")}
 			confirmVariant="primary"
 			loading={restoreMedia.action.isPending}
 			error={restoreMedia.errors()?.message}

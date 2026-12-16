@@ -96,7 +96,7 @@ const CheckboxGroupRow: Component<CheckboxGroupRowProps> = (props) => {
 			<div
 				class={classnames("flex items-center gap-3", {
 					"px-4": props.padding !== "md",
-					"px-5": props.padding === "md",
+					"px-4 @xl/settings:px-5": props.padding === "md",
 				})}
 			>
 				<Checkbox
@@ -109,31 +109,43 @@ const CheckboxGroupRow: Component<CheckboxGroupRowProps> = (props) => {
 				/>
 				<button
 					type="button"
-					class={classnames("flex min-w-0 grow items-center gap-3 text-left", {
-						"py-3": props.padding !== "md",
-						"py-4": props.padding === "md",
-					})}
+					class={classnames(
+						"-mx-1.5 flex min-w-0 grow items-center gap-3 rounded-md px-1.5 text-start transition-colors focus-ring-inset enabled:hover:bg-card-hover",
+						{
+							"py-3": props.padding !== "md",
+							"py-3.5 @xl/settings:py-4": props.padding === "md",
+						},
+					)}
 					aria-expanded={isOpen() ? "true" : "false"}
 					disabled={props.forceOpen}
 					onClick={() => setOpen((open) => !open)}
 				>
-					<span class="min-w-0 grow truncate text-sm text-title">
+					<span
+						id={`${props.id}-name`}
+						class="min-w-0 grow text-sm text-title wrap-anywhere"
+					>
 						{props.name}
 					</span>
 					<span class="shrink-0 text-xs text-muted">{summary()}</span>
-					<TbOutlineChevronDown
-						size={10}
-						class={classnames("shrink-0 text-muted transition-transform", {
-							"rotate-180": isOpen(),
-						})}
-					/>
+					<Show when={!props.forceOpen}>
+						<TbOutlineChevronDown
+							aria-hidden="true"
+							size={12}
+							class={classnames("shrink-0 text-icon", {
+								"rotate-180": isOpen(),
+							})}
+						/>
+					</Show>
 				</button>
 			</div>
 			<Show when={isOpen()}>
 				<div
-					class={classnames("pt-1 pb-4 animate-rise-in", {
+					role="group"
+					aria-labelledby={`${props.id}-name`}
+					class={classnames("@container/grants pt-1 pb-4", {
 						"px-4 ps-12": props.padding !== "md",
-						"px-5 ps-13": props.padding === "md",
+						"px-4 ps-12 @xl/settings:px-5 @xl/settings:ps-13":
+							props.padding === "md",
 					})}
 				>
 					<Show when={props.description}>
@@ -142,7 +154,7 @@ const CheckboxGroupRow: Component<CheckboxGroupRowProps> = (props) => {
 						)}
 					</Show>
 					<Show when={props.items.length > 0}>
-						<div class="grid gap-x-4 gap-y-2.5 sm:grid-cols-2">
+						<div class="grid gap-x-4 gap-y-2 pointer-coarse:gap-y-4 @sm/grants:grid-cols-2">
 							<For each={props.items}>{itemCheckbox}</For>
 						</div>
 					</Show>
@@ -154,12 +166,12 @@ const CheckboxGroupRow: Component<CheckboxGroupRowProps> = (props) => {
 								})}
 							>
 								<legend class="mb-2.5 flex w-full items-center gap-3">
-									<span class="shrink-0 text-xs font-medium text-subtitle">
+									<span class="min-w-0 text-xs font-medium text-subtitle wrap-anywhere">
 										{subgroup.label}
 									</span>
 									<span aria-hidden="true" class="h-px grow bg-border" />
 								</legend>
-								<div class="grid gap-x-4 gap-y-2.5 sm:grid-cols-2">
+								<div class="grid gap-x-4 gap-y-2 pointer-coarse:gap-y-4 @sm/grants:grid-cols-2">
 									<For each={subgroup.items}>{itemCheckbox}</For>
 								</div>
 							</fieldset>

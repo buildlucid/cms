@@ -8,6 +8,7 @@ import {
 } from "solid-icons/tb";
 import { type Component, Show } from "solid-js";
 import Button from "@/components/Button/Button";
+import StatusIndicator from "@/components/StatusIndicator/StatusIndicator";
 import T from "@/translations";
 
 const AgentInteractionBar: Component<{
@@ -29,10 +30,7 @@ const AgentInteractionBar: Component<{
 				props.class,
 			)}
 		>
-			<span
-				aria-hidden="true"
-				class="mt-2.25 size-1.5 shrink-0 rounded-full bg-primary"
-			/>
+			<StatusIndicator size="xs" variant="primary" class="mt-2.25" />
 			<div id={props.id} class="min-w-0 grow text-sm leading-6 text-subtitle">
 				{props.title}
 			</div>

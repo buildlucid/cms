@@ -12,7 +12,7 @@ import helpers from "@/utils/helpers";
 /** Maps stage colors from collection config to pill variants. */
 const stageVariants: Record<WorkflowStageColor, PillVariant> = {
 	gray: "neutral",
-	red: "danger",
+	red: "danger-subtle",
 	yellow: "yellow-subtle",
 	green: "green-subtle",
 	blue: "blue-subtle",
@@ -46,6 +46,7 @@ const WorkflowStageCell: Component<{
 	return (
 		<Table.Pill
 			column={props.column}
+			dot
 			text={label()}
 			variant={stageVariants[color()]}
 		/>

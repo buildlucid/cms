@@ -1,11 +1,19 @@
 import classNames from "classnames";
-import { type Component, createMemo, createSignal, onSettled } from "solid-js";
+import {
+	type Component,
+	createMemo,
+	createSignal,
+	onSettled,
+	Show,
+} from "solid-js";
+import MissingValue from "@/components/MissingValue/MissingValue";
 import dateHelpers from "@/utils/date-helpers";
 
 export interface DateTextProps {
 	/** An ISO date string. Empty values show a dash. */
 	date?: string | null;
-	includeTime?: boolean;
+	/** Display local time alongside the date, or use `below` in a narrow column. */
+	includeTime?: boolean | "below";
 	/** Treats the value as a calendar date, without converting timezones. */
 	dateOnly?: boolean;
 	/** Shows how long ago it was, such as "6 minutes ago", and keeps it current. */
@@ -15,7 +23,7 @@ export interface DateTextProps {
 
 /**
  * A date formatted for the user's locale, with the full date and time on
- * hover.
+ * hover. Text size and wrapping follow the surrounding content.
  *
  * @example
  * ```tsx
@@ -37,10 +45,15 @@ const DateText: Component<DateTextProps> = (props) => {
 			return dateHelpers.formatRelativeDate(props.date, now());
 		}
 		return dateHelpers.formatDate(props.date, {
-			includeTime: props.includeTime,
+			includeTime: props.includeTime === true && !props.dateOnly,
 			localDateOnly: props.dateOnly,
 		});
 	});
+	const time = createMemo(() =>
+		props.includeTime === "below" && !props.relative && !props.dateOnly
+			? dateHelpers.formatTime(props.date)
+			: undefined,
+	);
 	const fullDate = createMemo(() => {
 		if (!props.date) return undefined;
 		return dateHelpers.formatFullDate(props.date, {
@@ -60,13 +73,26 @@ const DateText: Component<DateTextProps> = (props) => {
 	// ----------------------------------------
 	// Render
 	return (
-		<span
-			data-date-text
-			class={classNames("whitespace-nowrap text-sm", props.class)}
-			title={fullDate()}
+		<Show
+			when={props.date}
+			fallback={
+				<span data-date-text class={props.class}>
+					<MissingValue />
+				</span>
+			}
 		>
-			{date() || "-"}
-		</span>
+			<time
+				datetime={props.date ?? undefined}
+				data-date-text
+				class={classNames("tabular-nums", props.class)}
+				title={fullDate()}
+			>
+				{date()}
+				<Show when={time()}>
+					{(time) => <span class="block text-xs text-muted"> {time()}</span>}
+				</Show>
+			</time>
+		</Show>
 	);
 };
 

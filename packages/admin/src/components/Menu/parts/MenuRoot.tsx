@@ -3,6 +3,8 @@ import type { JSX } from "@solidjs/web";
 import type { Component } from "solid-js";
 
 export type MenuPlacement =
+	| "left-start"
+	| "right-start"
 	| "top"
 	| "top-start"
 	| "top-end"
@@ -14,6 +16,8 @@ export interface MenuRootProps {
 	/** Controls the open state. */
 	open?: boolean;
 	onOpenChange?: (_open: boolean) => void;
+	/** Blocks interaction outside the menu while open. @default false */
+	modal?: boolean;
 	/** @default "bottom-start" */
 	placement?: MenuPlacement;
 	/** Space between the trigger and the menu, in pixels. @default 8 */
@@ -49,6 +53,7 @@ const MenuRoot: Component<MenuRootProps> = (props) => {
 	return (
 		<KobalteMenu
 			open={props.open}
+			modal={props.modal ?? false}
 			onOpenChange={props.onOpenChange}
 			placement={props.placement ?? "bottom-start"}
 			gutter={props.gutter ?? 8}

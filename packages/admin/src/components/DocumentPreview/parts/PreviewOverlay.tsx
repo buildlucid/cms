@@ -107,6 +107,7 @@ export const PreviewOverlay: Component<{
 	let itemHandle: HTMLDivElement | undefined;
 	let addItem: HTMLButtonElement | undefined;
 	const leaveTimers = new Map<keyof Held, number>();
+	const [removal, setRemoval] = createSignal<{ name: string; step: number }>();
 	const [held, setHeld] = createSignal<Held>(nothingHeld);
 	const [menu, setMenu] = createSignal<Kind | null>(null);
 	const [picker, setPicker] = createSignal<{
@@ -295,15 +296,7 @@ export const PreviewOverlay: Component<{
 		const step = props.onChange(block.target, { action: "remove" });
 		if (step === null) return;
 		setHeld((previous) => ({ ...previous, [kind]: null }));
-		spawnToast({
-			title: T()("preview.edit.removed", { name }),
-			status: "success",
-			action: {
-				label: T()("preview.edit.undo"),
-				icon: "restore",
-				onClick: () => props.onUndo(step),
-			},
-		});
+		setRemoval({ name, step });
 	};
 	const dragTo = (point: { x: number; y: number }) => {
 		const current = drag();
@@ -330,6 +323,28 @@ export const PreviewOverlay: Component<{
 
 	// ----------------------------------------
 	// Effects
+	//* A removal's Undo is only valid until the next edit. Dismiss it when that changes or the preview closes.
+	createEffect(
+		() => {
+			const current = removal();
+			return current?.step === brickStore.get.editRevision
+				? current
+				: undefined;
+		},
+		(current) => {
+			if (!current) return;
+			const { name, step } = current;
+			return spawnToast({
+				title: T()("preview.edit.removed", { name }),
+				status: "success",
+				action: {
+					label: T()("preview.edit.undo"),
+					icon: "restore",
+					onClick: () => props.onUndo(step),
+				},
+			});
+		},
+	);
 	createEffect(
 		() => props.hover,
 		(hover) => {

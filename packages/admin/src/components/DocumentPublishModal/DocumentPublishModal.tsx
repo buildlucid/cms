@@ -9,7 +9,6 @@ import {
 	untrack,
 } from "solid-js";
 import Button from "@/components/Button/Button";
-import ErrorMessage from "@/components/ErrorMessage/ErrorMessage";
 import Modal from "@/components/Modal/Modal";
 import RequestCreateFields from "@/components/RequestCreateFields/RequestCreateFields";
 import RequestSelectDrawer from "@/components/RequestSelectDrawer/RequestSelectDrawer";
@@ -241,8 +240,7 @@ const DocumentPublishModal: Component<{
 						</div>
 					</Modal.Body>
 				</Show>
-				<Modal.Footer>
-					<ErrorMessage theme="basic" message={error()} />
+				<Modal.Footer error={error()}>
 					<Modal.Actions>
 						<Button variant="outline" onClick={() => props.setOpen(false)}>
 							{T()("common.cancel")}

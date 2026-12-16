@@ -8,6 +8,8 @@ import {
 	Show,
 } from "solid-js";
 import AgentPanel from "@/components/AgentPanel/AgentPanel";
+import Button from "@/components/Button/Button";
+import ErrorState from "@/components/ErrorState/ErrorState";
 import FullPageLoading from "@/components/FullPageLoading/FullPageLoading";
 import { Navigation } from "@/components/Navigation/Navigation";
 import PageLayout from "@/components/PageLayout/PageLayout";
@@ -15,7 +17,6 @@ import ShortcutFeedback from "@/components/ShortcutFeedback/ShortcutFeedback";
 import ShortcutsModal from "@/components/ShortcutsModal/ShortcutsModal";
 import constants from "@/constants";
 import { AgentSessionProvider } from "@/hooks/useAgentSession/useAgentSession";
-import { useInterfaceDirection } from "@/hooks/useInterfaceDirection/useInterfaceDirection";
 import { useMediaQuery } from "@/hooks/useMediaQuery/useMediaQuery";
 import useGetConnectionStatus from "@/services/api/connection/useGetStatus";
 import useGetLocales from "@/services/api/locales/useGetMultiple";
@@ -23,6 +24,7 @@ import useGetSettings from "@/services/api/settings/useGetSettings";
 import aiModalsStore from "@/store/aiModalsStore/aiModalsStore";
 import navigationStore from "@/store/navigationStore/navigationStore";
 import siteStore from "@/store/siteStore/siteStore";
+import T from "@/translations";
 import lazyPage, { LazyPageFallback } from "@/utils/lazy-page";
 
 const MediaAltGenerationModal = lazyPage(
@@ -37,10 +39,9 @@ const NavigationShell: Component<{
 }> = (props) => {
 	// ----------------------------------
 	// Hooks
-	const interfaceDirection = useInterfaceDirection();
 	const desktop = useMediaQuery("(width >= 48rem)");
-	const reducedMotion = useMediaQuery("(prefers-reduced-motion: reduce)");
-	let mainRef: HTMLElement | undefined;
+	const [synced, setSynced] = createSignal(false);
+	let main!: HTMLElement;
 
 	// ----------------------------------
 	// Mutations & Queries
@@ -67,10 +68,13 @@ const NavigationShell: Component<{
 		return locales.isLoading || connection.isLoading || settings.isLoading;
 	});
 	//* pages render once the stores are filled, so guards such as the agent's see real values
-	const [synced, setSynced] = createSignal(false);
-	const isSuccess = createMemo(() => {
-		return locales.isSuccess && connection.isSuccess && settings.isSuccess;
-	});
+	const loaded = createMemo(
+		() =>
+			locales.data !== undefined &&
+			connection.data !== undefined &&
+			settings.data !== undefined,
+	);
+	const ready = () => loaded() && synced();
 	//* Mount AI modals on first open and keep them mounted for close animations.
 	const altGenerationOpened = createMemo<boolean>(
 		(was = false) => was || aiModalsStore.isOpen("mediaAltGeneration"),
@@ -79,14 +83,22 @@ const NavigationShell: Component<{
 		(was = false) => was || aiModalsStore.isOpen("mediaGeneration"),
 	);
 
-	// ------------------------------------------------------
+	// ----------------------------------------
+	// Functions
+	const retry = () => {
+		for (const query of [locales, connection, settings]) {
+			if (query.data === undefined) void query.refetch();
+		}
+	};
+
+	// ----------------------------------------
 	// Effects
 	createEffect(
 		() => ({
-			connection: connection.isSuccess
+			connection: connection.data
 				? { status: connection.data.data }
 				: undefined,
-			settings: settings.isSuccess
+			settings: settings.data
 				? { ai: settings.data.data.ai, site: settings.data.data.site }
 				: undefined,
 		}),
@@ -103,54 +115,60 @@ const NavigationShell: Component<{
 			if (loaded.connection && loaded.settings) setSynced(true);
 		},
 	);
-	//* the sidebar's column opens or closes in one step, so the content slides that distance back into place rather than reflowing every frame
-	createEffect(
-		() => navigationStore.get.tucked,
-		(tucked) => {
-			if (!mainRef || !desktop() || reducedMotion()) return;
-			//* Match the sidebar width and easing.
-			const theme = getComputedStyle(document.documentElement);
-			const width = theme.getPropertyValue("--spacing-sidebar").trim();
-			if (!width) return;
-
-			const direction = tucked === interfaceDirection.isLtr() ? 1 : -1;
-			mainRef.animate(
-				[
-					{ translate: `calc(${width} * ${direction}) 0` },
-					{ translate: "0 0" },
-				],
-				{
-					duration: 300,
-					easing: theme.getPropertyValue("--ease-emphasized").trim() || "ease",
-				},
-			);
-		},
-		{ defer: true },
-	);
 
 	// ------------------------------------------------------
 	// Render
 	return (
-		<Show when={isLoading() || isSuccess()}>
+		<Show
+			when={isLoading() || loaded()}
+			fallback={
+				<main class="flex min-h-dvh items-center justify-center">
+					<ErrorState
+						headingLevel={1}
+						title={T()("navigation.load.failed")}
+						description={T()("navigation.load.retry")}
+						actions={
+							<Button size="sm" onClick={retry}>
+								{T()("common.try.again")}
+							</Button>
+						}
+					/>
+				</main>
+			}
+		>
 			<AgentSessionProvider>
-				<div class="grid grid-cols-1 md:grid-cols-main-layout min-h-full relative">
-					<Navigation />
+				<div
+					class={classNames(
+						"relative grid min-h-full grid-cols-1 md:grid-cols-main-layout",
+						{
+							"[--spacing-navigation:var(--spacing-rail)]":
+								navigationStore.collapsed(),
+						},
+					)}
+				>
+					<a
+						href="#main"
+						class="fixed start-4 top-4 z-50 -translate-y-[200%] rounded-md bg-secondary px-4 py-2 text-sm font-medium text-secondary-foreground focus-ring hover:text-secondary-foreground focus:translate-y-0"
+						onClick={(event) => {
+							event.preventDefault();
+							main.focus();
+							main
+								.querySelector("h1:not(.sr-only)")
+								?.scrollIntoView({ block: "nearest" });
+						}}
+					>
+						{T()("navigation.skip")}
+					</a>
+					<Navigation desktop={desktop()} />
 					<main
-						ref={mainRef}
-						class={classNames(
-							"relative flex flex-col md:mt-4 px-4 md:px-0 w-full min-w-0",
-							navigationStore.get.tucked
-								? "md:px-2 md:min-w-[calc(100vw-var(--spacing-agent-panel)-(--spacing(4)))]"
-								: {
-										"md:pr-4": interfaceDirection.isLtr(),
-										"md:pl-4": interfaceDirection.isRtl(),
-										"md:min-w-[calc(100vw-var(--spacing-sidebar)-var(--spacing-agent-panel)-(--spacing(4)))]": true,
-									},
-						)}
+						id="main"
+						ref={main}
+						tabindex={-1}
+						class="relative mt-2 flex w-full min-w-0 flex-col px-2 pb-mobile-nav focus-ring-inset md:mt-4 md:min-w-[calc(100vw-var(--spacing-navigation)-var(--spacing-agent-panel)-(--spacing(4)))] md:ps-0 md:pe-4 md:pb-0"
 						aria-busy={isLoading() ? "true" : undefined}
 					>
 						<Show
-							when={isSuccess() && synced()}
+							when={ready()}
 							fallback={
 								<PageLayout.Root>
 									<PageLayout.Body>
@@ -167,7 +185,7 @@ const NavigationShell: Component<{
 							<FullPageLoading />
 						</Show>
 					</main>
-					<Show when={isSuccess() && synced()}>
+					<Show when={ready()}>
 						<AgentPanel />
 						<Show when={altGenerationOpened()}>
 							<MediaAltGenerationModal />

@@ -68,7 +68,7 @@ const AgentRoutineRequest: Component<{
 					</Show>
 					<TbOutlineChevronRight
 						size={9}
-						class={classnames("shrink-0 text-muted transition-transform", {
+						class={classnames("shrink-0 text-muted", {
 							"rotate-90": open(),
 						})}
 					/>

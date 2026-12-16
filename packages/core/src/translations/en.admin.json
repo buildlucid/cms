@@ -1,5 +1,5 @@
 {
-	"core.permissions.update.jobs": "Update Schedules",
+	"core.permissions.update.jobs": "Update schedules",
 	"core.permissions.deploys.read": "View",
 	"core.permissions.deploys.read.description": "See the deploy, its status and its runs.",
 	"core.permissions.deploys.run": "Run",

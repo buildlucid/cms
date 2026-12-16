@@ -82,6 +82,7 @@ const AiCreditsSummary: Component = () => {
 	//* what's left as text, with how much is used as a bar
 	const meter = (
 		credits: AiCreditSource,
+		label: string,
 		variant: ProgressBarVariant = "neutral",
 	) => (
 		<div class="w-full md:w-48">
@@ -92,6 +93,7 @@ const AiCreditsSummary: Component = () => {
 				})}
 			</p>
 			<ProgressBar
+				aria-label={label}
 				class="mt-1.5"
 				size="sm"
 				value={getCreditsPercentUsed(credits)}
@@ -144,13 +146,15 @@ const AiCreditsSummary: Component = () => {
 							<p class="text-sm">{T()("ai.credits.available")}</p>
 							<p class="mt-0.5 flex items-baseline gap-1.5 text-2xl text-title tabular-nums">
 								{formatAiCreditAmount(current().available)}
-								<span class="text-sm text-muted">{T()("ai.credits.unit")}</span>
+								<span class="text-sm text-muted">
+									{T()("ai.credits.unit", { count: current().available })}
+								</span>
 							</p>
 							<Show when={sources().length > 0}>
 								{/* the legend below carries the values, so the bar is decorative */}
 								<div
 									aria-hidden="true"
-									class="mt-3 flex h-1.5 w-full gap-0.5 overflow-hidden rounded-full bg-input"
+									class="mt-3 flex h-1.5 w-full gap-0.5 overflow-hidden rounded-full bg-border"
 								>
 									<For each={sources()}>
 										{(row) => (
@@ -169,10 +173,12 @@ const AiCreditsSummary: Component = () => {
 									<For each={sources()}>
 										{(row) => (
 											<div class="flex items-center gap-2 text-xs">
-												<span
-													class={classnames("size-2 rounded-full", row.color)}
-												/>
-												<dt>{row.label}</dt>
+												<dt class="flex items-center gap-2">
+													<span
+														class={classnames("size-2 rounded-full", row.color)}
+													/>
+													{row.label}
+												</dt>
 												<dd class="font-medium text-title tabular-nums">
 													{formatAiCreditAmount(row.source.remaining)}
 												</dd>
@@ -193,7 +199,7 @@ const AiCreditsSummary: Component = () => {
 									<InfoRow.Item
 										title={row.label}
 										description={row.hint}
-										actions={meter(row.source)}
+										actions={meter(row.source, row.label)}
 									/>
 								)}
 							</For>
@@ -218,6 +224,7 @@ const AiCreditsSummary: Component = () => {
 												used: cap().used,
 												remaining: cap().remaining,
 											},
+											T()("ai.credits.connection.cap"),
 											capPercentUsed() >= aiCreditsWarningPercent
 												? "warning"
 												: "neutral",

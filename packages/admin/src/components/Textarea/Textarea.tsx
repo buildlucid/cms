@@ -3,6 +3,7 @@ import type { ErrorResult, FieldError } from "@types";
 import classnames from "classnames";
 import { type Component, omit, Show } from "solid-js";
 import Field from "@/components/Field/Field";
+import { fieldFeedback } from "@/components/Field/utils/field-feedback";
 
 export interface TextareaProps extends Omit<
 	JSX.TextareaHTMLAttributes<HTMLTextAreaElement>,
@@ -76,11 +77,9 @@ const Textarea: Component<TextareaProps> = (props) => {
 			errors={props.errors}
 			class={props.class}
 		>
-			<Show when={props.label !== undefined || props.labelEnd !== undefined}>
-				<Field.Label start={props.labelStart} end={props.labelEnd}>
-					{props.label}
-				</Field.Label>
-			</Show>
+			<Field.Label start={props.labelStart} end={props.labelEnd}>
+				{props.label}
+			</Field.Label>
 			<textarea
 				{...rest}
 				data-textarea-control
@@ -89,12 +88,10 @@ const Textarea: Component<TextareaProps> = (props) => {
 				value={props.value}
 				rows={rest.rows ?? 6}
 				class={classnames(
-					"focus-field text-sm text-subtitle w-full block placeholder:text-muted disabled:cursor-not-allowed disabled:opacity-50 bg-input border border-border rounded-md px-2.5 py-2 transition-colors",
+					"field-control block px-2.5 py-2",
 					props.resize ? "resize-y" : "resize-none",
 				)}
-				aria-describedby={
-					props.description ? `${props.id}-description` : undefined
-				}
+				{...fieldFeedback(props)}
 				onInput={(event) => props.onChange(event.currentTarget.value)}
 			/>
 			<Field.Error />

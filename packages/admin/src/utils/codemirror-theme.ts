@@ -18,6 +18,7 @@ const ui = {
 	gutter: "var(--lucid-code-toolbar)",
 	muted: "var(--lucid-muted)",
 	primary: "var(--lucid-primary)",
+	primaryText: "var(--lucid-primary-text)",
 	primaryLow: "var(--lucid-primary-low)",
 	primaryLowForeground: "var(--lucid-primary-low-foreground)",
 	primaryMedium: "var(--lucid-primary-medium)",
@@ -39,24 +40,24 @@ type SyntaxPalette = {
 
 const syntaxPalettes: Record<ResolvedTheme, SyntaxPalette> = {
 	light: {
-		comment: "#6B7280",
+		comment: "#606a76",
 		function: "#1D4ED8",
 		keyword: "#7E22CE",
 		markup: "#B42318",
 		number: "#0369A1",
 		operator: "#52525B",
-		punctuation: "#71717A",
+		punctuation: "#62626a",
 		special: "#9A3412",
-		type: "#A16207",
+		type: "#8b5009",
 	},
 	dark: {
-		comment: "#6E6E6E",
+		comment: "#a4a4ad",
 		function: "#82B4FF",
 		keyword: "#B18CFF",
 		markup: "#F98A8A",
 		number: "#7EC8E3",
-		operator: "#8A8A8A",
-		punctuation: "#888888",
+		operator: "#a9a9ad",
+		punctuation: "#9b9da3",
 		special: "#FF9E64",
 		type: "#FFC777",
 	},
@@ -67,19 +68,11 @@ const createEditorTheme = (theme: ResolvedTheme) =>
 		{
 			"&": {
 				backgroundColor: ui.background,
-				border: `1px solid ${ui.border}`,
-				borderRadius: "6px",
 				color: ui.foreground,
 				fontSize: "13px",
 				maxHeight: EDITOR_MAX_HEIGHT,
-				transition: "border-color 200ms, background-color 200ms",
 			},
-			"&.cm-focused": {
-				borderColor: ui.primary,
-				outline: "none",
-			},
-			"&.cm-json-invalid": { borderColor: ui.danger },
-			"&.cm-json-invalid.cm-focused": { borderColor: ui.danger },
+			"&.cm-focused": { outline: "none" },
 			".cm-activeLine": { backgroundColor: ui.activeLine },
 			".cm-activeLineGutter": {
 				backgroundColor: ui.activeLineGutter,
@@ -101,7 +94,7 @@ const createEditorTheme = (theme: ResolvedTheme) =>
 			".cm-gutters": {
 				backgroundColor: ui.gutter,
 				border: "none",
-				borderRadius: "6px 0 0 6px",
+
 				color: ui.muted,
 			},
 			".cm-lint-marker-error": { content: "none" },
@@ -162,7 +155,7 @@ const createEditorTheme = (theme: ResolvedTheme) =>
 const createHighlighting = (palette: SyntaxPalette) =>
 	syntaxHighlighting(
 		HighlightStyle.define([
-			{ tag: tags.string, color: ui.primary },
+			{ tag: tags.string, color: ui.primaryText },
 			{
 				tag: [tags.special(tags.string), tags.regexp],
 				color: palette.special,
@@ -201,7 +194,7 @@ const createHighlighting = (palette: SyntaxPalette) =>
 			{ tag: [tags.labelName, tags.macroName], color: palette.type },
 			{ tag: tags.tagName, color: palette.markup },
 			{ tag: tags.attributeName, color: palette.type },
-			{ tag: tags.attributeValue, color: ui.primary },
+			{ tag: tags.attributeValue, color: ui.primaryText },
 			{ tag: tags.angleBracket, color: palette.punctuation },
 			{ tag: tags.heading, color: ui.foreground, fontWeight: "bold" },
 			{ tag: tags.emphasis, fontStyle: "italic" },
@@ -213,7 +206,7 @@ const createHighlighting = (palette: SyntaxPalette) =>
 				textDecoration: "underline",
 			},
 			{ tag: tags.url, color: palette.number },
-			{ tag: tags.monospace, color: ui.primary },
+			{ tag: tags.monospace, color: ui.primaryText },
 			{ tag: tags.contentSeparator, color: palette.punctuation },
 			{
 				tag: [tags.comment, tags.lineComment, tags.blockComment],

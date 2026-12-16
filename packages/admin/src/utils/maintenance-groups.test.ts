@@ -1,7 +1,7 @@
 import { expect, it } from "vitest";
 import { groupMaintenanceTiles } from "./maintenance-groups";
 
-it("orders Clear and Rebuild first, other groups by first appearance, and Remove last", () => {
+it("orders Clear and rebuild first, other groups by first appearance, and Remove last", () => {
 	const groups = groupMaintenanceTiles([
 		{ key: "share-links", group: "remove" },
 		{ key: "reindex", group: { key: "search", label: "Search" } },

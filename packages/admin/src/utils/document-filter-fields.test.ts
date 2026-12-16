@@ -353,7 +353,7 @@ describe("documentFilterPanelFields", () => {
 			expect.arrayContaining([
 				{
 					key: "envStatus.production",
-					label: "Production Status",
+					label: "Production status",
 					type: "select",
 					options: [
 						{ value: "unpublished", label: "Unpublished" },
@@ -395,19 +395,19 @@ describe("documentFilterPanelFields", () => {
 				{ key: "fields.title", label: "Title", type: "text" },
 				{
 					key: "workflowStage",
-					label: "Workflow Stage",
+					label: "Workflow stage",
 					type: "select",
 					options: [{ value: "draft", label: "Draft" }],
 				},
 				{
 					key: "workflowAssignee",
-					label: "Assigned To",
+					label: "Assigned to",
 					type: "user",
 				},
-				{ key: "createdBy", label: "Created By", type: "user" },
-				{ key: "updatedBy", label: "Updated By", type: "user" },
-				{ key: "createdAt", label: "Created At", type: "datetime" },
-				{ key: "updatedAt", label: "Updated At", type: "datetime" },
+				{ key: "createdBy", label: "Created by", type: "user" },
+				{ key: "updatedBy", label: "Updated by", type: "user" },
+				{ key: "createdAt", label: "Created at", type: "datetime" },
+				{ key: "updatedAt", label: "Updated at", type: "datetime" },
 			]),
 		);
 	});

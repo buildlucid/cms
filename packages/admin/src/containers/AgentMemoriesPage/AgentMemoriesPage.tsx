@@ -1,10 +1,13 @@
 import type { AgentMemory, AgentMemoryList, AgentMemoryScope } from "@types";
+import { TbOutlineNotebook } from "solid-icons/tb";
 import { type Component, createMemo, createSignal, For, Show } from "solid-js";
 import AgentMemoryTable from "@/components/AgentMemoryTable/AgentMemoryTable";
+import CardState from "@/components/CardState/CardState";
 import CreateMenu, {
 	type CreateMenuAction,
 } from "@/components/CreateMenu/CreateMenu";
 import DeleteAgentMemoryModal from "@/components/DeleteAgentMemoryModal/DeleteAgentMemoryModal";
+import EmptyState from "@/components/EmptyState/EmptyState";
 import PageLayout from "@/components/PageLayout/PageLayout";
 import QueryBoundary from "@/components/QueryBoundary/QueryBoundary";
 import SectionHeading from "@/components/SectionHeading/SectionHeading";
@@ -95,6 +98,7 @@ const AgentMemoriesPage: Component = () => {
 				<QueryBoundary
 					loading={memories.isLoading}
 					error={memories.isLoadingError}
+					onRetry={() => memories.refetch()}
 					empty={sections().length === 0}
 					loadingFallback={
 						<div class="flex flex-col gap-8">
@@ -110,7 +114,10 @@ const AgentMemoriesPage: Component = () => {
 						</div>
 					}
 					emptyFallback={
-						<p class="text-sm text-muted">{T()("agent.memories.disabled")}</p>
+						<EmptyState
+							icon={<TbOutlineNotebook />}
+							title={T()("agent.memories.disabled")}
+						/>
 					}
 					class="flex-1 h-full p-4 md:p-6"
 				>
@@ -129,23 +136,26 @@ const AgentMemoriesPage: Component = () => {
 											</span>
 										}
 									/>
-									<Show
-										when={section.list.memories.length > 0}
-										fallback={
-											<p class="rounded-lg border border-dashed border-border px-4 py-16 text-center text-sm text-muted">
-												{T()(`agent.memories.${section.scope}.empty`)}
-											</p>
-										}
-									>
-										<AgentMemoryTable
-											id={`agent.memories.${section.scope}`}
-											memories={section.list.memories}
-											editable={section.editable}
-											loading={memories.isLoading}
-											onEdit={openUpsert}
-											onDelete={openDelete}
-										/>
-									</Show>
+									<div class="overflow-hidden rounded-lg border border-line bg-card">
+										<Show
+											when={section.list.memories.length}
+											fallback={
+												<CardState
+													icon={<TbOutlineNotebook />}
+													title={T()(`agent.memories.${section.scope}.empty`)}
+												/>
+											}
+										>
+											<AgentMemoryTable
+												id={`agent.memories.${section.scope}`}
+												memories={section.list.memories}
+												editable={section.editable}
+												loading={memories.isLoading}
+												onEdit={openUpsert}
+												onDelete={openDelete}
+											/>
+										</Show>
+									</div>
 								</section>
 							)}
 						</For>

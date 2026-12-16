@@ -35,8 +35,7 @@ test.describe("sharing media", () => {
 			.fill("open-sesame-123");
 		await visitor.getByRole("button", { name: "Continue" }).click();
 
-		//* the preview has no alt text when the link has no name, so it is found by where it loads from
-		const image = visitor.locator('img[src*="/api/v1/share/"]');
+		const image = visitor.getByRole("img", { name: "Shared image" });
 		await expect(image).toBeVisible();
 		await expect
 			.poll(() =>

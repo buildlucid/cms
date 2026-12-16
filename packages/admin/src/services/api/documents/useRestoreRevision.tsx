@@ -42,9 +42,6 @@ const useRestoreRevision = (props: UseRestoreRevisionProps) => {
 						title: T()("toasts.common.restore.revision.title", {
 							name: props.getCollectionName(),
 						}),
-						message: T()("toasts.common.restore.revision.message", {
-							name: props.getCollectionName().toLowerCase(),
-						}),
 					}
 				: {
 						title: T()("toasts.document.propose.title"),

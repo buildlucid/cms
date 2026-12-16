@@ -1,6 +1,9 @@
-import { Dynamic } from "@solidjs/web";
 import classNames from "classnames";
-import type { Component } from "solid-js";
+import { type Component, Show } from "solid-js";
+import ExpandableText from "@/components/ExpandableText/ExpandableText";
+import MissingValue, {
+	hasDisplayValue,
+} from "@/components/MissingValue/MissingValue";
 import TableCell from "@/components/Table/parts/TableCell";
 
 export interface TableTextCellProps {
@@ -12,6 +15,8 @@ export interface TableTextCellProps {
 	 * @default 2
 	 */
 	maxLines?: 1 | 2 | 3 | 4;
+	/** Let readers expand clipped plain text that has no separate details view. */
+	expandable?: boolean;
 	href?: string;
 	width?: number;
 	/** Pass `false` to remove the default minimum width. */
@@ -25,6 +30,22 @@ const TableTextCell: Component<TableTextCellProps> = (props) => {
 	const maxLines = () => props.maxLines ?? 2;
 
 	// ----------------------------------
+	// Render helpers
+	const label = () => (
+		<span
+			class={classNames("text-sm wrap-anywhere", {
+				"line-clamp-1": maxLines() === 1,
+				"line-clamp-2": maxLines() === 2,
+				"line-clamp-3": maxLines() === 3,
+				"line-clamp-4": maxLines() === 4,
+			})}
+			title={props.text != null ? String(props.text) : undefined}
+		>
+			{props.text}
+		</span>
+	);
+
+	// ----------------------------------
 	// Render
 	return (
 		<TableCell
@@ -33,20 +54,25 @@ const TableTextCell: Component<TableTextCellProps> = (props) => {
 			minWidth={props.minWidth}
 			class={props.class}
 		>
-			<Dynamic
-				component={props.href ? "a" : "span"}
-				href={props.href}
-				class={classNames("text-sm", {
-					"hover:text-body": props.href !== undefined,
-					"line-clamp-1": maxLines() === 1,
-					"line-clamp-2": maxLines() === 2,
-					"line-clamp-3": maxLines() === 3,
-					"line-clamp-4": maxLines() === 4,
-				})}
-				title={String(props.text ?? "-")}
-			>
-				{props.text || "-"}
-			</Dynamic>
+			<Show when={hasDisplayValue(props.text)} fallback={<MissingValue />}>
+				<Show
+					when={props.href}
+					fallback={
+						<Show when={props.expandable} fallback={label()}>
+							<ExpandableText text={String(props.text)} lines={maxLines()} />
+						</Show>
+					}
+				>
+					{(href) => (
+						<a
+							href={href()}
+							class="flex min-h-6 min-w-0 items-center rounded-sm hover:text-title focus-ring pointer-coarse:min-h-8"
+						>
+							{label()}
+						</a>
+					)}
+				</Show>
+			</Show>
 		</TableCell>
 	);
 };

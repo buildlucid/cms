@@ -38,19 +38,19 @@ const AgentReferenceFile: Component<{
 	// Render
 	return (
 		<div
-			class="agent-reference-file group relative w-24 rounded-lg border border-border bg-card p-1 shadow-raised"
+			class="agent-reference-file group agent-attachment border-border"
 			style={{ "--agent-reference-tilt": tilt() }}
 			title={title()}
 		>
 			<span
 				class={[
-					"block h-14 overflow-hidden rounded-md transition-opacity",
+					"block h-14 overflow-hidden rounded-md transition-opacity short:size-7 short:shrink-0",
 					{ "opacity-50": props.readable === false },
 				]}
 			>
 				<AgentReferenceThumb reference={props.reference} />
 			</span>
-			<span class="flex items-center gap-1 px-0.5 pt-1">
+			<span class="flex items-center gap-1 px-0.5 pt-1 short:min-w-0 short:grow short:pt-0">
 				<span class="min-w-0 flex-1 truncate text-2xs text-title">
 					{label()}
 				</span>
@@ -79,7 +79,7 @@ const AgentReferenceFile: Component<{
 						label={T()("agent.references.remove", {
 							label: title(),
 						})}
-						class="start-1.5 top-1.5"
+						class="start-1.5 top-1.5 short:static short:shrink-0"
 						onRemove={() => remove()()}
 					/>
 				)}

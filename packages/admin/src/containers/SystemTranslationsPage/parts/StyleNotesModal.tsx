@@ -1,7 +1,6 @@
 import type { Locale } from "@types";
 import { type Component, createEffect, createSignal, untrack } from "solid-js";
 import Button from "@/components/Button/Button";
-import ErrorMessage from "@/components/ErrorMessage/ErrorMessage";
 import Modal from "@/components/Modal/Modal";
 import Textarea from "@/components/Textarea/Textarea";
 import api from "@/services/api";
@@ -29,6 +28,7 @@ const StyleNotesModal: Component<{
 
 	// ----------------------------------------
 	// Functions
+	const changed = () => instructions().trim() !== props.instructions.trim();
 	const localeName = () =>
 		props.locale ? getLocaleLabel(props.locale.code) : "";
 
@@ -52,7 +52,7 @@ const StyleNotesModal: Component<{
 				onSubmit={(event) => {
 					event.preventDefault();
 					const locale = props.locale;
-					if (!locale) return;
+					if (!locale || !changed() || update.action.isPending) return;
 					update.action.mutate({
 						locale: locale.code,
 						body: { instructions: instructions().trim() },
@@ -80,13 +80,16 @@ const StyleNotesModal: Component<{
 						errors={getBodyError("instructions", update.errors)}
 					/>
 				</Modal.Body>
-				<Modal.Footer>
-					<ErrorMessage theme="basic" message={update.errors()?.message} />
+				<Modal.Footer error={update.errors()?.message}>
 					<Modal.Actions>
 						<Button variant="outline" onClick={() => props.onOpenChange(false)}>
 							{T()("common.cancel")}
 						</Button>
-						<Button type="submit" loading={update.action.isPending}>
+						<Button
+							type="submit"
+							loading={update.action.isPending}
+							disabled={!changed()}
+						>
 							{T()("common.save")}
 						</Button>
 					</Modal.Actions>

@@ -15,6 +15,7 @@ export const confirmTwoFactorChallengeReq = (params: Params) => {
 		url: "/api/v1/auth/two-factor/confirm",
 		csrf: true,
 		method: "POST",
+		displayErrorToast: false,
 		body: params,
 	});
 };

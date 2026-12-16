@@ -52,6 +52,7 @@ const AgentConfirmationGroup: Component<{
 			fallback={<AgentWidgetRow widget={props.group.latest} />}
 		>
 			<AgentTranscriptRow
+				expandable
 				icon={<TbOutlineShieldHalf size={10} />}
 				label={
 					<>

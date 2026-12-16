@@ -1,7 +1,7 @@
-import { keepPreviousData } from "@tanstack/solid-query";
 import type { AgentRun, ResponseBody } from "@types";
 import { type Accessor, createMemo } from "solid-js";
 import { useQuery } from "@/hooks/useQuery/useQuery";
+import { keepPreviousRows } from "@/services/queries/keep-previous-rows";
 import { queryKeys } from "@/services/query-keys";
 import type { QueryHook } from "@/types/utils";
 import { isRunWorking } from "@/utils/agent-chat";
@@ -31,7 +31,7 @@ const useGetRoutineRuns = (
 				url: `/api/v1/agent/routines/${params.id()}/runs`,
 				query: queryParams(),
 			}),
-		placeholderData: keepPreviousData,
+		placeholderData: keepPreviousRows,
 		refetchInterval: (query) =>
 			query.state.data?.data.some((run) => isRunWorking(run.status))
 				? 5000

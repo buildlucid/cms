@@ -14,9 +14,8 @@ import Drawer from "@/components/Drawer/Drawer";
 import EmptyState from "@/components/EmptyState/EmptyState";
 import Link from "@/components/Link/Link";
 import Pagination from "@/components/Pagination/Pagination";
-import PerPageSelect from "@/components/PerPageSelect/PerPageSelect";
 import QueryBoundary from "@/components/QueryBoundary/QueryBoundary";
-import QuerySort from "@/components/QuerySort/QuerySort";
+import QueryToolbar from "@/components/QueryToolbar/QueryToolbar";
 import Table from "@/components/Table/Table";
 import useQueryState, {
 	pagination,
@@ -64,7 +63,6 @@ const AiUsageSessionDrawer: Component<AiUsageSessionDrawerProps> = (props) => {
 		<Drawer.Root
 			open={props.state.open}
 			onOpenChange={props.state.setOpen}
-			side="bottom"
 			loading={session.isLoading}
 			error={session.isError ? T()("errors.generic.message") : undefined}
 		>
@@ -77,7 +75,7 @@ const AiUsageSessionDrawer: Component<AiUsageSessionDrawerProps> = (props) => {
 				</Show>
 			</Drawer.Header>
 			<Drawer.Body>
-				<div class="flex h-full flex-col gap-4">
+				<div class="flex h-full flex-col">
 					<AiUsageSessionRecords
 						session={props.session}
 						open={props.state.open}
@@ -144,15 +142,15 @@ const AiUsageSessionRecords: Component<{
 	// Render
 	return (
 		<>
-			<div class="flex flex-wrap items-center justify-between gap-2.5">
-				<QuerySort
-					sorts={[{ label: T()("common.created.at"), key: "createdAt" }]}
-					queryState={searchParams}
-				/>
-				<PerPageSelect options={[10, 20, 50]} queryState={searchParams} />
-			</div>
+			<QueryToolbar
+				queryState={searchParams}
+				padding="none"
+				class="mb-4"
+				sorts={[{ label: T()("common.created.at"), key: "createdAt" }]}
+			/>
 			<QueryBoundary
 				error={records.isLoadingError}
+				onRetry={() => records.refetch()}
 				empty={records.data?.data.length === 0}
 				queryState={searchParams}
 				emptyFallback={
@@ -161,7 +159,7 @@ const AiUsageSessionRecords: Component<{
 						description={T()("empty.states.ai.usage.description")}
 					/>
 				}
-				class="h-full flex-1 rounded-md border border-border bg-card"
+				appearance="panel"
 			>
 				<Table.Root
 					id="ai-usage.session.records"
@@ -171,33 +169,33 @@ const AiUsageSessionRecords: Component<{
 						{
 							label: T()("ai.usage.feature"),
 							key: "request",
-							icon: <TbOutlineLetterT />,
+							icon: TbOutlineLetterT,
 							minWidth: 200,
 						},
 						{
 							label: T()("ai.usage.usage"),
 							key: "usage",
-							icon: <TbOutlineChartBar />,
+							icon: TbOutlineChartBar,
 						},
 						{
 							label: T()("ai.usage.model"),
 							key: "model",
-							icon: <TbOutlineCpu />,
+							icon: TbOutlineCpu,
 						},
 						{
 							label: T()("ai.usage.credits"),
 							key: "credits",
-							icon: <TbOutlineCoins />,
+							icon: TbOutlineCoins,
 						},
 						{
 							label: T()("ai.usage.duration"),
 							key: "duration",
-							icon: <TbOutlineClock />,
+							icon: TbOutlineClock,
 						},
 						{
 							label: T()("common.created.at"),
 							key: "createdAt",
-							icon: <TbOutlineCalendar />,
+							icon: TbOutlineCalendar,
 							sortable: true,
 							minWidth: 170,
 						},
@@ -213,13 +211,15 @@ const AiUsageSessionRecords: Component<{
 						)}
 					</For>
 				</Table.Root>
+				<Pagination
+					perPage={[10, 20, 50]}
+					queryState={searchParams}
+					pagination={records.data?.pagination}
+					loading={recordsList.loading()}
+					padding="sm"
+					class="mt-auto"
+				/>
 			</QueryBoundary>
-			<Pagination
-				queryState={searchParams}
-				pagination={records.data?.pagination}
-				loading={recordsList.loading()}
-				variant="inline"
-			/>
 		</>
 	);
 };

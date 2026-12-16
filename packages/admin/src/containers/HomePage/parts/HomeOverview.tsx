@@ -9,7 +9,6 @@ import {
 	For,
 	Show,
 } from "solid-js";
-import Button from "@/components/Button/Button";
 import DragDrop from "@/components/DragDrop/DragDrop";
 import EmptyState from "@/components/EmptyState/EmptyState";
 import type { HomeWidgetSize } from "@/components/HomeWidgets/types";
@@ -26,10 +25,10 @@ import HomeWidgetControls from "./HomeWidgetControls";
 const dragKey = "home-widgets";
 
 const spans: Record<HomeWidgetSize, string> = {
-	sm: "md:col-span-6 xl:col-span-4",
-	md: "md:col-span-6",
-	lg: "md:col-span-12 xl:col-span-8",
-	full: "md:col-span-12",
+	sm: "@2xl/home:col-span-6 @4xl/home:col-span-4",
+	md: "@2xl/home:col-span-6",
+	lg: "@2xl/home:col-span-12 @4xl/home:col-span-8",
+	full: "@2xl/home:col-span-12",
 };
 
 /**
@@ -38,10 +37,11 @@ const spans: Record<HomeWidgetSize, string> = {
  */
 const HomeOverview: Component<{
 	editing: boolean;
-	onEditingChange: (editing: boolean) => void;
+	onFinish: () => void;
 }> = (props) => {
 	// ----------------------------------------
 	// State & Hooks
+	let widgetMenu: HTMLElement | undefined;
 	//* undefined is unchanged, `{ widgets: undefined }` is a reset to the defaults
 	const [draft, setDraft] = createSignal<{
 		widgets: HomeWidgetPreference[] | undefined;
@@ -105,18 +105,6 @@ const HomeOverview: Component<{
 			return next;
 		});
 	};
-	const move = (key: string, offset: -1 | 1) => {
-		const keys = shownKeys();
-		const target = keys[keys.indexOf(key) + offset];
-		if (!target) return;
-		swap(key, target);
-		//* the widget's cell moves in the document, which drops focus from its grip
-		queueMicrotask(() => {
-			document
-				.querySelector<HTMLElement>(`[data-home-widget-grip="${key}"]`)
-				?.focus();
-		});
-	};
 	const update = (key: string, values: Partial<HomeWidgetPreference>) => {
 		change((widgets) =>
 			widgets.map((widget) =>
@@ -148,7 +136,7 @@ const HomeOverview: Component<{
 			);
 		}
 		setDraft(undefined);
-		props.onEditingChange(false);
+		props.onFinish();
 	};
 
 	// ----------------------------------------
@@ -166,36 +154,41 @@ const HomeOverview: Component<{
 	// ----------------------------------------
 	// Render
 	return (
-		<div
-			class={classnames("flex grow flex-col gap-6", {
-				"pb-20": props.editing,
-			})}
-		>
+		<div class="@container/home flex grow flex-col gap-4">
+			<Show when={props.editing}>
+				<HomeCustomizeBar
+					menuRef={(element) => {
+						widgetMenu = element;
+						requestAnimationFrame(() => element.focus({ preventScroll: true }));
+					}}
+					widgets={layout()}
+					onToggle={toggle}
+					onReset={() => setDraft({ widgets: undefined })}
+					onCancel={() => finish(false)}
+					onDone={() => finish(true)}
+				/>
+			</Show>
 			<Show
 				when={shownKeys().length > 0}
 				fallback={
 					<EmptyState
 						class="grow"
 						title={T()("home.overview.empty.title")}
-						description={T()("home.overview.empty.description")}
-						actions={
-							<Show when={!props.editing}>
-								<Button
-									type="button"
-									variant="primary"
-									size="sm"
-									onClick={() => props.onEditingChange(true)}
-								>
-									{T()("home.customize")}
-								</Button>
-							</Show>
+						description={
+							props.editing
+								? T()("home.customize.empty")
+								: T()("home.overview.empty.description")
 						}
 					/>
 				}
 			>
-				<DragDrop sortOrder={swap} animationMode="web-animation">
+				<DragDrop
+					order={shownKeys()}
+					sortOrder={swap}
+					animationMode="web-animation"
+				>
 					{({ dragDrop }) => (
-						<div class="grid grid-cols-1 gap-4 md:grid-cols-12">
+						<div class="grid grid-cols-1 gap-4 @2xl/home:grid-cols-12">
 							<For each={shownKeys()}>
 								{(key) => (
 									<Show when={items().get(key)}>
@@ -203,32 +196,26 @@ const HomeOverview: Component<{
 											<div
 												data-dragkey={dragKey}
 												data-dragref={key}
-												draggable={props.editing ? "true" : "false"}
 												class={classnames(
-													"flex min-w-0 flex-col gap-1.5",
+													"@container/widget flex min-w-0 flex-col gap-1.5",
 													spans[item().size],
 													{
+														"select-none cursor-grab active:cursor-grabbing":
+															props.editing,
 														"opacity-50": dragDrop.getDragging()?.ref === key,
 													},
 												)}
-												onDragStart={(event) =>
-													dragDrop.onDragStart(event, {
+												onPointerDown={(event) =>
+													props.editing &&
+													dragDrop.onPointerDown(event, {
 														ref: key,
 														key: dragKey,
 													})
 												}
-												onDragEnd={(event) => dragDrop.onDragEnd(event)}
-												onDragEnter={(event) =>
-													dragDrop.onDragEnter(event, {
-														ref: key,
-														key: dragKey,
-													})
-												}
-												onDragOver={(event) => dragDrop.onDragOver(event)}
 											>
 												<Show when={props.editing}>
 													<HomeWidgetControls
-														widgetKey={key}
+														reorder={dragDrop.getReorderProps(key)}
 														label={item().widget.label()}
 														size={item().size}
 														sizes={item().widget.sizes}
@@ -236,9 +223,11 @@ const HomeOverview: Component<{
 															dragDrop.getDraggingTarget()?.ref === key &&
 															dragDrop.getDragging()?.ref !== key
 														}
-														onMove={(offset) => move(key, offset)}
 														onResize={(size) => update(key, { size })}
-														onHide={() => update(key, { hidden: true })}
+														onHide={() => {
+															update(key, { hidden: true });
+															widgetMenu?.focus({ preventScroll: true });
+														}}
 													/>
 												</Show>
 												<div
@@ -260,16 +249,6 @@ const HomeOverview: Component<{
 						</div>
 					)}
 				</DragDrop>
-			</Show>
-
-			<Show when={props.editing}>
-				<HomeCustomizeBar
-					widgets={layout()}
-					onToggle={toggle}
-					onReset={() => setDraft({ widgets: undefined })}
-					onCancel={() => finish(false)}
-					onDone={() => finish(true)}
-				/>
 			</Show>
 		</div>
 	);

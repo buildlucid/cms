@@ -5,9 +5,11 @@ import {
 	TbOutlineAlertTriangle,
 	TbOutlineCheck,
 	TbOutlineClock,
-	TbOutlineExternalLink,
+	TbOutlineArrowDown,
+	TbOutlineArrowUpRight,
 } from "solid-icons/tb";
 import { type Component, Show } from "solid-js";
+import { isModifiedClick } from "@/utils/navigation";
 
 type CheckTone = "success" | "warning" | "danger" | "pending";
 
@@ -49,34 +51,51 @@ export const RequestCheckRow: Component<{
 				<Dynamic component={checkIcons[props.tone]} size={10} />
 			</span>
 			<div class="min-w-0 grow">
-				<p class="text-sm font-medium text-subtitle">
+				<p class="wrap-anywhere text-sm font-medium text-subtitle">
 					<Show when={props.href} fallback={props.title}>
 						{(href) => (
 							<a
 								href={href()}
-								class="inline-flex items-center gap-1.5 text-sm font-medium text-subtitle underline-offset-2 hover:underline"
+								onClick={(event) => {
+									if (!href().startsWith("#") || isModifiedClick(event)) return;
+									document
+										.getElementById(href().slice(1))
+										?.focus({ preventScroll: true });
+								}}
+								class="inline-flex min-h-6 max-w-full items-center gap-1.5 rounded-sm text-subtitle underline-offset-2 hover:text-title hover:underline focus-ring"
 							>
-								{props.title}
-								<Show when={!href().startsWith("#")}>
-									<TbOutlineExternalLink size={10} class="shrink-0 text-icon" />
-								</Show>
+								<span class="min-w-0">{props.title}</span>
+								<Dynamic
+									component={
+										href().startsWith("#")
+											? TbOutlineArrowDown
+											: TbOutlineArrowUpRight
+									}
+									class="shrink-0 text-icon"
+									size={14}
+									aria-hidden="true"
+								/>
 							</a>
 						)}
 					</Show>
 				</p>
 				<Show when={props.description}>
-					<p class="mt-0.5 text-sm text-muted">{props.description}</p>
+					{(description) => (
+						<p class="mt-0.5 wrap-anywhere text-sm text-muted">
+							{description()}
+						</p>
+					)}
 				</Show>
 				<Show when={props.action}>
-					<div class="mt-3 flex flex-wrap items-center gap-2">
-						{props.action}
-					</div>
+					{(action) => (
+						<div class="mt-3 flex flex-wrap items-center gap-2">{action()}</div>
+					)}
 				</Show>
 			</div>
 			<Show when={props.control}>
-				<div class="flex shrink-0 items-center self-center">
-					{props.control}
-				</div>
+				{(control) => (
+					<div class="flex shrink-0 items-center self-center">{control()}</div>
+				)}
 			</Show>
 		</li>
 	);

@@ -2,6 +2,7 @@ import { useLocation, useNavigate } from "@solidjs/router";
 import {
 	TbOutlineCaretLeft,
 	TbOutlineCaretRight,
+	TbOutlineChevronDown,
 	TbOutlineHistory,
 	TbOutlineLink,
 } from "solid-icons/tb";
@@ -78,7 +79,7 @@ export const ViewSelector: Component<{
 		}
 		if (option.type === "latest" || option.type === "environment") {
 			return T()("actions.view.selector.document.version", {
-				version: option.label.toLowerCase(),
+				version: option.label,
 				collection: collectionLabel(),
 			});
 		}
@@ -86,7 +87,7 @@ export const ViewSelector: Component<{
 		if (option.label === T()("common.revision.history")) return option.label;
 
 		return T()("actions.view.selector.document.link", {
-			label: option.label.toLowerCase(),
+			label: option.label,
 			collection: collectionLabel(),
 		});
 	};
@@ -140,18 +141,19 @@ export const ViewSelector: Component<{
 	// Render
 	return (
 		<Menu.Root>
-			<Menu.Trigger class="group flex min-w-0 max-w-full items-center gap-2 text-base font-medium text-title rounded-md transition-colors focus-ring">
-				<StatusIndicator variant={currentStatusVariant()} size="md" />
+			<Menu.Trigger class="group flex min-h-8 min-w-0 max-w-full items-center gap-2 text-base font-semibold text-title rounded-md transition-colors focus-ring">
+				<StatusIndicator variant={currentStatusVariant()} />
 				{/* long names, eg. a request's proposal, stay on one line on narrow screens */}
 				<span
-					class={[
-						"group-hover:text-body transition-colors line-clamp-1 text-start",
-						{ capitalize: currentOption()?.type !== "proposal" },
-					]}
+					class="truncate text-start transition-colors group-hover:text-body"
 					title={currentOptionLabel()}
 				>
 					{currentOptionLabel()}
 				</span>
+				<TbOutlineChevronDown
+					size={11}
+					class="shrink-0 text-icon group-hover:text-icon-hover"
+				/>
 			</Menu.Trigger>
 			<Menu.Content class="w-65">
 				<For each={versionGroups()}>
@@ -164,8 +166,7 @@ export const ViewSelector: Component<{
 								{(item) => (
 									<Menu.Item
 										textValue={optionLabel(item)}
-										class={item.type === "proposal" ? undefined : "capitalize"}
-										selected={currentOption()?.location === item.location}
+										current={currentOption()?.location === item.location}
 										unavailable={item.disabled}
 										onSelect={async () => {
 											if (!item.location || item.disabled) return;
@@ -217,8 +218,7 @@ export const ViewSelector: Component<{
 											</span>
 										}
 									>
-										{/* menu items clamp to one line, so long names show in full on hover */}
-										<span title={optionLabel(item)}>{optionLabel(item)}</span>
+										{optionLabel(item)}
 									</Menu.Item>
 								)}
 							</For>
@@ -232,8 +232,7 @@ export const ViewSelector: Component<{
 					{(item) => (
 						<Menu.Item
 							textValue={optionLabel(item)}
-							class="capitalize"
-							selected={currentOption()?.location === item.location}
+							current={currentOption()?.location === item.location}
 							disabled={item.disabled}
 							onSelect={() => {
 								if (item.location && !item.disabled) {

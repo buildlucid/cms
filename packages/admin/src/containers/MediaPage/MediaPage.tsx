@@ -1,4 +1,4 @@
-import { useParams } from "@solidjs/router";
+import { useLocation, useParams } from "@solidjs/router";
 import { useQueryClient } from "@tanstack/solid-query";
 import {
 	type Component,
@@ -21,9 +21,10 @@ import {
 	findActiveFilterPreset,
 } from "@/components/FilterPanel/preset-state";
 import ImportModal from "@/components/ImportModal/ImportModal";
+import Listing from "@/components/Listing/Listing";
 import { MediaList } from "@/components/MediaList/MediaList";
 import PageLayout from "@/components/PageLayout/PageLayout";
-import QueryToolbar from "@/components/QueryToolbar/QueryToolbar";
+import ShowDeletedToggle from "@/components/ShowDeletedToggle/ShowDeletedToggle";
 import { Permissions } from "@/constants/permissions";
 import { useAgentScreen } from "@/hooks/useAgentScreen/useAgentScreen";
 import useMediaGeneration from "@/hooks/useMediaGeneration/useMediaGeneration";
@@ -38,11 +39,11 @@ import useQueryState, {
 import api from "@/services/api";
 import { queryKeys } from "@/services/query-keys";
 import contentLocaleStore from "@/store/contentLocaleStore/contentLocaleStore";
-import mediaStore from "@/store/mediaStore/mediaStore";
 import userStore from "@/store/userStore/userStore";
 import T from "@/translations";
 import { screenLabel } from "@/utils/agent-screen";
 import helpers from "@/utils/helpers";
+import { getMediaFolderRoute } from "@/utils/route-helpers";
 import { tabId } from "@/utils/tab-id";
 
 const MediaPage: Component = () => {
@@ -84,6 +85,7 @@ const MediaPage: Component = () => {
 		singleSort: true,
 	});
 	const params = useParams();
+	const location = useLocation();
 	const mediaGeneration = useMediaGeneration();
 	const [getOpenCreateMediaPanel, setOpenCreateMediaPanel] =
 		createSignal<boolean>(false);
@@ -104,9 +106,13 @@ const MediaPage: Component = () => {
 
 	// ----------------------------------------
 	// Memos
+	const ownership = createMemo(() => {
+		const value = searchParams.getFilter("ownership")?.value;
+		return typeof value === "string" && value !== "" ? value : "library";
+	});
 	const folderIdFilter = createMemo(() => {
-		//* deleted media can have folders, but we dont show them in that context, we just want to list all
-		if (showingDeleted()) return undefined;
+		//* Only library media is scoped to the current folder.
+		if (showingDeleted() || ownership() !== "library") return undefined;
 		//* empty string does a IS NULL filter on this column
 		const id = params.folderId;
 		if (!id) return "";
@@ -194,7 +200,7 @@ const MediaPage: Component = () => {
 			},
 		},
 	});
-	//* matches MediaList's folder query, so the open folder's name comes from the shared cache
+	//* One response supplies the current path and the folder cards.
 	const folders = api.mediaFolders.useGetMultiple({
 		queryParams: {
 			filters: {
@@ -202,20 +208,28 @@ const MediaPage: Component = () => {
 			},
 			perPage: -1,
 		},
-		enabled: () => typeof folderIdFilter() === "number",
+		enabled: () => folderIdFilter() !== undefined,
 	});
 
 	// ----------------------------------------
 	// Memos
-	const folderTitle = createMemo(
-		() => folders.data?.data.breadcrumbs.at(-1)?.title,
-	);
+	//* Breadcrumb order depends on the database, and navigation can keep the previous result on screen.
+	const currentFolder = createMemo(() => {
+		const id = folderIdFilter();
+		return folders.data?.data.breadcrumbs.find((folder) => folder.id === id);
+	});
+	const backHref = createMemo(() => {
+		const folder = currentFolder();
+		return folder
+			? getMediaFolderRoute(folder.parentFolderId, location.search)
+			: undefined;
+	});
 
 	// ----------------------------------------
 	// Effects
 	usePageTitle(() => {
 		const library = T()("routes.media.title");
-		const folder = folderTitle();
+		const folder = currentFolder()?.title;
 		return folder ? `${folder} · ${library}` : library;
 	});
 	useAgentScreen(() => {
@@ -223,7 +237,7 @@ const MediaPage: Component = () => {
 		return {
 			type: "media",
 			tabId,
-			label: screenLabel(folderTitle() || T()("routes.media.title")),
+			label: screenLabel(currentFolder()?.title || T()("routes.media.title")),
 			folderId: typeof folderId === "number" ? folderId : null,
 			filter:
 				findActiveFilterPreset(mediaPresets(), searchParams)?.label ?? null,
@@ -231,10 +245,7 @@ const MediaPage: Component = () => {
 	});
 
 	createEffect(showingDeleted, (deleted) => {
-		if (deleted) {
-			mediaStore.get.reset();
-			return;
-		}
+		if (deleted) return;
 		searchParams.clearFilter("deletedBy");
 	});
 
@@ -248,15 +259,14 @@ const MediaPage: Component = () => {
 		return Array.from(event.dataTransfer?.types ?? []).includes("Files");
 	};
 	const setCreateMediaPanelOpen = (state: boolean) => {
-		if (state) resetCreateMediaPanelIntent();
-		if (!state) resetCreateMediaPanelIntent();
+		resetCreateMediaPanelIntent();
 		setOpenCreateMediaPanel(state);
 	};
 	const setBulkUploadModalOpen = (state: boolean) => {
-		if (state) setBulkUploadInitialFiles([]);
-		if (!state) setBulkUploadInitialFiles([]);
+		setBulkUploadInitialFiles([]);
 		setOpenBulkUploadModal(state);
 	};
+	const openUpload = () => setCreateMediaPanelOpen(true);
 	const openSingleUploadWithFile = (file: File) => {
 		setOpenMediaGenerationOnCreate(false);
 		setSingleUploadInitialFile(file);
@@ -316,7 +326,7 @@ const MediaPage: Component = () => {
 				type: "button",
 				label: T()("media.upload.action"),
 				icon: "upload",
-				onClick: () => setCreateMediaPanelOpen(true),
+				onClick: openUpload,
 			},
 		];
 
@@ -378,225 +388,236 @@ const MediaPage: Component = () => {
 						{T()("media.storage.adapter.missing.message")}
 					</Alert>
 				</Show>
-				<PageLayout.Header
-					title={T()("routes.media.title")}
+				<Listing.Root
+					title={currentFolder()?.title ?? T()("routes.media.title")}
 					description={T()("routes.media.description")}
-					actions={
+					summary={
+						currentFolder()
+							? (total) =>
+									helpers.formatMediaFolderSummary(
+										folders.data?.data.folders.length ?? 0,
+										total,
+									)
+							: undefined
+					}
+					backHref={backHref()}
+					filterSubject={T()("routes.media.title")}
+					actions={<CreateMenu actions={createActions()} />}
+					toolbarActions={
 						<>
 							<Show when={contentLocaleStore.get.locales.length > 1}>
-								<div class="w-full md:max-w-42">
-									<ContentLocaleSelect showShortcut={true} />
-								</div>
+								<ContentLocaleSelect compact="listing" showShortcut={true} />
 							</Show>
-							<CreateMenu actions={createActions()} />
+							<ShowDeletedToggle
+								variant="listing"
+								value={showingDeleted()}
+								onChange={setShowingDeleted}
+							/>
 						</>
 					}
+					queryState={searchParams}
+					onRefresh={() => {
+						queryClient.invalidateQueries({
+							queryKey: queryKeys.media.lists(),
+						});
+						queryClient.invalidateQueries({
+							queryKey: queryKeys.mediaFolders.list(),
+						});
+					}}
+					filterPresets={mediaPresets()}
+					filterFields={[
+						{
+							label: T()("common.name"),
+							key: "title",
+							type: "text",
+						},
+						{
+							label: T()("common.visibility"),
+							key: "public",
+							type: "checkbox",
+							trueLabel: T()("common.public"),
+							falseLabel: T()("common.private"),
+						},
+						{
+							label: T()("common.status"),
+							key: "status",
+							type: "select",
+							options: [
+								{
+									label: T()("common.status.ready"),
+									value: "ready",
+								},
+								{
+									label: T()("common.status.processing"),
+									value: "processing",
+								},
+								{
+									label: T()("common.status.failed"),
+									value: "failed",
+								},
+							],
+						},
+						{
+							label: T()("common.mime.type"),
+							key: "mimeType",
+							type: "text",
+						},
+						{
+							label: T()("common.key"),
+							key: "key",
+							type: "text",
+						},
+						{
+							label: T()("common.type"),
+							key: "type",
+							type: "select",
+							options: [
+								{
+									label: T()("media.types.image"),
+									value: "image",
+								},
+								{
+									label: T()("media.types.video"),
+									value: "video",
+								},
+								{
+									label: T()("media.types.audio"),
+									value: "audio",
+								},
+								{
+									label: T()("media.types.document"),
+									value: "document",
+								},
+								{
+									label: T()("media.types.archive"),
+									value: "archive",
+								},
+								{
+									label: T()("media.types.unknown"),
+									value: "unknown",
+								},
+							],
+						},
+						{
+							label: T()("common.file.extension"),
+							key: "extension",
+							type: "text",
+						},
+						{
+							label: T()("common.origin"),
+							key: "origin",
+							type: "select",
+							options: [
+								{ label: T()("common.human"), value: "human" },
+								{
+									label: T()("media.origin.ai.generated"),
+									value: "ai_generated",
+								},
+								{
+									label: T()("media.origin.ai.modified"),
+									value: "ai_modified",
+								},
+							],
+						},
+						{
+							label: T()("common.width"),
+							key: "width",
+							type: "number",
+						},
+						{
+							label: T()("common.height"),
+							key: "height",
+							type: "number",
+						},
+						{
+							label: T()("common.created.at"),
+							key: "createdAt",
+							type: "datetime",
+						},
+						{
+							label: T()("common.updated.at"),
+							key: "updatedAt",
+							type: "datetime",
+						},
+						...(showingDeleted()
+							? [
+									{
+										label: T()("common.deleted.by"),
+										key: "deletedBy",
+										type: "user" as const,
+									},
+								]
+							: []),
+						{
+							label: T()("media.ownership"),
+							key: "ownership",
+							type: "select",
+							options: [
+								{
+									label: T()("media.ownership.library"),
+									value: "library",
+								},
+								{
+									label: T()("media.ownership.personal"),
+									value: "user",
+								},
+								...(canReadAllMedia()
+									? [
+											{
+												label: T()("media.ownership.system"),
+												value: "system",
+											},
+										]
+									: []),
+							],
+						},
+						ownerFilterField(),
+					]}
+					sorts={[
+						{
+							label: T()("common.title"),
+							key: "title",
+						},
+						{
+							label: T()("common.file.size"),
+							key: "fileSize",
+						},
+						{
+							label: T()("common.mime.type"),
+							key: "mimeType",
+						},
+						{
+							label: T()("common.file.extension"),
+							key: "extension",
+						},
+						{
+							label: T()("common.width"),
+							key: "width",
+						},
+						{
+							label: T()("common.height"),
+							key: "height",
+						},
+						{
+							label: T()("common.created.at"),
+							key: "createdAt",
+						},
+						{
+							label: T()("common.updated.at"),
+							key: "updatedAt",
+						},
+					]}
+					perPage={[10, 20, 40]}
 				>
-					<QueryToolbar
-						queryState={searchParams}
-						showDeleted={showingDeleted()}
-						onShowDeletedChange={setShowingDeleted}
-						onRefresh={() => {
-							queryClient.invalidateQueries({
-								queryKey: queryKeys.media.lists(),
-							});
-							queryClient.invalidateQueries({
-								queryKey: queryKeys.mediaFolders.list(),
-							});
-						}}
-						filterSubject={T()("routes.media.title")}
-						filterPresets={mediaPresets()}
-						filterFields={[
-							{
-								label: T()("common.name"),
-								key: "title",
-								type: "text",
-							},
-							{
-								label: T()("common.visibility"),
-								key: "public",
-								type: "checkbox",
-								trueLabel: T()("common.public"),
-								falseLabel: T()("common.private"),
-							},
-							{
-								label: T()("common.status"),
-								key: "status",
-								type: "select",
-								options: [
-									{
-										label: T()("common.status.ready"),
-										value: "ready",
-									},
-									{
-										label: T()("common.status.processing"),
-										value: "processing",
-									},
-									{
-										label: T()("common.status.failed"),
-										value: "failed",
-									},
-								],
-							},
-							{
-								label: T()("common.mime.type"),
-								key: "mimeType",
-								type: "text",
-							},
-							{
-								label: T()("common.key"),
-								key: "key",
-								type: "text",
-							},
-							{
-								label: T()("common.type"),
-								key: "type",
-								type: "select",
-								options: [
-									{
-										label: T()("media.types.image"),
-										value: "image",
-									},
-									{
-										label: T()("media.types.video"),
-										value: "video",
-									},
-									{
-										label: T()("media.types.audio"),
-										value: "audio",
-									},
-									{
-										label: T()("media.types.document"),
-										value: "document",
-									},
-									{
-										label: T()("media.types.archive"),
-										value: "archive",
-									},
-									{
-										label: T()("media.types.unknown"),
-										value: "unknown",
-									},
-								],
-							},
-							{
-								label: T()("common.file.extension"),
-								key: "extension",
-								type: "text",
-							},
-							{
-								label: T()("common.origin"),
-								key: "origin",
-								type: "select",
-								options: [
-									{ label: T()("common.human"), value: "human" },
-									{
-										label: T()("media.origin.ai.generated"),
-										value: "ai_generated",
-									},
-									{
-										label: T()("media.origin.ai.modified"),
-										value: "ai_modified",
-									},
-								],
-							},
-							{
-								label: T()("common.width"),
-								key: "width",
-								type: "number",
-							},
-							{
-								label: T()("common.height"),
-								key: "height",
-								type: "number",
-							},
-							{
-								label: T()("common.created.at"),
-								key: "createdAt",
-								type: "datetime",
-							},
-							{
-								label: T()("common.updated.at"),
-								key: "updatedAt",
-								type: "datetime",
-							},
-							...(showingDeleted()
-								? [
-										{
-											label: T()("common.deleted.by"),
-											key: "deletedBy",
-											type: "user" as const,
-										},
-									]
-								: []),
-							{
-								label: T()("media.ownership"),
-								key: "ownership",
-								type: "select",
-								options: [
-									{
-										label: T()("media.ownership.library"),
-										value: "library",
-									},
-									{
-										label: T()("media.ownership.personal"),
-										value: "user",
-									},
-									...(canReadAllMedia()
-										? [
-												{
-													label: T()("media.ownership.system"),
-													value: "system",
-												},
-											]
-										: []),
-								],
-							},
-							ownerFilterField(),
-						]}
-						sorts={[
-							{
-								label: T()("common.title"),
-								key: "title",
-							},
-							{
-								label: T()("common.file.size"),
-								key: "fileSize",
-							},
-							{
-								label: T()("common.mime.type"),
-								key: "mimeType",
-							},
-							{
-								label: T()("common.file.extension"),
-								key: "extension",
-							},
-							{
-								label: T()("common.width"),
-								key: "width",
-							},
-							{
-								label: T()("common.height"),
-								key: "height",
-							},
-							{
-								label: T()("common.created.at"),
-								key: "createdAt",
-							},
-							{
-								label: T()("common.updated.at"),
-								key: "updatedAt",
-							},
-						]}
-						perPage={[10, 20, 40]}
-					/>
-				</PageLayout.Header>
-				<PageLayout.Body>
 					<MediaList
+						folders={folders}
 						state={{
-							searchParams: searchParams,
-							showingDeleted: showingDeleted,
-							setOpenCreateMediaPanel: setCreateMediaPanelOpen,
+							ownership,
+							showingDeleted,
+							onUpload:
+								canCreateMedia() && folderIdFilter() !== undefined
+									? openUpload
+									: undefined,
 							parentFolderId: folderIdFilter,
 						}}
 					/>
@@ -637,7 +658,7 @@ const MediaPage: Component = () => {
 							parentFolderId: folderIdFilter,
 						}}
 					/>
-				</PageLayout.Body>
+				</Listing.Root>
 			</PageLayout.Root>
 		</section>
 	);

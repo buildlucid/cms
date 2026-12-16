@@ -1,15 +1,13 @@
 import type { Media } from "@types";
-import classnames from "classnames";
 import { TbOutlineCheck, TbOutlinePlus } from "solid-icons/tb";
 import { type Component, createMemo, Show } from "solid-js";
 import { useAgentTranscript } from "@/components/AgentTranscriptRow/AgentTranscriptContext";
+import Button from "@/components/Button/Button";
 import T from "@/translations";
-import { mediaLabel, previewButtonClass } from "../helpers";
+import { mediaLabel } from "../helpers";
 
 const AgentPreviewAttach: Component<{
 	media: Media;
-	revealOnHover?: boolean;
-	class?: string;
 }> = (props) => {
 	// ----------------------------------------
 	// State & Hooks
@@ -26,30 +24,22 @@ const AgentPreviewAttach: Component<{
 	// Render
 	return (
 		<Show when={attachments()?.canAttach(props.media)}>
-			<button
-				type="button"
-				class={classnames(
-					previewButtonClass,
-					attached()
-						? "border-primary bg-primary text-primary-foreground"
-						: "border-border bg-card text-title",
-					{
-						"opacity-0 group-hover:opacity-100 focus-visible:opacity-100":
-							props.revealOnHover && !attached(),
-					},
-					props.class,
-				)}
+			<Button
+				size="xs"
+				shape="circle"
+				variant={attached() ? "primary" : "outline"}
+				class={attached() ? undefined : "reveal-actions"}
 				aria-pressed={attached() ? "true" : "false"}
-				aria-label={T()(
+				tooltip={T()(
 					attached() ? "agent.preview.detach" : "agent.preview.attach",
 					{ name: mediaLabel(props.media) },
 				)}
 				onClick={() => attachments()?.toggle(props.media)}
 			>
-				<Show when={attached()} fallback={<TbOutlinePlus size={10} />}>
-					<TbOutlineCheck size={10} />
+				<Show when={attached()} fallback={<TbOutlinePlus size={14} />}>
+					<TbOutlineCheck size={14} />
 				</Show>
-			</button>
+			</Button>
 		</Show>
 	);
 };

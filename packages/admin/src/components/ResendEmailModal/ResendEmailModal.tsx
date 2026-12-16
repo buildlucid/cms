@@ -28,6 +28,7 @@ const ResendEmailModal: Component<ResendEmailProps> = (props) => {
 			onOpenChange={props.state.setOpen}
 			title={T()("modals.common.resend.email.title")}
 			description={T()("modals.common.resend.email.description")}
+			confirmLabel={T()("email.resend.action")}
 			confirmVariant="primary"
 			loading={resendEmail.action.isPending}
 			error={resendEmail.errors()?.message}

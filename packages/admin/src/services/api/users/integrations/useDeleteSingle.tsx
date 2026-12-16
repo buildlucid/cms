@@ -32,9 +32,6 @@ const bindUseDeleteSingle =
 				title: T()("toasts.common.deleted.title", {
 					name: T()("integrations.singular"),
 				}),
-				message: T()("toasts.common.deleted.message", {
-					name: T()("integrations.singular").toLowerCase(),
-				}),
 			}),
 			invalidates: [queryKeys.integrations.list()],
 			onSuccess: props.onSuccess,

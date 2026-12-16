@@ -1,84 +1,89 @@
+import type { DocumentEnvironmentStatus } from "@types";
 import classNames from "classnames";
-import { type Component, createMemo, For, Match, Show, Switch } from "solid-js";
+import { TbOutlineCheck } from "solid-icons/tb";
+import { type Component, createMemo, For, Show } from "solid-js";
 import DateText from "@/components/DateText/DateText";
 import type {
-	TimelineCardType,
 	TimelineItem,
 	UseDocumentHistoryState,
 } from "@/hooks/useDocumentHistoryState/useDocumentHistoryState";
-import T from "@/translations";
+import { getDocumentEnvironmentStatusLabel } from "@/utils/document-environment-status";
 
-const TimelineCardWrapper: Component<{
+const TimelineCard: Component<{
 	item: TimelineItem;
 	state: UseDocumentHistoryState;
-	level: number;
-	parentType?: TimelineCardType;
-	isLastSibling?: boolean;
+	onSelect: (item: TimelineItem) => void;
 }> = (props) => {
-	// ----------------------------------
+	// ----------------------------------------
 	// Memos
-	const isSelected = createMemo(() => props.state.isItemSelected(props.item));
+	const selected = createMemo(() => props.state.isItemSelected(props.item));
+	const environment = createMemo<DocumentEnvironmentStatus | undefined>(() => {
+		if (props.item.type !== "environment") return;
+		if (!props.item.isPublished) return "unpublished";
+		return props.item.inSyncWithPromotedFrom ? "in-sync" : "out-of-sync";
+	});
 
-	// ----------------------------------
+	// ----------------------------------------
 	// Render
 	return (
-		<div
-			class={classNames("relative flex flex-col", {
-				"mb-3 last:mb-0": props.level > 0,
-			})}
-		>
-			<Switch>
-				<Match when={props.item.type === "latest"}>
-					<TimelineCard
-						item={props.item}
-						parentType={props.parentType}
-						isSelected={isSelected()}
-						onClick={() => props.state.handleSelectItem(props.item)}
-					/>
-				</Match>
-				<Match when={props.item.type === "revision"}>
-					<TimelineCard
-						item={props.item}
-						parentType={props.parentType}
-						isSelected={isSelected()}
-						onClick={() => props.state.handleSelectItem(props.item)}
-					/>
-				</Match>
-				<Match when={props.item.type === "snapshot"}>
-					<TimelineCard
-						item={props.item}
-						parentType={props.parentType}
-						isSelected={isSelected()}
-						onClick={() => props.state.handleSelectItem(props.item)}
-					/>
-				</Match>
-				<Match when={props.item.type === "environment"}>
-					<TimelineCard
-						item={props.item}
-						parentType={props.parentType}
-						isSelected={isSelected()}
-						onClick={() => props.state.handleSelectItem(props.item)}
-						isLastSibling={props.isLastSibling}
-					/>
-				</Match>
-			</Switch>
-			<Show
-				when={
-					props.item.environmentVersions &&
-					props.item.environmentVersions.length > 0
-				}
+		<div class="relative min-w-0">
+			<button
+				type="button"
+				aria-current={selected() ? "true" : undefined}
+				disabled={environment() === "unpublished"}
+				onClick={() => props.onSelect(props.item)}
+				class={classNames(
+					"relative flex w-full min-w-0 gap-2 rounded-lg border p-3 text-start transition-colors focus-ring disabled:cursor-not-allowed",
+					selected()
+						? "border-focus bg-primary-low"
+						: "border-border bg-card enabled:hover:bg-card-hover",
+				)}
 			>
-				<div class="relative mt-3 ml-1 pl-7 space-y-3">
+				<span
+					aria-hidden="true"
+					class={classNames(
+						"absolute top-1/2 -start-[1.375rem] size-2.5 -translate-y-1/2 rounded-full border-2 border-background ring-1",
+						selected() ? "bg-primary ring-focus" : "bg-muted ring-control",
+					)}
+				/>
+				<span class="flex min-w-0 grow flex-col gap-1 wrap-anywhere">
+					<span class="text-sm font-semibold text-title">
+						{props.state.itemTitle(props.item)}
+					</span>
+					<Show when={environment()}>
+						{(status) => (
+							<span
+								class={classNames(
+									"text-ui",
+									status() === "out-of-sync" ? "text-warning" : "text-body",
+								)}
+							>
+								{getDocumentEnvironmentStatusLabel(status())}
+							</span>
+						)}
+					</Show>
+					<Show when={props.item.timelineAt}>
+						<span class="text-ui text-muted">
+							<DateText date={props.item.timelineAt} includeTime />
+						</span>
+					</Show>
+				</span>
+				<Show when={selected()}>
+					<TbOutlineCheck
+						size={16}
+						class="mt-0.5 shrink-0 text-primary"
+						aria-hidden="true"
+					/>
+				</Show>
+			</button>
+			<Show when={props.item.environmentVersions?.length}>
+				<div class="ms-2 space-y-2 border-s border-dashed border-control ps-4 pt-2">
 					<For each={props.item.environmentVersions}>
-						{(envItem, index) => (
-							<TimelineCardWrapper
-								item={envItem}
+						{(item) => (
+							<TimelineCard
+								item={item}
 								state={props.state}
-								level={1}
-								parentType={props.item.type}
-								isLastSibling={
-									index() === (props.item.environmentVersions?.length ?? 0) - 1
-								}
+								onSelect={props.onSelect}
 							/>
 						)}
 					</For>
@@ -87,122 +92,4 @@ const TimelineCardWrapper: Component<{
 		</div>
 	);
 };
-
-const TimelineCard: Component<{
-	item: TimelineItem;
-	parentType?: TimelineCardType;
-	isSelected: boolean;
-	onClick: () => void;
-	isLastSibling?: boolean;
-}> = (props) => {
-	// ----------------------------------
-	// Memos
-	const isUnpublishedEnvironment = createMemo(() => {
-		return props.item.type === "environment" && !props.item.isPublished;
-	});
-	const isEnvironmentInSyncWithPromoted = createMemo(() => {
-		return (
-			props.item.type === "environment" &&
-			props.item.isPublished &&
-			props.item.inSyncWithPromotedFrom
-		);
-	});
-
-	// ----------------------------------
-	// Render
-	return (
-		<>
-			<Show when={props.item.type === "environment"}>
-				<span
-					class={classNames(
-						"absolute -left-4 -top-2.5 border-l border-dashed border-secondary/40",
-						{
-							"bottom-0": !props.isLastSibling,
-							"bottom-1/2": props.isLastSibling,
-						},
-					)}
-				/>
-			</Show>
-			<div class="relative">
-				<span
-					class={classNames(
-						"absolute -left-4 top-1/2 -translate-y-1/2 -translate-x-1/2 w-3.5 h-3.5 rounded-full border flex items-center justify-center transition-colors",
-						{
-							"border-primary-low-border bg-primary-low": props.isSelected,
-							"border-secondary/60 bg-background": !props.isSelected,
-						},
-					)}
-				/>
-				<span
-					class={classNames(
-						"absolute -left-4 top-1/2 -translate-y-1/2 -translate-x-1/2 w-1.5 h-1.5 rounded-full transition-colors",
-						{
-							"bg-primary": props.isSelected,
-							"bg-secondary": !props.isSelected,
-						},
-					)}
-				/>
-				<button
-					type="button"
-					max-w-72
-					class={classNames(
-						"group relative flex w-full text-left overflow-hidden rounded-md border border-border p-3 md:p-4 transition-colors focus-ring bg-card",
-						{
-							"hover:bg-card-hover": !isUnpublishedEnvironment(),
-							"opacity-70 cursor-not-allowed": isUnpublishedEnvironment(),
-						},
-					)}
-					onClick={() => {
-						if (isUnpublishedEnvironment()) return;
-						props.onClick();
-					}}
-				>
-					<span
-						class={classNames(
-							"absolute inset-x-0 top-0 h-0.5 bg-gradient-to-r",
-							{
-								"from-success-low-border to-success-low":
-									props.item.type === "latest" ||
-									isEnvironmentInSyncWithPromoted(),
-								"from-warning-low-border to-warning-low":
-									props.item.type === "environment" &&
-									!isUnpublishedEnvironment() &&
-									!isEnvironmentInSyncWithPromoted(),
-								"from-danger-low-border to-danger-low":
-									isUnpublishedEnvironment(),
-							},
-						)}
-					/>
-
-					<div class="flex items-start justify-between gap-3 w-full">
-						<div class="min-w-0 flex-1">
-							<div class="flex items-center justify-between gap-2">
-								<h3 class="text-sm font-semibold text-title truncate capitalize">
-									<Switch>
-										<Match when={props.item.type === "latest"}>
-											{T()("common.status.latest")}
-										</Match>
-										<Match when={props.item.type === "environment"}>
-											{props.item.version}
-										</Match>
-										<Match when={props.item.type === "revision"}>
-											{T()("common.revision")} #{props.item.id}
-										</Match>
-										<Match when={props.item.type === "snapshot"}>
-											{T()("common.snapshot")} #{props.item.id}
-										</Match>
-									</Switch>
-								</h3>
-							</div>
-							<div class="mt-1 flex items-center gap-2 text-sm text-body">
-								<DateText date={props.item.timelineAt} class="text-body" />
-							</div>
-						</div>
-					</div>
-				</button>
-			</div>
-		</>
-	);
-};
-
-export default TimelineCardWrapper;
+export default TimelineCard;

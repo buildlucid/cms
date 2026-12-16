@@ -194,12 +194,7 @@ const TwoFactorSetupModal: Component<TwoFactorSetupModalProps> = (props) => {
 					</Modal.Body>
 					<Modal.Footer>
 						<Modal.Actions>
-							<ConfirmActionButton
-								onConfirm={() => props.state.setOpen(false)}
-								confirmationText={T()(
-									"common.confirmations.click.again.to.close",
-								)}
-							>
+							<ConfirmActionButton onConfirm={() => props.state.setOpen(false)}>
 								{T()("auth.two.factor.recovery.codes.saved")}
 							</ConfirmActionButton>
 						</Modal.Actions>

@@ -22,7 +22,7 @@ export const addToLibraryReq = (params: Params) => {
 };
 
 interface UseAddToLibraryProps {
-	onSuccess?: () => void;
+	onSuccess?: (_id: number) => void;
 	onError?: () => void;
 }
 
@@ -38,7 +38,7 @@ const useAddToLibrary = (props?: UseAddToLibraryProps) => {
 			queryKeys.mediaFolders.list(),
 			queryKeys.mediaFolders.hierarchy(),
 		],
-		onSuccess: props?.onSuccess,
+		onSuccess: (_, { id }) => props?.onSuccess?.(id),
 		onError: props?.onError,
 	});
 };

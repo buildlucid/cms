@@ -27,7 +27,6 @@ const useDeleteAllForMedia = (props?: UseDeleteAllForMediaProps) => {
 		mutationFn: deleteAllForMediaReq,
 		getSuccessToast: () => ({
 			title: T()("toasts.media.share.links.delete.all.title"),
-			message: T()("toasts.media.share.links.delete.all.message"),
 		}),
 		invalidates: [queryKeys.mediaShareLinks.list()],
 		onSuccess: props?.onSuccess,

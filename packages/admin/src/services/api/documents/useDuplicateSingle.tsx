@@ -44,13 +44,13 @@ const useDuplicateSingle = (props: UseDuplicateSingleProps) => {
 							name: props.getCollectionName(),
 						}),
 						message: T()("toasts.documents.duplicate.message", {
-							name: props.getCollectionName().toLowerCase(),
+							name: props.getCollectionName(),
 						}),
 					}
 				: {
 						title: T()("toasts.documents.duplicate.request.title"),
 						message: T()("toasts.documents.duplicate.request.message", {
-							name: props.getCollectionName().toLowerCase(),
+							name: props.getCollectionName(),
 						}),
 					},
 		invalidates: [queryKeys.documents.all(), queryKeys.requests.all()],

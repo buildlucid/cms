@@ -1,14 +1,16 @@
 import userStore from "@/store/userStore/userStore";
 import T from "@/translations";
 
-/**
- * Greets the signed-in user for the time of day on their own device, such as
- * "Good afternoon, Will". Falls back to their username, then to no name.
- */
-export const getGreeting = () => {
+/** The locale owns the separator so a greeting also works without a name. */
+export const greetingName = () => {
 	const user = userStore.get.user;
-	const name = user?.firstName || user?.username;
-	const values = { name: name ? `, ${name}` : "" };
+	const name = user?.firstName?.trim() || user?.username?.trim();
+	return name ? T()("home.greeting.name", { name }) : "";
+};
+
+/** Greets the signed-in user for the time of day on their device. */
+export const getGreeting = () => {
+	const values = { name: greetingName() };
 	const hour = new Date().getHours();
 
 	if (hour < 12) return T()("home.greeting.morning", values);

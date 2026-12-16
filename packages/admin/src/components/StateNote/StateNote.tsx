@@ -44,28 +44,34 @@ const StateNote: Component<StateNoteProps> = (props) => {
 			class={classnames(
 				"flex min-h-9 items-center gap-2.5 rounded-md px-3 py-1.5",
 				{
-					"bg-input": props.variant !== "danger",
+					"bg-background-hover": props.variant !== "danger",
 					"bg-danger-low": props.variant === "danger",
 				},
 				props.class,
 			)}
 		>
-			<StatusIndicator
-				variant={props.variant === "danger" ? "danger" : "neutral"}
-				size="xs"
-			/>
-			{/* sized here, as the base styles give every paragraph its own size and color */}
-			<p
-				class={classnames("min-w-0 grow text-sm", {
-					"text-subtitle": props.variant === "danger",
-				})}
-			>
-				{props.children}
-			</p>
+			<div class="flex min-w-0 grow items-start gap-2.5 text-sm">
+				<span class="flex h-[1lh] shrink-0 items-center">
+					<StatusIndicator
+						variant={props.variant === "danger" ? "danger" : "neutral"}
+						size="xs"
+					/>
+				</span>
+				{/* sized here, as the base styles give every paragraph its own size and color */}
+				<p
+					class={classnames("min-w-0 text-sm wrap-anywhere", {
+						"text-subtitle": props.variant === "danger",
+					})}
+				>
+					{props.children}
+				</p>
+			</div>
 			<Show when={props.action}>
-				<div class="-my-1 -me-1.5 flex shrink-0 items-center gap-1">
-					{props.action}
-				</div>
+				{(action) => (
+					<div class="-my-1 -me-1.5 flex shrink-0 items-center gap-1">
+						{action()}
+					</div>
+				)}
 			</Show>
 		</div>
 	);

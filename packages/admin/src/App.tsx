@@ -1,10 +1,10 @@
-import { Toast } from "@kobalte/core/toast";
 import {
 	QueryCache,
 	QueryClient,
 	QueryClientProvider,
 } from "@tanstack/solid-query";
 import { type Component, createEffect, onSettled, untrack } from "solid-js";
+import ToastRegion from "@/components/CustomToast/ToastRegion";
 import Router from "@/Router";
 import T, { getLocale, getReady, initAdminTranslations } from "@/translations";
 import spawnToast from "@/utils/spawn-toast";
@@ -77,9 +77,7 @@ const App: Component = () => {
 	// Render
 	return (
 		<QueryClientProvider client={queryClient}>
-			<Toast.Region duration={5000} topLayer>
-				<Toast.List class="fixed bottom-8 left-8 z-100 flex flex-col gap-2 outline-none" />
-			</Toast.Region>
+			<ToastRegion />
 			<Router />
 		</QueryClientProvider>
 	);

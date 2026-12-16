@@ -127,7 +127,7 @@ const BrickSlots: Component<{
 		<Show when={!props.header} fallback={renderSlots("brick.header")}>
 			<div class="@container/brick min-w-0">
 				<div
-					class="grid grid-cols-12 items-start gap-x-6 gap-y-3"
+					class="grid grid-cols-12 items-start gap-y-3 @min-[48rem]/brick:gap-x-6"
 					style={{
 						"--brick-panel-width": sidePanel()?.width ?? 6,
 						"--brick-fields-width": 12 - (sidePanel()?.width ?? 6),

@@ -28,7 +28,6 @@ import {
 import Button from "@/components/Button/Button";
 import DetailsList from "@/components/DetailsList/DetailsList";
 import Drawer from "@/components/Drawer/Drawer";
-import ErrorMessage from "@/components/ErrorMessage/ErrorMessage";
 import FocalPointEditorModal from "@/components/FocalPointEditorModal/FocalPointEditorModal";
 import ImageCropEditorModal from "@/components/ImageCropEditorModal/ImageCropEditorModal";
 import Input from "@/components/Input/Input";
@@ -49,6 +48,7 @@ import contentLocaleStore from "@/store/contentLocaleStore/contentLocaleStore";
 import T from "@/translations";
 import dateHelpers from "@/utils/date-helpers";
 import { getBodyError, getErrorObject } from "@/utils/error-helpers";
+import { createFilePreviewUrl } from "@/utils/file-preview";
 import helpers from "@/utils/helpers";
 import {
 	type ImageCropProvenance,
@@ -257,7 +257,7 @@ const CreateUpdateMediaDrawer: Component<CreateUpdateMediaPanelProps> = (
 	const posterPreview = createMemo(() => {
 		const file = PosterFile.getCropFile() ?? PosterFile.getFile();
 		if (file) {
-			const url = URL.createObjectURL(file);
+			const url = createFilePreviewUrl(file);
 			return {
 				name: file.name,
 				url,
@@ -1330,7 +1330,7 @@ const CreateUpdateMediaDrawer: Component<CreateUpdateMediaPanelProps> = (
 						<Drawer.LocaleSelect invalid={hasTranslationErrors()} />
 					</Drawer.Header>
 					<Drawer.Form onSubmit={onSubmit}>
-						<Drawer.Body class="flex flex-col gap-3">
+						<Drawer.Body stack>
 							<MediaFile.Render />
 							<Drawer.Tabs
 								items={visibleTabs().map((tab) => ({
@@ -1454,6 +1454,7 @@ const CreateUpdateMediaDrawer: Component<CreateUpdateMediaPanelProps> = (
 								<input
 									ref={posterInputRef}
 									type="file"
+									tabindex={-1}
 									name="poster"
 									id="poster"
 									accept="image/*"
@@ -1467,8 +1468,8 @@ const CreateUpdateMediaDrawer: Component<CreateUpdateMediaPanelProps> = (
 										}
 									}}
 								/>
-								<div class="w-full rounded-md border border-border bg-input mb-3 overflow-hidden relative">
-									<div class="grid grid-cols-[112px_1fr_auto] items-center gap-3 p-3">
+								<div class="@container/poster w-full rounded-lg border border-border bg-card mb-3 overflow-hidden relative">
+									<div class="grid grid-cols-[5rem_minmax(0,1fr)] @2xl/poster:grid-cols-[7rem_minmax(0,1fr)_auto] items-center gap-3 p-3">
 										<div class="h-20 rounded-sm border border-border rectangle-background overflow-hidden flex items-center justify-center bg-background">
 											<Show
 												when={posterPreview()}
@@ -1499,25 +1500,25 @@ const CreateUpdateMediaDrawer: Component<CreateUpdateMediaPanelProps> = (
 												<div class="flex items-center gap-1.5 flex-wrap mt-2">
 													<For each={posterMetaPills()}>
 														{(pill) => (
-															<Pill variant="outline" class="text-3xs">
+															<Pill variant="outline" size="xs">
 																{pill}
 															</Pill>
 														)}
 													</For>
 													<Show when={posterPreview()?.isNew}>
-														<Pill variant="primary-subtle" class="text-3xs">
+														<Pill variant="primary-subtle" size="xs">
 															{T()("media.poster.pending.upload")}
 														</Pill>
 													</Show>
 													<Show when={PosterFile.getCropRemoved()}>
-														<Pill variant="warning-subtle" class="text-3xs">
+														<Pill variant="warning-subtle" size="xs">
 															{T()("media.crop.pending.removed")}
 														</Pill>
 													</Show>
 												</div>
 											</Show>
 										</div>
-										<div class="flex items-center justify-center gap-1 self-center">
+										<div class="col-span-full @2xl/poster:col-span-1 flex flex-wrap items-center gap-1">
 											<Show when={posterPreview()}>
 												<Button
 													type="button"
@@ -1633,12 +1634,6 @@ const CreateUpdateMediaDrawer: Component<CreateUpdateMediaPanelProps> = (
 														!mediaGeneration.accessState(posterGenerationTarget)
 															.disabled
 													}
-													class={
-														mediaGeneration.accessState(posterGenerationTarget)
-															.disabled
-															? "opacity-80 cursor-not-allowed"
-															: undefined
-													}
 												>
 													<TbOutlineWand size={14} />
 												</Button>
@@ -1715,6 +1710,7 @@ const CreateUpdateMediaDrawer: Component<CreateUpdateMediaPanelProps> = (
 									<Show when={posterUploadActive()}>
 										<div class="absolute inset-x-0 bottom-0 z-20">
 											<ProgressBar
+												aria-label={T()("common.uploading")}
 												value={posterUploadProgress()}
 												size="md"
 												square
@@ -1798,7 +1794,6 @@ const CreateUpdateMediaDrawer: Component<CreateUpdateMediaPanelProps> = (
 							<Show when={activeTab() === "meta" && props.id !== undefined}>
 								<DetailsList
 									layout="columns"
-									class="mb-6 last:mb-0"
 									items={[
 										{
 											label: T()("common.file.size"),
@@ -1844,8 +1839,7 @@ const CreateUpdateMediaDrawer: Component<CreateUpdateMediaPanelProps> = (
 								/>
 							</Show>
 						</Drawer.Body>
-						<Drawer.Footer>
-							<ErrorMessage theme="basic" message={mutateErrors()?.message} />
+						<Drawer.Footer error={mutateErrors()?.message}>
 							<Drawer.Actions>
 								<Button
 									size="md"

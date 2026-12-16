@@ -1,7 +1,7 @@
-import { keepPreviousData } from "@tanstack/solid-query";
 import type { DeployRun, ResponseBody } from "@types";
 import { type Accessor, createMemo } from "solid-js";
 import { useQuery } from "@/hooks/useQuery/useQuery";
+import { keepPreviousRows } from "@/services/queries/keep-previous-rows";
 import { queryKeys } from "@/services/query-keys";
 import type { QueryHook } from "@/types/utils";
 import request from "@/utils/request";
@@ -30,7 +30,7 @@ const useGetRuns = (params: QueryHook<QueryParams>) => {
 				signal,
 				method: "GET",
 			}),
-		placeholderData: keepPreviousData,
+		placeholderData: keepPreviousRows,
 		refetchInterval: (query) =>
 			query.state.data?.data.some(
 				(run) =>

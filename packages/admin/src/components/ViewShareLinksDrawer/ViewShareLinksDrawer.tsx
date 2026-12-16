@@ -1,4 +1,3 @@
-import classnames from "classnames";
 import {
 	TbOutlineCalendar,
 	TbOutlineClock,
@@ -6,24 +5,14 @@ import {
 	TbOutlineLink,
 	TbOutlineLock,
 } from "solid-icons/tb";
-import {
-	type Accessor,
-	type Component,
-	createMemo,
-	createSignal,
-	For,
-	Show,
-} from "solid-js";
+import { type Accessor, type Component, createMemo, For, Show } from "solid-js";
 import Button from "@/components/Button/Button";
 import DeleteShareLinkModal from "@/components/DeleteShareLinkModal/DeleteShareLinkModal";
 import Drawer from "@/components/Drawer/Drawer";
 import EmptyState from "@/components/EmptyState/EmptyState";
-import FilterPanel from "@/components/FilterPanel/FilterPanel";
-import FilterToggle from "@/components/FilterToggle/FilterToggle";
 import Pagination from "@/components/Pagination/Pagination";
-import PerPageSelect from "@/components/PerPageSelect/PerPageSelect";
 import QueryBoundary from "@/components/QueryBoundary/QueryBoundary";
-import QuerySort from "@/components/QuerySort/QuerySort";
+import QueryToolbar from "@/components/QueryToolbar/QueryToolbar";
 import ShareLinkTableRow from "@/components/ShareLinkTableRow/ShareLinkTableRow";
 import Table from "@/components/Table/Table";
 import UpsertShareLinkDrawer from "@/components/UpsertShareLinkDrawer/UpsertShareLinkDrawer";
@@ -41,7 +30,7 @@ import userStore from "@/store/userStore/userStore";
 import T from "@/translations";
 
 interface ViewShareLinksPanelProps {
-	id?: Accessor<number | undefined>;
+	id: Accessor<number | undefined>;
 	state: {
 		open: boolean;
 		setOpen: (_state: boolean) => void;
@@ -50,29 +39,16 @@ interface ViewShareLinksPanelProps {
 
 const ViewShareLinksDrawer: Component<ViewShareLinksPanelProps> = (props) => {
 	// ---------------------------------
-	// Memos
-
-	// ---------------------------------
 	// Render
 	return (
-		<Drawer.Root
-			open={props.state.open}
-			onOpenChange={props.state.setOpen}
-			side="bottom"
-		>
+		<Drawer.Root open={props.state.open} onOpenChange={props.state.setOpen}>
 			<Drawer.Header>
 				<Drawer.Title>
 					{T()("panels.media.share.links.view.title")}
 				</Drawer.Title>
 			</Drawer.Header>
 			<Drawer.Body>
-				<ViewShareLinksPanelContent
-					id={props.id}
-					state={{
-						open: props.state.open,
-						setOpen: props.state.setOpen,
-					}}
-				/>
+				<ViewShareLinksPanelContent {...props} />
 			</Drawer.Body>
 			<Drawer.Footer>
 				<Drawer.Actions>
@@ -89,16 +65,12 @@ const ViewShareLinksDrawer: Component<ViewShareLinksPanelProps> = (props) => {
 	);
 };
 
-const ViewShareLinksPanelContent: Component<{
-	id?: Accessor<number | undefined>;
-	state: {
-		open: boolean;
-		setOpen: (_state: boolean) => void;
-	};
-}> = (props) => {
+const ViewShareLinksPanelContent: Component<ViewShareLinksPanelProps> = (
+	props,
+) => {
 	// ---------------------------------
 	// Hooks
-	const shareLinksSearchParams = useQueryState({
+	const searchParams = useQueryState({
 		mode: "memory",
 		schema: {
 			filters: {
@@ -119,7 +91,6 @@ const ViewShareLinksPanelContent: Component<{
 		},
 		singleSort: true,
 	});
-	const [filterSectionOpen, setFilterPanelOpen] = createSignal(false);
 
 	const rowTarget = useRowTarget<"delete" | "update">({
 		triggers: {
@@ -130,13 +101,9 @@ const ViewShareLinksPanelContent: Component<{
 
 	// ---------------------------------
 	// Memos
-	const canFetch = createMemo(() => {
-		return (
-			props.state.open &&
-			props.id !== undefined &&
-			shareLinksSearchParams.ready()
-		);
-	});
+	const canFetch = createMemo(
+		() => props.state.open && props.id() !== undefined && searchParams.ready(),
+	);
 	const canUpdateShareLinks = createMemo(
 		() => userStore.get.hasPermission([Permissions.MediaUpdate]).all,
 	);
@@ -149,54 +116,26 @@ const ViewShareLinksPanelContent: Component<{
 	const shareLinks = api.mediaShareLinks.useGetMultiple({
 		queryParams: {
 			location: {
-				mediaId: props.id as Accessor<number | undefined>,
+				mediaId: props.id,
 			},
-			queryString: shareLinksSearchParams.queryString,
+			queryString: searchParams.queryString,
 		},
 		enabled: canFetch,
 	});
-	const shareLinksList = useScopedListState(shareLinks, () => props.id);
+	const shareLinksList = useScopedListState(shareLinks, props.id);
 
 	// ---------------------------------
 	// Render
 	return (
-		<div class="flex flex-col h-full">
-			<Show when={props.id !== undefined}>
-				<div class="mb-4 flex gap-2.5 flex-wrap items-center justify-between">
-					<div class="flex gap-2.5">
-						<FilterToggle
-							open={filterSectionOpen()}
-							onOpenChange={setFilterPanelOpen}
-							queryState={shareLinksSearchParams}
-						/>
-						<QuerySort
-							sorts={[
-								{
-									label: T()("common.name"),
-									key: "name",
-								},
-								{
-									label: T()("common.expires.at"),
-									key: "expiresAt",
-								},
-								{
-									label: T()("common.created.at"),
-									key: "createdAt",
-								},
-							]}
-							queryState={shareLinksSearchParams}
-						/>
-					</div>
-					<PerPageSelect
-						options={[5, 10, 20]}
-						queryState={shareLinksSearchParams}
-					/>
-				</div>
-				<FilterPanel
-					open={filterSectionOpen()}
-					onOpenChange={setFilterPanelOpen}
-					subject={T()("panels.media.share.links.view.title")}
-					fields={[
+		<div class="flex h-full flex-col">
+			<Show when={props.id() !== undefined}>
+				<QueryToolbar
+					queryState={searchParams}
+					padding="none"
+					class="mb-4"
+					search="name"
+					filterSubject={T()("panels.media.share.links.view.title")}
+					filterFields={[
 						{
 							label: T()("common.name"),
 							key: "name",
@@ -233,60 +172,70 @@ const ViewShareLinksPanelContent: Component<{
 							type: "datetime",
 						},
 					]}
-					queryState={shareLinksSearchParams}
-					embedded={true}
+					sorts={[
+						{
+							label: T()("common.name"),
+							key: "name",
+						},
+						{
+							label: T()("common.expires.at"),
+							key: "expiresAt",
+						},
+						{
+							label: T()("common.created.at"),
+							key: "createdAt",
+						},
+					]}
 				/>
 				<QueryBoundary
 					error={shareLinks.isLoadingError}
+					onRetry={() => shareLinks.refetch()}
 					empty={shareLinks.data?.data.length === 0}
-					queryState={shareLinksSearchParams}
+					queryState={searchParams}
 					emptyFallback={
 						<EmptyState
 							title={T()("empty.states.media.share.links.title")}
 							description={T()("empty.states.media.share.links.description")}
 						/>
 					}
-					class={classnames(
-						"flex-1 h-full",
-						"bg-card border border-border rounded-md",
-					)}
+					appearance="panel"
 				>
 					<Table.Root
 						id="media.shareLinks"
 						rowCount={shareLinks.data?.data.length || 0}
-						queryState={shareLinksSearchParams}
+						queryState={searchParams}
 						columns={[
 							{
 								label: T()("common.url"),
 								key: "url",
-								icon: <TbOutlineLink />,
+								icon: TbOutlineLink,
 							},
 							{
 								label: T()("common.name"),
 								key: "name",
-								icon: <TbOutlineLetterT />,
+								icon: TbOutlineLetterT,
 								sortable: true,
 							},
 							{
 								label: T()("common.has.password"),
 								key: "hasPassword",
-								icon: <TbOutlineLock />,
+								icon: TbOutlineLock,
 							},
 							{
 								label: T()("common.expires.at"),
 								key: "expiresAt",
-								icon: <TbOutlineCalendar />,
+								icon: TbOutlineCalendar,
 								sortable: true,
 							},
 							{
 								label: T()("common.has.expired"),
 								key: "hasExpired",
-								icon: <TbOutlineClock />,
+								icon: TbOutlineClock,
 							},
 							{
 								label: T()("common.created.at"),
 								key: "createdAt",
-								icon: <TbOutlineCalendar />,
+								icon: TbOutlineCalendar,
 								sortable: true,
 							},
 						]}
@@ -309,13 +258,15 @@ const ViewShareLinksPanelContent: Component<{
 							)}
 						</For>
 					</Table.Root>
+					<Pagination
+						perPage={[5, 10, 20]}
+						queryState={searchParams}
+						pagination={shareLinks.data?.pagination}
+						loading={shareLinksList.loading()}
+						padding="sm"
+						class="mt-auto"
+					/>
 				</QueryBoundary>
-				<Pagination
-					queryState={shareLinksSearchParams}
-					pagination={shareLinks.data?.pagination}
-					loading={shareLinksList.loading()}
-					variant="inline"
-				/>
 			</Show>
 
 			<UpsertShareLinkDrawer

@@ -1,8 +1,8 @@
 import type { JSX } from "@solidjs/web";
 import classNames from "classnames";
 import { type Component, Show, useContext } from "solid-js";
+import DialogCloseButton from "@/components/DialogCloseButton/DialogCloseButton";
 import { ModalContext } from "../ModalContext";
-import { ModalCloseButton } from "./ModalCloseButton";
 
 export interface ModalHeaderProps {
 	/** Shown before the close button. */
@@ -26,7 +26,7 @@ export const ModalHeader: Component<ModalHeaderProps> = (props) => {
 		<div
 			data-modal-header
 			class={classNames(
-				"flex items-start justify-between gap-4 px-4 md:px-6 py-4 md:py-5",
+				"flex items-start justify-between gap-3 px-4 md:px-6 py-4 md:py-5",
 				props.class,
 			)}
 		>
@@ -34,7 +34,7 @@ export const ModalHeader: Component<ModalHeaderProps> = (props) => {
 			<div class="flex min-w-max items-center gap-2">
 				{props.actions}
 				<Show when={dismissible()}>
-					<ModalCloseButton />
+					<DialogCloseButton />
 				</Show>
 			</div>
 		</div>

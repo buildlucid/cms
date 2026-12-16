@@ -37,7 +37,6 @@ const useUpdateOrder = (props?: UseUpdateOrderProps) => {
 			? undefined
 			: () => ({
 					title: T()("toasts.documents.order.updated.title"),
-					message: T()("toasts.documents.order.updated.message"),
 				}),
 		invalidates: props?.invalidates ?? [
 			queryKeys.documents.all(),

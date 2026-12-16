@@ -15,7 +15,7 @@ export const ModalDescription: Component<ModalDescriptionProps> = (props) => {
 	return (
 		<Dialog.Description
 			data-modal-description
-			class={classNames("text-sm text-body", props.class)}
+			class={classNames("wrap-anywhere text-sm text-muted", props.class)}
 		>
 			{props.children}
 		</Dialog.Description>

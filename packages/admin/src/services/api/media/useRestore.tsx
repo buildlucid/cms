@@ -1,4 +1,3 @@
-import type { ResponseBody } from "@types";
 import { queryKeys } from "@/services/query-keys";
 import T from "@/translations";
 import request from "@/utils/request";
@@ -11,7 +10,7 @@ interface Params {
 }
 
 export const restoreReq = (params: Params) => {
-	return request<ResponseBody>({
+	return request<undefined>({
 		url: "/api/v1/media/restore",
 		csrf: true,
 		method: "POST",
@@ -20,25 +19,24 @@ export const restoreReq = (params: Params) => {
 };
 
 interface UseRestoreProps {
-	onSuccess?: () => void;
+	onSuccess?: (_ids: number[]) => void;
 	onError?: () => void;
 }
 
 const useRestore = (props?: UseRestoreProps) => {
 	// -----------------------------
 	// Mutation
-	return serviceHelpers.useMutationWrapper<Params, ResponseBody>({
+	return serviceHelpers.useMutationWrapper<Params, undefined>({
 		mutationFn: restoreReq,
-		getSuccessToast: () => ({
-			title: T()("toasts.media.restore.title"),
-			message: T()("toasts.media.restore.message"),
+		getSuccessToast: (_, { body }) => ({
+			title: T()("toasts.media.restore.title", { count: body.ids.length }),
 		}),
 		invalidates: [
 			queryKeys.media.all(),
 			queryKeys.mediaFolders.list(),
 			queryKeys.mediaFolders.hierarchy(),
 		],
-		onSuccess: props?.onSuccess,
+		onSuccess: (_, { body }) => props?.onSuccess?.(body.ids),
 		onError: props?.onError,
 	});
 };

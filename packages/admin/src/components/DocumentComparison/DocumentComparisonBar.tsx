@@ -37,7 +37,7 @@ const DocumentComparisonBar: Component<{
 	// ----------------------------------------
 	// Render
 	return (
-		<div class="flex h-(--comparison-bar-height) shrink-0 items-center border-b border-border bg-card">
+		<div class="flex h-(--comparison-bar-height) shrink-0 items-center border-b border-line bg-card">
 			<div class="flex h-full w-1/2 min-w-0 items-center justify-between gap-3 ps-2.5 pe-4 md:ps-4.5 md:pe-6">
 				<ComparisonVersionSelect
 					label={T()("documents.compare.left")}
@@ -50,7 +50,7 @@ const DocumentComparisonBar: Component<{
 				/>
 				<div class="flex shrink-0 items-center">{props.leftEnd}</div>
 			</div>
-			<div class="flex h-full w-1/2 min-w-0 items-center justify-between gap-3 border-s border-border ps-2.5 pe-4 md:ps-4.5 md:pe-6">
+			<div class="flex h-full w-1/2 min-w-0 items-center justify-between gap-3 border-s border-line ps-2.5 pe-4 md:ps-4.5 md:pe-6">
 				<ComparisonVersionSelect
 					label={T()("documents.compare.right")}
 					placeholder={T()("documents.compare.select")}

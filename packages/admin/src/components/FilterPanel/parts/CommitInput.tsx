@@ -7,8 +7,8 @@ import {
 	Show,
 	untrack,
 } from "solid-js";
+import ColorPicker from "@/components/ColorPicker/ColorPicker";
 import Input from "@/components/Input/Input";
-import T from "@/translations";
 
 /** An input that commits its value after a short delay, or on blur or Enter. */
 export const CommitInput: Component<{
@@ -20,18 +20,13 @@ export const CommitInput: Component<{
 	disabled?: boolean;
 	placeholder?: string;
 }> = (props) => {
+	// ----------------------------------------
+	// State & Hooks
 	const [local, setLocal] = createSignal(untrack(() => props.value));
 	let focused = false;
-	let hiddenColorInputRef: HTMLInputElement | undefined;
 
-	//* committed value changed externally (back/forward navigation, reset)
-	createEffect(
-		() => props.value,
-		(committed) => {
-			if (!focused) setLocal(committed);
-		},
-	);
-
+	// ----------------------------------------
+	// Functions
 	const commit = () => {
 		if (local() === props.value) return;
 		props.onCommit(local());
@@ -48,80 +43,44 @@ export const CommitInput: Component<{
 		commit();
 	};
 
+	const inputProps = () => ({
+		id: props.id,
+		name: props.name,
+		value: local(),
+		disabled: props.disabled,
+		placeholder: props.placeholder,
+		"aria-label": props.placeholder,
+		onChange: handleChange,
+		onFocus: () => {
+			focused = true;
+		},
+		onBlur: () => {
+			focused = false;
+			flushCommit();
+		},
+		onKeyUp: (event: KeyboardEvent) => {
+			if (event.key === "Enter") flushCommit();
+		},
+	});
+
+	// ----------------------------------------
+	// Effects
+	//* committed value changed externally (back/forward navigation, reset)
+	createEffect(
+		() => props.value,
+		(committed) => {
+			if (!focused) setLocal(committed);
+		},
+	);
+
+	// ----------------------------------------
+	// Render
 	return (
 		<Show
 			when={props.type === "color"}
-			fallback={
-				<Input
-					id={props.id}
-					name={props.name}
-					type={props.type}
-					value={local()}
-					onChange={handleChange}
-					onFocus={() => {
-						focused = true;
-					}}
-					onBlur={() => {
-						focused = false;
-						flushCommit();
-					}}
-					onKeyUp={(e) => {
-						if (e.key === "Enter") flushCommit();
-					}}
-					disabled={props.disabled}
-					placeholder={props.placeholder}
-				/>
-			}
+			fallback={<Input {...inputProps()} type={props.type} />}
 		>
-			<div class="relative w-full">
-				<div
-					class="absolute left-2 top-1/2 -translate-y-1/2 w-6 h-6 rounded-sm border border-border cursor-pointer"
-					style={{ "background-color": local() || undefined }}
-					onClick={() => hiddenColorInputRef?.click()}
-					onKeyDown={(e) => {
-						if (e.key === "Enter" || e.key === " ") {
-							e.preventDefault();
-							hiddenColorInputRef?.click();
-						}
-					}}
-					role="button"
-					tabindex={0}
-					title={T()("fields.color.picker.open")}
-					aria-label={T()("fields.color.picker.open")}
-				/>
-				<input
-					ref={(el) => {
-						hiddenColorInputRef = el;
-					}}
-					type="color"
-					class="sr-only"
-					value={local()}
-					onInput={(e) => handleChange(e.currentTarget.value)}
-					disabled={props.disabled}
-					tabindex={-1}
-					aria-hidden="true"
-				/>
-				<input
-					class="focus-field disabled:cursor-not-allowed disabled:opacity-50 text-sm text-title pl-10 pr-3 py-2 bg-input border border-border h-9 w-full rounded-md transition-colors placeholder:text-muted"
-					id={props.id}
-					name={props.name}
-					type="text"
-					value={local()}
-					placeholder={props.placeholder}
-					onInput={(e) => handleChange(e.currentTarget.value)}
-					onFocus={() => {
-						focused = true;
-					}}
-					onBlur={() => {
-						focused = false;
-						flushCommit();
-					}}
-					onKeyUp={(e) => {
-						if (e.key === "Enter") flushCommit();
-					}}
-					disabled={props.disabled}
-				/>
-			</div>
+			<ColorPicker {...inputProps()} />
 		</Show>
 	);
 };

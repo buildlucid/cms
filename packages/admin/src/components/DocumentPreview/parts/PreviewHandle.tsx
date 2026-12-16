@@ -173,13 +173,15 @@ export const PreviewHandle: Component<{
 				gutter={6}
 			>
 				<Menu.Trigger
-					class={iconButtonClasses}
+					variant="ghost"
+					size="xs"
+					shape="square"
 					title={T()("preview.edit.options", { name: props.name })}
 					aria-label={T()("preview.edit.options", { name: props.name })}
 				>
 					<TbOutlineDots size={14} />
 				</Menu.Trigger>
-				<Menu.Content dividers={false}>
+				<Menu.Content>
 					<Menu.Item
 						icon={<TbOutlinePencil size={14} />}
 						onSelect={props.onOpen}

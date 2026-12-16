@@ -1,64 +1,78 @@
-import classNames from "classnames";
-import { TbOutlineChevronDown } from "solid-icons/tb";
-import { type Component, createMemo, For } from "solid-js";
+import type { Editor } from "@tiptap/core";
+import { TbOutlineChevronDown, TbOutlinePilcrow } from "solid-icons/tb";
+import { type Component, createMemo, For, Show } from "solid-js";
+import { createEditorTransaction } from "solid-tiptap";
 import Menu from "@/components/Menu/Menu";
+import T from "@/translations";
 
-export interface HeadingOption {
-	value: number;
-	label: string;
-}
+const levels = [0, 1, 2, 3, 4, 5, 6] as const;
 
 const HeadingMenu: Component<{
-	mode: "toolbar" | "pill";
+	editor: Editor;
 	disabled?: boolean;
-	activeHeading: number;
-	options: HeadingOption[];
+	maxLevel?: number;
 	open?: boolean;
 	onOpenChange?: (open: boolean) => void;
-	onSetHeading: (level: number) => void;
 }> = (props) => {
 	// ----------------------------------------
-	// Memos
-	const isPillMenu = createMemo(() => props.mode === "pill");
-	const activeLabel = createMemo(
-		() =>
-			props.options.find((option) => option.value === props.activeHeading)
-				?.label,
+	// State & Hooks
+	const heading = createEditorTransaction(
+		() => props.editor,
+		(editor) =>
+			levels.find(
+				(level) => level > 0 && editor.isActive("heading", { level }),
+			) ?? 0,
 	);
+
+	// ----------------------------------------
+	// Memos
+	const options = createMemo(() =>
+		levels
+			.filter((level) => level <= (props.maxLevel ?? 6))
+			.map((level) => ({
+				level,
+				label: level
+					? T()(`editor.rich.text.headings.${level}`)
+					: T()("editor.rich.text.blocks.normal"),
+			})),
+	);
+	const activeLabel = createMemo(() => options()[heading()]?.label);
+
+	// ----------------------------------------
+	// Functions
+	const setHeading = (level: (typeof levels)[number]) => {
+		const chain = props.editor.chain().focus();
+		if (level === 0) chain.setParagraph().run();
+		else chain.setHeading({ level }).run();
+	};
 
 	// ----------------------------------------
 	// Render
 	return (
-		<Menu.Root
-			open={isPillMenu() ? props.open : undefined}
-			onOpenChange={(open) => {
-				if (!isPillMenu()) return;
-				props.onOpenChange?.(open);
-			}}
-		>
+		<Menu.Root open={props.open} onOpenChange={props.onOpenChange}>
 			<Menu.Trigger
-				class={classNames(
-					"inline-flex h-7 items-center gap-1 rounded-md border px-2 text-xs transition-colors focus-ring disabled:cursor-not-allowed disabled:opacity-50",
-					{
-						"bg-primary-low text-primary-low-foreground border-primary-low-border":
-							props.mode === "toolbar" || props.activeHeading > 0,
-						"text-body hover:bg-background-hover hover:text-title border-transparent":
-							props.mode === "pill" && props.activeHeading === 0,
-					},
-				)}
-				onMouseDown={(e) => e.preventDefault()}
+				class="rich-text-control w-23 min-w-0 justify-between gap-1 px-2 text-xs font-medium @max-[15.5rem]/formatting:w-12 @max-[15.5rem]/formatting:px-1.5"
+				data-active={heading() ? "" : undefined}
+				aria-label={activeLabel()}
+				onMouseDown={(event) => event.preventDefault()}
 				disabled={props.disabled}
-				title={activeLabel()}
 			>
-				<span class="font-medium">Aa</span>
-				<TbOutlineChevronDown size={10} />
+				<span class="truncate @max-[15.5rem]/formatting:hidden">
+					{activeLabel()}
+				</span>
+				<span class="hidden @max-[15.5rem]/formatting:flex" aria-hidden="true">
+					<Show when={heading()} fallback={<TbOutlinePilcrow size={14} />}>
+						H{heading()}
+					</Show>
+				</span>
+				<TbOutlineChevronDown size={12} class="shrink-0" aria-hidden="true" />
 			</Menu.Trigger>
 			<Menu.Content>
-				<For each={props.options}>
+				<For each={options()}>
 					{(option) => (
 						<Menu.Item
-							selected={props.activeHeading === option.value}
-							onSelect={() => props.onSetHeading(option.value)}
+							selected={heading() === option.level}
+							onSelect={() => setHeading(option.level)}
 						>
 							{option.label}
 						</Menu.Item>
@@ -68,5 +82,4 @@ const HeadingMenu: Component<{
 		</Menu.Root>
 	);
 };
-
 export default HeadingMenu;

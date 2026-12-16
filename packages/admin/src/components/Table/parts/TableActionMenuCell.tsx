@@ -1,10 +1,12 @@
-import { type Component, Match, Switch } from "solid-js";
+import type { Component } from "solid-js";
 import ActionMenu, {
 	type ActionMenuProps,
 } from "@/components/ActionMenu/ActionMenu";
 import TableCell from "@/components/Table/parts/TableCell";
+import T from "@/translations";
 
 interface TableActionMenuCellProps {
+	index: number;
 	actions: ActionMenuProps["actions"];
 }
 
@@ -12,19 +14,17 @@ const TableActionMenuCell: Component<TableActionMenuCellProps> = (props) => {
 	// ----------------------------------------
 	// Render
 	return (
-		<Switch>
-			<Match when={props.actions.length > 0}>
-				<TableCell
-					minWidth={false}
-					class="row-actions-td text-right sticky right-0 pointer-events-none"
-				>
-					<ActionMenu variant="ghost" actions={props.actions} />
-				</TableCell>
-			</Match>
-			<Match when={props.actions.length === 0}>
-				<TableCell minWidth={false} />
-			</Match>
-		</Switch>
+		<TableCell
+			minWidth={false}
+			class="table-actions bg-inherit pointer-events-none"
+		>
+			<ActionMenu
+				aria-label={T()("tables.row.actions", { number: props.index + 1 })}
+				variant="ghost"
+				size="xs"
+				actions={props.actions}
+			/>
+		</TableCell>
 	);
 };
 

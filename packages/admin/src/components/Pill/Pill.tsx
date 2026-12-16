@@ -38,6 +38,8 @@ interface PillBaseProps {
 	variant?: PillVariant;
 	/** @default "sm" */
 	size?: PillSize;
+	/** A leading status dot. Use "pulse" while work is in progress. */
+	dot?: boolean | "pulse";
 	/** Shown on hover. */
 	tooltip?: string;
 	class?: string;
@@ -73,7 +75,7 @@ export type PillProps = PillSpanProps | PillButtonProps;
  *
  * const { t } = useTranslation();
  *
- * return <Pill variant="success-subtle">{t("common.status.active")}</Pill>;
+ * return <Pill dot variant="success-subtle">{t("common.status.active")}</Pill>;
  * ```
  */
 const Pill: Component<PillProps> = (props) => {
@@ -84,6 +86,7 @@ const Pill: Component<PillProps> = (props) => {
 		"as",
 		"variant",
 		"size",
+		"dot",
 		"tooltip",
 		"class",
 		"children",
@@ -95,14 +98,21 @@ const Pill: Component<PillProps> = (props) => {
 	const interactive = createMemo(() => props.as === "button");
 	const classes = createMemo(() =>
 		classnames(
-			"inline-flex items-center justify-center rounded-full font-medium whitespace-nowrap",
+			"inline-flex items-center justify-center rounded-md px-1.5 font-medium whitespace-nowrap",
+			props.dot
+				? "gap-1.5 before:size-1.5 before:shrink-0 before:rounded-full before:bg-current"
+				: "gap-1",
+			props.dot === "pulse" && "motion-safe:before:animate-status-pulse",
 			interactive() &&
 				"transition-colors focus-ring disabled:cursor-not-allowed disabled:opacity-50",
 			props.class,
 			{
 				// Sizes
-				"px-2.5 py-0.5 text-xs leading-4": props.size !== "xs",
-				"px-1.5 py-0 text-2xs leading-4": props.size === "xs",
+				"min-h-6 pointer-coarse:min-h-8": interactive(),
+				"min-h-5": !interactive() && props.size !== "xs",
+				"text-xs leading-4": props.size !== "xs",
+				"min-h-4.5": !interactive() && props.size === "xs",
+				"text-2xs leading-4": props.size === "xs",
 
 				// Variants
 				"bg-primary text-primary-foreground": variant() === "primary",
@@ -113,16 +123,16 @@ const Pill: Component<PillProps> = (props) => {
 				"border border-success-low-border bg-success-low text-success-low-foreground":
 					variant() === "success-subtle",
 				"bg-danger text-danger-foreground": variant() === "danger",
-				"border border-danger-low-border bg-danger-low text-danger-low-foreground":
+				"border border-danger-low-border bg-danger-low pill-text-danger-low-foreground":
 					variant() === "danger-subtle",
 				"bg-warning text-warning-foreground": variant() === "warning",
-				"border border-warning-low-border bg-warning-low text-warning-low-foreground":
+				"border border-warning-low-border bg-warning-low pill-text-warning-low-foreground":
 					variant() === "warning-subtle",
 				"bg-info text-info-foreground": variant() === "info",
-				"border border-info-low-border bg-info-low text-info-low-foreground":
+				"border border-info-low-border bg-info-low pill-text-info-low-foreground":
 					variant() === "info-subtle",
-				"bg-input text-subtitle": variant() === "neutral",
-				"border border-border bg-input text-body": variant() === "outline",
+				"border border-border bg-soft text-subtitle": variant() === "neutral",
+				"border border-border text-body": variant() === "outline",
 				"bg-yellow text-yellow-foreground": variant() === "yellow",
 				"border border-yellow-low-border bg-yellow-low text-yellow-low-foreground":
 					variant() === "yellow-subtle",

@@ -1,4 +1,4 @@
-import { TbOutlineLock } from "solid-icons/tb";
+import { TbOutlineAdjustmentsHorizontal, TbOutlineLock } from "solid-icons/tb";
 import {
 	type Component,
 	createMemo,
@@ -7,7 +7,7 @@ import {
 	Show,
 	Switch,
 } from "solid-js";
-import ActionMenu from "@/components/ActionMenu/ActionMenu";
+import Button from "@/components/Button/Button";
 import ErrorState from "@/components/ErrorState/ErrorState";
 import Link from "@/components/Link/Link";
 import PageLayout from "@/components/PageLayout/PageLayout";
@@ -28,6 +28,7 @@ const HomePage: Component = () => {
 	// State & Hooks
 	usePageTitle(() => T()("common.home"));
 	const [editing, setEditing] = createSignal(false);
+	let customize: HTMLButtonElement | undefined;
 
 	// ----------------------------------------
 	// Memos
@@ -37,79 +38,97 @@ const HomePage: Component = () => {
 		return user.superAdmin === true || (user.permissions?.length ?? 0) > 0;
 	});
 	const greeting = createMemo(getGreeting);
+	const overview = createMemo(() => getHomeView() === "overview");
+
+	// ----------------------------------------
+	// Functions
+	const finishEditing = () => {
+		setEditing(false);
+		requestAnimationFrame(() => customize?.focus());
+	};
 
 	// ----------------------------------------
 	// Render
 	return (
-		<Switch>
-			<Match when={getHomeView() === "ask"}>
-				<PageLayout.Root>
-					<PageLayout.Body padding="md" class="blur-background">
-						<div data-home-view="ask" class="flex grow flex-col">
-							<div class="flex justify-end md:-mt-1">
-								<HomeViewSwitch />
+		<PageLayout.Root>
+			<PageLayout.Body
+				padding="md"
+				class={overview() ? undefined : "blur-background"}
+			>
+				<div class="flex min-w-0 grow flex-col">
+					{/* Keep the tabs mounted so switching views preserves keyboard focus. */}
+					<header class="flex flex-wrap-reverse items-start gap-4 md:-mt-1">
+						<Show when={overview()}>
+							<div class="min-w-0">
+								<h1 class="flex min-h-8 items-center wrap-anywhere text-pretty pointer-coarse:min-h-9">
+									{editing() ? T()("home.customize.title") : greeting()}
+								</h1>
+								<Show when={editing()}>
+									<p class="mt-0.5 max-w-prose text-sm text-pretty text-muted">
+										{T()("home.customize.description")}
+									</p>
+								</Show>
 							</div>
-							<LazyPageFallback value={() => null}>
-								<AgentHome />
-							</LazyPageFallback>
-						</div>
-					</PageLayout.Body>
-				</PageLayout.Root>
-			</Match>
-			<Match when={getHomeView() === "overview"}>
-				<PageLayout.Root>
-					<PageLayout.Header
-						title={greeting()}
-						description={T()("home.overview.description")}
-						actions={
-							<Show when={hasAnyPermissions() && !editing()}>
+						</Show>
+						<Show when={!editing() && hasAnyPermissions()}>
+							<div class="ms-auto flex min-w-0 flex-wrap-reverse items-center justify-end gap-2">
+								<Show when={overview()}>
+									<Button
+										variant="outline"
+										size="sm"
+										ref={customize}
+										onClick={() => setEditing(true)}
+									>
+										<TbOutlineAdjustmentsHorizontal
+											size={14}
+											class="hidden sm:block"
+										/>
+										{T()("home.customize")}
+									</Button>
+								</Show>
 								<Show when={canUseAskView()}>
 									<HomeViewSwitch />
 								</Show>
-								<ActionMenu
-									size="sm"
-									placement="bottom-end"
-									actions={[
-										{
-											type: "button",
-											label: T()("home.customize"),
-											icon: "pen",
-											onClick: () => setEditing(true),
-										},
-									]}
-								/>
-							</Show>
-						}
-					/>
-					<PageLayout.Body padding="md">
-						<div data-home-view="overview" class="flex grow flex-col">
-							<Show
-								when={hasAnyPermissions()}
-								fallback={
-									<div class="flex flex-1 items-center justify-center">
-										<ErrorState
-											icon={<TbOutlineLock />}
-											title={T()("home.no.access.title")}
-											description={T()("home.no.access.description")}
-											actions={
-												<Link variant="primary" size="sm" href="/admin/account">
-													{T()("home.no.access.account")}
-												</Link>
-											}
-										/>
-									</div>
-								}
-							>
-								<HomeOverview
-									editing={editing()}
-									onEditingChange={setEditing}
-								/>
-							</Show>
-						</div>
-					</PageLayout.Body>
-				</PageLayout.Root>
-			</Match>
-		</Switch>
+							</div>
+						</Show>
+					</header>
+					<Switch>
+						<Match when={!overview()}>
+							<LazyPageFallback value={() => null}>
+								<AgentHome />
+							</LazyPageFallback>
+						</Match>
+						<Match when={overview()}>
+							<div class="mt-4 flex grow flex-col md:mt-5">
+								<Show
+									when={hasAnyPermissions()}
+									fallback={
+										<div class="flex flex-1 items-center justify-center">
+											<ErrorState
+												icon={<TbOutlineLock />}
+												title={T()("home.no.access.title")}
+												description={T()("home.no.access.description")}
+												actions={
+													<Link
+														variant="primary"
+														size="sm"
+														href="/admin/account"
+													>
+														{T()("home.no.access.account")}
+													</Link>
+												}
+											/>
+										</div>
+									}
+								>
+									<HomeOverview editing={editing()} onFinish={finishEditing} />
+								</Show>
+							</div>
+						</Match>
+					</Switch>
+				</div>
+			</PageLayout.Body>
+		</PageLayout.Root>
 	);
 };
 

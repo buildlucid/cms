@@ -28,7 +28,6 @@ const useDeleteSingle = (props?: UseDeleteSingleProps) => {
 		mutationFn: deleteSingleReq,
 		getSuccessToast: () => ({
 			title: T()("toasts.media.share.link.delete.title"),
-			message: T()("toasts.media.share.link.delete.message"),
 		}),
 		invalidates: [queryKeys.mediaShareLinks.list()],
 		onSuccess: props?.onSuccess,

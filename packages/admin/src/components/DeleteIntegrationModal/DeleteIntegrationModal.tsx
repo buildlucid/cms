@@ -33,6 +33,7 @@ const DeleteIntegrationModal: Component<DeleteIntegrationProps> = (props) => {
 			onOpenChange={props.state.setOpen}
 			title={T()("modals.common.delete.integration.title")}
 			description={T()("modals.common.delete.integration.description")}
+			confirmLabel={T()("common.delete")}
 			loading={deleteIntegration.action.isPending}
 			error={deleteIntegration.errors()?.message}
 			onConfirm={() => {

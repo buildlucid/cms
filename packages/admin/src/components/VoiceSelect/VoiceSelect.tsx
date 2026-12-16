@@ -1,8 +1,8 @@
 import type { MediaGenerationVoice } from "@types";
 import { TbOutlinePlayerPlay, TbOutlinePlayerStop } from "solid-icons/tb";
 import { type Component, createMemo, createSignal, onCleanup } from "solid-js";
+import Button from "@/components/Button/Button";
 import Select from "@/components/Select/Select";
-import Tooltip from "@/components/Tooltip/Tooltip";
 import T, { getLocale } from "@/translations";
 import {
 	claimAudioPlayback,
@@ -125,12 +125,14 @@ const VoiceSelect: Component<{
 			onHighlight={(option) => (option ? play(option) : stop())}
 			label={T()("ai.media.audio.generate.voice.label")}
 			labelEnd={
-				<Tooltip
-					type="button"
-					class="relative flex size-5 items-center justify-center rounded-md text-muted transition-colors before:absolute before:-inset-1 before:rounded-md before:content-[''] hover:text-title focus-ring disabled:cursor-not-allowed disabled:opacity-50"
+				<Button
+					shape="square"
+					size="xs"
+					variant="ghost"
+					class="-my-0.5 pointer-coarse:-my-1"
 					disabled={!selected()}
 					aria-label={previewLabel()}
-					content={previewLabel()}
+					tooltip={previewLabel()}
 					onClick={() => {
 						const option = selected();
 						if (playing() !== undefined || !option) stop();
@@ -138,11 +140,11 @@ const VoiceSelect: Component<{
 					}}
 				>
 					{playing() === undefined ? (
-						<TbOutlinePlayerPlay size={12} aria-hidden="true" />
+						<TbOutlinePlayerPlay size={14} aria-hidden="true" />
 					) : (
-						<TbOutlinePlayerStop size={12} aria-hidden="true" />
+						<TbOutlinePlayerStop size={14} aria-hidden="true" />
 					)}
-				</Tooltip>
+				</Button>
 			}
 			disabled={props.disabled}
 		/>

@@ -55,7 +55,6 @@ const useUpdateProfilePicture = (props?: UseUpdateProfilePictureProps) => {
 		mutationFn: updateProfilePictureReq,
 		getSuccessToast: () => ({
 			title: T()("toasts.common.profile.picture.update.title"),
-			message: T()("toasts.common.profile.picture.update.message"),
 		}),
 		invalidates: [
 			queryKeys.users.list(),

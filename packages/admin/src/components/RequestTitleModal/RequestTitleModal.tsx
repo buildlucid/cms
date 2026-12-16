@@ -1,7 +1,6 @@
 import type { RequestDetails } from "@types";
 import { type Component, createEffect, createSignal } from "solid-js";
 import Button from "@/components/Button/Button";
-import ErrorMessage from "@/components/ErrorMessage/ErrorMessage";
 import Input from "@/components/Input/Input";
 import Modal from "@/components/Modal/Modal";
 import api from "@/services/api";
@@ -63,8 +62,7 @@ const RequestTitleModal: Component<{
 						errors={getBodyError("title", update.errors)}
 					/>
 				</Modal.Body>
-				<Modal.Footer>
-					<ErrorMessage theme="basic" message={update.errors()?.message} />
+				<Modal.Footer error={update.errors()?.message}>
 					<Modal.Actions>
 						<Button variant="outline" onClick={() => props.setOpen(false)}>
 							{T()("common.cancel")}

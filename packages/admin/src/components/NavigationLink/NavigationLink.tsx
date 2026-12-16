@@ -1,5 +1,5 @@
 import { useLocation } from "@solidjs/router";
-import { Dynamic } from "@solidjs/web";
+import { Dynamic, type JSX } from "@solidjs/web";
 import type { IconTypes } from "solid-icons";
 import {
 	TbOutlineBell,
@@ -7,7 +7,8 @@ import {
 	TbOutlineChartBar,
 	TbOutlineCloudUpload,
 	TbOutlineDeviceDesktop,
-	TbOutlineExternalLink,
+	TbOutlineGitPullRequest,
+	TbOutlineCircleCheck,
 	TbOutlineHistory,
 	TbOutlineHome,
 	TbOutlineLanguage,
@@ -26,14 +27,19 @@ import {
 	TbOutlineUsers,
 	TbOutlineWand,
 } from "solid-icons/tb";
-import { type Component, createEffect, createMemo, Show } from "solid-js";
-import type { AdminNavigationIcon } from "@/extensions/types/navigation";
 import {
-	isNavigationLinkActive,
-	setNavigationLinkActiveState,
-} from "@/utils/navigation";
+	type Component,
+	createContext,
+	createMemo,
+	Show,
+	useContext,
+} from "solid-js";
+import Menu from "@/components/Menu/Menu";
+import { NavigationHint } from "@/components/Navigation/parts/NavigationHint";
+import type { AdminNavigationIcon } from "@/extensions/types/navigation";
+import { isNavigationLinkActive } from "@/utils/navigation";
 
-const icons = {
+export const navigationIcons = {
 	home: TbOutlineHome,
 	agent: TbOutlineWand,
 	chat: TbOutlineMessages,
@@ -52,70 +58,94 @@ const icons = {
 	queue: TbOutlineProgress,
 	integrations: TbOutlineDeviceDesktop,
 	settings: TbOutlineSettings,
-	requests: TbOutlineExternalLink,
+	requests: TbOutlineGitPullRequest,
+	review: TbOutlineCircleCheck,
 	publishing: TbOutlineCloudUpload,
 	extensions: TbOutlinePuzzle,
 	notifications: TbOutlineBell,
 	translations: TbOutlineLanguage,
-} satisfies Record<AdminNavigationIcon, IconTypes>;
+} satisfies Record<AdminNavigationIcon | "review", IconTypes>;
 
-/** A sidebar link rendered as a list item. Hidden when `permission` is false. */
+export const InNavigationMenu = createContext(false);
+
+/** Render a destination as a sidebar link or as an item in the enclosing menu. */
 export const NavigationLink: Component<{
 	title: string;
 	href: string;
 	exact?: boolean;
-	icon: AdminNavigationIcon;
+	icon: keyof typeof navigationIcons;
+	badge?: JSX.Element;
+	ariaLabel?: string;
 	/** Forces the active state for links that own routes outside their href. */
 	active?: boolean;
 	permission?: boolean;
+	compact?: boolean;
 }> = (props) => {
 	// ----------------------------------
 	// State & Hooks
 	const location = useLocation();
-	let linkElement: HTMLAnchorElement | undefined;
+	const inMenu = useContext(InNavigationMenu);
 
 	// ----------------------------------
 	// Memos
-	const routeIsActive = createMemo(() =>
-		isNavigationLinkActive(location.pathname, props.href, props.exact),
-	);
-
-	// ----------------------------------
-	// Effects
-	createEffect(
-		() => props.active || routeIsActive(),
-		(active) => {
-			if (!linkElement) return;
-
-			setNavigationLinkActiveState(linkElement, active);
-		},
+	const active = createMemo(
+		() =>
+			props.active ||
+			isNavigationLinkActive(location.pathname, props.href, props.exact),
 	);
 
 	// ----------------------------------
 	// Render
+	if (inMenu) {
+		return (
+			<Show when={props.permission !== false}>
+				<Menu.Item
+					href={props.href}
+					current={active()}
+					icon={
+						<Dynamic
+							component={navigationIcons[props.icon]}
+							class="size-3.5 shrink-0"
+						/>
+					}
+					end={props.badge}
+					textValue={props.title}
+				>
+					<span aria-hidden={props.ariaLabel ? "true" : undefined}>
+						{props.title}
+					</span>
+					<Show when={props.ariaLabel}>
+						<span class="sr-only">{props.ariaLabel}</span>
+					</Show>
+				</Menu.Item>
+			</Show>
+		);
+	}
+
 	return (
 		<Show when={props.permission !== false}>
 			<li class="mb-0.5 last:mb-0">
-				<a
-					ref={(element) => {
-						linkElement = element;
-					}}
-					title={props.title}
-					href={props.href}
-					data-navigation-href={props.href}
-					data-navigation-exact={props.exact ? "true" : undefined}
-					data-navigation-force-active={props.active ? "true" : undefined}
-					link
-					class="group h-7.5 w-full min-w-0 text-body hover:text-title flex items-center gap-2 px-2 rounded-md bg-sidebar hover:bg-background-hover transition-colors focus-ring"
-				>
-					<Dynamic
-						component={icons[props.icon]}
-						class="size-3.5 shrink-0 text-muted transition-colors duration-200 group-hover:text-subtitle group-aria-[current=page]:text-current"
-					/>
-					<span class="min-w-0 truncate text-sm font-medium">
-						{props.title}
-					</span>
-				</a>
+				<NavigationHint label={props.compact ? props.title : undefined}>
+					<a
+						href={props.href}
+						aria-current={active() ? "page" : undefined}
+						aria-label={props.ariaLabel ?? props.title}
+						class="group navigation-item"
+					>
+						<Dynamic
+							component={navigationIcons[props.icon]}
+							class={
+								props.compact
+									? "size-4"
+									: "size-3.5 shrink-0 text-muted navigation-transition group-hover:text-current group-aria-[current=page]:text-current"
+							}
+						/>
+						<Show when={!props.compact}>
+							<span class="min-w-0 truncate">{props.title}</span>
+						</Show>
+						{props.badge}
+					</a>
+				</NavigationHint>
 			</li>
 		</Show>
 	);

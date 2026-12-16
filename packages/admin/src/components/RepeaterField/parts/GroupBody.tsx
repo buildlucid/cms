@@ -1,22 +1,12 @@
 import type { GroupError, InternalDocumentFieldGroup } from "@types";
 import classNames from "classnames";
-import { TbOutlineChevronUp, TbOutlineGripHorizontal } from "solid-icons/tb";
-import {
-	type Accessor,
-	type Component,
-	createEffect,
-	createMemo,
-	createSignal,
-	For,
-	Show,
-	untrack,
-} from "solid-js";
-import Button from "@/components/Button/Button";
-import DeleteDebounceButton from "@/components/DeleteDebounceButton/DeleteDebounceButton";
+import { type Accessor, type Component, createMemo, For } from "solid-js";
+import ConfirmIconButton from "@/components/ConfirmIconButton/ConfirmIconButton";
 import type { DragDropControls } from "@/components/DragDrop/DragDrop";
+import ReorderHandle from "@/components/DragDrop/ReorderHandle";
 import { FieldErrorBadge } from "@/components/FieldErrorBadge/FieldErrorBadge";
+import { FieldDisclosureIcon } from "@/components/FieldGroup/FieldDisclosureIcon";
 import Pill from "@/components/Pill/Pill";
-import Tooltip from "@/components/Tooltip/Tooltip";
 import { useBrickStore } from "@/hooks/useBrickStore/useBrickStore";
 import { useDocumentLocalization } from "@/hooks/useDocumentLocalization/useDocumentLocalization";
 import { useFieldAccess } from "@/hooks/useFieldAccess/useFieldAccess";
@@ -25,13 +15,16 @@ import {
 	FieldScopeProvider,
 	useFieldEnvironment,
 } from "@/hooks/useFieldScope/useFieldScope";
-import T from "@/translations/index";
+import T from "@/translations";
 import type { CollectionFieldConfigByType } from "@/types/collection-config";
 import type { DynamicFieldRenderer } from "@/types/custom-fields";
 import brickHelpers from "@/utils/brick-helpers";
 import type { FieldConditionScope } from "@/utils/field-condition-helpers";
 import helpers from "@/utils/helpers";
-import { getPreviewStructureId } from "@/utils/preview-focus-dom";
+import {
+	focusAfterStructureRemoval,
+	getPreviewStructureId,
+} from "@/utils/preview-focus-dom";
 import {
 	countFieldErrors,
 	flattenStructuralScopeConfigs,
@@ -68,10 +61,6 @@ export const GroupBody: Component<GroupBodyProps> = (props) => {
 		collectionKey: fieldRenderState.collectionKey,
 		locales: fieldRenderState.contentLocales,
 	});
-	//* starts from the group's first state, then stays mounted once opened
-	const [childrenMounted, setChildrenMounted] = createSignal(
-		untrack(() => props.group()?.open === true),
-	);
 
 	// -------------------------------
 	// Memos
@@ -100,13 +89,20 @@ export const GroupBody: Component<GroupBodyProps> = (props) => {
 		...(props.conditionScopes?.() ?? []),
 	]);
 	const groupOpen = createMemo(() => group()?.open === true);
-	const previewTriggerId = createMemo(() =>
-		getPreviewStructureId({
-			brickIndex: fieldRenderState.brickIndex(),
-			type: "group",
-			path: props.pathPrefix,
-		}),
+	//* Keep each entry's controls mounted after its first expansion.
+	const childrenMounted = createMemo<boolean>(
+		(mounted = false) => mounted || groupOpen(),
 	);
+	const previewTriggerId = createMemo(
+		() =>
+			brickStore.idPrefix +
+			getPreviewStructureId({
+				brickIndex: fieldRenderState.brickIndex(),
+				type: "group",
+				path: props.pathPrefix,
+			}),
+	);
+	const contentId = () => `${brickStore.idPrefix}group-content-${ref()}`;
 	const disabled = createMemo(
 		() =>
 			props.fieldConfig.ui?.disabled ||
@@ -124,12 +120,8 @@ export const GroupBody: Component<GroupBodyProps> = (props) => {
 	const errorCount = createMemo(() => countFieldErrors(fieldErrors() ?? []));
 	const titlePreview = createMemo(() => {
 		const firstTextConfig = flattenedConfigChildrenFields().find(
-			// include textarea as it's also "text input" content
-			(f) => f.type === "text" || f.type === "textarea",
-		) as
-			| CollectionFieldConfigByType<"text">
-			| CollectionFieldConfigByType<"textarea">
-			| undefined;
+			(field) => field.type === "text" || field.type === "textarea",
+		);
 
 		if (!firstTextConfig) return "";
 
@@ -138,8 +130,7 @@ export const GroupBody: Component<GroupBodyProps> = (props) => {
 
 		const value = brickHelpers.getFieldValue<string>({
 			fieldData: data,
-			// oxlint-disable-next-line typescript/no-explicit-any -- shared helper expects a compatible fieldConfig
-			fieldConfig: firstTextConfig as any,
+			fieldConfig: firstTextConfig,
 			contentLocale: fieldRenderState.contentLocale(),
 		});
 
@@ -149,12 +140,6 @@ export const GroupBody: Component<GroupBodyProps> = (props) => {
 		if (!trimmed) return "";
 
 		return trimmed.length > 60 ? `${trimmed.slice(0, 60)}…` : trimmed;
-	});
-
-	// -------------------------------
-	// Effects
-	createEffect(groupOpen, (open) => {
-		if (open) setChildrenMounted(true);
 	});
 
 	// -------------------------------
@@ -174,96 +159,61 @@ export const GroupBody: Component<GroupBodyProps> = (props) => {
 	return (
 		<div
 			style={{
-				"view-transition-name": `group-item-${ref()}`,
+				"view-transition-name": `${brickStore.idPrefix}group-item-${ref()}`,
 			}}
 			data-dragkey={props.dragDropKey}
+			data-dragref={ref()}
 			class={classNames("w-full", {
 				"opacity-60": props.dragDrop.getDragging()?.ref === ref(),
 			})}
-			onDragStart={(e) =>
-				props.dragDrop.onDragStart(e, {
-					ref: ref(),
-					key: props.dragDropKey,
-				})
-			}
-			onDragEnd={(e) => props.dragDrop.onDragEnd(e)}
-			onDragEnter={(e) =>
-				props.dragDrop.onDragEnter(e, {
-					ref: ref(),
-					key: props.dragDropKey,
-				})
-			}
-			onDragOver={(e) => props.dragDrop.onDragOver(e)}
 		>
 			<div
-				id={previewTriggerId()}
-				data-preview-focus-open={groupOpen() ? "true" : "false"}
 				class={classNames(
-					"w-full bg-card hover:bg-card-hover focus-ring-inset cursor-pointer px-3 py-3 flex justify-between items-center transition-colors",
+					"relative isolate flex w-full items-center gap-1 p-2 transition-colors hover:bg-row-hover",
 					{
 						"bg-danger-low": errorCount() > 0,
+						"bg-card": errorCount() === 0,
 						"ring-1 ring-inset ring-primary":
 							props.dragDrop.getDraggingTarget()?.ref === ref(),
 					},
 				)}
-				onClick={toggleDropdown}
-				onKeyDown={(e) => {
-					if (e.key === "Enter" || e.key === " ") {
-						e.preventDefault();
-						toggleDropdown();
-					}
-				}}
-				aria-expanded={groupOpen() ? "true" : "false"}
-				aria-controls={`accordion-content-${ref()}`}
-				role="button"
-				tabindex="0"
 			>
-				<div class="flex items-center min-w-0 gap-2">
-					<Tooltip
-						content={T()("common.change.order")}
-						class="text-muted hover:text-primary-hover transition-colors cursor-grab active:cursor-grabbing focus-ring disabled:hover:text-icon! disabled:opacity-50 disabled:cursor-not-allowed"
-						onDragStart={(e) =>
-							props.dragDrop.onDragStart(e, {
-								ref: ref(),
-								key: props.dragDropKey,
-							})
-						}
-						onDragEnd={(e) => props.dragDrop.onDragEnd(e)}
-						onDragEnter={(e) =>
-							props.dragDrop.onDragEnter(e, {
-								ref: ref(),
-								key: props.dragDropKey,
-							})
-						}
-						onDragOver={(e) => props.dragDrop.onDragOver(e)}
-						draggable={disabled() === false ? "true" : "false"}
-						disabled={disabled()}
-					>
-						<TbOutlineGripHorizontal size={14} />
-					</Tooltip>
-					<div class="min-w-0 flex items-center gap-2">
-						<Pill variant="outline" class="shrink-0">
-							#{props.groupIndex() + 1}
-						</Pill>
-						<h3
-							data-preview-focus-label
-							class="flex min-w-0 items-center text-sm text-subtitle font-medium"
-						>
-							<span class="truncate">
-								<Show when={titlePreview()}>{titlePreview()}</Show>
-								<Show when={!titlePreview()}>
-									{helpers.getLocaleValue({
-										value: props.fieldConfig.details?.label,
-									})}
-								</Show>
-							</span>
-						</h3>
-					</div>
-				</div>
-				<div class="flex items-center gap-1">
-					<FieldErrorBadge count={errorCount()} compact class="mr-1" />
-					<DeleteDebounceButton
-						callback={() => {
+				<ReorderHandle
+					{...props.dragDrop.getReorderProps(ref(), props.dragDropKey)}
+					disabled={disabled()}
+				/>
+				<button
+					type="button"
+					id={previewTriggerId()}
+					data-preview-focus-open={groupOpen() ? "true" : "false"}
+					aria-expanded={groupOpen() ? "true" : "false"}
+					aria-controls={contentId()}
+					onClick={toggleDropdown}
+					class="flex min-h-7 min-w-0 flex-1 items-center gap-2 text-start text-sm font-medium text-subtitle outline-none before:absolute before:inset-0 focus-visible:before:outline-2 focus-visible:before:-outline-offset-2 focus-visible:before:outline-primary"
+				>
+					<Pill variant="outline" class="shrink-0">
+						#{props.groupIndex() + 1}
+					</Pill>
+					<span data-preview-focus-label class="truncate">
+						{titlePreview() ||
+							helpers.getLocaleValue({
+								value: props.fieldConfig.details?.label,
+								fallback: props.fieldConfig.key,
+							})}
+					</span>
+				</button>
+				<div class="relative flex shrink-0 items-center gap-1">
+					<FieldErrorBadge count={errorCount()} compact />
+					<ConfirmIconButton
+						label={T()("actions.delete.named", {
+							name:
+								titlePreview() ||
+								T()("actions.delete.item", {
+									position: props.groupIndex() + 1,
+								}),
+						})}
+						onConfirm={() => {
+							focusAfterStructureRemoval(previewTriggerId());
 							brickStore.get.removeRepeaterGroup({
 								brickIndex: fieldRenderState.brickIndex(),
 								repeaterKey: repeaterKey(),
@@ -274,36 +224,10 @@ export const GroupBody: Component<GroupBodyProps> = (props) => {
 						}}
 						disabled={disabled()}
 					/>
-					<Button
-						type="button"
-						variant="ghost"
-						size="xs"
-						shape="square"
-						tabindex="-1"
-						tooltip={
-							groupOpen() ? T()("builder.collapse") : T()("builder.expand")
-						}
-						class={classNames(
-							"text-muted hover:text-icon-hover transition-all duration-200",
-							{
-								"transform rotate-180": groupOpen(),
-							},
-						)}
-					>
-						<TbOutlineChevronUp size={14} />
-					</Button>
 				</div>
+				<FieldDisclosureIcon open={groupOpen()} />
 			</div>
-			<div
-				id={`accordion-content-${ref()}`}
-				class={classNames(
-					"bg-background transform-gpu origin-top overflow-hidden w-full duration-200 transition-all",
-					{
-						"scale-y-100 h-auto opacity-100 visible": groupOpen(),
-						"scale-y-0 h-0 opacity-0 invisible": !groupOpen(),
-					},
-				)}
-			>
+			<div id={contentId()} hidden={!groupOpen()} class="bg-background">
 				<FieldScopeProvider
 					environment={fieldEnvironment}
 					level={{
@@ -316,7 +240,7 @@ export const GroupBody: Component<GroupBodyProps> = (props) => {
 						access: repeaterAccess,
 					}}
 				>
-					<div class="border-t border-border p-3 md:p-4 grid grid-cols-12 gap-3">
+					<div class="border-t border-border field-grid p-3 md:p-4">
 						<For
 							keyed={false}
 							each={childrenMounted() ? configChildrenFields() : []}

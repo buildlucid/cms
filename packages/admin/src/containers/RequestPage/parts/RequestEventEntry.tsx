@@ -292,11 +292,7 @@ export const RequestEventEntry: Component<{
 				<p class="text-sm text-body">
 					{details().text}
 					<span class="text-border"> · </span>
-					<DateText
-						date={props.event.createdAt}
-						includeTime={true}
-						class="text-xs"
-					/>
+					<DateText date={props.event.createdAt} includeTime={true} />
 				</p>
 				<Show
 					when={

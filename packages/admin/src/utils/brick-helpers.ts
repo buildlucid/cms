@@ -485,20 +485,15 @@ const objectifyFields = (
 	);
 };
 
-/**
- * Creates a stable identity key used to match incoming bricks to existing
- * store bricks during same-view sync operations.
- */
+/** Fixed bricks occur once per key. Movable bricks keep their ref across saves, versions and reorders. */
 const getBrickSyncKey = (brick: {
 	ref: string;
 	type: "builder" | "fixed" | "embedded" | "collection-fields";
 	key: string;
-	order: number;
 }): string => {
-	if (brick.type === "collection-fields") return "collection-pseudo-brick";
+	if (brick.type === "collection-fields") return pseudoBrickRef;
 	if (brick.type === "fixed") return `fixed:${brick.key}`;
-	if (brick.type === "embedded") return `embedded:${brick.ref}`;
-	return `builder:${brick.key}:${brick.order}`;
+	return `${brick.type}:${brick.key}:${brick.ref}`;
 };
 
 /**

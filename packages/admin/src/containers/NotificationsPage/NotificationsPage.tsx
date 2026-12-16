@@ -17,13 +17,12 @@ import ArchiveNotificationModal from "@/components/ArchiveNotificationModal/Arch
 import Button from "@/components/Button/Button";
 import EmptyState from "@/components/EmptyState/EmptyState";
 import type { FilterPreset } from "@/components/FilterPanel/preset-state";
+import Listing from "@/components/Listing/Listing";
 import NotificationTableRow from "@/components/NotificationTableRow/NotificationTableRow";
 import PageLayout from "@/components/PageLayout/PageLayout";
-import Pagination from "@/components/Pagination/Pagination";
 import QueryBoundary from "@/components/QueryBoundary/QueryBoundary";
-import QueryToolbar from "@/components/QueryToolbar/QueryToolbar";
 import ReadAllNotificationsModal from "@/components/ReadAllNotificationsModal/ReadAllNotificationsModal";
-import Table, { type TableSelectActionItem } from "@/components/Table/Table";
+import type { TableSelectActionItem } from "@/components/Table/Table";
 import { usePageTitle } from "@/hooks/usePageTitle/usePageTitle";
 import useQueryState, {
 	pagination,
@@ -76,7 +75,11 @@ const NotificationsPage: Component = () => {
 	});
 	//* the person's own types, for the category and type filters
 	const preferences = api.notifications.useGetPreferences();
-	const update = api.notifications.useUpdateMultiple();
+	const update = api.notifications.useUpdateMultiple({
+		onSuccess: ({ ids }) => {
+			if (ids) selection.clear(ids);
+		},
+	});
 
 	// ----------------------------------------
 	// Memos
@@ -199,7 +202,7 @@ const NotificationsPage: Component = () => {
 	// Render
 	return (
 		<PageLayout.Root>
-			<PageLayout.Header
+			<Listing.Root
 				title={T()("notifications.title")}
 				description={T()("notifications.description")}
 				actions={
@@ -209,44 +212,43 @@ const NotificationsPage: Component = () => {
 						disabled={(summary.data?.data.unread ?? 0) === 0}
 						onClick={() => setReadAllOpen(true)}
 					>
-						<TbOutlineChecks class="me-1.5 size-3" />
+						<TbOutlineChecks class="size-3" />
 						{T()("notifications.mark.all.read")}
 					</Button>
 				}
+				queryState={searchParams}
+				onRefresh={() => {
+					queryClient.invalidateQueries({
+						queryKey: queryKeys.notifications.all(),
+					});
+				}}
+				filterPresets={presets()}
+				filterFields={[
+					{
+						label: T()("notifications.category"),
+						key: "category",
+						type: "select",
+						options: categoryOptions(),
+					},
+					{
+						label: T()("common.type"),
+						key: "type",
+						type: "select",
+						options: typeOptions(),
+					},
+				]}
+				sorts={[
+					{ label: T()("common.updated.at"), key: "updatedAt" },
+					{ label: T()("common.created.at"), key: "createdAt" },
+				]}
+				perPage={[10, 20, 40]}
 			>
-				<QueryToolbar
-					queryState={searchParams}
-					onRefresh={() => {
-						queryClient.invalidateQueries({
-							queryKey: queryKeys.notifications.all(),
-						});
-					}}
-					filterSubject={T()("notifications.title")}
-					filterPresets={presets()}
-					filterFields={[
-						{
-							label: T()("notifications.category"),
-							key: "category",
-							type: "select",
-							options: categoryOptions(),
-						},
-						{
-							label: T()("common.type"),
-							key: "type",
-							type: "select",
-							options: typeOptions(),
-						},
-					]}
-					sorts={[
-						{ label: T()("common.updated.at"), key: "updatedAt" },
-						{ label: T()("common.created.at"), key: "createdAt" },
-					]}
-					perPage={[10, 20, 40]}
-				/>
-			</PageLayout.Header>
-			<PageLayout.Body>
 				<QueryBoundary
 					error={summary.isLoadingError || notifications.isLoadingError}
+					onRetry={() => {
+						if (summary.isLoadingError) void summary.refetch();
+						if (notifications.isLoadingError) void notifications.refetch();
+					}}
 					empty={notifications.data?.data.length === 0}
 					queryState={searchParams}
 					emptyFallback={
@@ -257,12 +259,11 @@ const NotificationsPage: Component = () => {
 					}
 					class="flex-1 h-full"
 				>
-					<Table.Root
+					<Listing.Table
 						id="notifications.list"
 						rowCount={notifications.data?.data.length ?? 0}
 						data={notifications.data?.data}
 						selection={selection}
-						queryState={searchParams}
 						loading={summary.isLoading || notifications.isLoading}
 						stale={notifications.isPlaceholderData}
 						selectActions={selectActions()}
@@ -270,19 +271,19 @@ const NotificationsPage: Component = () => {
 							{
 								label: T()("notifications.singular"),
 								key: "title",
-								icon: <TbOutlineBell />,
+								icon: TbOutlineBell,
 								minWidth: 320,
 							},
 							{
 								label: T()("notifications.category"),
 								key: "category",
-								icon: <TbOutlineTag />,
+								icon: TbOutlineTag,
 								minWidth: 160,
 							},
 							{
 								label: T()("common.updated.at"),
 								key: "updatedAt",
-								icon: <TbOutlineCalendar />,
+								icon: TbOutlineCalendar,
 								sortable: true,
 								minWidth: 170,
 							},
@@ -301,8 +302,9 @@ const NotificationsPage: Component = () => {
 								/>
 							)}
 						</For>
-					</Table.Root>
+					</Listing.Table>
 					<ArchiveNotificationModal
+						onSuccess={selection.clear}
 						id={rowTarget.getTargetId}
 						state={{
 							open: rowTarget.getTriggers().archive,
@@ -311,15 +313,14 @@ const NotificationsPage: Component = () => {
 					/>
 				</QueryBoundary>
 				<ReadAllNotificationsModal
+					onSuccess={selection.clear}
 					state={{ open: readAllOpen(), setOpen: setReadAllOpen }}
 				/>
-				<Pagination
-					queryState={searchParams}
+				<Listing.Footer
 					pagination={notifications.data?.pagination}
 					loading={notifications.isLoading}
-					padding="md"
 				/>
-			</PageLayout.Body>
+			</Listing.Root>
 		</PageLayout.Root>
 	);
 };

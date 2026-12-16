@@ -22,17 +22,17 @@ test.describe("AI translation in the editor", () => {
 		});
 
 		await page.goto(`/admin/collections/${GUIDE}/latest/${id}`);
-		await page.getByRole("button", { name: "Show Options" }).click();
+		await page.getByRole("button", { name: "Show options" }).click();
 		await page.getByRole("menuitem", { name: "Translate" }).click();
 		const dialog = page.getByRole("alertdialog", {
-			name: "Translate Document",
+			name: "Translate document",
 		});
-		await dialog.getByRole("button", { name: "Where Translations Go" }).click();
-		await page.getByRole("menuitem", { name: /^Fill the Editor/ }).click();
+		await dialog.getByRole("button", { name: "Where translations go" }).click();
+		await page.getByRole("menuitem", { name: /^Fill the editor/ }).click();
 		await dialog
 			.getByRole("button", { name: "Translate", exact: true })
 			.click();
 
-		await expect(page.getByText("Translations Filled In: 1")).toBeVisible();
+		await expect(page.getByText("Translations filled in: 1")).toBeVisible();
 	});
 });

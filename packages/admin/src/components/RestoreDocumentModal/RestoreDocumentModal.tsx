@@ -7,6 +7,7 @@ import T from "@/translations";
 interface RestoreDocumentProps {
 	id: Accessor<number | undefined>;
 	collection: Collection | undefined;
+	onSuccess?: (_ids: number[]) => void;
 	state: {
 		open: boolean;
 		setOpen: (_open: boolean) => void;
@@ -17,7 +18,8 @@ const RestoreDocumentModal: Component<RestoreDocumentProps> = (props) => {
 	// ----------------------------------------
 	// Mutations
 	const restoreDocuments = api.documents.useRestore({
-		onSuccess: () => {
+		onSuccess: (ids) => {
+			props.onSuccess?.(ids);
 			props.state.setOpen(false);
 		},
 	});
@@ -30,6 +32,7 @@ const RestoreDocumentModal: Component<RestoreDocumentProps> = (props) => {
 			onOpenChange={props.state.setOpen}
 			title={T()("modals.common.restore.document.title")}
 			description={T()("modals.common.restore.document.description")}
+			confirmLabel={T()("common.restore")}
 			confirmVariant="primary"
 			loading={restoreDocuments.action.isPending}
 			error={restoreDocuments.errors()?.message}

@@ -24,8 +24,7 @@ const NodeActions: Component<NodeActionsProps> = (props) => {
 				type="button"
 				variant="ghost"
 				size="xs"
-				shape="square"
-				class="rounded-full!"
+				shape="circle"
 				onClick={props.onEdit}
 				disabled={props.editDisabled}
 				aria-label={props.editLabel}

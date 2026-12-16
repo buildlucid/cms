@@ -167,7 +167,7 @@ const AgentQuestionPanel: Component<AgentQuestionPanelProps> = (props) => {
 									</span>
 									<TbOutlineArrowRight
 										size={12}
-										class={classnames("me-1 shrink-0 text-muted", {
+										class={classnames("me-1 shrink-0 text-icon", {
 											invisible: active() !== index(),
 										})}
 									/>
@@ -189,7 +189,7 @@ const AgentQuestionPanel: Component<AgentQuestionPanelProps> = (props) => {
 				>
 					<span
 						aria-hidden="true"
-						class="flex size-7 shrink-0 items-center justify-center rounded-full border border-border text-muted"
+						class="flex size-7 shrink-0 items-center justify-center rounded-full border border-border text-icon pointer-coarse:size-8"
 					>
 						<TbOutlinePencil size={10} />
 					</span>
@@ -200,7 +200,7 @@ const AgentQuestionPanel: Component<AgentQuestionPanelProps> = (props) => {
 						disabled={submitting()}
 						aria-label={placeholder()}
 						placeholder={placeholder()}
-						class="max-h-40 min-h-7 grow resize-none bg-transparent py-1 text-sm leading-5 text-title outline-hidden placeholder:text-muted"
+						class="max-h-40 min-h-7 min-w-0 flex-1 pointer-coarse:min-h-8 resize-none bg-transparent py-1 text-sm leading-5 text-title outline-hidden placeholder:text-muted"
 						onInput={(event) => {
 							setText(event.currentTarget.value);
 							resize();
@@ -211,7 +211,6 @@ const AgentQuestionPanel: Component<AgentQuestionPanelProps> = (props) => {
 						type="submit"
 						shape="circle"
 						size="xs"
-						class="-outline-offset-2!"
 						disabled={blank() || submitting()}
 						aria-label={T()("agent.composer.send")}
 					>

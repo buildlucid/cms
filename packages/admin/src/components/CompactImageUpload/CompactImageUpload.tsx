@@ -7,13 +7,7 @@ import {
 	TbOutlineTrash,
 	TbOutlineUpload,
 } from "solid-icons/tb";
-import {
-	type Component,
-	createMemo,
-	createSignal,
-	onCleanup,
-	Show,
-} from "solid-js";
+import { type Component, createMemo, createSignal, Show } from "solid-js";
 import Button from "@/components/Button/Button";
 import { FormErrorMessage } from "@/components/FormErrorMessage/FormErrorMessage";
 import { FormLabel } from "@/components/FormLabel/FormLabel";
@@ -23,6 +17,7 @@ import type {
 	SingleFileUploadProps,
 } from "@/components/SingleFileUpload/SingleFileUpload";
 import T from "@/translations";
+import { createFilePreviewUrl, fileMatchesAccept } from "@/utils/file-preview";
 
 export interface CompactImageUploadProps {
 	id: string;
@@ -54,18 +49,11 @@ const CompactImageUpload: Component<CompactImageUploadProps> = (props) => {
 		if (!props.state.removedCurrent && props.currentFile?.url) return "current";
 		return "empty";
 	});
-	//* Revoke the file URL when the file changes or the upload unmounts.
-	const newFileUrl = createMemo(() => {
+	const previewUrl = createMemo(() => {
 		const file = props.state.value;
-		if (!file) return undefined;
-
-		const url = URL.createObjectURL(file);
-		onCleanup(() => URL.revokeObjectURL(url));
-		return url;
+		if (file) return createFilePreviewUrl(file);
+		if (!props.state.removedCurrent) return props.currentFile?.url;
 	});
-	const previewUrl = createMemo(() =>
-		state() === "new" ? newFileUrl() : props.currentFile?.url,
-	);
 	const fileName = createMemo(() => {
 		if (state() === "new") return props.state.value?.name;
 		if (state() === "current") return props.currentFile?.name;
@@ -82,23 +70,9 @@ const CompactImageUpload: Component<CompactImageUploadProps> = (props) => {
 	const openFileBrowser = () => {
 		if (!props.disabled) inputRef?.click();
 	};
-	const fileMatchesAccept = (file: File) => {
-		const accept = props.accept ?? "image/*";
-
-		return accept.split(",").some((item) => {
-			const value = item.trim().toLowerCase();
-			if (!value) return false;
-			if (value.startsWith(".")) {
-				return file.name.toLowerCase().endsWith(value);
-			}
-			if (value.endsWith("/*")) {
-				return file.type.toLowerCase().startsWith(value.slice(0, -1));
-			}
-			return file.type.toLowerCase() === value;
-		});
-	};
 	const selectFile = (file: File) => {
-		if (props.disabled || !fileMatchesAccept(file)) return;
+		if (props.disabled || !fileMatchesAccept(file, props.accept ?? "image/*"))
+			return;
 		props.state.setValue(file);
 		props.state.setRemovedCurrent(false);
 	};
@@ -126,6 +100,7 @@ const CompactImageUpload: Component<CompactImageUploadProps> = (props) => {
 				id={props.id}
 				name={props.name}
 				type="file"
+				tabindex={-1}
 				accept={props.accept ?? "image/*"}
 				class="hidden"
 				disabled={props.disabled}
@@ -137,7 +112,7 @@ const CompactImageUpload: Component<CompactImageUploadProps> = (props) => {
 			/>
 			<div
 				class={classNames(
-					"relative flex flex-col gap-3 overflow-hidden rounded-md border border-border bg-input/35 p-3 transition-colors sm:flex-row sm:items-center",
+					"relative flex flex-col gap-3 overflow-hidden rounded-lg border border-border bg-card p-3 transition-colors sm:flex-row sm:items-center",
 					{
 						"border-primary bg-primary-low": dragOver(),
 						"opacity-60": props.disabled,
@@ -166,7 +141,7 @@ const CompactImageUpload: Component<CompactImageUploadProps> = (props) => {
 						{
 							"border-border": state() !== "empty",
 							"rectangle-background": state() !== "empty",
-							"border-dashed border-border hover:border-primary":
+							"border-dashed border-control hover:border-primary":
 								state() === "empty",
 						},
 					)}
@@ -213,7 +188,7 @@ const CompactImageUpload: Component<CompactImageUploadProps> = (props) => {
 							onClick={openFileBrowser}
 							disabled={props.disabled}
 						>
-							<TbOutlineUpload class="mr-1.5 size-3" />
+							<TbOutlineUpload class="size-3" />
 							{state() === "empty"
 								? T()("media.file.choose")
 								: T()("media.file.replace")}
@@ -229,7 +204,7 @@ const CompactImageUpload: Component<CompactImageUploadProps> = (props) => {
 										disabled={props.disabled || imageCrop().state.disabled}
 										tooltip={imageCrop().state.tooltip}
 									>
-										<TbOutlineCrop class="mr-1.5 size-3" />
+										<TbOutlineCrop class="size-3" />
 										{T()("media.crop.action")}
 									</Button>
 									<Show when={imageCrop().state.hasCrop}>
@@ -240,7 +215,7 @@ const CompactImageUpload: Component<CompactImageUploadProps> = (props) => {
 											onClick={imageCrop().callbacks.remove}
 											disabled={props.disabled || imageCrop().state.disabled}
 										>
-											<TbOutlineTrash class="mr-1.5 size-3" />
+											<TbOutlineTrash class="size-3" />
 											{T()("media.crop.remove")}
 										</Button>
 									</Show>
@@ -260,7 +235,7 @@ const CompactImageUpload: Component<CompactImageUploadProps> = (props) => {
 								onClick={removeFile}
 								disabled={props.disabled}
 							>
-								<TbOutlineTrash class="mr-1.5 size-3" />
+								<TbOutlineTrash class="size-3" />
 								{T()("common.remove")}
 							</Button>
 						</Show>
@@ -278,7 +253,7 @@ const CompactImageUpload: Component<CompactImageUploadProps> = (props) => {
 								onClick={restoreCurrentFile}
 								disabled={props.disabled}
 							>
-								<TbOutlineRotate class="mr-1.5 size-3" />
+								<TbOutlineRotate class="size-3" />
 								{T()("media.file.back.to.current")}
 							</Button>
 						</Show>
@@ -288,6 +263,7 @@ const CompactImageUpload: Component<CompactImageUploadProps> = (props) => {
 				<Show when={props.progress?.active}>
 					<div class="absolute inset-x-0 bottom-0">
 						<ProgressBar
+							aria-label={T()("common.uploading")}
 							value={props.progress?.value ?? 0}
 							variant="primary-subtle"
 							size="md"

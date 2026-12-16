@@ -28,6 +28,7 @@ const useValidateInvitation = (params: QueryHook<QueryParams>) => {
 			request<ResponseBody<ValidateInvitation>>({
 				url: `/api/v1/auth/invitation/validate/${queryParams().location?.token}`,
 				method: "GET",
+				displayErrorToast: false,
 			}),
 		retry: 0,
 		get enabled() {

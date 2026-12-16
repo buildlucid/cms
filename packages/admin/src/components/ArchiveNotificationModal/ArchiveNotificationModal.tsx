@@ -5,6 +5,7 @@ import T from "@/translations";
 
 interface ArchiveNotificationModalProps {
 	id: Accessor<number | undefined>;
+	onSuccess?: (_ids: number[]) => void;
 	state: {
 		open: boolean;
 		setOpen: (_open: boolean) => void;
@@ -17,7 +18,10 @@ const ArchiveNotificationModal: Component<ArchiveNotificationModalProps> = (
 	// ----------------------------------------
 	// Queries & Mutations
 	const update = useUpdateNotifications({
-		onSuccess: () => props.state.setOpen(false),
+		onSuccess: ({ ids }) => {
+			if (ids) props.onSuccess?.(ids);
+			props.state.setOpen(false);
+		},
 	});
 
 	// ----------------------------------------

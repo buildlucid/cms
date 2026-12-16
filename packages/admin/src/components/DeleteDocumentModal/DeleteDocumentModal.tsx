@@ -23,12 +23,10 @@ type DeleteMode = "now" | "request";
 interface DeleteDocumentProps {
 	id: Accessor<number | undefined> | number | undefined;
 	collection: Collection;
+	onSuccess?: (_id: number) => void;
 	state: {
 		open: boolean;
 		setOpen: (_open: boolean) => void;
-	};
-	callbacks?: {
-		onSuccess?: () => void;
 	};
 }
 
@@ -74,9 +72,9 @@ const DeleteDocumentModal: Component<DeleteDocumentProps> = (props) => {
 	// ----------------------------------------
 	// Mutations
 	const deleteDocument = api.documents.useDeleteSingle({
-		onSuccess: () => {
+		onSuccess: (id) => {
+			props.onSuccess?.(id);
 			props.state.setOpen(false);
-			if (props.callbacks?.onSuccess) props.callbacks.onSuccess();
 		},
 		getCollectionName: collectionSingularName,
 	});
@@ -119,7 +117,7 @@ const DeleteDocumentModal: Component<DeleteDocumentProps> = (props) => {
 			return;
 		}
 		deleteDocument.action.mutate({
-			id: id,
+			id,
 			collectionKey: props.collection.key,
 		});
 	};
@@ -152,9 +150,7 @@ const DeleteDocumentModal: Component<DeleteDocumentProps> = (props) => {
 			description={
 				mode() === "request"
 					? T()("documents.delete.request.description")
-					: T()("modals.common.delete.document.description", {
-							name: collectionSingularName().toLowerCase(),
-						})
+					: T()("modals.common.delete.document.description")
 			}
 			confirmLabel={
 				mode() === "request" ? T()("requests.create") : T()("common.delete")

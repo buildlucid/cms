@@ -1,6 +1,12 @@
 import { debounce } from "@solid-primitives/scheduled";
 import type { Collection, InternalCollectionDocument } from "@types";
-import { type Accessor, createEffect, createSignal, onCleanup } from "solid-js";
+import {
+	type Accessor,
+	createEffect,
+	createMemo,
+	createSignal,
+	onCleanup,
+} from "solid-js";
 import { useBrickStore } from "@/hooks/useBrickStore/useBrickStore";
 import type api from "@/services/api";
 import brickHelpers from "@/utils/brick-helpers";
@@ -11,13 +17,13 @@ export function useDocumentAutoSave(props: {
 	updateSingleVersionMutation: {
 		action: Pick<
 			ReturnType<typeof api.documents.useUpdateSingleVersion>["action"],
-			"isPending" | "mutate"
+			"status" | "variables" | "mutate"
 		>;
 	};
 	checkSingleVersionMutation: {
 		action: Pick<
 			ReturnType<typeof api.documents.useCheckSingleVersion>["action"],
-			"isPending" | "mutate"
+			"status" | "variables" | "mutate"
 		>;
 	};
 	document: Accessor<
@@ -35,6 +41,54 @@ export function useDocumentAutoSave(props: {
 	let lastAttemptedDraftCounter = 0;
 	const [isDebouncePending, setIsDebouncePending] = createSignal(false);
 	const [debounceProgress, setDebounceProgress] = createSignal(0);
+
+	//* A completed check only describes the edits that were sent. The draft
+	//* can have changed, or the editor switched to another version, since then.
+	const status = createMemo(() => {
+		const document = props.document();
+		if (!document || !props.hasDraftSyncPermission() || props.isSaving())
+			return;
+		const current = (
+			request:
+				| { collectionKey: string; documentId: number; versionId: number }
+				| undefined,
+		) =>
+			request?.collectionKey === props.collection()?.key &&
+			request?.documentId === document.id &&
+			request.versionId === document.versionId;
+		const check = props.checkSingleVersionMutation.action;
+		const save = props.updateSingleVersionMutation.action;
+		const dirty = brickStore.getDocumentMutated();
+		if (current(save.variables) && save.status === "pending") return "saving";
+		if (isDebouncePending()) return dirty ? "unsaved" : undefined;
+		if (
+			current(check.variables) &&
+			check.variables?.requestCounter === brickStore.get.autoSaveCounter
+		) {
+			if (check.status === "pending") return "validating";
+			if (check.status === "error") {
+				return brickStore.get.fieldsErrors.length ||
+					brickStore.get.brickErrors.length
+					? "invalid"
+					: "checkFailed";
+			}
+			if (check.status === "success" && !props.autoSaveActive())
+				return "validated";
+		}
+		if (dirty) {
+			if (
+				props.autoSaveActive() &&
+				current(save.variables) &&
+				save.status === "error"
+			)
+				return "failed";
+			return "unsaved";
+		}
+		if (!props.autoSaveActive()) return;
+		return current(save.variables) && save.status === "success"
+			? "saved"
+			: "enabled";
+	});
 
 	const buildRequestBody = () => ({
 		bricks: brickHelpers.getUpsertBricks(),
@@ -163,8 +217,8 @@ export function useDocumentAutoSave(props: {
 	createEffect(
 		() => ({
 			pending:
-				props.updateSingleVersionMutation.action.isPending ||
-				props.checkSingleVersionMutation.action.isPending ||
+				props.updateSingleVersionMutation.action.status === "pending" ||
+				props.checkSingleVersionMutation.action.status === "pending" ||
 				props.isSaving() === true,
 			dragging: brickStore.get.relationFieldDragCount > 0,
 			//* changed content waits for the reader to reload or keep their edits
@@ -202,10 +256,11 @@ export function useDocumentAutoSave(props: {
 
 	return {
 		debouncedAutoSave,
+		status,
 		isDebouncePending,
 		debounceProgress,
 		isDraftCheckPending: () =>
-			props.checkSingleVersionMutation.action.isPending || false,
+			props.checkSingleVersionMutation.action.status === "pending",
 	};
 }
 

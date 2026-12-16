@@ -1,14 +1,18 @@
 import type { JSX } from "@solidjs/web";
 import type { Editor } from "@tiptap/core";
 import classNames from "classnames";
-import { type Component, createMemo, createSignal, Show } from "solid-js";
-import { createEditorTransaction } from "solid-tiptap";
-import T from "@/translations";
+import {
+	children,
+	type Component,
+	createMemo,
+	createSignal,
+	Show,
+} from "solid-js";
 import { hasRichTextInsertControls } from "../helpers";
 import { getRichTextToolbarFeatures } from "../toolbar-features";
 import type { RichTextOptions } from "../types";
 import useLinkModal from "../useLinkModal";
-import type { HeadingOption } from "./HeadingMenu";
+import FormattingToolbar from "./FormattingToolbar";
 import InsertControls from "./InsertControls";
 import LinkModal from "./LinkModal";
 import SelectionPill from "./SelectionPill";
@@ -25,43 +29,6 @@ const Toolbar: Component<{
 }> = (props) => {
 	// ----------------------------------------
 	// State & Hooks
-	const isBold = createEditorTransaction(
-		() => props.editor,
-		(e) => e.isActive("bold"),
-	);
-	const isItalic = createEditorTransaction(
-		() => props.editor,
-		(e) => e.isActive("italic"),
-	);
-	const isUnderline = createEditorTransaction(
-		() => props.editor,
-		(e) => e.isActive("underline"),
-	);
-	const isStrike = createEditorTransaction(
-		() => props.editor,
-		(e) => e.isActive("strike"),
-	);
-	const isBulletList = createEditorTransaction(
-		() => props.editor,
-		(e) => e.isActive("bulletList"),
-	);
-	const isOrderedList = createEditorTransaction(
-		() => props.editor,
-		(e) => e.isActive("orderedList"),
-	);
-	const isLink = createEditorTransaction(
-		() => props.editor,
-		(e) => e.isActive("link"),
-	);
-	const activeHeading = createEditorTransaction(
-		() => props.editor,
-		(e) => {
-			for (let i = 1; i <= 6; i++) {
-				if (e.isActive("heading", { level: i })) return i;
-			}
-			return 0;
-		},
-	);
 	const [headingMenuOpen, setHeadingMenuOpen] = createSignal(false);
 	const link = useLinkModal({
 		editor: () => props.editor,
@@ -70,86 +37,32 @@ const Toolbar: Component<{
 
 	// ----------------------------------------
 	// Memos
-	const headingOptions = createMemo<HeadingOption[]>(() => [
-		{ value: 0, label: T()("editor.rich.text.blocks.normal") },
-		{ value: 1, label: T()("editor.rich.text.headings.1") },
-		{ value: 2, label: T()("editor.rich.text.headings.2") },
-		{ value: 3, label: T()("editor.rich.text.headings.3") },
-		{ value: 4, label: T()("editor.rich.text.headings.4") },
-		{ value: 5, label: T()("editor.rich.text.headings.5") },
-		{ value: 6, label: T()("editor.rich.text.headings.6") },
-	]);
-
-	const hasControls = createMemo(
-		() => getRichTextToolbarFeatures(props.options).size > 0,
-	);
+	const end = children(() => props.end);
+	const features = createMemo(() => getRichTextToolbarFeatures(props.options));
 	const hasInsertControls = createMemo(() =>
 		hasRichTextInsertControls(props.options),
 	);
 
 	// ----------------------------------------
-	// Functions
-	const setHeading = (level: number) => {
-		if (level === 0) {
-			props.editor.chain().focus().setParagraph().run();
-			return;
-		}
-		props.editor
-			.chain()
-			.focus()
-			.setHeading({
-				level: level as 1 | 2 | 3 | 4 | 5 | 6,
-			})
-			.run();
-	};
-
-	// ----------------------------------------
 	// Render
 	return (
 		<>
-			<Show when={hasControls() || hasInsertControls() || props.end}>
-				<div
+			<Show when={features().size > 0 || hasInsertControls() || end()}>
+				<FormattingToolbar
+					editor={props.editor}
+					shortcut={!props.disabled}
 					class={classNames(
-						"flex flex-wrap items-center gap-1.5 border-b border-border py-1.5",
+						"@container/formatting flex flex-wrap items-center gap-1.5 border-b border-border py-1.5",
 						{
 							"px-2": props.options?.appearance !== "seamless",
 						},
 					)}
 				>
 					<ToolbarControls
-						mode="toolbar"
+						editor={props.editor}
+						features={features()}
 						disabled={props.disabled}
-						options={props.options}
-						activeHeading={activeHeading()}
-						headingOptions={headingOptions()}
-						onSetHeading={setHeading}
-						isBold={isBold()}
-						isItalic={isItalic()}
-						isUnderline={isUnderline()}
-						isStrike={isStrike()}
-						isOrderedList={isOrderedList()}
-						isBulletList={isBulletList()}
-						isLink={isLink()}
-						onToggleBold={() => props.editor.chain().focus().toggleBold().run()}
-						onToggleItalic={() =>
-							props.editor.chain().focus().toggleItalic().run()
-						}
-						onToggleUnderline={() =>
-							props.editor.chain().focus().toggleUnderline().run()
-						}
-						onToggleStrike={() =>
-							props.editor.chain().focus().toggleStrike().run()
-						}
-						onToggleOrderedList={() =>
-							props.editor.chain().focus().toggleOrderedList().run()
-						}
-						onToggleBulletList={() =>
-							props.editor.chain().focus().toggleBulletList().run()
-						}
 						onOpenLinkModal={link.open}
-						onClearFormatting={() =>
-							props.editor.chain().focus().clearNodes().unsetAllMarks().run()
-						}
 					/>
 					<InsertControls
 						editor={props.editor}
@@ -158,11 +71,11 @@ const Toolbar: Component<{
 						fullscreen={props.fullscreen}
 						onFullscreenChange={props.onFullscreenChange}
 					/>
-					<Show when={props.end}>{props.end}</Show>
-				</div>
+					{end()}
+				</FormattingToolbar>
 			</Show>
 
-			<Show when={hasControls()}>
+			<Show when={features().size > 0}>
 				<SelectionPill
 					editor={props.editor}
 					hidden={props.disabled || link.isOpen()}
@@ -170,41 +83,12 @@ const Toolbar: Component<{
 					onDismiss={() => setHeadingMenuOpen(false)}
 				>
 					<ToolbarControls
-						mode="pill"
+						editor={props.editor}
+						features={features()}
 						disabled={props.disabled}
-						options={props.options}
-						activeHeading={activeHeading()}
-						headingOptions={headingOptions()}
+						onOpenLinkModal={link.open}
 						headingMenuOpen={headingMenuOpen()}
 						onHeadingOpenChange={setHeadingMenuOpen}
-						onSetHeading={setHeading}
-						isBold={isBold()}
-						isItalic={isItalic()}
-						isUnderline={isUnderline()}
-						isStrike={isStrike()}
-						isOrderedList={isOrderedList()}
-						isBulletList={isBulletList()}
-						isLink={isLink()}
-						onToggleBold={() => props.editor.chain().focus().toggleBold().run()}
-						onToggleItalic={() =>
-							props.editor.chain().focus().toggleItalic().run()
-						}
-						onToggleUnderline={() =>
-							props.editor.chain().focus().toggleUnderline().run()
-						}
-						onToggleStrike={() =>
-							props.editor.chain().focus().toggleStrike().run()
-						}
-						onToggleOrderedList={() =>
-							props.editor.chain().focus().toggleOrderedList().run()
-						}
-						onToggleBulletList={() =>
-							props.editor.chain().focus().toggleBulletList().run()
-						}
-						onOpenLinkModal={link.open}
-						onClearFormatting={() =>
-							props.editor.chain().focus().clearNodes().unsetAllMarks().run()
-						}
 					/>
 				</SelectionPill>
 			</Show>

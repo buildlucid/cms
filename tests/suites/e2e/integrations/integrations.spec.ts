@@ -10,7 +10,7 @@ import { uniqueName } from "#shared/helpers/permissions";
 
 const READ_STORIES = `documents:${STORY_KEY}:read`;
 const STORIES_PATH = `documents/${STORY_KEY}?version=latest`;
-const CLICK_AGAIN = "Click Again to Close";
+const CONFIRM_CLOSE = "Confirm and close";
 
 test.describe("integrations in the admin", () => {
 	requires("harness:outbox", `collection:${STORY_KEY}`);
@@ -28,10 +28,10 @@ test.describe("integrations in the admin", () => {
 
 		await page.goto("/admin/system/integrations");
 		await page
-			.getByRole("button", { name: "Create Integration" })
+			.getByRole("button", { name: "Create integration" })
 			.first()
 			.click();
-		const drawer = page.getByRole("dialog", { name: "Create Integration" });
+		const drawer = page.getByRole("dialog", { name: "Create integration" });
 		await drawer.getByRole("textbox", { name: "Name" }).fill(name);
 		//* the drawer's tabs are a tab list, which arrow keys move along
 		const details = drawer.getByRole("tab", { name: "Details" });
@@ -49,7 +49,7 @@ test.describe("integrations in the admin", () => {
 		await expect(stories).toBeChecked();
 		await drawer.getByRole("button", { name: "Create", exact: true }).click();
 
-		const copy = page.getByRole("alertdialog", { name: "Copy API Key" });
+		const copy = page.getByRole("alertdialog", { name: "Copy API key" });
 		const apiKey = await copy
 			.getByRole("textbox", { name: "API key" })
 			.inputValue();
@@ -57,8 +57,8 @@ test.describe("integrations in the admin", () => {
 		expect((await callContent(lucid, apiKey, STORIES_PATH)).status).toBe(200);
 
 		//* closing asks to be sure, as the secret can't be shown again
-		await copy.getByRole("button", { name: "I've Saved These" }).click();
-		await copy.getByRole("button", { name: CLICK_AGAIN }).click();
+		await copy.getByRole("button", { name: "I’ve saved these" }).click();
+		await copy.getByRole("button", { name: CONFIRM_CLOSE }).click();
 		await expect(copy).toBeHidden();
 		//* served tests share one CMS, so its list may be pages long; find the key by name instead
 		const listed = await (
@@ -87,10 +87,10 @@ test.describe("integrations in the admin", () => {
 		await page.goto("/admin/account");
 		const row = page.getByRole("article").filter({ hasText: name });
 		await expect(row).toBeVisible();
-		await row.getByRole("button", { name: "Show Options" }).click();
+		await row.getByRole("button", { name: "Show options" }).click();
 		await page.getByRole("menuitem", { name: "Revoke" }).click();
 		const confirm = page.getByRole("alertdialog", {
-			name: "Revoke OAuth Connection",
+			name: "Revoke OAuth connection",
 		});
 		await confirm.getByRole("button", { name: "Revoke" }).click();
 		await expect(confirm).toBeHidden();

@@ -1,18 +1,19 @@
 import type { DocumentRef } from "@types";
-import { TbOutlinePencil, TbOutlineX } from "solid-icons/tb";
+import { TbOutlineFileText, TbOutlineUnlink } from "solid-icons/tb";
 import {
 	type Component,
 	createEffect,
 	createMemo,
 	createSignal,
-	flush,
+	createUniqueId,
 	Show,
 	useContext,
 } from "solid-js";
 import Button from "@/components/Button/Button";
-import { FormLabel } from "@/components/FormLabel/FormLabel";
 import Input from "@/components/Input/Input";
 import Modal from "@/components/Modal/Modal";
+import PickerActions from "@/components/PickerField/parts/PickerActions";
+import PickerField from "@/components/PickerField/PickerField";
 import Switch from "@/components/Switch/Switch";
 import Tabs, { type TabsItem } from "@/components/Tabs/Tabs";
 import { LayerContext } from "@/hooks/useLayer/useLayer";
@@ -29,7 +30,7 @@ export type RichTextLinkUpdate =
 	| {
 			kind: "document";
 			label: string;
-			document?: Pick<DocumentRef, "collectionKey" | "id">;
+			document: Pick<DocumentRef, "collectionKey" | "id">;
 			openInNewTab: boolean;
 	  };
 
@@ -56,6 +57,7 @@ const LinkModal: Component<{
 }> = (props) => {
 	// ----------------------------------------
 	// State & Hooks
+	const id = createUniqueId();
 	const [label, setLabel] = createSignal("");
 	const [url, setUrl] = createSignal("");
 	const [kind, setKind] = createSignal<"external" | "document">("external");
@@ -127,43 +129,41 @@ const LinkModal: Component<{
 			""
 		);
 	});
+
 	// ----------------------------------------
 	// Functions
 	const closeModal = () => props.state.setOpen(false);
-	const changeKind = (nextKind: "external" | "document") => {
-		setKind(nextKind);
-	};
 	const selectDocument = () => {
 		props.options?.callbacks?.selectDocument?.({
 			collectionKeys: internalLinkCollectionKeys(),
 			current: documentRef(),
 			zIndex: modalLayer() + 20,
-			onSelect: (document) => {
-				setDocumentRef(document);
-				//* the label below is read from the new document
-				flush();
-				if (!label().trim()) {
-					setLabel(selectedDocumentLabel());
-				}
-			},
+			onSelect: setDocumentRef,
 		});
 	};
+	const canSubmit = () =>
+		kind() === "document" ? !!selectedDocumentPath() : !!url().trim();
 	const updateLink = () => {
+		if (!canSubmit()) return;
+		const text =
+			label() === props.state.initialLabel
+				? label()
+				: label().trim() || props.state.initialLabel;
 		if (kind() === "document") {
 			const document = documentRef();
+			if (!document) return;
 			props.callbacks.onUpdate({
 				kind: "document",
-				label: label(),
+				label: text || selectedDocumentLabel(),
 				document,
 				openInNewTab: openInNewTab(),
 			});
 			return;
 		}
-
 		props.callbacks.onUpdate({
 			kind: "external",
-			label: label(),
-			url: url(),
+			label: text || url().trim(),
+			url: url().trim(),
 			openInNewTab: openInNewTab(),
 		});
 	};
@@ -195,151 +195,143 @@ const LinkModal: Component<{
 			open={props.state.open}
 			onOpenChange={closeModal}
 			zIndex={modalLayer()}
+			size="sm"
 		>
-			<Modal.Body>
-				<div class="flex flex-col gap-3">
-					<Show when={externalEnabled() && internalEnabled()}>
-						<Tabs.Root
-							items={linkKindTabs()}
-							value={kind()}
-							onChange={changeKind}
-							stretch={true}
-							class="mb-4"
-						/>
-					</Show>
+			<form
+				onSubmit={(event) => {
+					event.preventDefault();
+					event.stopPropagation();
+					updateLink();
+				}}
+			>
+				<Modal.Header>
+					<Modal.Title>
+						{props.state.canRemove
+							? T()("selectors.link.edit")
+							: T()("selectors.link")}
+					</Modal.Title>
+				</Modal.Header>
+				<Modal.Body>
+					<div class="flex flex-col gap-3">
+						<Show when={externalEnabled() && internalEnabled()}>
+							<Tabs.Root
+								items={linkKindTabs()}
+								value={kind()}
+								onChange={setKind}
+								stretch
+								label={T()("editor.rich.text.link.destination")}
+							/>
+						</Show>
+						<Show when={kind() === "external"}>
+							<Input
+								id={`${id}-url`}
+								value={url()}
+								onChange={setUrl}
+								name="url"
+								type="text"
+								inputmode="url"
+								spellcheck={false}
+								autocapitalize="none"
+								label={T()("common.url")}
+								required
+							/>
+						</Show>
+						<Show when={kind() === "document"}>
+							<PickerField
+								id={`${id}-document`}
+								copy={{ label: T()("common.document") }}
+								required
+								empty={!documentRef()}
+								icon={TbOutlineFileText}
+								selectLabel={T()("documents.select.action")}
+								onSelect={selectDocument}
+								errors={
+									documentRef() && !selectedDocumentPath()
+										? { message: T()("editor.rich.text.link.document.no.url") }
+										: undefined
+								}
+							>
+								<Show when={documentRef()}>
+									<div class="group/actions flex min-w-0 items-center gap-2 rounded-md border border-border bg-input p-2">
+										<div class="min-w-0 flex-1 ps-1">
+											<p
+												class="truncate text-sm font-medium text-title"
+												title={selectedDocumentLabel()}
+											>
+												{selectedDocumentLabel()}
+											</p>
+											<Show when={selectedDocumentPath()}>
+												<p
+													class="truncate text-xs text-muted"
+													title={selectedDocumentPath()}
+												>
+													{selectedDocumentPath()}
+												</p>
+											</Show>
+										</div>
+										<PickerActions
+											onEdit={selectDocument}
+											onRemove={() => setDocumentRef(undefined)}
+										/>
+									</div>
+								</Show>
+							</PickerField>
+						</Show>
 
-					<Input
-						id="rich_text_link_label"
-						value={label()}
-						onChange={setLabel}
-						name="label"
-						type="text"
-						label={T()("common.label")}
-						required={false}
-					/>
-
-					<Show when={kind() === "external"}>
 						<Input
-							id="rich_text_link_url"
-							value={url()}
-							onChange={setUrl}
-							name="url"
+							id={`${id}-label`}
+							value={label()}
+							onChange={setLabel}
+							name="label"
 							type="text"
-							label={T()("common.url")}
-							required={false}
+							label={T()("selectors.link.text")}
+							placeholder={
+								props.state.initialLabel ||
+								(kind() === "external" ? url().trim() : selectedDocumentLabel())
+							}
 						/>
-					</Show>
 
-					<Show when={kind() === "document"}>
-						<FormLabel
-							id="rich_text_link_document"
-							label={T()("common.document")}
-							required={false}
-							theme="basic"
-						/>
-						<div class="mb-3 flex items-center justify-between gap-3 rounded-md border border-border bg-card p-3">
-							<div class="min-w-0">
-								<p class="truncate text-sm font-medium text-title">
-									{documentRef()
-										? selectedDocumentLabel()
-										: T()("editor.rich.text.link.document.none")}
-								</p>
-								<Show when={selectedDocumentPath()}>
-									<p class="truncate text-xs text-subtitle">
-										{selectedDocumentPath()}
-									</p>
-								</Show>
-							</div>
-							<div class="flex shrink-0 items-center gap-1">
-								<Show
-									when={documentRef()}
-									fallback={
-										<Button
-											type="button"
-											variant="secondary"
-											size="sm"
-											onClick={selectDocument}
-										>
-											{T()("common.select")}
-										</Button>
-									}
-								>
-									<Button
-										type="button"
-										variant="ghost"
-										size="xs"
-										shape="square"
-										onClick={selectDocument}
-										aria-label={T()("common.edit")}
-									>
-										<TbOutlinePencil size={12} />
-									</Button>
-									<Button
-										type="button"
-										variant="danger-ghost"
-										size="xs"
-										shape="square"
-										onClick={() => setDocumentRef(undefined)}
-										aria-label={T()("common.remove")}
-									>
-										<TbOutlineX size={14} />
-									</Button>
-								</Show>
-							</div>
-						</div>
-					</Show>
-
-					<Show when={props.newTab !== false}>
-						<Switch
-							id="rich_text_open_in_new_tab"
-							value={openInNewTab()}
-							onChange={setOpenInNewTab}
-							name="open_in_new_tab"
-							label={T()("common.open.in.new.tab")}
-							trueLabel={T()("common.yes")}
-							falseLabel={T()("common.no")}
-							required={false}
-						/>
-					</Show>
-				</div>
-			</Modal.Body>
-			<Modal.Footer>
-				<div>
+						<Show when={props.newTab !== false}>
+							<Switch
+								id={`${id}-new-tab`}
+								value={openInNewTab()}
+								onChange={setOpenInNewTab}
+								name="open_in_new_tab"
+								label={T()("common.open.in.new.tab")}
+								trueLabel={T()("common.yes")}
+								falseLabel={T()("common.no")}
+							/>
+						</Show>
+					</div>
+				</Modal.Body>
+				<Modal.Footer>
 					<Show when={props.state.canRemove}>
 						<Button
 							type="button"
-							variant="danger-outline"
-							size="md"
+							variant="danger-ghost"
+							size="sm"
+							tooltip={T()("editor.rich.text.link.remove")}
+							aria-label={T()("editor.rich.text.link.remove")}
 							onClick={props.callbacks.onRemove}
 						>
-							{T()("editor.rich.text.link.remove")}
+							<TbOutlineUnlink size={15} aria-hidden="true" />
+							<span class="hidden @min-[20rem]/footer:inline">
+								{T()("editor.rich.text.link.remove")}
+							</span>
 						</Button>
 					</Show>
-				</div>
-				<Modal.Actions>
-					<Button
-						type="button"
-						variant="outline"
-						size="md"
-						onClick={closeModal}
-					>
-						{T()("common.cancel")}
-					</Button>
-					<Button
-						type="button"
-						variant="primary"
-						size="md"
-						onClick={updateLink}
-						disabled={
-							kind() === "document"
-								? Boolean(documentRef()) && !selectedDocumentPath()
-								: !url().trim()
-						}
-					>
-						{T()("common.update")}
-					</Button>
-				</Modal.Actions>
-			</Modal.Footer>
+					<Modal.Actions>
+						<Button type="button" variant="outline" onClick={closeModal}>
+							{T()("common.cancel")}
+						</Button>
+						<Button type="submit" disabled={!canSubmit()}>
+							{props.state.canRemove
+								? T()("common.save")
+								: T()("selectors.link")}
+						</Button>
+					</Modal.Actions>
+				</Modal.Footer>
+			</form>
 		</Modal.Root>
 	);
 };

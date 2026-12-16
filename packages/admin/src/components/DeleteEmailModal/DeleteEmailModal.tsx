@@ -28,6 +28,7 @@ const DeleteEmailModal: Component<DeleteEmailProps> = (props) => {
 			onOpenChange={props.state.setOpen}
 			title={T()("modals.common.delete.email.title")}
 			description={T()("modals.common.delete.email.description")}
+			confirmLabel={T()("common.delete")}
 			loading={deleteEmail.action.isPending}
 			error={deleteEmail.errors()?.message}
 			onConfirm={() => {

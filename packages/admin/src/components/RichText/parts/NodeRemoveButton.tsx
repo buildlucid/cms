@@ -15,8 +15,7 @@ const NodeRemoveButton: Component<NodeRemoveButtonProps> = (props) => {
 			type="button"
 			variant="danger-ghost"
 			size="xs"
-			shape="square"
-			class="rounded-full!"
+			shape="circle"
 			onClick={(event) => {
 				event.preventDefault();
 				event.stopPropagation();

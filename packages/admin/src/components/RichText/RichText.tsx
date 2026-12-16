@@ -5,6 +5,7 @@ import type { ErrorResult, FieldError } from "@types";
 import classnames from "classnames";
 import { type Component, createMemo, omit, Show, untrack } from "solid-js";
 import Field from "@/components/Field/Field";
+import { fieldFeedback } from "@/components/Field/utils/field-feedback";
 import T from "@/translations";
 import { richTextHasContent } from "./helpers";
 import { createMentionExtension } from "./mentions";
@@ -49,7 +50,11 @@ export interface RichTextProps extends JSX.AriaAttributes {
 	toolbarEnd?: JSX.Element;
 	labelStart?: JSX.Element;
 	labelEnd?: JSX.Element;
-	/** Applied to the field. Target `[data-rich-text-control]` for the editor. */
+	/** Use `embedded` when the parent supplies a border and focus ring. @default "field" */
+	appearance?: "field" | "embedded";
+	/** A shorter writing area for comments and quick replies. */
+	compact?: boolean;
+	/** Applied to the field wrapper. */
 	class?: string;
 }
 
@@ -105,6 +110,8 @@ const RichText: Component<RichTextProps> = (props) => {
 		"toolbarEnd",
 		"labelStart",
 		"labelEnd",
+		"appearance",
+		"compact",
 		"class",
 	);
 
@@ -147,8 +154,16 @@ const RichText: Component<RichTextProps> = (props) => {
 				: props.extensions;
 		},
 		//* the label and placeholder sit beside the editable area, so it is named directly
-		get label() {
-			return props.label ?? props.placeholder;
+		get aria(): JSX.AriaAttributes {
+			return {
+				"aria-label": props.label || props.placeholder || props.name,
+				"aria-required": props.required ? "true" : undefined,
+				...ariaProps,
+				...fieldFeedback(props),
+			};
+		},
+		get compact() {
+			return props.compact;
 		},
 	});
 
@@ -168,19 +183,18 @@ const RichText: Component<RichTextProps> = (props) => {
 			errors={props.errors}
 			class={props.class}
 		>
-			<Show when={props.label !== undefined || props.labelEnd !== undefined}>
-				<Field.Label start={props.labelStart} end={props.labelEnd}>
-					{props.label}
-				</Field.Label>
-			</Show>
+			<Field.Label start={props.labelStart} end={props.labelEnd}>
+				{props.label}
+			</Field.Label>
 			<div
 				data-rich-text
-				class={classnames(
-					"relative overflow-hidden rounded-md border border-border bg-input transition-colors focus-field",
-					{
-						"cursor-not-allowed opacity-80 pointer-events-none": props.disabled,
-					},
-				)}
+				class={classnames("relative overflow-hidden", {
+					"rounded-md border bg-input focus-field":
+						props.appearance !== "embedded",
+					"field-border": !props.errors,
+					"border-danger": props.errors,
+					"cursor-not-allowed opacity-80 pointer-events-none": props.disabled,
+				})}
 			>
 				<Show when={editor()}>
 					{(instance) => (
@@ -196,13 +210,23 @@ const RichText: Component<RichTextProps> = (props) => {
 				</Show>
 				<div class="relative">
 					<Show when={showPlaceholder()}>
-						<div class="pointer-events-none absolute top-3 left-3 z-10 text-sm text-muted">
+						<div class="pointer-events-none absolute inset-x-3 top-3 z-10 text-sm text-muted wrap-anywhere pointer-coarse:text-base">
 							{props.placeholder || T()("editor.rich.text.placeholder")}
 						</div>
 					</Show>
+					{/* Firefox otherwise adds a tab stop on the scroller before the editable text. */}
 					<div
-						{...ariaProps}
 						data-rich-text-control
+						tabindex={
+							props.appearance === "embedded" && !props.disabled
+								? -1
+								: undefined
+						}
+						class={
+							props.appearance === "embedded"
+								? "max-h-[min(15rem,32dvh)] short:max-h-[max(3rem,25dvh)] overflow-y-auto scrollbar"
+								: undefined
+						}
 						data-owns-undo
 						id={props.id}
 						ref={setContainer}

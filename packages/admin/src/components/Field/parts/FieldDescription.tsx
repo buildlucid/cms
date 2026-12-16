@@ -5,7 +5,7 @@ import {
 	Show,
 	useContext,
 } from "solid-js";
-import { FieldDescription as FieldDescriptionText } from "@/components/FieldDescription/FieldDescription";
+import ExpandableText from "@/components/ExpandableText/ExpandableText";
 import { FieldContext } from "../FieldContext";
 
 export interface FieldDescriptionProps {
@@ -45,11 +45,9 @@ export const FieldDescription: Component<FieldDescriptionProps> = (props) => {
 				<Show
 					when={labeled()}
 					fallback={
-						<FieldDescriptionText
-							id={id()}
-							describedBy={text()}
-							class={props.class}
-						/>
+						<div class={props.class ?? "mt-2 text-muted"}>
+							<ExpandableText id={`${id()}-description`} text={text()} />
+						</div>
 					}
 				>
 					<span id={`${id()}-description`} class="sr-only">

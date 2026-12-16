@@ -2,6 +2,7 @@ import type { JSX } from "@solidjs/web";
 import classnames from "classnames";
 import { TbOutlineChevronRight } from "solid-icons/tb";
 import { type Component, createUniqueId, Show } from "solid-js";
+import Tooltip from "@/components/Tooltip/Tooltip";
 import T from "@/translations";
 
 export interface HomeCardProps {
@@ -56,7 +57,7 @@ const HomeCard: Component<HomeCardProps> = (props) => {
 			data-home-card
 			aria-labelledby={titleId}
 			class={classnames(
-				"flex h-full min-w-0 flex-col overflow-hidden rounded-md border border-border bg-card",
+				"flex h-full min-w-0 flex-col overflow-hidden rounded-lg border border-line bg-card",
 				props.class,
 			)}
 		>
@@ -65,36 +66,40 @@ const HomeCard: Component<HomeCardProps> = (props) => {
 				<div class="flex min-w-0 items-center gap-2">
 					<h2
 						id={titleId}
-						class="min-w-0 truncate text-sm font-medium text-title"
+						class="flex min-h-7 min-w-0 items-center text-sm font-semibold wrap-anywhere text-title pointer-coarse:min-h-9"
 					>
 						<Show when={props.href} fallback={props.title}>
 							{(href) => (
-								<a
+								<Tooltip
+									as="a"
 									href={href()}
-									title={props.linkLabel ?? T()("common.view.all")}
-									class="group/title inline-flex max-w-full items-center gap-1 rounded-sm align-top font-medium text-title hover:text-title focus-ring"
+									content={props.linkLabel ?? T()("common.view.all")}
+									class="group/title inline-flex min-h-7 max-w-full items-center gap-1 rounded-sm font-semibold text-title focus-ring pointer-coarse:min-h-9"
 								>
-									<span class="truncate">{props.title}</span>
+									<span class="min-w-0">{props.title}</span>
 									<TbOutlineChevronRight
-										size={10}
-										class="shrink-0 text-muted transition-[translate,color] group-hover/title:translate-x-0.5 group-hover/title:text-title rtl:rotate-180 rtl:group-hover/title:-translate-x-0.5"
+										size={12}
+										aria-hidden="true"
+										class="shrink-0 text-muted motion-safe:transition-[translate,color] motion-safe:group-hover/title:translate-x-0.5 group-hover/title:text-title rtl:rotate-180 motion-safe:rtl:group-hover/title:-translate-x-0.5"
 									/>
-								</a>
+								</Tooltip>
 							)}
 						</Show>
 					</h2>
 					<Show when={(props.count ?? 0) > 0}>
-						<span class="rounded-full bg-primary-low px-1.5 text-2xs leading-4 tabular-nums text-primary-low-foreground">
+						<span class="shrink-0 rounded-md bg-soft px-1.5 py-0.5 text-xs font-medium tabular-nums text-body">
 							{props.count}
 						</span>
 					</Show>
 				</div>
 				<Show when={props.actions}>
-					<div class="flex shrink-0 items-center gap-2">{props.actions}</div>
+					{(actions) => (
+						<div class="flex shrink-0 items-center gap-2">{actions()}</div>
+					)}
 				</Show>
 			</header>
 			<Show when={props.description}>
-				<p class="-mt-0.5 px-4 pb-1 text-xs text-body">{props.description}</p>
+				<p class="-mt-1 px-4 pb-3 text-ui text-muted">{props.description}</p>
 			</Show>
 			<div
 				class={classnames("flex grow flex-col", {
@@ -105,7 +110,9 @@ const HomeCard: Component<HomeCardProps> = (props) => {
 				{props.children}
 			</div>
 			<Show when={props.footer}>
-				<div class="border-t border-border px-4 py-2.5">{props.footer}</div>
+				{(footer) => (
+					<div class="border-t border-line px-4 py-2.5">{footer()}</div>
+				)}
 			</Show>
 		</section>
 	);

@@ -31,8 +31,8 @@ import { layoutOf } from "@/components/AgentWidget/slots";
 import type { AgentWidgetSubmitResult } from "@/components/AgentWidget/types";
 import AgentWidgetRow from "@/components/AgentWidgetRow/AgentWidgetRow";
 import AudioPill from "@/components/AudioPill/AudioPill";
+import Button from "@/components/Button/Button";
 import { createCopy } from "@/components/Copy/copyValue";
-import Tooltip from "@/components/Tooltip/Tooltip";
 import T from "@/translations";
 import { getAgentLabel } from "@/utils/agent-access";
 import { messageText } from "@/utils/agent-chat";
@@ -460,28 +460,35 @@ const AgentMessage: Component<AgentMessageProps> = (props) => {
 							<AgentScreenBadge screen={part().screen} variant="icon" />
 						)}
 					</Show>
-					<Tooltip
-						type="button"
-						class="flex size-6 items-center justify-center rounded-md transition-colors hover:bg-card hover:text-body focus-ring"
-						aria-label={T()("agent.message.copy")}
-						content={T()("agent.message.copy")}
+					<Button
+						variant="ghost"
+						size="xs"
+						shape="square"
+						tooltip={T()("agent.message.copy")}
 						onClick={() => void copy()}
 					>
-						<Show when={copied()} fallback={<TbOutlineCopy size={12} />}>
-							<TbOutlineCheck size={12} class="text-success" />
+						<Show
+							when={copied()}
+							fallback={<TbOutlineCopy size={14} aria-hidden="true" />}
+						>
+							<TbOutlineCheck
+								size={14}
+								aria-hidden="true"
+								class="text-success"
+							/>
 						</Show>
-					</Tooltip>
+					</Button>
 					<Show when={!user() && props.onBranch}>
 						{(onBranch) => (
-							<Tooltip
-								type="button"
-								class="flex size-6 items-center justify-center rounded-md transition-colors hover:bg-card hover:text-body focus-ring"
-								aria-label={T()("agent.message.branch")}
-								content={T()("agent.message.branch")}
+							<Button
+								variant="ghost"
+								size="xs"
+								shape="square"
+								tooltip={T()("agent.message.branch")}
 								onClick={() => onBranch()()}
 							>
-								<TbOutlineGitBranch size={12} />
-							</Tooltip>
+								<TbOutlineGitBranch size={14} aria-hidden="true" />
+							</Button>
 						)}
 					</Show>
 				</div>

@@ -7,7 +7,6 @@ import {
 	createSignal,
 } from "solid-js";
 import Button from "@/components/Button/Button";
-import ErrorMessage from "@/components/ErrorMessage/ErrorMessage";
 import Modal from "@/components/Modal/Modal";
 import { richTextHasContent } from "@/components/RichText/helpers";
 import RichText from "@/components/RichText/RichText";
@@ -110,11 +109,9 @@ const RequestApproveModal: Component<{
 						headings={false}
 					/>
 				</Modal.Body>
-				<Modal.Footer>
-					<ErrorMessage
-						theme="basic"
-						message={approve.errors()?.message ?? publish.errors()?.message}
-					/>
+				<Modal.Footer
+					error={approve.errors()?.message ?? publish.errors()?.message}
+				>
 					<Modal.Actions>
 						<Button variant="outline" onClick={() => props.setOpen(false)}>
 							{T()("common.cancel")}

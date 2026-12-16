@@ -1,3 +1,4 @@
+import type { FieldWidth } from "@types";
 import classNames from "classnames";
 import {
 	type Component,
@@ -48,7 +49,7 @@ import { getPreviewFieldId } from "@/utils/preview-focus-dom";
 import resolveFieldAccess from "@/utils/resolve-field-access";
 
 /** Maps `ui.width` onto the 12-column grid. Narrow field containers span the full row. */
-const fieldWidthClasses: Record<number, string> = {
+const fieldWidthClasses: Record<FieldWidth, string> = {
 	12: "col-span-12",
 	8: "col-span-12 @min-[32rem]/fields:col-span-8",
 	6: "col-span-12 @min-[32rem]/fields:col-span-6",
@@ -177,6 +178,10 @@ export const DynamicField: Component<DynamicFieldProps> = (props) => {
 		if (fieldConfig().type !== "tab") return true;
 		return props.activeTab?.() === fieldConfig().key;
 	});
+	const hidden = createMemo(() => {
+		const { ui } = fieldConfig();
+		return !activeTab() || (ui && "hidden" in ui && ui.hidden === true);
+	});
 	//* Keep tab contents mounted after their first activation.
 	const tabBodyMounted = createMemo<boolean>((mounted = false) => {
 		if (fieldConfig().type !== "tab") return false;
@@ -203,16 +208,12 @@ export const DynamicField: Component<DynamicFieldProps> = (props) => {
 		return fieldRenderState.missingFieldColumns().includes(fieldConfig().key);
 	});
 	const widthClass = createMemo(() => {
-		if (fieldConfig().type === "tab") return fieldWidthClasses[12];
-
-		// @ts-expect-error - not every field config type includes ui.width
-		const width = fieldConfig()?.ui?.width as number | undefined;
-		return fieldWidthClasses[width ?? 12] ?? fieldWidthClasses[12];
-	});
-	//* fields that draw their own frame rather than a label above a control
-	const isBlock = createMemo(() => {
-		const type = fieldConfig().type;
-		return type === "section" || type === "collapsible" || type === "repeater";
+		const field = fieldConfig();
+		const width =
+			"ui" in field && field.ui && "width" in field.ui
+				? field.ui.width
+				: undefined;
+		return fieldWidthClasses[width ?? 12];
 	});
 	const previewFieldId = createMemo(() => {
 		const config = fieldConfig();
@@ -289,15 +290,8 @@ export const DynamicField: Component<DynamicFieldProps> = (props) => {
 							previewFieldId() === undefined ? undefined : ""
 						}
 						id={previewFieldId()}
-						data-field-block={isBlock() ? "" : undefined}
-						class={classNames("w-full relative", widthClass(), {
-							"my-1 border-y border-border py-4 first:mt-0 first:border-t-0 first:pt-0 last:mb-0 last:border-b-0 last:pb-0 [[data-field-block]+&]:mt-0 [[data-field-block]+&]:border-t-0 [[data-field-block]+&]:pt-1":
-								isBlock(),
-							hidden:
-								!activeTab() ||
-								(fieldConfig().type !== "tab" &&
-									// @ts-expect-error
-									fieldConfig()?.ui?.hidden === true),
+						class={classNames("relative min-w-0", widthClass(), {
+							hidden: hidden(),
 						})}
 					>
 						<div class="w-full h-full">
@@ -313,17 +307,7 @@ export const DynamicField: Component<DynamicFieldProps> = (props) => {
 							>
 								<Switch>
 									<Match when={fieldConfig().type === "tab"}>
-										<div
-											inert={!activeTab()}
-											class={classNames(
-												"transition-opacity duration-200 ease-in-out grid grid-cols-12 gap-3",
-												{
-													"visible h-full opacity-100": activeTab(),
-													"invisible h-0 overflow-hidden opacity-0":
-														!activeTab(),
-												},
-											)}
-										>
+										<div class="field-grid h-full">
 											<For
 												keyed={false}
 												each={

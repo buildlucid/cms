@@ -36,7 +36,6 @@ const useCreateSingle = (props?: UseUpdateSingleProps) => {
 		mutationFn: createSingleReq,
 		getSuccessToast: () => ({
 			title: T()("toasts.users.create.title"),
-			message: T()("toasts.users.create.message"),
 		}),
 		invalidates: [queryKeys.users.list()],
 		onSuccess: props?.onSuccess,

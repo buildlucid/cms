@@ -129,10 +129,7 @@ const OAuthConnectionRow: Component<{
 										{ count: permissionCount() },
 									)}
 									<TbOutlineChevronDown
-										class={[
-											"size-2 transition-transform",
-											{ "rotate-180": detailsOpen() },
-										]}
+										class={["size-2", { "rotate-180": detailsOpen() }]}
 									/>
 								</button>
 								<span class="inline-flex items-center gap-1">
@@ -140,7 +137,6 @@ const OAuthConnectionRow: Component<{
 									<DateText
 										date={props.connection.lastUsedAt}
 										includeTime={true}
-										class="text-xs!"
 									/>
 								</span>
 							</div>

@@ -26,7 +26,7 @@ test.describe("what people see in the admin", () => {
 
 		await page.goto("/admin");
 		await expect(
-			page.getByRole("heading", { name: "No CMS Access Yet" }),
+			page.getByRole("heading", { name: "No CMS access yet" }),
 		).toBeVisible();
 		await expect(navigationLinks(page)).toHaveText(["Home"]);
 
@@ -60,7 +60,7 @@ test.describe("what people see in the admin", () => {
 		await expect(title).toHaveValue("Read in the browser");
 		await expect(title).toBeDisabled();
 		await expect(
-			page.getByRole("button", { name: "Add Brick" }),
+			page.getByRole("button", { name: "Add brick" }),
 		).toBeDisabled();
 
 		await page.goto("/admin/collections/page");
@@ -179,11 +179,11 @@ test.describe("what people see in the admin", () => {
 			await page.goto(`/admin/users?${filter}`);
 			await page
 				.getByRole("row", { name: row })
-				.getByRole("button", { name: "Show Options" })
+				.getByRole("button", { name: "Show options" })
 				.click();
 		};
 
-		await openRow(`filter[username]=${ADMIN.username}`, /Super Admin/);
+		await openRow(`filter[username]=${ADMIN.username}`, /Super admin/);
 		const menu = page.getByRole("menu");
 		await expect(menu.getByRole("menuitem", { name: "Edit" })).toBeDisabled();
 		await expect(menu.getByRole("menuitem", { name: "Delete" })).toBeDisabled();
@@ -199,8 +199,46 @@ test.describe("what people see in the admin", () => {
 			.getByRole("button", { name: "Roles", exact: true })
 			.click();
 		await expect(
-			page.getByRole("menuitem", { name: role.body.data.name, exact: true }),
+			page.getByRole("menuitemcheckbox", {
+				name: role.body.data.name,
+				exact: true,
+			}),
 		).toBeDisabled();
+	});
+
+	test("the icon rail and mobile menu only offer collections the user can open", async ({
+		lucid,
+		pageAs,
+	}) => {
+		const { session } = await lucid.user({ permissions: [READ_STORIES] });
+		const page = await pageAs(session);
+		await page.goto("/admin");
+		await page.getByRole("button", { name: "Collapse sidebar" }).click();
+		await page.reload();
+		await expect(
+			page.getByRole("button", { name: "Open sidebar" }),
+		).toBeVisible();
+		const collections = page.getByRole("button", {
+			name: "Collections",
+			exact: true,
+		});
+		const items = page.getByRole("menuitem");
+		await collections.click();
+		await expect(items).toHaveText(["Stories"]);
+		await items.click();
+		await expect(page).toHaveURL(
+			new RegExp(`/admin/collections/${STORY_KEY}$`),
+		);
+		await expect(collections).toHaveAttribute("aria-current", "true");
+
+		await page.setViewportSize({ width: 390, height: 844 });
+		await collections.click();
+		await expect(items).toHaveText(["Stories"]);
+		await page.keyboard.press("Escape");
+		await page.getByRole("button", { name: "More", exact: true }).click();
+		await expect(
+			page.getByRole("dialog").getByRole("link", { name: "Stories" }),
+		).toHaveAttribute("aria-current", "page");
 	});
 
 	test("taking a permission away hides what it gave after a reload", async ({

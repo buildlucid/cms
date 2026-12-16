@@ -39,7 +39,6 @@ const useCreateSingle = (props?: UseCreateSingleProps) => {
 		mutationFn: createSingleReq,
 		getSuccessToast: () => ({
 			title: T()("toasts.media.share.link.create.title"),
-			message: T()("toasts.media.share.link.create.message"),
 		}),
 		invalidates: [queryKeys.mediaShareLinks.list()],
 		onSuccess: props?.onSuccess,

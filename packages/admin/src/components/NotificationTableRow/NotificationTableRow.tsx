@@ -4,6 +4,7 @@ import classnames from "classnames";
 import { type Component, createMemo, Show } from "solid-js";
 import NotificationIcon from "@/components/NotificationIcon/NotificationIcon";
 import Pill from "@/components/Pill/Pill";
+import StatusIndicator from "@/components/StatusIndicator/StatusIndicator";
 import Table from "@/components/Table/Table";
 import type { Params as UpdateNotificationsParams } from "@/services/api/notifications/useUpdateMultiple";
 import T from "@/translations";
@@ -123,10 +124,10 @@ const NotificationTableRow: Component<NotificationTableRowProps> = (props) => {
 							{props.notification.title}
 						</p>
 						<Show when={unread()}>
-							<span
-								class="size-1.5 shrink-0 rounded-full bg-primary"
-								role="img"
-								aria-label={T()("notifications.unread")}
+							<StatusIndicator
+								variant="primary"
+								size="xs"
+								label={T()("notifications.unread")}
 							/>
 						</Show>
 						<Show when={state()}>

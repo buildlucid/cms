@@ -10,7 +10,8 @@ export interface TableSelection<TRow extends { id: TableRowId }> {
 	toggle: (_row: TRow) => void;
 	/** Selects or deselects every given row, eg. the current page. */
 	set: (_rows: readonly TRow[], _selected: boolean) => void;
-	clear: () => void;
+	/** Clears the completed row IDs, or the whole selection when omitted. */
+	clear: (_ids?: readonly TRow["id"][]) => void;
 }
 
 /**
@@ -69,8 +70,14 @@ export const useTableSelection = <
 				return next;
 			});
 		},
-		clear: () => {
-			setSelected((prev) => (prev.size === 0 ? prev : new Map()));
+		clear: (ids) => {
+			setSelected((prev) => {
+				if (prev.size === 0) return prev;
+				if (!ids) return new Map();
+				const next = new Map(prev);
+				for (const id of ids) next.delete(id);
+				return next.size === prev.size ? prev : next;
+			});
 		},
 	};
 };

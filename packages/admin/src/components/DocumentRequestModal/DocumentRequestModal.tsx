@@ -1,6 +1,5 @@
 import { type Component, createEffect, createSignal } from "solid-js";
 import Button from "@/components/Button/Button";
-import ErrorMessage from "@/components/ErrorMessage/ErrorMessage";
 import Input from "@/components/Input/Input";
 import Modal from "@/components/Modal/Modal";
 import T from "@/translations";
@@ -57,8 +56,7 @@ const DocumentRequestModal: Component<{
 						label={T()("requests.title.label")}
 					/>
 				</Modal.Body>
-				<Modal.Footer>
-					<ErrorMessage theme="basic" message={props.error} />
+				<Modal.Footer error={props.error}>
 					<Modal.Actions>
 						<Button variant="outline" onClick={() => props.setOpen(false)}>
 							{T()("common.cancel")}

@@ -1,149 +1,85 @@
-import type { ErrorResult, FieldError, LinkResValue } from "@types";
+import type { LinkResValue } from "@types";
 import classNames from "classnames";
-import {
-	TbOutlineExternalLink,
-	TbOutlinePencil,
-	TbOutlineX,
-} from "solid-icons/tb";
-import { type Component, createMemo, Show } from "solid-js";
-import Button from "@/components/Button/Button";
-import { FieldFeedback } from "@/components/FieldFeedback/FieldFeedback";
-import { FormLabel } from "@/components/FormLabel/FormLabel";
+import { TbOutlineExternalLink, TbOutlineLink } from "solid-icons/tb";
+import { type Component, Show } from "solid-js";
+import PickerActions from "@/components/PickerField/parts/PickerActions";
+import PickerField, {
+	type PickerFieldProps,
+} from "@/components/PickerField/PickerField";
 import pageBuilderModalsStore from "@/store/pageBuilderModalsStore/pageBuilderModalsStore";
 import T from "@/translations";
 
-interface LinkSelectProps {
-	id: string;
+interface LinkSelectProps extends PickerFieldProps {
 	value: LinkResValue | undefined;
-	onChange: (_value: LinkResValue) => void;
-	copy?: {
-		label?: string;
-		describedBy?: string;
-	};
-	disabled?: boolean;
-	required?: boolean;
-	errors?: ErrorResult | FieldError;
-	localized?: boolean;
-	altLocaleError?: boolean;
-	fieldColumnIsMissing?: boolean;
+	onChange: (value: LinkResValue) => void;
 }
 
 export const LinkSelect: Component<LinkSelectProps> = (props) => {
-	// -------------------------------
+	// ----------------------------------------
 	// Functions
 	const openLinkModal = () => {
+		if (props.disabled) return;
 		pageBuilderModalsStore.open("linkSelect", {
-			data: {
-				selectedLink: props.value ?? null,
-			},
-			onCallback: (link) => {
-				props.onChange(link);
-			},
+			data: { selectedLink: props.value ?? null },
+			onCallback: (link) => props.onChange(link),
 		});
 	};
+	const hasLink = () => !!(props.value?.url || props.value?.label);
 
-	// -------------------------------
-	// Memos
-	const hasLink = createMemo(() => {
-		return props.value?.url || props.value?.label;
-	});
-	const linkLabel = createMemo(() => {
-		return props.value?.label;
-	});
-	const linkUrl = createMemo(() => {
-		return props.value?.url;
-	});
-
-	// -------------------------------
+	// ----------------------------------------
 	// Render
 	return (
-		<div class={"w-full"}>
-			<FormLabel
-				id={props.id}
-				label={props.copy?.label}
-				description={props.copy?.describedBy}
-				required={props.required}
-				theme={"basic"}
-				altLocaleError={props.altLocaleError}
-				localized={props.localized}
-				fieldColumnIsMissing={props.fieldColumnIsMissing}
-			/>
-			<div id={props.id} class="w-full">
-				<Show when={hasLink()}>
-					<div class="group w-full flex items-center justify-between gap-3 bg-input border border-border rounded-md px-3 py-2 group">
-						<div class="flex flex-col gap-0.5">
-							<Show when={linkLabel()}>
-								<span class="text-sm font-medium text-subtitle truncate leading-tight">
-									{linkLabel()}
+		<PickerField
+			{...props}
+			empty={!hasLink()}
+			icon={TbOutlineLink}
+			selectLabel={T()("selectors.link")}
+			onSelect={openLinkModal}
+		>
+			<Show when={hasLink()}>
+				<div class="group/actions flex min-w-0 items-center gap-2 rounded-md border border-border bg-input p-2">
+					<div class="flex min-w-0 flex-1 flex-col gap-0.5 ps-1">
+						<Show when={props.value?.label}>
+							{(label) => (
+								<span
+									class="truncate text-sm font-medium text-title"
+									title={label()}
+								>
+									{label()}
 								</span>
-							</Show>
-							<Show when={linkUrl()}>
+							)}
+						</Show>
+						<Show when={props.value?.url}>
+							{(url) => (
 								<a
-									href={linkUrl() ?? undefined}
+									href={url()}
 									target="_blank"
 									rel="noreferrer"
+									title={url()}
 									class={classNames(
-										"text-body inline-flex items-center gap-2 min-w-0",
-										{
-											"font-medium text-subtitle text-sm": !linkLabel(),
-											"text-xs": linkLabel(),
-										},
+										"focus-ring inline-flex min-h-6 w-fit max-w-full items-center gap-1 rounded-sm hover:text-title",
+										props.value?.label
+											? "text-xs text-muted"
+											: "text-sm font-medium text-subtitle",
 									)}
 								>
-									<span class="truncate">{linkUrl() ?? ""}</span>
-									<TbOutlineExternalLink />
+									<span class="truncate">{url()}</span>
+									<TbOutlineExternalLink
+										size={14}
+										class="shrink-0 text-icon"
+										aria-hidden="true"
+									/>
 								</a>
-							</Show>
-						</div>
-
-						<div class="flex items-center gap-0.5 opacity-100 md:opacity-0 group-hover:opacity-100 transition-opacity duration-200">
-							<Button
-								type="button"
-								variant="ghost"
-								size="xs"
-								shape="square"
-								data-field-action=""
-								onClick={openLinkModal}
-								disabled={props.disabled}
-								tooltip={T()("common.edit")}
-							>
-								<TbOutlinePencil size={12} />
-								<span class="sr-only">{T()("common.edit")}</span>
-							</Button>
-							<Button
-								type="button"
-								variant="danger-ghost"
-								size="xs"
-								shape="square"
-								onClick={() => props.onChange(null)}
-								disabled={props.disabled}
-								tooltip={T()("common.clear")}
-							>
-								<TbOutlineX size={14} />
-								<span class="sr-only">{T()("common.clear")}</span>
-							</Button>
-						</div>
+							)}
+						</Show>
 					</div>
-				</Show>
-
-				<Show when={!hasLink()}>
-					<Button
-						type="button"
-						variant="outline"
-						size="sm"
-						data-field-action=""
-						onClick={openLinkModal}
+					<PickerActions
 						disabled={props.disabled}
-					>
-						{T()("selectors.link")}
-					</Button>
-				</Show>
-			</div>
-			<FieldFeedback
-				id={props.id}
-				describedBy={props.copy?.describedBy}
-				errors={props.errors}
-			/>
-		</div>
+						onEdit={openLinkModal}
+						onRemove={() => props.onChange(null)}
+					/>
+				</div>
+			</Show>
+		</PickerField>
 	);
 };

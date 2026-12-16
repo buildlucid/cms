@@ -20,7 +20,7 @@ export const restoreReq = (params: Params) => {
 };
 
 interface UseRestoreProps {
-	onSuccess?: () => void;
+	onSuccess?: (_ids: number[]) => void;
 	onError?: () => void;
 }
 
@@ -29,12 +29,11 @@ const useRestore = (props?: UseRestoreProps) => {
 	// Mutation
 	return serviceHelpers.useMutationWrapper<Params, ResponseBody>({
 		mutationFn: restoreReq,
-		getSuccessToast: () => ({
-			title: T()("toasts.users.restore.title"),
-			message: T()("toasts.users.restore.message"),
+		getSuccessToast: (_, { body }) => ({
+			title: T()("toasts.users.restore.title", { count: body.ids.length }),
 		}),
 		invalidates: [queryKeys.users.list()],
-		onSuccess: props?.onSuccess,
+		onSuccess: (_, { body }) => props?.onSuccess?.(body.ids),
 		onError: props?.onError,
 	});
 };

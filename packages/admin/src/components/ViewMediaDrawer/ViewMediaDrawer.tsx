@@ -188,7 +188,7 @@ const ViewMediaDrawer: Component<ViewMediaPanelProps> = (props) => {
 						<Drawer.Title>{panelContent().title}</Drawer.Title>
 						<Drawer.LocaleSelect invalid={hasTranslationErrors()} />
 					</Drawer.Header>
-					<Drawer.Body class="flex flex-col gap-3">
+					<Drawer.Body stack>
 						{/* Preview */}
 						<Show when={media.data?.data} keyed>
 							{(item) => (
@@ -303,7 +303,6 @@ const ViewMediaDrawer: Component<ViewMediaPanelProps> = (props) => {
 						<Show when={activeTab() === "meta" && props.id !== undefined}>
 							<DetailsList
 								layout="columns"
-								class="mb-6 last:mb-0"
 								items={[
 									{
 										label: T()("common.file.size"),

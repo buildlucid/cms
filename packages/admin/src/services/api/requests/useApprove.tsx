@@ -32,7 +32,6 @@ const useApprove = (props?: UseApproveProps) => {
 		mutationFn: approveReq,
 		getSuccessToast: () => ({
 			title: T()("toasts.requests.approved.title"),
-			message: T()("toasts.requests.approved.message"),
 		}),
 		invalidates: requestChangeKeys(),
 		onSuccess: props?.onSuccess,

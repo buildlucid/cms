@@ -18,7 +18,7 @@ const JobErrorCard: Component<JobErrorCardProps> = (props) => {
 	// ----------------------------------------
 	// Render
 	return (
-		<div class="mb-3 overflow-hidden rounded-md border border-danger-low-border bg-danger-low">
+		<div class="overflow-hidden rounded-md border border-danger-low-border bg-danger-low">
 			<div class="p-4">
 				<h3 class="mb-1 text-sm font-medium text-title">{props.title}</h3>
 				<p class="break-words text-sm text-body">{props.message}</p>
@@ -35,7 +35,7 @@ const JobErrorCard: Component<JobErrorCardProps> = (props) => {
 							>
 								<TbOutlineChevronDown
 									size={10}
-									class={classNames("transition-transform", {
+									class={classNames({
 										"-rotate-90": !stackOpen(),
 									})}
 								/>
@@ -44,7 +44,6 @@ const JobErrorCard: Component<JobErrorCardProps> = (props) => {
 							<Copy.Button
 								value={stack()}
 								label={T()("jobs.error.stack.copy")}
-								class="text-xs"
 							/>
 						</div>
 						<Show when={stackOpen()}>

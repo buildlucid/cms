@@ -8,7 +8,6 @@ import {
 } from "solid-js";
 import Button from "@/components/Button/Button";
 import Drawer from "@/components/Drawer/Drawer";
-import ErrorMessage from "@/components/ErrorMessage/ErrorMessage";
 import GrantPicker from "@/components/GrantPicker/GrantPicker";
 import Input from "@/components/Input/Input";
 import RadioCards from "@/components/RadioCards/RadioCards";
@@ -115,7 +114,7 @@ const UpsertRoleDrawer: Component<UpsertRolePanelProps> = (props) => {
 				name: role.data?.data.name ?? "",
 			});
 		}
-		if (props.id === undefined) return T()("panels.roles.create.title");
+		if (props.id === undefined) return T()("roles.create.action");
 		return T()("panels.roles.update.title", {
 			name: role.data?.data.name ?? "",
 		});
@@ -232,7 +231,7 @@ const UpsertRoleDrawer: Component<UpsertRolePanelProps> = (props) => {
 							}
 				}
 			>
-				<Drawer.Body class="flex flex-col gap-3">
+				<Drawer.Body stack>
 					<Drawer.Tabs
 						items={[
 							{
@@ -279,7 +278,7 @@ const UpsertRoleDrawer: Component<UpsertRolePanelProps> = (props) => {
 							<RadioCards
 								id="requireTwoFactor"
 								name="requireTwoFactor"
-								label={T()("roles.two.factor.label")}
+								label={T()("common.two.factor.label")}
 								columns={2}
 								value={requireTwoFactor() ? "required" : "optional"}
 								onChange={(value) => setRequireTwoFactor(value === "required")}
@@ -310,8 +309,7 @@ const UpsertRoleDrawer: Component<UpsertRolePanelProps> = (props) => {
 						/>
 					</Show>
 				</Drawer.Body>
-				<Drawer.Footer>
-					<ErrorMessage theme="basic" message={errors()?.message} />
+				<Drawer.Footer error={errors()?.message}>
 					<Drawer.Actions>
 						<Button
 							size="md"

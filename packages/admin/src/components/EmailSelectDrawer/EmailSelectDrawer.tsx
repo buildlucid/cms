@@ -1,5 +1,4 @@
-import type { Email, EmailRef } from "@types";
-import classnames from "classnames";
+import type { EmailRef } from "@types";
 import {
 	TbOutlineAt,
 	TbOutlineCalendar,
@@ -7,43 +6,45 @@ import {
 	TbOutlineLetterT,
 	TbOutlineStack2,
 } from "solid-icons/tb";
-import { type Component, createMemo, createSignal, For } from "solid-js";
-import Button from "@/components/Button/Button";
+import { type Component, For } from "solid-js";
 import Drawer from "@/components/Drawer/Drawer";
 import EmptyState from "@/components/EmptyState/EmptyState";
-import FilterPanel from "@/components/FilterPanel/FilterPanel";
-import FilterToggle from "@/components/FilterToggle/FilterToggle";
 import Pagination from "@/components/Pagination/Pagination";
-import PerPageSelect from "@/components/PerPageSelect/PerPageSelect";
 import QueryBoundary from "@/components/QueryBoundary/QueryBoundary";
-import QuerySort from "@/components/QuerySort/QuerySort";
-import RelationCount from "@/components/RelationCount/RelationCount";
-import TableSelectionCell from "@/components/Table/parts/TableSelectionCell";
+import QueryToolbar from "@/components/QueryToolbar/QueryToolbar";
+import SelectionFooter from "@/components/SelectionFooter/SelectionFooter";
 import Table from "@/components/Table/Table";
 import useQueryState, {
 	pagination,
 	sort,
 	textFilter,
 } from "@/hooks/useQueryState/useQueryState";
+import {
+	type ReferenceSelectionProps,
+	type ReferenceSelectionResult,
+	useReferenceSelection,
+} from "@/hooks/useReferenceSelection/useReferenceSelection";
 import api from "@/services/api";
 import T from "@/translations";
 import { emailStatusPills, formatEmailRecipients } from "@/utils/emails";
 import { emailResponseToRef } from "@/utils/relation-field-helpers";
 
+interface EmailSelectOptions extends ReferenceSelectionProps<EmailRef> {
+	allowInternal?: boolean;
+}
+
 interface EmailSelectDrawerProps {
-	state: {
+	state: EmailSelectOptions & {
 		open: boolean;
 		setOpen: (state: boolean) => void;
 		zIndex?: number;
-		multiple?: boolean;
-		maxItems?: number;
-		allowInternal?: boolean;
-		selected?: number[];
-		selectedRefs?: EmailRef[];
 	};
-	callbacks: {
-		onSelect: (selection: { value: number[]; refs: EmailRef[] }) => void;
-	};
+	callbacks: Pick<EmailSelectContentProps, "onSelect">;
+}
+
+interface EmailSelectContentProps extends EmailSelectOptions {
+	onClose: () => void;
+	onSelect: (selection: ReferenceSelectionResult<EmailRef>) => void;
 }
 
 const EmailSelectDrawer: Component<EmailSelectDrawerProps> = (props) => {
@@ -53,11 +54,14 @@ const EmailSelectDrawer: Component<EmailSelectDrawerProps> = (props) => {
 		<Drawer.Root
 			open={props.state.open}
 			onOpenChange={props.state.setOpen}
-			side="bottom"
 			zIndex={props.state.zIndex}
 		>
 			<Drawer.Header>
-				<Drawer.Title>{T()("emails.select.title")}</Drawer.Title>
+				<Drawer.Title>
+					{props.state.multiple
+						? T()("emails.select.title.multiple")
+						: T()("emails.select.title")}
+				</Drawer.Title>
 			</Drawer.Header>
 			<Drawer.Body>
 				<EmailSelectContent
@@ -77,27 +81,10 @@ const EmailSelectDrawer: Component<EmailSelectDrawerProps> = (props) => {
 	);
 };
 
-interface EmailSelectContentProps {
-	multiple?: boolean;
-	maxItems?: number;
-	allowInternal?: boolean;
-	selected?: number[];
-	selectedRefs?: EmailRef[];
-	onClose: () => void;
-	onSelect: (selection: { value: number[]; refs: EmailRef[] }) => void;
-}
-
 const EmailSelectContent: Component<EmailSelectContentProps> = (props) => {
 	// ----------------------------------------
 	// State & Hooks
-	//* ids drive selection, so saved ids without refs still pre-select their rows
-	const [selectedIds, setSelectedIds] = createSignal<number[]>(
-		() => props.selected ?? (props.selectedRefs ?? []).map((email) => email.id),
-	);
-	const [selectedEmails, setSelectedEmails] = createSignal<EmailRef[]>(
-		() => props.selectedRefs ?? [],
-	);
-	const [filterSectionOpen, setFilterPanelOpen] = createSignal(false);
+	const selection = useReferenceSelection(props, emailResponseToRef);
 	const searchParams = useQueryState({
 		mode: "memory",
 		schema: {
@@ -134,77 +121,16 @@ const EmailSelectContent: Component<EmailSelectContentProps> = (props) => {
 	});
 
 	// ----------------------------------------
-	// Memos
-	const isMultiple = createMemo(() => props.multiple === true);
-	const hasReachedMaxItems = createMemo(
-		() =>
-			isMultiple() &&
-			typeof props.maxItems === "number" &&
-			selectedIds().length >= props.maxItems,
-	);
-
-	// ----------------------------------------
-	// Functions
-	const toggleSelectedEmail = (email: Email) => {
-		const nextRef = emailResponseToRef(email);
-
-		if (selectedIds().includes(nextRef.id)) {
-			setSelectedIds((ids) => ids.filter((id) => id !== nextRef.id));
-			setSelectedEmails((refs) => refs.filter((ref) => ref.id !== nextRef.id));
-			return;
-		}
-		if (!isMultiple()) {
-			setSelectedIds([nextRef.id]);
-			setSelectedEmails([nextRef]);
-			return;
-		}
-		if (hasReachedMaxItems()) return;
-
-		setSelectedIds((ids) => [...ids, nextRef.id]);
-		setSelectedEmails((refs) => [...refs, nextRef]);
-	};
-	const confirmSelection = () => {
-		props.onSelect({
-			value: selectedIds(),
-			refs: selectedEmails(),
-		});
-	};
-
-	// ----------------------------------------
 	// Render
 	return (
 		<div class="flex h-full flex-col">
-			<div class="mb-4 flex gap-2.5 flex-wrap items-center justify-between">
-				<div class="flex gap-2.5 flex-wrap items-center">
-					<FilterToggle
-						open={filterSectionOpen()}
-						onOpenChange={setFilterPanelOpen}
-						queryState={searchParams}
-						active={searchParams.hasFiltersApplied()}
-						onReset={searchParams.clearFilters}
-					/>
-					<QuerySort
-						sorts={[
-							{
-								label: T()("common.created.at"),
-								key: "createdAt",
-							},
-							{
-								label: T()("common.last.attempt.at"),
-								key: "lastAttemptedAt",
-							},
-						]}
-						queryState={searchParams}
-					/>
-				</div>
-				<PerPageSelect options={[10, 20, 40]} queryState={searchParams} />
-			</div>
-
-			<FilterPanel
-				open={filterSectionOpen()}
-				onOpenChange={setFilterPanelOpen}
-				subject={T()("common.email")}
-				fields={[
+			<QueryToolbar
+				queryState={searchParams}
+				padding="none"
+				class="mb-4"
+				search
+				filterSubject={T()("common.email")}
+				filterFields={[
 					{
 						label: T()("common.subject"),
 						key: "subject",
@@ -237,12 +163,22 @@ const EmailSelectContent: Component<EmailSelectContentProps> = (props) => {
 						],
 					},
 				]}
-				queryState={searchParams}
-				embedded={true}
+				sorts={[
+					{
+						label: T()("common.created.at"),
+						key: "createdAt",
+					},
+					{
+						label: T()("common.last.attempt.at"),
+						key: "lastAttemptedAt",
+					},
+				]}
+				onResetFilters={searchParams.clearFilters}
 			/>
 
 			<QueryBoundary
 				error={emails.isLoadingError}
+				onRetry={() => emails.refetch()}
 				empty={emails.data?.data.length === 0}
 				queryState={searchParams}
 				onResetFilters={searchParams.clearFilters}
@@ -252,10 +188,7 @@ const EmailSelectContent: Component<EmailSelectContentProps> = (props) => {
 						description={T()("empty.states.emails.description")}
 					/>
 				}
-				class={classnames(
-					"flex-1 h-full",
-					"grow bg-card border border-border rounded-md",
-				)}
+				appearance="panel"
 			>
 				<Table.Root
 					id="emails.select"
@@ -263,33 +196,34 @@ const EmailSelectContent: Component<EmailSelectContentProps> = (props) => {
 					queryState={searchParams}
 					columns={[
 						{
-							label: "",
+							label: T()("common.select"),
+							hideLabel: true,
 							key: "select",
 						},
 						{
 							label: T()("common.status"),
 							key: "currentStatus",
-							icon: <TbOutlineCircleCheck />,
+							icon: TbOutlineCircleCheck,
 						},
 						{
 							label: T()("common.subject"),
 							key: "subject",
-							icon: <TbOutlineLetterT />,
+							icon: TbOutlineLetterT,
 						},
 						{
 							label: T()("common.to"),
 							key: "to",
-							icon: <TbOutlineAt />,
+							icon: TbOutlineAt,
 						},
 						{
 							label: T()("email.templates.singular"),
 							key: "template",
-							icon: <TbOutlineStack2 />,
+							icon: TbOutlineStack2,
 						},
 						{
 							label: T()("common.created.at"),
 							key: "createdAt",
-							icon: <TbOutlineCalendar />,
+							icon: TbOutlineCalendar,
 						},
 					]}
 					loading={emails.isLoading}
@@ -299,19 +233,18 @@ const EmailSelectContent: Component<EmailSelectContentProps> = (props) => {
 				>
 					<For keyed={false} each={emails.data?.data || []}>
 						{(email, i) => (
-							<Table.Row index={i} onClick={() => toggleSelectedEmail(email())}>
-								<TableSelectionCell
-									column="select"
-									type="td"
-									value={selectedIds().includes(email().id)}
-									onChange={() => toggleSelectedEmail(email())}
-									disabled={
-										hasReachedMaxItems() && !selectedIds().includes(email().id)
-									}
-								/>
+							<Table.Row
+								index={i}
+								selection={{
+									selected: selection.isSelected(email()),
+									disabled: selection.disabled(email()),
+									onChange: () => selection.toggle(email()),
+								}}
+							>
 								<Table.Pill
 									column="currentStatus"
-									text={email().currentStatus}
+									dot
+									text={T()(`common.status.${email().currentStatus}`)}
 									variant={emailStatusPills[email().currentStatus]}
 								/>
 								<Table.Text
@@ -329,48 +262,34 @@ const EmailSelectContent: Component<EmailSelectContentProps> = (props) => {
 									text={email().mailDetails.template}
 									maxLines={1}
 								/>
-								<Table.Date column="createdAt" date={email().createdAt} />
+								<Table.Date
+									includeTime
+									column="createdAt"
+									date={email().createdAt}
+								/>
 							</Table.Row>
 						)}
 					</For>
 				</Table.Root>
+				<Pagination
+					perPage={[10, 20, 40]}
+					queryState={searchParams}
+					pagination={emails.data?.pagination}
+					loading={emails.isLoading}
+					padding="sm"
+					class="mt-auto"
+				/>
 			</QueryBoundary>
-			<Pagination
-				queryState={searchParams}
-				pagination={emails.data?.pagination}
-				loading={emails.isLoading}
-				variant="inline"
-			/>
 
-			<Drawer.Footer class="-mx-4 md:-mx-6">
-				<div class="flex flex-wrap items-center gap-3">
-					<p class="text-sm text-subtitle">
-						<RelationCount
-							count={selectedIds().length}
-							max={isMultiple() ? props.maxItems : undefined}
-						/>{" "}
-						{T()("common.selected").toLowerCase()}
-					</p>
-				</div>
-				<Drawer.Actions>
-					<Button
-						type="button"
-						variant="outline"
-						size="md"
-						onClick={props.onClose}
-					>
-						{T()("common.close")}
-					</Button>
-					<Button
-						type="button"
-						variant="primary"
-						size="md"
-						onClick={confirmSelection}
-					>
-						{T()("common.confirm")}
-					</Button>
-				</Drawer.Actions>
-			</Drawer.Footer>
+			<SelectionFooter
+				count={selection.count()}
+				max={selection.limit()}
+				allowClear={
+					(props.selected?.length ?? props.selectedRefs?.length ?? 0) > 0
+				}
+				onClose={props.onClose}
+				onConfirm={() => props.onSelect(selection.result())}
+			/>
 		</div>
 	);
 };

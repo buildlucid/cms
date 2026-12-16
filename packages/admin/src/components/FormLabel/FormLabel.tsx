@@ -1,12 +1,15 @@
-import type { JSX } from "@solidjs/web";
+import { Dynamic, type JSX } from "@solidjs/web";
 import classnames from "classnames";
-import { type Component, Show } from "solid-js";
+import { type Component, children, Show } from "solid-js";
 import { FieldLabelMarkers } from "@/components/FieldLabelMarkers/FieldLabelMarkers";
-import { FormTooltip } from "@/components/FormTooltip/FormTooltip";
+import HelpTip from "@/components/HelpTip/HelpTip";
+import T from "@/translations";
 
 interface LabelProps {
 	id: string;
 	label?: JSX.Element;
+	/** Names a group of controls via aria-labelledby. */
+	group?: boolean;
 	focused?: boolean;
 	required?: boolean;
 	theme: "full" | "basic";
@@ -19,6 +22,7 @@ interface LabelProps {
 	markers?: boolean;
 	/** Shown as an info tooltip at the end of the label. Give the control `aria-describedby` for screen readers. */
 	description?: string;
+	tooltip?: string;
 	/** Before the label text, after any field markers. */
 	startSlot?: JSX.Element;
 	rightSlot?: JSX.Element;
@@ -26,35 +30,35 @@ interface LabelProps {
 
 export const FormLabel: Component<LabelProps> = (props) => {
 	// ----------------------------------
+	// State & Hooks
+	const label = children(() => props.label);
+	const rightSlot = children(() => props.rightSlot);
+	const helpLabel = () => {
+		const value = label();
+		return typeof value === "string" ? value : undefined;
+	};
+
+	// ----------------------------------
 	// Render
 	return (
 		<Show
 			when={
-				props?.label !== undefined ||
-				props.rightSlot !== undefined ||
+				label() !== undefined ||
+				rightSlot() !== undefined ||
+				props.tooltip ||
 				props.description
 			}
 		>
 			<div
 				data-field-label
 				class={classnames(
-					"mb-1.5 flex min-w-0 items-center justify-between gap-3 text-sm text-body",
+					"flex min-w-0 items-center justify-between gap-3 text-sm font-medium text-subtitle",
+					props.theme === "full" ? "pt-2 px-2.5" : "mb-1.5",
 					props.class,
-					{
-						"pt-2 px-2 mb-0!": props.theme === "full",
-					},
 				)}
 			>
-				<Show when={props?.label !== undefined}>
-					<label
-						for={props.id}
-						class={classnames(
-							"flex min-w-0 items-center gap-1 transition-colors",
-							{
-								"text-primary-hover!": props.focused,
-							},
-						)}
-					>
+				<div class="flex min-w-0 items-center gap-1">
+					<Show when={label() !== undefined}>
 						<Show when={props.markers !== false}>
 							<FieldLabelMarkers
 								localized={props.localized}
@@ -63,24 +67,37 @@ export const FormLabel: Component<LabelProps> = (props) => {
 							/>
 						</Show>
 						{props.startSlot}
-						{props?.label}
-						<Show when={props.required}>
-							<span class="text-danger inline text-xs">*</span>
-						</Show>
-					</label>
-				</Show>
-				<Show when={props?.label === undefined}>
-					<span />
-				</Show>
-
-				<div class="flex shrink-0 items-center gap-2">
-					<Show when={props.rightSlot}>{props.rightSlot}</Show>
-					<FormTooltip
-						copy={props.description}
-						theme="inline"
-						variant="ghost"
-					/>
+						<Dynamic
+							component={props.group ? "span" : "label"}
+							id={props.group ? `${props.id}-label` : undefined}
+							for={props.group ? undefined : props.id}
+							class={classnames("min-w-0 transition-colors wrap-anywhere", {
+								"text-primary-hover": props.focused,
+							})}
+						>
+							{label()}
+							<Show when={props.required}>
+								<span aria-hidden="true" class="ms-1 text-xs text-danger">
+									*
+								</span>
+							</Show>
+							<Show when={props.group && props.required}>
+								<span class="sr-only"> {T()("fields.required")}</span>
+							</Show>
+						</Dynamic>
+					</Show>
 				</div>
+				<Show when={rightSlot() || props.description || props.tooltip}>
+					<div class="flex shrink-0 items-center gap-1.5">
+						{rightSlot()}
+						<HelpTip
+							label={helpLabel()}
+							copy={[props.description, props.tooltip]
+								.filter(Boolean)
+								.join("\n\n")}
+						/>
+					</div>
+				</Show>
 			</div>
 		</Show>
 	);

@@ -1,16 +1,15 @@
 import type { User } from "@types";
-import classNames from "classnames";
 import {
 	TbOutlineBook,
-	TbOutlineChevronDown,
 	TbOutlineCircleHalf2,
+	TbOutlineDots,
 	TbOutlineExternalLink,
 	TbOutlineKeyboard,
 	TbOutlineLanguage,
 	TbOutlineLogout,
 	TbOutlineUser,
 } from "solid-icons/tb";
-import { type Component, createMemo, createSignal, For } from "solid-js";
+import { type Component, createMemo, For, Show } from "solid-js";
 import Menu from "@/components/Menu/Menu";
 import { openShortcutsModal } from "@/components/ShortcutsModal/ShortcutsModal";
 import UserDisplay from "@/components/UserDisplay/UserDisplay";
@@ -19,17 +18,17 @@ import themeStore, {
 	type ThemePreference,
 } from "@/store/themeStore/themeStore";
 import T, { getLocale, localesConfig, setLocale } from "@/translations";
+import helpers from "@/utils/helpers";
 import { shortcuts } from "@/utils/shortcuts";
+import { NavigationHint } from "./NavigationHint";
 
 const NavigationAccountMenu: Component<{
 	user: Pick<User, "username" | "firstName" | "lastName" | "profilePicture">;
+	compact?: boolean;
 	logoutPending?: boolean;
 	onLogout?: () => void;
 	onNavigate?: () => void;
 }> = (props) => {
-	// -------------------------------
-	// State & Hooks
-	const [isOpen, setIsOpen] = createSignal(false);
 	// -------------------------------
 	// Memos
 	const themeOptions = createMemo<
@@ -62,30 +61,34 @@ const NavigationAccountMenu: Component<{
 	// -------------------------------
 	// Render
 	return (
-		<Menu.Root
-			placement="top-start"
-			gutter={8}
-			open={isOpen()}
-			onOpenChange={setIsOpen}
-		>
-			<Menu.Trigger
-				class="group flex w-full items-center gap-2.5 rounded-xl border border-border bg-input px-3 py-2 text-start transition-colors hover:bg-card-hover data-expanded:bg-card-hover dark:hover:bg-card dark:data-expanded:bg-card"
-				aria-label={T()("routes.account.title")}
+		<Menu.Root placement="top-start">
+			<NavigationHint
+				label={props.compact ? T()("routes.account.title") : undefined}
 			>
-				<div class="min-w-0 flex-1 overflow-hidden">
-					<UserDisplay user={props.user} variant="stacked" size="sm" />
-				</div>
-				<TbOutlineChevronDown
-					class={classNames(
-						"mr-1 size-3 shrink-0 text-muted transition-transform duration-200 group-hover:text-icon",
-						{
-							"rotate-180": isOpen(),
-						},
-					)}
-				/>
-			</Menu.Trigger>
+				<Menu.Trigger class="navigation-item py-1.5">
+					<span class="sr-only">
+						{T()("navigation.account", {
+							name: helpers.formatUserName(props.user, "name"),
+						})}
+					</span>
+					<div
+						aria-hidden="true"
+						class={props.compact ? undefined : "-ms-1 min-w-0 flex-1"}
+					>
+						<UserDisplay
+							user={props.user}
+							variant={props.compact ? "icon" : "horizontal"}
+							size="sm"
+							nameFormat="name"
+						/>
+					</div>
+					<Show when={!props.compact}>
+						<TbOutlineDots class="-me-px size-3 shrink-0 text-icon" />
+					</Show>
+				</Menu.Trigger>
+			</NavigationHint>
 
-			<Menu.Content matchTriggerWidth class="min-w-52 shadow-floating">
+			<Menu.Content matchTriggerWidth={!props.compact}>
 				<Menu.Item
 					href="/admin/account"
 					icon={<TbOutlineUser class="size-3.5 shrink-0" />}
@@ -116,6 +119,7 @@ const NavigationAccountMenu: Component<{
 				>
 					{T()("shortcuts.title")}
 				</Menu.Item>
+				<Menu.Separator />
 				<Menu.Sub
 					label={T()("settings.interface.cms.appearance.title")}
 					icon={<TbOutlineCircleHalf2 class="size-3.5 shrink-0" />}
@@ -127,9 +131,12 @@ const NavigationAccountMenu: Component<{
 				>
 					<Menu.RadioGroup
 						value={themeStore.preference()}
-						onChange={(value) =>
-							themeStore.setThemePreference(value as ThemePreference)
-						}
+						onChange={(value) => {
+							const theme = themeOptions().find(
+								(option) => option.value === value,
+							);
+							if (theme) themeStore.setThemePreference(theme.value);
+						}}
 					>
 						<For each={themeOptions()}>
 							{(option) => (
@@ -159,6 +166,7 @@ const NavigationAccountMenu: Component<{
 						</For>
 					</Menu.RadioGroup>
 				</Menu.Sub>
+				<Menu.Separator />
 				<Menu.Item
 					icon={<TbOutlineLogout class="size-3.5 shrink-0" />}
 					loading={props.logoutPending}

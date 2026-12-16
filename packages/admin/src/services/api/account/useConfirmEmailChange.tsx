@@ -26,7 +26,6 @@ const useConfirmEmailChange = (props?: UseConfirmEmailChangeProps) => {
 		mutationFn: confirmEmailChangeReq,
 		getSuccessToast: () => ({
 			title: T()("toasts.email.change.confirm.success.title"),
-			message: T()("toasts.email.change.confirm.success.message"),
 		}),
 		invalidates: [queryKeys.account.all(), queryKeys.users.detail()],
 		onSuccess: props?.onSuccess,

@@ -2,6 +2,7 @@ import type { PermissionDetails } from "@types";
 import { type Component, createMemo, createSignal, For, Show } from "solid-js";
 import CheckboxGroupRow from "@/components/CheckboxGroupRow/CheckboxGroupRow";
 import Input from "@/components/Input/Input";
+import StateNote from "@/components/StateNote/StateNote";
 import UnavailableGrants from "@/components/UnavailableGrants/UnavailableGrants";
 import T from "@/translations";
 import helpers from "@/utils/helpers";
@@ -164,9 +165,9 @@ const GrantPicker: Component<{
 			<For each={sections()}>
 				{(section) => (
 					<section>
-						<h4 class="mb-1.5 text-xs text-muted">
+						<h3 class="mb-2 text-ui font-medium text-subtitle">
 							{sectionLabel(section.key)}
-						</h4>
+						</h3>
 						<ul class="divide-y divide-border rounded-md border border-border bg-card">
 							<For each={section.groups}>
 								{(group) => (
@@ -204,7 +205,9 @@ const GrantPicker: Component<{
 				)}
 			</For>
 			<Show when={sections().length === 0}>
-				<p class="text-sm text-subtitle">{T()("access.filter.empty")}</p>
+				<div role="status">
+					<StateNote>{T()("states.results.none")}</StateNote>
+				</div>
 			</Show>
 		</div>
 	);

@@ -53,9 +53,11 @@ export const getCreditsPercentUsed = (
 export const aiCreditsWarningPercent = 90;
 
 export const formatAiCredits = (value?: number | null) => {
-	const amount = formatAiCreditAmount(value);
-	if (amount === undefined) return undefined;
-	return T()("ai.usage.credits.value", { value: amount });
+	if (value === undefined || value === null) return undefined;
+	return T()("ai.usage.credits.value", {
+		count: value,
+		value: creditsFormatter.format(value),
+	});
 };
 
 //* typed against every usage feature, so a new feature cannot ship without a label
@@ -141,6 +143,7 @@ export const formatAiUsageMeasure = (usage: AiUsageMeasure | null) => {
 		});
 	}
 	return T()("ai.usage.tokens.value", {
+		count: usage.tokens.total,
 		value: formatAiUsageNumber(usage.tokens.total),
 	});
 };

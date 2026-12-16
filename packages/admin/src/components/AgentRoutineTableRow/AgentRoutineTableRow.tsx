@@ -2,6 +2,7 @@ import type { AgentRoutine } from "@types";
 import { type Component, createMemo, Show } from "solid-js";
 import ActorDisplay from "@/components/ActorDisplay/ActorDisplay";
 import AgentRunStatus from "@/components/AgentRunStatus/AgentRunStatus";
+import MissingValue from "@/components/MissingValue/MissingValue";
 import Table from "@/components/Table/Table";
 import T, { translateAdminCopy } from "@/translations";
 import {
@@ -92,16 +93,14 @@ const AgentRoutineTableRow: Component<{
 			/>
 			<Show when={props.showOwner}>
 				<Table.Cell column="owner" minWidth={180}>
-					<Show
-						when={props.routine.owner}
-						fallback={<span class="text-sm text-muted">-</span>}
-					>
+					<Show when={props.routine.owner} fallback={<MissingValue />}>
 						{(owner) => <ActorDisplay user={owner()} />}
 					</Show>
 				</Table.Cell>
 			</Show>
 			<Table.Pill
 				column="enabled"
+				dot
 				text={
 					pause().paused
 						? T()("agent.routine.paused")
@@ -133,10 +132,7 @@ const AgentRoutineTableRow: Component<{
 				includeTime={true}
 			/>
 			<Table.Cell column="lastRun" minWidth={140}>
-				<Show
-					when={props.routine.lastRun}
-					fallback={<span class="text-sm text-muted">-</span>}
-				>
+				<Show when={props.routine.lastRun} fallback={<MissingValue />}>
 					{(run) => (
 						<AgentRunStatus
 							status={run().status}

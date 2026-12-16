@@ -14,11 +14,14 @@ import {
 	untrack,
 } from "solid-js";
 import Button from "@/components/Button/Button";
+import EmptyState from "@/components/EmptyState/EmptyState";
+import ErrorState from "@/components/ErrorState/ErrorState";
 import {
 	type PreviewToolbarItem,
 	usePreviewContext,
 } from "@/hooks/useDocumentPreview/useDocumentPreview";
 import T, { translateAdminCopy } from "@/translations";
+import { prefersReducedMotion } from "@/utils/motion";
 import type { PreviewPageState } from "../types";
 import { PreviewLoading } from "./PreviewLoading";
 import { PreviewWidthControl } from "./PreviewWidthControl";
@@ -63,8 +66,6 @@ const defaultBreakpoints: Array<{
 //* how far the page zooms out while a brick is dragged, unless it's already smaller, and how long that takes
 const ZOOMED_OUT_SCALE = 0.5;
 const ZOOM_MS = 320;
-//* room either side of a resizable page for its handles
-const RESIZE_GUTTER = 20;
 
 /**
  * Displays the preview or its unavailable state on a dotted canvas. Resizable pages have handles
@@ -92,7 +93,6 @@ export const PreviewCanvas: Component<{
 	// ----------------------------------
 	// Refs
 	let canvasRef: HTMLDivElement | undefined;
-	let resizeObserver: ResizeObserver | undefined;
 	let viewportResizeHandle: HTMLButtonElement | undefined;
 	let viewportResizePointerId: number | undefined;
 	let viewportResizeStartX = 0;
@@ -114,10 +114,6 @@ export const PreviewCanvas: Component<{
 
 	// ----------------------------------
 	// Memos
-	const gutter = () => (props.resizable ? RESIZE_GUTTER : 0);
-	const availableCanvasWidth = createMemo(() =>
-		Math.max(canvasWidth() - gutter(), 0),
-	);
 	const widthOptions = createMemo((): PreviewWidthOption[] => {
 		const breakpoints = props.breakpoints();
 		if (breakpoints.length === 0) {
@@ -155,11 +151,11 @@ export const PreviewCanvas: Component<{
 		const level = props.resizable ? zoom() : "fit";
 		if (level !== "fit") return level / 100;
 		const width = explicitWidth();
-		if (width === null || availableCanvasWidth() === 0) return 1;
-		return Math.min(1, availableCanvasWidth() / width);
+		if (width === null || canvasWidth() === 0) return 1;
+		return Math.min(1, canvasWidth() / width);
 	});
 	const maximumLayoutWidth = createMemo(() =>
-		Math.max(availableCanvasWidth() / zoomScale(), 0),
+		Math.max(canvasWidth() / zoomScale(), 0),
 	);
 	const requestedWidth = createMemo(
 		() => explicitWidth() ?? maximumLayoutWidth(),
@@ -177,14 +173,6 @@ export const PreviewCanvas: Component<{
 
 	// ----------------------------------
 	// Functions
-	const updateCanvasSize = () => {
-		setCanvasWidth(canvasRef?.clientWidth ?? 0);
-	};
-	const setCanvasRef = (element: HTMLDivElement) => {
-		canvasRef = element;
-		resizeObserver?.observe(element);
-		updateCanvasSize();
-	};
 	const resizeViewport = (event: PointerEvent) => {
 		const direction = viewportResizeDirection === "right" ? 1 : -1;
 		//* the scale it started at, as fit zoom rescales while the width changes
@@ -275,13 +263,14 @@ export const PreviewCanvas: Component<{
 					? "preview.resize.viewport.left"
 					: "preview.resize.viewport.right",
 			)}
-			class="group relative z-30 flex h-full w-2.5 shrink-0 cursor-ew-resize items-center justify-center bg-(--lucid-preview-resizer) transition-colors hover:bg-(--lucid-preview-resizer-hover) focus-ring"
+			class={[
+				"absolute inset-y-0 z-30 flex w-4 cursor-ew-resize items-center justify-center gap-0.5 rounded-md text-muted transition-colors hover:text-title focus-ring-inset",
+				direction === "left" ? "right-full" : "left-full",
+			]}
 			onPointerDown={(event) => startViewportResize(direction, event)}
 		>
-			<span class="flex items-center gap-0.5" aria-hidden="true">
-				<span class="h-7 w-px rounded-full bg-muted/80" />
-				<span class="h-7 w-px rounded-full bg-muted/80" />
-			</span>
+			<span class="h-7 w-px rounded-full bg-current" />
+			<span class="h-7 w-px rounded-full bg-current" />
 		</button>
 	);
 	const sizeItems: PreviewToolbarItem[] = [
@@ -317,14 +306,11 @@ export const PreviewCanvas: Component<{
 		([target, zoomedOut], previous) => {
 			stopZoom();
 			const from = untrack(displayScale);
-			const reducedMotion = window.matchMedia(
-				"(prefers-reduced-motion: reduce)",
-			).matches;
 			if (
 				previous === undefined ||
 				previous[1] === zoomedOut ||
 				from === target ||
-				reducedMotion
+				prefersReducedMotion()
 			) {
 				setDisplayScale(target);
 				setZooming(false);
@@ -356,12 +342,15 @@ export const PreviewCanvas: Component<{
 	// ----------------------------------
 	// Lifecycle
 	onSettled(() => {
-		resizeObserver = new ResizeObserver(updateCanvasSize);
-		if (canvasRef) resizeObserver.observe(canvasRef);
-		updateCanvasSize();
+		if (!canvasRef) return;
+		//* The content box excludes the gutter where the resize handles live.
+		const observer = new ResizeObserver(([entry]) => {
+			setCanvasWidth(entry.contentRect.width);
+		});
+		observer.observe(canvasRef);
+		return () => observer.disconnect();
 	});
 	onCleanup(() => {
-		resizeObserver?.disconnect();
 		stopViewportResize();
 		stopZoom();
 	});
@@ -370,54 +359,64 @@ export const PreviewCanvas: Component<{
 	// Render
 	return (
 		<div
-			ref={setCanvasRef}
-			class="relative isolate h-full min-h-0 min-w-0 overflow-clip bg-card dotted-background"
+			ref={canvasRef}
+			class={[
+				"relative isolate h-full min-h-0 min-w-0 overflow-clip dotted-background",
+				props.resizable ? "bg-inset p-4" : "bg-card",
+			]}
 		>
 			<Show
 				when={
 					props.pageState() === "unsaved" || props.pageState() === "unavailable"
 				}
 			>
-				<div class="absolute inset-0 z-10 flex flex-col items-center justify-center gap-2 p-6 text-center">
-					<h3 class="font-medium text-title">
-						{props.pageState() === "unsaved"
-							? T()("preview.unsaved.title")
-							: T()("preview.unavailable.title")}
-					</h3>
-					<p class="max-w-md text-sm text-body">
-						{props.pageState() === "unsaved"
-							? T()("preview.unsaved.message")
-							: T()("preview.unavailable.message")}
-					</p>
+				<div class="absolute inset-0 z-10 overflow-auto">
+					<EmptyState
+						class="min-h-full"
+						title={
+							props.pageState() === "unsaved"
+								? T()("preview.unsaved.title")
+								: T()("preview.unavailable.title")
+						}
+						description={
+							props.pageState() === "unsaved"
+								? T()("preview.unsaved.message")
+								: T()("preview.unavailable.message")
+						}
+					/>
 				</div>
 			</Show>
 			<Show when={props.pageState() === "error"}>
-				<div class="absolute inset-0 z-10 flex flex-col items-center justify-center p-6 text-center">
-					<h3 class="font-medium text-title">{T()("preview.error.title")}</h3>
-					<p class="mt-1 max-w-md text-sm text-body">
-						{T()("preview.error.message")}
-					</p>
-					<Button
-						type="button"
-						variant="outline"
-						size="sm"
-						class="mt-4"
-						onClick={props.onRetry}
-					>
-						{T()("preview.retry")}
-					</Button>
+				<div class="absolute inset-0 z-10 overflow-auto">
+					<ErrorState
+						class="min-h-full"
+						title={T()("preview.error.title")}
+						description={T()("preview.error.message")}
+						actions={
+							<Button
+								type="button"
+								variant="outline"
+								size="sm"
+								onClick={props.onRetry}
+							>
+								{T()("preview.retry")}
+							</Button>
+						}
+					/>
 				</div>
 			</Show>
 
 			<Show when={props.pageState() === "ready" && props.frameSrc()}>
 				<div
-					class="relative mx-auto flex h-full"
-					style={{ width: `${visualWidth() + gutter()}px` }}
+					class="relative mx-auto h-full"
+					style={{ width: `${visualWidth()}px` }}
 				>
 					<Show when={props.resizable}>{resizeHandle("left")}</Show>
 					<div
-						class="relative h-full overflow-clip bg-white shadow-raised"
-						style={{ width: `${visualWidth()}px` }}
+						class={[
+							"relative h-full overflow-clip bg-white",
+							props.resizable && "rounded-md shadow-floating ring-1 ring-line",
+						]}
 					>
 						<div
 							class="absolute top-0 left-0 bg-white"
@@ -453,7 +452,10 @@ export const PreviewCanvas: Component<{
 					props.frameLoading()
 				}
 			>
-				<PreviewLoading width={visualWidth() || undefined} />
+				<PreviewLoading
+					inset={props.resizable}
+					width={visualWidth() || undefined}
+				/>
 			</Show>
 		</div>
 	);

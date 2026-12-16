@@ -1,26 +1,14 @@
 import { toaster } from "@kobalte/core/toast";
 import { onCleanup } from "solid-js";
-import type { ActionIconName } from "@/components/ActionIcon/ActionIcon";
-import CustomToast from "@/components/CustomToast/CustomToast";
-
-interface SpawnToastProps {
-	title: string;
-	message?: string;
-	/** @default "info" */
-	status?: "success" | "error" | "warning" | "info";
-	/** In milliseconds. */
-	duration?: number;
-	/** Shown in place of the status glyph, for toasts about something specific, such as a link. */
-	icon?: ActionIconName;
-	/** A button under the message that runs `onClick` and closes the toast, such as undoing what it reports. */
-	action?: { label: string; icon?: ActionIconName; onClick: () => void };
-}
+import CustomToast, {
+	type ToastOptions,
+} from "@/components/CustomToast/CustomToast";
 
 /** The content of each open toast, so repeating a toast that is still open doesn't stack a copy. */
 const openToasts = new Set<string>();
 
 /**
- * Shows a toast notification.
+ * Shows a notification and returns its dismiss callback. Repeated status messages share the first notice.
  *
  * @example
  * ```ts
@@ -32,27 +20,21 @@ const openToasts = new Set<string>();
  * toast({ title: t("redirects.saved"), status: "success" });
  * ```
  */
-const spawnToast = (props: SpawnToastProps) => {
-	const key = `${props.title}-${props.message}-${props.status}`;
-	if (openToasts.has(key)) return;
-
-	openToasts.add(key);
-	toaster.show((toast) => {
-		onCleanup(() => {
-			openToasts.delete(key);
-		});
-		return (
-			<CustomToast
-				toastId={toast.toastId}
-				title={props.title}
-				message={props.message}
-				type={props.status || "info"}
-				duration={props.duration}
-				icon={props.icon}
-				action={props.action}
-			/>
-		);
+const spawnToast = (props: ToastOptions) => {
+	//* An action belongs to one operation, even when the wording matches.
+	const key = props.action
+		? undefined
+		: JSON.stringify([props.status ?? "info", props.title, props.message]);
+	if (key && openToasts.has(key)) return;
+	if (key) openToasts.add(key);
+	const id = toaster.show((toast) => {
+		if (key)
+			onCleanup(() => {
+				openToasts.delete(key);
+			});
+		return <CustomToast {...props} toastId={toast.toastId} />;
 	});
+	return () => toaster.dismiss(id);
 };
 
 export default spawnToast;

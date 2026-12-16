@@ -8,12 +8,10 @@ import helpers from "@/utils/helpers";
 interface DeleteDocumentPermanentlyProps {
 	id: Accessor<number | undefined>;
 	collection: Collection;
+	onSuccess?: (_id: number) => void;
 	state: {
 		open: boolean;
 		setOpen: (_open: boolean) => void;
-	};
-	callbacks?: {
-		onSuccess?: () => void;
 	};
 }
 
@@ -32,9 +30,9 @@ const DeleteDocumentPermanentlyModal: Component<
 	// ----------------------------------------
 	// Mutations
 	const permaDelete = api.documents.useDeleteSinglePermanently({
-		onSuccess: () => {
+		onSuccess: (id) => {
+			props.onSuccess?.(id);
 			props.state.setOpen(false);
-			if (props.callbacks?.onSuccess) props.callbacks.onSuccess();
 		},
 		getCollectionName: collectionSingularName,
 	});
@@ -47,13 +45,14 @@ const DeleteDocumentPermanentlyModal: Component<
 			onOpenChange={props.state.setOpen}
 			title={T()("modals.common.delete.document.permanently.title")}
 			description={T()("modals.common.delete.document.permanently.description")}
+			confirmLabel={T()("actions.delete.permanently")}
 			loading={permaDelete.action.isPending}
 			error={permaDelete.errors()?.message}
 			onConfirm={() => {
 				const id = props.id();
 				if (!id) return console.error("No id provided");
 				permaDelete.action.mutate({
-					id: id,
+					id,
 					collectionKey: props.collection.key,
 				});
 			}}

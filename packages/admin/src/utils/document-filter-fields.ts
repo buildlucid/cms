@@ -12,6 +12,7 @@ import type {
 	CollectionBrickConfig,
 	CollectionFieldConfig,
 } from "@/types/collection-config";
+import { checkboxLabel } from "@/utils/checkbox-label";
 import helpers from "@/utils/helpers";
 
 /** Filterable field types with value editors in the document filter section. */
@@ -117,10 +118,8 @@ const toFilterField = (
 		filterField.time = field.time !== false;
 	}
 	if (field.type === "checkbox") {
-		const trueLabel = helpers.getLocaleValue({ value: field.details.true });
-		const falseLabel = helpers.getLocaleValue({ value: field.details.false });
-		if (trueLabel) filterField.trueLabel = trueLabel;
-		if (falseLabel) filterField.falseLabel = falseLabel;
+		filterField.trueLabel = checkboxLabel(field, true);
+		filterField.falseLabel = checkboxLabel(field, false);
 	}
 	if (field.type === "relation") {
 		filterField.collections = Array.isArray(field.collection)

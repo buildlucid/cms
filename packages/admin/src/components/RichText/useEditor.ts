@@ -1,5 +1,7 @@
 import { mergeExtensions, type RichTextJson } from "@lucidcms/richtext";
-import type { Editor, Extensions } from "@tiptap/core";
+import type { JSX } from "@solidjs/web";
+import { createDocument, type Editor, type Extensions } from "@tiptap/core";
+import classnames from "classnames";
 import {
 	type Accessor,
 	createEffect,
@@ -9,6 +11,7 @@ import {
 	untrack,
 } from "solid-js";
 import { createTiptapEditor } from "solid-tiptap";
+import { editorAttributes } from "@/components/Field/utils/field-feedback";
 import safeDeepEqual from "@/utils/safe-deep-equal";
 import { handleEditorLinkClick } from "./link-events";
 import { createRichTextNodeViewExtensions } from "./nodeViews";
@@ -95,8 +98,9 @@ const useEditor = (config: {
 	options?: RichTextOptions;
 	/** Extra Tiptap extensions, read once when the editor is created. */
 	extensions?: Extensions;
-	/** Names the editable area for assistive technology, read once when the editor is created. */
-	label?: string;
+	/** Forwarded to the editable area without replacing the editor. */
+	aria: JSX.AriaAttributes;
+	compact?: boolean;
 }): {
 	editor: Accessor<Editor | undefined>;
 	focused: Accessor<boolean>;
@@ -117,6 +121,20 @@ const useEditor = (config: {
 		},
 	);
 
+	const attributes = createMemo(() => ({
+		role: "textbox",
+		class: classnames(
+			"rich-text-content text-sm text-title focus:outline-none",
+			editorOptions()?.appearance === "seamless"
+				? "min-h-[60vh] py-3"
+				: ["p-3", config.compact ? "min-h-16 short:min-h-12" : "min-h-48"],
+		),
+		...editorAttributes({
+			"aria-disabled": config.disabled ? "true" : undefined,
+			...config.aria,
+		}),
+	}));
+
 	const editor = createTiptapEditor(() => {
 		//* the editor waits for the element ref
 		const element = container();
@@ -126,13 +144,7 @@ const useEditor = (config: {
 			element,
 			extensions: getExtensions(options, config.extensions),
 			editorProps: {
-				attributes: {
-					class:
-						options?.appearance === "seamless"
-							? "rich-text-content min-h-[60vh] py-3 text-sm text-title focus:outline-none"
-							: "rich-text-content min-h-48 p-3 text-sm text-title focus:outline-none",
-					...(config.label ? { "aria-label": config.label } : {}),
-				},
+				attributes: attributes(),
 				handleDOMEvents: {
 					click: (_view, event) => handleEditorLinkClick(container(), event),
 				},
@@ -152,14 +164,25 @@ const useEditor = (config: {
 	// ----------------------------------------
 	// Effects
 	createEffect(
+		() => ({ instance: editor(), attributes: attributes() }),
+		({ instance, attributes }) => {
+			if (!instance || instance.options.editorProps.attributes === attributes)
+				return;
+			instance.setOptions({
+				editorProps: { ...instance.options.editorProps, attributes },
+			});
+		},
+	);
+	createEffect(
 		() => config.value,
 		(value) => {
 			const instance = editor();
-			if (!instance) return;
-			if (safeDeepEqual(instance.getJSON(), value)) return;
-			//* Skip resets while editing to preserve the caret and document.
-			if (instance.isFocused) return;
-			instance.commands.setContent(value, {
+			if (!instance || instance.isFocused) return;
+			//* A toolbar command can update the value while the editor is blurred. Compare
+			//* ProseMirror documents so an echoed edit keeps its selection and undo history.
+			const next = createDocument(value, instance.schema);
+			if (instance.state.doc.eq(next)) return;
+			instance.commands.setContent(next, {
 				emitUpdate: false,
 			});
 			resetHistory(instance);

@@ -45,13 +45,13 @@ const AgentChatSubagents: Component<{
 				aria-labelledby="agent-chat-subagents-title"
 				class="flex flex-col gap-2 border-t border-border pt-4"
 			>
-				<h4
+				<h3
 					id="agent-chat-subagents-title"
 					class="flex items-baseline justify-between text-xs text-muted"
 				>
 					{T()("agent.subagent.title")}
 					<span class="tabular-nums">{sorted().length}</span>
-				</h4>
+				</h3>
 				<ul class="flex flex-col gap-0.5">
 					<For each={visible()}>
 						{(subagent) => (
@@ -64,7 +64,7 @@ const AgentChatSubagents: Component<{
 				<Show when={sorted().length > shownSubagents}>
 					<button
 						type="button"
-						class="self-start rounded-sm text-2xs text-muted transition-colors hover:text-body focus-ring"
+						class="self-start rounded-sm min-h-7 text-xs font-medium text-body transition-colors hover:text-title focus-ring"
 						aria-expanded={showAll() ? "true" : "false"}
 						onClick={() => setShowAll((value) => !value)}
 					>

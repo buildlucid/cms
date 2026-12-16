@@ -10,6 +10,7 @@ import {
 	authorPermissions,
 	contributorPermissions,
 	createThroughRequest,
+	openCreateRequest,
 	readRequest,
 	reviewerPermissions,
 } from "#shared/helpers/requests";
@@ -25,17 +26,20 @@ const requestIdOf = (page: Page) => {
 	return id;
 };
 
-/** Approves the request a page has open, then completes it, as a reviewer does. */
-const approveAndComplete = async (page: Page) => {
+const approveRequest = async (page: Page) => {
 	await page.getByRole("button", { name: "Approve", exact: true }).click();
 	await page
-		.getByRole("dialog", { name: "Approve Request" })
+		.getByRole("dialog", { name: "Approve request" })
 		.getByRole("button", { name: "Approve", exact: true })
 		.click();
-	await page.getByRole("button", { name: "Complete Now", exact: true }).click();
+};
+
+const approveAndComplete = async (page: Page) => {
+	await approveRequest(page);
+	await page.getByRole("button", { name: "Complete now", exact: true }).click();
 	await page
-		.getByRole("alertdialog", { name: "Complete Request" })
-		.getByRole("button", { name: "Complete Now", exact: true })
+		.getByRole("alertdialog", { name: "Complete request" })
+		.getByRole("button", { name: "Complete now", exact: true })
 		.click();
 };
 
@@ -47,6 +51,97 @@ test.describe("requests in the admin", () => {
 	);
 	//* each test invites people, which takes a while when every lane runs at once
 	test.slow();
+
+	test("the mobile Review menu counts requests awaiting this reviewer", async ({
+		lucid,
+		pageAs,
+	}) => {
+		const author = await lucid.user({
+			permissions: authorPermissions(REVIEWED_STORY_KEY),
+		});
+		const reviewer = await lucid.user({
+			permissions: reviewerPermissions(REVIEWED_STORY_KEY),
+		});
+		const { requestId } = await openCreateRequest(
+			author.session,
+			REVIEWED_STORY_KEY,
+			{
+				...titled("Review this story"),
+				title: "Review this story",
+				reviewerIds: [reviewer.id],
+			},
+		);
+		const page = await pageAs(reviewer.session);
+		await page.setViewportSize({ width: 390, height: 844 });
+		await page.goto("/admin");
+		const shortcuts = page.getByRole("navigation", {
+			name: "Quick navigation",
+		});
+		const review = shortcuts.getByRole("button", { name: /^Review/ });
+		await expect(review).toHaveAccessibleName("Review, 1 awaiting your review");
+		await review.click();
+		await expect(
+			page.getByRole("menuitem", { name: "Overview" }),
+		).toBeVisible();
+		const requests = page.getByRole("menuitem", { name: /Requests/ });
+		await expect(requests).toHaveAccessibleName(
+			"Requests, 1 awaiting your review",
+		);
+		await requests.click();
+		await expect(page).toHaveURL(/\/admin\/requests$/);
+		await expect(review).toHaveAttribute("aria-current", "true");
+		await page
+			.getByRole("row")
+			.filter({ hasText: "Review this story" })
+			.click();
+		await expect(page).toHaveURL(new RegExp(`/admin/requests/${requestId}$`));
+		await approveRequest(page);
+		await expect(review).toHaveAccessibleName("Review");
+	});
+
+	test("an author can assign and remove a reviewer by keyboard without losing their place", async ({
+		lucid,
+		pageAs,
+	}) => {
+		const author = await lucid.user({
+			permissions: authorPermissions(REVIEWED_STORY_KEY),
+		});
+		const reviewer = await lucid.user({
+			permissions: reviewerPermissions(REVIEWED_STORY_KEY),
+		});
+		const { requestId } = await openCreateRequest(
+			author.session,
+			REVIEWED_STORY_KEY,
+			titled("Choose a reviewer"),
+		);
+		const page = await pageAs(author.session);
+		await page.goto(`/admin/requests/${requestId}`);
+		const choose = page.getByRole("button", { name: "Choose reviewers" });
+		await choose.press("Enter");
+		const search = page.getByRole("textbox", { name: "Search", exact: true });
+		await expect(search).toBeFocused();
+		await search.fill(reviewer.credentials.username);
+		const option = page.getByRole("menuitemcheckbox");
+		await expect(option).toHaveCount(1);
+		await expect(option).toHaveAccessibleName(
+			new RegExp(reviewer.credentials.username),
+		);
+		await search.press("ArrowDown");
+		await expect(option).toBeFocused();
+		await page.keyboard.press("Enter");
+
+		const remove = page.getByRole("button", {
+			name: new RegExp(`^Remove .*${reviewer.credentials.username}`),
+		});
+		await expect(remove).toBeVisible();
+		await expect(choose).toBeFocused();
+		await choose.press("Shift+Tab");
+		await expect(remove).toBeFocused();
+		await remove.press("Enter");
+		await expect(remove).toHaveCount(0);
+		await expect(choose).toBeFocused();
+		await expect(choose).not.toHaveAccessibleDescription(/Selected/);
+	});
 
 	test("an author requests a new story from the builder, and a reviewer approves and completes it", async ({
 		lucid,
@@ -75,7 +170,7 @@ test.describe("requests in the admin", () => {
 		await requestDialog
 			.getByRole("textbox", { name: "Request name" })
 			.fill(`Create ${title}`);
-		await requestDialog.getByRole("button", { name: "Send Request" }).click();
+		await requestDialog.getByRole("button", { name: "Send request" }).click();
 		await expect(authorPage).toHaveURL(/\/admin\/requests\/\d+$/);
 		const requestId = requestIdOf(authorPage);
 		await expect(
@@ -120,21 +215,21 @@ test.describe("requests in the admin", () => {
 			`/admin/collections/${PROPOSED_STORY_KEY}/latest/${id}`,
 		);
 		await expect(
-			contributorPage.getByText(/Changes to this proposed story are reviewed/),
+			contributorPage.getByText(/Your edits need review/),
 		).toBeVisible();
 		await contributorPage
 			.getByRole("textbox", { name: "Title" })
 			.fill("Install Lucid");
 		await contributorPage
-			.getByRole("button", { name: "Propose Changes", exact: true })
+			.getByRole("button", { name: "Propose changes", exact: true })
 			.click();
 		const dialog = contributorPage.getByRole("dialog", {
-			name: "Propose Changes",
+			name: "Propose changes",
 		});
 		await expect(
 			dialog.getByRole("textbox", { name: "Request name" }),
 		).toHaveValue(/^Update /);
-		await dialog.getByRole("button", { name: "Send for Review" }).click();
+		await dialog.getByRole("button", { name: "Send for review" }).click();
 
 		//* the editor carries on in the proposal, and latest is untouched until the request completes
 		await expect(contributorPage).toHaveURL(
@@ -183,10 +278,28 @@ test.describe("requests in the admin", () => {
 
 		const reviewerPage = await pageAs(reviewer.session);
 		await reviewerPage.goto(path);
-		await reviewerPage.getByRole("button", { name: "Leave a comment" }).click();
-		await reviewerPage
-			.getByRole("textbox", { name: "Leave a comment" })
-			.fill("Could the title be clearer?");
+		const comment = reviewerPage.getByRole("button", {
+			name: "Leave a comment",
+		});
+		const editor = reviewerPage.getByRole("textbox", {
+			name: "Leave a comment",
+		});
+		await comment.click();
+		await expect(editor).toBeFocused();
+		const addLink = reviewerPage
+			.getByRole("toolbar", { name: "Formatting for Leave a comment" })
+			.getByRole("button", { name: "Add link" });
+		await addLink.press("Enter");
+		const link = reviewerPage.getByRole("dialog", { name: "Add link" });
+		await expect(link.getByRole("textbox", { name: "URL" })).toBeFocused();
+		await reviewerPage.keyboard.press("Escape");
+		await expect(addLink).toBeFocused();
+		await reviewerPage.keyboard.press("Escape");
+		await expect(editor).toBeFocused();
+		await reviewerPage.keyboard.press("Escape");
+		await expect(comment).toBeFocused();
+		await reviewerPage.keyboard.press("Enter");
+		await editor.fill("Could the title be clearer?");
 		await reviewerPage
 			.getByRole("button", { name: "Comment", exact: true })
 			.click();
@@ -199,7 +312,7 @@ test.describe("requests in the admin", () => {
 
 		const authorPage = await pageAs(author.session);
 		await authorPage.goto(path);
-		await authorPage.getByRole("button", { name: "Comment Status" }).click();
+		await authorPage.getByRole("button", { name: "Comment status" }).click();
 		await authorPage.getByRole("menuitemradio", { name: "Resolved" }).click();
 		await expect
 			.poll(async () => (await readRequest(admin, requestId)).openComments)
@@ -224,15 +337,15 @@ test.describe("requests in the admin", () => {
 		);
 
 		await page.goto(`/admin/collections/${REVIEWED_STORY_KEY}/latest/${id}`);
-		await page.getByRole("button", { name: "Publish Options" }).click();
+		await page.getByRole("button", { name: "Publish options" }).click();
 		await page.getByRole("menuitem", { name: "Publish to Production" }).click();
 		//* production is reviewed, so the dialog starts on a new request
-		const dialog = page.getByRole("dialog", { name: "New Request" });
+		const dialog = page.getByRole("dialog", { name: "New request" });
 		await dialog
 			.getByRole("textbox", { name: "Request name" })
 			.fill("Production launch");
 		await dialog
-			.getByRole("button", { name: "New Request", exact: true })
+			.getByRole("button", { name: "New request", exact: true })
 			.click();
 		await expect(page).toHaveURL(/\/admin\/requests\/\d+$/);
 
@@ -262,7 +375,7 @@ test.describe("requests in the admin", () => {
 		);
 
 		await page.goto(`/admin/collections/${REVIEWED_STORY_KEY}/latest/${id}`);
-		await page.getByRole("button", { name: "Show Options" }).first().click();
+		await page.getByRole("button", { name: "Show options" }).first().click();
 		await page.getByRole("menuitem", { name: "Delete" }).click();
 		const dialog = page.getByRole("alertdialog", {
 			name: "Request Reviewed story Deletion",
@@ -271,7 +384,7 @@ test.describe("requests in the admin", () => {
 			.getByRole("textbox", { name: "Request name" })
 			.fill("Retire the story");
 		await dialog
-			.getByRole("button", { name: "New Request", exact: true })
+			.getByRole("button", { name: "New request", exact: true })
 			.click();
 		await expect(page).toHaveURL(/\/admin\/requests\/\d+$/);
 		expect((await readDocument(admin, REVIEWED_STORY_KEY, id)).isDeleted).toBe(
@@ -299,7 +412,7 @@ test.describe("requests in the admin", () => {
 		);
 
 		await page.goto(`/admin/collections/${REVIEWED_STORY_KEY}/latest/${id}`);
-		await page.getByRole("button", { name: "Show Options" }).first().click();
+		await page.getByRole("button", { name: "Show options" }).first().click();
 		await page.getByRole("menuitem", { name: "Duplicate" }).click();
 		const dialog = page.getByRole("alertdialog", {
 			name: "Duplicate Reviewed story?",
@@ -308,7 +421,7 @@ test.describe("requests in the admin", () => {
 			.getByRole("textbox", { name: "Request name" })
 			.fill("Copy the story");
 		await dialog
-			.getByRole("button", { name: "New Request", exact: true })
+			.getByRole("button", { name: "New request", exact: true })
 			.click();
 		await expect(page).toHaveURL(
 			new RegExp(`/admin/requests/\\d+/content/${REVIEWED_STORY_KEY}/\\d+`),

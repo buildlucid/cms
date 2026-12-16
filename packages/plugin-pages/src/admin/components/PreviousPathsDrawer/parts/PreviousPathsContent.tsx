@@ -1,11 +1,9 @@
 import {
 	EmptyState,
-	FilterPanel,
-	FilterToggle,
 	Modal,
 	Pagination,
-	PerPageSelect,
 	QueryBoundary,
+	QueryToolbar,
 	Table,
 } from "@lucidcms/admin/components";
 import {
@@ -45,7 +43,6 @@ const PreviousPathsContent: Component<{ onClose: () => void }> = (props) => {
 			pagination: pagination({ defaultPerPage: 10 }),
 		},
 	});
-	const [filtersOpen, setFiltersOpen] = createSignal(false);
 	const [removing, setRemoving] = createSignal<PreviousPath>();
 
 	// ----------------------------------
@@ -112,14 +109,14 @@ const PreviousPathsContent: Component<{ onClose: () => void }> = (props) => {
 		{
 			key: "path",
 			label: t("plugin.pages.fields.path.label"),
-			icon: <TbOutlineLink />,
+			icon: TbOutlineLink,
 		},
 		...(locales().length > 0
 			? [
 					{
 						key: "locale",
 						label: t("plugin.pages.previous.paths.locale"),
-						icon: <TbOutlineLanguage />,
+						icon: TbOutlineLanguage,
 					},
 				]
 			: []),
@@ -128,7 +125,7 @@ const PreviousPathsContent: Component<{ onClose: () => void }> = (props) => {
 					{
 						key: "environment",
 						label: t("common.environment"),
-						icon: <TbOutlineWorld />,
+						icon: TbOutlineWorld,
 					},
 				]
 			: []),
@@ -147,30 +144,17 @@ const PreviousPathsContent: Component<{ onClose: () => void }> = (props) => {
 	// Render
 	return (
 		<div class="flex h-full flex-col">
-			<div class="mb-4 flex flex-wrap items-center justify-between gap-2.5">
-				<Show when={filterFields().length > 0}>
-					<FilterToggle
-						open={filtersOpen()}
-						onOpenChange={setFiltersOpen}
-						queryState={queryState}
-					/>
-				</Show>
-				<PerPageSelect
-					class="ms-auto"
-					options={[5, 10, 20]}
+			<Show when={filterFields().length > 0}>
+				<QueryToolbar
 					queryState={queryState}
+					padding="none"
+					class="mb-4"
+					filterSubject={t("plugin.pages.previous.paths.title")}
+					filterFields={filterFields()}
 				/>
-			</div>
-			<FilterPanel
-				open={filtersOpen()}
-				onOpenChange={setFiltersOpen}
-				subject={t("plugin.pages.previous.paths.title")}
-				fields={filterFields()}
-				queryState={queryState}
-				embedded={true}
-			/>
+			</Show>
 			<QueryBoundary
-				error={previous.paths.isError && previous.paths.data === undefined}
+				error={previous.paths.isLoadingError}
 				empty={!previous.paths.isLoading && page().rows.length === 0}
 				queryState={queryState}
 				onRetry={() => void previous.paths.refetch()}
@@ -180,14 +164,14 @@ const PreviousPathsContent: Component<{ onClose: () => void }> = (props) => {
 						description={t("plugin.pages.previous.paths.empty.description")}
 					/>
 				}
-				class="h-full flex-1 rounded-md border border-border bg-card"
+				appearance="panel"
 			>
 				<Table.Root
 					id="pages.previousPaths"
 					rowCount={page().rows.length}
 					queryState={queryState}
 					columns={columns()}
-					loading={previous.paths.isFetching}
+					loading={previous.paths.isLoading}
 					padding="sm"
 					variant="secondary"
 				>
@@ -211,7 +195,7 @@ const PreviousPathsContent: Component<{ onClose: () => void }> = (props) => {
 								<Show when={locales().length > 0}>
 									<Table.Text
 										column="locale"
-										text={path().locale?.toUpperCase() ?? "-"}
+										text={path().locale?.toUpperCase()}
 									/>
 								</Show>
 								<Show when={previous.showEnvironment()}>
@@ -224,12 +208,15 @@ const PreviousPathsContent: Component<{ onClose: () => void }> = (props) => {
 						)}
 					</For>
 				</Table.Root>
+				<Pagination
+					perPage={[5, 10, 20]}
+					queryState={queryState}
+					pagination={page().pagination}
+					loading={previous.paths.isLoading}
+					padding="sm"
+					class="mt-auto"
+				/>
 			</QueryBoundary>
-			<Pagination
-				queryState={queryState}
-				pagination={page().pagination}
-				variant="inline"
-			/>
 			<Modal.Confirm
 				open={removing() !== undefined}
 				onOpenChange={(open) => {

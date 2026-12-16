@@ -39,15 +39,10 @@ const SeoSummary: SlotComponent<ReturnType<typeof seoSummaryConfig>> = (
 				data-testid="seo-summary"
 			>
 				<span>{t("plugin.seo.summary.label")}</span>
-				<ProgressBar
-					size="sm"
-					variant={variant()}
-					value={score()}
-					class="hidden w-12 sm:block"
-				/>
-				<span aria-hidden="true" class="tabular-nums text-subtitle">
-					{score()}/100
-				</span>
+				<div aria-hidden="true" class="hidden w-12 sm:block">
+					<ProgressBar size="sm" variant={variant()} value={score()} />
+				</div>
+				<span class="tabular-nums text-subtitle">{score()}/100</span>
 			</div>
 		</Show>
 	);

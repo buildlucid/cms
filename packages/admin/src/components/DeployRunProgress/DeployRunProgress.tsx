@@ -51,15 +51,17 @@ const DeployRunProgress: Component<{
 							segments() ? "h-0.75" : "h-full",
 							props.progress === null
 								? classNames(
-										"bg-blue/60",
+										"bg-blue/60 forced-colors:bg-[Highlight]",
 										segments()
 											? "motion-safe:animate-pulse"
 											: "motion-safe:animate-wave",
 									)
 								: {
 										"bg-blue": index < filled(),
+										"forced-colors:bg-[Highlight]": index <= filled(),
 										"bg-blue motion-safe:animate-pulse": index === filled(),
-										"bg-blue/15": index > filled(),
+										"bg-blue/15 forced-colors:outline forced-colors:-outline-offset-1":
+											index > filled(),
 									},
 						)}
 						style={

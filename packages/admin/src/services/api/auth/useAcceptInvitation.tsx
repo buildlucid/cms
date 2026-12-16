@@ -20,6 +20,7 @@ export const acceptInvitationReq = (params: Params) => {
 		url: `/api/v1/auth/invitation/accept/${params.token}`,
 		csrf: true,
 		method: "POST",
+		displayErrorToast: false,
 		body: params.body,
 		captchaToken: params.captchaToken,
 	});

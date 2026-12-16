@@ -1,7 +1,9 @@
 import type { JSX } from "@solidjs/web";
 import classnames from "classnames";
-import { type Component, createMemo, omit } from "solid-js";
+import { type Component, createMemo, omit, untrack } from "solid-js";
+import type { ButtonShape, ButtonSize } from "@/components/Button/Button";
 import { getButtonClasses } from "@/components/Button/classes";
+import Tooltip from "@/components/Tooltip/Tooltip";
 import {
 	checkPermission,
 	type PermissionRequirement,
@@ -16,9 +18,9 @@ export type LinkVariant =
 	| "danger-outline"
 	| "ghost";
 
-export type LinkSize = "xs" | "sm" | "md" | "lg";
+export type LinkSize = ButtonSize;
 
-export type LinkShape = "standard" | "square" | "circle";
+export type LinkShape = ButtonShape;
 
 export interface LinkProps extends Omit<
 	JSX.AnchorHTMLAttributes<HTMLAnchorElement>,
@@ -30,6 +32,10 @@ export interface LinkProps extends Omit<
 	size?: LinkSize;
 	/** `square` and `circle` have equal width and height, for icon links. @default "standard" */
 	shape?: LinkShape;
+	/** A short hint on hover or keyboard focus. It also names an icon-only link. */
+	tooltip?: string;
+	/** A keyboard shortcut shown in the tooltip. */
+	shortcut?: string;
 	/**
 	 * Permission keys the user needs, or a boolean when access is checked
 	 * elsewhere. Without permission, clicking shows a toast instead.
@@ -66,6 +72,8 @@ const Link: Component<LinkProps> = (props) => {
 		"size",
 		"shape",
 		"permission",
+		"tooltip",
+		"shortcut",
 		"class",
 		"children",
 		"href",
@@ -77,9 +85,9 @@ const Link: Component<LinkProps> = (props) => {
 	const access = createMemo(() => checkPermission(props.permission));
 	const classes = createMemo(() =>
 		getButtonClasses({
-			variant: props.variant ?? "primary",
-			size: props.size ?? "md",
-			shape: props.shape ?? "standard",
+			variant: props.variant,
+			size: props.size,
+			shape: props.shape,
 			permitted: access().permitted,
 		}),
 	);
@@ -100,6 +108,23 @@ const Link: Component<LinkProps> = (props) => {
 
 	// ----------------------------------------
 	// Render
+	if (untrack(() => props.tooltip) !== undefined) {
+		return (
+			<Tooltip
+				{...rest}
+				as="a"
+				content={props.tooltip}
+				shortcut={props.shortcut}
+				data-link
+				class={classnames(classes(), props.class)}
+				href={props.href || ""}
+				onClick={linkOnClick}
+			>
+				{props.children}
+			</Tooltip>
+		);
+	}
+
 	return (
 		<a
 			{...rest}

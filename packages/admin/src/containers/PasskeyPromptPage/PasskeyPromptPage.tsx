@@ -94,14 +94,14 @@ const PasskeyPromptPage: Component = () => {
 						>
 							{T()("routes.auth.passkey.prompt.add.action")}
 						</Button>
-						<button
-							type="button"
-							class="block mx-auto mt-6 text-center text-sm hover:text-primary-hover transition-colors disabled:opacity-50"
+						<Button
+							variant="ghost"
+							class="mx-auto mt-4"
 							disabled={createPasskey.action.isPending}
 							onClick={skip}
 						>
 							{T()("routes.auth.passkey.prompt.skip.action")}
-						</button>
+						</Button>
 					</div>
 				</Match>
 			</Switch>

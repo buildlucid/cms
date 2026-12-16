@@ -217,7 +217,6 @@ const DeployCard: Component<{
 								<Copy.Button
 									value={url()}
 									label={T()("deploys.webhook.copy")}
-									class="text-xs [&>span]:text-xs"
 								/>
 							</Fact>
 						)}
@@ -286,7 +285,7 @@ const DeployCard: Component<{
 						class="flex-1"
 						onClick={props.onRun}
 					>
-						<TbOutlineRocket class="mr-1.5 size-3.5" />
+						<TbOutlineRocket class="size-3.5" />
 						{props.deploy.runningRun
 							? T()("deploys.run.queue")
 							: T()("deploys.run")}

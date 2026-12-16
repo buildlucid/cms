@@ -6,7 +6,6 @@ import {
 	createSignal,
 } from "solid-js";
 import Button from "@/components/Button/Button";
-import ErrorMessage from "@/components/ErrorMessage/ErrorMessage";
 import Input from "@/components/Input/Input";
 import Modal from "@/components/Modal/Modal";
 import api from "@/services/api";
@@ -106,17 +105,10 @@ const UpdateOAuthConnectionModal: Component<{
 						label={T()("common.name")}
 						required={true}
 						maxlength={120}
-						autofocus={true}
 						errors={getBodyError("name", updateConnection.errors)}
 					/>
 				</Modal.Body>
-				<Modal.Footer>
-					<div class="min-w-0">
-						<ErrorMessage
-							theme="basic"
-							message={updateConnection.errors()?.message}
-						/>
-					</div>
+				<Modal.Footer error={updateConnection.errors()?.message}>
 					<Modal.Actions>
 						<Button
 							type="button"

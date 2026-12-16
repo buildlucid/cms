@@ -195,8 +195,8 @@ const MediaNodeView: Component<MediaNodeViewProps> = (props) => {
 									fallback={
 										<div class="relative z-10 flex flex-col items-center gap-2 text-subtitle">
 											<TbOutlineFile size={40} class="text-icon opacity-40" />
-											<span class="text-sm font-medium capitalize">
-												{reference().type}
+											<span class="text-sm font-medium">
+												{T()(`media.types.${reference().type}`)}
 											</span>
 										</div>
 									}
@@ -253,7 +253,6 @@ const MediaNodeView: Component<MediaNodeViewProps> = (props) => {
 										<Copy.Button
 											label={reference().key}
 											value={reference().url}
-											class="max-w-full text-xs text-muted"
 										/>
 									</div>
 								</div>

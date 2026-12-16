@@ -2,7 +2,13 @@ import type { RichTextJson } from "@lucidcms/richtext";
 import type { JSX } from "@solidjs/web";
 import type { RequestCommentReply, RequestDetails } from "@types";
 import classNames from "classnames";
-import { type Component, createMemo, createSignal, Show } from "solid-js";
+import {
+	children,
+	type Component,
+	createMemo,
+	createSignal,
+	Show,
+} from "solid-js";
 import ActionMenu from "@/components/ActionMenu/ActionMenu";
 import ActorDisplay from "@/components/ActorDisplay/ActorDisplay";
 import DateText from "@/components/DateText/DateText";
@@ -26,6 +32,8 @@ export const RequestCommentMessage: Component<{
 }> = (props) => {
 	// ----------------------------------------
 	// State & Hooks
+	let actions: HTMLDivElement | undefined;
+	const status = children(() => props.status);
 	const [editing, setEditing] = createSignal(false);
 	const [body, setBody] = createSignal<RichTextJson>();
 	const [deleteOpen, setDeleteOpen] = createSignal(false);
@@ -77,7 +85,7 @@ export const RequestCommentMessage: Component<{
 	// ----------------------------------------
 	// Render
 	return (
-		<div class="group/message">
+		<div class="group/actions">
 			<div class="flex items-center gap-2.5">
 				<ActorDisplay
 					user={props.message.actor}
@@ -91,11 +99,7 @@ export const RequestCommentMessage: Component<{
 							T()("common.unknown")}
 					</span>
 					<span class="text-xs text-body">
-						<DateText
-							date={props.message.createdAt}
-							relative={true}
-							class="text-xs"
-						/>
+						<DateText date={props.message.createdAt} relative={true} />
 						<Show when={edited()}>
 							<span class="text-muted"> {T()("requests.activity.edited")}</span>
 						</Show>
@@ -103,14 +107,13 @@ export const RequestCommentMessage: Component<{
 				</div>
 				<div
 					class={classNames("-my-1 flex shrink-0 items-center gap-1", {
-						"-me-1.5": !props.status,
+						"-me-1.5": !status(),
 					})}
 				>
 					<Show when={canDelete() && !editing()}>
-						<div class="transition-opacity md:opacity-0 md:group-hover/message:opacity-100 md:focus-within:opacity-100 md:has-data-expanded:opacity-100">
+						<div ref={actions} class="reveal-actions">
 							<ActionMenu
 								variant="ghost"
-								orientation="horizontal"
 								actions={[
 									{
 										label: T()("common.edit"),
@@ -133,7 +136,7 @@ export const RequestCommentMessage: Component<{
 							/>
 						</div>
 					</Show>
-					{props.status}
+					{status()}
 				</div>
 			</div>
 			<div
@@ -151,6 +154,8 @@ export const RequestCommentMessage: Component<{
 					}
 				>
 					<RequestRichTextEditor
+						returnFocus={() => actions?.querySelector("button")}
+						placeholder={T()("requests.comment.placeholder")}
 						request={props.request}
 						id={`request-comment-${props.message.id}`}
 						value={body()}

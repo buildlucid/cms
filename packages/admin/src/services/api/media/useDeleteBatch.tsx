@@ -30,10 +30,17 @@ const useDeleteBatch = (props: UseDeleteBatchProps) => {
 	// Mutation
 	return serviceHelpers.useMutationWrapper<Params, undefined>({
 		mutationFn: deleteBatchReq,
-		getSuccessToast: () => ({
-			title: T()("toasts.media.batch.deleted.title"),
-			message: T()("toasts.media.batch.deleted.message"),
-		}),
+		getSuccessToast: (_, { body }) => {
+			const folders = body.folderIds.length;
+			const files = body.mediaIds.length;
+			if (!folders)
+				return { title: T()("toasts.media.deleted.title", { count: files }) };
+			if (!files)
+				return {
+					title: T()("toasts.media.folders.deleted.title", { count: folders }),
+				};
+			return { title: T()("toasts.media.batch.deleted.title") };
+		},
 		invalidates: [
 			queryKeys.media.lists(),
 			queryKeys.mediaFolders.list(),

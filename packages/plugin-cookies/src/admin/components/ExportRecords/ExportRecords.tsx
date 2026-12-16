@@ -71,7 +71,7 @@ const ExportRecords: SlotComponent<ReturnType<typeof exportRecordsConfig>> = (
 	return (
 		<DocumentSidebarSection
 			title={t("plugin.cookies.export.title")}
-			icon={<TbOutlineTableExport size={12} />}
+			icon={<TbOutlineTableExport />}
 			preferenceKey={props.preferenceKey}
 		>
 			<p class="mb-3 text-xs text-muted">

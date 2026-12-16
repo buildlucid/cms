@@ -7,17 +7,17 @@ test.describe("memories", () => {
 		const content = `Prefer short answers ${crypto.randomUUID().slice(0, 8)}.`;
 
 		await page.goto("/admin/agent/memories");
-		await page.getByRole("button", { name: "New Memory" }).first().click();
+		await page.getByRole("button", { name: "New memory" }).first().click();
 		const dialog = page.getByRole("dialog");
 		await dialog.getByRole("textbox", { name: "Memory" }).fill(content);
 		await dialog.getByRole("button", { name: "Save" }).click();
 
 		const row = page.getByRole("row").filter({ hasText: content });
 		await expect(row).toBeVisible();
-		await row.getByRole("button", { name: "Show Options" }).click();
+		await row.getByRole("button", { name: "Show options" }).click();
 		await page.getByRole("menuitem", { name: "Delete" }).click();
 		await page
-			.getByRole("alertdialog", { name: "Delete This Memory?" })
+			.getByRole("alertdialog", { name: "Delete this memory?" })
 			.getByRole("button", { name: "Delete" })
 			.click();
 		await expect(row).toBeHidden();

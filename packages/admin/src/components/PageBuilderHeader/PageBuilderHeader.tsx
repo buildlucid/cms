@@ -10,7 +10,6 @@ import classNames from "classnames";
 import {
 	TbOutlineArrowBackUp,
 	TbOutlineArrowForwardUp,
-	TbOutlineExternalLink,
 	TbOutlineEye,
 	TbOutlineForms,
 	TbOutlineLanguage,
@@ -20,7 +19,6 @@ import {
 import {
 	type Accessor,
 	type Component,
-	createEffect,
 	createMemo,
 	createSignal,
 	onSettled,
@@ -28,7 +26,6 @@ import {
 	untrack,
 } from "solid-js";
 import Button from "@/components/Button/Button";
-import { getButtonClasses } from "@/components/Button/classes";
 import ContentLocaleSelect from "@/components/ContentLocaleSelect/ContentLocaleSelect";
 import RevokePreviewLinksModal from "@/components/RevokePreviewLinksModal/RevokePreviewLinksModal";
 import Tabs, { type TabsIconItem } from "@/components/Tabs/Tabs";
@@ -39,7 +36,6 @@ import type { UseDocumentAutoSave } from "@/hooks/useDocumentAutoSave/useDocumen
 import { useDocumentLocalization } from "@/hooks/useDocumentLocalization/useDocumentLocalization";
 import type { UseDocumentMutations } from "@/hooks/useDocumentMutations/useDocumentMutations";
 import type { UseDocumentUiState } from "@/hooks/useDocumentUiState/useDocumentUiState";
-import { useScrollProgress } from "@/hooks/useScrollProgress/useScrollProgress";
 import api from "@/services/api";
 import siteStore from "@/store/siteStore/siteStore";
 import userPreferencesStore from "@/store/userPreferencesStore/userPreferencesStore";
@@ -49,7 +45,6 @@ import {
 	createAiFeatureAccessState,
 	spawnAiFeatureAccessToast,
 } from "@/utils/ai-feature-access";
-import dateHelpers from "@/utils/date-helpers";
 import { getDocumentEnvironmentStatus } from "@/utils/document-environment-status";
 import { formatRelationFilterValue } from "@/utils/document-filter-fields";
 import helpers from "@/utils/helpers";
@@ -63,22 +58,14 @@ import {
 	countLocaleTranslations,
 	describeTranslationNeeds,
 } from "@/utils/translation-status";
-import { AutoSaveStatusPill } from "./parts/AutoSaveStatusPill";
 import { DocumentActions } from "./parts/DocumentActions";
+import { DraftStatus } from "./parts/DraftStatus";
 import {
 	PublishTrigger,
 	type PublishTriggerAction,
 	type PublishTriggerOption,
 } from "./parts/PublishTrigger";
 import { ViewSelector, type ViewSelectorOption } from "./parts/ViewSelector";
-
-//* icon buttons are already faint, so disabled ones fade further and ignore hover
-const editButtonClass =
-	"disabled:opacity-40! disabled:hover:bg-transparent disabled:hover:text-icon";
-//* the primary actions sit at 32px, between the 28px icon buttons and a 36px button
-const actionButtonClass = "h-8!";
-//* the editing header starts this much taller, for the line under the title, and condenses as the page scrolls it away
-const CONDENSE_DISTANCE = 16;
 
 /** What sits beside the page builder's fields. */
 export type BuilderView = "fields" | "preview" | "compare";
@@ -96,17 +83,17 @@ export const PageBuilderHeader: Component<{
 		disabled?: Accessor<Exclude<BuilderView, "fields">[]>;
 		onChange: (view: BuilderView) => void;
 	};
-	/** While previewing, the header is the top row of the preview's card, split where its columns split. */
+	/** While previewing, the header splits at the same point as the columns below it. */
 	previewBar?: {
 		fieldsWidth: Accessor<number>;
 		/** Receives the element the preview renders its own controls into. */
 		setToolbar: (element: HTMLDivElement) => void;
 	};
-	/** The request that owns the proposal or snapshot being viewed, linked beside the title. */
-	requestLink?: string;
+	documentLabel?: string;
 	/** Runs once the document's preview links are revoked, which ends the builder's own preview too. */
 	onPreviewLinksRevoked?: () => void;
 	currentViewLabel?: Accessor<string | undefined>;
+	requestHref?: string;
 	/** Undo and redo controls, omitted when the document cannot be edited. */
 	edits?: UseBuilderEdits;
 	state: {
@@ -139,11 +126,7 @@ export const PageBuilderHeader: Component<{
 	let headerRef: HTMLElement | undefined;
 	const documentLocalization = useDocumentLocalization();
 	const brickStore = useBrickStore();
-	const [oneRow, setOneRow] = createSignal(false);
 	const [revokeOpen, setRevokeOpen] = createSignal(false);
-	const [now, setNow] = createSignal(Date.now());
-	const condense = useScrollProgress(CONDENSE_DISTANCE);
-	const shadow = useScrollProgress(120);
 
 	// -------------------------------
 	// Queries & Mutations
@@ -230,22 +213,8 @@ export const PageBuilderHeader: Component<{
 			value: props.state.collection()?.details.labels.singular,
 		}),
 	);
-	const matchingAutoSaveMetadata = createMemo(() => {
-		const document = props.state.document();
-		const metadata = props.state.autoSaveMetadata?.();
-		if (!document || !metadata) return null;
-		if (metadata.id !== document.id) return null;
-		if (metadata.versionId !== document.versionId) return null;
-
-		return metadata;
-	});
-	const documentUpdatedAt = createMemo(
-		() =>
-			matchingAutoSaveMetadata()?.updatedAt ??
-			props.state.document()?.updatedAt,
-	);
 	const versionContentId = (versionType: string) => {
-		const metadata = matchingAutoSaveMetadata();
+		const metadata = props.state.autoSaveMetadata?.();
 		if (metadata?.versionType === versionType) return metadata.contentId;
 
 		return props.state.document()?.versions[versionType]?.contentId;
@@ -634,44 +603,26 @@ export const PageBuilderHeader: Component<{
 			props.state.ui.showDuplicateButton() ||
 			props.state.ui.showExportButton() ||
 			props.state.ui.showTranslateButton() ||
+			props.requestHref !== undefined ||
 			props.actions.requestAlignment !== undefined ||
 			showCopyPreview() ||
 			showAutoSave() ||
 			liveDocumentUrl() !== null,
 	);
-	//* the controls drop below the view when the header is narrow
-	const hasSecondRow = createMemo(
-		() =>
-			props.mode !== undefined ||
-			currentEnvironmentPublishOption() !== undefined ||
-			props.state.ui.showUpsertButton() ||
-			props.state.ui.showRestoreRevisionButton(),
-	);
-	//* the editing header condenses as it sticks; the preview's is the top of its card instead
-	const condensing = createMemo(() => !props.previewBar && oneRow());
-	const subtitle = createMemo(() => {
-		const updatedAt = documentUpdatedAt();
-		return updatedAt
-			? T()("builder.header.subtitle", {
-					collection: props.state.collectionName(),
-					time: dateHelpers.formatRelativeDate(updatedAt, now()),
-				})
-			: props.state.collectionName();
-	});
 	const viewSwitchItems = createMemo((): TabsIconItem<BuilderView>[] => {
 		const offered = props.view?.options() ?? [];
 		return [
 			{
 				value: "fields",
 				label: T()("builder.view.fields"),
-				icon: <TbOutlineForms size={12} />,
+				icon: <TbOutlineForms size={14} />,
 			},
 			...(offered.includes("preview")
 				? [
 						{
 							value: "preview" as const,
 							label: `${T()("common.preview")} (${formatForDisplay(shortcuts.togglePreview.hotkey)})`,
-							icon: <TbOutlineEye size={12} />,
+							icon: <TbOutlineEye size={14} />,
 						},
 					]
 				: []),
@@ -682,21 +633,13 @@ export const PageBuilderHeader: Component<{
 							label: props.view?.disabled?.().includes("compare")
 								? T()("documents.compare.none")
 								: T()("documents.compare.action"),
-							icon: <TbOutlineLayoutColumns size={12} />,
+							icon: <TbOutlineLayoutColumns size={14} />,
 							disabled: props.view?.disabled?.().includes("compare"),
 						},
 					]
 				: []),
 		];
 	});
-	const headerStyle = createMemo((): JSX.CSSProperties | undefined =>
-		condensing()
-			? {
-					"box-shadow": `0 10px 24px -18px rgb(0 0 0 / ${0.6 * shadow()})`,
-				}
-			: undefined,
-	);
-
 	// ----------------------------------
 	// Functions
 	const openTranslate = () => {
@@ -741,16 +684,6 @@ export const PageBuilderHeader: Component<{
 		props.state.ui.setPublishTarget(option.value);
 		props.state.ui.setPublishAction(option.action ?? "publish");
 		props.state.ui.setPublishOpen(true);
-	};
-	//* Subtract header content that scrolls away from the sticky offset.
-	const updateHeight = () => {
-		const header = headerRef;
-		if (!header) return;
-		const top = Number.parseFloat(getComputedStyle(header).top) || 0;
-		document.documentElement.style.setProperty(
-			"--document-header-bar-height",
-			`${header.offsetHeight + Math.min(top, 0)}px`,
-		);
 	};
 	const copyPreviewUrl = async (mode: PreviewMode) => {
 		const documentId = props.state.documentId();
@@ -811,92 +744,64 @@ export const PageBuilderHeader: Component<{
 		if (!headerRef) return;
 		const header = headerRef;
 
+		//* The preview, details and comparison bar stick directly below the whole header.
 		const resizeObserver = new ResizeObserver(() => {
-			setOneRow(header.clientWidth >= 768);
-			updateHeight();
+			const top = Number.parseFloat(getComputedStyle(header).top) || 0;
+			document.documentElement.style.setProperty(
+				"--document-header-bar-height",
+				`${header.offsetHeight + top}px`,
+			);
 		});
 		resizeObserver.observe(header);
-		//* keeps the subtitle's "updated" time current
-		const clock = setInterval(() => setNow(Date.now()), 60_000);
-
 		return () => {
 			resizeObserver.disconnect();
-			clearInterval(clock);
 			document.documentElement.style.removeProperty(
 				"--document-header-bar-height",
 			);
 		};
 	});
-	//* the offset changes with the layout rather than the size
-	createEffect(
-		() => {
-			condensing();
-			hasSecondRow();
-		},
-		() => {
-			updateHeight();
-		},
-	);
-
 	// ----------------------------------
 	// Render
 	const title = (): JSX.Element => (
-		<div class="flex min-h-9 min-w-0 items-center gap-2">
-			<Show when={props.mode === "create"}>
-				<h2 class="truncate text-base font-medium text-title">
-					{T()("actions.create.document", {
-						collectionSingle: props.state.collectionSingularName(),
-					})}
-				</h2>
-			</Show>
-			<Show when={props.mode !== "create" && !showViewSelector()}>
-				<h2 class="truncate text-base font-medium text-title">
-					{props.currentViewLabel?.() || props.state.collectionName()}
-				</h2>
-			</Show>
-			<Show when={showViewSelector()}>
-				<ViewSelector
-					options={viewOptions}
-					collectionSingularName={props.state.collectionSingularName}
-					isDocumentMutated={props.state.isDocumentMutated}
-					currentViewLabel={props.currentViewLabel}
-					onBeforeVersionChange={props.actions.beforeVersionChange}
-					comparing={() => props.view?.value() === "compare"}
-				/>
-			</Show>
-			<div class="flex shrink-0 items-center empty:hidden">
-				<Show when={props.requestLink}>
-					{(href) => (
-						<a
-							href={href()}
-							title={T()("requests.view")}
-							aria-label={T()("requests.view")}
-							class={classNames(
-								getButtonClasses({
-									variant: "toolbar",
-									size: "xs",
-									shape: "square",
-								}),
-								"shrink-0",
-							)}
-						>
-							<TbOutlineExternalLink size={14} />
-						</a>
-					)}
-				</Show>
-				<Show
-					when={props.mode !== undefined && props.state.ui.isDocumentLocked()}
-				>
-					<span
-						role="img"
-						class="flex size-7 shrink-0 items-center justify-center text-muted"
-						title={T()("documents.locked.message")}
-						aria-label={T()("documents.locked.message")}
-					>
-						<TbOutlineLock size={14} />
+		<div class="flex min-h-8 min-w-0 items-center gap-2 pointer-coarse:min-h-9">
+			<h1 class="min-w-0 text-base font-semibold text-title">
+				<Show when={props.mode === "create"}>
+					<span class="block truncate">
+						{T()("actions.create.document", {
+							collectionSingle: props.state.collectionSingularName(),
+						})}
 					</span>
 				</Show>
-			</div>
+				<Show when={props.mode !== "create" && !showViewSelector()}>
+					<span class="block truncate">
+						{props.currentViewLabel?.() ||
+							props.documentLabel ||
+							props.state.collectionName()}
+					</span>
+				</Show>
+				<Show when={showViewSelector()}>
+					<ViewSelector
+						options={viewOptions}
+						collectionSingularName={props.state.collectionSingularName}
+						isDocumentMutated={props.state.isDocumentMutated}
+						currentViewLabel={props.currentViewLabel}
+						onBeforeVersionChange={props.actions.beforeVersionChange}
+						comparing={() => props.view?.value() === "compare"}
+					/>
+				</Show>
+			</h1>
+			<Show
+				when={props.mode !== undefined && props.state.ui.isDocumentLocked()}
+			>
+				<span
+					role="img"
+					class="flex size-6 shrink-0 items-center justify-center text-icon"
+					title={T()("documents.locked.message")}
+					aria-label={T()("documents.locked.message")}
+				>
+					<TbOutlineLock size={14} />
+				</span>
+			</Show>
 		</div>
 	);
 	const edits = (): JSX.Element => (
@@ -911,7 +816,6 @@ export const PageBuilderHeader: Component<{
 						tooltip={`${T()("builder.undo")} (${formatForDisplay(shortcuts.undo.hotkey)})`}
 						aria-label={T()("builder.undo")}
 						disabled={!edits().canUndo()}
-						class={editButtonClass}
 						onClick={() => edits().undo()}
 					>
 						<TbOutlineArrowBackUp size={12} />
@@ -924,7 +828,6 @@ export const PageBuilderHeader: Component<{
 						tooltip={`${T()("builder.redo")} (${formatForDisplay(shortcuts.redo.hotkey)})`}
 						aria-label={T()("builder.redo")}
 						disabled={!edits().canRedo()}
-						class={editButtonClass}
 						onClick={() => edits().redo()}
 					>
 						<TbOutlineArrowForwardUp size={12} />
@@ -934,7 +837,10 @@ export const PageBuilderHeader: Component<{
 		</Show>
 	);
 	const divider = (): JSX.Element => (
-		<span aria-hidden="true" class="mx-1 h-4 w-px shrink-0 bg-border" />
+		<span
+			aria-hidden="true"
+			class="hidden h-4 w-px shrink-0 bg-border @xs/builder-header:block"
+		/>
 	);
 	const locale = (): JSX.Element => (
 		<Show when={props.mode !== undefined}>
@@ -947,6 +853,7 @@ export const PageBuilderHeader: Component<{
 						{(locale) => (
 							<Tooltip
 								as="span"
+								role="img"
 								tabindex={0}
 								content={T()("builder.locale.label", {
 									locale: `${locale().label} (${locale().code})`,
@@ -960,7 +867,7 @@ export const PageBuilderHeader: Component<{
 				}
 			>
 				<ContentLocaleSelect
-					compact
+					compact="toolbar"
 					locales={documentLocalization.locales()}
 					lockedLocales={lockedLocales()}
 					invalid={props.state.ui.brickTranslationErrors?.()}
@@ -984,8 +891,9 @@ export const PageBuilderHeader: Component<{
 		<Show when={props.view}>
 			{(view) => (
 				<Tabs.Root
-					size="xs"
+					size="sm"
 					iconOnly
+					class="shrink-0"
 					label={T()("builder.view.label")}
 					value={view().value()}
 					items={viewSwitchItems()}
@@ -997,7 +905,7 @@ export const PageBuilderHeader: Component<{
 	const actions = (): JSX.Element => (
 		<Show when={showActions()}>
 			<DocumentActions
-				variant="toolbar"
+				requestHref={props.requestHref}
 				collectionSingularName={actionCollectionSingularName()}
 				autoSave={
 					showAutoSave()
@@ -1084,9 +992,6 @@ export const PageBuilderHeader: Component<{
 						variant="secondary"
 						size="sm"
 						aria-disabled={option().disabled === true ? "true" : undefined}
-						class={classNames(actionButtonClass, {
-							"cursor-not-allowed opacity-80": option().disabled === true,
-						})}
 						loading={props.state.ui.isPublishing?.()}
 						onClick={() => openPublishOption(option())}
 					>
@@ -1121,7 +1026,6 @@ export const PageBuilderHeader: Component<{
 					type="button"
 					variant="secondary"
 					size="sm"
-					class={actionButtonClass}
 					onClick={() => {
 						const versionId = props.versionId?.();
 						if (!versionId) return;
@@ -1140,36 +1044,22 @@ export const PageBuilderHeader: Component<{
 		<>
 			<header
 				ref={headerRef}
-				style={{
-					"view-transition-name": "document-builder-header",
-					...headerStyle(),
-				}}
-				class={classNames(
-					"@container/builder-header sticky z-30 w-full shrink-0 border-x border-b border-border bg-background md:-mt-4 max-md:mt-px max-md:rounded-t-xl max-md:border-t",
-					{
-						"rounded-b-xl": !props.previewBar,
-						"top-0": !condensing(),
-						"-top-4": condensing(),
-						"max-md:-top-12": hasSecondRow(),
-					},
-				)}
+				data-drag-scroll-header
+				style={{ "view-transition-name": "document-builder-header" }}
+				class="@container/builder-header sticky top-(--page-layout-sticky-top) z-30 w-full shrink-0 bg-background"
 			>
 				<div
-					class={
+					class={classNames(
+						"relative flex items-center border-b border-line",
 						props.previewBar
-							? "flex h-13"
-							: "flex flex-wrap items-center gap-x-1 gap-y-1.5 px-4 py-3 md:px-6 @3xl/builder-header:h-17 @3xl/builder-header:flex-nowrap @3xl/builder-header:py-0"
-					}
-					style={
-						condensing()
-							? { transform: `translateY(${condense() * 8}px)` }
-							: undefined
-					}
+							? "h-14"
+							: "flex-wrap gap-x-2 gap-y-3 px-4 py-3 md:px-6 @3xl/builder-header:h-14 @3xl/builder-header:flex-nowrap @3xl/builder-header:py-0",
+					)}
 				>
 					<div
 						class={
 							props.previewBar
-								? "flex shrink-0 items-center gap-1 border-e border-border ps-4 pe-2 md:ps-6"
+								? "flex h-full shrink-0 items-center gap-2 border-e border-line ps-4 pe-2 md:ps-6"
 								: "contents"
 						}
 						style={
@@ -1179,33 +1069,22 @@ export const PageBuilderHeader: Component<{
 						}
 					>
 						<div
-							class={
-								props.previewBar
-									? "flex min-w-0 flex-1 items-center"
-									: "flex min-w-0 basis-full flex-col justify-center @3xl/builder-header:flex-1 @3xl/builder-header:basis-auto"
-							}
-							style={
-								condensing()
-									? { "margin-top": `${-6 * (1 - condense())}px` }
-									: undefined
-							}
+							class={classNames(
+								"@container/builder-title flex min-w-0 flex-1 items-center gap-2",
+								{
+									"@max-3xl/builder-header:basis-full": !props.previewBar,
+									"@max-3xl/builder-header:pe-10 pointer-coarse:@max-3xl/builder-header:pe-11":
+										!props.previewBar && showActions(),
+								},
+							)}
 						>
-							{title()}
-							<Show when={condensing()}>
-								<p
-									class="truncate text-xs text-muted"
-									style={{
-										opacity: 1 - condense(),
-										"max-height": `${18 * (1 - condense())}px`,
-										"margin-top": `${-6 * (1 - condense())}px`,
-									}}
-								>
-									{subtitle()}
-								</p>
+							<div class="min-w-0 flex-1">{title()}</div>
+							<Show when={props.mode === "edit" && props.state.autoSave}>
+								{(draft) => <DraftStatus draft={draft()} />}
 							</Show>
 						</div>
 						{edits()}
-						<Show when={props.edits}>{divider()}</Show>
+						<Show when={props.edits && displayLocale()}>{divider()}</Show>
 						{locale()}
 					</div>
 					<div
@@ -1226,18 +1105,34 @@ export const PageBuilderHeader: Component<{
 						<div
 							class={
 								props.previewBar
-									? "ms-auto flex shrink-0 items-center gap-1"
+									? "ms-auto flex shrink-0 items-center gap-2"
 									: "contents"
 							}
 						>
-							<Show when={!props.previewBar && props.view}>{divider()}</Show>
+							<Show
+								when={
+									!props.previewBar &&
+									props.view &&
+									(props.edits || displayLocale())
+								}
+							>
+								{divider()}
+							</Show>
 							{viewSwitch()}
-							<div class="ps-1 empty:hidden">{actions()}</div>
+							<div
+								class={classNames("empty:hidden", {
+									"@max-3xl/builder-header:absolute @max-3xl/builder-header:top-3 @max-3xl/builder-header:end-4 md:@max-3xl/builder-header:end-6":
+										!props.previewBar,
+								})}
+							>
+								{actions()}
+							</div>
+
 							<div
 								class={
 									props.previewBar
-										? "ps-1"
-										: "ms-auto ps-1 @3xl/builder-header:ms-0"
+										? undefined
+										: "ms-auto has-[>div:empty]:hidden @max-3xl/builder-header:order-2 @3xl/builder-header:ms-0"
 								}
 							>
 								{primaryActions()}
@@ -1252,16 +1147,6 @@ export const PageBuilderHeader: Component<{
 				open={revokeOpen()}
 				onOpenChange={setRevokeOpen}
 				onRevoked={props.onPreviewLinksRevoked}
-			/>
-			<AutoSaveStatusPill
-				ui={props.state.ui}
-				autoSave={props.state.autoSave}
-				draftCheckEnabled={() =>
-					props.mode === "edit" &&
-					props.state.ui.hasSavePermission?.() === true &&
-					props.state.ui.isBuilderLocked?.() !== true &&
-					props.state.ui.isAutoSaveActive?.() !== true
-				}
 			/>
 		</>
 	);

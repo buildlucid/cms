@@ -1,7 +1,9 @@
 import type { Notification } from "@types";
-import { type Component, createMemo, For, Match, Switch } from "solid-js";
+import { type Component, For } from "solid-js";
 import NotificationRow from "@/components/NotificationRow/NotificationRow";
+import QueryBoundary from "@/components/QueryBoundary/QueryBoundary";
 import SkeletonListItems from "@/components/SkeletonListItems/SkeletonListItems";
+import StateNote from "@/components/StateNote/StateNote";
 import useUpdateNotifications from "@/services/api/notifications/useUpdateMultiple";
 import T from "@/translations";
 
@@ -10,6 +12,7 @@ const NotificationList: Component<{
 	notifications: Notification[] | undefined;
 	loading: boolean;
 	error: boolean;
+	onRetry: () => void;
 	/** How many rows to sketch while loading, such as the number shown last time. @default 3 */
 	loadingCount?: number;
 	/** @default "card" */
@@ -22,45 +25,35 @@ const NotificationList: Component<{
 	const update = useUpdateNotifications();
 
 	// ----------------------------------------
-	// Memos
-	const messageClass = createMemo(() =>
-		props.surface === "popover"
-			? "px-3 py-8 text-center text-sm text-muted"
-			: "flex min-h-9 items-center px-2 text-sm text-muted",
-	);
-
-	// ----------------------------------------
 	// Render
 	return (
-		<Switch
-			fallback={
-				<ul class="flex flex-col">
-					<For each={props.notifications}>
-						{(notification) => (
-							<NotificationRow
-								notification={notification}
-								surface={props.surface}
-								onUpdate={update.action.mutate}
-								onArchive={props.onArchive}
-								onNavigate={props.onNavigate}
-							/>
-						)}
-					</For>
-				</ul>
-			}
-		>
-			<Match when={props.loading}>
-				<ul class="flex flex-col">
+		<QueryBoundary
+			appearance="inline"
+			loading={props.loading}
+			loadingFallback={
+				<ul>
 					<SkeletonListItems lines={2} count={props.loadingCount} />
 				</ul>
-			</Match>
-			<Match when={props.error}>
-				<p class={messageClass()}>{T()("notifications.error")}</p>
-			</Match>
-			<Match when={(props.notifications?.length ?? 0) === 0}>
-				<p class={messageClass()}>{T()("notifications.empty.title")}</p>
-			</Match>
-		</Switch>
+			}
+			error={props.error}
+			onRetry={props.onRetry}
+			empty={props.notifications?.length === 0}
+			emptyFallback={<StateNote>{T()("notifications.empty.note")}</StateNote>}
+		>
+			<ul class="flex flex-col">
+				<For each={props.notifications}>
+					{(notification) => (
+						<NotificationRow
+							notification={notification}
+							surface={props.surface}
+							onUpdate={update.action.mutate}
+							onArchive={props.onArchive}
+							onNavigate={props.onNavigate}
+						/>
+					)}
+				</For>
+			</ul>
+		</QueryBoundary>
 	);
 };
 

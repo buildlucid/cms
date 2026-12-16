@@ -17,7 +17,7 @@ export const deleteSinglePermanentlyReq = (params: Params) => {
 };
 
 interface UseDeleteProps {
-	onSuccess?: () => void;
+	onSuccess?: (_id: number) => void;
 	onError?: () => void;
 }
 
@@ -27,11 +27,10 @@ const useDeleteSinglePermanently = (props: UseDeleteProps) => {
 	return serviceHelpers.useMutationWrapper<Params, ResponseBody<Role>>({
 		mutationFn: deleteSinglePermanentlyReq,
 		getSuccessToast: () => ({
-			title: T()("toasts.users.deleted.title"),
-			message: T()("toasts.users.deleted.message"),
+			title: T()("toasts.users.deleted.title", { count: 1 }),
 		}),
 		invalidates: [queryKeys.users.list(), queryKeys.users.detail()],
-		onSuccess: props.onSuccess,
+		onSuccess: (_, { id }) => props.onSuccess?.(id),
 		onError: props.onError,
 	});
 };

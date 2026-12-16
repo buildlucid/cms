@@ -25,6 +25,7 @@ const AgentRunStatus: Component<{
 	// Render
 	return (
 		<Pill
+			dot
 			size={props.size ?? "xs"}
 			variant={display().variant}
 			class={props.class}

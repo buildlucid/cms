@@ -55,9 +55,6 @@ const useCreateSingle = (props: UseCreateSingleProps) => {
 				title: T()("toasts.common.create.title", {
 					name: props.getCollectionName(),
 				}),
-				message: T()("toasts.common.create.message", {
-					name: props.getCollectionName().toLowerCase(),
-				}),
 			};
 		},
 		invalidates: [queryKeys.documents.all(), queryKeys.requests.all()],

@@ -60,7 +60,6 @@ const TwoFactorVerifyForm: Component<TwoFactorVerifyFormProps> = (props) => {
 				buttonFullWidth: true,
 				buttonSize: "lg",
 				submitSpacing: "lg",
-				disableErrorMessage: true,
 			}}
 			onSubmit={() => submit(value())}
 		>

@@ -5,14 +5,29 @@ import classNames from "classnames";
  * Use `--tabs-inset` for full-bleed alignment and `--tabs-surface` for the scroll fade color.
  */
 export type TabsVariant = "segmented" | "underline";
-/** Segmented tab sizes. `xs` matches 28px controls and `sm` matches 32px controls. */
+
 export type TabsSize = "xs" | "sm" | "md";
 
+const underlineSizes = {
+	xs: "h-8 text-xs pointer-coarse:h-9",
+	sm: "h-9 text-ui pointer-coarse:h-10",
+	md: "h-11 text-sm",
+} satisfies Record<TabsSize, string>;
+
 const segmentedSizes = {
-	xs: { root: "p-0.5", list: "gap-0.5", item: "h-5.5 px-2 text-xs" },
-	sm: { root: "p-0.5", list: "gap-0.5", item: "h-6.5 px-2.5 text-xs" },
-	md: { root: "p-1", list: "gap-1", item: "h-8 px-3 text-sm" },
-} satisfies Record<TabsSize, Record<"root" | "list" | "item", string>>;
+	xs: {
+		root: "p-0.5",
+		item: "h-6 px-2 text-xs pointer-coarse:h-7",
+	},
+	sm: {
+		root: "p-0.5",
+		item: "h-6.5 px-2.5 text-ui pointer-coarse:h-8",
+	},
+	md: {
+		root: "p-0.75",
+		item: "h-8 px-3 text-sm pointer-coarse:h-9",
+	},
+} satisfies Record<TabsSize, Record<"root" | "item", string>>;
 
 export const tabsRootClasses = (
 	variant: TabsVariant,
@@ -21,14 +36,14 @@ export const tabsRootClasses = (
 	custom?: string,
 ) =>
 	classNames(
-		"relative flex items-center",
+		"relative flex min-w-0 items-center",
 		variant === "segmented"
 			? [
-					"rounded-md border border-border bg-card",
+					"rounded-lg border border-line bg-soft",
 					segmentedSizes[size].root,
-					fill ? "w-full" : "max-w-max",
+					fill ? "w-full" : "w-fit max-w-full",
 				]
-			: "border-b border-border",
+			: "border-b border-line px-(--tabs-inset)",
 		custom,
 	);
 
@@ -36,42 +51,16 @@ export const tabsRootClasses = (
 export const tabsScrollerClasses = (variant: TabsVariant) =>
 	classNames(
 		"relative min-w-0 grow overflow-x-auto overscroll-x-contain scroll-smooth scrollbar-none motion-reduce:scroll-auto",
-		{ "-mb-px": variant === "underline" },
+		//* Extend the hit area and focus ring while keeping each underline aligned with its label.
+		{ "-mx-1.5 -mb-px": variant === "underline" },
 	);
 
-export const tabsListClasses = (
-	variant: TabsVariant,
-	size: TabsSize,
-	stretch: boolean,
-) =>
+export const tabsListClasses = (variant: TabsVariant, stretch: boolean) =>
 	classNames(
-		"relative z-10 flex w-max min-w-full flex-row items-center",
-		variant === "underline"
-			? "gap-5 px-(--tabs-inset)"
-			: segmentedSizes[size].list,
+		"flex w-max min-w-full items-center",
+		variant === "underline" ? "gap-2" : "gap-0.5",
 		{
-			"[&>li]:grow": stretch,
-		},
-	);
-
-export const tabsIndicatorClasses = (
-	variant: TabsVariant,
-	ready: boolean,
-	hovered: boolean,
-	visible: boolean,
-) =>
-	classNames(
-		"pointer-events-none absolute top-0 left-0",
-		variant === "segmented" ? "rounded-sm" : "rounded-full bg-primary",
-		{
-			"opacity-0": !visible,
-			"transition-none": !ready,
-			"transition-[transform,width,height,background-color] duration-200 ease-out will-change-transform":
-				ready,
-			"bg-background shadow-raised inset-ring inset-ring-border dark:bg-input dark:shadow-none dark:inset-ring-0":
-				variant === "segmented" && !hovered,
-			"bg-background/70 inset-ring inset-ring-border dark:bg-card-hover dark:inset-ring-0":
-				variant === "segmented" && hovered,
+			"[&>li]:flex-1": stretch,
 		},
 	);
 
@@ -84,15 +73,26 @@ export const tabsItemClasses = (
 	custom?: string,
 ) =>
 	classNames(
-		"relative z-10 flex items-center gap-1.5 font-medium whitespace-nowrap focus-ring-inset transition-colors disabled:cursor-not-allowed disabled:opacity-50",
+		"relative flex items-center justify-center gap-1.5 font-medium whitespace-nowrap focus-ring-inset transition-colors duration-100 motion-reduce:transition-none disabled:cursor-not-allowed disabled:opacity-50 aria-disabled:cursor-not-allowed aria-disabled:opacity-50",
 		variant === "underline"
-			? "h-9 text-sm"
-			: ["rounded-sm", segmentedSizes[size].item],
+			? [
+					underlineSizes[size],
+					"min-w-6 rounded-md px-1.5 after:absolute after:inset-x-1.5 after:bottom-0 after:h-0.5 after:rounded-full",
+				]
+			: ["rounded-md", segmentedSizes[size].item],
 		{
-			"w-full justify-center": stretch,
-			"text-danger-low-foreground focus-visible:outline-danger!": invalid,
+			"w-full": stretch,
+			"text-danger-low-foreground": invalid,
 			"text-title": active && !invalid,
-			"text-body hover:text-title": !active && !invalid,
+			"text-muted hover:text-title": !active && !invalid,
+			"bg-background shadow-raised inset-ring inset-ring-title/8 dark:bg-border":
+				active && variant === "segmented",
+			"hover:bg-title/5": !active && variant === "segmented",
+			"after:bg-primary": active && !invalid && variant === "underline",
+			"after:bg-danger": active && invalid && variant === "underline",
+			"hover:after:bg-border": !active && variant === "underline",
+			"forced-colors:outline forced-colors:-outline-offset-2 contrast-more:underline":
+				active,
 		},
 		custom,
 	);

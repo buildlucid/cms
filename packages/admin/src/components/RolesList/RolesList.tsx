@@ -7,25 +7,23 @@ import { type Component, For } from "solid-js";
 import Button from "@/components/Button/Button";
 import DeleteRoleModal from "@/components/DeleteRoleModal/DeleteRoleModal";
 import EmptyState from "@/components/EmptyState/EmptyState";
-import Pagination from "@/components/Pagination/Pagination";
+import Listing, { useListing } from "@/components/Listing/Listing";
 import QueryBoundary from "@/components/QueryBoundary/QueryBoundary";
 import RoleTableRow from "@/components/RoleTableRow/RoleTableRow";
-import Table from "@/components/Table/Table";
 import UpsertRoleDrawer from "@/components/UpsertRoleDrawer/UpsertRoleDrawer";
 import ViewRoleDrawer from "@/components/ViewRoleDrawer/ViewRoleDrawer";
-import type { QueryStateResponse } from "@/hooks/useQueryState/useQueryState";
 import useRowTarget from "@/hooks/useRowTarget/useRowTarget";
 import api from "@/services/api";
 import T from "@/translations";
 
 export const RolesList: Component<{
 	state: {
-		searchParams: QueryStateResponse;
 		setOpenCreateRolePanel: (state: boolean) => void;
 	};
 }> = (props) => {
 	// ----------------------------------
 	// Hooks
+	const listing = useListing();
 	const rowTarget = useRowTarget({
 		triggers: {
 			view: false,
@@ -38,12 +36,12 @@ export const RolesList: Component<{
 	// Queries
 	const roles = api.roles.useGetMultiple({
 		queryParams: {
-			queryString: props.state.searchParams.queryString,
+			queryString: listing.queryState.queryString,
 			include: {
 				permissions: true,
 			},
 		},
-		enabled: () => props.state.searchParams.ready(),
+		enabled: () => listing.queryState.ready(),
 	});
 
 	// ----------------------------------------
@@ -52,8 +50,9 @@ export const RolesList: Component<{
 		<>
 			<QueryBoundary
 				error={roles.isLoadingError}
+				onRetry={() => roles.refetch()}
 				empty={roles.data?.data.length === 0}
-				queryState={props.state.searchParams}
+				queryState={listing.queryState}
 				emptyFallback={
 					<EmptyState
 						title={T()("empty.states.roles.title")}
@@ -63,39 +62,38 @@ export const RolesList: Component<{
 								size="sm"
 								onClick={() => props.state.setOpenCreateRolePanel(true)}
 							>
-								{T()("permissions.roles.create")}
+								{T()("roles.create.action")}
 							</Button>
 						}
 					/>
 				}
 				class="flex-1 h-full"
 			>
-				<Table.Root
+				<Listing.Table
 					id="roles.list"
 					rowCount={roles.data?.data.length || 0}
-					queryState={props.state.searchParams}
 					columns={[
 						{
 							label: T()("common.name"),
 							key: "name",
-							icon: <TbOutlineLetterT />,
+							icon: TbOutlineLetterT,
 							sortable: true,
 						},
 						{
 							label: T()("common.status"),
 							key: "locked",
-							icon: <TbOutlineLock />,
+							icon: TbOutlineLock,
 						},
 						{
 							label: T()("common.created.at"),
 							key: "createdAt",
-							icon: <TbOutlineCalendar />,
+							icon: TbOutlineCalendar,
 							sortable: true,
 						},
 						{
 							label: T()("common.updated.at"),
 							key: "updatedAt",
-							icon: <TbOutlineCalendar />,
+							icon: TbOutlineCalendar,
 						},
 					]}
 					loading={roles.isLoading}
@@ -106,7 +104,7 @@ export const RolesList: Component<{
 							<RoleTableRow index={i} role={role()} rowTarget={rowTarget} />
 						)}
 					</For>
-				</Table.Root>
+				</Listing.Table>
 				<UpsertRoleDrawer
 					id={rowTarget.getTargetId}
 					state={{
@@ -135,11 +133,9 @@ export const RolesList: Component<{
 					}}
 				/>
 			</QueryBoundary>
-			<Pagination
-				queryState={props.state.searchParams}
+			<Listing.Footer
 				pagination={roles.data?.pagination}
 				loading={roles.isLoading}
-				padding="md"
 			/>
 		</>
 	);

@@ -31,7 +31,7 @@ const themeScript = `<script>
         root.style.colorScheme = theme;
         document
           .querySelector('meta[name="theme-color"]')
-          ?.setAttribute("content", theme === "dark" ? "#171717" : "#F1F2F0");
+          ?.setAttribute("content", theme === "dark" ? "#171718" : "#F3F5F4");
       })();
     </script>`;
 
@@ -45,7 +45,7 @@ const renderAdminDocument = (props: {
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="light dark" />
-    <meta name="theme-color" content="#F1F2F0" />
+    <meta name="theme-color" content="#F3F5F4" />
     ${themeScript}
     <link rel="icon" href="${props.icons.ico}" sizes="32x32" />
     <link rel="icon" type="image/svg+xml" href="${props.icons.svg}" />

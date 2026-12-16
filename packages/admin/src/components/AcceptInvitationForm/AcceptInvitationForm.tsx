@@ -39,7 +39,6 @@ const AcceptInvitationForm: Component<AcceptInvitationFormProps> = (props) => {
 				buttonFullWidth: true,
 				buttonSize: "lg",
 				submitSpacing: props.passwordless ? "md" : "lg",
-				disableErrorMessage: true,
 			}}
 			onSubmit={() => {
 				void captcha.submit((captchaToken) =>

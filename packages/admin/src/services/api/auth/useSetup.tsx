@@ -20,6 +20,7 @@ export const setupReq = (params: Params) => {
 		url: "/api/v1/auth/setup",
 		csrf: true,
 		method: "POST",
+		displayErrorToast: false,
 		body: {
 			email: params.email,
 			username: params.username,
@@ -46,7 +47,6 @@ const useSetup = (props?: UseSetupProps) => {
 		mutationFn: setupReq,
 		getSuccessToast: () => ({
 			title: T()("toasts.common.setup.success.title"),
-			message: T()("toasts.common.setup.success.message"),
 		}),
 		invalidates: [queryKeys.auth.setupRequired()],
 		onSuccess: () => {

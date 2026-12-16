@@ -11,6 +11,7 @@ import {
 } from "solid-js";
 import { LayerContext, useLayer } from "@/hooks/useLayer/useLayer";
 import { getPillPosition } from "../utils/pill-position";
+import FormattingToolbar from "./FormattingToolbar";
 
 const DESKTOP_MEDIA_QUERY = "(min-width: 768px)";
 //* above the page's drawers and modals, or above the layer its editor is in, eg. the agent panel
@@ -24,6 +25,8 @@ const SelectionPill: Component<{
 	editor: Editor;
 	/** Hides the pill, such as while a modal edits the selection. */
 	hidden?: boolean;
+	/** Agent Markdown editors only have this toolbar. */
+	shortcut?: boolean;
 	/** Keeps the pill at the last selection while one of its menus has focus. */
 	keepOpen?: boolean;
 	/** Scrolling hides the pill, so its open menus can close too. */
@@ -60,7 +63,8 @@ const SelectionPill: Component<{
 		return rect;
 	};
 	const updatePosition = () => {
-		const keepOpen = props.keepOpen === true;
+		const keepOpen =
+			props.keepOpen || pillRef?.contains(document.activeElement);
 		const { editor } = props;
 		if (
 			props.hidden ||
@@ -84,12 +88,28 @@ const SelectionPill: Component<{
 		const pillRect = pillRef?.getBoundingClientRect();
 		if (!pillRect || pillRect.width === 0 || pillRect.height === 0) return;
 
-		setPosition(
-			getPillPosition(selectionRect, pillRect, {
-				width: window.innerWidth,
-				height: window.innerHeight,
-			}),
-		);
+		const next = getPillPosition(selectionRect, pillRect, {
+			width: window.innerWidth,
+			height: window.innerHeight,
+		});
+		//* Don't cover the same controls when the selected line is next to the editor's toolbar.
+		const toolbar = editor.view.dom
+			.closest("[data-rich-text]")
+			?.querySelector(":scope > [role=toolbar]");
+		if (toolbar && !keepOpen) {
+			const bounds = toolbar.getBoundingClientRect();
+			if (
+				next.top < bounds.bottom &&
+				next.top + pillRect.height > bounds.top &&
+				toolbar.contains(
+					document.elementFromPoint(bounds.left + 1, bounds.top + 1),
+				)
+			) {
+				setVisible(false);
+				return;
+			}
+		}
+		setPosition(next);
 		setVisible(true);
 	};
 	//* batched to a frame, as selection, focus and transaction events arrive together
@@ -132,7 +152,7 @@ const SelectionPill: Component<{
 			dom.addEventListener("keyup", scheduleUpdate);
 			dom.addEventListener("focusin", scheduleUpdate);
 			dom.addEventListener("focusout", scheduleUpdate);
-			//* formatting changes the pill's width, so it is centered again
+			//* Applying a mark can change the shape and position of the selection.
 			editor.on("transaction", scheduleUpdate);
 			scheduleUpdate();
 
@@ -169,12 +189,14 @@ const SelectionPill: Component<{
 			<Portal>
 				<div
 					data-kb-top-layer
+					inert={!visible()}
+					onFocusOut={scheduleUpdate}
 					ref={pillRef}
 					class={classNames(
-						"fixed flex items-center gap-1 rounded-xl border border-border bg-card px-1.5 py-1 shadow-floating backdrop-blur-sm transition-opacity duration-150",
+						"fixed rounded-xl border border-border bg-card px-1.5 py-1 shadow-floating backdrop-blur-sm transition-opacity",
 						{
 							"opacity-100 pointer-events-auto": visible(),
-							"opacity-0 pointer-events-none": !visible(),
+							"invisible opacity-0 pointer-events-none": !visible(),
 						},
 					)}
 					style={{
@@ -184,7 +206,15 @@ const SelectionPill: Component<{
 					}}
 				>
 					{/* its menus, such as the heading picker, open above it */}
-					<LayerContext value={layer}>{props.children}</LayerContext>
+					<LayerContext value={layer}>
+						<FormattingToolbar
+							editor={props.editor}
+							shortcut={props.shortcut && visible()}
+							class="flex items-center gap-1.5"
+						>
+							{props.children}
+						</FormattingToolbar>
+					</LayerContext>
 				</div>
 			</Portal>
 		</Show>

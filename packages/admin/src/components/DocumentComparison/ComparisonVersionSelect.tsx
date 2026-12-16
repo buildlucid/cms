@@ -25,16 +25,20 @@ const ComparisonVersionSelect: Component<{
 		props.options.find((option) => option.key === props.value),
 	);
 
+	const value = () => selected()?.label ?? props.placeholder;
+
 	// ----------------------------------------
 	// Render
 	return (
 		<Menu.Root>
 			<Menu.Trigger
-				class="flex h-7 min-w-0 items-center gap-1.5 rounded-md px-2 text-sm text-title transition-colors hover:bg-card-hover focus-ring"
-				aria-label={props.label}
+				variant="ghost"
+				size="sm"
+				class="min-w-0"
+				aria-label={`${props.label}, ${value()}`}
 			>
-				<span class="truncate">{selected()?.label ?? props.placeholder}</span>
-				<TbOutlineChevronDown size={9} class="shrink-0 text-icon" />
+				<span class="truncate">{value()}</span>
+				<TbOutlineChevronDown size={13} class="text-icon" aria-hidden="true" />
 			</Menu.Trigger>
 			<Menu.Content class="w-72">
 				<For each={props.options}>

@@ -8,7 +8,7 @@ import StatusIndicator from "@/components/StatusIndicator/StatusIndicator";
 import type { DiagnosticsState } from "@/hooks/useDiagnostics/useDiagnostics";
 import T from "@/translations";
 
-/** Checks the "Run Checks" button covers. Email sends a real email, so it has its own button. */
+/** Checks the "Run checks" button covers. Email sends a real email, so it has its own button. */
 const SERVICE_CHECKS: DiagnosticCheckKey[] = ["database", "kv", "mediaStorage"];
 
 /** Runs the adapter checks and shows each one's outcome. */

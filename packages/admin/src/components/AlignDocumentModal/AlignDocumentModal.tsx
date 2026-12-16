@@ -9,7 +9,6 @@ import {
 	untrack,
 } from "solid-js";
 import Button from "@/components/Button/Button";
-import ErrorMessage from "@/components/ErrorMessage/ErrorMessage";
 import Input from "@/components/Input/Input";
 import Modal from "@/components/Modal/Modal";
 import Select from "@/components/Select/Select";
@@ -24,7 +23,7 @@ export type AlignmentSource = { key: string; label: string; contentId: string };
 type AlignMode = ReturnType<typeof getChangeModes>[number];
 
 /**
- * Aligns content with a selected version, pausing autosave while open. On latest, the New Request
+ * Aligns content with a selected version, pausing autosave while open. On latest, the New request
  * tab creates and opens an update proposal. Proposal-only users see that tab alone.
  */
 const AlignDocumentModal: Component<{
@@ -212,8 +211,7 @@ const AlignDocumentModal: Component<{
 					</p>
 				</Show>
 			</Modal.Body>
-			<Modal.Footer>
-				<ErrorMessage theme="basic" message={align.errors()?.message} />
+			<Modal.Footer error={align.errors()?.message}>
 				<Modal.Actions>
 					<Button
 						variant="outline"

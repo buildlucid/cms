@@ -134,34 +134,25 @@ const InsertControls: Component<{
 	return (
 		<>
 			<Show when={hasReferenceControls()}>
-				<div class="h-5 w-px bg-border" />
-			</Show>
-			<Show when={hasReferenceControls()}>
-				<div class="flex items-center gap-1.5">
+				<div class="flex flex-wrap items-center gap-0.5">
 					<Show when={isRichTextOptionEnabled(props.options?.media)}>
 						<ToolbarButton
-							mode="default"
-							isActive={false}
 							onClick={() => insertMedia(false)}
 							disabled={props.disabled}
 							title={T()("editor.rich.text.media.select")}
 						>
-							<TbOutlinePhoto size={12} />
+							<TbOutlinePhoto size={14} />
 						</ToolbarButton>
 						<ToolbarButton
-							mode="default"
-							isActive={false}
 							onClick={() => insertMedia(true)}
 							disabled={props.disabled}
 							title={T()("editor.rich.text.media.upload")}
 						>
-							<TbOutlineUpload size={12} />
+							<TbOutlineUpload size={14} />
 						</ToolbarButton>
 					</Show>
 					<Show when={isRichTextOptionEnabled(props.options?.documents)}>
 						<ToolbarButton
-							mode="default"
-							isActive={false}
 							onClick={() => {
 								const insertionRange = getReferenceInsertionRange(props.editor);
 								props.options?.callbacks?.selectDocument?.({
@@ -180,15 +171,13 @@ const InsertControls: Component<{
 							disabled={props.disabled}
 							title={T()("editor.rich.text.document.add")}
 						>
-							<TbOutlineFileText size={12} />
+							<TbOutlineFileText size={14} />
 						</ToolbarButton>
 					</Show>
 					<Show
 						when={isRichTextVariableOptionEnabled(props.options?.variables)}
 					>
 						<ToolbarButton
-							mode="default"
-							isActive={false}
 							onClick={() => {
 								const insertionRange = getReferenceInsertionRange(props.editor);
 								props.options?.callbacks?.selectVariable?.({
@@ -205,13 +194,11 @@ const InsertControls: Component<{
 							disabled={props.disabled}
 							title={T()("editor.rich.text.variable.add")}
 						>
-							<TbOutlineDatabase size={12} />
+							<TbOutlineDatabase size={14} />
 						</ToolbarButton>
 					</Show>
 					<Show when={isRichTextOptionEnabled(props.options?.bricks)}>
 						<ToolbarButton
-							mode="default"
-							isActive={false}
 							onClick={() => {
 								const insertionRange = getReferenceInsertionRange(props.editor);
 								props.options?.callbacks?.selectEmbeddedBrick?.({
@@ -225,16 +212,15 @@ const InsertControls: Component<{
 							disabled={props.disabled}
 							title={T()("editor.rich.text.brick.add")}
 						>
-							<TbOutlineBoxMultiple size={12} />
+							<TbOutlineBoxMultiple size={14} />
 						</ToolbarButton>
 					</Show>
 				</div>
 			</Show>
 			<Show when={props.options?.fullscreen === true}>
-				<div class="ml-auto">
+				<div class="ms-auto">
 					<ToolbarButton
-						mode="default"
-						isActive={props.fullscreen}
+						active={props.fullscreen}
 						onClick={() => props.onFullscreenChange(!props.fullscreen)}
 						disabled={props.disabled}
 						title={
@@ -244,9 +230,9 @@ const InsertControls: Component<{
 						}
 					>
 						{props.fullscreen ? (
-							<TbOutlineArrowsMinimize size={12} />
+							<TbOutlineArrowsMinimize size={14} />
 						) : (
-							<TbOutlineArrowsMaximize size={12} />
+							<TbOutlineArrowsMaximize size={14} />
 						)}
 					</ToolbarButton>
 				</div>

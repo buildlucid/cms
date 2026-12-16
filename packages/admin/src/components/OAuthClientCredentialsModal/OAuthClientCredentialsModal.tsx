@@ -55,10 +55,7 @@ const OAuthClientCredentialsModal: Component<{
 			</Modal.Body>
 			<Modal.Footer>
 				<Modal.Actions>
-					<ConfirmActionButton
-						onConfirm={() => props.state.setOpen(false)}
-						confirmationText={T()("common.confirmations.click.again.to.close")}
-					>
+					<ConfirmActionButton onConfirm={() => props.state.setOpen(false)}>
 						{T()("oauth.clients.credentials.saved.action")}
 					</ConfirmActionButton>
 				</Modal.Actions>

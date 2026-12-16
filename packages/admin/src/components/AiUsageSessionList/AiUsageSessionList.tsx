@@ -10,11 +10,11 @@ import {
 } from "solid-icons/tb";
 import { type Component, createMemo, For, Show } from "solid-js";
 import AiUsageSessionTableRow from "@/components/AiUsageSessionTableRow/AiUsageSessionTableRow";
+import CardState from "@/components/CardState/CardState";
 import InfoRow from "@/components/InfoRow/InfoRow";
 import Pagination from "@/components/Pagination/Pagination";
 import QueryBoundary from "@/components/QueryBoundary/QueryBoundary";
 import QueryToolbar from "@/components/QueryToolbar/QueryToolbar";
-import StateNote from "@/components/StateNote/StateNote";
 import Table from "@/components/Table/Table";
 import type { QueryStateResponse } from "@/hooks/useQueryState/useQueryState";
 import api from "@/services/api";
@@ -102,21 +102,22 @@ export const AiUsageSessionList: Component<{
 								key: "totalTokens",
 							},
 						]}
-						perPage={[10, 20, 40]}
 						padding="none"
 					/>
 				</Show>
 				<InfoRow.Content padding="none">
 					<QueryBoundary
-						appearance="inline"
+						appearance="contained"
 						error={sessions.isLoadingError}
 						onRetry={() => sessions.refetch()}
 						empty={sessions.data?.data.length === 0}
 						queryState={props.state.searchParams}
 						emptyFallback={
-							<StateNote>{T()("empty.states.ai.usage.note")}</StateNote>
+							<CardState
+								icon={<TbOutlineChartBar />}
+								title={T()("empty.states.ai.sessions.title")}
+							/>
 						}
-						class={showingState() ? "p-4" : undefined}
 					>
 						<Table.Root
 							id="ai-usage.sessions"
@@ -126,35 +127,35 @@ export const AiUsageSessionList: Component<{
 								{
 									label: T()("ai.usage.session"),
 									key: "session",
-									icon: <TbOutlineLetterT />,
+									icon: TbOutlineLetterT,
 									minWidth: 240,
 								},
 								{
 									label: T()("common.user"),
 									key: "user",
-									icon: <TbOutlineUser />,
+									icon: TbOutlineUser,
 								},
 								{
 									label: T()("ai.usage.credits"),
 									key: "credits",
-									icon: <TbOutlineCoins />,
+									icon: TbOutlineCoins,
 									sortable: true,
 								},
 								{
 									label: T()("ai.usage.usage"),
 									key: "usage",
-									icon: <TbOutlineChartBar />,
+									icon: TbOutlineChartBar,
 									minWidth: 220,
 								},
 								{
 									label: T()("ai.usage.requests"),
 									key: "requests",
-									icon: <TbOutlineListNumbers />,
+									icon: TbOutlineListNumbers,
 								},
 								{
 									label: T()("ai.usage.last.activity"),
 									key: "lastActivityAt",
-									icon: <TbOutlineCalendar />,
+									icon: TbOutlineCalendar,
 									sortable: true,
 									minWidth: 170,
 								},
@@ -163,7 +164,6 @@ export const AiUsageSessionList: Component<{
 							stale={sessions.isPlaceholderData}
 							padding="sm"
 							variant="contained"
-							class="border-y-0"
 						>
 							<For keyed={false} each={sessions.data?.data || []}>
 								{(session, i) => (
@@ -177,6 +177,7 @@ export const AiUsageSessionList: Component<{
 						</Table.Root>
 					</QueryBoundary>
 					<Pagination
+						perPage={[10, 20, 40]}
 						queryState={props.state.searchParams}
 						pagination={sessions.data?.pagination}
 						loading={sessions.isLoading}

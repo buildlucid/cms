@@ -7,8 +7,9 @@ import {
 	type ParentComponent,
 	Show,
 } from "solid-js";
-import Tooltip from "@/components/Tooltip/Tooltip";
+import Button from "@/components/Button/Button";
 import T from "@/translations";
+import { preferredScrollBehavior } from "@/utils/motion";
 
 /** A closable sidebar card for chat details. */
 const AgentSidebarCard: ParentComponent<{
@@ -38,9 +39,7 @@ const AgentSidebarCard: ParentComponent<{
 
 		card.scrollIntoView({
 			block: "nearest",
-			behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
-				? "auto"
-				: "smooth",
+			behavior: preferredScrollBehavior(),
 		});
 	};
 
@@ -61,28 +60,30 @@ const AgentSidebarCard: ParentComponent<{
 			ref={card}
 			aria-labelledby={id}
 			class={classnames(
-				"flex scroll-my-4 flex-col gap-5 rounded-xl border border-border bg-card p-4 animate-slide-from-right-in in-data-agent-details:animate-none md:p-5",
+				"flex scroll-my-4 shrink-0 flex-col gap-4 rounded-xl border border-border bg-card p-4 animate-slide-from-right-in in-data-agent-details:animate-none md:p-5",
 				props.class,
 			)}
 		>
 			<div class="flex items-start justify-between gap-2">
 				<div class="min-w-0">
 					<Show when={props.label}>
-						<p class="text-2xs text-muted">{props.label}</p>
+						<p class="mb-1 text-xs text-muted">{props.label}</p>
 					</Show>
-					<h3 id={id} class="wrap-break-words text-sm font-medium text-title">
+					<h2 id={id} class="wrap-anywhere text-sm font-medium text-title">
 						{props.title}
-					</h3>
+					</h2>
 				</div>
-				<Tooltip
-					type="button"
-					class="-mt-0.5 -me-1 flex size-6 shrink-0 items-center justify-center rounded-md text-icon transition-colors hover:text-icon-hover focus-ring"
+				<Button
+					data-dialog-close-button=""
+					size="xs"
+					variant="ghost"
+					shape="square"
+					class="-mt-1 -me-1"
 					aria-label={T()("common.close")}
-					content={T()("common.close")}
 					onClick={() => props.onClose()}
 				>
-					<TbOutlineX size={12} />
-				</Tooltip>
+					<TbOutlineX size={16} aria-hidden="true" />
+				</Button>
 			</div>
 			{props.children}
 		</aside>

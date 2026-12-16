@@ -11,6 +11,35 @@ afterEach(() => {
 });
 
 describe("TabsRoot", () => {
+	test("keeps an enabled tab reachable when the selected tab is disabled", () => {
+		const root = document.createElement("div");
+		document.body.append(root);
+		cleanups.push(
+			render(
+				() => (
+					<TabsRoot
+						value="draft"
+						items={[
+							{ value: "draft", label: "Draft", disabled: true },
+							{ value: "published", label: "Published" },
+							{ value: "history", label: "History" },
+						]}
+					/>
+				),
+				root,
+			),
+		);
+		flush();
+
+		const tabs = [...root.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+		expect(tabs.map((tab) => tab.tabIndex)).toEqual([-1, 0, -1]);
+		tabs[1]?.focus();
+		tabs[1]?.dispatchEvent(
+			new KeyboardEvent("keydown", { key: "ArrowLeft", bubbles: true }),
+		);
+		expect(document.activeElement).toBe(tabs[2]);
+	});
+
 	test("a null value selects no tab, while Tab still reaches the first", () => {
 		const root = document.createElement("div");
 		document.body.append(root);

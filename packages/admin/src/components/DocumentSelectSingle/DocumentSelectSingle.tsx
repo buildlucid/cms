@@ -1,11 +1,15 @@
 import type { Collection, InternalCollectionDocument } from "@types";
-import { TbOutlineCheck } from "solid-icons/tb";
-import { type Component, createMemo, For, Show } from "solid-js";
-import Skeleton from "@/components/Skeleton/Skeleton";
+import { type Component, createMemo } from "solid-js";
+import SelectionMark from "@/components/Checkbox/parts/SelectionMark";
+import DocumentReferencePreviewCard from "@/components/DocumentReferencePreviewCard/DocumentReferencePreviewCard";
+import EmptyState from "@/components/EmptyState/EmptyState";
+import QueryBoundary from "@/components/QueryBoundary/QueryBoundary";
 import T from "@/translations";
-import { getDocumentReferencePreviewFields } from "@/utils/document-table-helpers";
+import {
+	getDocumentPreviewLabel,
+	getDocumentReferencePreviewFields,
+} from "@/utils/document-table-helpers";
 import helpers from "@/utils/helpers";
-import { documentResponseToRef } from "@/utils/relation-field-helpers";
 
 interface DocumentSelectSingleProps {
 	collection: Collection;
@@ -13,127 +17,76 @@ interface DocumentSelectSingleProps {
 	contentLocale: string;
 	isLoading: boolean;
 	isError: boolean;
+	onRetry: () => void;
 	isExcluded: boolean;
 	selected: boolean;
+	disabled?: boolean;
 	onSelect: () => void;
 }
 
 const DocumentSelectSingle: Component<DocumentSelectSingleProps> = (props) => {
 	// ----------------------------------------
 	// Memos
-	const documentRef = createMemo(() =>
-		props.document ? documentResponseToRef(props.document) : undefined,
-	);
 	const collectionLabel = createMemo(() =>
 		helpers.getLocaleValue({
-			value: props.collection.details.labels.plural,
+			value: props.collection.details.labels.singular,
 			fallback: props.collection.key,
 		}),
 	);
-	const documentTitle = createMemo(
-		() =>
-			`${collectionLabel()} · ${T()("common.document")} #${
-				props.document?.id ?? "?"
-			}`,
+	const title = createMemo(() =>
+		getDocumentPreviewLabel({
+			collection: props.collection,
+			document: props.document,
+			contentLocale: props.contentLocale,
+		}),
 	);
 	const previewFields = createMemo(() =>
 		getDocumentReferencePreviewFields({
 			collection: props.collection,
-			documentRef: documentRef(),
+			documentRef: props.document,
 			contentLocale: props.contentLocale,
+			primaryLabel: title(),
 		}),
 	);
 
 	// ----------------------------------------
 	// Render
 	return (
-		<div class="flex min-h-0 grow flex-col">
-			<Show
-				when={!props.isLoading}
-				fallback={
-					<Skeleton class="flex min-h-36 grow flex-col">
-						<span class="skeleton grow rounded-lg" />
-					</Skeleton>
-				}
-			>
-				<Show
-					when={!props.isError && props.document && !props.isExcluded}
-					fallback={
-						<div class="flex min-h-36 grow items-center justify-center rounded-lg border border-border bg-input p-6 text-center">
-							<p class="max-w-lg text-sm text-subtitle">
-								{props.isError
-									? T()("errors.generic.message")
-									: props.isExcluded
-										? T()("documents.select.single.excluded")
-										: T()("documents.select.single.empty")}
-							</p>
-						</div>
+		<QueryBoundary
+			class="flex-1"
+			loading={props.isLoading}
+			loadingFallback={<span class="skeleton h-24 rounded-md" />}
+			error={props.isError}
+			onRetry={props.onRetry}
+			empty={!props.document || props.isExcluded}
+			emptyFallback={
+				<EmptyState
+					title={T()("documents.select.single.title")}
+					description={
+						props.isExcluded
+							? T()("documents.select.single.excluded")
+							: T()("documents.select.single.empty")
 					}
-				>
-					<label class="relative block cursor-pointer overflow-hidden rounded-lg border border-border bg-input transition-colors hover:border-primary-low-border hover:bg-background-hover">
-						<input
-							type="checkbox"
-							checked={props.selected}
-							onChange={props.onSelect}
-							class="peer sr-only"
-							aria-label={documentTitle()}
-						/>
-						<span class="pointer-events-none absolute inset-0 rounded-lg peer-focus-visible:outline-2 peer-focus-visible:-outline-offset-2 peer-focus-visible:outline-primary-low-border" />
-						<div class="flex items-start gap-3 px-3 py-2.5">
-							<span
-								class={[
-									"flex h-5 w-5 min-w-5 items-center justify-center rounded-md border border-border bg-input text-secondary-foreground transition-colors",
-									{
-										"border-secondary-hover bg-secondary": props.selected,
-									},
-								]}
-								aria-hidden="true"
-							>
-								<Show when={props.selected}>
-									<TbOutlineCheck size={10} />
-								</Show>
-							</span>
-							<p class="min-w-0 grow truncate text-sm font-medium text-title mb-0!">
-								{documentTitle()}
-							</p>
-						</div>
-						<Show when={previewFields().length > 0}>
-							<div
-								class={[
-									"grid grid-cols-1 border-border border-t",
-									{
-										"sm:grid-cols-2": previewFields().length === 2,
-										"sm:grid-cols-3": previewFields().length >= 3,
-									},
-								]}
-							>
-								<For each={previewFields()}>
-									{(field, index) => (
-										<div
-											class={[
-												"min-w-0 border-border px-3 py-2.5 sm:not-first:border-l",
-												{
-													"border-t": index() > 0,
-													"sm:border-t-0": index() > 0,
-												},
-											]}
-											title={`${field.label}: ${field.value}`}
-										>
-											<p class="truncate text-2xs font-medium text-muted mb-0!">
-												{field.label}
-											</p>
-											<p class="mt-0.5 truncate text-xs text-subtitle mb-0!">
-												{field.value}
-											</p>
-										</div>
-									)}
-								</For>
-							</div>
-						</Show>
-					</label>
-				</Show>
-			</Show>
-		</div>
+				/>
+			}
+		>
+			<div class="relative rounded-md has-checked:ring-1 has-checked:ring-primary has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus has-disabled:opacity-50">
+				<input
+					type="checkbox"
+					checked={props.selected}
+					onChange={props.onSelect}
+					disabled={props.disabled}
+					class="absolute inset-0 z-1 size-full cursor-pointer opacity-0 disabled:cursor-default"
+					aria-label={T()("common.select.named", { name: title() })}
+				/>
+				<DocumentReferencePreviewCard
+					leading={<SelectionMark selected={props.selected} />}
+					title={title()}
+					subtitle={`${collectionLabel()} · ${T()("common.document")} #${props.document?.id}`}
+					fields={previewFields()}
+				/>
+			</div>
+		</QueryBoundary>
 	);
 };
 

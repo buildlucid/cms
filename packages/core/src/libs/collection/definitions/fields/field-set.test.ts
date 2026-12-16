@@ -104,6 +104,32 @@ test("repeater fields should be nested correctly", async () => {
 	}
 });
 
+test("generated field labels preserve acronyms and leave explicit copy alone", () => {
+	const brick = defineBrick({
+		key: "card",
+		fields: [
+			field.text("heroImageURL"),
+			field.text("seo_title"),
+			field.text("relatedIDs"),
+			field.text("redirect_urls"),
+			field.text("brandName", { details: { label: "iOS App Store" } }),
+		],
+	});
+	expect(brick.fieldTree.map((field) => field.details?.label)).toEqual([
+		copy("admin:fields.text.heroImageURL.label", {
+			defaultMessage: "Hero image URL",
+		}),
+		copy("admin:fields.text.seo_title.label", { defaultMessage: "SEO title" }),
+		copy("admin:fields.text.relatedIDs.label", {
+			defaultMessage: "Related IDs",
+		}),
+		copy("admin:fields.text.redirect_urls.label", {
+			defaultMessage: "Redirect URLs",
+		}),
+		{ type: "lucid.literal", value: "iOS App Store" },
+	]);
+});
+
 test("flat fields should return correct config", async () => {
 	const instance = defineBrick({
 		key: "test",
@@ -135,7 +161,7 @@ test("flat fields should return correct config", async () => {
 			type: "text",
 			details: {
 				label: copy("admin:fields.text.text_test.label", {
-					defaultMessage: "Text Test",
+					defaultMessage: "Text test",
 				}),
 				description: undefined,
 				placeholder: undefined,
@@ -153,7 +179,7 @@ test("flat fields should return correct config", async () => {
 			type: "textarea",
 			details: {
 				label: copy("admin:fields.textarea.textarea_test.label", {
-					defaultMessage: "Textarea Test",
+					defaultMessage: "Textarea test",
 				}),
 				description: undefined,
 				placeholder: undefined,
@@ -171,7 +197,7 @@ test("flat fields should return correct config", async () => {
 			type: "rich-text",
 			details: {
 				label: copy("admin:fields.rich-text.rich_text_test.label", {
-					defaultMessage: "Rich Text Test",
+					defaultMessage: "Rich text test",
 				}),
 				description: undefined,
 				placeholder: undefined,
@@ -192,7 +218,7 @@ test("flat fields should return correct config", async () => {
 			type: "number",
 			details: {
 				label: copy("admin:fields.number.number_test.label", {
-					defaultMessage: "Number Test",
+					defaultMessage: "Number test",
 				}),
 				description: undefined,
 				placeholder: undefined,
@@ -210,7 +236,7 @@ test("flat fields should return correct config", async () => {
 			type: "range",
 			details: {
 				label: copy("admin:fields.range.range_test.label", {
-					defaultMessage: "Range Test",
+					defaultMessage: "Range test",
 				}),
 				description: undefined,
 			},
@@ -234,7 +260,7 @@ test("flat fields should return correct config", async () => {
 			type: "checkbox",
 			details: {
 				label: copy("admin:fields.checkbox.checkbox_test.label", {
-					defaultMessage: "Checkbox Test",
+					defaultMessage: "Checkbox test",
 				}),
 				description: undefined,
 				true: undefined,
@@ -253,7 +279,7 @@ test("flat fields should return correct config", async () => {
 			type: "select",
 			details: {
 				label: copy("admin:fields.select.select_test.label", {
-					defaultMessage: "Select Test",
+					defaultMessage: "Select test",
 				}),
 				description: undefined,
 				placeholder: undefined,
@@ -272,7 +298,7 @@ test("flat fields should return correct config", async () => {
 			type: "json",
 			details: {
 				label: copy("admin:fields.json.json_test.label", {
-					defaultMessage: "Json Test",
+					defaultMessage: "JSON test",
 				}),
 				description: undefined,
 				placeholder: undefined,
@@ -290,7 +316,7 @@ test("flat fields should return correct config", async () => {
 			type: "color",
 			details: {
 				label: copy("admin:fields.color.color_test.label", {
-					defaultMessage: "Color Test",
+					defaultMessage: "Color test",
 				}),
 				description: undefined,
 			},
@@ -308,7 +334,7 @@ test("flat fields should return correct config", async () => {
 			type: "media",
 			details: {
 				label: copy("admin:fields.media.media_test.label", {
-					defaultMessage: "Media Test",
+					defaultMessage: "Media test",
 				}),
 				description: undefined,
 			},
@@ -326,7 +352,7 @@ test("flat fields should return correct config", async () => {
 			type: "datetime",
 			details: {
 				label: copy("admin:fields.datetime.datetime_test.label", {
-					defaultMessage: "Datetime Test",
+					defaultMessage: "Datetime test",
 				}),
 				description: undefined,
 				placeholder: undefined,
@@ -345,7 +371,7 @@ test("flat fields should return correct config", async () => {
 			type: "link",
 			details: {
 				label: copy("admin:fields.link.link_test.label", {
-					defaultMessage: "Link Test",
+					defaultMessage: "Link test",
 				}),
 				description: undefined,
 				placeholder: undefined,
@@ -367,7 +393,7 @@ test("flat fields should return correct config", async () => {
 			type: "user",
 			details: {
 				label: copy("admin:fields.user.user_test.label", {
-					defaultMessage: "User Test",
+					defaultMessage: "User test",
 				}),
 				description: undefined,
 			},
@@ -386,7 +412,7 @@ test("flat fields should return correct config", async () => {
 			type: "repeater",
 			details: {
 				label: copy("admin:fields.repeater.repeater_test.label", {
-					defaultMessage: "Repeater Test",
+					defaultMessage: "Repeater test",
 				}),
 				description: undefined,
 			},
@@ -401,7 +427,7 @@ test("flat fields should return correct config", async () => {
 			type: "text",
 			details: {
 				label: copy("admin:fields.text.repeater_text_test.label", {
-					defaultMessage: "Repeater Text Test",
+					defaultMessage: "Repeater text test",
 				}),
 				description: undefined,
 				placeholder: undefined,

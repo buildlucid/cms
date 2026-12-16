@@ -486,17 +486,16 @@ export const RichTextField: Component<RichTextFieldProps> = (props) => {
 			/>
 			<Show when={insertableBrickConfigs().length > 0}>
 				<AddBrickModal
-					state={{ open: brickSelectOpen(), setOpen: setBrickSelectOpen }}
-					data={{ brickConfig: insertableBrickConfigs() }}
-					callbacks={{
-						onSelect: (brickConfig) => {
-							const ref = brickStore.get.addEmbeddedBrick({
-								brickConfig,
-								locales: fieldRenderState.contentLocales(),
-							});
-							onEmbeddedBrickSelected?.(ref);
-							onEmbeddedBrickSelected = undefined;
-						},
+					open={brickSelectOpen()}
+					onOpenChange={setBrickSelectOpen}
+					bricks={insertableBrickConfigs()}
+					onSelect={(brickConfig) => {
+						const ref = brickStore.get.addEmbeddedBrick({
+							brickConfig,
+							locales: fieldRenderState.contentLocales(),
+						});
+						onEmbeddedBrickSelected?.(ref);
+						onEmbeddedBrickSelected = undefined;
 					}}
 				/>
 			</Show>

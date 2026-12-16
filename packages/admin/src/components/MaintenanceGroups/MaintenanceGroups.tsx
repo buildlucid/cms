@@ -70,9 +70,9 @@ const MaintenanceGroups: Component<{ tiles: MaintenanceTileEntry[] }> = (
 							<h3 class="shrink-0 text-xs font-medium text-subtitle">
 								{groupLabel(group)}
 							</h3>
-							<span aria-hidden="true" class="h-px grow bg-border" />
+							<span aria-hidden="true" class="h-px grow bg-line" />
 						</div>
-						<div class="grid gap-2 sm:grid-cols-2">
+						<div class="grid gap-3 @xl/settings:grid-cols-2">
 							<For each={group.tiles}>{(tile) => tile.render()}</For>
 						</div>
 					</section>

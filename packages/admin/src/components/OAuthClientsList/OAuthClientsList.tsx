@@ -13,7 +13,7 @@ import api from "@/services/api";
 import userStore from "@/store/userStore/userStore";
 import T from "@/translations";
 
-/** The OAuth Applications section: registered applications in a card of divided rows, with the register action under the section's description. */
+/** The OAuth applications section: registered applications in a card of divided rows, with the register action under the section's description. */
 export const OAuthClientsList: Component<{
 	createPermission: Permission | undefined;
 	canUpdate: boolean;

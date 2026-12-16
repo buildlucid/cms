@@ -6,7 +6,7 @@ import type { ErrorResult, FieldError } from "@types";
 import classnames from "classnames";
 import { basicSetup } from "codemirror";
 import { createCodeMirror } from "solid-codemirror";
-import { TbOutlineCheck, TbOutlineChevronDown } from "solid-icons/tb";
+import { TbOutlineChevronDown } from "solid-icons/tb";
 import {
 	type Component,
 	createEffect,
@@ -18,6 +18,10 @@ import {
 	untrack,
 } from "solid-js";
 import Field from "@/components/Field/Field";
+import {
+	editorAttributes,
+	fieldFeedback,
+} from "@/components/Field/utils/field-feedback";
 import Menu from "@/components/Menu/Menu";
 import T from "@/translations";
 import { getCodeLanguageLabel } from "./utils/code-field-languages";
@@ -114,7 +118,6 @@ const CodeEditor: Component<CodeEditorProps> = (props) => {
 		"class",
 	);
 	const [inputFocus, setInputFocus] = createSignal(false);
-	const [languageMenuOpen, setLanguageMenuOpen] = createSignal(false);
 	const [parseError, setParseError] = createSignal<string | null>(null);
 
 	// ----------------------------------------
@@ -178,6 +181,19 @@ const CodeEditor: Component<CodeEditorProps> = (props) => {
 	//* not createEditorReadonly, which keeps the editor in the tab order, unlike other disabled fields
 	createExtension(() => EditorView.editable.of(props.disabled !== true));
 
+	createExtension(() =>
+		EditorView.contentAttributes.of(
+			editorAttributes({
+				"aria-label": props.label || props.name,
+				"aria-description": T()("fields.code.leave"),
+				"aria-required": props.required ? "true" : undefined,
+				"aria-disabled": props.disabled ? "true" : undefined,
+				...ariaProps,
+				...fieldFeedback(props, { errors: displayErrors() }),
+			}),
+		),
+	);
+
 	const lintCompartment = new Compartment();
 
 	const reconfigureSetup = createExtension(basicSetup);
@@ -215,11 +231,7 @@ const CodeEditor: Component<CodeEditorProps> = (props) => {
 			EditorView.theme({
 				"&": {
 					minHeight: CODE_EDITOR_MIN_HEIGHT,
-					border: "0",
 					overflow: "hidden",
-				},
-				"&.cm-focused": {
-					border: "0",
 				},
 				".cm-scroller": {
 					alignItems: "stretch",
@@ -315,40 +327,35 @@ const CodeEditor: Component<CodeEditorProps> = (props) => {
 			errors={displayErrors()}
 			class={props.class}
 		>
-			<Show when={props.label !== undefined || props.labelEnd !== undefined}>
-				<Field.Label start={props.labelStart} end={props.labelEnd}>
-					{props.label}
-				</Field.Label>
-			</Show>
+			<Field.Label start={props.labelStart} end={props.labelEnd}>
+				{props.label}
+			</Field.Label>
 			<div
 				data-code-editor
-				class={classnames(
-					"code-editor-shell overflow-hidden rounded-md border border-border bg-input transition-colors",
-					{
-						"focus-field-active": inputFocus() || languageMenuOpen(),
-						"opacity-80 cursor-not-allowed": props.disabled,
-					},
-				)}
+				class={classnames("overflow-hidden rounded-md border bg-input", {
+					"field-border": !displayErrors() && !inputFocus(),
+					"focus-field-active": inputFocus(),
+					"border-danger": !!displayErrors() && !inputFocus(),
+					"opacity-80 cursor-not-allowed": props.disabled,
+				})}
 			>
 				<Show when={showToolbar()}>
-					<div class="flex h-9 items-center justify-start border-b border-border bg-(--lucid-code-toolbar) px-2">
-						<Menu.Root
-							open={languageMenuOpen()}
-							onOpenChange={setLanguageMenuOpen}
-							gutter={5}
-							placement="bottom-start"
-						>
+					<div class="flex items-center border-b border-border bg-(--lucid-code-toolbar) px-2 py-1.5">
+						<Menu.Root gutter={5} placement="bottom-start">
 							<Menu.Trigger
 								data-code-editor-language
 								id={`${props.id}-language`}
-								aria-label={T()("fields.code.language.aria.label")}
-								class="inline-flex h-7 max-w-full items-center gap-1.5 rounded-md px-2 text-sm font-medium text-subtitle transition-colors focus-ring hover:bg-background-hover hover:text-title disabled:cursor-not-allowed disabled:opacity-50"
-								onFocus={() => setInputFocus(true)}
-								onBlur={() => setInputFocus(false)}
+								aria-label={`${T()("fields.code.language.aria.label")}, ${selectedLanguageLabel()}`}
+								variant="ghost"
+								size="xs"
 								disabled={props.disabled}
 							>
 								<span class="truncate">{selectedLanguageLabel()}</span>
-								<TbOutlineChevronDown size={10} class="text-current" />
+								<TbOutlineChevronDown
+									size={13}
+									class="text-icon"
+									aria-hidden="true"
+								/>
 							</Menu.Trigger>
 							<Menu.Content class="z-70" compact>
 								<For each={languageOptions()}>
@@ -356,11 +363,6 @@ const CodeEditor: Component<CodeEditorProps> = (props) => {
 										<Menu.Item
 											selected={props.language === option.value}
 											onSelect={() => props.onLanguageChange?.(option.value)}
-											end={
-												props.language === option.value ? (
-													<TbOutlineCheck size={12} class="shrink-0" />
-												) : undefined
-											}
 										>
 											{option.label}
 										</Menu.Item>
@@ -371,12 +373,11 @@ const CodeEditor: Component<CodeEditorProps> = (props) => {
 					</div>
 				</Show>
 				<div
-					{...ariaProps}
 					data-code-editor-control
 					data-owns-undo
 					id={props.id}
 					ref={editorRef}
-					class={classnames("overflow-hidden", {
+					class={classnames("min-h-36 overflow-hidden", {
 						"pointer-events-none": props.disabled,
 					})}
 				/>

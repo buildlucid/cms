@@ -301,7 +301,7 @@ describe("preview focus coordination", () => {
 
 					await focus.explainLink("http://localhost:3000/en");
 					expect(spawnToast.mock.lastCall?.[0]).toMatchObject({
-						title: "Links don't open in the preview",
+						title: "Links don’t open in the preview",
 					});
 					dispose();
 					resolve();

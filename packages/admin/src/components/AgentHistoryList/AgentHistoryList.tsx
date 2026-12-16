@@ -12,20 +12,17 @@ import AgentConversationTableRow from "@/components/AgentConversationTableRow/Ag
 import DeleteAgentConversationModal from "@/components/DeleteAgentConversationModal/DeleteAgentConversationModal";
 import EmptyState from "@/components/EmptyState/EmptyState";
 import Link from "@/components/Link/Link";
-import Pagination from "@/components/Pagination/Pagination";
+import Listing, { useListing } from "@/components/Listing/Listing";
 import QueryBoundary from "@/components/QueryBoundary/QueryBoundary";
 import RenameAgentConversationModal from "@/components/RenameAgentConversationModal/RenameAgentConversationModal";
-import Table from "@/components/Table/Table";
-import type { QueryStateResponse } from "@/hooks/useQueryState/useQueryState";
 import api from "@/services/api";
 import T from "@/translations";
 import { getNewChatHref } from "@/utils/home-view";
 
-const AgentHistoryList: Component<{ searchParams: QueryStateResponse }> = (
-	props,
-) => {
+const AgentHistoryList: Component = () => {
 	// ----------------------------------------
 	// State & Hooks
+	const listing = useListing();
 	const [selected, setSelected] = createSignal<AgentConversation>();
 	const [renameOpen, setRenameOpen] = createSignal(false);
 	const [deleteOpen, setDeleteOpen] = createSignal(false);
@@ -33,8 +30,8 @@ const AgentHistoryList: Component<{ searchParams: QueryStateResponse }> = (
 	// ----------------------------------------
 	// Queries
 	const conversations = api.agent.useGetConversations({
-		queryParams: { queryString: props.searchParams.queryString },
-		enabled: () => props.searchParams.ready(),
+		queryParams: { queryString: listing.queryState.queryString },
+		enabled: () => listing.queryState.ready(),
 		idleRefetchInterval: 30_000,
 	});
 
@@ -44,8 +41,9 @@ const AgentHistoryList: Component<{ searchParams: QueryStateResponse }> = (
 		<>
 			<QueryBoundary
 				error={conversations.isLoadingError}
+				onRetry={() => conversations.refetch()}
 				empty={conversations.data?.data.length === 0}
-				queryState={props.searchParams}
+				queryState={listing.queryState}
 				emptyFallback={
 					<EmptyState
 						title={T()("agent.home.empty.title")}
@@ -59,49 +57,48 @@ const AgentHistoryList: Component<{ searchParams: QueryStateResponse }> = (
 				}
 				class="flex-1 h-full"
 			>
-				<Table.Root
+				<Listing.Table
 					id="agent.history.list"
 					rowCount={conversations.data?.data.length ?? 0}
-					queryState={props.searchParams}
 					loading={conversations.isPending}
 					stale={conversations.isPlaceholderData}
 					columns={[
 						{
 							label: T()("common.title"),
 							key: "title",
-							icon: <TbOutlineLetterT />,
+							icon: TbOutlineLetterT,
 							sortable: true,
 							minWidth: 320,
 						},
 						{
 							label: T()("common.status"),
 							key: "status",
-							icon: <TbOutlineCircleCheck />,
+							icon: TbOutlineCircleCheck,
 							minWidth: 140,
 						},
 						{
 							label: T()("agent.select.label"),
 							key: "agentKey",
-							icon: <TbOutlineRobot />,
+							icon: TbOutlineRobot,
 							minWidth: 160,
 						},
 						{
 							label: T()("common.type"),
 							key: "type",
-							icon: <TbOutlineTag />,
+							icon: TbOutlineTag,
 							minWidth: 140,
 						},
 						{
 							label: T()("common.updated.at"),
 							key: "updatedAt",
-							icon: <TbOutlineClock />,
+							icon: TbOutlineClock,
 							sortable: true,
 							minWidth: 180,
 						},
 						{
 							label: T()("common.created.at"),
 							key: "createdAt",
-							icon: <TbOutlineCalendar />,
+							icon: TbOutlineCalendar,
 							sortable: true,
 							minWidth: 180,
 						},
@@ -123,13 +120,11 @@ const AgentHistoryList: Component<{ searchParams: QueryStateResponse }> = (
 							/>
 						)}
 					</For>
-				</Table.Root>
+				</Listing.Table>
 			</QueryBoundary>
-			<Pagination
-				queryState={props.searchParams}
+			<Listing.Footer
 				pagination={conversations.data?.pagination}
 				loading={conversations.isLoading}
-				padding="md"
 			/>
 			<RenameAgentConversationModal
 				conversation={selected}

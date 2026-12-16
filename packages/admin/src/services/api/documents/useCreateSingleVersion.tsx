@@ -62,9 +62,6 @@ const useCreateSingleVersion = (props: UseCreateSingleVersionProps) => {
 				title: T()("toasts.common.update.title", {
 					name: props.getCollectionName(),
 				}),
-				message: T()("toasts.common.update.message", {
-					name: props.getCollectionName().toLowerCase(),
-				}),
 			};
 		},
 		invalidates: [queryKeys.documents.all(), queryKeys.requests.all()],

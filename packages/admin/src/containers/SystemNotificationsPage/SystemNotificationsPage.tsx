@@ -43,6 +43,10 @@ const SystemNotificationsPage: Component = () => {
 				<QueryBoundary
 					loading={types.isLoading || roles.isLoading}
 					error={types.isLoadingError || roles.isLoadingError}
+					onRetry={() => {
+						if (types.isLoadingError) void types.refetch();
+						if (roles.isLoadingError) void roles.refetch();
+					}}
 					loadingFallback={
 						<Repeat count={2}>
 							{() => (
@@ -65,7 +69,7 @@ const SystemNotificationsPage: Component = () => {
 								)}
 							>
 								<InfoRow.Content padding="none">
-									<ul class="divide-y divide-border">
+									<ul class="divide-y divide-line">
 										<For keyed={false} each={group().items}>
 											{(type) => (
 												<NotificationTypeSettings

@@ -118,7 +118,7 @@ const AgentTranscriptRow: Component<AgentTranscriptRowProps> = (props) => {
 					<Show when={!inSidebar()}>
 						<TbOutlineChevronRight
 							size={8}
-							class={["shrink-0 transition-transform", { "rotate-90": open() }]}
+							class={["shrink-0", { "rotate-90": open() }]}
 						/>
 					</Show>
 				</button>

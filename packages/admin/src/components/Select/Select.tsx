@@ -1,10 +1,8 @@
-import { debounce } from "@solid-primitives/scheduled";
 import type { JSX } from "@solidjs/web";
 import type { ErrorResult, FieldError } from "@types";
 import classNames from "classnames";
 import {
-	TbOutlineArrowsSort,
-	TbOutlineCheck,
+	TbOutlineChevronDown,
 	TbOutlineKeyboard,
 	TbOutlineX,
 } from "solid-icons/tb";
@@ -13,15 +11,14 @@ import {
 	createMemo,
 	createSignal,
 	For,
-	Match,
 	omit,
 	Show,
-	Switch,
 } from "solid-js";
 import Field from "@/components/Field/Field";
+import { fieldFeedback } from "@/components/Field/utils/field-feedback";
 import Kbd from "@/components/Kbd/Kbd";
 import Menu from "@/components/Menu/Menu";
-import Spinner from "@/components/Spinner/Spinner";
+import SelectMenu from "@/components/Select/parts/SelectMenu";
 import T from "@/translations";
 
 export type ValueT = string | number | undefined;
@@ -139,10 +136,6 @@ function Select<Option extends SelectOption = SelectOption>(
 		"onHighlight",
 	);
 	const [open, setOpen] = createSignal(false);
-	const [debouncedValue, setDebouncedValue] = createSignal("");
-	//* typed text, so re-rendering the input doesn't put back the value from before the debounce
-	const searchValue = createMemo(() => props.search?.value ?? "");
-	const [searchDraft, setSearchDraft] = createSignal(searchValue);
 
 	// ----------------------------------------
 	// Memos
@@ -155,19 +148,19 @@ function Select<Option extends SelectOption = SelectOption>(
 		if (props.value === undefined || props.value === "") return undefined;
 		return props.options.find((option) => option.value === props.value);
 	});
-	const selectedLabel = createMemo(
-		() => selectedOption()?.label ?? placeholderText(),
-	);
+	//* A menu button needs its visible text in the name for voice control.
+	const accessibleName = createMemo(() => {
+		const label = props["aria-label"] ?? props.label;
+		const value = selectedOption()?.label ?? placeholderText();
+		return label && value && label !== value
+			? `${label}, ${value}`
+			: label || value || T()("common.select");
+	});
+	const canClear = () =>
+		props.clearable === true && props.value !== undefined && props.value !== "";
 
 	// ----------------------------------------
 	// Functions
-	const setSearchQuery = debounce((value: string) => {
-		setDebouncedValue(value);
-	}, 500);
-	const clearSearch = () => {
-		setSearchQuery.clear();
-		setDebouncedValue("");
-	};
 	const renderSelectedValue = () => {
 		const option = selectedOption();
 		if (option && props.renderValue) {
@@ -175,14 +168,14 @@ function Select<Option extends SelectOption = SelectOption>(
 				option,
 			});
 		}
-		if (selectedLabel()) {
-			return <span class="truncate">{selectedLabel()}</span>;
+		if (option) {
+			return <span class="truncate">{option.label}</span>;
 		}
 		if (props.placeholder === false) {
 			return <span class="truncate">&nbsp;</span>;
 		}
 
-		return <span class="text-body">{placeholderText()}</span>;
+		return <span class="truncate text-muted">{placeholderText()}</span>;
 	};
 
 	// ----------------------------------------
@@ -195,10 +188,6 @@ function Select<Option extends SelectOption = SelectOption>(
 			}
 		},
 	);
-
-	createEffect(debouncedValue, (value) => {
-		props.search?.onChange(value);
-	});
 
 	// ----------------------------------------
 	// Render
@@ -218,191 +207,110 @@ function Select<Option extends SelectOption = SelectOption>(
 				}}
 				gutter={5}
 			>
-				<Show when={props.label !== undefined || props.labelEnd !== undefined}>
-					<Field.Label start={props.labelStart} end={props.labelEnd}>
-						{props.label}
-					</Field.Label>
-				</Show>
-				<Menu.Trigger
-					data-select-trigger
-					id={props.id}
-					{...ariaProps}
-					class={classNames(
-						"focus-field overflow-hidden px-2.5 text-sm text-subtitle w-full justify-between disabled:cursor-not-allowed disabled:opacity-50 bg-input border border-border flex items-center rounded-md transition-colors",
-						{
-							"h-9": props.size !== "sm",
-							"h-8": props.size === "sm",
-							"border-danger": props.invalid,
-						},
-					)}
-					disabled={props.disabled}
-				>
-					<div class="flex min-w-0 flex-1 items-center text-left">
-						<Show
-							when={
-								props.shortcut &&
-								(props.shortcutDisplay === undefined ||
-									props.shortcutDisplay === "full")
-							}
-						>
-							<Kbd class="mr-1.5">{props.shortcut}</Kbd>
-						</Show>
-						{renderSelectedValue()}
-					</div>
-					<div class="ml-2 flex shrink-0 items-center gap-1">
-						<Show when={props.shortcut && props.shortcutDisplay === "compact"}>
-							<span
-								class="bg-background hidden px-1.5 py-1 rounded-md border border-border text-body md:inline-flex items-center justify-center"
-								title={props.shortcut}
+				<Field.Label start={props.labelStart} end={props.labelEnd}>
+					{props.label}
+				</Field.Label>
+				<div class="relative">
+					<Menu.Trigger
+						aria-haspopup={props.search ? "dialog" : "menu"}
+						data-select-trigger
+						id={props.id}
+						{...ariaProps}
+						{...fieldFeedback(props)}
+						aria-label={accessibleName()}
+						class={classNames(
+							"field-control flex items-center justify-between overflow-hidden px-2.5",
+							{
+								"h-9": props.size !== "sm",
+								"h-8": props.size === "sm",
+							},
+						)}
+						disabled={props.disabled}
+					>
+						<div class="flex min-w-0 flex-1 items-center text-start">
+							<Show
+								when={
+									props.shortcut &&
+									(props.shortcutDisplay === undefined ||
+										props.shortcutDisplay === "full")
+								}
 							>
-								<TbOutlineKeyboard size={12} aria-hidden="true" />
-							</span>
-						</Show>
-						<Show
-							when={
-								props.clearable === true &&
-								props.value !== undefined &&
-								props.value !== ""
-							}
+								<Kbd class="me-1.5">{props.shortcut}</Kbd>
+							</Show>
+							{renderSelectedValue()}
+						</div>
+						<div class="ms-2 flex shrink-0 items-center gap-1">
+							<Show
+								when={props.shortcut && props.shortcutDisplay === "compact"}
+							>
+								<span
+									class="bg-background hidden px-1.5 py-1 rounded-md border border-border text-body md:inline-flex items-center justify-center"
+									title={props.shortcut}
+								>
+									<TbOutlineKeyboard size={12} aria-hidden="true" />
+								</span>
+							</Show>
+							<TbOutlineChevronDown
+								size={14}
+								aria-hidden="true"
+								class={classNames("text-icon", { "ms-6": canClear() })}
+							/>
+						</div>
+					</Menu.Trigger>
+					<Show when={canClear()}>
+						<button
+							type="button"
+							class="focus-ring absolute end-7 top-1/2 flex size-6 -translate-y-1/2 items-center justify-center rounded text-icon transition-colors enabled:hover:bg-card-hover enabled:hover:text-icon-hover"
+							disabled={props.disabled}
+							aria-label={T()("common.clear")}
+							onClick={() => props.onChange(undefined)}
 						>
-							<button
-								type="button"
+							<TbOutlineX size={14} />
+						</button>
+					</Show>
+				</div>
+				<SelectMenu
+					id={props.id}
+					search={props.search}
+					empty={props.options.length === 0}
+				>
+					<For each={props.options}>
+						{(option) => (
+							<Menu.Item
+								textValue={option.label}
 								disabled={props.disabled}
-								class="pointer-events-auto h-5 w-5 flex items-center justify-center rounded-full text-muted hover:bg-danger hover:text-danger-foreground transition-colors focus-ring"
-								onClick={(e) => {
-									e.stopPropagation();
+								selected={props.value === option.value}
+								onHighlight={() => props.onHighlight?.(option)}
+								onSelect={() => {
 									if (props.disabled) {
 										return;
 									}
 
-									props.onChange(undefined);
+									props.onChange(option.value);
+									setOpen(false);
 								}}
 							>
-								<TbOutlineX size={14} class="text-current" />
-							</button>
-						</Show>
-						<TbOutlineArrowsSort size={14} class="text-subtitle ml-1" />
-					</div>
-				</Menu.Trigger>
-				<Menu.Content matchTriggerWidth compact class="z-70">
-					<Show when={props.search !== undefined}>
-						{/* sticks flush to the panel edge and above the rows, so options never scroll into view around or over it */}
-						{/* oxlint-disable-next-line jsx-a11y/no-static-element-interactions */}
-						<div
-							class="sticky -top-1.5 z-10 -mx-1.5 -mt-1.5 bg-popover p-1.5"
-							onKeyDown={(e) => {
-								e.stopPropagation();
-							}}
-						>
-							<div class="relative">
-								<input
-									type="text"
-									class="bg-input px-2 rounded-md w-full border border-border text-sm text-subtitle h-8 placeholder:text-muted focus-field"
-									placeholder={
-										props.search?.placeholder || T()("common.search")
-									}
-									value={searchDraft()}
-									onKeyDown={(e) => {
-										e.stopPropagation();
-									}}
-									onInput={(e) => {
-										setSearchDraft(e.currentTarget.value);
-										setSearchQuery(e.currentTarget.value);
-									}}
-								/>
-
-								<Switch>
-									<Match when={props.search?.loading}>
-										<div class="absolute right-2 top-0 bottom-0 flex items-center">
-											<Spinner size="sm" />
-										</div>
-									</Match>
-									<Match when={props.search?.value}>
-										<div class="absolute right-2 top-0 bottom-0 flex items-center">
-											<button
-												type="button"
-												class="pointer-events-auto h-5 w-5 flex items-center justify-center rounded-full mr-1 text-muted hover:bg-danger hover:text-danger-foreground transition-colors focus-ring"
-												onClick={clearSearch}
-												onKeyDown={(e) => {
-													if (
-														e.key === "Backspace" ||
-														e.key === "Delete" ||
-														e.key === "Enter" ||
-														e.key === " "
-													) {
-														clearSearch();
-													}
-												}}
-											>
-												<TbOutlineX size={14} />
-												<span class="sr-only">{T()("common.clear")}</span>
-											</button>
-										</div>
-									</Match>
-								</Switch>
-							</div>
-						</div>
-					</Show>
-					<Switch>
-						<Match when={props.options.length > 0}>
-							<For each={props.options}>
-								{(option) => (
-									<Menu.Item
-										textValue={option.label}
-										disabled={props.disabled}
-										selected={props.value === option.value}
-										onHighlight={() => props.onHighlight?.(option)}
-										onSelect={() => {
-											if (props.disabled) {
-												return;
-											}
-
-											props.onChange(option.value);
-											setDebouncedValue("");
-											setOpen(false);
-										}}
-										end={
-											props.value === option.value ? (
-												<TbOutlineCheck
-													size={14}
-													class="shrink-0 text-current"
-												/>
-											) : undefined
-										}
-									>
-										{props.renderOption ? (
-											props.renderOption({
-												option,
-												selected: props.value === option.value,
-											})
-										) : (
-											<Show when={option.description} fallback={option.label}>
-												{(description) => (
-													<span class="flex flex-col">
-														<span>{option.label}</span>
-														<span class="whitespace-normal text-xs text-muted">
-															{description()}
-														</span>
-													</span>
-												)}
-											</Show>
+								{props.renderOption ? (
+									props.renderOption({
+										option,
+										selected: props.value === option.value,
+									})
+								) : (
+									<Show when={option.description} fallback={option.label}>
+										{(description) => (
+											<span class="flex flex-col">
+												<span>{option.label}</span>
+												<span class="whitespace-normal text-xs text-muted">
+													{description()}
+												</span>
+											</span>
 										)}
-									</Menu.Item>
+									</Show>
 								)}
-							</For>
-						</Match>
-						<Match when={props.options.length === 0 && props.search?.value}>
-							<span class="text-body w-full block px-2 py-1 text-sm">
-								{T()("empty.states.search.no.results")}
-							</span>
-						</Match>
-						<Match when={props.options.length === 0}>
-							<span class="text-body w-full block px-2 py-1 text-sm">
-								{T()("empty.states.options")}
-							</span>
-						</Match>
-					</Switch>
-				</Menu.Content>
+							</Menu.Item>
+						)}
+					</For>
+				</SelectMenu>
 			</Menu.Root>
 			<Field.Error />
 			<Show when={props.description}>

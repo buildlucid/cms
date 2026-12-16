@@ -28,10 +28,14 @@ import { usePageTitle } from "@/hooks/usePageTitle/usePageTitle";
 import api from "@/services/api";
 import T from "@/translations";
 import { screenLabel } from "@/utils/agent-screen";
-import { isLockedForCreator } from "@/utils/requests";
+import {
+	getRequestState,
+	isLockedForCreator,
+	requestStates,
+} from "@/utils/requests";
 import { tabId } from "@/utils/tab-id";
 import { RequestActivity } from "./parts/RequestActivity";
-import { RequestCommentForm } from "./parts/RequestCommentForm";
+import { RequestContent } from "./parts/RequestContent";
 import { RequestDescription } from "./parts/RequestDescription";
 import { RequestDocumentCard } from "./parts/RequestDocumentCard";
 import { RequestHeaderActions } from "./parts/RequestHeaderActions";
@@ -141,13 +145,24 @@ const RequestPage: Component = () => {
 	return (
 		<PageLayout.Root>
 			<Show when={!requestQuery.isLoading} fallback={<RequestPageSkeleton />}>
-				<QueryBoundary class="grow" error={requestQuery.isLoadingError}>
+				<QueryBoundary
+					class="grow"
+					error={requestQuery.isLoadingError}
+					onRetry={() => void requestQuery.refetch()}
+				>
 					<Show when={request()}>
 						{(data) => (
 							<>
 								<PageLayout.Header
 									title={data().title}
-									description={T()("requests.single.description")}
+									description={T()("requests.single.description", {
+										status: completing()
+											? T()("requests.completing")
+											: requestStates[getRequestState(data())].label(),
+										documents: T()("requests.documents.count", {
+											count: data().documents.length,
+										}),
+									})}
 									actions={
 										<RequestHeaderActions
 											request={data()}
@@ -168,7 +183,7 @@ const RequestPage: Component = () => {
 								/>
 								<PageLayout.Body>
 									<div class="flex w-full grow flex-col content-xl:flex-row">
-										<div class="flex min-w-0 grow flex-col gap-10 px-4 pt-4 md:px-6 md:pt-6">
+										<RequestContent request={data()}>
 											<Show when={completing()}>
 												<RequestPublishing
 													request={data()}
@@ -231,19 +246,7 @@ const RequestPage: Component = () => {
 												request={data()}
 												collections={collections.data?.data ?? []}
 											/>
-											<div class="sticky bottom-(--page-layout-sticky-bottom) z-10 mt-auto pt-6 pb-4 md:pb-6">
-												<div
-													aria-hidden="true"
-													class="pointer-events-none absolute inset-x-0 top-0 bottom-0 bg-linear-to-t from-background via-background to-transparent"
-												/>
-												<RequestCommentForm
-													request={data()}
-													variant="floating"
-													placeholder={T()("requests.comment.placeholder")}
-													submitLabel={T()("requests.comment.submit")}
-												/>
-											</div>
-										</div>
+										</RequestContent>
 										<RequestSidebar
 											request={data()}
 											completing={completing()}

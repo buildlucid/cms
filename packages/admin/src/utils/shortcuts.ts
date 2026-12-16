@@ -20,6 +20,11 @@ export const shortcuts = {
 		label: "shortcuts.show",
 		group: "general",
 	},
+	searchList: {
+		hotkey: "/",
+		label: "listing.search.shortcut",
+		group: "general",
+	},
 	newEntry: {
 		hotkey: "Shift+T",
 		label: "shortcuts.new.entry",
@@ -38,6 +43,16 @@ export const shortcuts = {
 	toggleAgentPanel: {
 		hotkey: "Mod+J",
 		label: "shortcuts.agent.panel",
+		group: "general",
+	},
+	formattingToolbar: {
+		hotkey: "Alt+F10",
+		label: "shortcuts.formatting.toolbar",
+		group: "general",
+	},
+	focusToast: {
+		hotkey: "Alt+T",
+		label: "shortcuts.toast",
 		group: "general",
 	},
 	close: {

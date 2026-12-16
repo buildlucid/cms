@@ -3,8 +3,8 @@ import { type Component, createMemo, createSignal } from "solid-js";
 import CreateMenu, {
 	type CreateMenuAction,
 } from "@/components/CreateMenu/CreateMenu";
+import Listing from "@/components/Listing/Listing";
 import PageLayout from "@/components/PageLayout/PageLayout";
-import QueryToolbar from "@/components/QueryToolbar/QueryToolbar";
 import { RolesList } from "@/components/RolesList/RolesList";
 import UpsertRoleDrawer from "@/components/UpsertRoleDrawer/UpsertRoleDrawer";
 import { Permissions } from "@/constants/permissions";
@@ -52,7 +52,7 @@ const RolesPage: Component = () => {
 			? [
 					{
 						type: "button",
-						label: T()("permissions.roles.create"),
+						label: T()("roles.create.action"),
 						onClick: () => setOpenCreateRolePanel(true),
 					},
 				]
@@ -63,65 +63,58 @@ const RolesPage: Component = () => {
 	// Render
 	return (
 		<PageLayout.Root>
-			<PageLayout.Header
+			<Listing.Root
 				title={T()("routes.roles.title")}
 				description={T()("routes.roles.description")}
 				actions={<CreateMenu actions={createActions()} />}
+				queryState={searchParams}
+				onRefresh={() => {
+					queryClient.invalidateQueries({
+						queryKey: queryKeys.roles.list(),
+					});
+				}}
+				filterFields={[
+					{
+						label: T()("common.name"),
+						key: "name",
+						type: "text",
+					},
+					{
+						label: T()("common.description"),
+						key: "description",
+						type: "text",
+					},
+					{
+						label: T()("common.status"),
+						key: "locked",
+						type: "checkbox",
+						trueLabel: T()("common.status.locked"),
+						falseLabel: T()("common.status.unlocked"),
+					},
+					{
+						label: T()("common.created.at"),
+						key: "createdAt",
+						type: "datetime",
+					},
+					{
+						label: T()("common.updated.at"),
+						key: "updatedAt",
+						type: "datetime",
+					},
+				]}
+				sorts={[
+					{
+						label: T()("common.name"),
+						key: "name",
+					},
+					{
+						label: T()("common.created.at"),
+						key: "createdAt",
+					},
+				]}
 			>
-				<QueryToolbar
-					queryState={searchParams}
-					onRefresh={() => {
-						queryClient.invalidateQueries({
-							queryKey: queryKeys.roles.list(),
-						});
-					}}
-					filterSubject={T()("routes.roles.title")}
-					filterFields={[
-						{
-							label: T()("common.name"),
-							key: "name",
-							type: "text",
-						},
-						{
-							label: T()("common.description"),
-							key: "description",
-							type: "text",
-						},
-						{
-							label: T()("common.status"),
-							key: "locked",
-							type: "checkbox",
-							trueLabel: T()("common.status.locked"),
-							falseLabel: T()("common.status.unlocked"),
-						},
-						{
-							label: T()("common.created.at"),
-							key: "createdAt",
-							type: "datetime",
-						},
-						{
-							label: T()("common.updated.at"),
-							key: "updatedAt",
-							type: "datetime",
-						},
-					]}
-					sorts={[
-						{
-							label: T()("common.name"),
-							key: "name",
-						},
-						{
-							label: T()("common.created.at"),
-							key: "createdAt",
-						},
-					]}
-					perPage
-				/>
-			</PageLayout.Header>
-			<PageLayout.Body>
 				<RolesList
 					state={{
-						searchParams: searchParams,
 						setOpenCreateRolePanel: setOpenCreateRolePanel,
 					}}
 				/>
@@ -132,7 +125,7 @@ const RolesPage: Component = () => {
 						setOpen: setOpenCreateRolePanel,
 					}}
 				/>
-			</PageLayout.Body>
+			</Listing.Root>
 		</PageLayout.Root>
 	);
 };

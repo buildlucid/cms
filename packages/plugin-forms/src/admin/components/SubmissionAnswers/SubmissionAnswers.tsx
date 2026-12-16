@@ -1,4 +1,9 @@
-import { Button, Field } from "@lucidcms/admin/components";
+import {
+	Button,
+	DetailsList,
+	Field,
+	StateNote,
+} from "@lucidcms/admin/components";
 import {
 	useDocumentEditor,
 	useTranslation,
@@ -28,17 +33,6 @@ const SubmissionAnswers: SlotComponent<
 	const editor = useDocumentEditor();
 
 	// ----------------------------------
-	// Memos
-	const values = createMemo(() => readSubmissionValues(props.field.value));
-	const rows = createMemo(() =>
-		(values()?.fields ?? []).map((field) => ({
-			label: field.label,
-			answer: stringifyValue(values()?.data[field.key]),
-			files: (values()?.files ?? []).filter((file) => file.field === field.key),
-		})),
-	);
-
-	// ----------------------------------
 	// Mutations
 	const download = useMutation(() => ({
 		mutationFn: (file: SubmissionFile) =>
@@ -54,51 +48,57 @@ const SubmissionAnswers: SlotComponent<
 	}));
 
 	// ----------------------------------
+	// Memos
+	const answers = createMemo(() => {
+		const values = readSubmissionValues(props.field.value);
+		if (!values) return [];
+		return values.fields.map((field) => {
+			const answer = values.data[field.key];
+			const files = values.files.filter((file) => file.field === field.key);
+			return {
+				label: field.label,
+				wrap: true,
+				value: files.length ? (
+					<div class="flex flex-wrap gap-2">
+						<For each={files}>
+							{(file) => (
+								<Button
+									variant="outline"
+									size="sm"
+									aria-label={t("plugin.forms.answers.download", {
+										fileName: file.fileName,
+									})}
+									loading={
+										download.isPending &&
+										download.variables?.mediaId === file.mediaId
+									}
+									onClick={() => download.mutate(file)}
+								>
+									<TbOutlineDownload size={15} aria-hidden="true" />
+									<span class="min-w-0 text-start">{file.fileName}</span>
+								</Button>
+							)}
+						</For>
+					</div>
+				) : typeof answer === "boolean" ? (
+					t(answer ? "common.yes" : "common.no")
+				) : (
+					stringifyValue(answer)
+				),
+			};
+		});
+	});
+
+	// ----------------------------------
 	// Render
 	return (
 		<Field.Root field={props.field}>
 			<Field.Label />
 			<Show
-				when={rows().length > 0}
-				fallback={
-					<p class="text-sm text-muted">{t("plugin.forms.answers.none")}</p>
-				}
+				when={answers().length > 0}
+				fallback={<StateNote>{t("plugin.forms.answers.none")}</StateNote>}
 			>
-				<dl class="overflow-hidden rounded-md border border-border">
-					<For each={rows()}>
-						{(row) => (
-							<div class="grid grid-cols-1 gap-1 border-b border-border px-4 py-3 last:border-b-0 sm:grid-cols-3 sm:gap-4">
-								<dt class="text-sm font-medium text-subtitle">{row.label}</dt>
-								<dd class="min-w-0 whitespace-pre-wrap break-words text-sm text-body sm:col-span-2">
-									<Show when={row.files.length === 0}>
-										{row.answer || (
-											<span class="text-muted">
-												{t("plugin.forms.answers.empty")}
-											</span>
-										)}
-									</Show>
-									<For each={row.files}>
-										{(file) => (
-											<Button
-												variant="outline"
-												size="xs"
-												class="mr-2 mb-1"
-												loading={
-													download.isPending &&
-													download.variables?.mediaId === file.mediaId
-												}
-												onClick={() => download.mutate(file)}
-											>
-												<TbOutlineDownload size={14} class="mr-1.5" />
-												{file.fileName}
-											</Button>
-										)}
-									</For>
-								</dd>
-							</div>
-						)}
-					</For>
-				</dl>
+				<DetailsList items={answers()} variant="card" layout="columns" />
 			</Show>
 		</Field.Root>
 	);

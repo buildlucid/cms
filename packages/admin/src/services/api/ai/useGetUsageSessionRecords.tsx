@@ -1,7 +1,7 @@
-import { keepPreviousData } from "@tanstack/solid-query";
 import type { AiUsageRecord, AiUsageSessionType, ResponseBody } from "@types";
 import { type Accessor, createMemo } from "solid-js";
 import { useQuery } from "@/hooks/useQuery/useQuery";
+import { keepPreviousRows } from "@/services/queries/keep-previous-rows";
 import { queryKeys } from "@/services/query-keys";
 import type { QueryHook } from "@/types/utils";
 import request from "@/utils/request";
@@ -32,7 +32,7 @@ const useGetUsageSessionRecords = (
 				url: `/api/v1/ai/usage/sessions/${params.type()}/${encodeURIComponent(params.id() ?? "")}/records`,
 				query: queryParams(),
 			}),
-		placeholderData: keepPreviousData,
+		placeholderData: keepPreviousRows,
 		get enabled() {
 			return (
 				params.type() !== undefined &&

@@ -18,7 +18,7 @@ import api from "@/services/api";
 import T from "@/translations";
 import dateHelpers from "@/utils/date-helpers";
 import formatDuration from "@/utils/format-duration";
-import { jobStatusPills } from "@/utils/jobs";
+import { getJobStatusDetail, jobStatusPills } from "@/utils/jobs";
 import JobErrorCard from "./parts/JobErrorCard";
 
 const JsonPreview = lazy(() => import("@/components/JsonPreview/JsonPreview"));
@@ -114,6 +114,7 @@ const JobDetailsDrawer: Component<JobDetailsPanelProps> = (props) => {
 					<Show when={data()?.status}>
 						{(status) => (
 							<Pill
+								dot
 								variant={jobStatusPills[status()]}
 								size="xs"
 								class="shrink-0"
@@ -131,7 +132,7 @@ const JobDetailsDrawer: Component<JobDetailsPanelProps> = (props) => {
 					)}
 				</Show>
 			</Drawer.Header>
-			<Drawer.Body class="flex flex-col gap-3">
+			<Drawer.Body stack>
 				<Show when={showTabs()}>
 					<Drawer.Tabs
 						items={tabs()}
@@ -140,116 +141,111 @@ const JobDetailsDrawer: Component<JobDetailsPanelProps> = (props) => {
 					/>
 				</Show>
 				<Show when={activeTab() === "details"}>
-					<div>
-						<Show when={data()?.errorMessage}>
-							{(message) => (
-								<JobErrorCard
-									title={
-										data()?.status === "failed"
-											? T()("jobs.final.attempt.failed")
-											: T()("jobs.last.attempt.failed")
-									}
-									message={message()}
-									stack={data()?.errorStack ?? null}
-								/>
-							)}
-						</Show>
-						<SectionHeading title={T()("jobs.run")} level={3} />
-						<DetailsList
-							layout="columns"
-							class="mb-3 last:mb-0"
-							items={[
-								{
-									label: T()("jobs.trigger.type"),
-									value:
-										data()?.triggerType === "schedule"
-											? T()("common.schedule")
-											: T()("jobs.trigger.enqueue"),
-								},
-								{
-									label: T()("common.scheduled.for"),
-									value: dateHelpers.formatDate(data()?.scheduledFor),
-									show: !!data()?.scheduledFor,
-								},
-								{
-									label: T()("common.attempts"),
-									value: `${data()?.attempts ?? 0}/${data()?.maxAttempts ?? 0}`,
-								},
-								{
-									label: T()("common.duration"),
-									value: duration(),
-									show: duration() !== undefined,
-								},
-							]}
-						/>
-						<SectionHeading title={T()("jobs.timeline")} level={3} />
-						<DetailsList
-							layout="columns"
-							class="mb-3 last:mb-0"
-							items={[
-								{
-									label: T()("common.created.at"),
-									value: dateHelpers.formatDate(data()?.createdAt),
-								},
-								{
-									label: T()("common.available.at"),
-									value: dateHelpers.formatDate(data()?.availableAt),
-								},
-								{
-									label: T()("common.started.at"),
-									value: dateHelpers.formatDate(data()?.startedAt),
-									show: !!data()?.startedAt,
-								},
-								{
-									label: T()("common.completed.at"),
-									value: dateHelpers.formatDate(data()?.completedAt),
-									show: !!data()?.completedAt,
-								},
-								{
-									label: T()("common.failed.at"),
-									value: dateHelpers.formatDate(data()?.failedAt),
-									show: !!data()?.failedAt,
-								},
-								{
-									label: T()("common.canceled.at"),
-									value: dateHelpers.formatDate(data()?.canceledAt),
-									show: !!data()?.canceledAt,
-								},
-							]}
-						/>
-						<SectionHeading title={T()("common.queue")} level={3} />
-						<DetailsList
-							layout="columns"
-							class="mb-3 last:mb-0"
-							items={[
-								{
-									label: T()("queue.adapter"),
-									value: data()?.queueAdapterKey,
-								},
-								{
-									label: T()("jobs.dispatch.status"),
-									value: data()?.dispatchStatus,
-								},
-								{
-									label: T()("jobs.dispatch.attempts"),
-									value: data()?.dispatchAttempts ?? 0,
-									show: (data()?.dispatchAttempts ?? 0) > 0,
-								},
-								{
-									label: T()("jobs.dispatched.at"),
-									value: dateHelpers.formatDate(data()?.dispatchedAt),
-									show: !!data()?.dispatchedAt,
-								},
-								{
-									label: T()("jobs.dispatch.error"),
-									value: data()?.dispatchError,
-									show: !!data()?.dispatchError,
-									stacked: true,
-									wrap: true,
-								},
-							]}
-						/>
-					</div>
+					<Show when={data()?.errorMessage}>
+						{(message) => (
+							<JobErrorCard
+								title={
+									data()?.status === "failed"
+										? T()("jobs.final.attempt.failed")
+										: T()("jobs.last.attempt.failed")
+								}
+								message={message()}
+								stack={data()?.errorStack ?? null}
+							/>
+						)}
+					</Show>
+					<SectionHeading title={T()("jobs.run")} level={3} />
+					<DetailsList
+						layout="columns"
+						items={[
+							{
+								label: T()("jobs.trigger.type"),
+								value:
+									data()?.triggerType === "schedule"
+										? T()("common.schedule")
+										: T()("jobs.trigger.enqueue"),
+							},
+							{
+								label: T()("common.scheduled.for"),
+								value: dateHelpers.formatFullDate(data()?.scheduledFor),
+								show: !!data()?.scheduledFor,
+							},
+							{
+								label: T()("common.attempts"),
+								value: `${data()?.attempts ?? 0}/${data()?.maxAttempts ?? 0}`,
+							},
+							{
+								label: T()("common.duration"),
+								value: duration(),
+								show: duration() !== undefined,
+							},
+						]}
+					/>
+					<SectionHeading title={T()("jobs.timeline")} level={3} />
+					<DetailsList
+						layout="columns"
+						items={[
+							{
+								label: T()("common.created.at"),
+								value: dateHelpers.formatFullDate(data()?.createdAt),
+							},
+							{
+								label: T()("common.available.at"),
+								value: dateHelpers.formatFullDate(data()?.availableAt),
+							},
+							{
+								label: T()("common.started.at"),
+								value: dateHelpers.formatFullDate(data()?.startedAt),
+								show: !!data()?.startedAt,
+							},
+							{
+								label: T()("common.completed.at"),
+								value: dateHelpers.formatFullDate(data()?.completedAt),
+								show: !!data()?.completedAt,
+							},
+							{
+								label: T()("common.failed.at"),
+								value: dateHelpers.formatFullDate(data()?.failedAt),
+								show: !!data()?.failedAt,
+							},
+							{
+								label: T()("common.canceled.at"),
+								value: dateHelpers.formatFullDate(data()?.canceledAt),
+								show: !!data()?.canceledAt,
+							},
+						]}
+					/>
+					<SectionHeading title={T()("common.queue")} level={3} />
+					<DetailsList
+						layout="columns"
+						items={[
+							{
+								label: T()("queue.adapter"),
+								value: data()?.queueAdapterKey,
+							},
+							{
+								label: T()("jobs.dispatch.status"),
+								value: data() && T()(`common.status.${data()?.dispatchStatus}`),
+							},
+							{
+								label: T()("jobs.dispatch.attempts"),
+								value: data()?.dispatchAttempts ?? 0,
+								show: (data()?.dispatchAttempts ?? 0) > 0,
+							},
+							{
+								label: T()("jobs.dispatched.at"),
+								value: dateHelpers.formatFullDate(data()?.dispatchedAt),
+								show: !!data()?.dispatchedAt,
+							},
+							{
+								label: T()("jobs.dispatch.error"),
+								value: data()?.dispatchError,
+								show: !!data()?.dispatchError,
+								stacked: true,
+								wrap: true,
+							},
+						]}
+					/>
 				</Show>
 				<Show when={activeTab() === "input"}>
 					<Loading
@@ -265,25 +261,12 @@ const JobDetailsDrawer: Component<JobDetailsPanelProps> = (props) => {
 				<Show when={activeTab() === "schedule"}>
 					<DetailsList
 						layout="columns"
-						class="mb-6 last:mb-0"
 						items={[
 							{
 								label: T()("common.schedule"),
 								value: schedule()?.shortKey ?? data()?.scheduleKey,
 							},
-							{
-								label: T()("common.status"),
-								type: "pill",
-								value:
-									schedule()?.state === "paused"
-										? T()("common.status.paused")
-										: T()("common.status.active"),
-								pillVariant:
-									schedule()?.state === "paused"
-										? "warning-subtle"
-										: "success-subtle",
-								show: schedule() !== undefined,
-							},
+							getJobStatusDetail(schedule()?.state),
 							{
 								label: T()("jobs.schedules.expression"),
 								value: schedule()?.cron,
@@ -295,8 +278,8 @@ const JobDetailsDrawer: Component<JobDetailsPanelProps> = (props) => {
 								show: schedule() !== undefined,
 							},
 							{
-								label: T()("jobs.schedules.next.run"),
-								value: dateHelpers.formatDate(schedule()?.nextRunAt),
+								label: T()("jobs.schedules.next.run.local"),
+								value: dateHelpers.formatFullDate(schedule()?.nextRunAt),
 								show: schedule() !== undefined,
 							},
 						]}

@@ -1,5 +1,5 @@
 import classNames from "classnames";
-import { TbOutlineArrowsSort } from "solid-icons/tb";
+import { TbOutlineChevronDown } from "solid-icons/tb";
 import { type Component, createMemo, For } from "solid-js";
 import Menu from "@/components/Menu/Menu";
 import type { QueryStateResponse } from "@/hooks/useQueryState/useQueryState";
@@ -26,7 +26,9 @@ export interface PerPageSelectProps {
 const PerPageSelect: Component<PerPageSelectProps> = (props) => {
 	// ----------------------------------
 	// Memos
-	const options = createMemo(() => props.options || [10, 25, 50]);
+	const options = createMemo(() =>
+		props.options?.length ? props.options : [10, 25, 50],
+	);
 	const currentPerPage = createMemo(
 		() => props.queryState.pagination().perPage,
 	);
@@ -38,17 +40,16 @@ const PerPageSelect: Component<PerPageSelectProps> = (props) => {
 			<Menu.Trigger
 				data-per-page-select
 				disabled={props.disabled}
-				class={classNames(
-					"flex h-8 items-center gap-2 rounded-md border border-border bg-input px-2.5 text-sm text-subtitle hover:border-body/25 hover:bg-card-hover hover:text-title data-expanded:border-body/25 data-expanded:bg-card-hover disabled:cursor-not-allowed disabled:text-muted disabled:hover:bg-input disabled:hover:text-muted",
-					props.class,
-				)}
+				variant="outline"
+				size="sm"
+				class={classNames("shrink-0", props.class)}
 			>
 				<span>
 					{T()("common.per.page", {
 						count: currentPerPage(),
 					})}
 				</span>
-				<TbOutlineArrowsSort />
+				<TbOutlineChevronDown size={13} class="shrink-0 text-icon" />
 			</Menu.Trigger>
 			<Menu.Content>
 				<For each={options()}>

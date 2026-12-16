@@ -5,7 +5,6 @@ import { Permissions } from "@/constants/permissions";
 import type useRowTarget from "@/hooks/useRowTarget/useRowTarget";
 import userStore from "@/store/userStore/userStore";
 import T from "@/translations";
-import helpers from "@/utils/helpers";
 import UserIdentityCell from "./parts/UserIdentityCell";
 
 interface UserRowProps {
@@ -38,7 +37,9 @@ const UserTableRow: Component<UserRowProps> = (props) => {
 		return props.user.id === userStore.get.user?.id;
 	});
 	const username = createMemo(() => {
-		return currentUser() ? `${props.user.username} (you)` : props.user.username;
+		return currentUser()
+			? T()("users.current", { username: props.user.username })
+			: props.user.username;
 	});
 	const canManage = createMemo(() => {
 		return (
@@ -159,7 +160,7 @@ const UserTableRow: Component<UserRowProps> = (props) => {
 					sortOrder: 70,
 					actions: [
 						{
-							label: T()("actions.reset.password"),
+							label: T()("modals.users.password.reset.title"),
 							type: "button",
 							icon: "lock",
 							onClick: () => {
@@ -242,7 +243,9 @@ const UserTableRow: Component<UserRowProps> = (props) => {
 			<UserIdentityCell column="user" user={props.user} username={username()} />
 			<Table.Text
 				column="name"
-				text={helpers.formatUserName(props.user, "name") || "-"}
+				text={[props.user.firstName, props.user.lastName]
+					.filter(Boolean)
+					.join(" ")}
 			/>
 			<Table.Text
 				column="superAdmin"
@@ -254,6 +257,7 @@ const UserTableRow: Component<UserRowProps> = (props) => {
 			/>
 			<Table.Pill
 				column="isLocked"
+				dot
 				text={
 					props.user.isLocked
 						? T()("common.status.locked")
@@ -263,6 +267,7 @@ const UserTableRow: Component<UserRowProps> = (props) => {
 			/>
 			<Table.Pill
 				column="invitationAccepted"
+				dot
 				text={
 					props.user.invitationAccepted == null
 						? undefined
@@ -274,11 +279,12 @@ const UserTableRow: Component<UserRowProps> = (props) => {
 			/>
 			<Table.Pill
 				column="triggerPasswordReset"
+				dot
 				text={
 					props.user.triggerPasswordReset == null
 						? undefined
 						: props.user.triggerPasswordReset
-							? T()("auth.password.reset.required.title")
+							? T()("users.password.reset.status.required")
 							: T()("users.password.reset.status.not.required")
 				}
 				variant={"outline"}

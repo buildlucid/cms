@@ -9,8 +9,9 @@ import CreateMenu, {
 	type CreateMenuAction,
 } from "@/components/CreateMenu/CreateMenu";
 import CreateUserDrawer from "@/components/CreateUserDrawer/CreateUserDrawer";
+import Listing from "@/components/Listing/Listing";
 import PageLayout from "@/components/PageLayout/PageLayout";
-import QueryToolbar from "@/components/QueryToolbar/QueryToolbar";
+import ShowDeletedToggle from "@/components/ShowDeletedToggle/ShowDeletedToggle";
 import { UserList } from "@/components/UserList/UserList";
 import { Permissions, RoleReadRequirement } from "@/constants/permissions";
 import { usePageTitle } from "@/hooks/usePageTitle/usePageTitle";
@@ -104,7 +105,7 @@ const UsersPage: Component = () => {
 			? [
 					{
 						type: "button",
-						label: T()("users.add"),
+						label: T()("users.create.action"),
 						onClick: () => setOpenCreateUserPanel(true),
 					},
 				]
@@ -115,137 +116,136 @@ const UsersPage: Component = () => {
 	// Render
 	return (
 		<PageLayout.Root>
-			<PageLayout.Header
+			<Listing.Root
 				title={T()("routes.users.title")}
 				description={T()("routes.users.description")}
 				actions={<CreateMenu actions={createActions()} />}
+				toolbarActions={
+					<ShowDeletedToggle
+						variant="listing"
+						value={showingDeleted()}
+						onChange={setShowingDeleted}
+					/>
+				}
+				searchKey="username"
+				queryState={searchParams}
+				onRefresh={() => {
+					queryClient.invalidateQueries({
+						queryKey: queryKeys.users.list(),
+					});
+				}}
+				filterFields={[
+					{
+						label: T()("common.first.name"),
+						key: "firstName",
+						type: "text",
+					},
+					{
+						label: T()("common.last.name"),
+						key: "lastName",
+						type: "text",
+					},
+					{
+						label: T()("common.email"),
+						key: "email",
+						type: "text",
+					},
+					{
+						label: T()("common.username"),
+						key: "username",
+						type: "text",
+					},
+					{
+						label: T()("users.status.locked.label"),
+						key: "isLocked",
+						type: "checkbox",
+						trueLabel: T()("common.status.locked"),
+						falseLabel: T()("common.status.unlocked"),
+					},
+					...(canReadRoles()
+						? [
+								{
+									label: T()("common.role"),
+									key: "roleIds",
+									type: "select" as const,
+									options: roleOptions(),
+								},
+							]
+						: []),
+					{
+						label: T()("users.invitations.status.label"),
+						key: "invitationAccepted",
+						type: "checkbox",
+						trueLabel: T()("users.invitations.status.accepted"),
+						falseLabel: T()("common.status.pending"),
+					},
+					{
+						label: T()("users.password.reset.status.label"),
+						key: "triggerPasswordReset",
+						type: "checkbox",
+						trueLabel: T()("users.password.reset.status.required"),
+						falseLabel: T()("users.password.reset.status.not.required"),
+					},
+					...(userStore.get.user?.superAdmin
+						? [
+								{
+									label: T()("users.super.admin.label"),
+									key: "superAdmin",
+									type: "checkbox" as const,
+									trueLabel: T()("users.super.admin.title"),
+									falseLabel: T()("common.standard"),
+								},
+							]
+						: []),
+					{
+						label: T()("common.created.at"),
+						key: "createdAt",
+						type: "datetime",
+					},
+					{
+						label: T()("common.updated.at"),
+						key: "updatedAt",
+						type: "datetime",
+					},
+					...(showingDeleted()
+						? [
+								{
+									label: T()("common.deleted.by"),
+									key: "deletedBy",
+									type: "user" as const,
+								},
+							]
+						: []),
+				]}
+				sorts={[
+					{
+						label: T()("common.username"),
+						key: "username",
+					},
+					{
+						label: T()("common.first.name"),
+						key: "firstName",
+					},
+					{
+						label: T()("common.last.name"),
+						key: "lastName",
+					},
+					{
+						label: T()("common.email"),
+						key: "email",
+					},
+					{
+						label: T()("users.status.locked.label"),
+						key: "isLocked",
+					},
+					{
+						label: T()("common.created.at"),
+						key: "createdAt",
+					},
+				]}
 			>
-				<QueryToolbar
-					queryState={searchParams}
-					showDeleted={showingDeleted()}
-					onShowDeletedChange={setShowingDeleted}
-					onRefresh={() => {
-						queryClient.invalidateQueries({
-							queryKey: queryKeys.users.list(),
-						});
-					}}
-					filterSubject={T()("routes.users.title")}
-					filterFields={[
-						{
-							label: T()("common.first.name"),
-							key: "firstName",
-							type: "text",
-						},
-						{
-							label: T()("common.last.name"),
-							key: "lastName",
-							type: "text",
-						},
-						{
-							label: T()("common.email"),
-							key: "email",
-							type: "text",
-						},
-						{
-							label: T()("common.username"),
-							key: "username",
-							type: "text",
-						},
-						{
-							label: T()("users.status.locked.label"),
-							key: "isLocked",
-							type: "checkbox",
-							trueLabel: T()("common.status.locked"),
-							falseLabel: T()("common.status.unlocked"),
-						},
-						...(canReadRoles()
-							? [
-									{
-										label: T()("common.role"),
-										key: "roleIds",
-										type: "select" as const,
-										options: roleOptions(),
-									},
-								]
-							: []),
-						{
-							label: T()("users.invitations.status.label"),
-							key: "invitationAccepted",
-							type: "checkbox",
-							trueLabel: T()("users.invitations.status.accepted"),
-							falseLabel: T()("common.status.pending"),
-						},
-						{
-							label: T()("users.password.reset.status.label"),
-							key: "triggerPasswordReset",
-							type: "checkbox",
-							trueLabel: T()("auth.password.reset.required.title"),
-							falseLabel: T()("users.password.reset.status.not.required"),
-						},
-						...(userStore.get.user?.superAdmin
-							? [
-									{
-										label: T()("users.super.admin.label"),
-										key: "superAdmin",
-										type: "checkbox" as const,
-										trueLabel: T()("users.super.admin.title"),
-										falseLabel: T()("common.standard"),
-									},
-								]
-							: []),
-						{
-							label: T()("common.created.at"),
-							key: "createdAt",
-							type: "datetime",
-						},
-						{
-							label: T()("common.updated.at"),
-							key: "updatedAt",
-							type: "datetime",
-						},
-						...(showingDeleted()
-							? [
-									{
-										label: T()("common.deleted.by"),
-										key: "deletedBy",
-										type: "user" as const,
-									},
-								]
-							: []),
-					]}
-					sorts={[
-						{
-							label: T()("common.username"),
-							key: "username",
-						},
-						{
-							label: T()("common.first.name"),
-							key: "firstName",
-						},
-						{
-							label: T()("common.last.name"),
-							key: "lastName",
-						},
-						{
-							label: T()("common.email"),
-							key: "email",
-						},
-						{
-							label: T()("users.status.locked.label"),
-							key: "isLocked",
-						},
-						{
-							label: T()("common.created.at"),
-							key: "createdAt",
-						},
-					]}
-					perPage
-				/>
-			</PageLayout.Header>
-			<PageLayout.Body>
 				<UserList
 					state={{
-						searchParams: searchParams,
 						setOpenCreateUserPanel: setOpenCreateUserPanel,
 						showingDeleted: showingDeleted,
 					}}
@@ -256,7 +256,7 @@ const UsersPage: Component = () => {
 						setOpen: setOpenCreateUserPanel,
 					}}
 				/>
-			</PageLayout.Body>
+			</Listing.Root>
 		</PageLayout.Root>
 	);
 };

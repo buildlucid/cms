@@ -4,6 +4,7 @@ import { type Component, createMemo, For, Show } from "solid-js";
 import AgentRunStatus from "@/components/AgentRunStatus/AgentRunStatus";
 import AgentSidebarCard from "@/components/AgentSidebarCard/AgentSidebarCard";
 import Button from "@/components/Button/Button";
+import DetailsList from "@/components/DetailsList/DetailsList";
 import Pill from "@/components/Pill/Pill";
 import api from "@/services/api";
 import T, { translateAdminCopy } from "@/translations";
@@ -12,7 +13,6 @@ import { markdownPreview } from "@/utils/agent-markdown";
 import { routineEventLabels } from "@/utils/agent-routine-events";
 import { describeSchedule } from "@/utils/agent-schedule";
 import dateHelpers from "@/utils/date-helpers";
-import AgentCardDetail from "./AgentCardDetail";
 
 const recentRuns = 5;
 
@@ -61,60 +61,67 @@ const AgentRoutineCard: Component<{
 						: T()("agent.routine.edit")}
 				</Button>
 			</div>
-			<dl class="flex flex-col gap-2.5 border-t border-border pt-4 text-xs">
-				<Show when={props.routine.schedule}>
-					{(schedule) => (
-						<AgentCardDetail label={T()("common.schedule")}>
-							{describeSchedule(schedule().cron)}
-						</AgentCardDetail>
-					)}
-				</Show>
-				<Show when={events()}>
-					{(labels) => (
-						<AgentCardDetail label={T()("agent.routine.events.title")}>
-							<span class="truncate" title={labels()}>
-								{labels()}
-							</span>
-						</AgentCardDetail>
-					)}
-				</Show>
-				{/* show paused status even without a schedule */}
-				<Show when={pause().paused || props.routine.schedule}>
-					<AgentCardDetail label={T()("agent.routine.next.run")}>
-						<Show
-							when={!pause().paused && props.routine.nextRunAt}
-							fallback={
-								<Pill
-									size="xs"
-									variant="warning-subtle"
-									tooltip={pause().reason}
-								>
-									{T()("agent.routine.paused")}
-								</Pill>
-							}
-						>
-							{(next) => (
-								<time
-									datetime={next()}
-									title={dateHelpers.formatFullDate(next(), {
-										includeTime: true,
-									})}
-								>
-									{dateHelpers.formatTimestamp(next())}
-								</time>
-							)}
-						</Show>
-					</AgentCardDetail>
-				</Show>
-			</dl>
+			<Show when={props.routine.schedule || events() || pause().paused}>
+				<div class="border-t border-border pt-4">
+					<DetailsList
+						layout="columns"
+						padding="sm"
+						items={[
+							{
+								label: T()("common.schedule"),
+								show: !!props.routine.schedule,
+								value: (
+									<Show when={props.routine.schedule}>
+										{(schedule) => describeSchedule(schedule().cron)}
+									</Show>
+								),
+							},
+							{
+								label: T()("agent.routine.events.label"),
+								show: !!events(),
+								value: events(),
+							},
+							{
+								label: T()("agent.routine.next.run"),
+								show: !!pause().paused || !!props.routine.schedule,
+								value: (
+									<Show
+										when={!pause().paused && props.routine.nextRunAt}
+										fallback={
+											<Pill
+												size="xs"
+												variant="warning-subtle"
+												tooltip={pause().reason}
+											>
+												{T()("agent.routine.paused")}
+											</Pill>
+										}
+									>
+										{(next) => (
+											<time
+												datetime={next()}
+												title={dateHelpers.formatFullDate(next(), {
+													includeTime: true,
+												})}
+											>
+												{dateHelpers.formatTimestamp(next())}
+											</time>
+										)}
+									</Show>
+								),
+							},
+						]}
+					/>
+				</div>
+			</Show>
 			<Show when={chatRuns().length}>
 				<section
 					aria-labelledby="agent-routine-card-runs"
 					class="flex flex-col gap-2 border-t border-border pt-4"
 				>
-					<h4 id="agent-routine-card-runs" class="text-xs text-muted">
+					<h3 id="agent-routine-card-runs" class="text-xs text-muted">
 						{T()("agent.routine.chat.runs")}
-					</h4>
+					</h3>
 					<ul class="flex flex-col gap-0.5">
 						<For each={chatRuns()}>
 							{(run) => (
@@ -125,7 +132,7 @@ const AgentRoutineCard: Component<{
 										onClick={() => props.onSelectRun(run.id)}
 									>
 										<span
-											class="flex h-9 w-7 shrink-0 items-center justify-center rounded-sm border border-border text-muted"
+											class="flex h-9 w-7 shrink-0 items-center justify-center rounded-sm border border-border text-icon"
 											aria-hidden="true"
 										>
 											<TbOutlineRepeat size={10} />

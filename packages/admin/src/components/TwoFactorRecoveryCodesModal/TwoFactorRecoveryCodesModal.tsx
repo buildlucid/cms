@@ -81,9 +81,6 @@ const TwoFactorRecoveryCodesModal: Component<
 							<Modal.Actions>
 								<ConfirmActionButton
 									onConfirm={() => props.state.setOpen(false)}
-									confirmationText={T()(
-										"common.confirmations.click.again.to.close",
-									)}
 								>
 									{T()("auth.two.factor.recovery.codes.saved")}
 								</ConfirmActionButton>

@@ -59,15 +59,15 @@ const CompletedGeneration: Component<{
 					id={`ai-media-generation-summary-${props.generation.id}`}
 					settings={props.generation.settings}
 				/>
-				<div class="min-w-0 rounded-lg border border-border bg-background p-3">
-					<DetailsList
-						variant="plain"
-						items={generationDetails(
-							props.generation.settings,
-							props.generation.result,
-						)}
-					/>
-				</div>
+				<DetailsList
+					variant="card"
+					padding="sm"
+					layout="columns"
+					items={generationDetails(
+						props.generation.settings,
+						props.generation.result,
+					)}
+				/>
 				<div class="flex min-w-0 flex-wrap gap-2">
 					<Show when={props.onUseAsSource}>
 						{(useAsSource) => (
@@ -75,7 +75,6 @@ const CompletedGeneration: Component<{
 								type="button"
 								variant="secondary"
 								size="sm"
-								class="gap-2"
 								onClick={() => useAsSource()()}
 							>
 								<TbOutlinePhoto size={12} aria-hidden="true" />
@@ -87,7 +86,6 @@ const CompletedGeneration: Component<{
 						type="button"
 						variant="outline"
 						size="sm"
-						class="gap-2"
 						disabled={props.loading}
 						onClick={() => props.onRetry()}
 					>

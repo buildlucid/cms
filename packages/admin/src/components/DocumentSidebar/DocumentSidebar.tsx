@@ -10,6 +10,7 @@ import DocumentSidebarSlots from "@/components/DocumentSidebarSlots/DocumentSide
 import type { UseDocumentMutations } from "@/hooks/useDocumentMutations/useDocumentMutations";
 import { DocumentDetails } from "./parts/DocumentDetails";
 import { DocumentRequests } from "./parts/DocumentRequests";
+import { Publishing } from "./parts/Publishing";
 import { Workflow } from "./parts/Workflow";
 
 export const DocumentSidebar: Component<{
@@ -17,25 +18,30 @@ export const DocumentSidebar: Component<{
 	collectionKey: Accessor<string>;
 	document: Accessor<InternalCollectionDocument | undefined>;
 	refs: Accessor<Refs | undefined>;
-	autoSaveMetadata?: Accessor<DocumentVersionUpdateResponse | null>;
+	autoSaveMetadata: Accessor<DocumentVersionUpdateResponse | null>;
 	documentId: Accessor<number | undefined>;
 	/** Whether the workflow stage and assignees can't change, eg. for people who can't edit this version. */
 	disabled: Accessor<boolean>;
 	mutations: UseDocumentMutations;
 	requestContext?: boolean;
-	/** Places it, eg. as a column beside the fields. */
-	class?: string;
+	onCompare?: (key: string) => void;
 	/** `lg` matches the fields' padding, for when it shows in their place. Defaults to `md`. */
 	padding?: "md" | "lg";
 }> = (props) => {
 	// ----------------------------------
+	// Memos
+	const latestContentId = () => {
+		const metadata = props.autoSaveMetadata();
+		return metadata?.versionType === "latest" ? metadata.contentId : undefined;
+	};
+
+	// ----------------------------------
 	// Render
 	return (
-		<aside
+		<div
 			class={classNames(
-				"flex flex-col gap-5 p-4 [&>:empty]:hidden [&>:not(:empty)~:not(:empty)]:border-t [&>:not(:empty)~:not(:empty)]:border-border [&>:not(:empty)~:not(:empty)]:pt-5",
-				props.padding === "lg" ? "md:p-6" : "md:p-5",
-				props.class,
+				"flex min-w-0 flex-col *:min-w-0 *:px-4 *:py-4 [&>:empty]:hidden [&>:not(:empty)~:not(:empty)]:border-t [&>:not(:empty)~:not(:empty)]:border-line",
+				props.padding === "lg" ? "md:*:px-6" : "md:*:px-5",
 			)}
 		>
 			<DocumentSidebarSlots
@@ -50,6 +56,17 @@ export const DocumentSidebar: Component<{
 					documentId={props.documentId}
 					disabled={props.disabled}
 					mutations={props.mutations}
+				/>
+			</DocumentSidebarSlots>
+			<DocumentSidebarSlots
+				section="publishing"
+				collectionKey={props.collectionKey()}
+			>
+				<Publishing
+					collection={props.collection()}
+					document={props.document()}
+					latestContentId={latestContentId()}
+					onCompare={props.onCompare}
 				/>
 			</DocumentSidebarSlots>
 			<DocumentSidebarSlots
@@ -75,6 +92,6 @@ export const DocumentSidebar: Component<{
 					documentId={props.documentId}
 				/>
 			</DocumentSidebarSlots>
-		</aside>
+		</div>
 	);
 };

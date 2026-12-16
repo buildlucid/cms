@@ -12,6 +12,7 @@ import {
 	TbOutlineCloudUpload,
 	TbOutlineProgress,
 	TbOutlinePuzzle,
+	TbOutlineSortDescending,
 	TbOutlineUser,
 	TbOutlineUserCheck,
 } from "solid-icons/tb";
@@ -31,15 +32,15 @@ import DocumentTableRow from "@/components/DocumentTableRow/DocumentTableRow";
 import DuplicateDocumentModal from "@/components/DuplicateDocumentModal/DuplicateDocumentModal";
 import EmptyState from "@/components/EmptyState/EmptyState";
 import ExportModal from "@/components/ExportModal/ExportModal";
-import Pagination from "@/components/Pagination/Pagination";
+import Listing, { useListing } from "@/components/Listing/Listing";
+import Menu from "@/components/Menu/Menu";
 import QueryBoundary from "@/components/QueryBoundary/QueryBoundary";
 import RestoreDocumentModal from "@/components/RestoreDocumentModal/RestoreDocumentModal";
-import Table, { type TableSelectActionItem } from "@/components/Table/Table";
+import type { TableSelectActionItem } from "@/components/Table/Table";
 import TranslateModal from "@/components/TranslateModal/TranslateModal";
 import { Permissions } from "@/constants/permissions";
 import { matchSlots } from "@/extensions/match-slots";
 import { useAgentSession } from "@/hooks/useAgentSession/useAgentSession";
-import type { QueryStateResponse } from "@/hooks/useQueryState/useQueryState";
 import useRowTarget from "@/hooks/useRowTarget/useRowTarget";
 import useScopedListState from "@/hooks/useScopedListState/useScopedListState";
 import { useTableSelection } from "@/hooks/useTableSelection/useTableSelection";
@@ -48,7 +49,7 @@ import { queryKeys } from "@/services/query-keys";
 import contentLocaleStore from "@/store/contentLocaleStore/contentLocaleStore";
 import siteStore from "@/store/siteStore/siteStore";
 import userStore from "@/store/userStore/userStore";
-import T from "@/translations";
+import T, { getRequestInterfaceLocale } from "@/translations";
 import type { CollectionLeafFieldConfig } from "@/types/collection-config";
 import type { AgentReferenceItem } from "@/utils/agent-references";
 import {
@@ -67,13 +68,13 @@ import spawnToast from "@/utils/spawn-toast";
 import { useDocumentOrderSave } from "./hooks/useDocumentOrderSave";
 
 export const DocumentsList: Component<{
+	onEnterOrderMode: () => void;
 	state: {
 		collection?: Collection;
 		relationCollections?: Accessor<Collection[]>;
 		isLoading: boolean;
 		listing: Accessor<CollectionLeafFieldConfig[]>;
 		collectionIsSuccess: Accessor<boolean>;
-		searchParams: QueryStateResponse;
 		showingDeleted: Accessor<boolean>;
 		/** Whether the pending filter lists requested documents, which only exist as their create request's proposal. */
 		showingRequests: Accessor<boolean>;
@@ -82,6 +83,7 @@ export const DocumentsList: Component<{
 }> = (props) => {
 	// ----------------------------------
 	// State & Hooks
+	const listing = useListing();
 	const navigate = useNavigate();
 	const params = useParams<{ collectionKey: string }>();
 	const queryClient = useQueryClient();
@@ -138,7 +140,7 @@ export const DocumentsList: Component<{
 				value: entry.column.label,
 				fallback: entry.key,
 			}),
-			icon: <TbOutlinePuzzle />,
+			icon: TbOutlinePuzzle,
 			sortable: false,
 		})),
 	);
@@ -163,13 +165,13 @@ export const DocumentsList: Component<{
 					{
 						label: T()("documents.workflow.stage"),
 						key: "workflowStage",
-						icon: <TbOutlineProgress />,
+						icon: TbOutlineProgress,
 					},
 					{
 						label: T()("documents.workflow.assigned.to"),
 						key: "workflowAssignee",
-						icon: <TbOutlineUserCheck />,
-						minWidth: 200,
+						icon: TbOutlineUserCheck,
+						minWidth: 130,
 					},
 				]
 			: [],
@@ -183,15 +185,15 @@ export const DocumentsList: Component<{
 						fallback: environment.key,
 					}) || environment.key,
 				key: `envStatus.${environment.key}`,
-				icon: <TbOutlineCloudUpload />,
-				minWidth: 140,
+				icon: TbOutlineCloudUpload,
+				minWidth: 125,
 				sortable: false,
 			}),
 		),
 	);
 	const documentQueryEnabled = createMemo(
 		() =>
-			props.state.searchParams.ready() === true &&
+			listing.queryState.ready() === true &&
 			props.state.collectionIsSuccess() === true,
 	);
 	const collectionPermissions = createMemo(
@@ -305,15 +307,6 @@ export const DocumentsList: Component<{
 		}
 		return actions;
 	});
-	//* reorder only after order mode pins the list to manual order
-	const rowsAreReorderable = createMemo(
-		() =>
-			props.state.orderMode() &&
-			props.state.collection?.orderable === true &&
-			props.state.showingDeleted() === false &&
-			props.state.searchParams.sorts().get("order") === "asc" &&
-			canUpdateDocuments(),
-	);
 	const collectionName = createMemo(() =>
 		helpers.getLocaleValue({
 			value: props.state.collection?.details.labels.plural,
@@ -323,19 +316,13 @@ export const DocumentsList: Component<{
 		() =>
 			helpers.getLocaleValue({
 				value: props.state.collection?.details.labels.singular,
-			}) || T()("common.collection"),
+			}) || T()("common.document"),
 	);
-	const actionCollectionSingularName = createMemo(() =>
-		helpers.getLocaleValue({
-			value: props.state.collection?.details.labels.singular,
-		}),
-	);
-	const getActionLabel = (action: string) => {
-		const collectionSingle = actionCollectionSingularName();
-		if (!collectionSingle) return action;
-
-		return T()("actions.with.collection", { action, collectionSingle });
-	};
+	const getActionLabel = (action: string) =>
+		T()("actions.with.collection", {
+			action,
+			collectionSingle: collectionSingularName(),
+		});
 	const isDeletedFilter = createMemo(() =>
 		props.state.showingDeleted() ? 1 : 0,
 	);
@@ -361,8 +348,8 @@ export const DocumentsList: Component<{
 				collectionMultiple: collectionName(),
 			}),
 			description: T()("empty.states.documents.description", {
-				collectionMultiple: collectionName().toLowerCase(),
-				collectionSingle: collectionSingularName().toLowerCase(),
+				collectionMultiple: collectionName(),
+				collectionSingle: collectionSingularName(),
 			}),
 			button:
 				createAction() === "request"
@@ -387,7 +374,7 @@ export const DocumentsList: Component<{
 	// Queries
 	const documents = api.documents.useGetMultiple({
 		queryParams: {
-			queryString: props.state.searchParams.queryString,
+			queryString: listing.queryState.queryString,
 			location: {
 				collectionKey: collectionKey,
 				versionType: "latest",
@@ -405,15 +392,28 @@ export const DocumentsList: Component<{
 		enabled: () => documentQueryEnabled(),
 	});
 	const documentsList = useScopedListState(documents, collectionKey);
+	//* Reordering uses neighbors on this page, even when the collection has more results.
+	const canReorder = createMemo(
+		() =>
+			props.state.collection?.orderable === true &&
+			canUpdateDocuments() &&
+			!props.state.showingDeleted() &&
+			!props.state.showingRequests() &&
+			!documents.isPlaceholderData &&
+			(documents.data?.data.length ?? 0) > 1,
+	);
+	const rowsAreReorderable = createMemo(
+		() =>
+			canReorder() &&
+			props.state.orderMode() &&
+			listing.queryState.sorts().get("order") === "asc",
+	);
 
 	// ----------------------------------
 	// Mutations
-	const deleteMultiple = api.documents.useDeleteMultiple({
-		getCollectionName: collectionSingularName,
-	});
-	const deleteMultiplePermanently = api.documents.useDeleteMultiplePermanently({
-		getCollectionName: collectionSingularName,
-	});
+	const deleteMultiple = api.documents.useDeleteMultiple();
+	const deleteMultiplePermanently =
+		api.documents.useDeleteMultiplePermanently();
 	const restoreDocuments = api.documents.useRestore();
 	const updateDocumentOrder = api.documents.useUpdateOrder({
 		silent: true,
@@ -471,14 +471,24 @@ export const DocumentsList: Component<{
 		const visibleIds = rows.map((row) => row.id).join(",");
 		queryClient.setQueriesData<
 			ResponseBody<InternalCollectionDocument[], Refs>
-		>({ queryKey: queryKeys.documents.all() }, (old) => {
-			if (!old?.data) return old;
-			if (old.data.map((row) => row.id).join(",") !== visibleIds) return old;
-			return {
-				...old,
-				data: reordered,
-			};
-		});
+		>(
+			{
+				queryKey: queryKeys.documents.list(
+					collectionKey(),
+					"latest",
+					{ queryString: listing.queryState.queryString() },
+					getRequestInterfaceLocale(),
+				),
+			},
+			(old) => {
+				if (!old?.data) return old;
+				if (old.data.map((row) => row.id).join(",") !== visibleIds) return old;
+				return {
+					...old,
+					data: reordered,
+				};
+			},
+		);
 
 		documentOrderSave.queue({
 			collectionKey: collectionKey(),
@@ -536,8 +546,9 @@ export const DocumentsList: Component<{
 		<>
 			<QueryBoundary
 				error={documents.isLoadingError}
+				onRetry={() => documents.refetch()}
 				empty={documents.data?.data.length === 0}
-				queryState={props.state.searchParams}
+				queryState={listing.queryState}
 				emptyFallback={
 					<EmptyState
 						title={noEntriesCopy()?.title}
@@ -553,12 +564,22 @@ export const DocumentsList: Component<{
 				}
 				class="flex-1 h-full"
 			>
-				<Table.Root
+				<Listing.Table
 					id={`documents.list.${props.state.collection?.key}`}
 					rowCount={documents.data?.data.length || 0}
 					data={documents.data?.data}
 					selection={selection}
-					queryState={props.state.searchParams}
+					sortable={!props.state.orderMode()}
+					menuItems={
+						canReorder() && !props.state.orderMode() ? (
+							<Menu.Item
+								icon={<TbOutlineSortDescending size={15} />}
+								onSelect={props.onEnterOrderMode}
+							>
+								{T()("documents.order.mode.action")}
+							</Menu.Item>
+						) : undefined
+					}
 					columns={[
 						...getTableHeadColumns(),
 						...getCustomHeadColumns(),
@@ -567,19 +588,19 @@ export const DocumentsList: Component<{
 						{
 							label: T()("common.created.by"),
 							key: "createdBy",
-							icon: <TbOutlineUser />,
-							minWidth: 180,
+							icon: TbOutlineUser,
+							minWidth: 155,
 						},
 						{
 							label: T()("common.updated.by"),
 							key: "updatedBy",
-							icon: <TbOutlineUser />,
-							minWidth: 180,
+							icon: TbOutlineUser,
+							minWidth: 155,
 						},
 						{
 							label: T()("common.updated.at"),
 							key: "updatedAt",
-							icon: <TbOutlineCalendar />,
+							icon: TbOutlineCalendar,
 							//* lock sorting while editing manual order
 							sortable: !props.state.orderMode(),
 						},
@@ -806,7 +827,9 @@ export const DocumentsList: Component<{
 										sortOrder: 70,
 									},
 									{
-										label: getActionLabel(T()("actions.delete.permanently")),
+										label: T()("actions.delete.permanently.dynamic", {
+											name: collectionSingularName(),
+										}),
 										type: "button",
 										icon: "trash",
 										onClick: () => {
@@ -827,9 +850,10 @@ export const DocumentsList: Component<{
 							/>
 						)}
 					</For>
-				</Table.Root>
+				</Listing.Table>
 				<DeleteDocumentModal
 					id={rowTarget.getTargetId}
+					onSuccess={(id) => selection.clear([id])}
 					state={{
 						open: rowTarget.getTriggers().delete,
 						setOpen: (state: boolean) => {
@@ -888,6 +912,7 @@ export const DocumentsList: Component<{
 				/>
 				<RestoreDocumentModal
 					id={rowTarget.getTargetId}
+					onSuccess={selection.clear}
 					collection={props.state.collection}
 					state={{
 						open: rowTarget.getTriggers().restore,
@@ -898,6 +923,7 @@ export const DocumentsList: Component<{
 				/>
 				<DeleteDocumentPermanentlyModal
 					id={rowTarget.getTargetId}
+					onSuccess={(id) => selection.clear([id])}
 					collection={props.state.collection as Collection}
 					state={{
 						open: rowTarget.getTriggers().deletePermanently,
@@ -907,11 +933,9 @@ export const DocumentsList: Component<{
 					}}
 				/>
 			</QueryBoundary>
-			<Pagination
-				queryState={props.state.searchParams}
+			<Listing.Footer
 				pagination={documents.data?.pagination}
 				loading={documentsList.loading()}
-				padding="md"
 			/>
 		</>
 	);

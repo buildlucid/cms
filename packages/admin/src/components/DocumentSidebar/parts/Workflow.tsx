@@ -19,6 +19,7 @@ import {
 import DocumentSidebarSection from "@/components/DocumentSidebarSection/DocumentSidebarSection";
 import Select from "@/components/Select/Select";
 import SelectMultiple from "@/components/SelectMultiple/SelectMultiple";
+import Spinner from "@/components/Spinner/Spinner";
 import UserSelectOption from "@/components/UserSelectOption/UserSelectOption";
 import type { UseDocumentMutations } from "@/hooks/useDocumentMutations/useDocumentMutations";
 import api from "@/services/api";
@@ -218,13 +219,14 @@ export const Workflow: Component<{
 		>
 			<DocumentSidebarSection
 				title={T()("common.workflow")}
-				icon={<TbOutlineSitemap size={12} />}
+				icon={
+					<Show when={updatePending()} fallback={<TbOutlineSitemap />}>
+						<Spinner size="sm" />
+					</Show>
+				}
 				preferenceKey="pageBuilder.sidebar.workflow"
 			>
-				<div class="relative space-y-3">
-					<Show when={updatePending()}>
-						<span class="loading-overlay rounded-md" aria-hidden="true" />
-					</Show>
+				<div class="space-y-3" aria-busy={updatePending() ? "true" : undefined}>
 					<Select
 						id="document-workflow-stage"
 						name="document-workflow-stage"
@@ -253,7 +255,9 @@ export const Workflow: Component<{
 						onChange={handleAssigneesChange}
 						options={assigneeOptions()}
 						label={T()("documents.workflow.assignees")}
-						disabled={fieldsDisabled()}
+						placeholder={T()("documents.workflow.assignees.placeholder")}
+						disabled={props.disabled()}
+						loading={updatePending()}
 						variant="list"
 						renderValue={(props) => (
 							<UserSelectOption

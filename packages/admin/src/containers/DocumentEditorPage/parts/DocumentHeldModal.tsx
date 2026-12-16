@@ -1,7 +1,6 @@
 import type { DocumentEditors } from "@types";
 import type { Component } from "solid-js";
 import Button from "@/components/Button/Button";
-import ErrorMessage from "@/components/ErrorMessage/ErrorMessage";
 import Modal from "@/components/Modal/Modal";
 import T from "@/translations";
 import helpers from "@/utils/helpers";
@@ -42,8 +41,7 @@ const DocumentHeldModal: Component<{
 							})}
 				</Modal.Description>
 			</Modal.Header>
-			<Modal.Footer>
-				<ErrorMessage theme="basic" message={props.error} />
+			<Modal.Footer error={props.error}>
 				<Modal.Actions>
 					<Button
 						variant="outline"

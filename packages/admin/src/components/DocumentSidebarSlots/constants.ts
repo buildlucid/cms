@@ -1,6 +1,7 @@
 /** The document sidebar's built-in sections, top to bottom. Plugin sections go before or after one. */
 export const documentSidebarSections = [
 	"workflow",
+	"publishing",
 	"requests",
 	"details",
 ] as const;

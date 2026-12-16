@@ -49,10 +49,10 @@ const NotificationPreferences: Component = () => {
 			error={preferences.isLoadingError}
 			onRetry={() => preferences.refetch()}
 			loadingFallback={
-				<ul class="divide-y divide-border">
+				<ul class="divide-y divide-line">
 					<Repeat count={3}>
 						{() => (
-							<li class="flex items-center gap-3 px-5 py-4">
+							<li class="flex items-center gap-3 px-4 py-3.5 @xl/settings:px-5 @xl/settings:py-4">
 								<span class="skeleton block size-5 shrink-0" />
 								<div class="grow text-sm">
 									<span class="skeleton block w-40 max-w-full">&nbsp;</span>
@@ -74,7 +74,7 @@ const NotificationPreferences: Component = () => {
 				/>
 			}
 		>
-			<ul class="divide-y divide-border">
+			<ul class="divide-y divide-line">
 				{/* by position, so each row stays open across the refetch after a save */}
 				<For keyed={false} each={groups()}>
 					{(group) => (

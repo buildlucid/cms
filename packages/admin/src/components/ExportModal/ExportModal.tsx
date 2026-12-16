@@ -160,8 +160,8 @@ const ExportModal: Component<ExportModalProps> = (props) => {
 				});
 			}
 
-			props.onOpenChange(false);
 			props.onSuccess?.();
+			props.onOpenChange(false);
 		} catch (exportError) {
 			setError(
 				exportError instanceof Error

@@ -11,6 +11,7 @@ export const verifyTwoFactorReq = (params: TwoFactorProof) => {
 		url: "/api/v1/auth/two-factor/verify",
 		csrf: true,
 		method: "POST",
+		displayErrorToast: false,
 		body: params,
 	});
 };
@@ -31,7 +32,6 @@ const useVerifyTwoFactor = (props?: UseVerifyTwoFactorProps) => {
 		mutationFn: verifyTwoFactorReq,
 		getSuccessToast: () => ({
 			title: T()("toasts.common.login.success.title"),
-			message: T()("toasts.common.login.success.message"),
 		}),
 		onSuccess: () => {
 			queryClient.clear();

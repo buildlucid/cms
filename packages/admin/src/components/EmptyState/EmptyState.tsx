@@ -1,14 +1,13 @@
-import type { JSX } from "@solidjs/web";
-import classnames from "classnames";
-import { type Component, Show } from "solid-js";
+import { TbOutlineInbox } from "solid-icons/tb";
+import type { Component } from "solid-js";
+import PageState, {
+	type PageStateProps,
+} from "@/components/PageState/PageState";
 import T from "@/translations";
 
-export interface EmptyStateProps {
-	/** @default "No entries found" */
+export interface EmptyStateProps extends PageStateProps {
+	/** @default "No entries" */
 	title?: string;
-	description?: string;
-	actions?: JSX.Element;
-	class?: string;
 }
 
 /**
@@ -34,25 +33,16 @@ const EmptyState: Component<EmptyStateProps> = (props) => {
 	// ----------------------------------------
 	// Render
 	return (
-		<div
-			data-empty-state
-			class={classnames(
-				"flex items-center justify-center px-4 py-8 md:px-6 md:py-10",
-				props.class,
-			)}
-		>
-			<div class="text-center flex flex-col items-center">
-				<h2 class="mb-1 text-sm font-semibold">
-					{props.title || T()("empty.states.entries.title")}
-				</h2>
-				<p class="max-w-96 text-sm">
-					{props.description || T()("empty.states.entries.description")}
-				</p>
-				<Show when={props.actions}>
-					<div class="mt-4 flex items-center gap-2">{props.actions}</div>
-				</Show>
-			</div>
-		</div>
+		<PageState
+			{...props}
+			variant="empty"
+			icon={props.icon ?? <TbOutlineInbox />}
+			title={props.title ?? T()("empty.states.entries.title")}
+			description={
+				props.description ??
+				(props.title ? undefined : T()("empty.states.entries.description"))
+			}
+		/>
 	);
 };
 

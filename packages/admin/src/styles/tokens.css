@@ -1,11 +1,14 @@
 /*
- * X is solid; X-medium mixes 40% with the card color, X-low 12%. Themes only set X. Subtle
- * variants select medium or low by component.
+ * X is solid, X-medium mixes 40% with the card color, X-low 12%.
+ * Subtle variants select medium or low by component.
  */
 @theme static {
 	--lucid-primary: oklch(63.964% 0.14408 135.726);
 	--lucid-primary-hover: oklch(59.807% 0.13355 135.909);
-	--lucid-primary-foreground: oklch(100% 0 0);
+	--lucid-primary-foreground: #101610;
+	/* Green text needs a deeper shade on light surfaces. */
+	--lucid-primary-text: #41732a;
+	--lucid-primary-text-hover: #355f22;
 	--lucid-primary-medium: color-mix(
 		in oklab,
 		var(--lucid-primary) 40%,
@@ -22,9 +25,9 @@
 		var(--lucid-card)
 	);
 	--lucid-primary-low-foreground: oklch(43.734% 0.09872 137.524);
-	--lucid-secondary: oklch(20% 0.006 286);
-	--lucid-secondary-hover: oklch(31% 0.008 286);
-	--lucid-secondary-foreground: oklch(99% 0 0);
+	--lucid-secondary: #1c211e;
+	--lucid-secondary-hover: #343c37;
+	--lucid-secondary-foreground: #fff;
 	/* disabled, it fades toward the page, with its text kept readable */
 	--lucid-secondary-disabled: color-mix(
 		in oklab,
@@ -36,8 +39,8 @@
 		var(--lucid-secondary-foreground) 80%,
 		var(--lucid-secondary-disabled)
 	);
-	--lucid-success: var(--lucid-primary);
-	--lucid-success-foreground: var(--lucid-primary-foreground);
+	--lucid-success: #23704a;
+	--lucid-success-foreground: #fff;
 	--lucid-success-medium: color-mix(
 		in oklab,
 		var(--lucid-success) 40%,
@@ -53,9 +56,9 @@
 		var(--lucid-success) 30%,
 		var(--lucid-card)
 	);
-	--lucid-success-low-foreground: var(--lucid-primary-low-foreground);
-	--lucid-danger: oklch(57.583% 0.20883 29.482);
-	--lucid-danger-hover: oklch(50.034% 0.18205 29.513);
+	--lucid-success-low-foreground: #1f6742;
+	--lucid-danger: #b43535;
+	--lucid-danger-hover: #9e2828;
 	--lucid-danger-foreground: oklch(100% 0 0);
 	--lucid-danger-medium: color-mix(
 		in oklab,
@@ -72,8 +75,8 @@
 		var(--lucid-danger) 30%,
 		var(--lucid-card)
 	);
-	--lucid-danger-low-foreground: var(--lucid-danger);
-	--lucid-warning: oklch(55.419% 0.11691 75.008);
+	--lucid-danger-low-foreground: #a22f2f;
+	--lucid-warning: #905a10;
 	--lucid-warning-foreground: oklch(100% 0 0);
 	--lucid-warning-medium: color-mix(
 		in oklab,
@@ -90,8 +93,8 @@
 		var(--lucid-warning) 30%,
 		var(--lucid-card)
 	);
-	--lucid-warning-low-foreground: var(--lucid-warning);
-	--lucid-info: oklch(48.82% 0.21717 264.376);
+	--lucid-warning-low-foreground: #83500e;
+	--lucid-info: #305fb4;
 	--lucid-info-foreground: oklch(100% 0 0);
 	--lucid-info-medium: color-mix(
 		in oklab,
@@ -108,7 +111,7 @@
 		var(--lucid-info) 30%,
 		var(--lucid-card)
 	);
-	--lucid-info-low-foreground: var(--lucid-info);
+	--lucid-info-low-foreground: #2856a7;
 	--lucid-yellow: oklch(68.064% 0.14228 75.834);
 	--lucid-yellow-foreground: oklch(21.033% 0.00586 285.885);
 	--lucid-yellow-medium: color-mix(
@@ -181,40 +184,51 @@
 		var(--lucid-card)
 	);
 	--lucid-purple-low-foreground: oklch(49.552% 0.23687 301.924);
-	--lucid-sidebar: oklch(94% 0.003 286);
-	--lucid-background: oklch(99.6% 0 0);
-	--lucid-background-hover: oklch(94.6% 0.003 286);
-	--lucid-card: oklch(97.3% 0.002 286);
-	--lucid-card-hover: oklch(94.8% 0.003 286);
-	--lucid-popover: oklch(100% 0 0);
-	--lucid-input: oklch(98.4% 0.002 286);
+	/* Cards sit on the page. Inset regions and controls use their own fills. */
+	--lucid-inset: #f3f5f4;
+	--lucid-sidebar: var(--lucid-inset);
+	--lucid-background: #fff;
+	--lucid-background-hover: #e9edea;
+	--lucid-card: #f8f9f9;
+	--lucid-card-hover: var(--lucid-background-hover);
+	--lucid-soft: #edf0ee;
+	--lucid-row-hover: #f2f6f3;
+	--lucid-popover: #fff;
+	--lucid-input: #fff;
+	/* Keep field frames separate from the boundaries of standalone controls. */
+	--lucid-field-border: #c8cfcc;
+	--lucid-control: #808984;
+	--lucid-focus: #497b30;
 	--lucid-overlay: oklch(10% 0 0 / 0.4);
 	/* how strong shadows are: the alpha of the widest layer */
 	--lucid-shadow: 0.1;
-	--lucid-border: oklch(21% 0.006 286 / 0.15);
-	--lucid-title: oklch(16.5% 0.006 286);
-	--lucid-subtitle: oklch(29% 0.01 286);
-	--lucid-body: oklch(39% 0.012 286);
-	--lucid-muted: oklch(51% 0.012 286);
-	--lucid-icon: oklch(33% 0.01 286);
-	--lucid-icon-hover: oklch(16.5% 0.006 286);
+	--lucid-border: #dce1de;
+	--lucid-line: #e6eae8;
+	--lucid-title: #181d1b;
+	--lucid-subtitle: #313835;
+	--lucid-body: #414a46;
+	--lucid-muted: #5b6461;
+	--lucid-icon: var(--lucid-body);
+	--lucid-icon-hover: var(--lucid-title);
 	--lucid-scrollbar-thumb: oklch(71.366% 0.01 286);
-	--lucid-scrollbar-track: oklch(94% 0.003 286);
+	--lucid-scrollbar-track: var(--lucid-sidebar);
 	--lucid-skeleton-start: oklch(89.793% 0.004 286 / 0.88);
 	--lucid-skeleton-mid: oklch(100% 0 0 / 0.98);
 	--lucid-pattern-base: oklch(96% 0.002 286);
 	--lucid-pattern-mark: oklch(78% 0.008 286);
 	--lucid-cropper-outline: oklch(21.033% 0.00586 285.885 / 0.75);
 	--lucid-code-toolbar: oklch(95.767% 0.002 286);
-	--lucid-preview-resizer: oklch(87% 0.004 286);
-	--lucid-preview-resizer-hover: oklch(71.181% 0.01294 286.067);
 	--lucid-ai-blue: oklch(58.762% 0.13887 241.966);
 	--lucid-chart-grid: oklch(21.033% 0.00586 285.885 / 0.08);
 	--lucid-chart-tooltip: oklch(100% 0 0);
 	--lucid-chart-point-border: oklch(100% 0 0);
 	--lucid-chart-requests: oklch(54.615% 0.21521 262.881);
 	--lucid-chart-requests-fill: oklch(54.615% 0.21521 262.881 / 0.12);
-	--lucid-chart-total-fill: oklch(63.964% 0.14408 135.726 / 0.12);
+	--lucid-chart-total-fill: color-mix(
+		in srgb,
+		var(--lucid-primary) 12%,
+		transparent
+	);
 	--lucid-chart-cost: oklch(55.378% 0.12068 66.442);
 	--lucid-chart-cost-fill: oklch(55.378% 0.12068 66.442 / 0.12);
 }

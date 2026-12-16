@@ -1,17 +1,21 @@
 import { Collapsible } from "@kobalte/core/collapsible";
 import type { JSX } from "@solidjs/web";
 import classNames from "classnames";
+import type { IconTypes } from "solid-icons";
 import { TbOutlineChevronRight } from "solid-icons/tb";
 import { type Component, children, createMemo, Show } from "solid-js";
+import StatusIndicator from "@/components/StatusIndicator/StatusIndicator";
 import useUserPreference from "@/hooks/useUserPreference/useUserPreference";
 import userPreferencesStore from "@/store/userPreferencesStore/userPreferencesStore";
 import T from "@/translations";
+import { NavigationCount } from "./NavigationCount";
+import { NavigationMenu } from "./NavigationMenu";
 
-/**
- * Collapsible navigation group with open state saved per user by `id`.
- * Built-in sections use `lucid:` IDs to avoid collisions with custom groups.
- */
-export const NavigationSection: Component<{
+interface NavigationSectionProps {
+	compact?: boolean;
+	icon: IconTypes;
+	count?: number;
+	ariaLabel?: string;
 	id: string;
 	title: string;
 	/** Whether the current page belongs to this section. */
@@ -22,14 +26,31 @@ export const NavigationSection: Component<{
 	/** Whether the section starts open, until the user changes it. @default true */
 	defaultOpen?: boolean;
 	children: JSX.Element;
-}> = (props) => {
+}
+
+export const NavigationSection: Component<NavigationSectionProps> = (props) => (
+	<Show when={props.compact} fallback={<ExpandedSection {...props} />}>
+		<NavigationMenu
+			icon={props.icon}
+			title={props.title}
+			active={props.active}
+			count={props.count}
+			ariaLabel={props.ariaLabel}
+		>
+			{props.children}
+		</NavigationMenu>
+	</Show>
+);
+
+/** Built-in sections use `lucid:` IDs so saved preferences don't clash with custom groups. */
+const ExpandedSection: Component<NavigationSectionProps> = (props) => {
 	// ----------------------------------
 	// State & Hooks
 	const [open, setOpen] = useUserPreference({
 		value: () => userPreferencesStore.getNavigationGroupOpen(props.id),
 		setValue: (value) =>
 			userPreferencesStore.setNavigationGroupOpen(props.id, value),
-		defaultValue: () => props.defaultOpen ?? true,
+		defaultValue: () => props.active || (props.defaultOpen ?? true),
 	});
 	//* links hide themselves by permission, so the ones that rendered are counted
 	const links = children(() => props.children);
@@ -49,17 +70,22 @@ export const NavigationSection: Component<{
 				//* lone links that follow each other sit together as one group
 				<ul
 					data-navigation-single
-					class="mt-4 [[data-navigation-single]+&]:mt-0.5"
+					class="mt-3.5 [[data-navigation-single]+&]:mt-0.5"
 				>
 					{links()}
 				</ul>
 			}
 		>
-			<Collapsible open={open()} onOpenChange={setOpen} class="mt-4">
+			<Collapsible
+				open={open()}
+				onOpenChange={setOpen}
+				class="mt-3.5 [[data-closed]+&]:mt-1"
+			>
 				<Collapsible.Trigger
+					aria-label={!open() ? props.ariaLabel : undefined}
 					class={classNames(
-						"group flex h-7 w-full items-center gap-2 rounded-md px-2 text-start text-xs font-medium transition-colors hover:text-title focus-ring",
-						props.active && !open() ? "text-title" : "text-body",
+						"flex h-10 w-full items-center gap-2 rounded-md px-3 text-start text-sm font-medium navigation-transition hover:bg-background-hover hover:text-title focus-ring-inset md:h-7 md:text-xs",
+						props.active && !open() ? "text-title" : "text-muted",
 					)}
 				>
 					<span
@@ -69,22 +95,25 @@ export const NavigationSection: Component<{
 					>
 						{props.title}
 					</span>
+					<Show when={!open() && props.count}>
+						<NavigationCount count={props.count ?? 0} />
+					</Show>
 					<Show when={props.active && !open()}>
-						<span class="size-1.5 shrink-0 rounded-full bg-primary">
-							<span class="sr-only">{T()("navigation.section.current")}</span>
-						</span>
+						<StatusIndicator
+							size="xs"
+							variant="primary"
+							label={T()("navigation.section.current")}
+						/>
 					</Show>
 					<TbOutlineChevronRight
 						class={classNames(
-							"size-2.5 shrink-0 text-icon transition-[transform,opacity] duration-200",
-							open()
-								? "rotate-90 pointer-fine:opacity-0 pointer-fine:group-hover:opacity-100 pointer-fine:group-focus-visible:opacity-100"
-								: "rtl:rotate-180",
+							"size-2.5 shrink-0",
+							open() ? "rotate-90" : "rtl:rotate-180",
 						)}
 					/>
 				</Collapsible.Trigger>
-				<Collapsible.Content class="collapsible-content">
-					<ul class="mt-1">{links()}</ul>
+				<Collapsible.Content>
+					<ul class="mt-0.5">{links()}</ul>
 				</Collapsible.Content>
 			</Collapsible>
 		</Show>

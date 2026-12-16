@@ -1,17 +1,9 @@
 import type { JSX } from "@solidjs/web";
 import type { ErrorResult, FieldError } from "@types";
 import classnames from "classnames";
-import {
-	type Component,
-	createEffect,
-	createSignal,
-	omit,
-	onSettled,
-	Show,
-} from "solid-js";
+import { type Component, omit, Show } from "solid-js";
 import Field from "@/components/Field/Field";
-import { FormTooltip } from "@/components/FormTooltip/FormTooltip";
-import { useInterfaceDirection } from "@/hooks/useInterfaceDirection/useInterfaceDirection";
+import { fieldFeedback } from "@/components/Field/utils/field-feedback";
 import T from "@/translations";
 
 export interface SwitchProps extends JSX.AriaAttributes {
@@ -59,7 +51,7 @@ export interface SwitchProps extends JSX.AriaAttributes {
  */
 const Switch: Component<SwitchProps> = (props) => {
 	// ----------------------------------------
-	// State
+	// State & Hooks
 	const ariaProps = omit(
 		props,
 		"id",
@@ -77,43 +69,6 @@ const Switch: Component<SwitchProps> = (props) => {
 		"labelStart",
 		"class",
 	);
-	let checkboxRef: HTMLInputElement | undefined;
-	let falseSpanRef: HTMLSpanElement | undefined;
-	let trueSpanRef: HTMLSpanElement | undefined;
-	let overlayRef: HTMLSpanElement | undefined;
-	const [_inputFocus, setInputFocus] = createSignal(false);
-	const [overlayStyle, setOverlayStyle] = createSignal({});
-	const interfaceDirection = useInterfaceDirection();
-
-	// ----------------------------------------
-	// Functions
-	const OVERLAY_INSET = 4;
-	const updateOverlayPosition = () => {
-		if (!falseSpanRef || !trueSpanRef || !overlayRef) return;
-		const activeSpan = props.value ? trueSpanRef : falseSpanRef;
-		//* measured from the active option, as the options swap sides in RTL
-		setOverlayStyle({
-			width: `${Math.max(activeSpan.offsetWidth - OVERLAY_INSET * 2, 0)}px`,
-			transform: `translateX(${activeSpan.offsetLeft}px)`,
-			left: `${OVERLAY_INSET}px`,
-		});
-	};
-
-	// ----------------------------------------
-	// Effects
-	onSettled(() => {
-		updateOverlayPosition();
-	});
-
-	createEffect(
-		() => {
-			props.value;
-			interfaceDirection.isRtl();
-		},
-		() => {
-			updateOverlayPosition();
-		},
-	);
 
 	// ----------------------------------------
 	// Render
@@ -123,80 +78,50 @@ const Switch: Component<SwitchProps> = (props) => {
 			required={props.required}
 			disabled={props.disabled}
 			errors={props.errors}
-			class={classnames("relative", props.class)}
+			class={props.class}
 		>
-			<input
-				ref={checkboxRef}
-				type="checkbox"
-				id={props.id}
-				name={props.name}
-				checked={props.value}
-				onChange={(e) => {
-					props.onChange(e.currentTarget.checked);
-				}}
-				class="hidden"
-				disabled={props.disabled}
-				aria-describedby={
-					props.description ? `${props.id}-description` : undefined
-				}
-				aria-invalid={props.errors !== undefined ? "true" : undefined}
-			/>
 			<Show when={props.label !== undefined || props.tooltip !== undefined}>
-				<Field.Label
-					start={props.labelStart}
-					end={
-						props.tooltip ? (
-							<FormTooltip copy={props.tooltip} theme="inline" />
-						) : undefined
-					}
-				>
+				<Field.Label start={props.labelStart} tooltip={props.tooltip}>
 					{props.label}
 				</Field.Label>
 			</Show>
-			<button
-				{...ariaProps}
-				type="button"
+			<div
 				data-switch-control
-				class="h-9 disabled:cursor-not-allowed disabled:opacity-50 rounded-md flex relative focus-ring ring-1 ring-inset transition-colors group bg-input ring-border"
-				onClick={() => {
-					checkboxRef?.click();
-				}}
-				onFocus={() => {
-					setInputFocus(true);
-				}}
-				onBlur={() => {
-					setInputFocus(false);
-				}}
-				disabled={props.disabled}
+				class={classnames(
+					"relative grid w-fit min-h-9 pointer-coarse:min-h-10 max-w-full grid-cols-2 items-center rounded-md border border-border bg-input p-0.5 text-center text-sm text-subtitle transition-colors has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus",
+					{ "opacity-60": props.disabled, "border-danger": props.errors },
+				)}
 			>
+				<input
+					{...ariaProps}
+					{...fieldFeedback(props)}
+					aria-checked={props.value ? "true" : "false"}
+					role="switch"
+					type="checkbox"
+					id={props.id}
+					name={props.name}
+					checked={props.value}
+					onChange={(event) => props.onChange(event.currentTarget.checked)}
+					disabled={props.disabled}
+					class="peer absolute inset-0 z-10 size-full cursor-pointer opacity-0 disabled:cursor-not-allowed"
+				/>
 				<span
-					ref={falseSpanRef}
-					class={classnames(
-						"flex-1 py-1 px-3 h-full flex items-center justify-center text-center z-10 relative transition-colors text-sm",
-						!props.value && "text-secondary-foreground",
-						props.value && "text-subtitle",
-					)}
+					aria-hidden="true"
+					class="absolute inset-y-0.5 start-0.5 w-[calc(50%-0.125rem)] rounded-sm bg-secondary forced-colors:border motion-safe:transition-[translate,background-color] peer-enabled:peer-hover:bg-secondary-hover peer-checked:translate-x-full rtl:peer-checked:-translate-x-full"
+				/>
+				<span
+					aria-hidden="true"
+					class="relative min-w-0 px-2.5 py-1 wrap-anywhere text-secondary-foreground transition-colors peer-checked:text-subtitle"
 				>
 					{props.falseLabel || T()("common.no")}
 				</span>
 				<span
-					ref={trueSpanRef}
-					class={classnames(
-						"flex-1 px-3 h-full py-1 flex items-center justify-center text-center z-10 relative transition-colors text-sm",
-						props.value && "text-secondary-foreground",
-						!props.value && "text-subtitle",
-					)}
+					aria-hidden="true"
+					class="relative min-w-0 px-2.5 py-1 wrap-anywhere transition-colors peer-checked:text-secondary-foreground"
 				>
 					{props.trueLabel || T()("common.yes")}
 				</span>
-				<span
-					ref={overlayRef}
-					class="absolute top-1 bottom-1 transition-all duration-200 rounded-md z-0 bg-secondary group-hover:bg-secondary-hover"
-					style={{
-						...overlayStyle(),
-					}}
-				/>
-			</button>
+			</div>
 			<Field.Error />
 			<Show when={props.description}>
 				{(description) => (

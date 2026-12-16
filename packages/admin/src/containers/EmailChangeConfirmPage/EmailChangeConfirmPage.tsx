@@ -7,14 +7,16 @@ import {
 	Match,
 	Switch,
 } from "solid-js";
+import AuthHeading from "@/components/AuthShell/parts/AuthHeading";
+import AuthLoadError from "@/components/AuthShell/parts/AuthLoadError";
 import AuthSkeleton from "@/components/AuthSkeleton/AuthSkeleton";
 import Button from "@/components/Button/Button";
 import ErrorState from "@/components/ErrorState/ErrorState";
 import Link from "@/components/Link/Link";
-import ThemeLogoIcon from "@/components/ThemeLogoIcon/ThemeLogoIcon";
 import { usePageTitle } from "@/hooks/usePageTitle/usePageTitle";
 import api from "@/services/api";
 import T from "@/translations";
+import { isInvalidLinkError } from "@/utils/error-handling";
 
 const EmailChangeConfirmPage: Component = () => {
 	// ---------------------------------------
@@ -59,8 +61,12 @@ const EmailChangeConfirmPage: Component = () => {
 			<Match when={token() !== null && checkToken.isLoading}>
 				<AuthSkeleton fields={0} />
 			</Match>
+			<Match when={checkToken.isError && !isInvalidLinkError(checkToken.error)}>
+				<AuthLoadError onRetry={() => checkToken.refetch()} />
+			</Match>
 			<Match when={isInvalid()}>
 				<ErrorState
+					headingLevel={1}
 					icon={<TbOutlineMailX />}
 					title={T()("auth.email.change.token.invalid.title")}
 					description={T()("auth.email.change.token.invalid.description")}
@@ -73,22 +79,20 @@ const EmailChangeConfirmPage: Component = () => {
 			</Match>
 			<Match when={completed()}>
 				<div class="text-center max-w-sm mx-auto">
-					<ThemeLogoIcon class="h-8 mx-auto mb-6" />
-					<h1 class="mb-1">
-						{T()("routes.auth.email.change.confirmed.title")}
-					</h1>
-					<p>{T()("routes.auth.email.change.confirmed.description")}</p>
-					<Link variant="primary" size="md" href="/admin/login" class="mt-8">
+					<AuthHeading title={T()("routes.auth.email.change.confirmed.title")}>
+						{T()("routes.auth.email.change.confirmed.description")}
+					</AuthHeading>
+					<Link variant="primary" size="md" href="/admin/login">
 						{T()("common.back.to.login")}
 					</Link>
 				</div>
 			</Match>
 			<Match when={checkToken.isSuccess}>
 				<div class="text-center max-w-sm mx-auto">
-					<ThemeLogoIcon class="h-8 mx-auto mb-6" />
-					<h1 class="mb-1">{T()("routes.auth.email.change.confirm.title")}</h1>
-					<p>{T()("routes.auth.email.change.confirm.description")}</p>
-					<div class="mt-8 flex justify-center">
+					<AuthHeading title={T()("routes.auth.email.change.confirm.title")}>
+						{T()("routes.auth.email.change.confirm.description")}
+					</AuthHeading>
+					<div class="flex justify-center">
 						<Button
 							variant="primary"
 							size="md"

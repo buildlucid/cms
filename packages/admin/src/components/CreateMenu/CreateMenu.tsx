@@ -1,6 +1,5 @@
 import { useNavigate } from "@solidjs/router";
 import { createHotkey } from "@tanstack/solid-hotkeys";
-import classNames from "classnames";
 import { TbOutlineChevronRight, TbOutlinePlus } from "solid-icons/tb";
 import {
 	type Component,
@@ -110,6 +109,7 @@ const CreateMenu: Component<{
 		if (action.type === "button") {
 			return (
 				<Button
+					data-create-trigger
 					type="button"
 					variant="primary"
 					size="sm"
@@ -119,9 +119,6 @@ const CreateMenu: Component<{
 					//* left clickable so a disabled action can explain itself, as the menu does
 					aria-disabled={action.disabled ? "true" : undefined}
 					onClick={() => handleButtonAction(action)}
-					class={classNames({
-						"opacity-80 cursor-not-allowed": action.disabled,
-					})}
 				>
 					<TbOutlinePlus />
 				</Button>
@@ -130,6 +127,7 @@ const CreateMenu: Component<{
 
 		return (
 			<Link
+				data-create-trigger
 				variant="primary"
 				size="sm"
 				shape="square"
@@ -149,7 +147,10 @@ const CreateMenu: Component<{
 			<Match when={visibleActions().length > 1}>
 				<Menu.Root open={menuOpen()} onOpenChange={setMenuOpen}>
 					<Menu.Trigger
-						class="size-8 min-w-8 bg-primary hover:bg-primary-hover text-primary-foreground focus-ring pressable rounded-md flex justify-center items-center"
+						data-create-trigger
+						variant="primary"
+						size="sm"
+						shape="square"
 						onClick={(e) => e.stopPropagation()}
 						title={T()("common.create")}
 						aria-label={T()("common.create")}

@@ -1,5 +1,5 @@
 import { useNavigate } from "@solidjs/router";
-import { TbOutlineAlertTriangle } from "solid-icons/tb";
+import { TbOutlineAlertTriangle, TbOutlineArrowUp } from "solid-icons/tb";
 import {
 	type Component,
 	createEffect,
@@ -12,10 +12,14 @@ import {
 import Button from "@/components/Button/Button";
 import ErrorState from "@/components/ErrorState/ErrorState";
 import { PageBuilderHeader } from "@/components/PageBuilderHeader/PageBuilderHeader";
+import PageLayout from "@/components/PageLayout/PageLayout";
 import RestoreRevisionModal from "@/components/RestoreRevisionModal/RestoreRevisionModal";
 import Skeleton from "@/components/Skeleton/Skeleton";
 import { useAgentScreen } from "@/hooks/useAgentScreen/useAgentScreen";
-import { useDocumentHistoryState } from "@/hooks/useDocumentHistoryState/useDocumentHistoryState";
+import {
+	type TimelineItem,
+	useDocumentHistoryState,
+} from "@/hooks/useDocumentHistoryState/useDocumentHistoryState";
 import { useDocumentHistoryUiState } from "@/hooks/useDocumentHistoryUiState/useDocumentHistoryUiState";
 import { createDocumentLocalization } from "@/hooks/useDocumentLocalization/useDocumentLocalization";
 import { usePageTitle } from "@/hooks/usePageTitle/usePageTitle";
@@ -23,13 +27,15 @@ import T from "@/translations";
 import { screenLabel } from "@/utils/agent-screen";
 import { getDocumentPreviewLabel } from "@/utils/document-table-helpers";
 import { tabId } from "@/utils/tab-id";
-import TimelineCardWrapper from "./parts/TimelineCard";
+import TimelineCard from "./parts/TimelineCard";
 import TimelineDetails from "./parts/TimelineDetails";
 
 const DocumentHistoryPage: Component = () => {
 	// ----------------------------------
 	// Hooks & State
 	const navigate = useNavigate();
+	let backToTimeline: HTMLButtonElement | undefined;
+	let timeline: HTMLDivElement | undefined;
 	const state = useDocumentHistoryState();
 	const uiState = useDocumentHistoryUiState({
 		collectionQuery: state.collectionQuery,
@@ -71,6 +77,25 @@ const DocumentHistoryPage: Component = () => {
 		};
 	});
 
+	// ----------------------------------
+	// Functions
+	//* In a single column the detail panel follows the entire timeline.
+	const selectItem = (item: TimelineItem) => {
+		state.handleSelectItem(item);
+		if (!backToTimeline?.offsetWidth) return;
+		backToTimeline.focus({ preventScroll: true });
+		backToTimeline.scrollIntoView({ block: "start" });
+	};
+	const returnToTimeline = () => {
+		const selectedCard = timeline?.querySelector<HTMLButtonElement>(
+			'button[aria-current="true"]',
+		);
+		selectedCard?.focus({ preventScroll: true });
+		selectedCard?.scrollIntoView({ block: "center" });
+	};
+
+	// ----------------------------------
+	// Effects
 	//* Redirect out of the history view when the document/collection isn't available.
 	createEffect(
 		() => {
@@ -91,6 +116,7 @@ const DocumentHistoryPage: Component = () => {
 		<Switch>
 			<Match when={state.isLoadingError()}>
 				<ErrorState
+					headingLevel={1}
 					class="min-h-screen"
 					icon={<TbOutlineAlertTriangle />}
 					actions={
@@ -106,98 +132,103 @@ const DocumentHistoryPage: Component = () => {
 				/>
 			</Match>
 			<Match when={state.isLoading()}>
-				<Skeleton>
-					<span class="absolute top-0 left-0 md:left-55 right-4 h-32 bg-background-hover z-5" />
-					<div class="fixed top-4 left-4 md:left-55 bottom-4 right-4 flex flex-col z-10">
-						<span class="h-32 w-full skeleton block mb-4" />
-						<span class="h-full w-full skeleton block" />
-					</div>
-				</Skeleton>
+				<PageLayout.Root>
+					<Skeleton class="flex grow flex-col bg-background">
+						<div class="flex h-17 flex-col justify-center gap-1 border-b border-line px-4 md:px-6">
+							<span class="skeleton block h-6 w-44" />
+							<span class="skeleton block h-3 w-32" />
+						</div>
+						<div class="grow p-4 md:p-6">
+							<span class="skeleton block h-44 w-full max-w-sm" />
+						</div>
+					</Skeleton>
+				</PageLayout.Root>
 			</Match>
 			<Match when={state.isSuccess()}>
-				<PageBuilderHeader
-					mode={undefined}
-					state={{
-						collection: state.collection,
-						collectionKey: state.collectionKey,
-						collectionName: state.collectionName,
-						collectionSingularName: state.collectionSingularName,
-						documentId: state.documentId,
-						document: state.document,
-						ui: uiState,
-						showRevisionNavigation: () => true,
-					}}
-					actions={{}}
-				/>
-				<div class="flex flex-col lg:flex-row gap-10 items-start mt-2 bg-background dotted-background rounded-t-xl border border-border grow">
-					<div class="w-full lg:w-182 p-6 pl-12 md:pl-20 relative before:absolute before:left-12 md:before:left-20 before:top-0 before:bottom-0 before:w-0.5 before:bg-secondary/20 before:z-0 before:-translate-x-1/2 h-full">
-						<For each={state.timelineData()}>
-							{(group) => (
-								<div class="mb-6 last:mb-0 ml-4">
-									<div class="mb-4">
-										<span class="inline-block px-2 py-1 text-xs font-medium text-secondary-foreground bg-secondary rounded-full -ml-8 md:-ml-4 md:-translate-x-1/2">
-											{group.dateLabel}
-										</span>
-									</div>
-									<div class="space-y-3">
-										<For each={group.items}>
-											{(item) => (
-												<TimelineCardWrapper
-													item={item}
-													state={state}
-													level={0}
-												/>
-											)}
-										</For>
-									</div>
+				<PageLayout.Root>
+					<PageBuilderHeader
+						mode={undefined}
+						documentLabel={documentLabel()}
+						state={{
+							collection: state.collection,
+							collectionKey: state.collectionKey,
+							collectionName: state.collectionName,
+							collectionSingularName: state.collectionSingularName,
+							documentId: state.documentId,
+							document: state.document,
+							ui: uiState,
+							showRevisionNavigation: () => true,
+						}}
+						actions={{}}
+					/>
+					<div class="@container/history dotted-background grow">
+						<div class="relative grid grid-cols-1 items-start gap-5 px-4 py-4 md:gap-6 md:p-6 @3xl/history:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+							<div class="min-w-0">
+								<h2 class="mb-4 wrap-anywhere">
+									{documentLabel() || state.collectionName()}
+								</h2>
+								<div ref={timeline} class="ms-2 border-s border-line ps-4">
+									<For each={state.timelineData()}>
+										{(group) => (
+											<div class="mb-5 last:mb-0">
+												<div class="mb-2">
+													<span class="inline-block text-xs font-medium text-muted">
+														{group.dateLabel}
+													</span>
+												</div>
+												<div class="space-y-3">
+													<For each={group.items}>
+														{(item) => (
+															<TimelineCard
+																item={item}
+																state={state}
+																onSelect={selectItem}
+															/>
+														)}
+													</For>
+												</div>
+											</div>
+										)}
+									</For>
+									<Show when={state.hasMore()}>
+										<div class="mt-4">
+											<Button
+												variant="outline"
+												size="sm"
+												onClick={state.loadMore}
+												loading={state.isLoadingMore()}
+												class="w-full"
+											>
+												{T()("common.load.more")}
+											</Button>
+										</div>
+									</Show>
 								</div>
-							)}
-						</For>
-						<Show when={state.hasMore()}>
-							<div class="mt-6 ml-4">
-								<Button
-									variant="outline"
-									size="sm"
-									onClick={state.loadMore}
-									loading={state.isLoadingMore()}
-									class="w-full"
-								>
-									{T()("common.load.more")}
-								</Button>
 							</div>
-						</Show>
+							<div class="min-w-0 @3xl/history:sticky @3xl/history:top-[calc(var(--document-header-bar-height)+1rem)]">
+								<Show when={state.selectedItem()}>
+									{(item) => (
+										<>
+											<div class="mb-3 @3xl/history:hidden">
+												<Button
+													ref={backToTimeline}
+													variant="ghost"
+													size="sm"
+													class="-ms-2 scroll-mt-[calc(var(--document-header-bar-height)+1rem)]"
+													onClick={returnToTimeline}
+												>
+													<TbOutlineArrowUp size={14} />
+													{T()("documents.revisions.timeline.back")}
+												</Button>
+											</div>
+											<TimelineDetails item={item()} state={state} />
+										</>
+									)}
+								</Show>
+							</div>
+						</div>
 					</div>
-					<div
-						class="w-full z-10 sticky top-0"
-						style={{ top: "var(--document-header-bar-height, 100px)" }}
-					>
-						<Show when={state.selectedItem()}>
-							{(item) => (
-								<TimelineDetails
-									item={item()}
-									revisionName={state.revisionName()}
-									onRevisionNameChange={state.setRevisionName}
-									onRestore={state.handleRestoreRevision}
-									restore={{
-										loading: state.restoreRevision.action.isPending,
-										permission: state.restorePermission(),
-									}}
-									collection={state.collection}
-									document={state.document}
-									selectedVersionDocument={state.selectedVersionDocument}
-									selectedVersionDocumentLoading={() =>
-										state.selectedVersionDocumentQuery.isLoading
-									}
-									createdByUser={state.selectedCreatedByUser}
-									createdByAgent={state.selectedCreatedByAgent}
-									retention={state.selectedRetention}
-									requests={() => state.requestsQuery.data?.data ?? []}
-									requestsLoading={() => state.requestsQuery.isLoading}
-								/>
-							)}
-						</Show>
-					</div>
-				</div>
+				</PageLayout.Root>
 				<RestoreRevisionModal
 					versionId={() => state.selectedItem()?.id ?? null}
 					latestAccess={state.latestAccess()}

@@ -1,10 +1,11 @@
 import type { JSX } from "@solidjs/web";
 import type { ErrorResult, FieldError } from "@types";
 import classnames from "classnames";
-import { TbOutlineEye, TbOutlineEyeOff } from "solid-icons/tb";
+import { TbOutlineSearch } from "solid-icons/tb";
 import { type Component, createMemo, createSignal, omit, Show } from "solid-js";
 import Field from "@/components/Field/Field";
-import { FormTooltip } from "@/components/FormTooltip/FormTooltip";
+import { fieldFeedback } from "@/components/Field/utils/field-feedback";
+import PasswordVisibilityButton from "@/components/Input/parts/PasswordVisibilityButton";
 
 export type InputType =
 	| "text"
@@ -35,7 +36,7 @@ export interface InputProps extends Omit<
 	errors?: ErrorResult | FieldError;
 	labelStart?: JSX.Element;
 	labelEnd?: JSX.Element;
-	/** Applied to the field. Target `[data-input-control]` for the input. */
+	/** Layout and spacing on the field wrapper. */
 	class?: string;
 	required?: boolean;
 	disabled?: boolean;
@@ -102,11 +103,13 @@ const Input: Component<InputProps> = (props) => {
 			errors={props.errors}
 			class={props.class}
 		>
-			<Show when={props.label !== undefined || props.labelEnd !== undefined}>
-				<Field.Label start={props.labelStart} end={props.labelEnd}>
-					{props.label}
-				</Field.Label>
-			</Show>
+			<Field.Label
+				tooltip={props.tooltip}
+				start={props.labelStart}
+				end={props.labelEnd}
+			>
+				{props.label}
+			</Field.Label>
 			<div class="relative">
 				<input
 					{...rest}
@@ -115,34 +118,30 @@ const Input: Component<InputProps> = (props) => {
 					name={props.name}
 					type={inputType()}
 					value={props.value}
-					class={classnames(
-						"w-full focus-field px-2.5 text-sm placeholder:text-muted text-subtitle disabled:cursor-not-allowed disabled:opacity-50 bg-input border border-border h-9 rounded-md transition-colors",
-						{
-							"pr-8": props.type === "password",
-						},
-					)}
-					aria-describedby={
-						props.description ? `${props.id}-description` : undefined
-					}
+					class={classnames("field-control h-9", {
+						"ps-9": props.type === "search",
+						"ps-2.5": props.type !== "search",
+						"pe-9": props.type === "password",
+						"pe-2.5": props.type !== "password",
+					})}
+					{...fieldFeedback(props)}
 					onInput={(event) => props.onChange(event.currentTarget.value)}
 				/>
+				<Show when={props.type === "search"}>
+					<TbOutlineSearch
+						size={16}
+						aria-hidden="true"
+						class="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 text-icon"
+					/>
+				</Show>
 				<Show when={props.type === "password"}>
-					<button
-						type="button"
-						class="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-sm text-muted hover:text-title transition-colors"
-						onClick={() => setPasswordVisible(!passwordVisible())}
-						tabindex={-1}
-					>
-						<Show
-							when={passwordVisible()}
-							fallback={<TbOutlineEye size={14} />}
-						>
-							<TbOutlineEyeOff size={14} />
-						</Show>
-					</button>
+					<PasswordVisibilityButton
+						visible={passwordVisible()}
+						disabled={props.disabled}
+						onToggle={() => setPasswordVisible(!passwordVisible())}
+					/>
 				</Show>
 			</div>
-			<FormTooltip copy={props.tooltip} theme="basic" />
 			<Field.Error />
 			<Show when={props.description}>
 				{(description) => (

@@ -17,6 +17,10 @@ describe("useTableSelection", () => {
 		flush();
 		expect(selection.rows().map((row) => row.id)).toEqual([1, 3, 4]);
 
+		selection.clear([pageTwo[0].id]);
+		flush();
+		expect(selection.rows().map((row) => row.id)).toEqual([1, 4]);
+
 		selection.set(pageTwo, false);
 		flush();
 		expect(selection.rows().map((row) => row.id)).toEqual([1]);

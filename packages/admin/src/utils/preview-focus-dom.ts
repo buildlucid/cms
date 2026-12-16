@@ -1,3 +1,6 @@
+import { initialField } from "./focus-field";
+import { preferredScrollBehavior } from "./motion";
+
 type PreviewFocusPath = Array<string | number>;
 
 type PreviewFocusStructure =
@@ -60,6 +63,51 @@ export const getPreviewFieldId = (props: {
 	path: PreviewFocusPath;
 }) =>
 	`${FIELD_ID_PREFIX}:${props.brickIndex}:${encodeURIComponent(JSON.stringify(props.path))}`;
+
+/** After adding a brick or entry, go straight to its fields or keep focus on its disclosure on touch. */
+export const focusAfterStructureAddition = (ref: string) => {
+	const previous = document.activeElement;
+	requestAnimationFrame(() => {
+		const active = document.activeElement;
+		if (
+			active &&
+			active !== previous &&
+			active !== document.body &&
+			!active.hasAttribute("data-structure-add")
+		)
+			return;
+		const row = document.querySelector<HTMLElement>(
+			`[data-dragref="${CSS.escape(ref)}"]`,
+		);
+		const trigger = row?.querySelector<HTMLElement>(
+			"[data-preview-focus-open]",
+		);
+		if (!trigger || !row) return;
+		const target = initialField(row) ?? trigger;
+		target.focus({ preventScroll: true });
+		//* Keep the whole entry in view when it fits. In a long entry, prioritize the field.
+		row.scrollIntoView({ block: "nearest", inline: "nearest" });
+		target.scrollIntoView({ block: "nearest", inline: "nearest" });
+	});
+};
+
+/** Stay on a nearby disclosure after deleting a brick or repeater entry. */
+export const focusAfterStructureRemoval = (triggerId: string) => {
+	const row = document.getElementById(triggerId)?.closest("[data-dragref]");
+	if (!row) return;
+	const list = row.closest("[data-structure-list]");
+	const neighbor = row.nextElementSibling?.hasAttribute("data-dragref")
+		? row.nextElementSibling
+		: row.previousElementSibling;
+
+	requestAnimationFrame(() => {
+		if (row.isConnected || document.activeElement !== document.body) return;
+		const target =
+			neighbor?.querySelector<HTMLElement>("[data-preview-focus-open]") ??
+			list?.querySelector<HTMLElement>("[data-structure-add]:enabled");
+		target?.focus();
+	});
+};
 
 /** Creates a scoped DOM id for a builder reveal trigger. */
 export const getPreviewStructureId = (props: PreviewFocusStructure) => {
@@ -184,9 +232,6 @@ const scrollPreviewFieldIntoView = (
 	indicator: HTMLElement,
 	targetWindow: Window = window,
 ) => {
-	const reducedMotion =
-		targetWindow.matchMedia?.("(prefers-reduced-motion: reduce)").matches ===
-		true;
 	const header = getHeaderHeight(element, targetWindow);
 	const labelAbove = Math.max(
 		0,
@@ -198,7 +243,7 @@ const scrollPreviewFieldIntoView = (
 	//* the margin makes room for the header and label; the scroll target is set when the scroll starts, so it can be removed straight after
 	element.style.scrollMarginTop = `${margin}px`;
 	element.scrollIntoView({
-		behavior: reducedMotion ? "auto" : "smooth",
+		behavior: preferredScrollBehavior(targetWindow),
 		block:
 			element.offsetHeight + margin <= scrollport.bottom - scrollport.top
 				? "center"

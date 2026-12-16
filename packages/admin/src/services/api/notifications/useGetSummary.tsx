@@ -3,8 +3,11 @@ import { useQuery } from "@/hooks/useQuery/useQuery";
 import { queryKeys } from "@/services/query-keys";
 import request from "@/utils/request";
 
-/** Unread and to-do counts, polled every minute while the tab is visible. */
-const useGetSummary = (params?: { enabled?: () => boolean }) => {
+/** Navigation polls once a minute. Other views share the same cached counts. */
+const useGetSummary = (params?: {
+	enabled?: () => boolean;
+	poll?: boolean;
+}) => {
 	// -----------------------------
 	// Query
 	return useQuery(() => ({
@@ -16,7 +19,8 @@ const useGetSummary = (params?: { enabled?: () => boolean }) => {
 				displayErrorToast: false,
 				method: "GET",
 			}),
-		refetchInterval: 60_000,
+		refetchInterval: params?.poll ? 60_000 : false,
+		staleTime: 60_000,
 		refetchIntervalInBackground: false,
 		get enabled() {
 			return params?.enabled ? params.enabled() : true;

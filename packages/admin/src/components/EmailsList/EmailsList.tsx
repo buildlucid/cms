@@ -12,24 +12,19 @@ import { type Component, For } from "solid-js";
 import DeleteEmailModal from "@/components/DeleteEmailModal/DeleteEmailModal";
 import EmailTableRow from "@/components/EmailTableRow/EmailTableRow";
 import EmptyState from "@/components/EmptyState/EmptyState";
-import Pagination from "@/components/Pagination/Pagination";
+import Listing, { useListing } from "@/components/Listing/Listing";
 import PreviewEmailDrawer from "@/components/PreviewEmailDrawer/PreviewEmailDrawer";
 import QueryBoundary from "@/components/QueryBoundary/QueryBoundary";
 import ResendEmailModal from "@/components/ResendEmailModal/ResendEmailModal";
-import Table from "@/components/Table/Table";
 import ViewEmailTransactionsDrawer from "@/components/ViewEmailTransactionsDrawer/ViewEmailTransactionsDrawer";
-import type { QueryStateResponse } from "@/hooks/useQueryState/useQueryState";
 import useRowTarget from "@/hooks/useRowTarget/useRowTarget";
 import api from "@/services/api";
 import T from "@/translations";
 
-export const EmailsList: Component<{
-	state: {
-		searchParams: QueryStateResponse;
-	};
-}> = (props) => {
+export const EmailsList: Component = () => {
 	// ----------------------------------
 	// Hooks
+	const listing = useListing();
 	const rowTarget = useRowTarget({
 		triggers: {
 			preview: false,
@@ -43,9 +38,9 @@ export const EmailsList: Component<{
 	// Queries
 	const emails = api.email.useGetMultiple({
 		queryParams: {
-			queryString: props.state.searchParams.queryString,
+			queryString: listing.queryState.queryString,
 		},
-		enabled: () => props.state.searchParams.ready(),
+		enabled: () => listing.queryState.ready(),
 	});
 
 	// ----------------------------------------
@@ -54,8 +49,9 @@ export const EmailsList: Component<{
 		<>
 			<QueryBoundary
 				error={emails.isLoadingError}
+				onRetry={() => emails.refetch()}
 				empty={emails.data?.data.length === 0}
-				queryState={props.state.searchParams}
+				queryState={listing.queryState}
 				emptyFallback={
 					<EmptyState
 						title={T()("empty.states.emails.title")}
@@ -64,58 +60,57 @@ export const EmailsList: Component<{
 				}
 				class="flex-1 h-full"
 			>
-				<Table.Root
+				<Listing.Table
 					id="emails.list.v2"
 					rowCount={emails.data?.data.length || 0}
-					queryState={props.state.searchParams}
 					columns={[
 						{
 							label: T()("common.status"),
 							key: "currentStatus",
-							icon: <TbOutlineCircleCheck />,
+							icon: TbOutlineCircleCheck,
 							minWidth: 140,
 						},
 						{
 							label: T()("common.subject"),
 							key: "subject",
-							icon: <TbOutlineLetterT />,
+							icon: TbOutlineLetterT,
 							minWidth: 320,
 						},
 						{
 							label: T()("common.to"),
 							key: "to",
-							icon: <TbOutlineAt />,
+							icon: TbOutlineAt,
 							minWidth: 240,
 						},
 						{
 							label: T()("email.templates.singular"),
 							key: "template",
-							icon: <TbOutlineStack2 />,
+							icon: TbOutlineStack2,
 							minWidth: 180,
 						},
 						{
 							label: T()("common.type"),
 							key: "type",
-							icon: <TbOutlineTag />,
+							icon: TbOutlineTag,
 							minWidth: 120,
 						},
 						{
 							label: T()("common.priority"),
 							key: "priority",
-							icon: <TbOutlineBolt />,
+							icon: TbOutlineBolt,
 							minWidth: 120,
 						},
 						{
 							label: T()("common.attempt.count"),
 							key: "attemptCount",
-							icon: <TbOutlineSend />,
+							icon: TbOutlineSend,
 							sortable: true,
 							minWidth: 140,
 						},
 						{
-							label: T()("common.last.attempt"),
+							label: T()("common.last.attempt.at"),
 							key: "lastAttemptedAt",
-							icon: <TbOutlineCalendar />,
+							icon: TbOutlineCalendar,
 							sortable: true,
 							minWidth: 170,
 						},
@@ -128,7 +123,7 @@ export const EmailsList: Component<{
 							<EmailTableRow index={i} email={email()} rowTarget={rowTarget} />
 						)}
 					</For>
-				</Table.Root>
+				</Listing.Table>
 				<PreviewEmailDrawer
 					id={rowTarget.getTargetId}
 					state={{
@@ -166,11 +161,9 @@ export const EmailsList: Component<{
 					}}
 				/>
 			</QueryBoundary>
-			<Pagination
-				queryState={props.state.searchParams}
+			<Listing.Footer
 				pagination={emails.data?.pagination}
 				loading={emails.isLoading}
-				padding="md"
 			/>
 		</>
 	);

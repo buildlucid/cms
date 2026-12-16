@@ -1,37 +1,25 @@
 import type { Media } from "@types";
-import classnames from "classnames";
 import {
-	TbOutlineCheck,
+	TbOutlineDots,
 	TbOutlineDownload,
 	TbOutlineLink,
 } from "solid-icons/tb";
 import { type Component, createMemo, Show } from "solid-js";
-import { createCopy } from "@/components/Copy/copyValue";
-import Tooltip from "@/components/Tooltip/Tooltip";
+import { copyValue } from "@/components/Copy/copyValue";
+import Menu from "@/components/Menu/Menu";
 import { Permissions } from "@/constants/permissions";
 import api from "@/services/api";
 import userStore from "@/store/userStore/userStore";
 import T from "@/translations";
-import { mediaLabel, previewButtonClass } from "../helpers";
+import { mediaLabel } from "../helpers";
 
-const buttonClass = classnames(
-	previewButtonClass,
-	"border-border bg-card text-title disabled:opacity-50",
-);
-
-/**
- * Copy link and download buttons for a previewed media item. Private links
- * only open for people signed in to Lucid with access, so their label says
- * so. Download needs media read permission, as in the library.
- */
+/** Secondary actions stay reachable on touchscreens without covering the thumbnail. */
 const AgentPreviewActions: Component<{
 	media: Media;
-	class?: string;
 }> = (props) => {
 	// ----------------------------------------
 	// State & Hooks
 	const requestDownload = api.media.useRequestDownload();
-	const [copied, copy] = createCopy(() => props.media.url);
 
 	// ----------------------------------------
 	// Memos
@@ -39,43 +27,46 @@ const AgentPreviewActions: Component<{
 	const canRead = createMemo(
 		() => userStore.get.hasPermission([Permissions.MediaRead]).all,
 	);
-	const copyLabel = createMemo(() =>
-		T()(
-			props.media.public
-				? "agent.preview.copy.link"
-				: "agent.preview.copy.link.private",
-			{ name: name() },
-		),
-	);
 
 	// ----------------------------------------
 	// Render
 	return (
-		<div class={classnames("flex items-center gap-1", props.class)}>
-			<Tooltip
-				type="button"
-				class={buttonClass}
-				aria-label={copyLabel()}
-				content={copyLabel()}
-				onClick={() => void copy()}
+		<Menu.Root placement="bottom-end">
+			<Menu.Trigger
+				variant="outline"
+				size="xs"
+				shape="circle"
+				class="reveal-actions"
+				aria-label={T()("common.actions.options.for", { name: name() })}
 			>
-				<Show when={copied()} fallback={<TbOutlineLink size={10} />}>
-					<TbOutlineCheck size={10} />
-				</Show>
-			</Tooltip>
-			<Show when={canRead()}>
-				<Tooltip
-					type="button"
-					class={buttonClass}
-					aria-label={T()("agent.preview.download", { name: name() })}
-					content={T()("agent.preview.download", { name: name() })}
-					disabled={requestDownload.action.isPending}
-					onClick={() => requestDownload.action.mutate({ id: props.media.id })}
+				<TbOutlineDots size={14} />
+			</Menu.Trigger>
+			<Menu.Content>
+				<Menu.Item
+					icon={<TbOutlineLink size={14} />}
+					onSelect={() => void copyValue(props.media.url)}
 				>
-					<TbOutlineDownload size={10} />
-				</Tooltip>
-			</Show>
-		</div>
+					{T()("agent.preview.copy.link")}
+					<Show when={!props.media.public}>
+						<span class="mt-0.5 block text-xs whitespace-normal text-muted">
+							{T()("agent.preview.copy.link.private")}
+						</span>
+					</Show>
+				</Menu.Item>
+				<Show when={canRead()}>
+					<Menu.Item
+						icon={<TbOutlineDownload size={14} />}
+						loading={requestDownload.action.isPending}
+						disabled={requestDownload.action.isPending}
+						onSelect={() =>
+							requestDownload.action.mutate({ id: props.media.id })
+						}
+					>
+						{T()("common.download")}
+					</Menu.Item>
+				</Show>
+			</Menu.Content>
+		</Menu.Root>
 	);
 };
 

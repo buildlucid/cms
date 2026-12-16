@@ -4,6 +4,8 @@ import { type Component, useContext } from "solid-js";
 import { DrawerContext } from "../DrawerContext";
 
 export interface DrawerBodyProps {
+	/** Stack fields, tabs and detail sections with the drawer's standard spacing. */
+	stack?: boolean;
 	class?: string;
 	children: JSX.Element;
 }
@@ -22,6 +24,7 @@ export const DrawerBody: Component<DrawerBodyProps> = (props) => {
 			class={classNames(
 				//* isolate keeps content z-indexes, like media previews, beneath the sticky footer
 				"grow isolate",
+				props.stack && "drawer-stack",
 				{
 					"px-4": padding() === "sm",
 					"px-4 md:px-6": padding() === "md",

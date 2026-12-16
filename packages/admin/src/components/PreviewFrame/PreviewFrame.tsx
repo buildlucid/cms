@@ -205,7 +205,6 @@ const PreviewFrame: Component<PreviewFrameProps> = (props) => {
 					tooltip={T()("preview.edit.label")}
 					aria-label={T()("preview.edit.label")}
 					aria-pressed={context.editMode() ? "true" : "false"}
-					class="aria-pressed:text-primary aria-pressed:hover:text-primary-hover"
 					onClick={() => context.setEditMode(!context.editMode())}
 				>
 					<TbOutlinePointer size={12} />

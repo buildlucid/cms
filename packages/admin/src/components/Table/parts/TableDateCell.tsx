@@ -7,6 +7,7 @@ export interface TableDateCellProps {
 	column?: string;
 	date?: string | null;
 	includeTime?: boolean;
+	relative?: boolean;
 	/** Treats the value as a calendar date, without converting timezones. */
 	dateOnly?: boolean;
 	class?: string;
@@ -19,8 +20,10 @@ const TableDateCell: Component<TableDateCellProps> = (props) => {
 	return (
 		<TableCell column={props.column} class={props.class}>
 			<DateText
+				class="whitespace-nowrap"
 				date={props.date}
-				includeTime={props.includeTime}
+				includeTime={props.includeTime ? "below" : false}
+				relative={props.relative}
 				dateOnly={props.dateOnly}
 			/>
 		</TableCell>

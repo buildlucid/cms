@@ -74,7 +74,6 @@ const useUpdateSingle = (props?: UseUpdateSingleProps) => {
 		mutationFn: updateSingleReq,
 		getSuccessToast: () => ({
 			title: T()("toasts.media.update.title"),
-			message: T()("toasts.media.update.message"),
 		}),
 		invalidates: [
 			queryKeys.media.all(),

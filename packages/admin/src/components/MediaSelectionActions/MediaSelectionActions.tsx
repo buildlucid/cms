@@ -4,40 +4,33 @@ import SelectionBar, {
 } from "@/components/SelectionBar/SelectionBar";
 import T from "@/translations";
 
+interface FileAction {
+	count: number;
+	onSelect: () => void;
+}
+
 /** Shows available selection actions for media and folders. */
 export const MediaSelectionActions: Component<{
-	state: {
-		selectedFolders: Array<number>;
-		selectedMedia: Array<number>;
-		/** Deleted media has no folders, so only media is counted. */
-		showingDeleted?: boolean;
-	};
+	count: number;
 	actions: {
 		clear: () => void;
 		restore?: () => void;
 		delete?: () => void;
 		deletePermanently?: () => void;
 		/** Adds the selected media to the agent's chat box. */
-		addToChat?: () => void;
+		addToChat?: FileAction;
 		/** Exports the selected media. */
-		export?: () => void;
+		export?: FileAction;
 	};
 }> = (props) => {
 	// ----------------------------------------
 	// Memos
-	const hasSelected = createMemo(
-		() =>
-			props.state.selectedFolders.length > 0 ||
-			props.state.selectedMedia.length > 0,
-	);
-	const count = createMemo(() =>
-		props.state.showingDeleted
-			? `${props.state.selectedMedia.length} ${T()("common.media")}`
-			: `${props.state.selectedFolders.length} ${T()("common.folders")}, ${props.state.selectedMedia.length} ${T()("common.media")}`,
-	);
-	//* the built-in actions come first, so the first one is the main button
 	const actions = createMemo(() => {
 		const items: SelectionBarAction[] = [];
+		const fileLabel = (label: string, count: number) =>
+			count === props.count
+				? label
+				: T()("media.selection.action", { label, count });
 		const {
 			restore,
 			delete: remove,
@@ -63,7 +56,7 @@ export const MediaSelectionActions: Component<{
 		}
 		if (deletePermanently) {
 			items.push({
-				label: T()("common.delete"),
+				label: T()("actions.delete.permanently"),
 				icon: "trash",
 				variant: "danger",
 				onSelect: deletePermanently,
@@ -71,16 +64,16 @@ export const MediaSelectionActions: Component<{
 		}
 		if (exportMedia) {
 			items.push({
-				label: T()("common.export"),
+				label: fileLabel(T()("common.export"), exportMedia.count),
 				icon: "export",
-				onSelect: exportMedia,
+				onSelect: exportMedia.onSelect,
 			});
 		}
 		if (addToChat) {
 			items.push({
-				label: T()("agent.attach"),
+				label: fileLabel(T()("agent.attach"), addToChat.count),
 				icon: "chat",
-				onSelect: addToChat,
+				onSelect: addToChat.onSelect,
 			});
 		}
 		return items;
@@ -89,9 +82,9 @@ export const MediaSelectionActions: Component<{
 	// ----------------------------------------
 	// Render
 	return (
-		<Show when={hasSelected() && actions().length > 0}>
+		<Show when={props.count > 0}>
 			<SelectionBar
-				count={count()}
+				count={props.count}
 				actions={actions()}
 				onClear={() => props.actions.clear()}
 			/>

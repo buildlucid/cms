@@ -1,25 +1,27 @@
 import {
 	TbOutlineArrowsHorizontal,
+	TbOutlineChevronDown,
 	TbOutlineDeviceDesktop,
 	TbOutlineDeviceMobile,
 	TbOutlineDeviceTablet,
 } from "solid-icons/tb";
-import { type Accessor, type Component, createMemo } from "solid-js";
-import Tabs from "@/components/Tabs/Tabs";
+import { type Accessor, type Component, createMemo, For } from "solid-js";
+import Menu from "@/components/Menu/Menu";
 import T from "@/translations";
 import type {
 	PreviewWidthOption,
 	PreviewWidthSelection,
 } from "./PreviewCanvas";
 
-/** Picks a device icon for a breakpoint by its width, as collections can name their own. */
-const breakpointIcon = (width: number) => {
-	if (width >= 1024) return <TbOutlineDeviceDesktop size={12} />;
-	if (width >= 600) return <TbOutlineDeviceTablet size={12} />;
-	return <TbOutlineDeviceMobile size={12} />;
+/** Collections name their own breakpoints, so choose the device by width. */
+const widthIcon = (width?: number) => {
+	if (width === undefined) return <TbOutlineArrowsHorizontal size={14} />;
+	if (width >= 1024) return <TbOutlineDeviceDesktop size={14} />;
+	if (width >= 600) return <TbOutlineDeviceTablet size={14} />;
+	return <TbOutlineDeviceMobile size={14} />;
 };
 
-/** The toolbar's width switch and pixel width. Custom widths clear the breakpoint, and narrow toolbars hide the pixel width. */
+/** Selects a preview size and allows fine adjustments in pixels on wider toolbars. */
 export const PreviewWidthControl: Component<{
 	widthOptions: Accessor<PreviewWidthOption[]>;
 	selectedWidth: Accessor<PreviewWidthSelection>;
@@ -31,42 +33,63 @@ export const PreviewWidthControl: Component<{
 }> = (props) => {
 	// ----------------------------------------
 	// Memos
-	const widthSwitchItems = createMemo(() => [
-		{
-			value: "fit",
-			label: T()("preview.width.fit"),
-			icon: <TbOutlineArrowsHorizontal size={12} />,
-		},
-		...props.widthOptions().map((option) => ({
-			value: `breakpoint:${option.key}`,
-			label: option.label,
-			icon: breakpointIcon(option.width),
-		})),
-	]);
-	const widthSwitchValue = createMemo(() => {
+	const selected = createMemo(() => {
 		const selection = props.selectedWidth();
-		if (selection === "custom") return null;
-		return selection === "fit" ? "fit" : `breakpoint:${selection.key}`;
+		if (typeof selection === "string") return undefined;
+		return props.widthOptions().find((option) => option.key === selection.key);
 	});
+	const label = createMemo(
+		() =>
+			selected()?.label ??
+			(props.selectedWidth() === "custom"
+				? T()("preview.width.custom")
+				: T()("preview.width.fit")),
+	);
 
 	// ----------------------------------------
 	// Render
 	return (
 		<>
-			<Tabs.Root
-				size="xs"
-				iconOnly
-				label={T()("preview.width.mode")}
-				value={widthSwitchValue()}
-				items={widthSwitchItems()}
-				onChange={(value) =>
-					props.onSelectWidth(
-						value === "fit"
-							? "fit"
-							: { type: "breakpoint", key: value.slice("breakpoint:".length) },
-					)
-				}
-			/>
+			<Menu.Root placement="bottom-start">
+				<Menu.Trigger
+					aria-label={`${T()("preview.width.mode")} ${label()}`}
+					variant="toolbar"
+					size="xs"
+				>
+					{widthIcon(selected()?.width)}
+					<span class="hidden max-w-28 truncate @lg/preview-bar:block">
+						{label()}
+					</span>
+					<TbOutlineChevronDown size={10} class="text-icon" />
+				</Menu.Trigger>
+				<Menu.Content>
+					<Menu.Item
+						icon={widthIcon()}
+						selected={props.selectedWidth() === "fit"}
+						onSelect={() => props.onSelectWidth("fit")}
+					>
+						{T()("preview.width.fit")}
+					</Menu.Item>
+					<For each={props.widthOptions()}>
+						{(option) => (
+							<Menu.Item
+								icon={widthIcon(option.width)}
+								end={
+									<span class="text-xs tabular-nums text-muted">
+										{option.width} px
+									</span>
+								}
+								selected={selected()?.key === option.key}
+								onSelect={() =>
+									props.onSelectWidth({ type: "breakpoint", key: option.key })
+								}
+							>
+								{option.label}
+							</Menu.Item>
+						)}
+					</For>
+				</Menu.Content>
+			</Menu.Root>
 			<label class="hidden h-7 shrink-0 items-center gap-1 rounded-md px-1.5 text-xs text-muted transition-colors hover:bg-background-hover focus-within:bg-background-hover @xl/preview-bar:flex">
 				<span class="sr-only">{T()("preview.width.input")}</span>
 				<input

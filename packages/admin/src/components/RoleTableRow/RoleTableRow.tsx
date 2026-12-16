@@ -61,6 +61,7 @@ const RoleTableRow: Component<RoleRowProps> = (props) => {
 			<Table.Text column="name" text={props.role.name} />
 			<Table.Pill
 				column="locked"
+				dot
 				text={
 					props.role.locked
 						? T()("common.status.locked")

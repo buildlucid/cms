@@ -10,40 +10,54 @@ import type {
 	InternalDocumentField,
 	RefResource,
 } from "@types";
-import { TbOutlineLetterT, TbOutlineUser } from "solid-icons/tb";
+import type { IconTypes } from "solid-icons";
+import {
+	TbOutlineAdjustmentsHorizontal,
+	TbOutlineAlignLeft,
+	TbOutlineCalendar,
+	TbOutlineCheckbox,
+	TbOutlineHash,
+	TbOutlineLetterT,
+	TbOutlineLink,
+	TbOutlinePalette,
+	TbOutlinePhotoVideo,
+	TbOutlineSelector,
+	TbOutlineUser,
+} from "solid-icons/tb";
 import T from "@/translations";
 import type {
 	CollectionFieldConfig,
 	CollectionLeafFieldConfig,
 } from "@/types/collection-config";
+import { checkboxLabel } from "@/utils/checkbox-label";
 import dateHelpers from "@/utils/date-helpers";
 import helpers from "@/utils/helpers";
 import { isObjectRecord } from "@/utils/type-guards";
 
+const fieldIcons: Partial<Record<CollectionFieldConfig["type"], IconTypes>> = {
+	text: TbOutlineLetterT,
+	textarea: TbOutlineAlignLeft,
+	number: TbOutlineHash,
+	checkbox: TbOutlineCheckbox,
+	datetime: TbOutlineCalendar,
+	color: TbOutlinePalette,
+	select: TbOutlineSelector,
+	range: TbOutlineAdjustmentsHorizontal,
+	user: TbOutlineUser,
+	media: TbOutlinePhotoVideo,
+	relation: TbOutlineLink,
+};
+
 export const tableHeadColumns = (fields: CollectionFieldConfig[]) => {
-	return fields.map((field) => {
-		switch (field.type) {
-			case "user":
-				return {
-					label: helpers.getLocaleValue({
-						value: field.details.label,
-						fallback: field.key,
-					}),
-					key: field.key,
-					icon: <TbOutlineUser />,
-				};
-			default: {
-				return {
-					label: helpers.getLocaleValue({
-						value: field.details.label,
-						fallback: field.key,
-					}),
-					key: field.key,
-					icon: <TbOutlineLetterT />,
-				};
-			}
-		}
-	});
+	return fields.map((field, index) => ({
+		label: helpers.getLocaleValue({
+			value: field.details.label,
+			fallback: field.key,
+		}),
+		key: field.key,
+		icon: fieldIcons[field.type] ?? TbOutlineLetterT,
+		minWidth: index === 0 && field.type === "text" ? 208 : undefined,
+	}));
 };
 
 const isStructuralField = (field: CollectionFieldConfig) => {
@@ -213,7 +227,7 @@ const collectionDirectLabelFields = (collection?: Collection) => {
 };
 
 /** Orders document label candidates by useAsLabel fields, listed fields, then fallback fields. */
-const getDocumentPreviewFieldCandidates = (collection?: Collection) => {
+export const getDocumentPreviewFieldCandidates = (collection?: Collection) => {
 	const directFields = collectionDirectLabelFields(collection);
 	const labelFields = (collection?.labelFields ?? [])
 		.map((fieldKey) => directFields.find((field) => field.key === fieldKey))
@@ -229,6 +243,14 @@ const getDocumentPreviewFieldCandidates = (collection?: Collection) => {
 		seen.add(field.key);
 		return true;
 	});
+};
+
+/** Search by the first text field used to identify a document. */
+export const getDocumentSearchKey = (collection?: Collection) => {
+	const field = getDocumentPreviewFieldCandidates(collection).find(
+		(field) => field.type === "text" || field.type === "textarea",
+	);
+	return field ? `fields.${field.key}` : undefined;
 };
 
 export interface DocumentListingPreviewField {
@@ -309,10 +331,7 @@ export const getDocumentReferencePreviewFields = (props: {
 		? fields.filter((field) => field.value !== props.primaryLabel)
 		: fields;
 
-	return (secondaryFields.length > 0 ? secondaryFields : fields).slice(
-		0,
-		props.limit ?? 3,
-	);
+	return secondaryFields.slice(0, props.limit ?? 3);
 };
 
 /** Resolves the main document label used by relation UI and listing fallbacks. */
@@ -464,7 +483,7 @@ export const formatDocumentFieldValue = (props: {
 
 	switch (props.fieldConfig.type) {
 		case "checkbox":
-			return rawValue ? T()("common.yes") : T()("common.no");
+			return checkboxLabel(props.fieldConfig, Boolean(rawValue));
 
 		case "select": {
 			const values = Array.isArray(rawValue) ? rawValue : [rawValue];

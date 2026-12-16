@@ -9,6 +9,7 @@ import {
 	findDocumentAgentRef,
 	findDocumentUserRef,
 } from "@/utils/document-ref-helpers";
+import { formatTargetName } from "@/utils/document-sidebar";
 import { isInaccessibleError } from "@/utils/error-handling";
 import helpers from "@/utils/helpers";
 import { getLatestAccess } from "@/utils/requests";
@@ -23,7 +24,6 @@ export function useDocumentHistoryState() {
 	const params = useParams();
 	const navigate = useNavigate();
 
-	const [revisionName, setRevisionName] = createSignal("");
 	const [selectedItem, setSelectedItem] = createSignal<TimelineItem | null>(
 		null,
 	);
@@ -337,6 +337,21 @@ export function useDocumentHistoryState() {
 			if (query.isError) void query.refetch();
 		}
 	};
+	const itemTitle = (item: TimelineItem) => {
+		switch (item.type) {
+			case "latest":
+				return T()("common.status.latest");
+			case "revision":
+				return `${T()("common.revision")} #${item.id}`;
+			case "snapshot":
+				return `${T()("common.snapshot")} #${item.id}`;
+			case "environment":
+				return formatTargetName({
+					collection: collection(),
+					target: item.version,
+				});
+		}
+	};
 	const isItemSelected = (item: TimelineItem): boolean => {
 		const selected = selectedItem();
 		if (!selected) return false;
@@ -367,7 +382,6 @@ export function useDocumentHistoryState() {
 	};
 	const handleSelectItem = (item: TimelineItem) => {
 		setSelectedItem(item);
-		setRevisionName("");
 	};
 	const handleRestoreRevision = () => {
 		if (!canRestoreSelectedItem()) return;
@@ -436,7 +450,6 @@ export function useDocumentHistoryState() {
 		hasMore: () => revisionsQuery.hasNextPage,
 		isLoadingMore: () => revisionsQuery.isFetchingNextPage,
 		loadMore,
-		revisionName,
 		selectedItem,
 		selectedCreatedByUser,
 		selectedCreatedByAgent,
@@ -451,9 +464,9 @@ export function useDocumentHistoryState() {
 		restoreRevisionOpen,
 		setRestoreRevisionOpen,
 		restoreRevision,
+		itemTitle,
 		isItemSelected,
 		timelineData,
-		setRevisionName,
 	};
 }
 

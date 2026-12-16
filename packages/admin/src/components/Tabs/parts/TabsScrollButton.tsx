@@ -1,6 +1,7 @@
 import classNames from "classnames";
 import { TbOutlineChevronLeft, TbOutlineChevronRight } from "solid-icons/tb";
 import { type Component, Show } from "solid-js";
+import T from "@/translations";
 import type { TabsSize, TabsVariant } from "../tabsClasses";
 
 /**
@@ -17,36 +18,41 @@ export const TabsScrollButton: Component<{
 	// Render
 	return (
 		<div
-			aria-hidden="true"
 			class={classNames(
-				"pointer-events-none absolute z-20 flex items-center from-45% to-transparent",
+				"pointer-events-none absolute z-20 flex w-12 items-center from-[66%] to-transparent",
 				props.edge === "start"
 					? "justify-start bg-linear-to-r rtl:bg-linear-to-l"
 					: "justify-end bg-linear-to-l rtl:bg-linear-to-r",
 				props.variant === "segmented"
 					? [
-							"w-12 from-card",
-							props.size === "md" ? "inset-y-1" : "inset-y-0.5",
+							"from-soft",
+							props.size === "md" ? "inset-y-0.75" : "inset-y-0.5",
 							props.edge === "start"
 								? [
 										"rounded-s-sm",
-										props.size === "md" ? "inset-s-1" : "inset-s-0.5",
+										props.size === "md" ? "inset-s-0.75" : "inset-s-0.5",
 									]
 								: [
 										"rounded-e-sm",
-										props.size === "md" ? "inset-e-1" : "inset-e-0.5",
+										props.size === "md" ? "inset-e-0.75" : "inset-e-0.5",
 									],
 						]
 					: [
-							"inset-y-0 w-[calc(3rem_+_var(--tabs-inset,0px))] from-[var(--tabs-surface,var(--color-background))] px-[max(0px,calc(var(--tabs-inset,0px)_-_0.25rem))]",
-							props.edge === "start" ? "inset-s-0" : "inset-e-0",
+							//* Cover the edges of the scroller, including the extra space around each focus ring.
+							"inset-y-0 from-[var(--tabs-surface,var(--color-background))] [--edge:calc(var(--tabs-inset,0px)_-_0.375rem)]",
+							props.edge === "start" ? "inset-s-(--edge)" : "inset-e-(--edge)",
 						],
 			)}
 		>
 			<button
 				type="button"
 				tabindex={-1}
-				class="pointer-events-auto flex size-6 items-center justify-center rounded-sm text-muted transition-colors hover:bg-card-hover hover:text-title"
+				aria-label={
+					props.edge === "start"
+						? T()("tabs.scroll.start")
+						: T()("tabs.scroll.end")
+				}
+				class="pointer-events-auto flex size-6 items-center justify-center rounded-sm text-icon pointer-coarse:size-7 transition-colors focus-ring-inset hover:bg-card-hover hover:text-title"
 				onClick={() => props.onClick()}
 			>
 				<Show

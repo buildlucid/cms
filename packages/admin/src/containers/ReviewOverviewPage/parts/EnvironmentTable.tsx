@@ -2,6 +2,7 @@ import type { Collection } from "@types";
 import { TbOutlineLetterT, TbOutlineTarget } from "solid-icons/tb";
 import { type Component, For, Show } from "solid-js";
 import { getCollectionNavigationHref } from "@/components/CollectionNavLink/CollectionNavLink";
+import MissingValue from "@/components/MissingValue/MissingValue";
 import Table from "@/components/Table/Table";
 import T from "@/translations";
 import helpers from "@/utils/helpers";
@@ -50,12 +51,12 @@ const EnvironmentTable: Component<{
 					{
 						key: "collection",
 						label: T()("review.environments.collection"),
-						icon: <TbOutlineLetterT />,
+						icon: TbOutlineLetterT,
 					},
 					...props.environments.map((environment) => ({
 						key: environment.key,
 						label: environment.label,
-						icon: <TbOutlineTarget />,
+						icon: TbOutlineTarget,
 					})),
 				]}
 				padding="sm"
@@ -75,9 +76,9 @@ const EnvironmentTable: Component<{
 								},
 							]}
 						>
-							<Table.Cell column="collection" minWidth={200}>
+							<Table.Cell column="collection" minWidth={112}>
 								<div class="flex min-w-0 flex-col">
-									<span class="truncate text-sm text-title">
+									<span class="wrap-anywhere text-sm text-title">
 										{helpers.getLocaleValue({
 											value: row().collection.details.labels.plural,
 											fallback: row().collection.key,
@@ -94,10 +95,10 @@ const EnvironmentTable: Component<{
 							</Table.Cell>
 							<For each={props.environments}>
 								{(environment) => (
-									<Table.Cell column={environment.key} minWidth={200}>
+									<Table.Cell column={environment.key} minWidth={132}>
 										<Show
 											when={row().environments.get(environment.key)}
-											fallback={<span class="text-xs text-muted">-</span>}
+											fallback={<MissingValue />}
 										>
 											{(counts) => (
 												<EnvironmentStatus
@@ -121,14 +122,14 @@ const EnvironmentTable: Component<{
 				</For>
 				<Show when={props.rows.length > 1}>
 					<Table.Row index={props.rows.length}>
-						<Table.Cell column="collection" minWidth={200}>
-							<span class="text-sm text-title">
+						<Table.Cell column="collection" minWidth={112}>
+							<span class="wrap-anywhere text-sm font-medium text-title">
 								{T()("review.environments.total")}
 							</span>
 						</Table.Cell>
 						<For each={props.environments}>
 							{(environment) => (
-								<Table.Cell column={environment.key} minWidth={200}>
+								<Table.Cell column={environment.key} minWidth={132}>
 									<Show when={props.totals.get(environment.key)}>
 										{(counts) => <EnvironmentStatus counts={counts()} />}
 									</Show>

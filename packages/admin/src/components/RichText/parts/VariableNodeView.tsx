@@ -89,7 +89,7 @@ const VariableNodeView: Component<VariableNodeViewProps> = (props) => {
 		<span
 			contenteditable="false"
 			class={classNames(
-				"m-0.5 inline-flex select-none items-center gap-1 rounded-full border py-0.5 pr-1 pl-2 align-baseline text-sm",
+				"my-0.5 inline-flex max-w-full select-none items-center gap-1 rounded-full border pe-0.5 ps-2 align-baseline text-sm",
 				{
 					"border-primary-low-border bg-primary-low text-primary-low-foreground":
 						props.available && !hasErrors(),
@@ -101,9 +101,9 @@ const VariableNodeView: Component<VariableNodeViewProps> = (props) => {
 			title={errorMessage()}
 		>
 			<Show when={hasErrors()}>
-				<TbOutlineAlertTriangle size={10} class="shrink-0" />
+				<TbOutlineAlertTriangle size={14} class="shrink-0" />
 			</Show>
-			<span class="text-current">
+			<span class="truncate text-current" title={props.value}>
 				{props.value ||
 					String(
 						props.fieldKey ?? T()("editor.rich.text.variable.unavailable"),
@@ -112,7 +112,7 @@ const VariableNodeView: Component<VariableNodeViewProps> = (props) => {
 			<Show when={props.isEditable()}>
 				<button
 					type="button"
-					class="shrink-0 cursor-pointer select-none rounded-full px-1.5 py-0.5 text-xs text-current hover:bg-current/10 focus-visible:outline-2 focus-visible:outline-current"
+					class="min-h-6 shrink-0 cursor-pointer select-none rounded-full px-2 text-xs font-medium text-current hover:bg-current/10 focus-ring-inset pointer-coarse:min-h-8"
 					onClick={editVariable}
 					aria-label={T()("editor.rich.text.variable.edit")}
 				>

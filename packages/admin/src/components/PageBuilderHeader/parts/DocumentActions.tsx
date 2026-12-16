@@ -2,7 +2,6 @@ import type { PreviewMode } from "@types";
 import type { Component } from "solid-js";
 import ActionMenu, {
 	type ActionMenuItem,
-	type ActionMenuVariant,
 } from "@/components/ActionMenu/ActionMenu";
 import T from "@/translations";
 
@@ -15,6 +14,7 @@ export const DocumentActions: Component<{
 	};
 	/** The published page on the website. */
 	liveUrl?: string;
+	requestHref?: string;
 	onDelete?: () => void;
 	deletePermission?: boolean;
 	unpublish?: {
@@ -50,10 +50,6 @@ export const DocumentActions: Component<{
 		loading: boolean;
 		scopedOnly: boolean;
 	};
-	/** @default "outline" */
-	variant?: ActionMenuVariant;
-	/** Applied to the menu's trigger. */
-	class?: string;
 }> = (props) => {
 	// ----------------------------------------
 	// Functions
@@ -74,6 +70,13 @@ export const DocumentActions: Component<{
 			show: props.autoSave !== undefined,
 			checked: props.autoSave?.enabled,
 			onClick: props.autoSave?.onToggle,
+		},
+		{
+			label: T()("requests.view"),
+			type: "link",
+			icon: "link",
+			show: props.requestHref !== undefined,
+			href: props.requestHref,
 		},
 		{
 			label: T()("documents.live.view"),
@@ -183,12 +186,5 @@ export const DocumentActions: Component<{
 
 	// ----------------------------------------
 	// Render
-	return (
-		<ActionMenu
-			actions={actions()}
-			placement="bottom-end"
-			variant={props.variant}
-			class={props.class}
-		/>
-	);
+	return <ActionMenu actions={actions()} placement="bottom-end" size="sm" />;
 };

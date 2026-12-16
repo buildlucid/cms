@@ -88,13 +88,18 @@ const resolveValue = <T>(value: Accessor<T> | T): T =>
 // ---------------------------------------------
 // Bytes to human readable format
 const bytesToSize = (bytes?: number | null): string => {
-	if (!bytes || !Number.isFinite(bytes) || bytes <= 0) return "0 Byte";
+	if (!bytes || !Number.isFinite(bytes) || bytes < 1) return "0 B";
 
-	const sizes = ["Bytes", "KB", "MB", "GB", "TB"];
-	if (bytes === 0) return "0 Byte";
-	const i = Math.floor(Math.log(bytes) / Math.log(1024));
-	return `${Math.round(bytes / 1024 ** i)} ${sizes[i]}`;
+	const units = ["B", "KB", "MB", "GB", "TB", "PB"];
+	const index = Math.min(units.length - 1, Math.floor(Math.log2(bytes) / 10));
+	const size = bytes / 1024 ** index;
+	const rounded = size < 10 ? Math.round(size * 10) / 10 : Math.round(size);
+	return `${rounded} ${units[index]}`;
 };
+
+// ---------------------------------------------
+const formatMediaFolderSummary = (folderCount: number, mediaCount: number) =>
+	`${T()("media.folders.count", { count: folderCount })} · ${T()("media.files.count", { count: mediaCount })}`;
 
 // ---------------------------------------------
 // Format media duration as a compact timecode
@@ -203,18 +208,25 @@ const formatActorName = (
 
 // ---------------------------------------------
 // Format User Initials
+const initialSegments = new Intl.Segmenter(undefined, {
+	granularity: "grapheme",
+});
 const formatUserInitials = (user: {
 	firstName?: User["firstName"];
 	lastName?: User["lastName"];
 	username: User["username"];
 }): string => {
-	if (user.firstName && user.lastName) {
-		return `${user.firstName[0]}${user.lastName[0]}`;
-	}
-	if (user.firstName) {
-		return `${user.firstName[0]}${user.firstName[1]}`;
-	}
-	return `${user.username[0]}${user.username[1]}`;
+	const firstName = user.firstName?.trim();
+	const lastName = user.lastName?.trim();
+	const [first, second] = initialSegments.segment(
+		firstName || lastName || user.username.trim(),
+	);
+	const last =
+		firstName && lastName
+			? initialSegments.segment(lastName).containing(0)
+			: second;
+
+	return (first?.segment ?? "") + (last?.segment ?? "");
 };
 
 // ---------------------------------------------
@@ -281,6 +293,7 @@ const helpers = {
 	resolveValue,
 	bytesToSize,
 	formatMediaDuration,
+	formatMediaFolderSummary,
 	getMediaType,
 	formatFileNameTitle,
 	formatUserName,

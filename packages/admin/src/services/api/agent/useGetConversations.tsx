@@ -1,4 +1,3 @@
-import { keepPreviousData } from "@tanstack/solid-query";
 import type {
 	AgentConversation,
 	AgentRunWaitingFor,
@@ -6,6 +5,7 @@ import type {
 } from "@types";
 import { type Accessor, createMemo } from "solid-js";
 import { useQuery } from "@/hooks/useQuery/useQuery";
+import { keepPreviousRows } from "@/services/queries/keep-previous-rows";
 import { queryKeys } from "@/services/query-keys";
 import type { QueryHook } from "@/types/utils";
 import { isRunBusy } from "@/utils/agent-chat";
@@ -54,7 +54,7 @@ const useGetConversations = (
 					? queryParams()
 					: { ...queryParams(), sort: { updatedAt: "desc" } },
 			}),
-		placeholderData: keepPreviousData,
+		placeholderData: keepPreviousRows,
 		refetchInterval: (query) =>
 			query.state.data?.data.some(
 				(conversation) =>

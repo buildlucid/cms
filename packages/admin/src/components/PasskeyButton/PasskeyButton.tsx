@@ -24,7 +24,7 @@ const PasskeyButton: Component<PasskeyButtonProps> = (props) => {
 			disabled={props.disabled}
 			onClick={props.onClick}
 		>
-			<TbOutlineFingerprint class="size-4 mr-3" />
+			<TbOutlineFingerprint class="size-4" />
 			{props.label}
 		</Button>
 	);

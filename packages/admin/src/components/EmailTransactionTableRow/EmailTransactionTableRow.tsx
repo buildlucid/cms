@@ -1,7 +1,8 @@
-import type { EmailDeliveryStatus, EmailTransaction } from "@types";
+import type { EmailTransaction } from "@types";
 import type { Component } from "solid-js";
-import type { PillProps } from "@/components/Pill/Pill";
 import Table from "@/components/Table/Table";
+import T from "@/translations";
+import { emailStatusPills } from "@/utils/emails";
 
 interface EmailTransactionRowProps {
 	index: number;
@@ -12,32 +13,33 @@ const EmailTransactionTableRow: Component<EmailTransactionRowProps> = (
 	props,
 ) => {
 	// ----------------------------------
-	// Helpers
-	const getPillVariant = (
-		deliveryStatus: EmailDeliveryStatus,
-	): PillProps["variant"] => {
-		if (deliveryStatus === "sent" || deliveryStatus === "delivered") {
-			return "success-subtle";
-		}
-		if (deliveryStatus === "failed") {
-			return "danger-subtle";
-		}
-		return "outline";
-	};
-
-	// ----------------------------------
 	// Render
 	return (
 		<Table.Row index={props.index}>
 			<Table.Pill
 				column="status"
-				text={props.transaction.deliveryStatus}
-				variant={getPillVariant(props.transaction.deliveryStatus)}
+				dot
+				text={T()(`common.status.${props.transaction.deliveryStatus}`)}
+				variant={emailStatusPills[props.transaction.deliveryStatus]}
 			/>
 			<Table.Text column="adapterKey" text={props.transaction.adapterKey} />
-			<Table.Text column="message" text={props.transaction.message} />
-			<Table.Date column="createdAt" date={props.transaction.createdAt} />
-			<Table.Date column="updatedAt" date={props.transaction.updatedAt} />
+			<Table.Text
+				column="message"
+				text={props.transaction.message}
+				minWidth={208}
+				maxLines={3}
+				expandable
+			/>
+			<Table.Date
+				includeTime
+				column="createdAt"
+				date={props.transaction.createdAt}
+			/>
+			<Table.Date
+				includeTime
+				column="updatedAt"
+				date={props.transaction.updatedAt}
+			/>
 		</Table.Row>
 	);
 };

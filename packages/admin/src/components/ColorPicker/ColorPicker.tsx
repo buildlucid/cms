@@ -2,10 +2,17 @@ import type { JSX } from "@solidjs/web";
 import type { ErrorResult, FieldError } from "@types";
 import { type Component, For, omit, Show } from "solid-js";
 import Field from "@/components/Field/Field";
-import { FormTooltip } from "@/components/FormTooltip/FormTooltip";
+import { fieldFeedback } from "@/components/Field/utils/field-feedback";
+import Tooltip from "@/components/Tooltip/Tooltip";
 import T from "@/translations";
 
-export interface ColorPickerProps extends JSX.AriaAttributes {
+export interface ColorPickerProps
+	extends
+		JSX.AriaAttributes,
+		Pick<
+			JSX.InputHTMLAttributes<HTMLInputElement>,
+			"onFocus" | "onBlur" | "onKeyUp"
+		> {
 	id: string;
 	name: string;
 	/** Any CSS color. The picker sets hex values. */
@@ -52,7 +59,7 @@ export interface ColorPickerProps extends JSX.AriaAttributes {
 const ColorPicker: Component<ColorPickerProps> = (props) => {
 	// ----------------------------------------
 	// State & Hooks
-	const ariaProps = omit(
+	const inputProps = omit(
 		props,
 		"id",
 		"name",
@@ -82,18 +89,20 @@ const ColorPicker: Component<ColorPickerProps> = (props) => {
 			errors={props.errors}
 			class={props.class}
 		>
-			<Show when={props.label !== undefined || props.labelEnd !== undefined}>
-				<Field.Label start={props.labelStart} end={props.labelEnd}>
-					{props.label}
-				</Field.Label>
-			</Show>
+			<Field.Label
+				tooltip={props.tooltip}
+				start={props.labelStart}
+				end={props.labelEnd}
+			>
+				{props.label}
+			</Field.Label>
 			<div class="relative">
-				<button
+				<Tooltip
 					type="button"
-					class="absolute left-2 top-1/2 size-6 -translate-y-1/2 cursor-pointer rounded-sm border border-border focus-ring disabled:cursor-not-allowed disabled:opacity-50"
+					class="absolute start-2 top-1/2 size-6 -translate-y-1/2 cursor-pointer rounded-sm border border-control focus-ring forced-colors:forced-color-adjust-none forced-colors:border-[ButtonText] disabled:cursor-not-allowed disabled:opacity-50"
 					style={{ "background-color": props.value || undefined }}
 					disabled={props.disabled}
-					title={T()("fields.color.picker.open")}
+					content={T()("fields.color.picker.open")}
 					aria-label={T()("fields.color.picker.open")}
 					onClick={() => pickerRef?.click()}
 				/>
@@ -109,7 +118,7 @@ const ColorPicker: Component<ColorPickerProps> = (props) => {
 					aria-hidden="true"
 				/>
 				<input
-					{...ariaProps}
+					{...inputProps}
 					data-color-picker-control
 					id={props.id}
 					name={props.name}
@@ -118,25 +127,23 @@ const ColorPicker: Component<ColorPickerProps> = (props) => {
 					placeholder={props.placeholder}
 					required={props.required}
 					disabled={props.disabled}
-					class="w-full focus-field pl-10 pr-2 text-sm text-subtitle disabled:cursor-not-allowed disabled:opacity-50 bg-input border border-border h-9 rounded-md transition-colors"
-					aria-describedby={
-						props.description ? `${props.id}-description` : undefined
-					}
+					class="field-control h-9 ps-10 pe-2.5"
+					{...fieldFeedback(props)}
 					onInput={(event) => props.onChange(event.currentTarget.value)}
 				/>
 			</div>
 			<Show when={(props.presets?.length ?? 0) > 0}>
-				<div class="mt-2 overflow-x-auto hide-scrollbar">
+				<div class="mt-1 -mx-1 overflow-x-auto p-1 hide-scrollbar">
 					<ul class="flex flex-nowrap items-center gap-1">
 						<For each={props.presets}>
 							{(preset) => (
 								<li class="shrink-0">
-									<button
+									<Tooltip
 										type="button"
-										class="block size-7 rounded-md border border-border focus-ring disabled:cursor-not-allowed disabled:opacity-50"
+										class="block size-7 rounded-md border border-control focus-ring forced-colors:forced-color-adjust-none forced-colors:border-[ButtonText] disabled:cursor-not-allowed disabled:opacity-50"
 										style={{ "background-color": preset }}
 										disabled={props.disabled}
-										title={preset}
+										content={preset}
 										aria-label={T()("fields.color.preset", { value: preset })}
 										onClick={() => props.onChange(preset)}
 									/>
@@ -146,7 +153,6 @@ const ColorPicker: Component<ColorPickerProps> = (props) => {
 					</ul>
 				</div>
 			</Show>
-			<FormTooltip copy={props.tooltip} theme="basic" />
 			<Field.Error />
 			<Show when={props.description}>
 				{(description) => (

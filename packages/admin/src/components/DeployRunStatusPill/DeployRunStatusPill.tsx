@@ -1,5 +1,5 @@
 import type { DeployRunStatus } from "@types";
-import { type Component, Show } from "solid-js";
+import type { Component } from "solid-js";
 import Pill, { type PillSize } from "@/components/Pill/Pill";
 import {
 	deployRunTones,
@@ -16,16 +16,10 @@ const DeployRunStatusPill: Component<{
 	// Render
 	return (
 		<Pill
+			dot={deployRunTones[props.status] === "active" ? "pulse" : true}
 			variant={deployTonePills[deployRunTones[props.status]]}
 			size={props.size}
-			class="gap-1.5"
 		>
-			<Show when={deployRunTones[props.status] === "active"}>
-				<span
-					aria-hidden="true"
-					class="size-1.5 rounded-full bg-blue text-blue motion-safe:animate-status-pulse"
-				/>
-			</Show>
 			{getDeployRunStatusLabel(props.status)}
 		</Pill>
 	);

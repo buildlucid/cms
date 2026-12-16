@@ -23,7 +23,9 @@ test.describe("the agent panel beside a document", () => {
 
 		await page.goto(`/admin/collections/${STORY_KEY}/latest/${id}`);
 		await expect(title).toHaveValue("Panel story");
-		await page.getByRole("button", { name: "Open agent chat" }).click();
+		await page
+			.getByRole("button", { name: "Ask agent", pressed: false })
+			.click();
 		const panel = page.getByRole("complementary", { name: "Agent chat" });
 		await sendFromComposer(
 			panel,

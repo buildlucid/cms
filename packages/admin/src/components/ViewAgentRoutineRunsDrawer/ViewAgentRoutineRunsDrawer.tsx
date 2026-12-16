@@ -4,24 +4,14 @@ import {
 	TbOutlineCoins,
 	TbOutlineLetterT,
 } from "solid-icons/tb";
-import {
-	type Accessor,
-	type Component,
-	createMemo,
-	createSignal,
-	For,
-	Show,
-} from "solid-js";
+import { type Accessor, type Component, createMemo, For, Show } from "solid-js";
 import AgentRunTableRow from "@/components/AgentRunTableRow/AgentRunTableRow";
 import Button from "@/components/Button/Button";
 import Drawer from "@/components/Drawer/Drawer";
 import EmptyState from "@/components/EmptyState/EmptyState";
-import FilterPanel from "@/components/FilterPanel/FilterPanel";
-import FilterToggle from "@/components/FilterToggle/FilterToggle";
 import Pagination from "@/components/Pagination/Pagination";
-import PerPageSelect from "@/components/PerPageSelect/PerPageSelect";
 import QueryBoundary from "@/components/QueryBoundary/QueryBoundary";
-import QuerySort from "@/components/QuerySort/QuerySort";
+import QueryToolbar from "@/components/QueryToolbar/QueryToolbar";
 import Table from "@/components/Table/Table";
 import useQueryState, {
 	pagination,
@@ -49,11 +39,7 @@ const ViewAgentRoutineRunsDrawer: Component<ViewAgentRoutineRunsDrawerProps> = (
 	// ----------------------------------------
 	// Render
 	return (
-		<Drawer.Root
-			open={props.state.open}
-			onOpenChange={props.state.setOpen}
-			side="bottom"
-		>
+		<Drawer.Root open={props.state.open} onOpenChange={props.state.setOpen}>
 			<Drawer.Header>
 				<Drawer.Title>{T()("panels.agent.routine.runs.title")}</Drawer.Title>
 				<Drawer.Description>
@@ -96,7 +82,6 @@ const ViewAgentRoutineRunsContent: Component<
 		},
 		singleSort: true,
 	});
-	const [filtersOpen, setFiltersOpen] = createSignal(false);
 
 	// ----------------------------------------
 	// Memos
@@ -118,25 +103,12 @@ const ViewAgentRoutineRunsContent: Component<
 	return (
 		<div class="flex h-full flex-col">
 			<Show when={props.id() !== undefined}>
-				<div class="mb-4 flex flex-wrap items-center justify-between gap-2.5">
-					<div class="flex gap-2.5">
-						<FilterToggle
-							open={filtersOpen()}
-							onOpenChange={setFiltersOpen}
-							queryState={searchParams}
-						/>
-						<QuerySort
-							sorts={[{ label: T()("common.created.at"), key: "createdAt" }]}
-							queryState={searchParams}
-						/>
-					</div>
-					<PerPageSelect options={[5, 10, 20]} queryState={searchParams} />
-				</div>
-				<FilterPanel
-					open={filtersOpen()}
-					onOpenChange={setFiltersOpen}
-					subject={T()("panels.agent.routine.runs.title")}
-					fields={[
+				<QueryToolbar
+					queryState={searchParams}
+					padding="none"
+					class="mb-4"
+					filterSubject={T()("panels.agent.routine.runs.title")}
+					filterFields={[
 						{
 							label: T()("common.status"),
 							key: "status",
@@ -147,11 +119,11 @@ const ViewAgentRoutineRunsContent: Component<
 							})),
 						},
 					]}
-					queryState={searchParams}
-					embedded={true}
+					sorts={[{ label: T()("common.created.at"), key: "createdAt" }]}
 				/>
 				<QueryBoundary
 					error={runs.isLoadingError}
+					onRetry={() => runs.refetch()}
 					empty={runs.data?.data.length === 0}
 					queryState={searchParams}
 					emptyFallback={
@@ -160,7 +132,7 @@ const ViewAgentRoutineRunsContent: Component<
 							description={T()("agent.routine.runs.empty.description")}
 						/>
 					}
-					class="h-full flex-1 rounded-md border border-border bg-card"
+					appearance="panel"
 				>
 					<Table.Root
 						id="agent.routine.runs"
@@ -170,7 +142,7 @@ const ViewAgentRoutineRunsContent: Component<
 							{
 								label: T()("common.status"),
 								key: "status",
-								icon: <TbOutlineCircleCheck />,
+								icon: TbOutlineCircleCheck,
 							},
 							...(props.overseeing
 								? []
@@ -178,26 +150,26 @@ const ViewAgentRoutineRunsContent: Component<
 										{
 											label: T()("agent.routine.run.summary"),
 											key: "summary",
-											icon: <TbOutlineLetterT />,
+											icon: TbOutlineLetterT,
 											minWidth: 420,
 										},
 									]),
 							{
 								label: T()("agent.routine.run.credits.label"),
 								key: "credits",
-								icon: <TbOutlineCoins />,
+								icon: TbOutlineCoins,
 								minWidth: 100,
 							},
 							{
 								label: T()("common.created.at"),
 								key: "createdAt",
-								icon: <TbOutlineCalendar />,
+								icon: TbOutlineCalendar,
 								sortable: true,
 							},
 							{
 								label: T()("common.finished.at"),
 								key: "finishedAt",
-								icon: <TbOutlineCalendar />,
+								icon: TbOutlineCalendar,
 							},
 						]}
 						loading={runsList.loading()}
@@ -215,13 +187,15 @@ const ViewAgentRoutineRunsContent: Component<
 							)}
 						</For>
 					</Table.Root>
+					<Pagination
+						perPage={[5, 10, 20]}
+						queryState={searchParams}
+						pagination={runs.data?.pagination}
+						loading={runsList.loading()}
+						padding="sm"
+						class="mt-auto"
+					/>
 				</QueryBoundary>
-				<Pagination
-					queryState={searchParams}
-					pagination={runs.data?.pagination}
-					loading={runsList.loading()}
-					variant="inline"
-				/>
 			</Show>
 		</div>
 	);

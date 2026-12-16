@@ -21,10 +21,7 @@ type DocumentEditorSkeletonProps =
 			fieldsWidth: number;
 	  };
 
-/**
- * Loading skeleton matching the editor's layouts: the editing header and its card below, or, while
- * previewing, one card whose header splits over the fields and the preview.
- */
+/** Mirrors the editor's single frame, including the split header while previewing. */
 const DocumentEditorSkeleton: Component<DocumentEditorSkeletonProps> = (
 	props,
 ) => {
@@ -44,20 +41,19 @@ const DocumentEditorSkeleton: Component<DocumentEditorSkeletonProps> = (
 				when={preview()}
 				fallback={
 					<>
-						<div class="@container/builder-header rounded-b-xl border-x border-b border-border bg-background md:-mt-4 max-md:mt-px max-md:rounded-t-xl max-md:border-t">
-							<div class="flex flex-wrap items-center gap-x-2 gap-y-1.5 px-4 py-3 md:px-6 @3xl/builder-header:h-17 @3xl/builder-header:flex-nowrap @3xl/builder-header:py-0">
-								<div class="flex min-w-0 basis-full flex-col gap-1.5 @3xl/builder-header:flex-1 @3xl/builder-header:basis-auto">
+						<div class="@container/builder-header">
+							<div class="flex flex-wrap items-center gap-x-2 gap-y-3 border-b border-line bg-background px-4 py-3 md:px-6 @3xl/builder-header:h-14 @3xl/builder-header:flex-nowrap @3xl/builder-header:py-0">
+								<div class="flex h-8 min-w-0 basis-full items-center @3xl/builder-header:flex-1 @3xl/builder-header:basis-auto">
 									<span class="skeleton block h-6 w-44 max-w-full" />
-									<span class="skeleton hidden h-3 w-32 @3xl/builder-header:block" />
 								</div>
 								<span class="skeleton block size-7 shrink-0" />
 								<span class="skeleton block size-7 shrink-0" />
 								<span class="skeleton block h-7 w-14 shrink-0" />
-								<span class="skeleton block h-7 w-24 shrink-0" />
+								<span class="skeleton hidden h-8 w-24 shrink-0 @3xl/builder-header:block" />
 								<span class="skeleton ms-auto block h-8 w-20 shrink-0 @3xl/builder-header:ms-0" />
 							</div>
 						</div>
-						<div class="mt-4 flex min-h-[60vh] grow flex-col overflow-hidden rounded-xl border border-border bg-background md:mb-4">
+						<div class="flex grow flex-col overflow-hidden bg-background">
 							<Switch
 								fallback={
 									<div class="flex flex-1">
@@ -68,7 +64,7 @@ const DocumentEditorSkeleton: Component<DocumentEditorSkeletonProps> = (
 											{(state) => (
 												<div
 													class={classNames(
-														"hidden shrink-0 border-s border-border bg-card content-lg:block",
+														"hidden shrink-0 border-s border-line bg-card content-lg:block",
 														state() === "open" ? "w-82.5" : "w-10",
 													)}
 												/>
@@ -100,18 +96,18 @@ const DocumentEditorSkeleton: Component<DocumentEditorSkeletonProps> = (
 				}
 			>
 				{(layout) => (
-					<div class="mb-2 flex h-[calc(100dvh-0.5rem)] flex-col overflow-hidden rounded-b-lg border-x border-b border-border bg-background md:-mt-4">
-						<div class="flex h-13 shrink-0 border-b border-border">
+					<div class="flex grow flex-col overflow-hidden bg-background">
+						<div class="flex h-14 shrink-0 border-b border-line">
 							<div
 								class="flex shrink-0 items-center gap-2 border-e border-border ps-4 pe-2 md:ps-6"
 								style={{ width: `${layout().fieldsWidth + 1}px` }}
 							>
-								<span class="skeleton block h-6 w-32 max-w-full" />
+								<span class="skeleton block h-6 w-44 max-w-full" />
 								<span class="skeleton ms-auto block h-7 w-14 shrink-0" />
 							</div>
 							<div class="flex min-w-0 flex-1 items-center gap-2 ps-2 pe-3 md:pe-4">
 								<span class="skeleton block h-7 w-28 shrink-0" />
-								<span class="skeleton ms-auto block h-7 w-24 shrink-0" />
+								<span class="skeleton ms-auto block h-8 w-24 shrink-0" />
 								<span class="skeleton block h-8 w-20 shrink-0" />
 							</div>
 						</div>
@@ -124,7 +120,7 @@ const DocumentEditorSkeleton: Component<DocumentEditorSkeletonProps> = (
 							</div>
 							<span aria-hidden="true" class="w-px shrink-0 bg-border" />
 							<div aria-hidden="true" class="relative min-w-0 flex-1">
-								<PreviewLoading />
+								<PreviewLoading inset />
 							</div>
 						</div>
 					</div>

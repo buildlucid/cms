@@ -89,7 +89,6 @@ const usePasskeyLogin = (props?: UsePasskeyLoginProps) => {
 		mutationFn: loginWithPasskey,
 		getSuccessToast: () => ({
 			title: T()("toasts.common.login.success.title"),
-			message: T()("toasts.common.login.success.message"),
 		}),
 		//* autofill starts by itself, so it fails quietly
 		getErrorToast: (error, params) =>

@@ -1,6 +1,8 @@
 @theme inline {
 	--color-primary: var(--lucid-primary);
 	--color-primary-hover: var(--lucid-primary-hover);
+	--text-color-primary: var(--lucid-primary-text);
+	--text-color-primary-hover: var(--lucid-primary-text-hover);
 	--color-primary-foreground: var(--lucid-primary-foreground);
 	--color-primary-medium: var(--lucid-primary-medium);
 	--color-primary-low: var(--lucid-primary-low);
@@ -63,14 +65,20 @@
 	--color-purple-low-border: var(--lucid-purple-low-border);
 	--color-purple-low-foreground: var(--lucid-purple-low-foreground);
 	--color-sidebar: var(--lucid-sidebar);
+	--color-inset: var(--lucid-inset);
+	--color-soft: var(--lucid-soft);
+	--color-row-hover: var(--lucid-row-hover);
 	--color-background: var(--lucid-background);
 	--color-background-hover: var(--lucid-background-hover);
 	--color-card: var(--lucid-card);
 	--color-card-hover: var(--lucid-card-hover);
 	--color-popover: var(--lucid-popover);
 	--color-input: var(--lucid-input);
+	--color-control: var(--lucid-control);
+	--color-focus: var(--lucid-focus);
 	--color-overlay: var(--lucid-overlay);
 	--color-border: var(--lucid-border);
+	--color-line: var(--lucid-line);
 	--color-title: var(--lucid-title);
 	--color-subtitle: var(--lucid-subtitle);
 	--color-body: var(--lucid-body);
@@ -95,13 +103,15 @@
 @theme {
 	--font-body: "Geist", "Inter", sans-serif;
 	/*
-	 * Type scale: 14px body, 12px supporting text, 11px and 10px compact labels. Geist is set tight
+	 * Type scale: 14px body, 13px controls, 12px supporting text, 11px and 10px compact labels. Geist is set tight
 	 * already, so text up to 14px keeps its own spacing and tracking only tightens above that.
 	 */
 	--text-3xs: 0.625rem;
 	--text-3xs--line-height: 0.875rem;
 	--text-2xs: 0.6875rem;
 	--text-2xs--line-height: 1rem;
+	--text-ui: 0.8125rem;
+	--text-ui--line-height: 1.25rem;
 	--text-base--letter-spacing: -0.01em;
 	--text-lg--letter-spacing: -0.015em;
 	--text-xl--letter-spacing: -0.02em;
@@ -110,49 +120,42 @@
 	--breakpoint-3xl: 1600px;
 	--spacing-15: 15px;
 	--spacing-sidebar: 13.75rem;
+	--spacing-rail: 3.75rem;
+	/* The desktop sidebar switches to the rail when collapsed or previewing. */
+	--spacing-navigation: var(--spacing-sidebar);
+	--spacing-mobile-nav: calc(3.9375rem + env(safe-area-inset-bottom));
 	/* The room the docked agent panel takes beside the content. Set in base.css while it is docked. */
 	--spacing-agent-panel: 0rem;
 	/*
 	 * State changes use the default duration, entrances use ease-out-quint, and large panels use
 	 * ease-emphasized.
 	 */
-	--default-transition-duration: 120ms;
+	--default-transition-duration: 100ms;
 	--ease-emphasized: cubic-bezier(0.32, 0.72, 0, 1);
 	--ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
-	--animate-enter: animation-enter 280ms var(--ease-out-quint);
-	--animate-leave: animation-leave 160ms ease-in forwards;
-	--animate-dropdown: animation-dropdown 0.2s ease;
-	--animate-pop-in: animation-pop-in 160ms var(--ease-out-quint);
-	--animate-pop-out: animation-pop-out 100ms ease-in forwards;
-	--animate-check-in: animation-check-in 160ms var(--ease-out-quint);
-	--animate-collapsible-open: animation-collapsible-open 220ms
+	--animate-enter: animation-enter 160ms var(--ease-out-quint);
+	--animate-leave: animation-leave 90ms ease-out forwards;
+	--animate-dropdown: animation-dropdown 140ms var(--ease-out-quint);
+	--animate-pop-in: animation-pop-in 120ms var(--ease-out-quint);
+	--animate-pop-out: animation-pop-out 80ms ease-in forwards;
+	--animate-check-in: animation-check-in 110ms var(--ease-out-quint);
+	--animate-collapsible-open: animation-collapsible-open 160ms
 		var(--ease-out-quint);
-	--animate-collapsible-close: animation-collapsible-close 160ms ease-in;
-	--animate-from-left: animation-from-left 0.2s ease;
-	--animate-from-right: animation-from-right 220ms ease-out;
-	--animate-fade-out: animation-fade-out 0.2s ease;
-	--animate-fade-in: animation-fade-in 0.2s ease;
-	--animate-rise-in: animation-rise-in 240ms var(--ease-out-quint);
+	--animate-collapsible-close: animation-collapsible-close 120ms ease-in;
+	--animate-from-right: animation-from-right 140ms var(--ease-out-quint);
+	--animate-fade-in: animation-fade-in 140ms ease-out;
+	--animate-rise-in: animation-rise-in 160ms var(--ease-out-quint);
 	--animate-progress: animation-progress 1.6s ease-in-out infinite;
 	--animate-wave: animation-wave 1.2s ease-in-out infinite;
 	/* Pulsing status ring in the element's text color. */
 	--animate-status-pulse: animation-status-pulse 2.4s ease-out infinite;
-	--animate-slide-from-right-in: animate-slide-from-right-in 320ms
+	--animate-slide-from-right-in: animate-slide-from-right-in 200ms
 		var(--ease-emphasized);
-	--animate-slide-from-right-out: animate-slide-from-right-out 200ms ease-in
-		forwards;
-	--animate-slide-from-left-in: animate-slide-from-left-in 320ms
+	--animate-slide-from-left-in: animate-slide-from-left-in 200ms
 		var(--ease-emphasized);
-	--animate-slide-from-left-out: animate-slide-from-left-out 200ms ease-in
-		forwards;
-	--animate-slide-from-bottom-in: animate-slide-from-bottom-in 360ms
+	--animate-slide-from-bottom-in: animate-slide-from-bottom-in 200ms
 		var(--ease-emphasized);
-	--animate-slide-from-bottom-out: animate-slide-from-bottom-out 220ms ease-in
-		forwards;
-	--animate-overlay-show: animate-overlay-show 200ms ease-out;
-	--animate-overlay-hide: animate-overlay-hide 160ms ease-in forwards;
-	--animate-modal-show: animate-modal-show 220ms var(--ease-out-quint);
-	--animate-modal-hide: animate-modal-hide 140ms ease-in forwards;
+	--animate-modal-show: animate-modal-show 160ms var(--ease-out-quint);
 }
 
 /*
@@ -160,18 +163,16 @@
  * controls.
  */
 @utility focus-ring {
-	outline: 2px solid transparent;
 	outline-offset: 2px;
 	&:focus-visible {
-		outline-color: var(--lucid-primary);
+		outline: 2px solid var(--lucid-focus);
 	}
 }
 
 @utility focus-ring-inset {
-	outline: 2px solid transparent;
 	outline-offset: -2px;
 	&:focus-visible {
-		outline-color: var(--lucid-primary);
+		outline: 2px solid var(--lucid-focus);
 	}
 }
 
@@ -182,7 +183,7 @@
 	transition-duration: var(--default-transition-duration);
 	transition-timing-function: var(--default-transition-timing-function);
 	&:focus-within {
-		border-color: var(--lucid-primary);
+		border-color: var(--lucid-focus);
 		box-shadow: 0 0 0 3px
 			color-mix(in oklab, var(--lucid-primary) 16%, transparent);
 	}
@@ -193,7 +194,7 @@
 	transition-property: color, background-color, border-color, box-shadow;
 	transition-duration: var(--default-transition-duration);
 	transition-timing-function: var(--default-transition-timing-function);
-	border-color: var(--lucid-primary);
+	border-color: var(--lucid-focus);
 	box-shadow: 0 0 0 3px
 		color-mix(in oklab, var(--lucid-primary) 16%, transparent);
 }
@@ -205,13 +206,22 @@
 		scale;
 	transition-duration: var(--default-transition-duration);
 	transition-timing-function: var(--default-transition-timing-function);
-	&:active:not(:disabled) {
-		scale: 0.97;
+	@media (prefers-reduced-motion: no-preference) {
+		&:active:not(:disabled) {
+			scale: 0.97;
+		}
 	}
 }
 
 @utility grid-cols-main-layout {
 	grid-template-columns: auto 1fr auto;
+}
+
+/* Short landscape viewports and zoomed windows need room for content between the toolbars. */
+@custom-variant short {
+	@media (height < 32rem) {
+		@slot;
+	}
 }
 
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));

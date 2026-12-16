@@ -30,7 +30,6 @@ const useRevokeRefreshTokens = (props?: UseRevokeRefreshTokensProps) => {
 		mutationFn: revokeRefreshTokensReq,
 		getSuccessToast: () => ({
 			title: T()("toasts.account.revoke.sessions.title"),
-			message: T()("toasts.account.revoke.sessions.message"),
 		}),
 		onSuccess: () => {
 			userStore.get.reset();

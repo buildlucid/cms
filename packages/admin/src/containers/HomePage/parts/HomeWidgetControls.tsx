@@ -1,6 +1,9 @@
 import classnames from "classnames";
-import { TbOutlineEyeOff, TbOutlineGripVertical } from "solid-icons/tb";
+import { TbOutlineEyeOff } from "solid-icons/tb";
 import { type Component, For } from "solid-js";
+import ReorderHandle, {
+	type ReorderHandleProps,
+} from "@/components/DragDrop/ReorderHandle";
 import type { HomeWidgetSize } from "@/components/HomeWidgets/types";
 import Tooltip from "@/components/Tooltip/Tooltip";
 import T from "@/translations";
@@ -13,59 +16,39 @@ const sizeLabels = {
 } as const satisfies Record<HomeWidgetSize, { short: string; long: string }>;
 
 const controlClass =
-	"flex h-6 items-center justify-center rounded-sm text-xs transition-colors focus-ring";
+	"flex h-7 min-w-7 pointer-coarse:h-9 pointer-coarse:min-w-9 items-center justify-center rounded-md text-ui transition-colors focus-ring";
 
 /** Overview widget controls. The grip handles keyboard reordering and the cell handles dragging. */
 const HomeWidgetControls: Component<{
-	widgetKey: string;
+	reorder: ReorderHandleProps;
 	label: string;
 	size: HomeWidgetSize;
 	sizes: readonly HomeWidgetSize[];
 	dropTarget: boolean;
-	onMove: (offset: -1 | 1) => void;
 	onResize: (size: HomeWidgetSize) => void;
 	onHide: () => void;
 }> = (props) => {
-	// ----------------------------------------
-	// Functions
-	const onGripKeyDown = (event: KeyboardEvent) => {
-		const offset = {
-			ArrowLeft: -1,
-			ArrowUp: -1,
-			ArrowRight: 1,
-			ArrowDown: 1,
-		}[event.key];
-		if (offset === undefined) return;
-		event.preventDefault();
-		props.onMove(offset === -1 ? -1 : 1);
-	};
-
 	// ----------------------------------------
 	// Render
 	return (
 		<div
 			class={classnames(
-				"flex h-8 min-w-0 cursor-grab items-center gap-1 rounded-md border bg-card px-1 transition-colors active:cursor-grabbing",
+				"flex min-w-0 flex-wrap cursor-grab items-center gap-1 rounded-lg border bg-card p-1 [&_button]:scroll-mt-24 [&_button]:scroll-mb-24 transition-colors active:cursor-grabbing",
 				{
 					"border-primary": props.dropTarget,
 					"border-border": !props.dropTarget,
 				},
 			)}
 		>
-			<button
-				type="button"
-				data-home-widget-grip={props.widgetKey}
-				class={classnames(
-					controlClass,
-					"w-6 shrink-0 cursor-grab text-icon hover:text-title active:cursor-grabbing",
-				)}
-				aria-label={T()("home.widget.move", { name: props.label })}
-				onKeyDown={onGripKeyDown}
-			>
-				<TbOutlineGripVertical size={12} />
-			</button>
-			<span class="min-w-0 grow truncate text-xs text-body">{props.label}</span>
-			<fieldset class="flex shrink-0 items-center gap-0.5">
+			<ReorderHandle
+				{...props.reorder}
+				grid
+				label={T()("home.widget.move", { name: props.label })}
+			/>
+			<span class="min-w-0 flex-1 px-1 text-ui font-medium wrap-anywhere text-title">
+				{props.label}
+			</span>
+			<fieldset class="flex min-w-0 items-center gap-0.5 @max-xs/widget:order-last @max-xs/widget:basis-full @max-xs/widget:border-t @max-xs/widget:border-line @max-xs/widget:pt-1">
 				<legend class="sr-only">
 					{T()("home.widget.size.label", { name: props.label })}
 				</legend>
@@ -77,9 +60,11 @@ const HomeWidgetControls: Component<{
 							content={T()(sizeLabels[size].long)}
 							aria-label={T()(sizeLabels[size].long)}
 							onClick={() => props.onResize(size)}
-							class={classnames(controlClass, "min-w-6 px-1.5", {
-								"bg-card-hover text-title": props.size === size,
-								"text-muted hover:text-title": props.size !== size,
+							class={classnames(controlClass, "px-1.5 @max-xs/widget:flex-1", {
+								"bg-primary-low text-primary-low-foreground inset-ring-1 inset-ring-primary":
+									props.size === size,
+								"text-body hover:text-title hover:bg-card-hover":
+									props.size !== size,
 							})}
 						>
 							{T()(sizeLabels[size].short)}
@@ -87,18 +72,21 @@ const HomeWidgetControls: Component<{
 					)}
 				</For>
 			</fieldset>
-			<span class="h-4 w-px shrink-0 bg-border" aria-hidden="true" />
+			<span
+				class="h-4 w-px shrink-0 bg-border @max-xs/widget:hidden"
+				aria-hidden="true"
+			/>
 			<Tooltip
 				type="button"
 				class={classnames(
 					controlClass,
-					"w-6 shrink-0 text-icon hover:text-title",
+					"shrink-0 text-icon hover:bg-card-hover hover:text-title",
 				)}
 				aria-label={T()("home.widget.hide", { name: props.label })}
 				content={T()("home.widget.hide", { name: props.label })}
 				onClick={() => props.onHide()}
 			>
-				<TbOutlineEyeOff size={12} />
+				<TbOutlineEyeOff size={14} />
 			</Tooltip>
 		</div>
 	);

@@ -1,61 +1,42 @@
-import type { ProfilePicture } from "@types";
-import { TbOutlineX } from "solid-icons/tb";
 import { type Component, Show } from "solid-js";
-import UserDisplay from "@/components/UserDisplay/UserDisplay";
-import T from "@/translations";
-
-export type UserSelectOptionUser = {
-	username?: string | null;
-	email?: string | null;
-	firstName?: string | null;
-	lastName?: string | null;
-	profilePicture?: ProfilePicture | null;
-};
+import RemoveValueButton from "@/components/SelectMultiple/parts/RemoveValueButton";
+import UserDisplay, {
+	type UserDisplayUser,
+} from "@/components/UserDisplay/UserDisplay";
 
 const UserSelectOption: Component<{
-	user: UserSelectOptionUser;
+	user: UserDisplayUser;
 	label: string;
 	removeValue?: () => void;
 }> = (props) => {
 	// ----------------------------------
+	// Memos
+	const username = () => props.user.username ?? props.user.email;
+	const detail = () => (username() !== props.label ? username() : undefined);
+
+	// ----------------------------------
 	// Render
 	return (
 		<span class="flex min-w-0 w-full items-center gap-2">
-			<span class="flex min-w-0 items-center gap-2">
+			<span aria-hidden="true" class="shrink-0">
 				<UserDisplay
-					user={{
-						username:
-							props.user.username ??
-							props.user.email ??
-							props.label ??
-							T()("common.unknown"),
-						firstName: props.user.firstName,
-						lastName: props.user.lastName,
-						profilePicture: props.user.profilePicture,
-					}}
+					user={{ ...props.user, username: username() ?? props.label }}
 					variant="icon"
 					size="xs"
 				/>
-				<span class="truncate">{props.label}</span>
+			</span>
+			<span class="min-w-0">
+				<span class="block truncate">{props.label}</span>
+				<Show when={detail()}>
+					<span class="block truncate text-xs text-muted">{detail()}</span>
+				</Show>
 			</span>
 			<Show when={props.removeValue}>
 				{(removeValue) => (
-					<button
-						type="button"
-						aria-label={T()("common.remove")}
-						class="ml-auto flex size-5 shrink-0 items-center justify-center rounded-sm text-body opacity-0 transition-all group-hover:opacity-100 hover:bg-danger hover:text-danger-foreground focus:opacity-100 focus-ring"
-						onPointerDown={(event) => {
-							event.preventDefault();
-							event.stopPropagation();
-						}}
-						onClick={(event) => {
-							event.preventDefault();
-							event.stopPropagation();
-							removeValue()();
-						}}
-					>
-						<TbOutlineX size={12} />
-					</button>
+					<RemoveValueButton
+						label={detail() ? `${props.label} (${detail()})` : props.label}
+						onRemove={removeValue()}
+					/>
 				)}
 			</Show>
 		</span>

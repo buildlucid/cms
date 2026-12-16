@@ -3,6 +3,7 @@ import { type Component, createSignal, Show } from "solid-js";
 import CaptchaWidget from "@/components/CaptchaWidget/CaptchaWidget";
 import { Form } from "@/components/Form/Form";
 import { InsetLabelInput } from "@/components/InsetLabelInput/InsetLabelInput";
+import Link from "@/components/Link/Link";
 import { useCaptcha } from "@/hooks/useCaptcha/useCaptcha";
 import useSendMagicLink from "@/services/api/auth/useSendMagicLink";
 import T from "@/translations";
@@ -48,11 +49,11 @@ const MagicLinkRequestForm: Component<MagicLinkRequestFormProps> = (props) => {
 					buttonFullWidth: true,
 					buttonSize: "lg",
 					submitSpacing: "lg",
-					disableErrorMessage: true,
 				}}
 				onSubmit={() => {
 					void captcha.submit((captchaToken) =>
 						sendMagicLink.action.mutate({
+							displayErrorToast: false,
 							email: email(),
 							redirectPath: getLoginReturnPath(location.search),
 							captchaToken,
@@ -77,12 +78,13 @@ const MagicLinkRequestForm: Component<MagicLinkRequestFormProps> = (props) => {
 				<CaptchaWidget captcha={captcha} />
 			</Form>
 			<Show when={props.showBackToLogin}>
-				<a
-					class="block mt-6 text-center text-sm hover:text-primary-hover transition-colors"
+				<Link
+					variant="ghost"
+					class="mx-auto mt-4 w-fit"
 					href={`/admin/login${location.search}`}
 				>
 					{T()("common.back.to.login")}
-				</a>
+				</Link>
 			</Show>
 		</>
 	);

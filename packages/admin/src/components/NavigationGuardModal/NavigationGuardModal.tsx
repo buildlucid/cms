@@ -18,11 +18,10 @@ const NavigationGuardModal: Component<NavigationGuardProps> = (props) => {
 			}}
 			title={T()("modals.navigation.guard.title")}
 			description={T()("modals.navigation.guard.description")}
+			confirmLabel={T()("modals.navigation.guard.leave")}
+			cancelLabel={T()("modals.navigation.guard.stay")}
 			onConfirm={() => {
 				props.state.proceed();
-			}}
-			onCancel={() => {
-				props.state.cancel();
 			}}
 		/>
 	);

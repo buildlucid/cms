@@ -1,25 +1,27 @@
 import { useLocation, useNavigate } from "@solidjs/router";
 import type { MediaFolder } from "@types";
 import classNames from "classnames";
+import { TbFillFolder } from "solid-icons/tb";
 import { type Component, createMemo, Show } from "solid-js";
 import ActionMenu from "@/components/ActionMenu/ActionMenu";
 import Checkbox from "@/components/Checkbox/Checkbox";
-import type { MediaDrag } from "@/components/MediaList/MediaList";
 import { Permissions } from "@/constants/permissions";
 import { useInterfaceDirection } from "@/hooks/useInterfaceDirection/useInterfaceDirection";
-import type useRowTarget from "@/hooks/useRowTarget/useRowTarget";
-import mediaStore from "@/store/mediaStore/mediaStore";
+import type { TableSelection } from "@/hooks/useTableSelection/useTableSelection";
 import userStore from "@/store/userStore/userStore";
 import T from "@/translations";
+import helpers from "@/utils/helpers";
+import { getMediaFolderRoute } from "@/utils/route-helpers";
 
 export const MediaFolderCardLoading: Component = () => {
 	// ----------------------------------
 	// Return
 	return (
-		<li class={"bg-background border-border border rounded-md"}>
-			<div class="p-4">
-				<span class="skeleton block h-5 w-1/2 mb-2" />
-				<span class="skeleton block h-5 w-full" />
+		<li class="flex items-center gap-3 rounded-lg border border-line bg-card px-3 py-2.5">
+			<span class="skeleton block size-5 self-start" />
+			<div class="flex-1">
+				<span class="skeleton block h-5 w-1/2 mb-0.5" />
+				<span class="skeleton block h-4 w-2/3" />
 			</div>
 		</li>
 	);
@@ -27,8 +29,10 @@ export const MediaFolderCardLoading: Component = () => {
 
 export const MediaFolderCard: Component<{
 	folder: MediaFolder;
-	dragDrop: MediaDrag;
-	rowTarget: ReturnType<typeof useRowTarget<"deleteFolder" | "updateFolder">>;
+	selection: TableSelection<MediaFolder>;
+	dropTarget: boolean;
+	onEdit: () => void;
+	onDelete: () => void;
 }> = (props) => {
 	// ----------------------------------
 	// State & Hooks
@@ -42,10 +46,7 @@ export const MediaFolderCard: Component<{
 		return userStore.get.hasPermission([Permissions.MediaDelete]).all;
 	});
 	const isSelected = createMemo(() => {
-		return mediaStore.get.selectedFolders.includes(props.folder.id);
-	});
-	const getPath = createMemo(() => {
-		return `/admin/media/${props.folder.id}?${location.search}`;
+		return props.selection.isSelected(props.folder);
 	});
 
 	// ----------------------------------
@@ -53,14 +54,10 @@ export const MediaFolderCard: Component<{
 	const navigateToFolder = (event?: MouseEvent) => {
 		//* deleting is the only action for selected folders
 		if (event?.shiftKey && hasDeletePermission()) {
-			if (isSelected()) {
-				mediaStore.get.removeSelectedFolder(props.folder.id);
-			} else {
-				mediaStore.get.addSelectedFolder(props.folder.id);
-			}
+			props.selection.toggle(props.folder);
 			return;
 		}
-		navigate(getPath(), {
+		navigate(getMediaFolderRoute(props.folder.id, location.search), {
 			scroll: false,
 		});
 	};
@@ -69,88 +66,91 @@ export const MediaFolderCard: Component<{
 	// Render
 	return (
 		<li
-			ref={[
-				props.dragDrop.draggable({ type: "folder", id: props.folder.id }),
-				props.dragDrop.droppable(props.folder.id),
-			]}
+			data-media-folder={props.folder.id}
 			class={classNames(
-				"group flex items-start gap-3 rounded-md cursor-pointer border border-border p-3 bg-card hover:bg-background-hover relative transition-colors",
-				{
-					"bg-card-hover": props.dragDrop.isOver(props.folder.id),
-				},
+				"group relative flex min-w-0 items-center gap-3 rounded-lg cursor-pointer select-none border px-3 py-2.5 transition-colors data-dragging:shadow-overlay",
+				isSelected() || props.dropTarget
+					? "bg-primary-low border-primary-low-border"
+					: "bg-card border-line hover:border-body/25 hover:bg-card-hover",
 			)}
-			onClick={navigateToFolder}
-			onKeyPress={(e) => {
-				if (e.key === "Enter") {
-					navigateToFolder();
-				}
-			}}
 		>
-			<div
-				class={classNames(
-					"absolute top-3 z-10 opacity-0 group-hover:opacity-100",
-					{
-						"right-3": interfaceDirection.isLtr(),
-						"left-3": interfaceDirection.isRtl(),
-					},
-				)}
-			>
-				<ActionMenu
-					actions={[
-						{
-							label: T()("common.edit"),
-							type: "button",
-							icon: "pen",
-							onClick: () => {
-								props.rowTarget.setTargetId(props.folder.id);
-								props.rowTarget.setTrigger("updateFolder", true);
-							},
-							permission: Permissions.MediaUpdate,
-							sortOrder: 0,
-						},
-						{
-							label: T()("common.delete"),
-							type: "button",
-							icon: "trash",
-							onClick: () => {
-								props.rowTarget.setTargetId(props.folder.id);
-								props.rowTarget.setTrigger("deleteFolder", true);
-							},
-							permission: hasDeletePermission(),
-							sortOrder: 70,
-							variant: "danger",
-						},
-					]}
-					placement={interfaceDirection.isRtl() ? "bottom-start" : "bottom-end"}
+			<div class="relative grid size-5 shrink-0 self-start place-items-center">
+				<TbFillFolder
+					size={20}
+					class={classNames("text-icon", {
+						invisible: isSelected(),
+						"group-hover:invisible group-focus-within:invisible pointer-coarse:invisible":
+							hasDeletePermission(),
+					})}
 				/>
-			</div>
-			<Show when={hasDeletePermission()}>
-				<Checkbox
-					id={`media-folder-card-${props.folder.id}`}
-					value={isSelected()}
-					onChange={() => {
-						if (isSelected()) {
-							mediaStore.get.removeSelectedFolder(props.folder.id);
-						} else {
-							mediaStore.get.addSelectedFolder(props.folder.id);
-						}
-					}}
-				/>
-			</Show>
-			<div class="w-full flex flex-col -mt-px">
-				<div class="flex items-center gap-2 mb-0.5">
-					<p
-						class="text-sm font-medium text-title line-clamp-1"
-						title={props.folder.title}
+				<Show when={hasDeletePermission()}>
+					<div
+						data-no-drag
+						class={classNames(
+							"absolute inset-0 z-10 grid place-items-center group-hover:opacity-100 group-focus-within:opacity-100 pointer-coarse:opacity-100",
+							{ "opacity-0": !isSelected() },
+						)}
 					>
-						{props.folder.title}
-					</p>
-				</div>
-				<p class="text-sm text-body">
-					{props.folder.folderCount} {T()("common.folders")},{" "}
-					{props.folder.mediaCount} {T()("common.media")}
-				</p>
+						<Checkbox
+							aria-label={T()("common.select.named", {
+								name: props.folder.title,
+							})}
+							id={`media-folder-card-${props.folder.id}`}
+							value={isSelected()}
+							onChange={() => {
+								props.selection.toggle(props.folder);
+							}}
+						/>
+					</div>
+				</Show>
 			</div>
+			<button
+				data-drag-handle
+				type="button"
+				class="min-w-0 flex-1 rounded-sm text-start focus-ring after:absolute after:inset-0"
+				onClick={navigateToFolder}
+			>
+				<span
+					class="mb-0.5 line-clamp-2 wrap-anywhere text-sm font-medium text-title"
+					title={props.folder.title}
+				>
+					{props.folder.title}
+				</span>
+				<span class="block truncate text-xs text-muted">
+					{helpers.formatMediaFolderSummary(
+						props.folder.folderCount,
+						props.folder.mediaCount,
+					)}
+				</span>
+			</button>
+			<ActionMenu
+				aria-label={T()("common.actions.options.for", {
+					name: props.folder.title,
+				})}
+				class="relative"
+				variant="ghost"
+				size="xs"
+				actions={[
+					{
+						label: T()("common.edit"),
+						type: "button",
+						icon: "pen",
+						onClick: props.onEdit,
+						permission: Permissions.MediaUpdate,
+						sortOrder: 0,
+					},
+					{
+						label: T()("common.delete"),
+						type: "button",
+						icon: "trash",
+						onClick: props.onDelete,
+						permission: hasDeletePermission(),
+						sortOrder: 70,
+						variant: "danger",
+					},
+				]}
+				placement={interfaceDirection.isRtl() ? "bottom-start" : "bottom-end"}
+			/>
 		</li>
 	);
 };

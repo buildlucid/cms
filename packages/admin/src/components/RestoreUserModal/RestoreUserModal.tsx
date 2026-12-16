@@ -5,6 +5,7 @@ import T from "@/translations";
 
 interface RestoreUserProps {
 	id: Accessor<number | undefined>;
+	onSuccess?: (_ids: number[]) => void;
 	state: {
 		open: boolean;
 		setOpen: (_open: boolean) => void;
@@ -15,7 +16,8 @@ const RestoreUserModal: Component<RestoreUserProps> = (props) => {
 	// ----------------------------------------
 	// Mutations
 	const restoreUsers = api.users.useRestore({
-		onSuccess: () => {
+		onSuccess: (ids) => {
+			props.onSuccess?.(ids);
 			props.state.setOpen(false);
 		},
 	});
@@ -28,6 +30,7 @@ const RestoreUserModal: Component<RestoreUserProps> = (props) => {
 			onOpenChange={props.state.setOpen}
 			title={T()("modals.common.restore.users.title")}
 			description={T()("modals.common.restore.users.description")}
+			confirmLabel={T()("common.restore")}
 			confirmVariant="primary"
 			loading={restoreUsers.action.isPending}
 			error={restoreUsers.errors()?.message}

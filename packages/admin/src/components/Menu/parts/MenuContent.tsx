@@ -41,6 +41,12 @@ const MenuPanel: Component<MenuContentProps> = (props) => {
 	const layer = useLayer();
 	let panel: HTMLElement | undefined;
 	let restoreFocus = false;
+	//* A quick reopen can reuse the panel during its exit animation.
+	const onReopen = new MutationObserver(() => {
+		if (!panel?.hasAttribute("data-expanded")) return;
+		restoreFocus = false;
+		panel.inert = false;
+	});
 	const dividers = createMemo(() => props.dividers === true);
 
 	// ----------------------------------------
@@ -73,6 +79,7 @@ const MenuPanel: Component<MenuContentProps> = (props) => {
 	// Effects
 	//* Wait for the panel to close so deferred item focus cannot take focus back.
 	onCleanup(() => {
+		onReopen.disconnect();
 		if (restoreFocus) focusTrigger();
 	});
 
@@ -84,6 +91,7 @@ const MenuPanel: Component<MenuContentProps> = (props) => {
 				ref={(element) => {
 					keepMenuFocus(element);
 					panel = element;
+					onReopen.observe(element, { attributeFilter: ["data-expanded"] });
 					props.ref?.(element);
 				}}
 				role={props.role ?? "menu"}

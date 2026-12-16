@@ -7,7 +7,6 @@ import {
 	type Component,
 	createEffect,
 	createMemo,
-	createRenderEffect,
 	createSignal,
 	onCleanup,
 	Show,
@@ -278,7 +277,7 @@ const PreviewFrame: Component<PreviewFrameProps> = (props) => {
 	);
 
 	//* an illustration isn't a page of the site, so there is nothing to refresh, open or stop editing on
-	createRenderEffect(
+	createEffect(
 		() => !document.illustration(),
 		(isPage) => {
 			if (isPage) return context.addToolbarItems(pageItems);

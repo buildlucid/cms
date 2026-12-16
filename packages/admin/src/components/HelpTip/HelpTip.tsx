@@ -8,6 +8,7 @@ import T from "@/translations";
 
 type HelpTipProps = {
 	copy?: string;
+	tabindex?: -1 | 0;
 	children?: JSX.Element;
 } & (
 	| { variant?: "field"; label?: string }
@@ -54,6 +55,7 @@ const HelpTip: Component<HelpTipProps> = (props) => {
 						as="button"
 						type="button"
 						role="button"
+						tabindex={props.tabindex}
 						aria-label={
 							props.label && field()
 								? T()("fields.help", { label: props.label })

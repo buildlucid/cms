@@ -47,20 +47,20 @@ export const FieldLabelMarkers: Component<FieldLabelMarkersProps> = (props) => {
 	// ----------------------------------------
 	// Render
 	return (
-		<span class="inline-flex items-center empty:hidden">
+		<span class="-ms-1.5 -me-0.5 inline-flex items-center empty:hidden pointer-coarse:-ms-2.5">
 			<Show when={access() === "locked"}>
-				<HelpTip copy={lockReason()}>
+				<HelpTip tabindex={-1} copy={lockReason()}>
 					<TbOutlineLock size={13} />
 				</HelpTip>
 			</Show>
 			<Show when={props.fieldColumnIsMissing}>
-				<HelpTip copy={T()("fields.database.missing")}>
+				<HelpTip tabindex={-1} copy={T()("fields.database.missing")}>
 					<TbOutlineDatabase size={13} class="text-danger" />
 				</HelpTip>
 			</Show>
 			<Switch>
 				<Match when={translation.state() === "machine"}>
-					<HelpTip copy={T()("fields.translation.machine")}>
+					<HelpTip tabindex={-1} copy={T()("fields.translation.machine")}>
 						<TbOutlineSparkles size={13} class="text-primary" />
 					</HelpTip>
 				</Match>
@@ -68,7 +68,7 @@ export const FieldLabelMarkers: Component<FieldLabelMarkersProps> = (props) => {
 					<Show
 						when={translation.markChecked}
 						fallback={
-							<HelpTip copy={T()("fields.translation.outdated")}>
+							<HelpTip tabindex={-1} copy={T()("fields.translation.outdated")}>
 								<TbOutlineClockExclamation size={13} class="text-warning" />
 							</HelpTip>
 						}
@@ -93,6 +93,7 @@ export const FieldLabelMarkers: Component<FieldLabelMarkersProps> = (props) => {
 			</Switch>
 			<Show when={props.localized}>
 				<HelpTip
+					tabindex={-1}
 					copy={
 						props.altLocaleError
 							? T()("fields.validation.other.locales.errors")

@@ -85,7 +85,7 @@
 		"@codemirror/lint": "^6.9.7",
 		"@codemirror/state": "^6.7.6",
 		"@codemirror/view": "^6.43.15",
-		"@kobalte/core": "^2.0.0",
+		"@kobalte/core": "^2.1.1",
 		"@lezer/highlight": "^1.2.5",
 		"@lucidcms/client": "0.20.0-alpha.0",
 		"@lucidcms/richtext": "0.20.0-alpha.0",

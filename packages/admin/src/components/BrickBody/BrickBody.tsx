@@ -9,6 +9,7 @@ import {
 	For,
 	onSettled,
 	Show,
+	untrack,
 } from "solid-js";
 import BrickSlots from "@/components/BrickSlots/BrickSlots";
 import { DynamicField } from "@/components/DynamicField/DynamicField";
@@ -143,7 +144,7 @@ export const BrickBody: Component<BrickProps> = (props) => {
 			};
 		},
 		(params) => {
-			if (params) brickStore.get.ensureFields(params);
+			if (params) untrack(() => brickStore.get.ensureFields(params));
 		},
 	);
 

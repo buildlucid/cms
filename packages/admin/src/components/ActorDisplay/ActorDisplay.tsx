@@ -67,7 +67,12 @@ const ActorDisplay: Component<ActorDisplayProps> = (props) => {
 			}
 		>
 			{(agent) => (
-				<HoverCard openDelay={300} closeDelay={150} gutter={6}>
+				<HoverCard
+					openDelay={300}
+					closeDelay={150}
+					placement="bottom"
+					gutter={6}
+				>
 					<HoverCard.Trigger
 						as="span"
 						data-actor-display

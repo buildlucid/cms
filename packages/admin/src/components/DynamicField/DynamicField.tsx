@@ -8,6 +8,7 @@ import {
 	Match,
 	Show,
 	Switch,
+	untrack,
 } from "solid-js";
 import { CheckboxField } from "@/components/CheckboxField/CheckboxField";
 import { CodeField } from "@/components/CodeField/CodeField";
@@ -268,7 +269,7 @@ export const DynamicField: Component<DynamicFieldProps> = (props) => {
 					}
 				: undefined,
 		(params) => {
-			if (params) brickStore.get.addField(params);
+			if (params) untrack(() => brickStore.get.addField(params));
 		},
 	);
 

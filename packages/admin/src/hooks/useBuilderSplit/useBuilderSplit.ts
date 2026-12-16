@@ -1,4 +1,4 @@
-import { createEffect, createMemo, createSignal } from "solid-js";
+import { createEffect, createMemo, createSignal, untrack } from "solid-js";
 import { useInterfaceDirection } from "@/hooks/useInterfaceDirection/useInterfaceDirection";
 import userPreferencesStore from "@/store/userPreferencesStore/userPreferencesStore";
 
@@ -21,7 +21,7 @@ export const useBuilderSplit = () => {
 	// State & Hooks
 	const interfaceDirection = useInterfaceDirection();
 	const [width, setWidth] = createSignal(
-		userPreferencesStore.getBuilderFieldsWidth() ?? DEFAULT_WIDTH,
+		untrack(userPreferencesStore.getBuilderFieldsWidth) ?? DEFAULT_WIDTH,
 	);
 	const [available, setAvailable] = createSignal(0);
 	const [dragging, setDragging] = createSignal(false);

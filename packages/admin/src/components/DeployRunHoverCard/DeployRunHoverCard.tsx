@@ -49,7 +49,7 @@ const DeployRunHoverCard: Component<{
 	// ----------------------------------------
 	// Render
 	return (
-		<HoverCard openDelay={200} closeDelay={150} gutter={6}>
+		<HoverCard openDelay={200} closeDelay={150} placement="bottom" gutter={6}>
 			<HoverCard.Trigger as="span" class={props.class}>
 				{props.children}
 			</HoverCard.Trigger>

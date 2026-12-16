@@ -4,6 +4,7 @@ import {
 	createEffect,
 	createMemo,
 	createSignal,
+	untrack,
 } from "solid-js";
 import { UserSelect } from "@/components/UserSelect/UserSelect";
 import { useBrickStore } from "@/hooks/useBrickStore/useBrickStore";
@@ -72,7 +73,7 @@ export const UserField: Component<UserFieldProps> = (props) => {
 			value: fieldValue(),
 		}),
 		(request) => {
-			brickStore.requestRefs({ ...request, resource: "users" });
+			untrack(() => brickStore.requestRefs({ ...request, resource: "users" }));
 		},
 	);
 

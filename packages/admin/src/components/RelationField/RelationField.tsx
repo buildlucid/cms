@@ -8,6 +8,7 @@ import {
 	createEffect,
 	createMemo,
 	createSignal,
+	untrack,
 } from "solid-js";
 import { DocumentSelect } from "@/components/DocumentSelect/DocumentSelect";
 import { getCollectionPermission } from "@/constants/permissions";
@@ -87,7 +88,9 @@ export const RelationField: Component<RelationFieldProps> = (props) => {
 			value: fieldValue(),
 		}),
 		(request) => {
-			brickStore.requestRefs({ ...request, resource: "documents" });
+			untrack(() =>
+				brickStore.requestRefs({ ...request, resource: "documents" }),
+			);
 		},
 	);
 

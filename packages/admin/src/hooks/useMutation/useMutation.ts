@@ -101,6 +101,6 @@ export const useMutation = <
 
 	// ----------------------------------------
 	// Return
-	//* `mutate` is kept as written, as it ignores rejections unless awaited
-	return memoFields(result, { mutate });
+	//* The actions are stable, so calling them from an effect doesn't read reactive result fields.
+	return memoFields(result, { mutate, reset: observer.reset });
 };

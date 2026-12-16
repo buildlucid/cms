@@ -33,6 +33,7 @@ const MenuSub: Component<MenuSubProps> = (props) => {
 	const menu = useContext(MenuContext);
 	const keepMenuFocus = createMenuFocus(menu.onTab);
 	const [open, setOpen] = createSignal(false);
+	const [mounted, setMounted] = createSignal(false);
 	let content: HTMLElement | undefined;
 
 	// ----------------------------------------
@@ -40,7 +41,11 @@ const MenuSub: Component<MenuSubProps> = (props) => {
 	return (
 		<KobalteMenu.Sub open={open()} onOpenChange={setOpen} gutter={8} overlap>
 			<KobalteMenu.SubTrigger
-				//* Let Kobalte read the text from the mounted trigger so arrow keys follow its position in the menu.
+				//* Register the label once the trigger is mounted so Kobalte orders it among its siblings.
+				ref={() => {
+					setMounted(true);
+				}}
+				textValue={mounted() ? props.label : undefined}
 				data-menu-row
 				data-menu-sub-trigger
 				onPointerMove={(event) => {

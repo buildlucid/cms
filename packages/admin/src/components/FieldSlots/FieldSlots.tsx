@@ -73,7 +73,12 @@ const FieldSlots: ParentComponent<{
 							<FieldMarkersContext
 								value={
 									props.slot === "field.input"
-										? { key: field().key, markers: () => props.markers ?? {} }
+										? {
+												get key() {
+													return field().key;
+												},
+												markers: () => props.markers ?? {},
+											}
 										: null
 								}
 							>

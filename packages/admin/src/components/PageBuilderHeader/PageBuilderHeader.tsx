@@ -1094,10 +1094,10 @@ export const PageBuilderHeader: Component<{
 								: "contents"
 						}
 					>
-						<Show when={props.previewBar}>
+						<Show when={props.previewBar} keyed>
 							{(bar) => (
 								<div
-									ref={bar().setToolbar}
+									ref={bar.setToolbar}
 									class="scrollbar-none -my-1 flex min-w-0 items-center overflow-x-auto py-1"
 								/>
 							)}

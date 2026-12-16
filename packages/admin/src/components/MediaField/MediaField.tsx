@@ -4,6 +4,7 @@ import {
 	createEffect,
 	createMemo,
 	createSignal,
+	untrack,
 } from "solid-js";
 import { MediaSelect } from "@/components/MediaSelect/MediaSelect";
 import { Permissions } from "@/constants/permissions";
@@ -72,7 +73,7 @@ export const MediaField: Component<MediaFieldProps> = (props) => {
 			value: fieldValue(),
 		}),
 		(request) => {
-			brickStore.requestRefs({ ...request, resource: "media" });
+			untrack(() => brickStore.requestRefs({ ...request, resource: "media" }));
 		},
 	);
 

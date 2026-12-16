@@ -4,6 +4,7 @@ import {
 	createEffect,
 	createMemo,
 	createSignal,
+	untrack,
 } from "solid-js";
 import { EmailSelect } from "@/components/EmailSelect/EmailSelect";
 import { Permissions } from "@/constants/permissions";
@@ -74,7 +75,7 @@ export const EmailField: Component<EmailFieldProps> = (props) => {
 			value: fieldValue(),
 		}),
 		(request) => {
-			brickStore.requestRefs({ ...request, resource: "emails" });
+			untrack(() => brickStore.requestRefs({ ...request, resource: "emails" }));
 		},
 	);
 

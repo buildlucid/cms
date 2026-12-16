@@ -129,7 +129,10 @@ export const useDialogFocus = (props: {
 		const active = document.activeElement;
 		const panel = event.currentTarget;
 		const focusInside = panel instanceof HTMLElement && panel.contains(active);
-		if (active && active !== document.body && !focusInside) return;
+		if (active && active !== document.body && !focusInside) {
+			event.preventDefault();
+			return;
+		}
 
 		//* Picking a value can replace Select with Edit. A successful action can remove a row or selection bar.
 		const target =

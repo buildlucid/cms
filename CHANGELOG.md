@@ -52,6 +52,7 @@
 - Added `toolkit.ai` for plugins and your own code to generate text and typed data with Lucid AI, which `ai.customGeneration: false` turns off, and `toolkit.media` helpers that generate images, audio and alt text. ([620949a](https://github.com/buildlucid/cms/commit/620949a7672e7eff346bc0504162218edc76098a))
 - Routes, field validation, tools, jobs, `env`, notifications, query results and the other places you pass a schema now take any Standard Schema library, such as Valibot or ArkType, as well as Zod. Plugins can validate with the schemas they're given through `validateSchema`. ([921129e](https://github.com/buildlucid/cms/commit/921129edd35f42c01ac363533d07dd808ca915fb))
 - Added `lucidcms dev --tunnel` to share the Cloudflare dev server at a temporary public URL. ([9e83c58](https://github.com/buildlucid/cms/commit/9e83c58cad41caadebc692fdcf59f68108fc9ad9))
+- Added `darkVariant` for serving a different image in dark mode. ([891eb55](https://github.com/buildlucid/cms/commit/891eb5550aecb1d2b89053ba65f4c51105dee739))
 
 ### Breaking Changes:
 

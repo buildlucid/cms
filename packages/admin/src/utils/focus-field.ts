@@ -1,7 +1,8 @@
 import { preferredScrollBehavior } from "./motion";
 
-const fieldSelector = [
-	"input:not([type='hidden'], [type='file'], [type='range'], [readonly])",
+/** Controls that edit a field, including selects that use a button as their trigger. */
+export const fieldControlSelector = [
+	"input:not([type='hidden'], [readonly])",
 	"textarea:not([readonly])",
 	"select",
 	"[contenteditable='true']",
@@ -17,7 +18,9 @@ export const initialField = (
 	if (!window.matchMedia("(pointer: fine)").matches) return;
 	const usable = (element: HTMLElement) => {
 		if (
-			element.matches(":disabled, [aria-disabled=true]") ||
+			element.matches(
+				":disabled, [aria-disabled=true], input[type=file], input[type=range]",
+			) ||
 			element.closest(
 				"[inert], [hidden], [aria-hidden=true], [data-drawer-header], [data-modal-header]",
 			)
@@ -31,7 +34,7 @@ export const initialField = (
 		);
 	};
 	const first = Array.from(
-		root.querySelectorAll<HTMLElement>(fieldSelector),
+		root.querySelectorAll<HTMLElement>(fieldControlSelector),
 	).find(usable);
 	//* A picker may start with the source or collection. Open it ready to search.
 	const search = first

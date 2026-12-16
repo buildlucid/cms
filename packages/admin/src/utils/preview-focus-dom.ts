@@ -1,4 +1,4 @@
-import { initialField } from "./focus-field";
+import { fieldControlSelector, initialField } from "./focus-field";
 import { preferredScrollBehavior } from "./motion";
 
 type PreviewFocusPath = Array<string | number>;
@@ -40,8 +40,6 @@ type RevealPreviewFieldOptions = {
 const FIELD_ID_PREFIX = "lucid-preview-field";
 //* a field's main action, such as opening its media or link picker, which editing it from elsewhere presses
 const FIELD_ACTION_SELECTOR = "[data-field-action]";
-const FIELD_INPUT_SELECTOR =
-	'input:not([type="hidden"]):not(:disabled), textarea:not(:disabled), select:not(:disabled), [contenteditable="true"], button:not(:disabled)';
 const STRUCTURE_ID_PREFIX = "lucid-preview-structure";
 
 /** Finds the field or trigger's own label to position the focus indicator. */
@@ -306,7 +304,14 @@ const activateField = (field: HTMLElement) => {
 		if (!action.matches(":disabled")) action.click();
 		return;
 	}
-	owned(FIELD_INPUT_SELECTOR)[0]?.focus({ preventScroll: true });
+	const control = owned(fieldControlSelector).find(
+		(element) =>
+			!element.matches(":disabled, [aria-disabled=true]") &&
+			!element.closest(
+				"[inert], [hidden], [aria-hidden=true], [data-field-label]",
+			),
+	);
+	control?.focus({ preventScroll: true });
 };
 
 /** Opens structural controls, then scrolls and highlights the target field, activating it when asked. */

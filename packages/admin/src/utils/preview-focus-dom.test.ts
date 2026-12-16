@@ -33,8 +33,14 @@ test("activating a field presses its own picker, or else focuses its own input",
 			<button type="button" data-field-action id="pick">Select media</button>
 		</div>
 		<div id="title" data-preview-focus-field>
+			<div data-field-label>
+				<button type="button" tabindex="-1" aria-label="This field supports translations."></button>
+				<label for="title-input">Title</label>
+				<button type="button">Help for Title</button>
+			</div>
 			<div data-preview-focus-field>
 				<button type="button" data-field-action>Nested picker</button>
+				<input />
 			</div>
 			<input id="title-input" />
 		</div>
@@ -60,3 +66,26 @@ test("activating a field presses its own picker, or else focuses its own input",
 	expect(picked).toBe(1);
 	expect(document.activeElement?.id).toBe("title-input");
 });
+
+test.each([
+	["rich text", '<div id="control" contenteditable="true"></div>'],
+	["select", '<button id="control" data-select-trigger>Choose</button>'],
+])(
+	"preview editing skips auxiliary buttons to focus the %s control",
+	async (_, control) => {
+		document.body.innerHTML = `
+			<div id="field" data-preview-focus-field>
+				<button type="button">Options</button>
+				${control}
+			</div>
+		`;
+
+		await revealPreviewField({
+			fieldId: "field",
+			structureIds: [],
+			signal: new AbortController().signal,
+			activate: true,
+		});
+		expect(document.activeElement?.id).toBe("control");
+	},
+);

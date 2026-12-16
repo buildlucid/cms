@@ -978,12 +978,28 @@ export default class MediaRepository extends StaticRepository<"lucid_media"> {
 				: undefined,
 		].filter((condition) => condition !== undefined);
 
+		//* The response loads translations separately. Only title filters and sorts need the join.
+		const { filter, filterOr = [], sort = [] } = props.queryParams;
+		const filterByTitle =
+			filter?.title !== undefined ||
+			filterOr.some((group) => group.some((item) => item.key === "title"));
+		const sortByTitle = sort.some((item) => item.key === "title");
+
 		const exec = await this.executeQuery(
 			async () => {
-				const mainQuery = this.db
+				const media = this.db
 					.selectFrom("lucid_media")
-					.leftJoin("lucid_media_translations as translation", (join) =>
-						join.onRef("translation.media_id", "=", "lucid_media.id"),
+					.where("lucid_media.parent_media_id", "is", null)
+					.where((eb) => eb.and(conditions));
+
+				const withTitles = media.leftJoin(
+					"lucid_media_translations as translation",
+					"translation.media_id",
+					"lucid_media.id",
+				);
+				const mainQuery = media
+					.$if(filterByTitle || sortByTitle, () =>
+						withTitles.groupBy("lucid_media.id"),
 					)
 					.select((eb) => [
 						"lucid_media.id",
@@ -1028,7 +1044,6 @@ export default class MediaRepository extends StaticRepository<"lucid_media"> {
 						"lucid_media.public",
 						"lucid_media.owner_user_id",
 						"lucid_media.is_system",
-						eb.fn.min<string>("translation.title").as("title_sort"),
 						this.database.fn
 							.jsonArrayFrom(
 								eb
@@ -1116,19 +1131,11 @@ export default class MediaRepository extends StaticRepository<"lucid_media"> {
 							)
 							.as("poster"),
 						activeMediaCropSelect(this.database, "lucid_media.id"),
-					])
-					.where("lucid_media.parent_media_id", "is", null)
-					.where((eb) => eb.and(conditions))
-					.groupBy("lucid_media.id");
+					]);
 
-				const countQuery = this.db
-					.selectFrom("lucid_media")
-					.select(sql`count(distinct lucid_media.id)`.as("count"))
-					.leftJoin("lucid_media_translations as translation", (join) =>
-						join.onRef("translation.media_id", "=", "lucid_media.id"),
-					)
-					.where("lucid_media.parent_media_id", "is", null)
-					.where((eb) => eb.and(conditions));
+				const countQuery = filterByTitle
+					? withTitles.select(sql`count(distinct lucid_media.id)`.as("count"))
+					: media.select(sql`count(*)`.as("count"));
 
 				const { main, count } = queryBuilder.main(
 					{
@@ -1146,7 +1153,7 @@ export default class MediaRepository extends StaticRepository<"lucid_media"> {
 									id: "lucid_media.id",
 								},
 								sorts: {
-									title: "title_sort",
+									title: sql`min(translation.title)`,
 									...this.config.queryConfig.tableKeys.sorts,
 								},
 							},

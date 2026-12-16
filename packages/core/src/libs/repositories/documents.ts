@@ -927,7 +927,9 @@ export default class DocumentsRepository extends DynamicRepository<LucidDocument
 				},
 			);
 
-			return main.executeTakeFirst() as unknown as Promise<DocumentQueryResponse>;
+			return main
+				.limit(1)
+				.executeTakeFirst() as unknown as Promise<DocumentQueryResponse>;
 		};
 
 		const exec = await this.executeQuery(queryFn, {

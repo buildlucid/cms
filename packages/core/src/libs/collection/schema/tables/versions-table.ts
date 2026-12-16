@@ -181,6 +181,12 @@ const createVersionsTable = (props: {
 						columns: ["document_id", "type", "created_at"],
 						source: "core",
 					}),
+					buildSchemaIndex({
+						db: props.db,
+						tableName,
+						columns: ["promoted_from"],
+						source: "core",
+					}),
 				],
 			},
 		},

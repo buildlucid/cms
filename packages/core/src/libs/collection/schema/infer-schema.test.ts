@@ -421,6 +421,12 @@ describe("Schema inference", async () => {
 				source: "core",
 			}),
 		);
+		expect(versionsTable?.indexes).toContainEqual(
+			expect.objectContaining({
+				columns: ["promoted_from"],
+				source: "core",
+			}),
+		);
 		expect(fieldsTable?.indexes).toContainEqual(
 			expect.objectContaining({
 				columns: ["document_version_id"],

@@ -141,6 +141,9 @@
 
 ### Bug Fixes:
 
+- Sped up media listings when browsing without a title filter or sort.
+- Sped up revision cleanup and version replacement in collections with many document versions.
+- Sped up single-document reads in the content API and toolkit when several documents match the filter.
 - Fixed slow sign-in providers holding database connections while Lucid waited for a response.
 - Fixed upload completion holding a database connection while storage providers assembled and checked files. Interrupted completions can be retried after 15 minutes.
 - Fixed API dates being read in the server or browser's local timezone. Dates are now always returned as UTC ISO strings, and Postgres timestamps use `timestamptz`. ([3aa60ed](https://github.com/buildlucid/cms/commit/3aa60ed42c9ef377de512e4688250d1e807cda46))

@@ -84,10 +84,13 @@ const Tooltip: Component<TooltipProps> = (props) => {
 	createEffect(
 		() => props.content,
 		(content) => {
+			if (!content) {
+				setOpen(false);
+				return;
+			}
 			const element = trigger;
 			if (
 				!element ||
-				!content ||
 				element.textContent?.trim() ||
 				element.hasAttribute("aria-label") ||
 				element.hasAttribute("aria-labelledby")
@@ -158,7 +161,8 @@ const Tooltip: Component<TooltipProps> = (props) => {
 				//* A dialog restoring focus after a tap shouldn't leave a hint over the next control.
 				if (next && trigger?.matches(":focus:not(:focus-visible):not(:hover)"))
 					return;
-				setOpen(next);
+				//* The hint may have disappeared during the hover delay.
+				setOpen(next && !!props.content);
 			}}
 			openDelay={400}
 			closeDelay={80}

@@ -1,6 +1,6 @@
 import type { MediaType } from "@types";
 import { TbOutlineFolderOpen, TbOutlineUpload } from "solid-icons/tb";
-import { type Component, Show } from "solid-js";
+import { type Component, createEffect, createSignal, Show } from "solid-js";
 import Button from "@/components/Button/Button";
 import MediaPreviewRow from "@/components/MediaPreviewRow/MediaPreviewRow";
 import { MissingReference } from "@/components/ReferenceField/parts/ReferenceRow";
@@ -22,6 +22,11 @@ interface MediaSelectProps extends ReferenceFieldProps<MediaRelationRef> {
 }
 
 export const MediaSelect: Component<MediaSelectProps> = (props) => {
+	// -------------------------------
+	// State & Hooks
+	const [uploadLabel, setUploadLabel] = createSignal<HTMLSpanElement>();
+	const [iconOnly, setIconOnly] = createSignal(false);
+
 	// -------------------------------
 	// Functions
 	const canUpload = () =>
@@ -85,6 +90,19 @@ export const MediaSelect: Component<MediaSelectProps> = (props) => {
 		props.type && props.type !== "unknown"
 			? T()(`media.types.${props.type}`, { context: "inline" })
 			: T()("common.media", { context: "inline" });
+	const uploadText = () => T()("media.field.upload", { type: mediaType() });
+
+	// -------------------------------
+	// Effects
+	//* Let the container query decide when the label is screen-reader only (1px wide).
+	createEffect(uploadLabel, (label) => {
+		if (!label) return;
+		const observer = new ResizeObserver(() =>
+			setIconOnly(label.offsetWidth === 1),
+		);
+		observer.observe(label);
+		return () => observer.disconnect();
+	});
 
 	// -------------------------------
 	// Render
@@ -104,17 +122,18 @@ export const MediaSelect: Component<MediaSelectProps> = (props) => {
 					aria-haspopup="dialog"
 					onClick={openMediaUploadPanel}
 					disabled={!canUpload()}
-					tooltip={T()("media.field.upload", { type: mediaType() })}
+					tooltip={iconOnly() ? uploadText() : ""}
 				>
 					<TbOutlineUpload size={15} aria-hidden="true" />
 					<span
+						ref={setUploadLabel}
 						class={
 							props.canBrowse !== false
 								? "sr-only @[16rem]:not-sr-only"
 								: undefined
 						}
 					>
-						{T()("media.field.upload", { type: mediaType() })}
+						{uploadText()}
 					</span>
 				</Button>
 			}

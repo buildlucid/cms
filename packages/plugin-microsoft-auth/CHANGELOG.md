@@ -4,7 +4,7 @@
 
 ### Features:
 
-- Added `bypassTwoFactor`, which skips Lucid's two-factor step for Microsoft logins. Defaults to true, unless `tenant` allows personal accounts.
+- Added `bypassTwoFactor`, which skips Lucid's two-factor step for Microsoft logins. Defaults to false.
 
 ### Breaking Changes:
 

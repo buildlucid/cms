@@ -11,7 +11,7 @@ import { sendLogin } from "#shared/helpers/auth";
 /** Wrong passwords allowed per account, and per address, in 15 minutes. */
 const ACCOUNT_LIMIT = 10;
 const ADDRESS_PASSWORD_LIMIT = 30;
-/** Sign-in requests allowed per address in a minute, on setups with a KV store. */
+/** Sign-in requests allowed per address in a minute. */
 const ADDRESS_LIMIT = 10;
 
 describe("sign-in limits", () => {
@@ -48,7 +48,7 @@ describe("sign-in limits", () => {
 });
 
 describe("password limits per address", () => {
-	//* the clock moves past the per-minute limit that setups with a KV store add
+	//* the clock moves past the per-minute limit
 	requires("harness:outbox", "auth:password", "mode:host");
 
 	test("stop one address after thirty wrong passwords, whichever accounts they name", async ({
@@ -77,8 +77,7 @@ describe("password limits per address", () => {
 });
 
 describe("sign-in limits per address", () => {
-	//* addresses are counted in the KV store, which only some setups have
-	requires("harness:outbox", "auth:password", "plugin:sqlite-kv");
+	requires("harness:outbox", "auth:password");
 
 	test("stop one address after ten sign-in requests a minute, and say when to try again", async ({
 		lucid,

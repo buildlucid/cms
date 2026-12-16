@@ -21,7 +21,7 @@ const getMeController = factory.createHandlers(
 			dataSchema: controllerSchemas.getMe.response,
 		}),
 	})),
-	authenticate(),
+	authenticate({ allowPasswordChange: true }),
 	async (c: LucidHonoContext) => {
 		const context = createServiceContext(c);
 

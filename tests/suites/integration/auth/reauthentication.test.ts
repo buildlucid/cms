@@ -65,8 +65,8 @@ const refusedChanges = async (session: Session) => {
 };
 
 /** Lets the login grow old. Refreshing keeps the session, but not how recent its login was. */
-const ageLogin = async (session: Session) => {
-	advanceClock(LATER);
+const ageLogin = async (session: Session, elapsed = LATER) => {
+	advanceClock(elapsed);
 	const refreshed = await session.request({
 		method: "POST",
 		path: "/api/v1/auth/token",
@@ -83,6 +83,26 @@ const reauthenticate = (session: Session, body: object) =>
 
 describe("confirming it's you", () => {
 	requires("harness:outbox", "mode:host");
+
+	test("limits authenticator checks across account changes and reauthentication", async ({
+		lucid,
+	}) => {
+		const { session } = await lucid.user();
+		const { app } = await enableTwoFactor(session);
+		//* setting up and confirming the app used two of the ten attempts
+		for (let attempt = 0; attempt < 8; attempt++) {
+			const wrong = await reauthenticate(session, { code: app.wrongCode() });
+			expect(wrong.status).toBe(401);
+		}
+		const limited = await reauthenticate(session, { code: app.wrongCode() });
+		expect(limited.status).toBe(429);
+		expect(Number(limited.headers.get("retry-after"))).toBeGreaterThan(0);
+
+		await ageLogin(session, 16 * 60_000);
+		expect(
+			(await reauthenticate(session, { code: await app.code() })).status,
+		).toBe(204);
+	});
 
 	test("is needed ten minutes after logging in, for every change that adds a way in", async ({
 		lucid,

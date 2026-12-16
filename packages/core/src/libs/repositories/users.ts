@@ -81,6 +81,16 @@ export default class UsersRepository extends StaticRepository<"lucid_users"> {
 			"email",
 			"super_admin",
 			"session_version",
+			eb
+				.and([
+					eb(
+						"triggered_password_reset",
+						"=",
+						this.dbAdapter.getDefault("boolean", "true"),
+					),
+					eb("password", "is not", null),
+				])
+				.as("triggered_password_reset"),
 			this.database.fn
 				.jsonArrayFrom(
 					eb
@@ -124,6 +134,7 @@ export default class UsersRepository extends StaticRepository<"lucid_users"> {
 				"email",
 				"super_admin",
 				"session_version",
+				"triggered_password_reset",
 				"roles",
 			],
 		});

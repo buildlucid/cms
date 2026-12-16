@@ -50,7 +50,13 @@ const updateMe: ServiceFn<
 		data.email !== undefined ? normalizeEmailInput(data.email) : undefined;
 
 	const getUserRes = await CurrentUsers.selectSingle({
-		select: ["password", "first_name", "secret", "email"],
+		select: [
+			"password",
+			"first_name",
+			"secret",
+			"email",
+			"triggered_password_reset",
+		],
 		where: [
 			{
 				key: "id",
@@ -67,6 +73,27 @@ const updateMe: ServiceFn<
 		},
 	});
 	if (getUserRes.error) return getUserRes;
+
+	//* This route also edits the profile. A required password change must stand alone.
+	if (
+		context.config.auth.password.enabled &&
+		getUserRes.data.password &&
+		getUserRes.data.triggered_password_reset &&
+		(!data.newPassword?.trim() ||
+			data.firstName !== undefined ||
+			data.lastName !== undefined ||
+			data.username !== undefined ||
+			data.email !== undefined)
+	) {
+		return {
+			error: {
+				type: "forbidden",
+				status: 403,
+				message: copy("server:core.auth.password.change.required"),
+			},
+			data: undefined,
+		};
+	}
 
 	const emailChanged =
 		normalizedEmail !== undefined && normalizedEmail !== getUserRes.data.email;

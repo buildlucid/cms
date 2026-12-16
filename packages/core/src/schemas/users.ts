@@ -258,7 +258,7 @@ export const userResponseSchema = z.object({
 		.boolean()
 		.nullable()
 		.meta({
-			description: "Should the UI force a password reset?",
+			description: "Must the user change their password before continuing?",
 			example: false,
 		})
 		.optional(),
@@ -470,7 +470,7 @@ export const controllerSchemas = {
 				.boolean()
 				.meta({
 					description:
-						"Whether the user should be forced to update their password in the UI",
+						"Whether the user must change their password before continuing",
 					example: true,
 				})
 				.optional(),

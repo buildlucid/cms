@@ -17,6 +17,7 @@ import createServiceContext from "../utils/create-service-context.js";
 
 type CachedAuthState = Omit<LucidAuth, "exp" | "iat" | "nonce" | "authTime"> & {
 	sessionVersion: number;
+	passwordChangeRequired: boolean;
 };
 
 /**
@@ -91,6 +92,9 @@ const fetchAuthState = async (
 		permissions,
 		superAdmin,
 		sessionVersion: userRes.data.session_version,
+		passwordChangeRequired: formatter.formatBoolean(
+			userRes.data.triggered_password_reset,
+		),
 	};
 };
 
@@ -101,15 +105,16 @@ const fetchAuthState = async (
 const resolveAuthState = async (
 	c: LucidHonoContext,
 	token: LucidAccessToken,
+	allowPasswordChange = false,
 ): Promise<LucidAuth> => {
 	const cached = await getCachedAuthState(c, token);
-	const { sessionVersion, ...authState } =
-		cached.data ?? (await fetchAuthState(c, token));
+	const state = cached.data ?? (await fetchAuthState(c, token));
+	const { sessionVersion, passwordChangeRequired, ...authState } = state;
 
 	if (cached.data == null) {
 		await cached.context.kv.set(cached.context, {
 			key: cached.cacheKey,
-			value: { ...authState, sessionVersion },
+			value: state,
 			ttlSeconds: constants.authCacheExpiration,
 			hash: true,
 		});
@@ -122,6 +127,18 @@ const resolveAuthState = async (
 			code: "authorization",
 			message: copy("server:core.permissions.unauthorized"),
 			status: 401,
+		});
+	}
+
+	if (
+		passwordChangeRequired &&
+		cached.context.config.auth.password.enabled &&
+		!allowPasswordChange
+	) {
+		throw new LucidError({
+			type: "forbidden",
+			status: 403,
+			message: copy("server:core.auth.password.change.required"),
 		});
 	}
 
@@ -144,7 +161,7 @@ const resolveAuthState = async (
  */
 export const authenticationCheck = async (
 	c: LucidHonoContext,
-	options?: { soft?: boolean },
+	options?: { soft?: boolean; allowPasswordChange?: boolean },
 ) => {
 	const accessTokenRes = await authServices.accessToken.verifyToken(c);
 	if (accessTokenRes.error) {
@@ -154,7 +171,14 @@ export const authenticationCheck = async (
 	if (!accessTokenRes.data) return;
 
 	try {
-		c.set("auth", await resolveAuthState(c, accessTokenRes.data));
+		c.set(
+			"auth",
+			await resolveAuthState(
+				c,
+				accessTokenRes.data,
+				options?.allowPasswordChange,
+			),
+		);
 	} catch (error) {
 		if (options?.soft === true) return;
 		throw error;
@@ -162,11 +186,11 @@ export const authenticationCheck = async (
 };
 
 /**
- * Authenticates an admin request.
+ * Only the account details, password change and logout are available during a forced change.
  */
-const authenticate = () =>
+const authenticate = (options?: { allowPasswordChange: true }) =>
 	createMiddleware(async (c: LucidHonoContext, next) => {
-		await authenticationCheck(c);
+		await authenticationCheck(c, options);
 		return await next();
 	});
 

@@ -26,7 +26,7 @@ const updateMeController = factory.createHandlers(
 		requestBody: openApi.requestBody(controllerSchemas.updateMe.body),
 	})),
 	validateCsrf(),
-	authenticate(),
+	authenticate({ allowPasswordChange: true }),
 	validate("json", controllerSchemas.updateMe.body),
 	async (c) => {
 		const {

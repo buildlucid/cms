@@ -134,6 +134,17 @@ const checkUpdatePassword: ServiceFn<
 		};
 	}
 
+	if (data.currentPassword === data.newPassword) {
+		return {
+			error: {
+				type: "basic",
+				status: 400,
+				message: copy("server:core.auth.password.change.same"),
+			},
+			data: undefined,
+		};
+	}
+
 	const { secret, encryptSecret } = generateSecret(data.encryptionKey);
 
 	newPassword = await hashSecret(data.newPassword as string, secret);

@@ -21,7 +21,6 @@ const passthroughKvAdapter = (): KvAdapterInstance => ({
 	},
 	setMany: async () => {},
 	deleteMany: async () => {},
-	increment: async () => ({ value: 1 }),
 	clear: async () => {},
 });
 

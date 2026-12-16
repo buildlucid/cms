@@ -1291,7 +1291,7 @@ export default {
 		"Leaving will discard unsaved changes and your undo history.",
 	"modals.users.password.reset.title": "Require password reset",
 	"modals.users.password.reset.description":
-		"This user will need to reset their password the next time they log in.",
+		"This user must change their password before they can continue using the admin.",
 	"modals.users.resend.invitation.title": "Resend invitation",
 	"modals.users.resend.invitation.description":
 		"Send a new invitation? Previous invitation links will stop working immediately.",

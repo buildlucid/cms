@@ -95,7 +95,10 @@ const AuthenticatedRoutes: ParentComponent = (props) => {
 				</div>
 			}
 		>
-			{props.children}
+			<Show when={!authenticatedUser.data?.data.triggerPasswordReset}>
+				{props.children}
+				<ReauthenticateModal />
+			</Show>
 			<UpdatePasswordModal
 				state={{
 					open: forcedPasswordModalOpen(),
@@ -103,7 +106,6 @@ const AuthenticatedRoutes: ParentComponent = (props) => {
 				}}
 				options={{ forced: true }}
 			/>
-			<ReauthenticateModal />
 		</Show>
 	);
 };

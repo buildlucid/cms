@@ -21,7 +21,7 @@ const logoutController = factory.createHandlers(
 		}),
 	})),
 	validateCsrf(),
-	authenticate(),
+	authenticate({ allowPasswordChange: true }),
 	async (c) => {
 		const [clearRefreshRes, clearAccessRes, clearCsrfRes] = await Promise.all([
 			authServices.refreshToken.clearToken(c),

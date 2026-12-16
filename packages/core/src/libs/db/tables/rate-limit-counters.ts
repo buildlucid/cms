@@ -3,14 +3,14 @@ import z from "zod";
 import type { TimestampRequired } from "../types.js";
 import defineCoreTable from "./define-core-table.js";
 
-/** Wrong passwords counted per account, including accounts that don't exist, for the login limit. */
-export const passwordAttemptsTable = defineCoreTable(
-	"lucid_password_attempts",
+/** Counts password attempts and, when KV lacks atomic increments, sensitive requests. */
+export const rateLimitCountersTable = defineCoreTable(
+	"lucid_rate_limit_counters",
 	() => ({
 		columns: {
 			id: { schema: z.number(), type: "primary" },
 			key: { schema: z.string(), type: "text" },
-			failed_attempts: { schema: z.number(), type: "integer" },
+			count: { schema: z.number(), type: "integer" },
 			reset_at: {
 				schema: z.union([z.string(), z.date()]),
 				type: "timestamp",
@@ -19,11 +19,11 @@ export const passwordAttemptsTable = defineCoreTable(
 	}),
 );
 
-export interface LucidPasswordAttempts {
+export interface LucidRateLimitCounters {
 	id: Generated<number>;
-	/** A keyed hash of the user ID, or of the email or username typed for an unknown account. */
+	/** A keyed hash of the account, address or scoped request key. */
 	key: string;
-	failed_attempts: number;
+	count: number;
 	/** When the window ends and the count starts again. */
 	reset_at: TimestampRequired;
 }

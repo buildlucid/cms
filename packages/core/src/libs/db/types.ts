@@ -66,9 +66,9 @@ import type {
 	LucidOAuthRefreshTokens,
 	LucidOptions,
 	LucidPasskeyChallenges,
-	LucidPasswordAttempts,
 	LucidPreviewSessions,
 	LucidProcessedImages,
+	LucidRateLimitCounters,
 	LucidTranslationGlossary,
 	LucidTranslationStyles,
 	LucidRemoteConnections,
@@ -329,7 +329,7 @@ export interface LucidDb extends DynamicCollectionTables {
 	lucid_user_recovery_codes: LucidUserRecoveryCodes;
 	lucid_user_passkeys: LucidUserPasskeys;
 	lucid_passkey_challenges: LucidPasskeyChallenges;
-	lucid_password_attempts: LucidPasswordAttempts;
+	lucid_rate_limit_counters: LucidRateLimitCounters;
 	lucid_user_auth_providers: LucidUserAuthProviders;
 	lucid_security_audit_logs: LucidSecurityAuditLogs;
 	lucid_emails: LucidEmails;

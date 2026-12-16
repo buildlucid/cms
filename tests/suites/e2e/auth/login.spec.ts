@@ -96,6 +96,34 @@ test.describe("logging in", () => {
 		await logIn(page, { username: credentials.username, password });
 		await expect(page).toHaveURL(/\/admin$/);
 	});
+
+	test("opens the account only after a required password change", async ({
+		lucid,
+		page,
+	}) => {
+		const user = await lucid.user();
+		const admin = await lucid.admin();
+		const triggered = await admin.request({
+			method: "PATCH",
+			path: `/api/v1/users/${user.id}`,
+			body: { triggerPasswordReset: true },
+		});
+		expect(triggered.ok).toBe(true);
+		await page.goto("/admin/account");
+		await submitLogin(page, user.credentials);
+		const dialog = page.getByRole("dialog", {
+			name: "Password reset required",
+		});
+		await expect(dialog).toBeVisible();
+		const account = page.getByRole("heading", { name: "Account" });
+		await expect(account).toHaveCount(0);
+		const password = "Harness-browser-password-5!";
+		await dialog.locator("#currentPassword").fill(user.credentials.password);
+		await dialog.locator("#newPassword").fill(password);
+		await dialog.locator("#passwordConfirmation").fill(password);
+		await dialog.getByRole("button", { name: "Update", exact: true }).click();
+		await expect(account).toBeVisible();
+	});
 });
 
 test.describe("an expired session", () => {

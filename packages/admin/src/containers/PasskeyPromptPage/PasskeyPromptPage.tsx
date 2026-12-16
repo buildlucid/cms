@@ -45,6 +45,7 @@ const PasskeyPromptPage: Component = () => {
 	const shouldAsk = createMemo(
 		() =>
 			providers.data?.data.passkeys === true &&
+			!user.data?.data.triggerPasswordReset &&
 			user.data?.data.passkeys?.length === 0,
 	);
 

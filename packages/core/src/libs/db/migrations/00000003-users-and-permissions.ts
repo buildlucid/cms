@@ -580,14 +580,14 @@ const Migration00000003: MigrationFn = (adapter: DatabaseAdapter) => {
 				.execute();
 
 			await db.schema
-				.createTable("lucid_password_attempts")
+				.createTable("lucid_rate_limit_counters")
 				.addColumn("id", adapter.getDataType("primary"), (col) =>
 					adapter.primaryKeyColumnBuilder(col),
 				)
 				.addColumn("key", adapter.getDataType("text"), (col) =>
 					col.notNull().unique(),
 				)
-				.addColumn("failed_attempts", adapter.getDataType("integer"), (col) =>
+				.addColumn("count", adapter.getDataType("integer"), (col) =>
 					col.notNull(),
 				)
 				.addColumn("reset_at", adapter.getDataType("timestamp"), (col) =>
@@ -596,8 +596,8 @@ const Migration00000003: MigrationFn = (adapter: DatabaseAdapter) => {
 				.execute();
 
 			await db.schema
-				.createIndex("idx_lucid_password_attempts_reset_at")
-				.on("lucid_password_attempts")
+				.createIndex("idx_lucid_rate_limit_counters_reset_at")
+				.on("lucid_rate_limit_counters")
 				.column("reset_at")
 				.execute();
 

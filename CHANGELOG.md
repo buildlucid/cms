@@ -141,6 +141,8 @@
 
 ### Bug Fixes:
 
+- Enforced sign-in and two-factor request limits even when no KV store is configured.
+- Enforced required password changes on the server before users can access the admin API.
 - Sped up media listings when browsing without a title filter or sort.
 - Sped up revision cleanup and version replacement in collections with many document versions.
 - Sped up single-document reads in the content API and toolkit when several documents match the filter.

@@ -1,7 +1,7 @@
 import crypto from "node:crypto";
 import constants from "../../constants/constants.js";
 import { copy } from "../../libs/i18n/index.js";
-import { PasswordAttemptsRepository } from "../../libs/repositories/index.js";
+import { RateLimitCountersRepository } from "../../libs/repositories/index.js";
 import hashSecret from "../../utils/helpers/hash-secret.js";
 import verifySecret from "../../utils/helpers/verify-secret.js";
 import type { ServiceFn } from "../../utils/services/types.js";
@@ -27,7 +27,7 @@ const verifyPassword: ServiceFn<
 	],
 	boolean
 > = async (context, data) => {
-	const PasswordAttempts = new PasswordAttemptsRepository(context.db);
+	const RateLimitCounters = new RateLimitCountersRepository(context.db);
 	const attemptKey = (name: string) =>
 		crypto
 			.createHmac("sha256", context.config.secrets.encryption)
@@ -61,14 +61,14 @@ const verifyPassword: ServiceFn<
 	const reserved: Array<{ key: string; resetAt: string | Date }> = [];
 	const refundAll = async () => {
 		for (const attempt of reserved) {
-			const refundRes = await PasswordAttempts.refund(attempt);
+			const refundRes = await RateLimitCounters.refund(attempt);
 			if (refundRes.error) return refundRes;
 		}
 		return { error: undefined, data: undefined };
 	};
 
 	for (const { key, limit } of limits) {
-		const reserveRes = await PasswordAttempts.reserve({
+		const reserveRes = await RateLimitCounters.increment({
 			key,
 			limit,
 			windowMs: constants.password.attemptWindowMs,

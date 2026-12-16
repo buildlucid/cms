@@ -5,11 +5,13 @@ import {
 	UsersRepository,
 	UserTokensRepository,
 } from "../../libs/repositories/index.js";
+import { decrypt } from "../../utils/helpers/encrypt-decrypt.js";
 import hashSecret from "../../utils/helpers/hash-secret.js";
 import {
 	formatEmailSubject,
 	generateSecret,
 } from "../../utils/helpers/index.js";
+import verifySecret from "../../utils/helpers/verify-secret.js";
 import { transactional } from "../../utils/services/transactions/index.js";
 import type { ServiceFn } from "../../utils/services/types.js";
 import checkPasswordRules from "../auth/checks/check-password-rules.js";
@@ -67,7 +69,7 @@ const resetPassword: ServiceFn<
 	}
 
 	const userRes = await Users.selectSingle({
-		select: ["id"],
+		select: ["id", "password", "secret", "triggered_password_reset"],
 		where: [
 			{
 				key: "id",
@@ -84,6 +86,25 @@ const resetPassword: ServiceFn<
 		},
 	});
 	if (userRes.error) return userRes;
+
+	if (
+		userRes.data.triggered_password_reset &&
+		userRes.data.password &&
+		(await verifySecret(
+			data.password,
+			decrypt(userRes.data.secret, context.config.secrets.encryption),
+			userRes.data.password,
+		))
+	) {
+		return {
+			error: {
+				type: "basic",
+				status: 400,
+				message: copy("server:core.auth.password.change.same"),
+			},
+			data: undefined,
+		};
+	}
 
 	const now = new Date().toISOString();
 	const consumeTokenRes = await UserTokens.updateSingle({

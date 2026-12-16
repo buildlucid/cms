@@ -9,8 +9,8 @@ import clearExpiredJobs from "../tasks/clear-expired-jobs.js";
 import clearExpiredLocales from "../tasks/clear-expired-locales.js";
 import clearExpiredOAuthData from "../tasks/clear-expired-oauth-data.js";
 import clearExpiredPasskeyChallenges from "../tasks/clear-expired-passkey-challenges.js";
-import clearExpiredPasswordAttempts from "../tasks/clear-expired-password-attempts.js";
 import clearExpiredPreviewSessions from "../tasks/clear-expired-preview-sessions.js";
+import clearExpiredRateLimitCounters from "../tasks/clear-expired-rate-limit-counters.js";
 import clearExpiredTokens from "../tasks/clear-expired-tokens.js";
 import deleteExpiredDeletedDocuments from "../tasks/delete-expired-deleted-documents.js";
 import deleteExpiredDeletedMedia from "../tasks/delete-expired-deleted-media.js";
@@ -28,7 +28,7 @@ const tasks = [
 	clearExpiredTokens,
 	clearExpiredAuthStates,
 	clearExpiredPasskeyChallenges,
-	clearExpiredPasswordAttempts,
+	clearExpiredRateLimitCounters,
 	clearExpiredOAuthData,
 	deleteExpiredUnsyncedMedia,
 	deleteExpiredDeletedMedia,

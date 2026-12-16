@@ -1,3 +1,4 @@
+import { createHmac } from "node:crypto";
 import { createMiddleware } from "hono/factory";
 import constants from "../../../constants/constants.js";
 import type { LucidHonoContext } from "../../../exports/types.js";
@@ -5,6 +6,7 @@ import { LucidError } from "../../../utils/errors/index.js";
 import { copy } from "../../i18n/index.js";
 import cacheKeys from "../../kv/cache-keys.js";
 import { supportsKvIncrement } from "../../kv/utils.js";
+import { RateLimitCountersRepository } from "../../repositories/index.js";
 import createServiceContext from "../utils/create-service-context.js";
 import getClientAddress from "../utils/get-client-address.js";
 
@@ -45,7 +47,17 @@ const resolveScope = async (
 	return typeof scope === "function" ? scope(c) : scope;
 };
 
-/** Limits requests using the configured KV adapter. Exceeding the limit returns HTTP 429 with Retry-After. Authenticate first when using user or client mode. */
+/** Keep authentication limits atomic without adding database writes to public reads and media streams. */
+const atomicScopes = new Set<string>([
+	constants.rateLimit.scopes.sensitive.scopeKey,
+	constants.rateLimit.scopes.twoFactor.scopeKey,
+	constants.rateLimit.scopes.refresh.scopeKey,
+	"oauth-token",
+	"oauth-authorize",
+	"oauth-revoke",
+]);
+
+/** Exceeding the limit returns HTTP 429 with Retry-After. Authenticate first when using user or client mode. */
 const rateLimiter = (options: RateLimitOptions) =>
 	createMiddleware(async (c: LucidHonoContext, next) => {
 		if (options.skip && (await options.skip(c))) {
@@ -125,6 +137,29 @@ const rateLimiter = (options: RateLimitOptions) =>
 
 			count = result.value;
 			resetSeconds = result.ttlSeconds ?? ttl;
+		} else if (
+			scope &&
+			atomicScopes.has(scope) &&
+			context.config.role !== "content"
+		) {
+			const RateLimitCounters = new RateLimitCountersRepository(context.db);
+			const result = await RateLimitCounters.increment({
+				key: createHmac("sha256", context.config.secrets.encryption)
+					.update("lucid-rate-limit\0")
+					.update(key)
+					.digest("hex"),
+				windowMs: options.windowMs,
+			});
+			if (result.error) throw new LucidError(result.error);
+			if (!result.data) throw new LucidError({ status: 500 });
+
+			count = result.data.count;
+			resetSeconds = Math.max(
+				1,
+				Math.ceil(
+					(new Date(result.data.resetAt).getTime() - Date.now()) / 1000,
+				),
+			);
 		} else {
 			const now = Date.now();
 			const existing = await kv.get<RateLimitRecord>(context, { key });

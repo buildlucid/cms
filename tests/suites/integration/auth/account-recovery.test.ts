@@ -74,6 +74,41 @@ describe("password resets", () => {
 		});
 	});
 
+	test("restrict existing and refreshed sessions until the password changes", async ({
+		lucid,
+	}) => {
+		const admin = await lucid.admin();
+		const user = await lucid.user();
+		const connections = () =>
+			user.session.request({ path: "/api/v1/account/oauth-connections" });
+		expect((await connections()).status).toBe(200);
+		const triggered = await admin.request({
+			method: "PATCH",
+			path: `/api/v1/users/${user.id}`,
+			body: { triggerPasswordReset: true },
+		});
+		expect(triggered.ok).toBe(true);
+		expect((await connections()).status).toBe(403);
+		expect((await refreshSession(user.session)).ok).toBe(true);
+		expect((await connections()).status).toBe(403);
+
+		const change = (password: string, email?: string) =>
+			user.session.request({
+				method: "PATCH",
+				path: "/api/v1/account",
+				body: {
+					currentPassword: user.credentials.password,
+					newPassword: password,
+					passwordConfirmation: password,
+					email,
+				},
+			});
+		expect((await change(NEW_PASSWORD, "new@harness.test")).status).toBe(403);
+		expect((await change(user.credentials.password)).status).toBe(400);
+		expect((await change(NEW_PASSWORD)).status).toBe(204);
+		expect((await connections()).status).toBe(200);
+	});
+
 	test("also complete a password change an admin asked for", async ({
 		lucid,
 	}) => {
@@ -87,6 +122,15 @@ describe("password resets", () => {
 		expect(triggered.ok).toBe(true);
 
 		const token = await resetToken(lucid, user.credentials.email);
+		const reused = await lucid.session().request({
+			method: "PATCH",
+			path: `/api/v1/account/reset-password/${token}`,
+			body: {
+				password: user.credentials.password,
+				passwordConfirmation: user.credentials.password,
+			},
+		});
+		expect(reused.status).toBe(400);
 		expect((await resetPassword(lucid.session(), token)).status).toBe(204);
 
 		const visitor = lucid.session();

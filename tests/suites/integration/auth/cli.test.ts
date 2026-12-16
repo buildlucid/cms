@@ -101,6 +101,13 @@ describe("lockout recovery from the command line", () => {
 				superAdmin: true,
 				triggerPasswordReset: true,
 			});
+			expect((await visitor.request({ path: "/api/v1/users" })).status).toBe(
+				403,
+			);
+			expect(
+				(await visitor.request({ method: "POST", path: "/api/v1/auth/logout" }))
+					.status,
+			).toBe(204);
 		});
 	});
 });

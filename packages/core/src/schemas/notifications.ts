@@ -1,6 +1,7 @@
 import z from "zod";
 import type {
 	NotificationAudienceSummary,
+	NotificationCounts,
 	NotificationLevel,
 	NotificationStatus,
 } from "../types/response.js";
@@ -160,11 +161,15 @@ export const controllerSchemas = {
 		response: z.object({
 			unread: z.number(),
 			actionRequired: z.number(),
+			pendingReviews: z.number().meta({
+				description:
+					"Open requests assigned to you that still need your review",
+			}),
 			latestUpdatedAt: z.string().nullable().meta({
 				description:
 					"When the inbox last changed, so clients can skip refetching",
 			}),
-		}),
+		}) satisfies z.ZodType<NotificationCounts>,
 	} satisfies ControllerSchema,
 	updateMultiple: {
 		body: z

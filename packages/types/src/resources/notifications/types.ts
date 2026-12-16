@@ -41,6 +41,8 @@ export type Notification = {
 export type NotificationCounts = {
 	unread: number;
 	actionRequired: number;
+	/** Open requests assigned to you that still need your review. */
+	pendingReviews: number;
 	/** When the inbox last changed, so clients can skip refetching the list. */
 	latestUpdatedAt: string | null;
 };

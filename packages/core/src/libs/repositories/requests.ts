@@ -401,6 +401,24 @@ export default class RequestsRepository extends StaticRepository<"lucid_requests
 			],
 		});
 	}
+	/** Assignment establishes involvement. Every document must still be readable. */
+	async selectPendingReviewCount(props: {
+		userId: number;
+		collectionKeys: string[] | null;
+	}) {
+		const query = this.db
+			.selectFrom("lucid_requests")
+			.select(sql<number>`count(*)`.as("count"))
+			.where("lucid_requests.status", "=", "open")
+			.where((eb) => this.pendingReview(eb, props.userId))
+			.where((eb) => this.within(eb, props.collectionKeys));
+
+		const exec = await this.executeQuery(() => query.executeTakeFirst(), {
+			method: "selectPendingReviewCount",
+		});
+		return exec.response;
+	}
+
 	/** Counts open requests for each request type. Types without open requests are left out. */
 	async selectOverview<V extends boolean = false>(
 		props: QueryProps<V, { access: RequestAccess }>,
@@ -425,32 +443,9 @@ export default class RequestsRepository extends StaticRepository<"lucid_requests
 				sql<number>`sum(case when lucid_requests.failure is not null then 1 else 0 end)`.as(
 					"failed",
 				),
-				sql<number>`sum(case when ${eb.exists(
-					eb
-						.selectFrom("lucid_request_reviewers")
-						.select(sql.lit(1).as("one"))
-						.whereRef(
-							"lucid_request_reviewers.request_id",
-							"=",
-							"lucid_requests.id",
-						)
-						.where("lucid_request_reviewers.user_id", "=", props.access.userId),
-				)} and not (${approved}) and not ${eb.exists(
-					eb
-						.selectFrom("lucid_request_approvals")
-						.select(sql.lit(1).as("one"))
-						.whereRef(
-							"lucid_request_approvals.request_id",
-							"=",
-							"lucid_requests.id",
-						)
-						.whereRef(
-							"lucid_request_approvals.revision",
-							"=",
-							"lucid_requests.revision",
-						)
-						.where("lucid_request_approvals.user_id", "=", props.access.userId),
-				)} then 1 else 0 end)`.as("assigned_to_me"),
+				sql<number>`sum(case when ${this.pendingReview(eb, props.access.userId)} then 1 else 0 end)`.as(
+					"assigned_to_me",
+				),
 			]);
 
 		const exec = await this.executeQuery(() => query.execute(), {
@@ -650,6 +645,49 @@ export default class RequestsRepository extends StaticRepository<"lucid_requests
 			method: "selectVersionOwner",
 		});
 		return exec.response;
+	}
+
+	/** The current revision still needs approval and this reviewer hasn't approved it. */
+	private pendingReview(
+		eb: ExpressionBuilder<LucidDb, "lucid_requests">,
+		userId: number | null,
+	) {
+		return eb.and([
+			eb(
+				"lucid_requests.id",
+				"in",
+				eb
+					.selectFrom("lucid_request_reviewers")
+					.select("request_id")
+					.where("user_id", "=", userId),
+			),
+			eb.or([
+				eb("lucid_requests.approved_revision", "is", null),
+				eb(
+					"lucid_requests.approved_revision",
+					"!=",
+					eb.ref("lucid_requests.revision"),
+				),
+			]),
+			eb.not(
+				eb.exists(
+					eb
+						.selectFrom("lucid_request_approvals")
+						.select(sql.lit(1).as("one"))
+						.whereRef(
+							"lucid_request_approvals.request_id",
+							"=",
+							"lucid_requests.id",
+						)
+						.whereRef(
+							"lucid_request_approvals.revision",
+							"=",
+							"lucid_requests.revision",
+						)
+						.where("lucid_request_approvals.user_id", "=", userId),
+				),
+			),
+		]);
 	}
 
 	private accessible(

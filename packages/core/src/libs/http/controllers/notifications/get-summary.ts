@@ -14,7 +14,7 @@ const factory = createFactory();
 const getSummaryController = factory.createHandlers(
 	openApi.describeRoute(() => ({
 		description:
-			"Unread and to-do counts for your inbox. Poll this instead of the list.",
+			"Unread notifications, inbox to-dos and pending request reviews. Poll this instead of the lists.",
 		tags: ["notifications"],
 		summary: "Get Notification Summary",
 		responses: openApi.responses({
@@ -27,7 +27,7 @@ const getSummaryController = factory.createHandlers(
 
 		const result = await handleServiceResult(
 			notificationServices.getSummary(context, {
-				userId: c.get("auth").id,
+				user: c.get("auth"),
 			}),
 			{
 				defaultError: {

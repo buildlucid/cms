@@ -559,7 +559,8 @@ test("a reopened notification is emailed again, unless it goes unsent past the e
 });
 
 test("the summary counts unread and open to-dos, and mark all read clears them", async () => {
-	const before = await getSummary(context, { userId: reviewer });
+	const user = asUser(reviewer, { superAdmin: false });
+	const before = await getSummary(context, { user });
 	assert(before.data);
 	expect(before.data.unread).toBeGreaterThan(0);
 	expect(before.data.actionRequired).toBeGreaterThan(0);
@@ -568,7 +569,7 @@ test("the summary counts unread and open to-dos, and mark all read clears them",
 		(await updateMultiple(context, { userId: reviewer, all: true, read: true }))
 			.error,
 	).toBeUndefined();
-	const after = await getSummary(context, { userId: reviewer });
+	const after = await getSummary(context, { user });
 	expect(after.data?.unread).toBe(0);
 	expect(after.data?.actionRequired).toBe(before.data.actionRequired);
 });

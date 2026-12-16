@@ -1,8 +1,7 @@
 import type { ResolvedLucidConfig } from "../../types/config.js";
-import type { AgentToolAuthority } from "../tools/types.js";
 import { getCollectionPermission } from "./collection-permissions.js";
 import { ExternalScopes } from "./external-scopes.js";
-import hasPermission from "./has-permission.js";
+import hasPermission, { type PermissionGrant } from "./has-permission.js";
 
 export type CollectionToolOptions = {
 	/** Limits the tool to these collection keys. People's permissions and connection scopes still apply. */
@@ -30,7 +29,7 @@ export const getScopedCollectionKeys = (
 
 export const getPermittedCollectionKeys = (
 	config: ResolvedLucidConfig,
-	authority: AgentToolAuthority,
+	authority: PermissionGrant,
 	only?: readonly string[],
 ) =>
 	limitCollections(config.collections, only)

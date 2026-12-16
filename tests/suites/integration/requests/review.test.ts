@@ -1,3 +1,4 @@
+import type { NotificationCounts, RequestOverview } from "@lucidcms/core/types";
 import {
 	describe,
 	expect,
@@ -140,14 +141,28 @@ describe("reviewing requests", () => {
 		const { author, reviewer, secondReviewer } = team;
 		const toReview = (session: Session) =>
 			requestNotifications(session, requestId, "requests:review-requested");
+		const pendingReviews = async (session: Session) => {
+			const summary = await session.request<{ data: NotificationCounts }>({
+				path: "/api/v1/notifications/summary",
+			});
+			return summary.body.data.pendingReviews;
+		};
 
+		expect(await pendingReviews(author.session)).toBe(0);
 		for (const person of [reviewer, secondReviewer]) {
+			expect(await pendingReviews(person.session)).toBe(1);
 			expect(await toReview(person.session)).toEqual([
 				expect.objectContaining({ actionRequired: true, resolvedAt: null }),
 			]);
 		}
 
+		const overview = await reviewer.session.request<{ data: RequestOverview }>({
+			path: "/api/v1/requests/overview",
+		});
+		expect(overview.body.data.publish.assignedToMe).toBe(1);
 		expect((await approve(reviewer.session, requestId)).status).toBe(204);
+		expect(await pendingReviews(reviewer.session)).toBe(0);
+		expect(await pendingReviews(secondReviewer.session)).toBe(1);
 		expect(await toReview(reviewer.session)).toEqual([
 			expect.objectContaining({ resolvedAt: expect.any(String) }),
 		]);

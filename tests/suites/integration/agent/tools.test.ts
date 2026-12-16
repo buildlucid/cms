@@ -33,10 +33,10 @@ describe("agent tools", () => {
 	requires("agent:harness");
 
 	describe("confirmations", () => {
-		test("waits for the person to confirm a write, then runs it once", async ({
+		test("confirms a discovered write under its own name and runs it once", async ({
 			lucid,
 		}) => {
-			await connectLucid(lucid);
+			const connection = await connectLucid(lucid);
 			const admin = await lucid.admin();
 			const chat = await createChat(admin);
 			const tag = uniqueTag("confirmed");
@@ -45,7 +45,11 @@ describe("agent tools", () => {
 				admin,
 				chat.id,
 				script(
-					callTool("harness_write", { tag, value: "yes" }),
+					callTool("lucid_tools_lookup", { names: ["harness_write"] }),
+					callTool("lucid_tools_execute", {
+						name: "harness_write",
+						input: { tag, value: "yes" },
+					}),
 					reply("Saved."),
 				),
 			);
@@ -54,11 +58,22 @@ describe("agent tools", () => {
 
 			const { interaction, widget } = await pendingInteraction(admin, chat.id);
 			expect(widget.key).toBe("lucid-tool-confirmation");
+			expect(interaction.confirmation).toMatchObject({
+				toolKey: "harness_write",
+				input: { tag, value: "yes" },
+			});
 			const answered = await respond(admin, asked.runId ?? "", {
 				interactionId: interaction.id,
 			});
 			expect(answered.finish).toBe("completed");
 			expect(answered.text).toBe("Saved.");
+			const requests = await modelRequests(lucid, connection, chat.id);
+			expect(requests[0]?.tools).toContain("lucid_tools_lookup");
+			expect(requests[0]?.tools).not.toContain("harness_write");
+			expect(requests[1]?.tools).toEqual(requests[0]?.tools);
+			expect(
+				toolCallsOf(await getMessages(admin, chat.id)).map((tool) => tool.key),
+			).toEqual(["harness_write"]);
 			expect(
 				(await readEffects(lucid, tag)).map((effect) => effect.value),
 			).toEqual(["yes"]);

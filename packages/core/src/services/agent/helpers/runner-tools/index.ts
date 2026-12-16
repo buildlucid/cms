@@ -6,6 +6,7 @@ import { toolFailure } from "../tool-outcome.js";
 import ask from "./ask.js";
 import finish from "./finish.js";
 import history from "./history.js";
+import lookup from "./lookup.js";
 import previewMedia from "./preview-media.js";
 import progress from "./progress.js";
 import references from "./references.js";
@@ -49,6 +50,7 @@ export const runnerToolHandlers: ReadonlyMap<string, RunnerToolHandler> =
 			),
 			[runnerTools.progress.key]: withInput(runnerTools.progress, progress),
 			[runnerTools.history.key]: withInput(runnerTools.history, history),
+			[runnerTools.lookup.key]: withInput(runnerTools.lookup, lookup),
 			[runnerTools.skill.key]: withInput(runnerTools.skill, skill),
 			[runnerTools.finish.key]: withInput(runnerTools.finish, finish),
 		} satisfies Record<AgentRunnerToolKey, RunnerToolHandler>),

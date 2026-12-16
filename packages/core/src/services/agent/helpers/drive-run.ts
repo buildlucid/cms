@@ -128,6 +128,7 @@ const driveRun: ServiceFn<
 			aiAccess: aiAccess.data,
 			mode,
 			hasHistory: checkpoint.trimmed === true,
+			toolLimit: checkpoint.model?.toolLimit,
 			screen: checkpoint.screen,
 			memories: memories.data,
 		});

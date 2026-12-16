@@ -344,6 +344,7 @@ export type AgentRunnerToolKey =
 	| "lucid_progress_share"
 	| "lucid_history_read"
 	| "lucid_skills_load"
+	| "lucid_tools_lookup"
 	| "lucid_run_finish";
 
 /** An agent that acted, for the person shown alongside it or for the system. */

@@ -5,21 +5,13 @@ import {
 import buildInstructions from "../../../libs/agent/instructions/index.js";
 import type { MemoryContext } from "../../../libs/agent/instructions/memories.js";
 import { hiddenInteractionKeys } from "../../../libs/agent/interactions.js";
+import getModelTools from "../../../libs/agent/model-tools.js";
 import { getRunnerTools } from "../../../libs/agent/runner-tools.js";
-import type {
-	AgentDefinition,
-	ModelToolDefinition,
-	RunMode,
-} from "../../../libs/agent/types.js";
+import type { AgentDefinition, RunMode } from "../../../libs/agent/types.js";
 import { getExternalCapability } from "../../../libs/permission/capabilities.js";
 import { Permissions } from "../../../libs/permission/definitions.js";
 import hasPermission from "../../../libs/permission/has-permission.js";
-import toJsonSchema from "../../../libs/standard-schema/to-json-schema.js";
-import allowOptionalNulls from "../../../libs/tools/allow-optional-nulls.js";
-import type {
-	AgentToolAuthority,
-	ToolSchema,
-} from "../../../libs/tools/types.js";
+import type { AgentToolAuthority } from "../../../libs/tools/types.js";
 import type { AgentScreen, AiAccessFeature } from "../../../types/response.js";
 import type { ServiceContext } from "../../../utils/services/types.js";
 import { deleteMemoryToolKey } from "../tools/memory-delete/constants.js";
@@ -30,17 +22,6 @@ const memoryToolKeys: ReadonlySet<string> = new Set([
 	saveMemoryToolKey,
 	deleteMemoryToolKey,
 ]);
-
-//* definitions are immutable, so each input schema only needs converting once
-const inputSchemas = new WeakMap<ToolSchema, Record<string, unknown>>();
-const toInputSchema = (input: ToolSchema) => {
-	const existing = inputSchemas.get(input);
-	if (existing) return existing;
-
-	const schema = allowOptionalNulls(toJsonSchema(input, "input"));
-	inputSchemas.set(input, schema);
-	return schema;
-};
 
 /**
  * Resolves accessible tools, skills and instructions before each model turn.
@@ -55,6 +36,7 @@ const resolveRunSetup = (
 		aiAccess: readonly AiAccessFeature[];
 		mode: RunMode;
 		hasHistory: boolean;
+		toolLimit?: number;
 		/** The admin screen the person's latest message came from. */
 		screen?: AgentScreen;
 		/** Memories the run follows, when the agent reads them. */
@@ -108,6 +90,11 @@ const resolveRunSetup = (
 	});
 	//* Runner controls first, then task tools in their configured order. Keep this stable between turns.
 	const orderedTools = [...runnerTools, ...tools];
+	const { definitions, deferred } = getModelTools(orderedTools, {
+		mode: props.mode,
+		screen: screen?.builder.read ? screen.type : undefined,
+		toolLimit: props.toolLimit,
+	});
 
 	return {
 		tools,
@@ -125,18 +112,10 @@ const resolveRunSetup = (
 				},
 			]),
 		),
-		definitions: orderedTools.map((tool): ModelToolDefinition => ({
-			name: tool.key,
-			description:
-				typeof tool.description === "function"
-					? tool.description({
-							mode: props.mode,
-							screen: screen?.builder.read ? screen.type : undefined,
-						})
-					: tool.description,
-			inputSchema: toInputSchema(tool.input),
-		})),
+		definitions,
+		deferred,
 		instructions: buildInstructions({
+			discovery: deferred.size > 0,
 			//* the prompt stays the same for everyone, so the label uses the default language
 			agent: {
 				label: context.translate.forLocale(

@@ -16,6 +16,7 @@ const urlPattern =
 const echoingTools: ReadonlySet<string> = new Set([
 	runnerTools.previewMedia.key,
 	runnerTools.history.key,
+	runnerTools.lookup.key,
 	runnerTools.progress.key,
 	runnerTools.skill.key,
 	runnerTools.finish.key,

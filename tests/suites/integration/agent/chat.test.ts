@@ -175,7 +175,7 @@ describe("chatting with an agent", () => {
 
 		const watched = await watchRun(admin, run.runId ?? "");
 		expect(watched.finish).toBe("completed");
-		expect(JSON.stringify(watched.events)).toContain("Replayed.");
+		expect(watched.text).toBe("Replayed.");
 	});
 
 	test("answers a message without a script, as a person typing would", async ({

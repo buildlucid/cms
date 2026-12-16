@@ -2,7 +2,15 @@ import { randomUUID } from "node:crypto";
 import constants from "../../../constants/constants.js";
 import { modelMessages, reportedModel } from "../../../libs/agent/context.js";
 import { textFromParts } from "../../../libs/agent/input.js";
-import type { Checkpoint, ModelEvent } from "../../../libs/agent/types.js";
+import {
+	executeToolName,
+	executeToolInput,
+} from "../../../libs/agent/runner-tools.js";
+import type {
+	Checkpoint,
+	ModelEvent,
+	ToolCall,
+} from "../../../libs/agent/types.js";
 import { agentFormatter } from "../../../libs/formatters/index.js";
 import logger from "../../../libs/logger/index.js";
 import { cmsAiActor } from "../../../libs/lucid-remote/utils.js";
@@ -56,6 +64,8 @@ const runModelTurn: ServiceFn<
 	let saveError: Awaited<ReturnType<RunSession["save"]>>["error"];
 	let savedAt = Date.now();
 
+	//* Replay the calls exactly as issued. The runner and widgets use the underlying tools.
+	const modelCalls: ToolCall[] = [];
 	const onEvent = async (event: ModelEvent) => {
 		if (event.type === "start") {
 			checkpoint.model = reportedModel(event);
@@ -84,8 +94,21 @@ const runModelTurn: ServiceFn<
 				text: event.text,
 			});
 		} else if (event.type === "tool-call") {
-			const call = { id: event.id, name: event.name, input: event.input };
-			const part = toolCallPart(call, setup);
+			const original = { id: event.id, name: event.name, input: event.input };
+			modelCalls.push(original);
+			const target =
+				event.name === executeToolName
+					? executeToolInput.safeParse(event.input).data
+					: undefined;
+			//* Only deferred task tools are valid targets. An invalid proxy call fails as unavailable.
+			const call =
+				target && setup.deferred.has(target.name)
+					? { id: event.id, ...target }
+					: original;
+			const part = {
+				...toolCallPart(call, setup),
+				...(call !== original ? { wrapped: true as const } : {}),
+			};
 			checkpoint.calls.push(call);
 			checkpoint.parts.push(part);
 			partsSize += JSON.stringify(part).length;
@@ -190,7 +213,7 @@ const runModelTurn: ServiceFn<
 		role: "assistant",
 		content: textFromParts(checkpoint.parts),
 		reasoningDetails: response.data.reasoningDetails,
-		...(checkpoint.calls.length ? { toolCalls: checkpoint.calls } : {}),
+		...(modelCalls.length ? { toolCalls: modelCalls } : {}),
 	});
 	checkpoint.measured = {
 		tokens: response.data.usage.tokens.input.total,

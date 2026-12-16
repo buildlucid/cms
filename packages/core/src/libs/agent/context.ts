@@ -5,8 +5,8 @@ import type {
 import { copy } from "../i18n/index.js";
 import { messageText } from "./input.js";
 import { summaryInstructions } from "./instructions/messages.js";
-import type { StoredAgentMessagePart } from "./messages.js";
-import runnerTools from "./runner-tools.js";
+import type { StoredAgentMessagePart, StoredToolPart } from "./messages.js";
+import runnerTools, { executeToolName } from "./runner-tools.js";
 import type {
 	Checkpoint,
 	ConversationContext,
@@ -173,7 +173,7 @@ export const settleToolCall = (
 		changes?: AgentToolDetails["changes"];
 	},
 ) => {
-	let settled: AgentToolDetails | undefined;
+	let settled: StoredToolPart | undefined;
 	for (const part of checkpoint.parts) {
 		if (part.type === "tool" && part.id === call.id) {
 			part.status = result.status;
@@ -206,7 +206,7 @@ export const settleToolCall = (
 		sourceId: checkpoint.messageId,
 		role: "tool",
 		toolCallId: call.id,
-		name: call.name,
+		name: settled?.wrapped ? executeToolName : call.name,
 		output: preview.value,
 	});
 
@@ -263,8 +263,10 @@ export const historyMessage = (message: {
 							? {
 									toolCalls: tools.map((part) => ({
 										id: part.id,
-										name: part.key,
-										input: preview(part.input, part.id),
+										name: part.wrapped ? executeToolName : part.key,
+										input: part.wrapped
+											? { name: part.key, input: preview(part.input, part.id) }
+											: preview(part.input, part.id),
 									})),
 								}
 							: {}),
@@ -274,7 +276,7 @@ export const historyMessage = (message: {
 						sourceId: message.id,
 						role: "tool" as const,
 						toolCallId: part.id,
-						name: part.key,
+						name: part.wrapped ? executeToolName : part.key,
 						output: preview(
 							part.output ?? { error: "No result was recorded for this call." },
 							part.id,

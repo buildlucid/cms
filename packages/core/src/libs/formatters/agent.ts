@@ -16,7 +16,6 @@ import type {
 	AgentRunResultPart,
 	AgentRunStatus,
 	AgentRunWaitingFor,
-	AgentToolDetails,
 	AgentToolSummary,
 	AgentUsage,
 	AiAccessFeature,
@@ -28,7 +27,9 @@ import {
 	summarizeCapabilities,
 } from "../agent/capabilities.js";
 import { contextLimits } from "../agent/context.js";
+import type { StoredToolPart } from "../agent/messages.js";
 import { getAgents } from "../agent/registry.js";
+import runnerTools from "../agent/runner-tools.js";
 import type {
 	ConversationContext,
 	RoutineDefinition,
@@ -242,10 +243,15 @@ const formatInput = (props: {
 
 /** Keeps the values the chat renders; full tool inputs and outputs are fetched separately. */
 const formatTool = (props: {
-	part: AgentToolDetails;
+	part: StoredToolPart;
 	detailsAvailable?: boolean;
 }): AgentToolSummary => {
-	const { input: _input, output: _output, ...summary } = props.part;
+	const {
+		input: _input,
+		output: _output,
+		wrapped: _wrapped,
+		...summary
+	} = props.part;
 
 	return { ...summary, detailsAvailable: props.detailsAvailable ?? true };
 };
@@ -280,7 +286,8 @@ const formatMessage = (props: {
 	parts: [
 		//* message context is only for the model
 		...props.message.parts.flatMap((part) =>
-			part.type === "context"
+			part.type === "context" ||
+			(part.type === "tool" && part.key === runnerTools.lookup.key)
 				? []
 				: [part.type === "tool" ? formatTool({ part }) : part],
 		),

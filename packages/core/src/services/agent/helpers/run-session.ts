@@ -11,6 +11,7 @@ import { inputMessageParts } from "../../../libs/agent/input.js";
 import { pendingWaitingFor } from "../../../libs/agent/interactions.js";
 import type { StoredAgentMessagePart } from "../../../libs/agent/messages.js";
 import { isTerminalRunStatus } from "../../../libs/agent/run-status.js";
+import runnerTools from "../../../libs/agent/runner-tools.js";
 import type {
 	Checkpoint,
 	ConversationContext,
@@ -223,6 +224,7 @@ const openRunSession = async (
 	};
 
 	const emit = async (event: AgentStreamEvent) => {
+		if (event.type === "tool" && event.key === runnerTools.lookup.key) return;
 		if (!signal.aborted) await props.emit(event);
 	};
 

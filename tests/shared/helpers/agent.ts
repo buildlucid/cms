@@ -56,7 +56,7 @@ const textOf = (events: AgentStreamEvent[]) => {
 				event.messageId,
 				(replies.get(event.messageId) ?? "") + event.text,
 			);
-		} else if (event.type === "message") {
+		} else if (event.type === "message" && event.message.role === "assistant") {
 			replies.set(
 				event.message.id,
 				event.message.parts

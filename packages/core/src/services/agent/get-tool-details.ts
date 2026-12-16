@@ -1,3 +1,4 @@
+import runnerTools from "../../libs/agent/runner-tools.js";
 import { copy } from "../../libs/i18n/index.js";
 import { AgentMessagesRepository } from "../../libs/repositories/index.js";
 import type { AgentToolDetails } from "../../types/response.js";
@@ -36,7 +37,7 @@ const getToolDetails: ServiceFn<
 	const tool = message.data?.parts.find(
 		(part) => part.type === "tool" && part.id === input.toolCallId,
 	);
-	if (tool?.type !== "tool") {
+	if (tool?.type !== "tool" || tool.key === runnerTools.lookup.key) {
 		return {
 			data: undefined,
 			error: {
@@ -47,7 +48,8 @@ const getToolDetails: ServiceFn<
 		};
 	}
 
-	return { error: undefined, data: tool };
+	const { wrapped: _wrapped, ...details } = tool;
+	return { error: undefined, data: details };
 };
 
 export default getToolDetails;

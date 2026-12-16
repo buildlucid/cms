@@ -67,6 +67,7 @@ test("only user text and trusted tool outputs establish URL provenance", () => {
 
 test.each([
 	runnerTools.history.key,
+	runnerTools.lookup.key,
 	runnerTools.progress.key,
 	runnerTools.skill.key,
 	runnerTools.finish.key,

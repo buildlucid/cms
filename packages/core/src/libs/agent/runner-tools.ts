@@ -37,6 +37,22 @@ const finishInput = z.object({
 	summary: z.string().trim().min(1).max(4000),
 });
 
+/** The model calls this proxy, but the runner only ever executes the underlying tool. */
+export const executeToolName = "lucid_tools_execute";
+export const executeToolInput = z.strictObject({
+	name: z.string(),
+	input: z.record(z.string(), z.unknown()),
+});
+
+/** Only the model needs the list of names. The handler checks the current run's tools. */
+export const lookupInput = (names?: string[]) =>
+	z.strictObject({
+		names: z
+			.array(names ? z.enum(names) : z.string())
+			.min(1)
+			.max(4),
+	});
+
 /** Defines reserved tools the runner executes without confirmation, with handlers in `services/agent/helpers/runner-tools`. */
 const runnerTools = {
 	previewMedia: {
@@ -109,6 +125,14 @@ const runnerTools = {
 		}),
 		available: ({ hasHistory }) => hasHistory,
 	},
+	lookup: {
+		key: "lucid_tools_lookup",
+		label: copy("admin:core.tools.lucid_tools_lookup.label"),
+		description:
+			"Get descriptions and input schemas for the listed tools. Look up related tools together, then call each with lucid_tools_execute. Reuse schemas already in this conversation.",
+		input: lookupInput(),
+		available: () => true,
+	},
 	skill: {
 		key: "lucid_skills_load",
 		label: copy("admin:core.tools.lucid_skills_load.label"),
@@ -126,9 +150,10 @@ const runnerTools = {
 	},
 } as const satisfies Record<string, RunnerToolDefinition>;
 
-export const runnerToolKeys: ReadonlySet<string> = new Set(
-	Object.values(runnerTools).map((tool) => tool.key),
-);
+export const runnerToolKeys: ReadonlySet<string> = new Set([
+	...Object.values(runnerTools).map((tool) => tool.key),
+	executeToolName,
+]);
 
 /** The runner tools offered for a model turn. Config checks use the same list, so both agree. */
 export const getRunnerTools = (

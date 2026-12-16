@@ -33,6 +33,7 @@ const buildInstructions = (props: {
 	skills: readonly Pick<SkillDefinition, "key" | "description">[];
 	capabilities: ReturnType<typeof getCapabilityProviders>;
 	hasHistory: boolean;
+	discovery?: boolean;
 	screen?: ScreenContext;
 	memory?: MemoryContext;
 }) =>
@@ -47,6 +48,9 @@ const buildInstructions = (props: {
 			subagent: subagentInstructions,
 		}[props.mode],
 		referenceInstructions,
+		props.discovery
+			? "Additional tools are listed by name in lucid_tools_lookup. Look up their schemas before first use, then call them through lucid_tools_execute. Use the same process for tools named in these instructions that are not directly available."
+			: "",
 		props.screen ? screenInstructions(props.screen) : "",
 		capabilityInstructions(props.capabilities),
 		skillInstructions(props.skills),

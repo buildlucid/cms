@@ -1084,6 +1084,7 @@
 	"agent.subagent.settings.locked": "A sub-agent keeps the confirmation mode and model the agent that started it gave it.",
 	"agent.skill.unavailable": "Skill unavailable.",
 	"agent.tool.not.found": "Tool call not found.",
+	"agent.tool.lookup.too.large": "These schemas are too large to return together. Look up each tool separately.",
 	"agent.tool.unavailable": "Tool unavailable or permission denied.",
 	"agent.tool.write.record.failed": "Could not record the write.",
 	"agent.tools.too.many": "This agent offers {{count}} tools, but the chosen model accepts {{limit}}. Choose another model or remove some tools.",

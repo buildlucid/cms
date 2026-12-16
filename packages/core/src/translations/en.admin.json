@@ -127,6 +127,7 @@
 	"core.tools.lucid_subagents_stop.label": "Stop a sub-agent",
 	"core.tools.lucid_subagents_stop.summary": "Stopped {{title}}",
 	"core.tools.lucid_progress_share.label": "Share progress",
+	"core.tools.lucid_tools_lookup.label": "Look up tools",
 	"core.tools.lucid_skills_load.label": "Load skill",
 	"core.tools.lucid_skills_load.summary": "Loaded the {{key}} skill",
 	"core.tools.lucid_run_finish.label": "Finish run",

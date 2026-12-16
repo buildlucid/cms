@@ -17,12 +17,17 @@ export const agentMessagePartSchema = z.discriminatedUnion("type", [
 	agentScreenPartSchema,
 	agentRoutinePartSchema,
 	agentParentPartSchema,
-	agentToolDetailsSchema,
+	agentToolDetailsSchema.extend({
+		/** Reconstruct the model's execute call without changing the tool the user saw. */
+		wrapped: z.literal(true).optional(),
+	}),
 	agentWidgetSchema,
 	agentMessageContextPartSchema,
 ]);
 
 export type StoredAgentMessagePart = z.output<typeof agentMessagePartSchema>;
+
+export type StoredToolPart = Extract<StoredAgentMessagePart, { type: "tool" }>;
 
 /** A widget waiting on, or holding, a person's answer to a tool's interaction. */
 export const agentInteractiveWidgetSchema = agentWidgetSchema.required({

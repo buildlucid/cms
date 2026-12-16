@@ -70,6 +70,7 @@ import getConversation from "./get-conversation.js";
 import getMessages from "./get-messages.js";
 import getRoutine from "./get-routine.js";
 import advanceInputs from "./helpers/advance-inputs.js";
+import checkAgentAccess from "./helpers/check-agent-access.js";
 import enqueueRun from "./helpers/enqueue-run.js";
 import executeHostedRun from "./helpers/execute-hosted-run.js";
 import getInputs from "./helpers/get-inputs.js";
@@ -1206,6 +1207,197 @@ describe("independent read batches", () => {
 				expect.objectContaining({ id: "write", status: "skipped" }),
 			]),
 		);
+	});
+});
+
+describe("tool discovery", () => {
+	test("keeps the same definitions and replays the model call across a confirmed selection", async () => {
+		toolLimit = 14;
+		selectedHandler.mockClear();
+		const { runId, conversationId } = await prepare({
+			confirmationMode: "confirm-all",
+		});
+		const events: AgentStreamEvent[] = [];
+		const execute = {
+			id: "choose",
+			name: "lucid_tools_execute",
+			input: { name: selectionWriteTool.key, input: {} },
+		};
+		callTool({
+			id: "lookup",
+			name: "lucid_tools_lookup",
+			input: { names: [selectionWriteTool.key, readTool.key] },
+		});
+		callTool(execute);
+		expect(
+			await executeRun(context, {
+				runId,
+				emit: async (event) => {
+					events.push(event);
+				},
+			}),
+		).toMatchObject({
+			data: { status: "waiting" },
+		});
+		const first = model.mock.calls[0]?.[1];
+		const second = model.mock.calls[1]?.[1];
+		expect(first?.tools.map((tool) => tool.name)).toContain("lucid_user_ask");
+		expect(first?.tools.map((tool) => tool.name)).not.toContain(
+			selectionWriteTool.key,
+		);
+		expect(second?.tools).toEqual(first?.tools);
+		expect(second?.instructions).toEqual(first?.instructions);
+		expect(second?.messages.at(-1)).toMatchObject({
+			role: "tool",
+			toolCallId: "lookup",
+			output: {
+				tools: [
+					{ name: selectionWriteTool.key, inputSchema: { type: "object" } },
+					{ name: readTool.key, description: "Read in chat mode" },
+				],
+			},
+		});
+		expect(
+			events.filter((event) => event.type === "tool").map((event) => event.key),
+		).toEqual([selectionWriteTool.key]);
+		const pending = (await selectRun(runId))?.checkpoint?.pending;
+		expect(pending?.widget.interaction).toMatchObject({
+			toolCallId: execute.id,
+			confirmation: { toolKey: selectionWriteTool.key, input: {} },
+		});
+		reply("Saved");
+		expect(
+			await executeRun(context, {
+				runId,
+				answer: {
+					interactionId: await interactionId(conversationId),
+					action: "submit",
+					response: { id: 1 },
+					userId,
+				},
+			}),
+		).toMatchObject({ data: { status: "completed" } });
+		expect(selectedHandler).toHaveBeenCalledOnce();
+		const visible = await getMessages(context, {
+			conversationId,
+			userId,
+			limit: 20,
+		});
+		expect(
+			visible.data?.flatMap((message) =>
+				message.parts
+					.filter((part) => part.type === "tool")
+					.map((part) => part.key),
+			),
+		).toEqual([selectionWriteTool.key]);
+
+		const next = await startRun(context, {
+			userId,
+			conversationId,
+			runId: randomUUID(),
+			text: "What did I pick?",
+		});
+		assert(next.data);
+		reply("One");
+		expect(await executeRun(context, { runId: next.data.runId })).toMatchObject(
+			{ data: { status: "completed" } },
+		);
+		expect(model).toHaveBeenCalledTimes(4);
+		for (const [, request] of model.mock.calls.slice(2)) {
+			expect(request.messages).toContainEqual(
+				expect.objectContaining({ role: "assistant", toolCalls: [execute] }),
+			);
+			expect(request.messages).toContainEqual(
+				expect.objectContaining({
+					role: "tool",
+					name: execute.name,
+					toolCallId: execute.id,
+					output: { id: 1 },
+				}),
+			);
+		}
+	});
+
+	test("splits oversized lookups without truncating schemas or enabling history", async () => {
+		const { runId } = await prepare();
+		const input = z.object({ field: z.string().describe("x".repeat(13000)) });
+		const tools = ["large_first", "large_second"].map((key) => ({
+			...readTool,
+			key,
+			input,
+		}));
+		vi.mocked(checkAgentAccess).mockResolvedValueOnce({
+			error: undefined,
+			data: {
+				agent: { ...testAgent, tools },
+				authority: {
+					principal: { type: "user", userId },
+					superAdmin: true,
+					permissions: [],
+				},
+			},
+		});
+		callTool({
+			id: "both",
+			name: "lucid_tools_lookup",
+			input: { names: tools.map((tool) => tool.key) },
+		});
+		callTool({
+			id: "first",
+			name: "lucid_tools_lookup",
+			input: { names: ["large_first"] },
+		});
+		reply("Done");
+		expect(await executeRun(context, { runId })).toMatchObject({
+			data: { status: "completed" },
+		});
+		expect(model.mock.calls[1]?.[1].messages.at(-1)).toMatchObject({
+			output: { error: expect.stringContaining("separately") },
+		});
+		expect(model.mock.calls[2]?.[1].messages.at(-1)).toMatchObject({
+			output: {
+				tools: [{ name: "large_first", inputSchema: { type: "object" } }],
+			},
+		});
+		expect(model.mock.calls[2]?.[1].tools).toEqual(
+			model.mock.calls[0]?.[1].tools,
+		);
+	});
+
+	test("rejects unavailable tools, nested execution, runner controls and unauthorised inputs", async () => {
+		toolLimit = 14;
+		const { runId, conversationId } = await prepare({
+			confirmationMode: "automatic",
+		});
+		callTools([
+			{
+				id: "lookup",
+				name: "lucid_tools_lookup",
+				input: { names: ["lucid_builder_update"] },
+			},
+			...[
+				"lucid_tools_execute",
+				"lucid_user_ask",
+				"lucid_builder_update",
+				restrictedWriteTool.key,
+			].map((name) => ({
+				id: name,
+				name: "lucid_tools_execute",
+				input: {
+					name,
+					input: name === "lucid_user_ask" ? { question: "Ask?" } : {},
+				},
+			})),
+		]);
+		reply("Unavailable");
+		expect(await executeRun(context, { runId })).toMatchObject({
+			data: { status: "completed" },
+		});
+		const parts = await partsOf(conversationId);
+		expect(
+			parts?.filter((part) => part.type === "tool").map((part) => part.status),
+		).toEqual(new Array(5).fill("failed"));
+		expect(writeHandler).not.toHaveBeenCalled();
 	});
 });
 

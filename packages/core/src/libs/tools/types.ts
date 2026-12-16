@@ -371,7 +371,7 @@ export type AgentToolPreparation =
 export type ToolRunResult<Result> =
 	| { type: "success"; data: Result }
 	| { type: "invalid-input"; message: string }
-	| { type: "failed"; message: string };
+	| { type: "failed"; message: string; key?: string };
 
 export type ToolPreparationResult<Execution, Result, Requirement> =
 	| {

@@ -1,12 +1,16 @@
 import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, expect, test, vi } from "vitest";
+import { createInteraction } from "../../libs/agent/interactions.js";
+import { mediaGenerations } from "../../libs/config/ai-features.js";
 import Migration00000014 from "../../libs/db/migrations/00000014-agent.js";
-import { createTranslationStore } from "../../libs/i18n/index.js";
+import { copy, createTranslationStore } from "../../libs/i18n/index.js";
 import { AiGenerationsRepository } from "../../libs/repositories/index.js";
 import createServiceContext from "../../utils/services/create-service-context.js";
 import type { ServiceContext } from "../../utils/services/types.js";
 import getTestConfig from "../../utils/test-helpers/get-test-config.js";
 import insertConversation from "./helpers/insert-conversation.js";
+import { mediaGenerationFailure } from "./helpers/media-generation.js";
+import { paidToolRequestId } from "./helpers/run-paid-tool-request.js";
 import startRun from "./helpers/start-run.js";
 import storePendingUsage from "./helpers/store-pending-usage.js";
 import storeUsage from "./helpers/store-usage.js";
@@ -91,7 +95,11 @@ beforeAll(async () => {
 });
 afterAll(() => testConfig.destroy());
 
-const pending = async (old = true, featureKey = "agent.chat") => {
+const pending = async (
+	old = true,
+	featureKey = "agent.chat",
+	requestId: string = randomUUID(),
+) => {
 	const conversation = await insertConversation(context, {
 		agentKey: "test",
 		userId,
@@ -106,7 +114,7 @@ const pending = async (old = true, featureKey = "agent.chat") => {
 	if (run.error) throw new Error(JSON.stringify(run.error));
 	const input = {
 		featureKey,
-		requestId: randomUUID(),
+		requestId,
 		runId: run.data.runId,
 		conversationId: conversation.data.id,
 		userId,
@@ -202,6 +210,48 @@ test("closes an old missing request without a charge", async () => {
 	expect(stored.data).toMatchObject({
 		status: "failed",
 		credits: null,
+	});
+});
+
+test("a lost image response never offers another charge while pending or after billing settles", async () => {
+	const media = mediaGenerations["media.image.generate"];
+	const operationId = randomUUID();
+	const requestId = paidToolRequestId(media.feature.key, operationId);
+	await pending(false, media.feature.key, requestId);
+	const review = createInteraction({
+		callId: "image",
+		key: "lucid-image-settings",
+		title: copy.literal("Image settings"),
+		data: {},
+	});
+	review.answer = { action: "submit", response: { prompt: "A lighthouse" } };
+	const failed = () =>
+		mediaGenerationFailure(context, {
+			media,
+			operationId,
+			review,
+			outcome: {
+				kind: "result",
+				failed: true,
+				errorKey: "ai_provider_invalid_response",
+				output: { error: "Invalid response" },
+			},
+		});
+	expect(await failed()).toMatchObject({
+		kind: "result",
+		output: {
+			error: context.translate("server:agent.media.generate.unconfirmed"),
+		},
+	});
+
+	request.mockResolvedValue({
+		error: undefined,
+		data: { json: { data: { requestId, status: "complete", usage } } },
+	});
+	expect((await reconcileUsage(context, { requestId })).data).toBe(1);
+	expect(await failed()).toMatchObject({
+		kind: "result",
+		output: { error: context.translate("server:agent.media.generate.charged") },
 	});
 });
 

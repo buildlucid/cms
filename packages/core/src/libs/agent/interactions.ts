@@ -100,6 +100,7 @@ export const toolInteractionAnswer = (
 
 export const createInteraction = (props: {
 	callId: string;
+	retryError?: string;
 	confirmation?: AgentInteraction["confirmation"];
 	confirmations?: AgentInteraction["confirmations"];
 	key: string;
@@ -116,6 +117,7 @@ export const createInteraction = (props: {
 		interaction: {
 			id: randomUUID(),
 			toolCallId: props.callId,
+			retryError: props.retryError,
 			confirmation: props.confirmation,
 			confirmations: props.confirmations,
 			title: props.title,

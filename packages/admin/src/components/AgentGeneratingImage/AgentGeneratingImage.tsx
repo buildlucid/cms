@@ -1,6 +1,7 @@
 import { type Component, createMemo } from "solid-js";
 import GeneratingImage from "@/components/GeneratingImage/GeneratingImage";
 import api from "@/services/api";
+import T from "@/translations";
 import { type AgentToolPart, imageAspectRatio } from "@/utils/agent-tools";
 
 /** Reserves preview space using the requested or reviewed aspect ratio. */
@@ -28,8 +29,13 @@ const AgentGeneratingImage: Component<{
 	// ----------------------------------------
 	// Render
 	return (
-		<div class="w-full max-w-80">
+		<div class="flex w-full max-w-80 flex-col gap-2">
 			<GeneratingImage ratio={ratio()} />
+			{ratio() !== undefined && (
+				<p role="status" class="text-xs text-muted">
+					{T()("agent.image.generating")}
+				</p>
+			)}
 		</div>
 	);
 };

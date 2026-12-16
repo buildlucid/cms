@@ -19,7 +19,7 @@ const getCmsAiRequest: ServiceFn<
 	const client = getLucidRemoteClient(context);
 	const result = await client.request<unknown>(
 		`${lucidRemotePaths.getCmsAiRequest}/${encodeURIComponent(
-			props.requestId,
+			props.requestId ?? props.idempotencyKey,
 		)}`,
 		{
 			retries: 0,

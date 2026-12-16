@@ -226,8 +226,10 @@ const createGenerate = (state: FakeState) => {
 	): Promise<Response> => {
 		const raw = await request.text();
 		const body = JSON.parse(raw) as GenerateBody;
-		const requestId =
+		const idempotencyKey =
 			request.headers.get("idempotency-key") || crypto.randomUUID();
+		const existing = state.generateRequests.get(idempotencyKey);
+		const requestId = existing?.requestId ?? crypto.randomUUID();
 		const { actor, ...rest } = body;
 		const record = (outcome: GenerateEntry["outcome"], creditsCharged = 0) =>
 			state.record(connection, {
@@ -242,7 +244,6 @@ const createGenerate = (state: FakeState) => {
 				request: rest,
 			});
 
-		const existing = state.generateRequests.get(requestId);
 		if (existing?.connectionId === connection.id) {
 			record("replayed");
 			return respond(requestId, existing);
@@ -263,6 +264,7 @@ const createGenerate = (state: FakeState) => {
 
 		const mode = ASYNC_FEATURES.has(body.feature.key) ? "async" : "sync";
 		const generated: GenerateRequest = {
+			requestId,
 			connectionId: connection.id,
 			feature: body.feature,
 			result: failure
@@ -280,6 +282,7 @@ const createGenerate = (state: FakeState) => {
 					},
 			gate: findGenerateGate(raw),
 		};
+		state.generateRequests.set(idempotencyKey, generated);
 		state.generateRequests.set(requestId, generated);
 
 		if (mode === "async") {
@@ -326,7 +329,7 @@ const createGenerate = (state: FakeState) => {
 		if (!generated || generated.connectionId !== connection.id) {
 			return remoteError(404, "cms_ai_generation_request_not_found");
 		}
-		return respond(requestId, generated);
+		return respond(generated.requestId, generated);
 	};
 
 	const media = (storageKey: string): Response => {

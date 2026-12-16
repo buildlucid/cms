@@ -248,6 +248,7 @@ const formatTool = (props: {
 }): AgentToolSummary => {
 	const {
 		input: _input,
+		settings: _settings,
 		output: _output,
 		wrapped: _wrapped,
 		...summary

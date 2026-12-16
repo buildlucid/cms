@@ -2885,6 +2885,8 @@ export default {
 		"Pages the agent finds or reads on the web appear here.",
 	"agent.chat.details.unavailable": "The chat details could not be loaded.",
 	"agent.tool.input": "Input",
+	"agent.tool.settings": "Submitted settings",
+	"agent.image.generating": "Generating image…",
 	"agent.tool.output": "Output",
 	"agent.tool.details.unavailable": "Could not load this tool call.",
 	"agent.tool.details": "Details",
@@ -3093,6 +3095,8 @@ export default {
 	"agent.interaction.redirect": "Send instructions instead",
 	"agent.interaction.return": "Return to the question",
 	"agent.interaction.continue": "Continue",
+	"agent.interaction.uncharged":
+		"No credits were charged. Check the settings before retrying.",
 	"agent.interaction.cancel": "Cancel",
 	"agent.interaction.answered": "Answered",
 	"agent.interaction.submitted": "Submitted",

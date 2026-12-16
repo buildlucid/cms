@@ -40,7 +40,11 @@ const runCmsAiRequest: ServiceFn<
 		signal: props.signal,
 	});
 
-	//* sync requests report in progress as an error, async ones as accepted data
+	//* Async jobs have their own ID. A sync conflict only supplies the original billing key.
+	const requestId = response.data?.json.data.requestId;
+	const lookup = requestId
+		? { requestId }
+		: { idempotencyKey: props.requestId };
 	const running = () =>
 		response.error?.key === "cms_ai_request_in_progress" ||
 		(response.data !== undefined &&
@@ -54,7 +58,7 @@ const runCmsAiRequest: ServiceFn<
 
 		response = await getCmsAiRequest(context, {
 			accessToken: props.accessToken,
-			requestId: props.requestId,
+			...lookup,
 			feature: props.request.feature,
 			signal: props.signal,
 		});

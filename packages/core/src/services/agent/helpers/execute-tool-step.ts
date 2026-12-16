@@ -3,6 +3,7 @@ import type {
 	RunMode,
 	ToolCall,
 } from "../../../libs/agent/types.js";
+import { agentFormatter } from "../../../libs/formatters/index.js";
 import { copy } from "../../../libs/i18n/index.js";
 import type { AgentToolAuthority } from "../../../libs/tools/types.js";
 import type { ServiceFn } from "../../../utils/services/types.js";
@@ -38,10 +39,23 @@ const executeToolStep: ServiceFn<
 		checkpoint.pending = outcome.pending;
 		const widget = outcome.pending.widget;
 		checkpoint.parts.push(widget);
+		//* A failed attempt stops running while the person decides whether to retry.
+		const tool = widget.interaction.retryError
+			? checkpoint.parts.find(
+					(part) => part.type === "tool" && part.id === call.id,
+				)
+			: undefined;
+		if (tool?.type === "tool") tool.status = "pending";
 
 		const saved = await session.save();
 		if (saved.error) return saved;
 
+		if (tool?.type === "tool") {
+			await session.emit({
+				messageId: checkpoint.messageId,
+				...agentFormatter.formatTool({ part: tool }),
+			});
+		}
 		await session.emit({
 			messageId: checkpoint.messageId,
 			...widget,

@@ -550,6 +550,8 @@ export type AgentInteraction = {
 	id: string;
 	toolCallId: string;
 	answeredByUserId?: number;
+	/** An uncharged attempt failed. Submitting these settings starts a new attempt. */
+	retryError?: string;
 	/** The prompt translated by the admin's copy helpers. */
 	title: ResolvedAdminCopy;
 	placement: "inline" | "composer";
@@ -585,6 +587,8 @@ export type AgentToolDetails = {
 	/** Describes the call while pending or running, then the tool's result copy once complete. Failed and skipped calls keep the earlier copy. Resolved in the admin's current language. */
 	summary: ResolvedAdminCopy;
 	input: Record<string, unknown>;
+	/** The most recent settings the person submitted for a media generation. */
+	settings?: Record<string, unknown>;
 	output?: unknown;
 	/** The shape version of a built-in tool's output, so older results keep a matching view. */
 	outputVersion?: number;
@@ -593,7 +597,10 @@ export type AgentToolDetails = {
 	changes?: AgentResource[];
 };
 
-export type AgentToolSummary = Omit<AgentToolDetails, "input" | "output"> & {
+export type AgentToolSummary = Omit<
+	AgentToolDetails,
+	"input" | "output" | "settings"
+> & {
 	/** False while a newly streamed call has not yet been saved. */
 	detailsAvailable: boolean;
 };

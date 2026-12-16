@@ -112,6 +112,7 @@ const AgentWidget: Component<{
 		() => confirmation() !== undefined || batch() !== undefined,
 	);
 	const waitingText = createMemo(() => {
+		if (pending()?.retryError) return T()("agent.interaction.uncharged");
 		const confirmations = batch();
 		if (confirmations) {
 			return T()("agent.confirmation.waiting.step", {
@@ -275,6 +276,13 @@ const AgentWidget: Component<{
 								}
 							/>
 						</Show>
+						<Show when={pending()?.retryError}>
+							{(message) => (
+								<p role="alert" class="px-3 pt-3 text-sm text-danger">
+									{message()}
+								</p>
+							)}
+						</Show>
 						<Show when={!collapsed()}>
 							<div
 								class={{
@@ -402,9 +410,11 @@ const AgentWidget: Component<{
 									onClick={() => decide("submit")}
 								>
 									{T()(
-										hasConfirmation()
-											? "agent.confirmation.confirm"
-											: "agent.interaction.continue",
+										pending()?.retryError
+											? "ai.media.generate.response.retry"
+											: hasConfirmation()
+												? "agent.confirmation.confirm"
+												: "agent.interaction.continue",
 									)}
 								</Button>
 							</div>

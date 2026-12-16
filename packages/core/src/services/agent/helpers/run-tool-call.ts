@@ -11,6 +11,10 @@ import type { JsonValue } from "../../../utils/helpers/is-json-object.js";
 import type { ServiceContext } from "../../../utils/services/types.js";
 import getToolExecution from "./get-tool-execution.js";
 import invokeAgentTool from "./invoke-agent-tool.js";
+import {
+	mediaGenerationForTool,
+	mediaGenerationFailure,
+} from "./media-generation.js";
 import type { RunSession } from "./run-session.js";
 import {
 	type RunnerToolCall,
@@ -70,6 +74,14 @@ const runToolCall = async (
 	const tool = setup.tools.find((tool) => tool.key === call.name);
 	if (!tool) {
 		return toolFailure(context.translate("server:agent.tool.unavailable"));
+	}
+
+	//* A new model call must not repeat a failed or declined generation, even with skipReview.
+	const media = mediaGenerationForTool(call.name);
+	if (media && checkpoint.stoppedMedia?.includes(media.type)) {
+		return toolFailure(
+			context.translate("server:agent.media.generate.stopped"),
+		);
 	}
 
 	//* Hidden interactions need separate confirmation when required.
@@ -185,6 +197,10 @@ const runToolCall = async (
 		}
 	}
 
+	//* Only an explicit retry gets a fresh billing key. Replays of that answer keep it.
+	if (interactionAnswered && pending.widget.interaction.retryError) {
+		execution.operationId += `:${pending.widget.interaction.id}`;
+	}
 	const outcome = await invokeAgentTool(context, {
 		call,
 		tool,
@@ -198,8 +214,20 @@ const runToolCall = async (
 		messageId: checkpoint.messageId,
 		emit: session.emit,
 	});
-	//* Handlers must request another interaction before writing anything.
 	if (!tool.readOnly) checkpoint.inFlightWrite = undefined;
+	if (
+		media &&
+		outcome.kind === "result" &&
+		outcome.failed &&
+		!session.signal.aborted
+	) {
+		return mediaGenerationFailure(context, {
+			media,
+			operationId: execution.operationId,
+			outcome,
+			review: interactionAnswered ? pending : undefined,
+		});
+	}
 	return outcome;
 };
 

@@ -8,6 +8,7 @@ import { agentFormatter } from "../../../libs/formatters/index.js";
 import type { AgentWidgetPart } from "../../../types/response.js";
 import type { ServiceFn } from "../../../utils/services/types.js";
 import addedReferencesWidget from "./added-references-widget.js";
+import { mediaGenerationForTool } from "./media-generation.js";
 import type { RunSession } from "./run-session.js";
 import type { ToolResult } from "./tool-outcome.js";
 
@@ -28,6 +29,10 @@ const recordToolResult: ServiceFn<
 	const { output, summary, changes, failed } = outcome;
 
 	const status = failed ? "failed" : "complete";
+	const media = failed && mediaGenerationForTool(call.name);
+	if (media && !checkpoint.stoppedMedia?.includes(media.type)) {
+		(checkpoint.stoppedMedia ??= []).push(media.type);
+	}
 
 	const part = settleToolCall(checkpoint, call, {
 		status,

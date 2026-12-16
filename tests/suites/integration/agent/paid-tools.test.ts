@@ -150,6 +150,59 @@ describe("tools Lucid charges for", () => {
 				entries.filter((entry) => entry.sessionId === chat.id),
 			);
 			expect(JSON.stringify(generated?.request)).toContain("watercolor");
+			const message = (await getMessages(admin, chat.id)).find((entry) =>
+				entry.parts.some(
+					(part) => part.type === "tool" && part.id === interaction.toolCallId,
+				),
+			);
+			const details = await admin.request({
+				path: `/api/v1/agent/conversations/${chat.id}/messages/${message?.id}/tools/${interaction.toolCallId}`,
+			});
+			expect(details.body).toMatchObject({
+				data: {
+					input: { prompt: "A lighthouse at dawn" },
+					settings: { prompt: "A lighthouse at dawn, watercolor" },
+				},
+			});
+		});
+
+		test("blocks a model from skipping review to repeat a failed generation", async ({
+			lucid,
+		}) => {
+			const connection = await connectLucid(lucid);
+			const admin = await lucid.admin();
+			const chat = await createChat(admin);
+			const image = {
+				prompt: "A lighthouse",
+				title: "Lighthouse",
+				skipReview: true,
+			};
+			const run = await sendMessage(
+				admin,
+				chat.id,
+				script(
+					callTool("lucid_media_generate_image", {
+						...image,
+						prompt: `${image.prompt} ${failGenerate(502, "ai_provider_request_failed")}`,
+					}),
+					callTool("lucid_media_generate_image", image),
+					reply("Generation failed."),
+				),
+			);
+			expect(run.finish).toBe("completed");
+			expect(
+				toolCallsOf(await getMessages(admin, chat.id)).map(
+					(tool) => tool.status,
+				),
+			).toEqual(["failed", "failed"]);
+			const requests = await generateRequests(
+				lucid,
+				connection,
+				"media.image.generate",
+			);
+			expect(requests.filter((entry) => entry.sessionId === chat.id)).toEqual([
+				expect.objectContaining({ outcome: "failed", creditsCharged: 0 }),
+			]);
 		});
 	});
 });

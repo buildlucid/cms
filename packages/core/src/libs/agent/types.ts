@@ -20,6 +20,7 @@ import type {
 	MediaGenerationType,
 } from "../../types/response.js";
 import type { ServiceFn } from "../../utils/services/types.js";
+import { mediaGenerationTypes } from "../config/ai-features.js";
 import type { AdminCopyInput, ResolvedAdminCopy } from "../i18n/types.js";
 import type { ScheduleTiming } from "../jobs/types.js";
 import { cmsAiUsageSchema } from "../lucid-remote/schema/ai.js";
@@ -161,6 +162,8 @@ export const checkpointSchema = z.object({
 		})
 		.optional(),
 	inFlightWrite: z.string().optional(),
+	/** Failed or declined generations stay blocked across model turns until the person speaks again. */
+	stoppedMedia: z.array(z.enum(mediaGenerationTypes)).optional(),
 	finish: z
 		.object({ outcome: agentRunOutcomeSchema, summary: z.string() })
 		.optional(),

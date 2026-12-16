@@ -137,7 +137,7 @@ const AgentMessage: Component<AgentMessageProps> = (props) => {
 	// ----------------------------------------
 	// Functions
 	const settingsWidget = (toolCallId: string) =>
-		props.message.parts.find(
+		props.message.parts.findLast(
 			(part) =>
 				part.type === "widget" &&
 				mediaSettingsWidgets.has(part.key) &&
@@ -153,7 +153,8 @@ const AgentMessage: Component<AgentMessageProps> = (props) => {
 					? part.interaction?.toolCallId
 					: undefined;
 		if (!callId) return undefined;
-		if (part?.type === "tool" && settingsWidget(callId)) return undefined;
+		const settings = settingsWidget(callId);
+		if (settings && settings !== part) return undefined;
 
 		const tool = props.message.parts.find(
 			(candidate) => candidate.type === "tool" && candidate.id === callId,

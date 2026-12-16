@@ -131,6 +131,7 @@ const prepareToolInput = async <
 
 					return {
 						type: "failed",
+						key: result.error.key,
 						message: clientError
 							? [
 									context.translate(result.error.message) ||

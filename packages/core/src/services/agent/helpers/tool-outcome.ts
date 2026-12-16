@@ -14,6 +14,7 @@ export type ToolResult = { kind: "result" } & (
 	| (ResolvedAgentToolResult<unknown> & { failed: false })
 	| {
 			output: { error: string };
+			errorKey?: string;
 			summary?: undefined;
 			widgets?: undefined;
 			changes?: undefined;
@@ -35,9 +36,10 @@ export const toolResult = (result: AgentToolResult<unknown>): ToolResult => ({
 });
 
 /** A failed result, worded for the model so it can adjust rather than retry blindly. */
-export const toolFailure = (error: string): ToolResult => ({
+export const toolFailure = (error: string, errorKey?: string): ToolResult => ({
 	kind: "result",
 	output: { error },
+	errorKey,
 	failed: true,
 });
 
@@ -63,4 +65,5 @@ export const failedToolRun = (
 		"message" in result && result.message
 			? result.message
 			: context.translate("server:agent.tool.unavailable"),
+		"key" in result && typeof result.key === "string" ? result.key : undefined,
 	);

@@ -124,6 +124,10 @@ const consumeSteering: ServiceFn<
 		];
 		//* builder tools follow the person to the screen their latest message came from
 		checkpoint.screen = fresh.at(-1)?.screen ?? undefined;
+		//* A parent agent's instructions cannot authorise another paid attempt.
+		if (fresh.some((input) => input.source === "person")) {
+			checkpoint.stoppedMedia = undefined;
+		}
 		startNextTurn(checkpoint);
 
 		const persisted = await session.save();

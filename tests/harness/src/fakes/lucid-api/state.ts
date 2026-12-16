@@ -32,6 +32,7 @@ export type FinishedAgentRequest = {
 
 /** A generate request the fake has accepted, by its idempotency key. */
 export type GenerateRequest = {
+	requestId: string;
 	connectionId: string;
 	feature: { key: string; version: string };
 	/** What the request answers once complete, or the error it fails with. */

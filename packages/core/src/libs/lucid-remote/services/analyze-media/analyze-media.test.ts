@@ -99,7 +99,7 @@ test("polls an existing analysis instead of resubmitting a paid request", async 
 					},
 					{ status: 409 },
 				)
-			: Response.json({ data: { ...result, requestId } });
+			: Response.json({ data: result });
 	});
 	const response = await analyzeMedia(context, {
 		requestId,
@@ -110,6 +110,7 @@ test("polls an existing analysis instead of resubmitting a paid request", async 
 	});
 	expect(response.data?.output.analysis).toBe("A mountain.");
 	expect(requests.map((item) => item.method)).toEqual(["POST", "GET"]);
+	expect(requests[1]?.url.endsWith(`/${requestId}`)).toBe(true);
 });
 
 test.each([

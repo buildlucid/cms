@@ -24,7 +24,11 @@ const useGetToolDetails = (params: {
 				displayErrorToast: false,
 			}),
 		enabled: params.tool().detailsAvailable,
-		staleTime: Number.POSITIVE_INFINITY,
+		//* A retry can revisit these statuses with different settings.
+		staleTime:
+			params.tool().status === "pending" || params.tool().status === "running"
+				? 0
+				: Number.POSITIVE_INFINITY,
 	}));
 
 export default useGetToolDetails;

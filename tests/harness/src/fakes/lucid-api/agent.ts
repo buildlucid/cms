@@ -360,6 +360,25 @@ const createAgent = (state: FakeState) => {
 
 	/** Reports a model request's status and usage, as the CMS checks when an answer went missing. */
 	const status = (connection: FakeConnection, requestId: string): Response => {
+		const generation = state.generateRequests.get(requestId);
+		if (generation?.connectionId === connection.id) {
+			const processing = generation.gate && !state.gateOpen(generation.gate);
+			const { result } = generation;
+			return Response.json({
+				data: {
+					requestId,
+					status: processing
+						? "processing"
+						: result.type === "error"
+							? "failed"
+							: "complete",
+					usage:
+						!processing && result.type === "complete"
+							? result.data.usage
+							: undefined,
+				},
+			});
+		}
 		const found = state.agentRequests.get(requestId);
 		if (!found || found.connectionId !== connection.id) {
 			return remoteError(404, "cms_ai_request_not_found");

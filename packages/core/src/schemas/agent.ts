@@ -151,6 +151,7 @@ const agentInteractionSchema = z
 		id: z.string().min(1),
 		toolCallId: z.string().min(1),
 		answeredByUserId: z.number().optional(),
+		retryError: z.string().optional(),
 		confirmation: z
 			.object({
 				toolKey: z.string(),
@@ -200,6 +201,7 @@ export const agentToolDetailsSchema = z
 		label: resolvedAdminCopySchema.optional(),
 		summary: resolvedAdminCopySchema,
 		input: z.record(z.string(), z.unknown()),
+		settings: z.record(z.string(), z.unknown()).optional(),
 		output: z.unknown().optional(),
 		outputVersion: z.number().int().positive().optional(),
 		status: z.enum([
@@ -214,7 +216,7 @@ export const agentToolDetailsSchema = z
 	.strict() satisfies z.ZodType<AgentToolDetails>;
 
 const agentToolSummarySchema = agentToolDetailsSchema
-	.omit({ input: true, output: true })
+	.omit({ input: true, output: true, settings: true })
 	.extend({
 		detailsAvailable: z.boolean(),
 	}) satisfies z.ZodType<AgentToolSummary>;

@@ -180,6 +180,10 @@ const AgentToolPanel: Component<{
 											label: T()("agent.tool.input"),
 											value: details.data?.data.input,
 										},
+										{
+											label: T()("agent.tool.settings"),
+											value: details.data?.data.settings,
+										},
 										{ label: T()("agent.tool.output"), value: output() },
 									]}
 								/>

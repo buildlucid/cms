@@ -1,3 +1,4 @@
+import constants from "../../constants/constants.js";
 import runnerTools from "../../libs/agent/runner-tools.js";
 import { copy } from "../../libs/i18n/index.js";
 import { AgentMessagesRepository } from "../../libs/repositories/index.js";
@@ -49,6 +50,17 @@ const getToolDetails: ServiceFn<
 	}
 
 	const { wrapped: _wrapped, ...details } = tool;
+	const review = message.data?.parts.findLast(
+		(part) =>
+			part.type === "widget" &&
+			(part.key === constants.agent.widgets.imageSettings ||
+				part.key === constants.agent.widgets.audioSettings) &&
+			part.interaction?.toolCallId === tool.id &&
+			part.interaction.status === "answered",
+	);
+	if (review?.type === "widget" && review.interaction?.status === "answered") {
+		details.settings = review.interaction.response;
+	}
 	return { error: undefined, data: details };
 };
 

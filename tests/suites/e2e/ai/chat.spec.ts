@@ -1,4 +1,4 @@
-import { callTool, reply, script } from "#harness/client";
+import { callTool, failGenerate, reply, script } from "#harness/client";
 import { expect, requires, test } from "#harness/playwright";
 import { createChat, sendMessage, waitForRun } from "#shared/helpers/agent";
 import {
@@ -111,6 +111,56 @@ test.describe("chatting with an agent", () => {
 		await expect(
 			page.getByRole("button", { name: "Send", exact: true }),
 		).toBeVisible();
+	});
+
+	test.describe("image generation", () => {
+		requires("feature:mediaStorage");
+
+		test("replaces submitted settings with progress and offers a deliberate retry after an uncharged failure", async ({
+			page,
+			lucid,
+		}) => {
+			const admin = await lucid.admin();
+			const chat = await createChat(admin);
+			await sendMessage(
+				admin,
+				chat.id,
+				script(
+					callTool("lucid_media_generate_image", {
+						prompt: "A lighthouse",
+						title: "Lighthouse",
+					}),
+					reply("Here is the lighthouse."),
+				),
+			);
+			await page.goto(`/admin/agent/chats/${chat.id}`);
+			const prompt = page.getByRole("textbox", { name: "Direction" });
+			const submit = page.getByRole("button", { name: /^(Continue|Confirm)$/ });
+			const progress = page.getByText("Generating image…", { exact: true });
+			const edited = `A lighthouse at dawn ${failGenerate(502, "ai_provider_retention_unavailable")}`;
+			await prompt.fill(edited);
+			await submit.click();
+			await expect(prompt).toBeHidden();
+			await expect(progress).toBeVisible();
+			await expect(submit).toBeHidden();
+			await expect(page.getByText(/No credits were charged/)).toBeVisible({
+				timeout: 15_000,
+			});
+			await expect(progress).toBeHidden();
+			await expect(
+				page.getByRole("alert").filter({ hasText: "zero data retention" }),
+			).toBeVisible();
+			await page.reload();
+			await expect(prompt).toHaveValue(edited);
+			await prompt.fill("A lighthouse at sunset");
+			await page.getByRole("button", { name: "Retry", exact: true }).click();
+			await expect(prompt).toBeHidden();
+			await expect(progress).toHaveCount(1);
+			await expect(
+				repliesIn(page).getByText("Here is the lighthouse."),
+			).toBeVisible({ timeout: 15_000 });
+			await expect(progress).toBeHidden();
+		});
 	});
 
 	test("confirms a write before the agent makes it", async ({

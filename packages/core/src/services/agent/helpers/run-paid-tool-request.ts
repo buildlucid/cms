@@ -14,6 +14,12 @@ import getAccessToken from "../../connection/token-manager.js";
 import paidToolError from "./paid-tool-error.js";
 import trackPaidRequest from "./track-paid-request.js";
 
+/** The billing key shared by a paid attempt and its usage record. */
+export const paidToolRequestId = (
+	featureKey: AiUsageFeatureKey,
+	operationId: string,
+) => hashUuid(`lucid-${featureKey}:${operationId}`);
+
 /**
  * Runs a paid tool request under the run's principal and records its usage.
  * @returns The response and request ID used for usage and saved output.
@@ -41,9 +47,7 @@ const runPaidToolRequest = async <
 	if (token.error) return token;
 
 	//* reusing the request and usage ID across retries avoids duplicate charges
-	const requestId = hashUuid(
-		`lucid-${props.featureKey}:${execution.operationId}`,
-	);
+	const requestId = paidToolRequestId(props.featureKey, execution.operationId);
 	const response = await trackPaidRequest(context, {
 		record: {
 			requestId,

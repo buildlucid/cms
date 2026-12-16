@@ -168,6 +168,11 @@ const getErrorCopy = (errorKey?: string) => {
 				name: copy("server:core.ai.remote.web.source.not.allowed.name"),
 				message: copy("server:core.ai.remote.web.source.not.allowed.message"),
 			};
+		case "ai_provider_retention_unavailable":
+			return {
+				name: copy("server:core.ai.remote.provider.failed.name"),
+				message: copy("server:core.ai.remote.provider.retention.unavailable"),
+			};
 		case "ai_provider_request_failed":
 		case "ai_provider_invalid_response":
 		case "ai_provider_output_truncated":

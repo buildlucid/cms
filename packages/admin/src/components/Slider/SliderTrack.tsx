@@ -52,12 +52,16 @@ const SliderTrack: Component<{
 		>
 			<div
 				aria-hidden="true"
-				class="absolute inset-x-3 top-1/2 h-2 -translate-y-1/2 rounded-full bg-soft ring-1 ring-control forced-colors:outline"
+				class="absolute inset-x-3 top-1/2 h-2 -translate-y-1/2"
 			>
+				<div class="absolute inset-y-0 -inset-x-3 mx-px rounded-full bg-soft ring-1 ring-control forced-colors:outline" />
 				<div
-					class="absolute inset-y-0 rounded-full bg-primary forced-colors:bg-[Highlight]"
+					class={[
+						"absolute inset-y-0 rounded-full bg-primary forced-colors:bg-[Highlight]",
+						{ "-start-3 ms-px": !range() },
+					]}
 					style={{
-						"inset-inline-start": `${start() * 100}%`,
+						"inset-inline-start": range() ? `${start() * 100}%` : undefined,
 						"inset-inline-end": `${(1 - end()) * 100}%`,
 					}}
 				/>

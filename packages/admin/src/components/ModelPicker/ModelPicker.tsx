@@ -2,7 +2,6 @@ import { Popover } from "@kobalte/core/popover";
 import type { JSX } from "@solidjs/web";
 import classnames from "classnames";
 import {
-	TbOutlineCheck,
 	TbOutlineChevronDown,
 	TbOutlineRotateClockwise2,
 } from "solid-icons/tb";
@@ -18,6 +17,7 @@ import {
 import { composerTriggerClasses } from "@/components/ComposerTriggerLabel/classes";
 import HelpTip from "@/components/HelpTip/HelpTip";
 import Spinner from "@/components/Spinner/Spinner";
+import { LayerContext, useLayer } from "@/hooks/useLayer/useLayer";
 import T from "@/translations";
 import { focusPanel } from "@/utils/focus-panel";
 
@@ -52,8 +52,13 @@ const ModelPicker: Component<{
 	class?: string;
 }> = (props) => {
 	// ----------------------------------------
-	// Memos
+	// State & Hooks
+	const parentLayer = useLayer();
 	const descriptionId = createUniqueId();
+
+	// ----------------------------------------
+	// Memos
+	const layer = () => Math.max(70, (parentLayer?.() ?? 0) + 1);
 	const triggerName = createMemo(() => {
 		const id = props.triggerValue ?? props.value;
 		return props.models?.find((model) => model.id === id)?.name;
@@ -114,57 +119,53 @@ const ModelPicker: Component<{
 				<Popover.Content
 					aria-label={T()("ai.models.label")}
 					//* capped to the space Kobalte measures, so only the model list scrolls and the footer stays in view
-					class="z-70 flex w-72 max-w-[calc(100vw-2rem)] max-h-(--kb-popper-content-available-height) flex-col floating-panel focus:outline-hidden"
+					class="flex w-72 max-w-[calc(100vw-2rem)] max-h-(--kb-popper-content-available-height) flex-col floating-panel focus:outline-hidden"
+					style={{ "z-index": layer() }}
 					onOpenAutoFocus={focusPanel}
 				>
-					<Show when={props.models}>
-						{(models) => (
-							<div class="min-h-0 overflow-y-auto p-1.5 scrollbar">
-								{props.notice}
-								<fieldset class="flex min-w-0 flex-col gap-0.5">
-									<legend class="px-2 pt-1 pb-1.5 text-xs font-medium text-muted">
-										{T()("ai.models.label")}
-									</legend>
-									<For each={models()}>
-										{(option) => (
-											<div
-												class={classnames(
-													"flex items-center gap-2 rounded-md pe-1.5 transition-colors has-focus-visible:outline-2 has-focus-visible:-outline-offset-2 has-focus-visible:outline-focus",
-													option.id === props.value
-														? "bg-primary-low text-primary-low-foreground"
-														: "text-body hover:bg-card-hover hover:text-subtitle",
-												)}
-											>
-												<label class="flex min-h-9 min-w-0 grow cursor-pointer items-center gap-2 px-2 py-1.5 text-sm wrap-anywhere pointer-coarse:min-h-10">
-													<input
-														type="radio"
-														name={props.name}
-														value={option.id}
-														checked={option.id === props.value}
-														class="sr-only"
-														onChange={() => props.onSelect(option.id)}
-													/>
-													<span class="min-w-0 grow">{option.name}</span>
-													<Show when={option.id === props.value}>
-														<TbOutlineCheck
-															size={16}
-															class="shrink-0"
-															aria-hidden="true"
+					<LayerContext value={layer}>
+						<Show when={props.models}>
+							{(models) => (
+								<div class="min-h-0 overflow-y-auto p-1.5 scrollbar">
+									{props.notice}
+									<fieldset class="flex min-w-0 flex-col gap-0.5">
+										<legend class="px-2 pt-1 pb-1.5 text-xs font-medium text-muted">
+											{T()("ai.models.label")}
+										</legend>
+										<For each={models()}>
+											{(option) => (
+												<div
+													class={classnames(
+														"flex items-center gap-2 rounded-md pe-1.5 transition-colors has-focus-visible:outline-2 has-focus-visible:-outline-offset-2 has-focus-visible:outline-focus",
+														option.id === props.value
+															? "bg-primary-low text-primary-low-foreground"
+															: "text-body hover:bg-card-hover hover:text-subtitle",
+													)}
+												>
+													<label class="flex min-h-9 min-w-0 grow cursor-pointer items-center px-2 py-1.5 text-sm wrap-anywhere pointer-coarse:min-h-10">
+														<input
+															type="radio"
+															name={props.name}
+															value={option.id}
+															checked={option.id === props.value}
+															class="sr-only"
+															onChange={() => props.onSelect(option.id)}
 														/>
-													</Show>
-												</label>
-												<HelpTip
-													copy={option.description}
-													label={option.name}
-												/>
-											</div>
-										)}
-									</For>
-								</fieldset>
-							</div>
-						)}
-					</Show>
-					{props.footer}
+														{option.name}
+													</label>
+													<HelpTip
+														copy={option.description}
+														label={option.name}
+													/>
+												</div>
+											)}
+										</For>
+									</fieldset>
+								</div>
+							)}
+						</Show>
+						{props.footer}
+					</LayerContext>
 				</Popover.Content>
 			</Popover.Portal>
 		</Popover>

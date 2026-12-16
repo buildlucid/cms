@@ -125,7 +125,7 @@ const AgentModelPicker: Component<{
 			footer={
 				<Show when={efforts().length ? shown().model : undefined}>
 					{(current) => (
-						<div class="shrink-0 border-t border-border px-3.5 pt-2.5 pb-3.5">
+						<div class="shrink-0 border-t border-border px-3.5 pt-1.5 pb-1">
 							<div class="flex items-center justify-between gap-2 text-ui">
 								<span class="text-body">{T()("agent.models.effort")}</span>
 								<span class="font-medium text-title">{effortLabel()}</span>

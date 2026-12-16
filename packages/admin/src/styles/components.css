@@ -573,7 +573,7 @@
 		}
 	}
 
-	/* Each native range includes a full thumb. The rail starts and ends at its centre. */
+	/* The rail spans the control, but the thumb centers stop half a thumb from each end. */
 	.slider-track {
 		--slider-travel: calc(100% - 1.5rem);
 		--slider-split: calc(

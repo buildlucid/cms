@@ -19,7 +19,7 @@ const ComposerTriggerLabel: Component<{
 			{props.icon}
 			<span
 				class={classnames(
-					"truncate",
+					"ml-0.5 truncate",
 					props.collapse && "@max-lg/composer:hidden",
 				)}
 			>

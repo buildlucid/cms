@@ -5,7 +5,10 @@ import type { MediaListAccess } from "../../utils/media/media-access.js";
 import type { LucidDatabase } from "../db/client/index.js";
 import queryBuilder from "../db/query-builder/index.js";
 import { mediaTable } from "../db/tables/media.js";
-import { activeMediaCropSelect } from "./helpers/media-selects.js";
+import {
+	activeMediaCropSelect,
+	mediaImageSelect,
+} from "./helpers/media-selects.js";
 import StaticRepository from "./parents/static-repository.js";
 import type { QueryProps } from "./types.js";
 
@@ -47,7 +50,7 @@ export default class MediaRepository extends StaticRepository<"lucid_media"> {
 		};
 	}
 
-	/** Resolves a requested media, poster or crop ID to its current active presentation. */
+	/** Resolves a requested media or owned image ID to its current active presentation. */
 	async selectSingleActivePresentationById(props: { id: number }) {
 		const query = this.db
 			.selectFrom("lucid_media as requested")
@@ -61,7 +64,7 @@ export default class MediaRepository extends StaticRepository<"lucid_media"> {
 						eb.and([
 							eb.or([
 								eb("requested.relation_type", "is", null),
-								eb("requested.relation_type", "=", "poster"),
+								eb("requested.relation_type", "in", ["poster", "dark"]),
 							]),
 							eb("source.id", "=", eb.ref("requested.id")),
 						]),
@@ -78,7 +81,7 @@ export default class MediaRepository extends StaticRepository<"lucid_media"> {
 						this.dbAdapter.getDefault("boolean", "false"),
 					),
 			)
-			//* a poster, and its crop, are in the bin with the video they belong to
+			//* an owned image and its crop are in the bin with their parent
 			.leftJoin("lucid_media as parent", "parent.id", "source.parent_media_id")
 			.select([
 				"source.type as source_type",
@@ -339,6 +342,7 @@ export default class MediaRepository extends StaticRepository<"lucid_media"> {
 				"crop_rotation",
 				"crop_skew_x",
 				"crop_skew_y",
+				"created_by",
 				"created_at",
 				"updated_at",
 				"blur_hash",
@@ -353,163 +357,12 @@ export default class MediaRepository extends StaticRepository<"lucid_media"> {
 				"public",
 				"owner_user_id",
 				"is_system",
-				this.database.fn
-					.jsonArrayFrom(
-						eb
-							.selectFrom("lucid_media as poster")
-							.select([
-								"poster.id",
-								"poster.key",
-								"poster.status",
-								"poster.storage_adapter_key",
-								"poster.uid",
-								"poster.storage_adapter_data",
-								"poster.public",
-								"poster.origin",
-								"poster.type",
-								"poster.mime_type",
-								"poster.file_extension",
-								"poster.file_name",
-								"poster.file_size",
-								"poster.width",
-								"poster.height",
-								"poster.focal_x",
-								"poster.focal_y",
-								"poster.crop_x",
-								"poster.crop_y",
-								"poster.crop_width",
-								"poster.crop_height",
-								"poster.crop_rotation",
-								"poster.crop_skew_x",
-								"poster.crop_skew_y",
-								"poster.blur_hash",
-								"poster.average_color",
-								"poster.base64",
-								"poster.is_dark",
-								"poster.is_light",
-								"poster.hdr",
-								this.database.fn
-									.jsonArrayFrom(
-										eb
-											.selectFrom("lucid_media_translations")
-											.select([
-												"lucid_media_translations.title",
-												"lucid_media_translations.alt",
-												"lucid_media_translations.description",
-												"lucid_media_translations.summary",
-												"lucid_media_translations.locale_code",
-											])
-											.whereRef(
-												"lucid_media_translations.media_id",
-												"=",
-												sql.ref("poster.id"),
-											),
-									)
-									.as("translations"),
-								this.database.fn
-									.jsonArrayFrom(
-										eb
-											.selectFrom("lucid_media as poster_crop")
-											.select([
-												"poster_crop.id",
-												"poster_crop.key",
-												"poster_crop.status",
-												"poster_crop.storage_adapter_key",
-												"poster_crop.uid",
-												"poster_crop.storage_adapter_data",
-												"poster_crop.public",
-												"poster_crop.origin",
-												"poster_crop.type",
-												"poster_crop.mime_type",
-												"poster_crop.file_extension",
-												"poster_crop.file_name",
-												"poster_crop.file_size",
-												"poster_crop.width",
-												"poster_crop.height",
-												"poster_crop.focal_x",
-												"poster_crop.focal_y",
-												"poster_crop.crop_x",
-												"poster_crop.crop_y",
-												"poster_crop.crop_width",
-												"poster_crop.crop_height",
-												"poster_crop.crop_rotation",
-												"poster_crop.crop_skew_x",
-												"poster_crop.crop_skew_y",
-												"poster_crop.blur_hash",
-												"poster_crop.average_color",
-												"poster_crop.base64",
-												"poster_crop.is_dark",
-												"poster_crop.is_light",
-												"poster_crop.hdr",
-											])
-											.where(
-												"poster_crop.parent_media_id",
-												"=",
-												sql.ref<number>("poster.id"),
-											)
-											.where("poster_crop.relation_type", "=", "crop")
-											.where(
-												"poster_crop.is_deleted",
-												"=",
-												this.dbAdapter.getDefault("boolean", "false"),
-											),
-									)
-									.as("crop"),
-							])
-							.whereRef("poster.parent_media_id", "=", "lucid_media.id")
-							.where("poster.relation_type", "=", "poster")
-							.where(
-								"poster.is_deleted",
-								"=",
-								this.dbAdapter.getDefault("boolean", "false"),
-							),
-					)
-					.as("poster"),
-				this.database.fn
-					.jsonArrayFrom(
-						eb
-							.selectFrom("lucid_media as crop")
-							.select([
-								"crop.id",
-								"crop.key",
-								"crop.status",
-								"crop.storage_adapter_key",
-								"crop.uid",
-								"crop.storage_adapter_data",
-								"crop.public",
-								"crop.origin",
-								"crop.type",
-								"crop.mime_type",
-								"crop.file_extension",
-								"crop.file_name",
-								"crop.file_size",
-								"crop.width",
-								"crop.height",
-								"crop.focal_x",
-								"crop.focal_y",
-								"crop.crop_x",
-								"crop.crop_y",
-								"crop.crop_width",
-								"crop.crop_height",
-								"crop.crop_rotation",
-								"crop.crop_skew_x",
-								"crop.crop_skew_y",
-								"crop.blur_hash",
-								"crop.average_color",
-								"crop.base64",
-								"crop.is_dark",
-								"crop.is_light",
-								"crop.hdr",
-							])
-							.whereRef("crop.parent_media_id", "=", "lucid_media.id")
-							.where("crop.relation_type", "=", "crop")
-							.where(
-								"crop.is_deleted",
-								"=",
-								this.dbAdapter.getDefault("boolean", "false"),
-							),
-					)
-					.as("crop"),
+				mediaImageSelect(
+					this.database,
+					{ parentId: "lucid_media.id" },
+					"owned_image",
+				),
+				activeMediaCropSelect(this.database, "lucid_media.id"),
 				this.database.fn
 					.jsonArrayFrom(
 						eb
@@ -572,6 +425,7 @@ export default class MediaRepository extends StaticRepository<"lucid_media"> {
 				"crop_rotation",
 				"crop_skew_x",
 				"crop_skew_y",
+				"created_by",
 				"created_at",
 				"updated_at",
 				"blur_hash",
@@ -587,7 +441,7 @@ export default class MediaRepository extends StaticRepository<"lucid_media"> {
 				"public",
 				"owner_user_id",
 				"is_system",
-				"poster",
+				"owned_image",
 				"crop",
 			],
 		});
@@ -651,163 +505,12 @@ export default class MediaRepository extends StaticRepository<"lucid_media"> {
 				"public",
 				"owner_user_id",
 				"is_system",
-				this.database.fn
-					.jsonArrayFrom(
-						eb
-							.selectFrom("lucid_media as poster")
-							.select([
-								"poster.id",
-								"poster.key",
-								"poster.status",
-								"poster.storage_adapter_key",
-								"poster.uid",
-								"poster.storage_adapter_data",
-								"poster.public",
-								"poster.origin",
-								"poster.type",
-								"poster.mime_type",
-								"poster.file_extension",
-								"poster.file_name",
-								"poster.file_size",
-								"poster.width",
-								"poster.height",
-								"poster.focal_x",
-								"poster.focal_y",
-								"poster.crop_x",
-								"poster.crop_y",
-								"poster.crop_width",
-								"poster.crop_height",
-								"poster.crop_rotation",
-								"poster.crop_skew_x",
-								"poster.crop_skew_y",
-								"poster.blur_hash",
-								"poster.average_color",
-								"poster.base64",
-								"poster.is_dark",
-								"poster.is_light",
-								"poster.hdr",
-								this.database.fn
-									.jsonArrayFrom(
-										eb
-											.selectFrom("lucid_media_translations")
-											.select([
-												"lucid_media_translations.title",
-												"lucid_media_translations.alt",
-												"lucid_media_translations.description",
-												"lucid_media_translations.summary",
-												"lucid_media_translations.locale_code",
-											])
-											.whereRef(
-												"lucid_media_translations.media_id",
-												"=",
-												sql.ref("poster.id"),
-											),
-									)
-									.as("translations"),
-								this.database.fn
-									.jsonArrayFrom(
-										eb
-											.selectFrom("lucid_media as poster_crop")
-											.select([
-												"poster_crop.id",
-												"poster_crop.key",
-												"poster_crop.status",
-												"poster_crop.storage_adapter_key",
-												"poster_crop.uid",
-												"poster_crop.storage_adapter_data",
-												"poster_crop.public",
-												"poster_crop.origin",
-												"poster_crop.type",
-												"poster_crop.mime_type",
-												"poster_crop.file_extension",
-												"poster_crop.file_name",
-												"poster_crop.file_size",
-												"poster_crop.width",
-												"poster_crop.height",
-												"poster_crop.focal_x",
-												"poster_crop.focal_y",
-												"poster_crop.crop_x",
-												"poster_crop.crop_y",
-												"poster_crop.crop_width",
-												"poster_crop.crop_height",
-												"poster_crop.crop_rotation",
-												"poster_crop.crop_skew_x",
-												"poster_crop.crop_skew_y",
-												"poster_crop.blur_hash",
-												"poster_crop.average_color",
-												"poster_crop.base64",
-												"poster_crop.is_dark",
-												"poster_crop.is_light",
-												"poster_crop.hdr",
-											])
-											.where(
-												"poster_crop.parent_media_id",
-												"=",
-												sql.ref<number>("poster.id"),
-											)
-											.where("poster_crop.relation_type", "=", "crop")
-											.where(
-												"poster_crop.is_deleted",
-												"=",
-												this.dbAdapter.getDefault("boolean", "false"),
-											),
-									)
-									.as("crop"),
-							])
-							.whereRef("poster.parent_media_id", "=", "lucid_media.id")
-							.where("poster.relation_type", "=", "poster")
-							.where(
-								"poster.is_deleted",
-								"=",
-								this.dbAdapter.getDefault("boolean", "false"),
-							),
-					)
-					.as("poster"),
-				this.database.fn
-					.jsonArrayFrom(
-						eb
-							.selectFrom("lucid_media as crop")
-							.select([
-								"crop.id",
-								"crop.key",
-								"crop.status",
-								"crop.storage_adapter_key",
-								"crop.uid",
-								"crop.storage_adapter_data",
-								"crop.public",
-								"crop.origin",
-								"crop.type",
-								"crop.mime_type",
-								"crop.file_extension",
-								"crop.file_name",
-								"crop.file_size",
-								"crop.width",
-								"crop.height",
-								"crop.focal_x",
-								"crop.focal_y",
-								"crop.crop_x",
-								"crop.crop_y",
-								"crop.crop_width",
-								"crop.crop_height",
-								"crop.crop_rotation",
-								"crop.crop_skew_x",
-								"crop.crop_skew_y",
-								"crop.blur_hash",
-								"crop.average_color",
-								"crop.base64",
-								"crop.is_dark",
-								"crop.is_light",
-								"crop.hdr",
-							])
-							.whereRef("crop.parent_media_id", "=", "lucid_media.id")
-							.where("crop.relation_type", "=", "crop")
-							.where(
-								"crop.is_deleted",
-								"=",
-								this.dbAdapter.getDefault("boolean", "false"),
-							),
-					)
-					.as("crop"),
+				mediaImageSelect(
+					this.database,
+					{ parentId: "lucid_media.id" },
+					"owned_image",
+				),
+				activeMediaCropSelect(this.database, "lucid_media.id"),
 				this.database.fn
 					.jsonArrayFrom(
 						eb
@@ -885,7 +588,7 @@ export default class MediaRepository extends StaticRepository<"lucid_media"> {
 				"public",
 				"owner_user_id",
 				"is_system",
-				"poster",
+				"owned_image",
 				"crop",
 			],
 		});
@@ -1066,70 +769,11 @@ export default class MediaRepository extends StaticRepository<"lucid_media"> {
 									),
 							)
 							.as("translations"),
-						this.database.fn
-							.jsonArrayFrom(
-								eb
-									.selectFrom("lucid_media as poster")
-									.select([
-										"poster.id",
-										"poster.key",
-										"poster.status",
-										"poster.storage_adapter_key",
-										"poster.uid",
-										"poster.storage_adapter_data",
-										"poster.public",
-										"poster.origin",
-										"poster.type",
-										"poster.mime_type",
-										"poster.file_extension",
-										"poster.file_name",
-										"poster.file_size",
-										"poster.width",
-										"poster.height",
-										"poster.focal_x",
-										"poster.focal_y",
-										"poster.crop_x",
-										"poster.crop_y",
-										"poster.crop_width",
-										"poster.crop_height",
-										"poster.crop_rotation",
-										"poster.crop_skew_x",
-										"poster.crop_skew_y",
-										"poster.blur_hash",
-										"poster.average_color",
-										"poster.base64",
-										"poster.is_dark",
-										"poster.is_light",
-										"poster.hdr",
-										this.database.fn
-											.jsonArrayFrom(
-												eb
-													.selectFrom("lucid_media_translations")
-													.select([
-														"lucid_media_translations.title",
-														"lucid_media_translations.alt",
-														"lucid_media_translations.description",
-														"lucid_media_translations.summary",
-														"lucid_media_translations.locale_code",
-													])
-													.whereRef(
-														"lucid_media_translations.media_id",
-														"=",
-														sql.ref("poster.id"),
-													),
-											)
-											.as("translations"),
-										activeMediaCropSelect(this.database, "poster.id"),
-									])
-									.whereRef("poster.parent_media_id", "=", "lucid_media.id")
-									.where("poster.relation_type", "=", "poster")
-									.where(
-										"poster.is_deleted",
-										"=",
-										this.dbAdapter.getDefault("boolean", "false"),
-									),
-							)
-							.as("poster"),
+						mediaImageSelect(
+							this.database,
+							{ parentId: "lucid_media.id" },
+							"owned_image",
+						),
 						activeMediaCropSelect(this.database, "lucid_media.id"),
 					]);
 
@@ -1241,7 +885,7 @@ export default class MediaRepository extends StaticRepository<"lucid_media"> {
 				"owner_user_id",
 				"is_system",
 				"translations",
-				"poster",
+				"owned_image",
 				"crop",
 			],
 		});

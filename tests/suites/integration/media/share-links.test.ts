@@ -1,4 +1,7 @@
-import type { MediaShareLink } from "@lucidcms/core/types";
+import type {
+	MediaShareLink,
+	ShareLinkAccessGranted,
+} from "@lucidcms/core/types";
 import {
 	advanceClock,
 	describe,
@@ -53,6 +56,46 @@ describe("media share links", () => {
 		expect(served.status).toBe(200);
 		expect(new Uint8Array(await served.arrayBuffer())).toEqual(
 			new Uint8Array(file.bytes),
+		);
+	});
+
+	test("protects the dark image with the same share session", async ({
+		lucid,
+	}) => {
+		const admin = await lucid.admin();
+		const dark = files.png({ width: 4, height: 4 });
+		const darkVariantId = await uploadMedia(admin, {
+			title: "Night",
+			file: dark,
+			public: false,
+		});
+		const id = await uploadMedia(admin, {
+			title: "Map",
+			file: files.png(),
+			public: false,
+		});
+		const attached = await admin.request({
+			method: "PATCH",
+			path: `/api/v1/media/${id}`,
+			body: { darkVariantId },
+		});
+		expect(attached.status).toBe(204);
+		const link = await createLink(admin, id, { password: "open-sesame-123" });
+		const visitor = lucid.session();
+		await authorize(visitor, link.token, "open-sesame-123");
+		const access = await visitor.request<{ data: ShareLinkAccessGranted }>({
+			method: "GET",
+			path: `/api/v1/share/${link.token}`,
+		});
+		const variant = access.body.data.media.darkVariant;
+		if (!variant) throw new Error("Missing shared dark image");
+		const url = new URL(variant.shareUrl);
+		const path = url.pathname + url.search;
+		expect((await lucid.session().fetch(path)).status).toBe(401);
+		const response = await visitor.fetch(path);
+		expect(response.status).toBe(200);
+		expect(new Uint8Array(await response.arrayBuffer())).toEqual(
+			new Uint8Array(dark.bytes),
 		);
 	});
 

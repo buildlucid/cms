@@ -404,10 +404,10 @@ const UpsertOAuthClientDrawer: Component<{
 						state={{
 							value: LogoFile.getCropFile() ?? LogoFile.getFile(),
 							setValue: LogoFile.setGetFile,
-							removedCurrent: LogoFile.getRemovedCurrent(),
+							hasCurrent: LogoFile.getCurrentFile() !== undefined,
 							setRemovedCurrent: LogoFile.setGetRemovedCurrent,
 						}}
-						currentFile={LogoFile.getCurrentFile()}
+						preview={LogoFile.getPreview()}
 						copy={{ label: T()("oauth.clients.logo") }}
 						accept="image/*"
 						progress={{

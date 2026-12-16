@@ -10,24 +10,32 @@ const textSchema = z
 	)
 	.optional();
 
+const mediaFileSchema = transferEntrySchema
+	.pick({ uid: true, file: true })
+	.extend({
+		fileName: z.string().min(1),
+		mimeType: z.string().min(1),
+		size: z.number().int().nonnegative(),
+		meta: z.object({
+			width: z.number().nullable(),
+			height: z.number().nullable(),
+			duration: z.number().nullable(),
+			focalPoint: z.object({ x: z.number(), y: z.number() }).nullable(),
+			blurHash: z.string().nullable(),
+			averageColor: z.string().nullable(),
+			base64: z.string().nullable(),
+			isDark: z.boolean().nullable(),
+			isLight: z.boolean().nullable(),
+		}),
+		url: z.string().nullable(),
+	});
+
 export const mediaEntrySchema = transferEntrySchema.extend({
-	fileName: z.string().min(1),
-	mimeType: z.string().min(1),
+	...mediaFileSchema.shape,
 	type: z.enum(["image", "video", "audio", "document", "archive", "unknown"]),
-	size: z.number().int().nonnegative(),
 	public: z.boolean(),
 	folder: z.array(z.string().min(1)),
-	meta: z.object({
-		width: z.number().nullable(),
-		height: z.number().nullable(),
-		duration: z.number().nullable(),
-		focalPoint: z.object({ x: z.number(), y: z.number() }).nullable(),
-		blurHash: z.string().nullable(),
-		averageColor: z.string().nullable(),
-		base64: z.string().nullable(),
-		isDark: z.boolean().nullable(),
-		isLight: z.boolean().nullable(),
-	}),
+	darkVariant: mediaFileSchema.optional(),
 	text: z.object({
 		title: textSchema,
 		alt: textSchema,
@@ -35,9 +43,9 @@ export const mediaEntrySchema = transferEntrySchema.extend({
 		summary: textSchema,
 		transcript: textSchema,
 	}),
-	url: z.string().nullable(),
 });
 
+export type MediaFile = z.infer<typeof mediaFileSchema>;
 export type MediaEntry = z.infer<typeof mediaEntrySchema>;
 
 /** Media to export by ID. */

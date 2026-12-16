@@ -10,6 +10,7 @@ import {
 } from "solid-icons/tb";
 import { type Component, createMemo, Show } from "solid-js";
 import Image from "@/components/Image/Image";
+import { previewMedia } from "@/utils/media-preview";
 import mediaUrl from "@/utils/media-url";
 
 export const mediaTypeIcons = {
@@ -28,7 +29,7 @@ const MediaIcon: Component<{ media: Media }> = (props) => {
 	const preview = createMemo(() => {
 		const media = props.media;
 		if (media.status !== "ready") return;
-		if (media.type === "image") return media;
+		if (media.type === "image") return previewMedia(media);
 		if (media.type === "video") return media.poster;
 	});
 

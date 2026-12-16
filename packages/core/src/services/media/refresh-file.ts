@@ -42,6 +42,7 @@ const refreshFile: ServiceFn<
 		select: [
 			"id",
 			"parent_media_id",
+			"relation_type",
 			"status",
 			"e_tag",
 			"width",
@@ -116,11 +117,22 @@ const refreshFile: ServiceFn<
 	});
 	if (updateRes.error) return updateRes;
 
+	const ids = [media.id];
+	if (media.parent_media_id !== null) {
+		ids.push(media.parent_media_id);
+		// A crop of a poster or dark variant also changes the top-level media in documents.
+		if (media.relation_type === "crop") {
+			const parent = await Media.selectSingle({
+				select: ["parent_media_id"],
+				where: [{ key: "id", operator: "=", value: media.parent_media_id }],
+			});
+			if (parent.error) return parent;
+			if (parent.data?.parent_media_id != null)
+				ids.push(parent.data.parent_media_id);
+		}
+	}
 	const changed = await notifyChange(context, {
-		ids:
-			media.parent_media_id === null
-				? [media.id]
-				: [media.id, media.parent_media_id],
+		ids,
 		change: { type: "updated" },
 		actor: data.actor,
 	});

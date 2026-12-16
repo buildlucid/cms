@@ -67,9 +67,19 @@ export const getMediaRenderData = (
 		reference.key;
 
 	if (reference.type === "image") {
+		const dark = reference.darkVariant;
 		return {
 			type: "image",
 			...getImageRenderData(reference, read),
+			darkVariant:
+				dark?.status === "ready"
+					? {
+							src: dark.url,
+							width: dark.meta.width,
+							height: dark.meta.height,
+							mimeType: dark.meta.mimeType,
+						}
+					: null,
 		};
 	}
 	if (reference.type === "video") {

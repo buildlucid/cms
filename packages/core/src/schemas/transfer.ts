@@ -92,6 +92,13 @@ export const controllerSchemas = {
 				description:
 					"The last attempt in an import, so links that can't be made are reported instead of held back.",
 			}),
+			attachments: z
+				.record(z.string().min(1), z.string().min(1))
+				.optional()
+				.meta({
+					description:
+						"Upload keys for additional files, keyed by their path in the bundle.",
+				}),
 			upload: z
 				.object({ key: z.string().min(1) })
 				.optional()

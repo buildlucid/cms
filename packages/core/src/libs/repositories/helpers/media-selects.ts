@@ -57,10 +57,10 @@ export const activeMediaCropSelect = (
 		.as("crop");
 };
 
-/** Builds a compact image selection with its translations and active crop. */
+/** Selects an image by ID, or its parent's poster or dark variant, with translations and an active crop. */
 export const mediaImageSelect = <Alias extends string>(
 	database: LucidDatabase,
-	mediaIdReference: string,
+	reference: string | { parentId: string },
 	alias: Alias,
 ) => {
 	return database.fn
@@ -111,8 +111,24 @@ export const mediaImageSelect = <Alias extends string>(
 						)
 						.as("translations"),
 				])
-				.where("related_media_image.id", "=", sql.ref<number>(mediaIdReference))
-				.where("related_media_image.parent_media_id", "is", null)
+				.where((eb) =>
+					typeof reference === "string"
+						? eb.and([
+								eb("related_media_image.id", "=", sql.ref<number>(reference)),
+								eb("related_media_image.parent_media_id", "is", null),
+							])
+						: eb.and([
+								eb(
+									"related_media_image.parent_media_id",
+									"=",
+									sql.ref<number>(reference.parentId),
+								),
+								eb("related_media_image.relation_type", "in", [
+									"poster",
+									"dark",
+								]),
+							]),
+				)
 				.where(
 					"related_media_image.is_deleted",
 					"=",

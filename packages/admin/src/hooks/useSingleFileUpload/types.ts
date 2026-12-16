@@ -6,12 +6,15 @@ import type {
 import type { Accessor } from "solid-js";
 import type { FocalPoint } from "@/components/FocalPointEditorModal/FocalPointEditorModal";
 import type { SingleFileUploadProps } from "@/components/SingleFileUpload/SingleFileUpload";
-import type { MediaGenerationFileMeta } from "@/store/aiModalsStore/aiModalsStore";
+import type {
+	AiImageSource,
+	MediaGenerationFileMeta,
+} from "@/store/aiModalsStore/aiModalsStore";
 import type { ImageCropProvenance } from "@/utils/image-crop";
 
 export interface UseSingleFileUploadProps {
 	id: SingleFileUploadProps["id"];
-	currentFile?: SingleFileUploadProps["currentFile"];
+	currentFile?: SingleFileUploadProps["preview"];
 	disableRemoveCurrent?: SingleFileUploadProps["disableRemoveCurrent"];
 	name: SingleFileUploadProps["name"];
 	copy?: SingleFileUploadProps["copy"];
@@ -26,6 +29,8 @@ export interface UseSingleFileUploadProps {
 	mediaGeneration?: {
 		/** The types to offer instead, when `accept` doesn't describe them. */
 		types?: Accessor<readonly MediaGenerationType[]>;
+		/** Starting image when creating a variant that has no file yet. */
+		initialImage?: Accessor<AiImageSource | null>;
 		enabled?: Accessor<boolean>;
 		disabled?: Accessor<boolean>;
 		onSetFile?: (

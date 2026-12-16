@@ -8,7 +8,9 @@ import type {
 	RichTextHydratedMedia,
 } from "../../types.js";
 
-const renderDimensions = (image: RichTextHydratedImage): string => {
+const renderDimensions = (
+	image: Pick<RichTextHydratedImage, "width" | "height">,
+): string => {
 	const width = image.width ? ` width="${image.width}"` : "";
 	const height = image.height ? ` height="${image.height}"` : "";
 	return `${width}${height}`;
@@ -34,13 +36,20 @@ const renderPlaceholderAttributes = (
 	return ` ${marker}="" style="${styles.join(";")}"`;
 };
 
-const renderImage = (image: RichTextHydratedImage): string => {
+const renderImage = (
+	image: Extract<RichTextHydratedMedia, { type: "image" }>,
+): string => {
+	const dark = image.darkVariant;
+	const source =
+		dark && typeof dark.src === "string" && isAllowedUri(dark.src)
+			? `<source media="(prefers-color-scheme: dark)" srcset="${escapeHTMLAttribute(dark.src)}"${renderDimensions(dark)}>`
+			: "";
 	const placeholder = renderPlaceholderAttributes(
 		image,
 		"data-lucid-rich-text-image-placeholder",
 	);
 
-	return `<picture data-lucid-rich-text-picture=""><img data-lucid-rich-text-image="" src="${escapeHTMLAttribute(image.src)}" alt="${escapeHTMLAttribute(image.alt)}"${image.title ? ` title="${escapeHTMLAttribute(image.title)}"` : ""}${renderDimensions(image)} loading="lazy" decoding="async"${placeholder}></picture>`;
+	return `<picture data-lucid-rich-text-picture="">${source}<img data-lucid-rich-text-image="" src="${escapeHTMLAttribute(image.src)}" alt="${escapeHTMLAttribute(image.alt)}"${image.title ? ` title="${escapeHTMLAttribute(image.title)}"` : ""}${renderDimensions(image)} loading="lazy" decoding="async"${placeholder}></picture>`;
 };
 
 const renderVideo = (

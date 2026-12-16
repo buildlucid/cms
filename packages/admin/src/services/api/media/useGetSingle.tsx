@@ -5,6 +5,7 @@ import { queryKeys } from "@/services/query-keys";
 import { getRequestInterfaceLocale } from "@/translations";
 import type { QueryHook } from "@/types/utils";
 import helpers from "@/utils/helpers";
+import { mediaProcessing } from "@/utils/media-preview";
 import request, { type RequestParams } from "@/utils/request";
 
 interface QueryParams {
@@ -41,7 +42,9 @@ const useGetSingle = (params: QueryHook<QueryParams>) => {
 		enabled: helpers.resolveValue(params.queryParams.location.id) !== undefined,
 		//* Poll while the file is processing.
 		refetchInterval: (query) =>
-			query.state.data?.data.status === "processing" ? 10_000 : false,
+			query.state.data && mediaProcessing(query.state.data.data)
+				? 10_000
+				: false,
 		refetchIntervalInBackground: false,
 		...(params.enabled ? { enabled: params.enabled() } : {}),
 		refetchOnWindowFocus: params.refetchOnWindowFocus,

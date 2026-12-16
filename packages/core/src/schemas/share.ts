@@ -12,6 +12,8 @@ const shareMediaTypeSchema = z.enum([
 ]);
 const shareMediaOriginSchema = z.enum(["human", "ai_generated", "ai_modified"]);
 
+const sharedImage = z.object({ shareUrl: z.string() }).nullable();
+
 const shareAccessResponseSchema = z.discriminatedUnion("passwordRequired", [
 	z.object({
 		token: tokenSchema,
@@ -45,11 +47,8 @@ const shareAccessResponseSchema = z.discriminatedUnion("passwordRequired", [
 				.nullable(),
 			previewable: z.boolean(),
 			shareUrl: z.string(),
-			poster: z
-				.object({
-					shareUrl: z.string(),
-				})
-				.nullable(),
+			poster: sharedImage,
+			darkVariant: sharedImage,
 		}),
 	}),
 ]);
@@ -84,6 +83,7 @@ export const controllerSchemas = {
 		query: {
 			string: z.object({
 				poster: z.enum(["true", "false"]).optional(),
+				dark: z.enum(["true", "false"]).optional(),
 			}),
 			formatted: undefined,
 		},

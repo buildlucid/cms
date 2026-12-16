@@ -5,6 +5,7 @@ import { keepPreviousRows } from "@/services/queries/keep-previous-rows";
 import { queryKeys } from "@/services/query-keys";
 import { getRequestInterfaceLocale } from "@/translations";
 import type { QueryHook } from "@/types/utils";
+import { mediaProcessing } from "@/utils/media-preview";
 import request, { type RequestParams } from "@/utils/request";
 import serviceHelpers from "@/utils/service-helpers";
 
@@ -64,9 +65,7 @@ const useGetMultiple = (params: QueryHook<QueryParams>) => {
 		placeholderData: keepPreviousRows,
 		//* Poll while any returned file is processing.
 		refetchInterval: (query) =>
-			query.state.data?.data.some((media) => media.status === "processing")
-				? 10_000
-				: false,
+			query.state.data?.data.some(mediaProcessing) ? 10_000 : false,
 		refetchIntervalInBackground: false,
 		...(params.enabled ? { enabled: params.enabled() } : {}),
 		refetchOnWindowFocus: params.refetchOnWindowFocus,

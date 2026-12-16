@@ -13,6 +13,7 @@ import {
 import type {
 	MediaCropInput,
 	MediaOrigin,
+	MediaOwnedImageInput,
 	MediaOwnership,
 	MediaType,
 } from "../../types/response.js";
@@ -28,14 +29,14 @@ import checkFolderAccess from "../media-folders/checks/check-folder-access.js";
 import clearProcessedImage from "../processed-images/clear-single.js";
 import checkFileAdapters from "./checks/check-file-adapters.js";
 import mediaAccessError from "./checks/media-access-error.js";
+import { createOwnedImage, ownedImageError } from "./create-single.js";
 import claimAwaitingSync from "./helpers/claim-awaiting-sync.js";
 import clearContentMediaSingleCache from "./helpers/clear-content-media-cache.js";
 import deactivateCrop from "./helpers/deactivate-crop.js";
 import deleteFilesAfterCommit from "./helpers/delete-files-after-commit.js";
-import permanentlyDeleteMedia from "./helpers/permanently-delete-media.js";
 import prepareMediaTranslations from "./helpers/prepare-media-translations.js";
 import resolveAiGeneration from "./helpers/resolve-ai-generation.js";
-import resolvePoster from "./helpers/resolve-poster.js";
+import setOwnedImage from "./helpers/set-owned-image.js";
 import syncOwnedVisibility from "./helpers/sync-owned-visibility.js";
 import { type MediaTextField, mediaTextFields } from "./helpers/text-fields.js";
 import upsertCrop from "./helpers/upsert-crop.js";
@@ -46,6 +47,8 @@ const updateSingle: ServiceFn<
 	[
 		{
 			id: number;
+			/** Set only when the locked parent is saving its attachment in this transaction. */
+			parentId?: number;
 			key?: string;
 			fileName?: string;
 			folderId?: number | null;
@@ -68,7 +71,9 @@ const updateSingle: ServiceFn<
 			base64?: string | null;
 			isDark?: boolean | null;
 			isLight?: boolean | null;
+			ownedImage?: MediaOwnedImageInput;
 			posterId?: number | null;
+			darkVariantId?: number | null;
 			crop?: MediaCropInput | null;
 			expectedSize?: number;
 			validation?: { maxBytes?: number; mimeTypes?: readonly string[] };
@@ -106,7 +111,19 @@ const updateSingle: ServiceFn<
 	});
 	if (mediaRes.error) return mediaRes;
 
-	if (mediaRes.data.relation_type === "crop") {
+	// Owned images can be edited, but only their parent controls access and removal.
+	if (
+		(data.parentId !== undefined &&
+			data.parentId !== mediaRes.data.parent_media_id) ||
+		mediaRes.data.relation_type === "crop" ||
+		(mediaRes.data.parent_media_id !== null &&
+			(data.ownedImage !== undefined ||
+				data.darkVariantId != null ||
+				data.posterId != null ||
+				data.isDeleted !== undefined ||
+				data.folderId != null ||
+				data.addToLibrary))
+	) {
 		return {
 			error: {
 				type: "basic",
@@ -125,6 +142,18 @@ const updateSingle: ServiceFn<
 		action: "update",
 	});
 	if (accessError) return { error: accessError, data: undefined };
+
+	const currentImageId = mediaRes.data.owned_image.at(0)?.id;
+	if (data.ownedImage && data.ownedImage.id !== currentImageId) {
+		return {
+			error: {
+				type: "basic",
+				status: 409,
+				message: copy("server:core.media.owned.changed"),
+			},
+			data: undefined,
+		};
+	}
 
 	const ownership: MediaOwnership = data.addToLibrary
 		? { type: "library" }
@@ -174,15 +203,6 @@ const updateSingle: ServiceFn<
 		};
 	}
 
-	if (data.posterId !== undefined && data.posterId !== null) {
-		const posterRes = await resolvePoster(context, {
-			posterId: data.posterId,
-			parentId: data.id,
-			ownership,
-		});
-		if (posterRes.error) return posterRes;
-	}
-
 	if (data.key !== undefined && data.fileName === undefined) {
 		return {
 			error: {
@@ -202,6 +222,8 @@ const updateSingle: ServiceFn<
 	let updateObjectRes: SyncedMedia | undefined;
 
 	const currentPublic = formatter.formatBoolean(mediaRes.data.public);
+	const visibility =
+		mediaRes.data.parent_media_id === null ? data.public : undefined;
 
 	//* a replacement keeps its own key, so the current file stays intact until the change is saved
 	if (data.key !== undefined && data.fileName !== undefined) {
@@ -259,16 +281,6 @@ const updateSingle: ServiceFn<
 	});
 	if (localesRes.error) return localesRes;
 
-	if (data.posterId != null && finalType !== "video") {
-		return {
-			error: {
-				type: "basic",
-				status: 400,
-				message: copy("server:core.media.poster.video.only"),
-			},
-			data: undefined,
-		};
-	}
 	if (data.focalPoint !== undefined && finalType !== "image") {
 		return {
 			error: {
@@ -368,7 +380,7 @@ const updateSingle: ServiceFn<
 		is_light: updateObjectRes ? (data.isLight ?? null) : data.isLight,
 		hdr: updateObjectRes?.hdr,
 		folder_id: data.folderId,
-		public: data.public,
+		public: visibility,
 		owner_user_id: data.addToLibrary ? null : undefined,
 		is_deleted: data.isDeleted,
 		deleted_at: data.isDeleted
@@ -454,36 +466,50 @@ const updateSingle: ServiceFn<
 	if (cropFocalRes.error) return cropFocalRes;
 
 	const actor = getActor(data);
-	const currentPosterId = mediaRes.data.poster?.[0]?.id ?? null;
-	const posterWasRemoved =
-		data.posterId !== undefined &&
-		currentPosterId !== null &&
-		data.posterId !== currentPosterId;
-
-	if (posterWasRemoved && currentPosterId !== null) {
-		const deletePosterRes = await permanentlyDeleteMedia(context, {
-			id: currentPosterId,
-			invalidateCache: false,
-			actor,
+	// The parent row is locked. Edit only its current image and keep both changes in this transaction.
+	const image = data.ownedImage;
+	let { posterId, darkVariantId } = data;
+	if (image && image.id === undefined) {
+		const created = await createOwnedImage(context, {
+			image,
+			parentType: finalType,
+			ownerUserId: ownership.type === "user" ? ownership.userId : null,
+			isSystem: ownership.type === "system",
+			actor: data.actor,
+			userId: data.userId,
+			agentRunId: data.agentRunId,
 		});
-		if (deletePosterRes.error) return deletePosterRes;
+		if (created.error) return created;
+		if ("posterId" in created.data) posterId = created.data.posterId;
+		else darkVariantId = created.data.darkVariantId;
+	} else if (image) {
+		const updated = await updateSingle(context, {
+			...image,
+			id: image.id,
+			parentId: data.id,
+			alt: finalType === "video" ? image.alt : undefined,
+			allowedType: "image",
+			actor: data.actor,
+			userId: data.userId,
+			agentRunId: data.agentRunId,
+		});
+		if (updated.error)
+			return { error: ownedImageError(updated.error), data: undefined };
 	}
 
-	if (data.posterId !== undefined && data.posterId !== null) {
-		const hidePosterRes = await Media.updateSingle({
-			where: [{ key: "id", operator: "=", value: data.posterId }],
-			data: {
-				folder_id: null,
-				parent_media_id: mediaRes.data.id,
-				relation_type: "poster",
-				updated_at: new Date().toISOString(),
-				updated_by: data.userId,
-			},
-			validation: {
-				enabled: true,
-			},
+	if (posterId !== undefined || darkVariantId !== undefined) {
+		const owned = await setOwnedImage(context, {
+			parentId: mediaRes.data.id,
+			type: finalType,
+			ownership,
+			currentId: currentImageId,
+			actor: data.actor,
+			posterId,
+			darkVariantId,
+			userId: data.userId,
+			agentRunId: data.agentRunId,
 		});
-		if (hidePosterRes.error) return hidePosterRes;
+		if (owned.error) return owned;
 	}
 
 	const shouldDeactivateCrop =
@@ -504,7 +530,7 @@ const updateSingle: ServiceFn<
 				key: updateObjectRes?.key ?? mediaRes.data.key,
 				type: finalType,
 				origin: data.origin ?? mediaRes.data.origin,
-				public: data.public ?? mediaRes.data.public,
+				public: visibility ?? mediaRes.data.public,
 				owner_user_id: ownership.type === "user" ? ownership.userId : null,
 				is_system: ownership.type === "system",
 				relation_type: mediaRes.data.relation_type,
@@ -515,15 +541,17 @@ const updateSingle: ServiceFn<
 		if (cropRes.error) return cropRes;
 	}
 
-	const visibilityRes = await syncOwnedVisibility(context, {
-		parentId: mediaRes.data.id,
-		public: data.public ?? currentPublic,
-		ownerUserId: ownership.type === "user" ? ownership.userId : null,
-		isSystem: ownership.type === "system",
-		userId: data.userId,
-		agentRunId: data.agentRunId,
-	});
-	if (visibilityRes.error) return visibilityRes;
+	if (data.parentId === undefined) {
+		const visibilityRes = await syncOwnedVisibility(context, {
+			parentId: mediaRes.data.id,
+			public: visibility ?? currentPublic,
+			ownerUserId: ownership.type === "user" ? ownership.userId : null,
+			isSystem: ownership.type === "system",
+			userId: data.userId,
+			agentRunId: data.agentRunId,
+		});
+		if (visibilityRes.error) return visibilityRes;
+	}
 
 	//* the replaced file has a key of its own, so it goes once the new one is saved
 	if (updateObjectRes !== undefined) {
@@ -556,14 +584,9 @@ const updateSingle: ServiceFn<
 	);
 	if (hookRes.error) return hookRes;
 
-	if (data.posterId !== undefined && data.posterId !== null) {
-		const changedPoster = await notifyChange(context, {
-			ids: [data.posterId],
-			change: { type: "updated" },
-			actor,
-		});
-		if (changedPoster.error) return changedPoster;
-	}
+	// The parent syncs visibility and notifies changes for every attachment once both files are saved.
+	if (data.parentId !== undefined)
+		return { error: undefined, data: mediaUpdateRes.data.id };
 
 	const changed = await notifyChange(context, {
 		ids: [data.id],
@@ -578,7 +601,7 @@ const updateSingle: ServiceFn<
 	});
 	if (changed.error) return changed;
 
-	//* a poster or crop shows inside the media it belongs to, so what references that media changes too
+	//* an owned image shows inside the media it belongs to, so what references that media changes too
 	if (mediaRes.data.parent_media_id !== null) {
 		const changedParent = await notifyChange(context, {
 			ids: [mediaRes.data.parent_media_id],

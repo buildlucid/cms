@@ -18,6 +18,8 @@ export const inputSchema = fileMetadataSchema.extend({
 	public: z.boolean().default(false),
 	/** Keeps the file out of the media library for a feature that manages it, like an OAuth client logo. Defaults to false. */
 	isSystem: z.boolean().default(false),
+	/** Attaches an unused image as this image's dark variant. */
+	darkVariantId: z.number().int().positive().optional(),
 	folderId: z.number().int().positive().nullable().optional(),
 	title: translationsSchema.optional(),
 	alt: translationsSchema.optional(),

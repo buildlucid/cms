@@ -1,5 +1,9 @@
+import { Dynamic } from "@solidjs/web";
 import type { MediaCropState } from "@types";
 import { createMemo, createSignal } from "solid-js";
+import CompactImageUpload, {
+	type CompactImageUploadOptions,
+} from "@/components/CompactImageUpload/CompactImageUpload";
 import type { FocalPoint } from "@/components/FocalPointEditorModal/FocalPointEditorModal";
 import ImageCropEditorModal from "@/components/ImageCropEditorModal/ImageCropEditorModal";
 import type {
@@ -16,6 +20,7 @@ import type {
 } from "@/store/aiModalsStore/aiModalsStore";
 import T from "@/translations";
 import { getBodyError } from "@/utils/error-helpers";
+import { createFilePreviewUrl } from "@/utils/file-preview";
 import helpers from "@/utils/helpers";
 import {
 	type ImageCropProvenance,
@@ -45,7 +50,7 @@ const useSingleFileUpload = (data: UseSingleFileUploadProps) => {
 	const [getRemovedCurrent, setGetRemovedCurrent] =
 		createSignal<boolean>(false);
 	const [getCurrentFile, setCurrentFile] = createSignal<
-		SingleFileUploadProps["currentFile"]
+		SingleFileUploadProps["preview"]
 	>(data.currentFile);
 	const [getFocalPoint, setFocalPoint] = createSignal<FocalPoint | null>(
 		data.currentFile?.focalPoint ?? null,
@@ -93,15 +98,9 @@ const useSingleFileUpload = (data: UseSingleFileUploadProps) => {
 	const mediaGenerationTarget: MediaGenerationTarget = {
 		types: () =>
 			data.mediaGeneration?.types?.() ?? acceptedGenerationTypes(accept()),
-		image: () => imageGenerationSource(),
-		setFile: async (file, meta) => {
-			setGetFile(file);
-			setGetRemovedCurrent(false);
-			setFocalPoint(null);
-			setFileProvenance(meta);
-			setCropHistory([]);
-			await data.mediaGeneration?.onSetFile?.(file, meta);
-		},
+		image: () =>
+			imageGenerationSource() ?? data.mediaGeneration?.initialImage?.() ?? null,
+		setFile: (file, meta) => setGeneratedFile(file, meta),
 		disabled: () =>
 			data.disabled === true || data.mediaGeneration?.disabled?.() === true,
 	};
@@ -239,7 +238,16 @@ const useSingleFileUpload = (data: UseSingleFileUploadProps) => {
 			};
 		},
 	);
-	const previewCurrentFile = createMemo(() => {
+	const getPreview = createMemo<SingleFileUploadProps["preview"]>(() => {
+		const file = getCropFile() ?? getFile();
+		if (file)
+			return {
+				name: file.name,
+				url: createFilePreviewUrl(file),
+				type: helpers.getMediaType(file.type),
+				status: "ready",
+			};
+		if (getRemovedCurrent()) return;
 		const currentFile = getCurrentFile();
 		if (!currentFile || !getCropRemoved() || !currentFile.originalUrl) {
 			return currentFile;
@@ -248,6 +256,7 @@ const useSingleFileUpload = (data: UseSingleFileUploadProps) => {
 		return {
 			...currentFile,
 			url: currentFile.originalPreviewUrl ?? currentFile.originalUrl,
+			fullUrl: currentFile.originalUrl,
 			focalPointUrl:
 				currentFile.originalFocalPointUrl ?? currentFile.originalUrl,
 			focalPoint: currentFile.originalFocalPoint,
@@ -327,23 +336,16 @@ const useSingleFileUpload = (data: UseSingleFileUploadProps) => {
 	return {
 		getFile,
 		setGetFile: setFile,
-		setGeneratedFile,
-		setCroppedFile: applyCrop,
 		getCropFile,
 		getCropState,
 		getCropRemoved,
-		removeCrop: () => {
-			setCropFile(null);
-			setCropState(undefined);
-			setCropRemoved(true);
-			setFocalPoint(getCurrentFile()?.originalFocalPoint ?? null);
-		},
 		getFileProvenance,
 		setFileProvenance,
 		getRemovedCurrent,
 		setGetRemovedCurrent,
 		getCurrentFile,
-		setCurrentFile: (file: SingleFileUploadProps["currentFile"]) => {
+		getPreview,
+		setCurrentFile: (file: SingleFileUploadProps["preview"]) => {
 			setCurrentFile(file);
 			setFocalPoint(file?.focalPoint ?? null);
 			setCropFile(null);
@@ -354,7 +356,7 @@ const useSingleFileUpload = (data: UseSingleFileUploadProps) => {
 		},
 		//* Refresh stored metadata while preserving pending edits.
 		updateCurrentFile: (
-			changes: Partial<NonNullable<SingleFileUploadProps["currentFile"]>>,
+			changes: Partial<NonNullable<SingleFileUploadProps["preview"]>>,
 		) => {
 			setCurrentFile((file) => (file ? { ...file, ...changes } : file));
 		},
@@ -364,6 +366,17 @@ const useSingleFileUpload = (data: UseSingleFileUploadProps) => {
 		getFileName,
 		getImageMeta,
 		getCropImageMeta,
+		getPendingCrop: async () => {
+			const file = getCropFile();
+			const state = getCropState();
+			if (!file || !state) return getCropRemoved() ? null : undefined;
+			return {
+				file,
+				state,
+				imageMeta: await getFileImageMeta(file),
+				focalPoint: getFocalPoint(),
+			};
+		},
 		getImageCrop: imageCrop,
 		openMediaGeneration: () => {
 			mediaGenerationAction()?.callbacks.open();
@@ -391,7 +404,7 @@ const useSingleFileUpload = (data: UseSingleFileUploadProps) => {
 				onApply={applyCrop}
 			/>
 		),
-		Render: () => (
+		Render: (props: { compact?: CompactImageUploadOptions }) => (
 			<>
 				<ImageCropEditorModal
 					state={{
@@ -401,32 +414,22 @@ const useSingleFileUpload = (data: UseSingleFileUploadProps) => {
 					source={cropEditorSource()}
 					onApply={applyCrop}
 				/>
-				<SingleFileUpload
+				<Dynamic
+					component={props.compact ? CompactImageUpload : SingleFileUpload}
+					{...props.compact}
 					state={{
 						value: getCropFile() ?? getFile(),
 						setValue: (file) => {
-							setGetFile(file);
-							setCropFile(null);
-							setCropState(undefined);
-							setCropRemoved(false);
-							setFileProvenance(undefined);
-							setCropHistory([]);
-							if (file) setFocalPoint(null);
+							setFile(file);
+							if (!file) setCropState(getCurrentFile()?.crop);
+							setFocalPoint(
+								file ? null : (getCurrentFile()?.focalPoint ?? null),
+							);
 						},
-						removedCurrent: getRemovedCurrent(),
-						setRemovedCurrent: (removed) => {
-							setGetRemovedCurrent(removed);
-							if (removed) {
-								setCropFile(null);
-								setCropState(undefined);
-								setCropRemoved(false);
-								setFocalPoint(null);
-								setFileProvenance(undefined);
-								setCropHistory([]);
-							}
-						},
+						hasCurrent: getCurrentFile() !== undefined,
+						setRemovedCurrent: setGetRemovedCurrent,
 					}}
-					currentFile={previewCurrentFile()}
+					preview={getPreview()}
 					focalPoint={{
 						value: getFocalPoint(),
 						setValue: setFocalPoint,

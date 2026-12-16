@@ -32,14 +32,17 @@ const hoursAgo = (hours: number) =>
 	new Date(Date.now() - hours * 60 * 60 * 1000).toISOString();
 
 /** The row the refresh finds, then reads again under its lock. */
-const row = (data: { status: string; storedAt: string } | undefined) => {
+const row = (
+	data: { status: string; storedAt: string; cropOf?: number } | undefined,
+) => {
 	mocks.selectSingle
 		.mockResolvedValueOnce({ error: undefined, data: { id: 1 } })
 		.mockResolvedValueOnce({
 			error: undefined,
 			data: data && {
 				id: 1,
-				parent_media_id: null,
+				parent_media_id: data.cropOf ?? null,
+				relation_type: data.cropOf ? "crop" : null,
 				status: data.status,
 				e_tag: null,
 				width: 1920,
@@ -149,6 +152,20 @@ describe("refreshing a stored file", () => {
 
 		expect((await refresh()).error?.status).toBe(503);
 		expect(mocks.updateSingle).not.toHaveBeenCalled();
+	});
+
+	test("refreshes the library image when its dark crop becomes ready", async () => {
+		row({ status: "processing", storedAt: hoursAgo(1), cropOf: 2 });
+		mocks.selectSingle.mockResolvedValueOnce({
+			error: undefined,
+			data: { parent_media_id: 3 },
+		});
+		meta("ready");
+		expect((await refresh()).data?.status).toBe("ready");
+		expect(mocks.notifyChange).toHaveBeenCalledWith(
+			expect.anything(),
+			expect.objectContaining({ ids: [1, 2, 3] }),
+		);
 	});
 
 	test("skips a file replaced while the refresh waited for its lock", async () => {

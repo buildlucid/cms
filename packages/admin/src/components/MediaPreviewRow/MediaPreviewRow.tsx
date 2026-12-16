@@ -22,6 +22,7 @@ import { useDocumentLocalization } from "@/hooks/useDocumentLocalization/useDocu
 import T from "@/translations";
 import helpers from "@/utils/helpers";
 import { mediaFileDetails } from "@/utils/media-file-details";
+import { previewMedia } from "@/utils/media-preview";
 
 interface MediaPreviewRowProps {
 	media: Media | ProfilePicture;
@@ -57,9 +58,9 @@ const MediaPreviewRow: Component<MediaPreviewRowProps> = (props) => {
 		"public" in props.media && props.media.public === false;
 	const preview = createMemo(() => ({
 		status: props.media.status ?? "ready",
-		url: props.media.url,
+		url: previewMedia(props.media).url,
 		type: props.media.type,
-		delivery: props.media.delivery,
+		delivery: previewMedia(props.media).delivery,
 		mimeType: props.media.meta.mimeType,
 		sources: props.media.type === "video" ? props.media.sources : undefined,
 		poster: props.media.type === "video" ? props.media.poster : undefined,

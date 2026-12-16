@@ -3,6 +3,7 @@ import { Permissions } from "../../../libs/permission/definitions.js";
 import hasAccess from "../../../libs/permission/has-access.js";
 import { MediaRepository } from "../../../libs/repositories/index.js";
 import type {
+	TransferFileSource,
 	TransferImportOutcome,
 	TransferImportProps,
 } from "../../../libs/transfer/types.js";
@@ -11,6 +12,7 @@ import {
 	getUploadLimit,
 	type MediaActor,
 } from "../../../utils/media/index.js";
+import { startTransaction } from "../../../utils/services/transactions/index.js";
 import type { ServiceFn } from "../../../utils/services/types.js";
 import resolveActorUser from "../../users/helpers/resolve-actor-user.js";
 import createMedia from "../create-single.js";
@@ -18,7 +20,7 @@ import type { MediaUploadFile } from "../helpers/upload-file.js";
 import uploadMedia from "../upload-single.js";
 import downloadTransferFile from "./helpers/download-transfer-file.js";
 import resolveTransferFolder from "./helpers/resolve-transfer-folder.js";
-import type { MediaEntry } from "./schema.js";
+import type { MediaEntry, MediaFile } from "./schema.js";
 
 /** Reuses matching library media or uploads a bundled or downloaded file. */
 const importMedia: ServiceFn<
@@ -36,10 +38,18 @@ const importMedia: ServiceFn<
 	const Media = new MediaRepository(context.db);
 	const heldRes = await Media.selectSingle({
 		select: ["id"],
-		where: [{ key: "uid", operator: "=", value: entry.uid }],
+		where: [
+			{
+				key: "uid",
+				operator: "in",
+				value: entry.darkVariant
+					? [entry.uid, entry.darkVariant.uid]
+					: [entry.uid],
+			},
+		],
 	});
 	if (heldRes.error) return heldRes;
-	if (heldRes.data) {
+	if (heldRes.data || entry.uid === entry.darkVariant?.uid) {
 		return {
 			error: {
 				status: 409,
@@ -65,33 +75,26 @@ const importMedia: ServiceFn<
 			data: undefined,
 		};
 	}
+	const dark = entry.darkVariant;
 	if (
-		entry.size > getUploadLimit(context.config, getMediaType(entry.mimeType))
+		dark &&
+		(entry.type !== "image" || getMediaType(dark.mimeType) !== "image")
 	) {
 		return {
 			error: {
-				status: 413,
-				message: copy("server:core.transfer.media.too.large"),
+				status: 400,
+				message: copy("server:core.media.dark.image.only"),
 			},
 			data: undefined,
 		};
 	}
 
-	//* checks trust the entry's bundled file, so files aren't read until they're imported
-	const file = props.dryRun ? undefined : await props.file();
-	const bundled = props.dryRun ? entry.file !== undefined : file !== undefined;
-	const downloadable =
-		entry.url !== null && context.runtimeContext?.fetchPublic !== undefined;
-	if (!bundled && !downloadable) {
-		return {
-			error: {
-				status: 422,
-				message: copy("server:core.transfer.media.file.missing"),
-			},
-			data: undefined,
-		};
-	}
-	if (props.dryRun) {
+	// Finish remote reads before opening a transaction for the pair.
+	const primary = await readFile(context, props, entry);
+	if (primary.error) return primary;
+	const variant = dark ? await readFile(context, props, dark) : undefined;
+	if (variant?.error) return variant;
+	if (!primary.data) {
 		return {
 			error: undefined,
 			data: { status: "created", id: null, warnings: [] },
@@ -101,7 +104,8 @@ const importMedia: ServiceFn<
 	const user = userRes.data;
 	const actor: MediaActor =
 		user.id === null ? { type: "internal" } : { type: "user", user };
-	const folderRes = await resolveTransferFolder(context, {
+	await using tx = await startTransaction(context);
+	const folderRes = await resolveTransferFolder(tx.context, {
 		path: entry.folder,
 		userId: user.id,
 	});
@@ -122,91 +126,131 @@ const importMedia: ServiceFn<
 				locales.some(({ code }) => code === item.localeCode),
 		);
 	};
-	const details = {
-		uid: entry.uid,
-		folderId: folderRes.data,
-		title: text("title"),
-		alt: text("alt"),
-		description: text("description"),
-		summary: text("summary"),
-		transcript: text("transcript"),
-		width: entry.meta.width ?? undefined,
-		height: entry.meta.height ?? undefined,
-		duration: entry.meta.duration,
-		focalPoint: entry.meta.focalPoint ?? undefined,
-		blurHash: entry.meta.blurHash ?? undefined,
-		averageColor: entry.meta.averageColor ?? undefined,
-		base64: entry.meta.base64,
-		isDark: entry.meta.isDark ?? undefined,
-		isLight: entry.meta.isLight ?? undefined,
-		actor,
-		userId: user.id,
-		agentRunId: props.actor.agentRunId,
+	const save = (
+		file: MediaFile,
+		source: TransferFileSource,
+		darkVariantId?: number,
+	) => {
+		const details = {
+			uid: file.uid,
+			actor,
+			userId: user.id,
+			agentRunId: props.actor.agentRunId,
+			width: file.meta.width ?? undefined,
+			height: file.meta.height ?? undefined,
+			duration: file.meta.duration,
+			focalPoint: file.meta.focalPoint ?? undefined,
+			blurHash: file.meta.blurHash ?? undefined,
+			averageColor: file.meta.averageColor ?? undefined,
+			base64: file.meta.base64,
+			isDark: file.meta.isDark ?? undefined,
+			isLight: file.meta.isLight ?? undefined,
+
+			...(file === entry
+				? {
+						folderId: folderRes.data,
+						title: text("title"),
+						alt: text("alt"),
+						description: text("description"),
+						summary: text("summary"),
+						transcript: text("transcript"),
+						darkVariantId,
+					}
+				: { allowedType: "image" as const }),
+		};
+		return source.type === "upload"
+			? createMedia(tx.context, {
+					...details,
+					key: source.key,
+					fileName: file.fileName,
+					origin: "human",
+					expectedSize: file.size,
+				})
+			: uploadMedia(tx.context, {
+					...details,
+					public: entry.public,
+					file: source.file,
+				});
 	};
 
-	if (file?.type === "upload") {
-		const createdRes = await createMedia(context, {
-			...details,
-			key: file.key,
-			fileName: entry.fileName,
-			origin: "human",
-			expectedSize: entry.size,
-		});
-		if (createdRes.error) return createdRes;
+	const image =
+		dark && variant?.data ? await save(dark, variant.data) : undefined;
+	if (image?.error) return image;
+	const created = await save(entry, primary.data, image?.data.id);
+	if (created.error) return created;
+	await tx.commit();
+	return {
+		error: undefined,
+		data: { status: "created", id: String(created.data.id), warnings: [] },
+	};
+};
 
+/** Checks both files on a dry run and only reads their bytes during import. */
+const readFile: ServiceFn<
+	[TransferImportProps<MediaEntry>, MediaFile],
+	TransferFileSource | null
+> = async (context, props, entry) => {
+	const maxBytes = getUploadLimit(context.config, getMediaType(entry.mimeType));
+	if (entry.size > maxBytes) {
 		return {
-			error: undefined,
-			data: {
-				status: "created",
-				id: String(createdRes.data.id),
-				warnings: [],
+			error: {
+				status: 413,
+				message: copy("server:core.transfer.media.too.large"),
 			},
+			data: undefined,
 		};
 	}
+	const source = props.dryRun
+		? undefined
+		: entry === props.entry
+			? await props.file()
+			: entry.file
+				? await props.file(entry.file)
+				: undefined;
+	const bundled = props.dryRun
+		? entry.file !== undefined
+		: source !== undefined;
+	const downloadable =
+		entry.url !== null && context.runtimeContext?.fetchPublic !== undefined;
+	if (!bundled && !downloadable) {
+		return {
+			error: {
+				status: 422,
+				message: copy("server:core.transfer.media.file.missing"),
+			},
+			data: undefined,
+		};
+	}
+	if (props.dryRun || source?.type === "upload")
+		return { error: undefined, data: source ?? null };
 
-	//* bundled files keep the name they were exported with, whatever the reader calls them
-	const body = file?.file;
-	let upload: MediaUploadFile | undefined =
-		body instanceof File
-			? new File([body], entry.fileName, {
-					type: body.type || entry.mimeType,
-				})
-			: body
-				? {
+	// Keep the exported name even when the reader supplies a different one.
+	let file: MediaUploadFile;
+	if (source) {
+		const body = source.file;
+		file =
+			body instanceof File
+				? new File([body], entry.fileName, {
+						type: body.type || entry.mimeType,
+					})
+				: {
 						...body,
 						fileName: entry.fileName,
 						mimeType: body.mimeType ?? entry.mimeType,
-					}
-				: undefined;
-	if (!upload) {
-		const downloadRes = await downloadTransferFile(context, {
+					};
+	} else {
+		const download = await downloadTransferFile(context, {
 			url: entry.url ?? "",
-			maxBytes: getUploadLimit(context.config, getMediaType(entry.mimeType)),
+			maxBytes,
 		});
-		if (downloadRes.error) return downloadRes;
-
-		upload = {
+		if (download.error) return download;
+		file = {
 			fileName: entry.fileName,
 			mimeType: entry.mimeType,
-			body: downloadRes.data,
+			body: download.data,
 		};
 	}
-
-	const uploadedRes = await uploadMedia(context, {
-		...details,
-		public: entry.public,
-		file: upload,
-	});
-	if (uploadedRes.error) return uploadedRes;
-
-	return {
-		error: undefined,
-		data: {
-			status: "created",
-			id: String(uploadedRes.data.id),
-			warnings: [],
-		},
-	};
+	return { error: undefined, data: { type: "body", file } };
 };
 
 export default importMedia;

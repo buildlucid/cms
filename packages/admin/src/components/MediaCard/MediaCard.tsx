@@ -3,6 +3,7 @@ import classNames from "classnames";
 import {
 	TbOutlineCopy,
 	TbOutlineCheck,
+	TbOutlineMoon,
 	TbOutlineSettings,
 	TbOutlineUserShield,
 } from "solid-icons/tb";
@@ -187,14 +188,22 @@ const MediaCard: Component<MediaCardProps> = (props) => {
 						</span>
 					)}
 				</Show>
-				<Show when={props.media.type === "image" && props.media.meta.hdr}>
-					<span
-						class="absolute end-2 bottom-2 z-30 rounded-sm border border-border bg-card px-1.5 py-0.5 text-2xs font-medium text-subtitle shadow-raised"
-						title={T()("media.hdr.description")}
-					>
-						HDR
-					</span>
-				</Show>
+				<div class="absolute end-2 bottom-2 z-30 flex items-center gap-1">
+					<Show when={props.media.type === "image" && props.media.darkVariant}>
+						<span class="flex size-6 items-center justify-center rounded-full border border-border bg-card text-icon shadow-raised">
+							<TbOutlineMoon size={13} aria-hidden="true" />
+							<span class="sr-only">{T()("media.dark.available")}</span>
+						</span>
+					</Show>
+					<Show when={props.media.type === "image" && props.media.meta.hdr}>
+						<span
+							class="rounded-sm border border-border bg-card px-1.5 py-0.5 text-2xs font-medium text-subtitle shadow-raised"
+							title={T()("media.hdr.description")}
+						>
+							HDR
+						</span>
+					</Show>
+				</div>
 				<MediaThumbnail
 					media={props.media}
 					title={displayTitle()}

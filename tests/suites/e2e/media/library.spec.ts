@@ -61,6 +61,7 @@ test.describe("the media library", () => {
 		await page.goto("/admin/media");
 		const create = page.getByRole("button", { name: "Create" });
 		await create.press("Enter");
+		await expect(page.getByRole("menuitem").first()).toBeFocused();
 		await page.getByRole("menuitem", { name: "Upload media" }).press("Enter");
 		const upload = page.getByRole("dialog", { name: "Upload media" });
 		const choose = upload.getByRole("button", { name: "Choose file" });
@@ -116,6 +117,178 @@ test.describe("the media library", () => {
 		expect(media.meta.fileSize).toBe(replacement.bytes.byteLength);
 		expect(JSON.stringify(media)).toContain("A gray square");
 		await expectPreviewLoaded(page, title);
+	});
+
+	test("edits a poster while keeping the video in view", async ({
+		page,
+		lucid,
+	}) => {
+		const admin = await lucid.admin();
+		const title = uniqueName("Film");
+		const id = await uploadMedia(admin, { title, file: files.mp4() });
+		await page.emulateMedia({ colorScheme: "dark" });
+		await page.goto("/admin/media");
+		await page.getByRole("button", { name: title, exact: true }).click();
+		const edit = page.getByRole("dialog", { name: "Update media" });
+		await edit.getByRole("tab", { name: "Poster", exact: true }).click();
+		const row = edit.getByRole("group", { name: "Poster", exact: true });
+		await expect(row.getByText("No poster", { exact: true })).toBeVisible();
+		const choose = page.waitForEvent("filechooser");
+		await row.getByText("Choose file", { exact: true }).click();
+		const poster = files.png({ width: 160, height: 120, shade: 92 });
+		await (await choose).setFiles(asPickedFile(poster));
+		await expect(row.getByText(poster.name, { exact: true })).toBeVisible();
+		await expect(edit.locator("video")).toBeVisible();
+		await row
+			.getByRole("button", { name: `Show options for ${poster.name}` })
+			.click();
+		await page.getByRole("menuitem", { name: "Focal point" }).click();
+		const focal = page.getByRole("dialog", { name: "Focal point" });
+		await focal
+			.getByRole("spinbutton", { name: "Horizontal position (%)" })
+			.fill("25");
+		await page.keyboard.press("Tab");
+		await focal.getByRole("button", { name: "Save", exact: true }).click();
+		await expect(focal).toBeHidden();
+		await page.setViewportSize({ width: 375, height: 812 });
+		await expect(
+			row.getByText("Replace file", { exact: true }),
+		).toBeInViewport();
+		await edit
+			.getByRole("textbox", { name: "Poster alt" })
+			.fill("A bright kite");
+		await edit.getByRole("button", { name: "Update", exact: true }).click();
+		await expect(edit).toBeHidden();
+		expect(await getMedia(admin, id)).toMatchObject({
+			poster: {
+				fileName: poster.name,
+				alt: "A bright kite",
+				meta: { focalPoint: { x: 0.25 } },
+			},
+		});
+	});
+
+	test("uploads a pair and replaces only the dark image", async ({
+		page,
+		lucid,
+	}) => {
+		const admin = await lucid.admin();
+		const title = uniqueName("Logo");
+		await page.goto("/admin/media");
+		await page.getByRole("button", { name: "Create" }).click();
+		await page.getByRole("menuitem", { name: "Upload media" }).click();
+		const upload = page.getByRole("dialog", { name: "Upload media" });
+		const input = upload.locator('input[type="file"]');
+		await input.setInputFiles(
+			asPickedFile(files.png({ width: 120, height: 60 })),
+		);
+		await upload.getByRole("textbox", { name: "Name" }).fill(title);
+		await upload.getByRole("tab", { name: "Dark mode" }).click();
+		await input.setInputFiles(
+			asPickedFile(files.png({ width: 80, height: 40, shade: 8 })),
+		);
+		const saves: string[] = [];
+		page.on("request", (request) => {
+			const path = new URL(request.url()).pathname;
+			if (
+				["POST", "PATCH"].includes(request.method()) &&
+				/^\/api\/v1\/media(?:\/\d+)?$/.test(path)
+			)
+				saves.push(path);
+		});
+		const saved = page.waitForResponse(
+			(response) =>
+				response.request().method() === "POST" &&
+				new URL(response.url()).pathname === "/api/v1/media",
+		);
+		await upload.getByRole("button", { name: "Upload", exact: true }).click();
+		const { data }: { data: { id: number } } = await (await saved).json();
+		await expect(upload).toBeHidden();
+		const original = await getMedia(admin, data.id);
+		expect(original).toMatchObject({
+			meta: { width: 120 },
+			darkVariant: { meta: { width: 80 } },
+		});
+
+		await page.getByRole("button", { name: title, exact: true }).click();
+		const edit = page.getByRole("dialog", { name: "Update media" });
+		await edit.getByRole("tab", { name: "Dark mode" }).click();
+		const picker = page.waitForEvent("filechooser");
+		await edit.getByText("Replace file", { exact: true }).click();
+		const replacement = files.png({ width: 40, height: 20, shade: 20 });
+		await (await picker).setFiles(asPickedFile(replacement));
+		await edit.getByRole("button", { name: "Update", exact: true }).click();
+		await expect(edit).toBeHidden();
+		expect(saves).toEqual(["/api/v1/media", `/api/v1/media/${data.id}`]);
+		expect(await getMedia(admin, data.id)).toMatchObject({
+			key: original.key,
+			darkVariant: { meta: { width: 40 } },
+		});
+	});
+
+	test("compares a dark variant, previews it in dark mode and removes it", async ({
+		page,
+		lucid,
+	}) => {
+		const admin = await lucid.admin();
+		const title = uniqueName("Map");
+		const id = await uploadMedia(admin, {
+			title,
+			file: files.png({ width: 160, height: 120 }),
+		});
+		await page.emulateMedia({ colorScheme: "dark" });
+		await page.goto("/admin/media");
+		const open = page.getByRole("button", { name: title, exact: true });
+		const edit = page.getByRole("dialog", { name: "Update media" });
+		const tab = edit.getByRole("tab", { name: "Dark mode" });
+		const save = edit.getByRole("button", { name: "Update", exact: true });
+		await open.click();
+		await tab.click();
+		await edit
+			.locator('input[type="file"]')
+			.setInputFiles(
+				asPickedFile(files.png({ width: 80, height: 60, shade: 12 })),
+			);
+		const image = edit.getByRole("img", { name: "image.png", exact: true });
+		const thumbnail = edit
+			.getByRole("group", { name: "Dark mode", exact: true })
+			.locator("img");
+		await expect(image).toHaveAttribute("src", /\/cdn\//);
+		await expect(thumbnail).toHaveAttribute("src", /^blob:/);
+		await edit.getByRole("tab", { name: "Dark", exact: true }).click();
+		await expect(image).toHaveAttribute("src", /^blob:/);
+		await edit.getByRole("tab", { name: "Light", exact: true }).click();
+		await expect(image).toHaveAttribute("src", /\/cdn\//);
+		await expect(thumbnail).toHaveAttribute("src", /^blob:/);
+		await save.click();
+		await expect(edit).toBeHidden();
+		const media = await getMedia(admin, id);
+		if (media.type !== "image" || !media.darkVariant)
+			throw new Error("Missing variant");
+		const preview = cardOf(page, title).getByRole("img", { name: title });
+		await expect(preview).toHaveAttribute(
+			"src",
+			new RegExp(new URL(media.darkVariant.url).pathname),
+		);
+		await page.emulateMedia({ colorScheme: "light" });
+		await expect(preview).toHaveAttribute(
+			"src",
+			new RegExp(new URL(media.url).pathname),
+		);
+		await open.click();
+		await tab.click();
+		const options = edit.getByRole("button", { name: /Show options for/ });
+		const remove = page.getByRole("menuitem", { name: "Remove", exact: true });
+		await options.click();
+		await remove.click();
+		await expect(thumbnail).toHaveCount(0);
+		await edit.getByRole("button", { name: "Undo", exact: true }).click();
+		await expect(thumbnail).toHaveAttribute("src", /\/cdn\//);
+		await options.click();
+		await remove.click();
+		await save.click();
+		await expect(edit).toBeHidden();
+		expect(await getMedia(admin, id)).toMatchObject({ darkVariant: null });
 	});
 
 	test("sizes a square crop from the keyboard and saves the cropped image", async ({

@@ -1,6 +1,6 @@
 import type { Generated } from "kysely";
 import z from "zod";
-import type { MediaPosterPropsT } from "../../formatters/media.js";
+import type { MediaFileProps } from "../../formatters/media.js";
 import type {
 	BooleanInt,
 	TimestampImmutable,
@@ -71,7 +71,7 @@ export const oauthClientsTable = defineCoreTable(
 					.optional(),
 			},
 			logo: {
-				schema: z.array(z.custom<MediaPosterPropsT>()).optional(),
+				schema: z.array(z.custom<MediaFileProps>()).optional(),
 			},
 		},
 	}),

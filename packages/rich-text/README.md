@@ -114,7 +114,7 @@ const htmlWithReferences = generateHtml(document.fields.body, {
 
 - Document links retain their document identity and receive the current URL as a response-only `href`. Missing links render as plain text.
 - Document nodes store only their collection and document IDs. When `document` is supplied, the renderer receives either that source document for a self-reference or the matching item from `refs.documents`. They render nothing unless `renderers.document` or `renderers.fallback` is supplied.
-- Media nodes retain their media ID and receive compact response-only render data. Images render as responsive `<picture>` markup; files render as links.
+- Media nodes retain their media ID and receive compact response-only render data. Images render as `<picture>` with a `prefers-color-scheme: dark` source when a dark variant is ready. Files render as links.
 - Variable nodes retain their document and field identity and receive the current scalar value.
 - Embedded-brick nodes store a stable brick ref. When `document` is supplied, `renderers.brick` receives the matching item from `document.bricks`.
 - Mention nodes store a user ID and the label shown when they were written. They render as `<span data-lucid-mention>@label</span>`. Lucid only accepts them in release comments.

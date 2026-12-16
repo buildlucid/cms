@@ -6,7 +6,7 @@ import handleServiceResult from "../../../../utils/services/handle-service-resul
 import { copy } from "../../../i18n/index.js";
 import { Permissions } from "../../../permission/definitions.js";
 import authenticate from "../../middleware/authenticate.js";
-import permissions from "../../middleware/permissions.js";
+import permissions, { permissionCheck } from "../../middleware/permissions.js";
 import validateCsrf from "../../middleware/validate-csrf.js";
 import validate from "../../middleware/validate.js";
 import openApi from "../../openapi/index.js";
@@ -37,6 +37,8 @@ const updateSingleController = factory.createHandlers(
 	async (c) => {
 		const { id } = c.req.valid("param");
 		const body = c.req.valid("json");
+		if (body.ownedImage && !("id" in body.ownedImage))
+			permissionCheck(c, Permissions.MediaCreate);
 		const context = createServiceContext(c);
 
 		const updateMedia = await handleServiceResult(
@@ -61,7 +63,9 @@ const updateSingleController = factory.createHandlers(
 				isDark: body.isDark,
 				isLight: body.isLight,
 				isDeleted: body.isDeleted,
+				ownedImage: body.ownedImage,
 				posterId: body.posterId,
+				darkVariantId: body.darkVariantId,
 				crop: body.crop,
 				origin: body.origin,
 				aiGenerationRequestId: body.aiGenerationRequestId,

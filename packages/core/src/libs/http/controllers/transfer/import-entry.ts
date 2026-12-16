@@ -35,7 +35,7 @@ const importEntryController = factory.createHandlers(
 	async (c) => {
 		const body = c.req.valid("json");
 		const context = createServiceContext(c);
-		const upload = body.upload;
+		const attachments = new Map(Object.entries(body.attachments ?? {}));
 
 		//* entries save in their own transactions, so a file downloaded from the source site holds none open
 		const resultRes = await handleServiceResult(
@@ -47,9 +47,10 @@ const importEntryController = factory.createHandlers(
 				mode: body.mode,
 				pending: body.pending,
 				final: body.final,
-				file: upload
-					? async () => ({ type: "upload", key: upload.key })
-					: undefined,
+				file: async (path) => {
+					const key = path ? attachments.get(path) : body.upload?.key;
+					return key ? { type: "upload", key } : undefined;
+				},
 				dryRun: false,
 			}),
 			{

@@ -4,6 +4,7 @@
 
 ### Features:
 
+- Images with a dark mode variant now follow the visitor’s color scheme.
 - Videos now list their playback sources, such as an HLS playlist, before the original file.
 - Added `isAllowedLinkHref`, which checks a link URL against the rules the editor and renderer use.
 

@@ -233,7 +233,7 @@ test("turning off chat rename keeps the provisional title and refuses generated 
 	}
 });
 
-const dueRoutine = async (conversationMode: "new" | "reuse" = "new") => {
+const createTestRoutine = async (conversationMode: "new" | "reuse" = "new") => {
 	const routine = await createRoutine(context, {
 		conversationMode,
 		agentKey: testAgent.key,
@@ -245,11 +245,16 @@ const dueRoutine = async (conversationMode: "new" | "reuse" = "new") => {
 		enabled: true,
 	});
 	if (routine.error) throw new Error(JSON.stringify(routine.error));
+	return routine.data;
+};
+
+const dueRoutine = async () => {
+	const routine = await createTestRoutine();
 	await Routines.updateSingle({
-		where: [{ key: "id", operator: "=", value: routine.data.id }],
+		where: [{ key: "id", operator: "=", value: routine.id }],
 		data: { next_run_at: new Date(Date.now() - 60_000).toISOString() },
 	});
-	return routine.data;
+	return routine;
 };
 const routineRuns = async (routineId: string) =>
 	(
@@ -356,11 +361,19 @@ describe("routine chat reuse", () => {
 			updatedAt: new Date().toISOString(),
 		});
 	};
-	test("reuses history, adopts the latest chat when switched, and starts fresh when switched back", async () => {
-		const routine = await dueRoutine();
+	test("reuses history, adopts the latest chat when switched, and starts fresh when switched back", async ({
+		onTestFinished,
+	}) => {
+		const routine = await createTestRoutine();
+		// Give each chat a distinct creation time so the latest one never depends on UUID order.
+		vi.useFakeTimers({ toFake: ["Date"] });
+		onTestFinished(() => {
+			vi.useRealTimers();
+		});
 		const first = await runRoutine(context, { id: routine.id, userId });
 		if (first.error) throw first.error;
 		await finishOccurrence(first.data.runId, first.data.conversationId);
+		vi.setSystemTime(Date.now() + 1000);
 		const second = await runRoutine(context, { id: routine.id, userId });
 		if (second.error) throw second.error;
 		expect(second.data.conversationId).not.toBe(first.data.conversationId);
@@ -394,7 +407,7 @@ describe("routine chat reuse", () => {
 		).toContain("Previous result");
 	});
 	test("repeats instructions only when they changed or were compacted away", async () => {
-		const routine = await dueRoutine("reuse");
+		const routine = await createTestRoutine("reuse");
 		//* each run finishes when the next one starts, so the last stays active like the other tests
 		let previous: { runId: string; conversationId: string } | undefined;
 		const requestText = async () => {
@@ -444,7 +457,7 @@ describe("routine chat reuse", () => {
 	});
 
 	test("continues from the saved compaction in a reused chat", async () => {
-		const routine = await dueRoutine("reuse");
+		const routine = await createTestRoutine("reuse");
 		const first = await runRoutine(context, { id: routine.id, userId });
 		if (first.error) throw first.error;
 		await finishOccurrence(first.data.runId, first.data.conversationId);
@@ -475,7 +488,7 @@ describe("routine chat reuse", () => {
 	});
 
 	test("creates a target on the first run, and replaces a deleted target", async () => {
-		const routine = await dueRoutine("reuse");
+		const routine = await createTestRoutine("reuse");
 		expect(routine.conversationId).toBeNull();
 		const first = await runRoutine(context, { id: routine.id, userId });
 		if (first.error) throw first.error;
@@ -497,7 +510,7 @@ describe("routine chat reuse", () => {
 		).toBe(second.data.conversationId);
 	});
 	test("refuses an active target chat without creating another chat, and carries on in a paused one", async () => {
-		const routine = await dueRoutine("reuse");
+		const routine = await createTestRoutine("reuse");
 		const first = await runRoutine(context, { id: routine.id, userId });
 		if (first.error) throw first.error;
 		await finishOccurrence(first.data.runId, first.data.conversationId);

@@ -30,22 +30,22 @@ export default class MediaShareLinksRepository extends StaticRepository<"lucid_m
 								this.dbAdapter.getDefault("boolean", "false"),
 							),
 					)
-					.leftJoin("lucid_media as poster", (join) =>
+					.leftJoin("lucid_media as owned_image", (join) =>
 						join
-							.onRef("poster.parent_media_id", "=", "lucid_media.id")
-							.on("poster.relation_type", "=", "poster")
+							.onRef("owned_image.parent_media_id", "=", "lucid_media.id")
+							.on("owned_image.relation_type", "in", ["poster", "dark"])
 							.on(
-								"poster.is_deleted",
+								"owned_image.is_deleted",
 								"=",
 								this.dbAdapter.getDefault("boolean", "false"),
 							),
 					)
-					.leftJoin("lucid_media as poster_crop", (join) =>
+					.leftJoin("lucid_media as owned_crop", (join) =>
 						join
-							.onRef("poster_crop.parent_media_id", "=", "poster.id")
-							.on("poster_crop.relation_type", "=", "crop")
+							.onRef("owned_crop.parent_media_id", "=", "owned_image.id")
+							.on("owned_crop.relation_type", "=", "crop")
 							.on(
-								"poster_crop.is_deleted",
+								"owned_crop.is_deleted",
 								"=",
 								this.dbAdapter.getDefault("boolean", "false"),
 							),
@@ -104,15 +104,19 @@ export default class MediaShareLinksRepository extends StaticRepository<"lucid_m
 						>`COALESCE(active_crop.focal_y, lucid_media.focal_y)`.as(
 							"media_focal_y",
 						),
-						sql<string | null>`COALESCE(poster_crop.key, poster.key)`.as(
-							"media_poster_key",
+						sql<string | null>`COALESCE(owned_crop.key, owned_image.key)`.as(
+							"media_image_key",
 						),
 						sql<
 							string | null
-						>`COALESCE(poster_crop.storage_adapter_key, poster.storage_adapter_key)`.as(
-							"media_poster_storage_adapter_key",
+						>`COALESCE(owned_crop.storage_adapter_key, owned_image.storage_adapter_key)`.as(
+							"media_image_storage_adapter_key",
 						),
-						"poster.type as media_poster_type",
+						sql<
+							string | null
+						>`CASE WHEN COALESCE(owned_crop.status, owned_image.status) = 'ready' THEN owned_image.relation_type END`.as(
+							"media_image_relation",
+						),
 					])
 					.where("lucid_media_share_links.token", "=", props.token)
 					.limit(1);
@@ -152,9 +156,9 @@ export default class MediaShareLinksRepository extends StaticRepository<"lucid_m
 				"media_duration",
 				"media_focal_x",
 				"media_focal_y",
-				"media_poster_key",
-				"media_poster_storage_adapter_key",
-				"media_poster_type",
+				"media_image_key",
+				"media_image_storage_adapter_key",
+				"media_image_relation",
 			],
 		});
 	}

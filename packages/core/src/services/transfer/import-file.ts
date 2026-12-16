@@ -54,13 +54,13 @@ const importFile: ServiceFn<
 			entry: item.entry,
 			mode,
 			pending: Array.from(pending, ({ resource, uid }) => ({ resource, uid })),
-			file:
-				path && files
-					? async () => {
-							const body = await files(path);
-							return body ? { type: "body", file: body } : undefined;
-						}
-					: undefined,
+			file: files
+				? async (requested = path) => {
+						if (!requested) return undefined;
+						const body = await files(requested);
+						return body ? { type: "body", file: body } : undefined;
+					}
+				: undefined,
 			final,
 			dryRun: false,
 		});

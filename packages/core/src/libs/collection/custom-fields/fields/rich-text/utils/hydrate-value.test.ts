@@ -88,6 +88,11 @@ const context = {
 				alt: { en: "A photo", fr: "Une photographie" },
 				key: "photo.jpg",
 				url: "/photo.jpg",
+				darkVariant: {
+					url: "/night.jpg",
+					status: "ready",
+					meta: { mimeType: "image/jpeg", width: 900, height: 600 },
+				},
 				fileName: "photo.jpg",
 				meta: {
 					mimeType: "image/jpeg",
@@ -154,6 +159,12 @@ describe("rich-text response hydration", () => {
 				media: {
 					type: "image",
 					src: "/photo.jpg",
+					darkVariant: {
+						src: "/night.jpg",
+						width: 900,
+						height: 600,
+						mimeType: "image/jpeg",
+					},
 					alt: "Une photographie",
 					base64: "data:image/jpeg;base64,preview",
 				},
@@ -166,6 +177,23 @@ describe("rich-text response hydration", () => {
 				collectionKey: "pages",
 				documentId: 7,
 			},
+		});
+	});
+
+	test("keeps the light image while the dark source is processing", () => {
+		const hydrated = hydrateRichTextValue(value, {
+			...context,
+			refs: {
+				...context.refs,
+				media: context.refs.media.map((image) => ({
+					...image,
+					darkVariant: { ...image.darkVariant, status: "processing" },
+				})),
+			},
+		});
+		expect(hydrated.content?.[1]?.attrs?.media).toMatchObject({
+			src: "/photo.jpg",
+			darkVariant: null,
 		});
 	});
 

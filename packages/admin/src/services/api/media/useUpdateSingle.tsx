@@ -1,6 +1,7 @@
 import type {
 	Media,
 	MediaCropInput,
+	MediaOwnedImageInput,
 	MediaImageMeta,
 	ResponseBody,
 } from "@types";
@@ -48,7 +49,9 @@ interface Params {
 		isLight?: boolean | null;
 		isDeleted?: boolean | null;
 		public?: boolean;
+		ownedImage?: MediaOwnedImageInput;
 		posterId?: number | null;
+		darkVariantId?: number | null;
 		crop?: MediaCropInput | null;
 	};
 }

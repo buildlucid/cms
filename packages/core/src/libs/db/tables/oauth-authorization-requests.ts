@@ -1,6 +1,6 @@
 import type { Generated } from "kysely";
 import z from "zod";
-import type { MediaPosterPropsT } from "../../formatters/media.js";
+import type { MediaFileProps } from "../../formatters/media.js";
 import type { TimestampImmutable, TimestampMutable } from "../types.js";
 import defineCoreTable from "./define-core-table.js";
 
@@ -68,7 +68,7 @@ export const oauthAuthorizationRequestsTable = defineCoreTable(
 		},
 		results: {
 			client_logo: {
-				schema: z.array(z.custom<MediaPosterPropsT>()).optional(),
+				schema: z.array(z.custom<MediaFileProps>()).optional(),
 			},
 		},
 	}),

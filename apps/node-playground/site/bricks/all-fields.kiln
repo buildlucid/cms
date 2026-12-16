@@ -84,7 +84,12 @@
 				{% for media in fields.media %}
 					<figure>
 						{% if media.type == "image" %}
-							<img {{ attrs({ src: media.url, alt: media.alt, loading: "lazy" }) }}>
+							<picture>
+								{% if media.darkVariant?.status == "ready" %}
+									<source media="(prefers-color-scheme: dark)" {{ attrs({ srcset: media.darkVariant.url }) }}>
+								{% endif %}
+								<img {{ attrs({ src: media.url, alt: media.alt, loading: "lazy" }) }}>
+							</picture>
 						{% endif %}
 						<figcaption>{{ media.title ?: media.key }}</figcaption>
 					</figure>

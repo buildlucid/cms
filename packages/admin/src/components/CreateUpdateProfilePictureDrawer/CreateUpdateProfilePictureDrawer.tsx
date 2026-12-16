@@ -135,13 +135,11 @@ const CreateUpdateProfilePictureDrawer: Component<
 	const updateData = createMemo(() => {
 		const { changed, data } = helpers.updateData(
 			{
-				key: undefined,
 				title: hydrateTranslations(profilePictureMedia()?.title),
 				alt: hydrateTranslations(profilePictureMedia()?.alt),
 				focalPoint: profilePictureMedia()?.meta.focalPoint ?? null,
 			},
 			{
-				key: createMedia.state.key(),
 				title: createMedia.state.title(),
 				alt: createMedia.state.alt(),
 				focalPoint: MediaFile.getFocalPoint(),
@@ -349,6 +347,7 @@ const CreateUpdateProfilePictureDrawer: Component<
 			MediaFile.setCurrentFile({
 				name: file.fileName ?? file.key,
 				url: mediaUrl(file, "thumbnail-medium"),
+				fullUrl: file.url,
 				focalPointUrl: mediaUrl(file, "thumbnail-large"),
 				originalUrl: source.source.url,
 				originalPreviewUrl: source.crop

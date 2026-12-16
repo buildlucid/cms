@@ -1,5 +1,9 @@
 import * as z from "zod";
-import type { MediaHdr, MediaType } from "../types/response.js";
+import type {
+	MediaHdr,
+	MediaOwnedImageInput,
+	MediaType,
+} from "../types/response.js";
 import type { ControllerSchema } from "../types/schema.js";
 import mediaAdapterDataSchema from "../utils/media/adapter-data.js";
 import { queryFormatted, queryString } from "./helpers/querystring.js";
@@ -325,7 +329,7 @@ export const mediaImagePreviewResponseSchema = z.discriminatedUnion(
 	],
 );
 
-const mediaPosterResponseShape = {
+const ownedImageShape = {
 	id: z.number().meta({ description: "Media ID", example: 2 }),
 	type: z.literal("image"),
 	status: mediaStatusSchema,
@@ -333,16 +337,22 @@ const mediaPosterResponseShape = {
 		description: "The provenance origin of the media item",
 		example: "human",
 	}),
-	alt: mediaTranslationsResponseSchema,
 };
+
+const mediaDarkVariantSchema = z.discriminatedUnion("sourceType", [
+	z.object({ ...ownedImageShape, ...mediaImageOriginalResponseShape }),
+	z.object({ ...ownedImageShape, ...mediaImageCropResponseShape }),
+]);
 
 const mediaPosterResponseSchema = z.discriminatedUnion("sourceType", [
 	z.object({
-		...mediaPosterResponseShape,
+		...ownedImageShape,
+		alt: mediaTranslationsResponseSchema,
 		...mediaImageOriginalResponseShape,
 	}),
 	z.object({
-		...mediaPosterResponseShape,
+		...ownedImageShape,
+		alt: mediaTranslationsResponseSchema,
 		...mediaImageCropResponseShape,
 	}),
 ]);
@@ -422,6 +432,7 @@ const createMediaResponseSchemas = <TAdminShape extends z.ZodRawShape>(
 		type: z.literal("image"),
 		...mediaBaseResponseShape,
 		alt: mediaTranslationsResponseSchema,
+		darkVariant: mediaDarkVariantSchema.nullable(),
 		...stateShape,
 	};
 	const audioShape = {
@@ -652,7 +663,7 @@ const mediaAdminGetMultipleQueryFormattedSchema =
 		sort: mediaSortSchema([...mediaSortKeys, "deletedBy", "deletedAt"]),
 	});
 
-export const createMediaSchema = z.object({
+const createMediaFields = z.object({
 	crop: mediaCropInputSchema.optional(),
 	key: z.string().trim().meta({
 		description: "The media key",
@@ -814,6 +825,13 @@ export const createMediaSchema = z.object({
 			example: true,
 		})
 		.optional(),
+	darkVariantId: z
+		.number()
+		.int()
+		.positive()
+		.nullable()
+		.optional()
+		.meta({ description: "Dark mode image ID. Set to null to remove it." }),
 	posterId: z
 		.number()
 		.nullable()
@@ -832,7 +850,49 @@ export const createMediaSchema = z.object({
 		.optional(),
 });
 
-export const updateMediaSchema = z.object({
+// Only file and image details belong to the attachment. Its parent controls access.
+const ownedImageUpload = createMediaFields
+	.pick({
+		key: true,
+		fileName: true,
+		aiGenerationRequestId: true,
+		alt: true,
+		width: true,
+		height: true,
+		blurHash: true,
+		averageColor: true,
+		base64: true,
+		isDark: true,
+		isLight: true,
+	})
+	.extend({
+		origin: mediaOriginSchema.optional(),
+		focalPoint: focalPointSchema.nullable().optional(),
+		crop: mediaCropInputSchema.nullable().optional(),
+	})
+	.strict();
+
+const ownedImageSchema = z.union([
+	ownedImageUpload,
+	ownedImageUpload.partial().extend({ id: z.number().int().positive() }),
+]) satisfies z.ZodType<MediaOwnedImageInput>;
+
+const oneImageSource = (data: {
+	ownedImage?: MediaOwnedImageInput;
+	posterId?: number | null;
+	darkVariantId?: number | null;
+}) =>
+	!data.ownedImage ||
+	(data.posterId === undefined && data.darkVariantId === undefined);
+
+export const createMediaSchema = createMediaFields
+	.extend({
+		ownedImage: ownedImageUpload.optional(),
+	})
+	.refine(oneImageSource, { path: ["ownedImage"] });
+
+const updateMediaFields = z.object({
+	ownedImage: ownedImageSchema.optional(),
 	crop: mediaCropInputSchema.nullable().optional(),
 	key: z
 		.string()
@@ -1022,6 +1082,13 @@ export const updateMediaSchema = z.object({
 			example: true,
 		})
 		.optional(),
+	darkVariantId: z
+		.number()
+		.int()
+		.positive()
+		.nullable()
+		.optional()
+		.meta({ description: "Dark mode image ID. Set to null to remove it." }),
 	posterId: z
 		.number()
 		.nullable()
@@ -1030,6 +1097,10 @@ export const updateMediaSchema = z.object({
 			example: 1,
 		})
 		.optional(),
+});
+
+export const updateMediaSchema = updateMediaFields.refine(oneImageSource, {
+	path: ["ownedImage"],
 });
 
 export const controllerSchemas = {

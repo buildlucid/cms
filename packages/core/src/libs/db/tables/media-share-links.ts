@@ -98,13 +98,13 @@ export const mediaShareLinksTable = defineCoreTable(
 			media_focal_y: {
 				schema: z.number().nullable().optional(),
 			},
-			media_poster_key: {
+			media_image_key: {
 				schema: z.string().nullable().optional(),
 			},
-			media_poster_storage_adapter_key: {
+			media_image_storage_adapter_key: {
 				schema: z.string().nullable().optional(),
 			},
-			media_poster_type: {
+			media_image_relation: {
 				schema: z.string().nullable().optional(),
 			},
 		},

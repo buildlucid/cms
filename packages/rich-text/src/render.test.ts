@@ -159,6 +159,33 @@ describe("generateHtml", () => {
 		);
 	});
 
+	test("uses the dark source with its own dimensions and a single accessible fallback", () => {
+		const render = (src: string) =>
+			generateHtml({
+				type: "doc",
+				content: [
+					{
+						type: "lucidMedia",
+						attrs: {
+							mediaId: 1,
+							media: {
+								type: "image",
+								src: "/light.jpg",
+								alt: "Map",
+								width: 1200,
+								height: 800,
+								darkVariant: { src, width: 900, height: 600 },
+							},
+						},
+					},
+				],
+			});
+		expect(render("/dark.jpg?w=900&h=600")).toContain(
+			'<source media="(prefers-color-scheme: dark)" srcset="/dark.jpg?w=900&amp;h=600" width="900" height="600"><img data-lucid-rich-text-image="" src="/light.jpg" alt="Map" width="1200" height="800"',
+		);
+		expect(render("javascript:alert(1)")).not.toContain("<source");
+	});
+
 	test("passes embedded bricks to the configured brick renderer", () => {
 		const document = {
 			id: 1,

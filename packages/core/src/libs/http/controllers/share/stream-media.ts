@@ -83,10 +83,12 @@ const streamMediaController = factory.createHandlers(
 			});
 		}
 
-		const file =
-			query.poster === "true" && authorizeRes.data.poster
-				? authorizeRes.data.poster
-				: authorizeRes.data.media;
+		const { media, image } = authorizeRes.data;
+		const preview = shareAccessRes.data.media;
+		const useImage =
+			(query.poster === "true" && preview.poster) ||
+			(query.dark === "true" && preview.darkVariant);
+		const file = useImage && image ? image : media;
 
 		const response = await handleServiceResult(
 			mediaShareLinkServices.streamMedia(context, {

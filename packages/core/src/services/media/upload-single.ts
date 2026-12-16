@@ -2,7 +2,7 @@ import constants from "../../constants/constants.js";
 import formatter from "../../libs/formatters/helpers.js";
 import logger from "../../libs/logger/index.js";
 import { MediaRepository } from "../../libs/repositories/index.js";
-import type { MediaOrigin } from "../../types/response.js";
+import type { MediaOrigin, MediaType } from "../../types/response.js";
 import type { MediaActor } from "../../utils/media/index.js";
 import { afterRollback } from "../../utils/services/transactions/index.js";
 import type { ServiceFn } from "../../utils/services/types.js";
@@ -25,6 +25,8 @@ const uploadSingle: ServiceFn<
 			id?: number;
 			/** Portable identity for new media, eg. from an import. Defaults to a new one. */
 			uid?: string;
+			allowedType?: MediaType;
+			darkVariantId?: number;
 			/** Whose access is checked, eg. to the media being replaced. */
 			actor: MediaActor;
 			userId: number | null;

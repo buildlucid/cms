@@ -20,6 +20,7 @@ import VideoPlayer from "@/components/VideoPlayer/VideoPlayer";
 import T from "@/translations";
 import { resolveFieldErrorMessage } from "@/utils/error-helpers";
 import helpers from "@/utils/helpers";
+import { previewMedia } from "@/utils/media-preview";
 import { countFieldErrors } from "@/utils/structural-field-helpers";
 import type { RichTextOptions } from "../types";
 import NodeActions from "./NodeActions";
@@ -215,7 +216,7 @@ const MediaNodeView: Component<MediaNodeViewProps> = (props) => {
 									</Match>
 									<Match when={reference().type === "image"}>
 										<img
-											src={reference().url}
+											src={previewMedia(reference()).url}
 											alt={alt()}
 											class="relative z-10 max-h-64 h-auto w-auto max-w-full object-contain"
 											draggable="false"

@@ -59,8 +59,8 @@ export type TransferImportProps<TEntry extends TransferEntry> = {
 	resolve: (resource: string, id: string) => string | null;
 	/** True once `resolve` has held back a link to an entry later in the same import. */
 	heldBack: () => boolean;
-	/** Reads the entry's bundled file, if it has one. */
-	file: () => Promise<TransferFileSource | undefined>;
+	/** Reads the entry's main file by default, or another file at a path in the bundle. */
+	file: (path?: string) => Promise<TransferFileSource | undefined>;
 	/** Checks the entry without saving anything. */
 	dryRun: boolean;
 };

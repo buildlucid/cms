@@ -40,14 +40,13 @@ export interface ShareLinkAccessPropsT {
 	media_duration: number | null;
 	media_focal_x: number | null;
 	media_focal_y: number | null;
-	media_poster_key: string | null;
-	media_poster_type: string | null;
+	media_image_relation: string | null;
 }
 
 const formatShareAccess = (props: {
 	link: ShareLinkAccessPropsT;
 	shareUrl: string;
-	posterShareUrl?: string;
+	image: { shareUrl: string } | null;
 	passwordRequired: boolean;
 }): ShareLinkAccess => {
 	const link = props.link;
@@ -88,12 +87,8 @@ const formatShareAccess = (props: {
 			focalPoint: formatFocalPoint(link.media_focal_x, link.media_focal_y),
 			previewable,
 			shareUrl: props.shareUrl,
-			poster:
-				props.posterShareUrl && link.media_poster_type === "image"
-					? {
-							shareUrl: props.posterShareUrl,
-						}
-					: null,
+			poster: link.media_image_relation === "poster" ? props.image : null,
+			darkVariant: link.media_image_relation === "dark" ? props.image : null,
 		},
 	};
 };

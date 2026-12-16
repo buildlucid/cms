@@ -37,7 +37,7 @@ export const mediaTable = defineCoreTable("lucid_media", (adapter) => ({
 			type: "integer",
 		},
 		relation_type: {
-			schema: z.enum(["crop", "poster"]).nullable(),
+			schema: z.enum(["crop", "poster", "dark"]).nullable(),
 			type: "text",
 		},
 		e_tag: {
@@ -258,7 +258,7 @@ export const mediaTable = defineCoreTable("lucid_media", (adapter) => ({
 				)
 				.optional(),
 		},
-		poster: {
+		owned_image: {
 			schema: z
 				.array(
 					z.object({
@@ -459,7 +459,7 @@ export interface LucidMedia {
 	uid: string;
 	folder_id: number | null;
 	parent_media_id: number | null;
-	relation_type: "crop" | "poster" | null;
+	relation_type: "crop" | "poster" | "dark" | null;
 	e_tag: string | null;
 	status: Generated<"processing" | "ready" | "failed">;
 	storage_adapter_key: string;

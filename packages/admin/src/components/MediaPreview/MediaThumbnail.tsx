@@ -3,6 +3,7 @@ import classNames from "classnames";
 import type { Component } from "solid-js";
 import AspectRatio from "@/components/AspectRatio/AspectRatio";
 import helpers from "@/utils/helpers";
+import { previewMedia } from "@/utils/media-preview";
 import MediaPreview from "./MediaPreview";
 
 /** Library and picker cards show the whole image or video poster at the same scale. */
@@ -30,8 +31,8 @@ const MediaThumbnail: Component<{
 				media={{
 					status: props.media.status,
 					type: props.media.type,
-					url: props.media.url,
-					delivery: props.media.delivery,
+					url: previewMedia(props.media).url,
+					delivery: previewMedia(props.media).delivery,
 					sources:
 						props.media.type === "video" ? props.media.sources : undefined,
 					poster: props.media.type === "video" ? props.media.poster : undefined,

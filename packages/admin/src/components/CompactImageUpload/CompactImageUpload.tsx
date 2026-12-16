@@ -1,68 +1,73 @@
-import type { ErrorResult } from "@types";
+import type { JSX } from "@solidjs/web";
 import classNames from "classnames";
 import {
 	TbOutlineCrop,
 	TbOutlinePhoto,
-	TbOutlineRotate,
-	TbOutlineTrash,
 	TbOutlineUpload,
+	TbOutlineWand,
 } from "solid-icons/tb";
 import { type Component, createMemo, createSignal, Show } from "solid-js";
 import Button from "@/components/Button/Button";
 import { FormErrorMessage } from "@/components/FormErrorMessage/FormErrorMessage";
 import { FormLabel } from "@/components/FormLabel/FormLabel";
 import ProgressBar from "@/components/ProgressBar/ProgressBar";
-import type {
-	SingleFileUploadImageCrop,
-	SingleFileUploadProps,
-} from "@/components/SingleFileUpload/SingleFileUpload";
+import type { SingleFileUploadProps } from "@/components/SingleFileUpload/SingleFileUpload";
+import useFilePreviewOptions from "@/components/SingleFileUpload/useFilePreviewOptions";
 import T from "@/translations";
-import { createFilePreviewUrl, fileMatchesAccept } from "@/utils/file-preview";
+import { fileMatchesAccept } from "@/utils/file-preview";
 
-export interface CompactImageUploadProps {
-	id: string;
-	name: string;
-	state: SingleFileUploadProps["state"];
-	currentFile?: SingleFileUploadProps["currentFile"];
-	copy?: {
-		label?: string;
-	};
-	accept?: string;
-	required?: boolean;
-	disabled?: boolean;
-	disableRemoveCurrent?: boolean;
-	progress?: SingleFileUploadProps["progress"];
-	imageCrop?: SingleFileUploadImageCrop;
-	errors?: ErrorResult;
+export interface CompactImageUploadOptions {
+	emptyLabel?: string;
+	details?: string;
+	emptyAction?: JSX.Element;
 }
 
-const CompactImageUpload: Component<CompactImageUploadProps> = (props) => {
+const CompactImageUpload: Component<
+	SingleFileUploadProps & CompactImageUploadOptions
+> = (props) => {
 	// ----------------------------------------
 	// State & Refs
 	const [dragOver, setDragOver] = createSignal(false);
 	let inputRef: HTMLInputElement | undefined;
+	let thumbnail: HTMLButtonElement | undefined;
 
 	// ----------------------------------------
 	// Memos
 	const state = createMemo<"new" | "current" | "empty">(() => {
 		if (props.state.value) return "new";
-		if (!props.state.removedCurrent && props.currentFile?.url) return "current";
+		if (props.preview) return "current";
 		return "empty";
 	});
-	const previewUrl = createMemo(() => {
-		const file = props.state.value;
-		if (file) return createFilePreviewUrl(file);
-		if (!props.state.removedCurrent) return props.currentFile?.url;
-	});
-	const fileName = createMemo(() => {
-		if (state() === "new") return props.state.value?.name;
-		if (state() === "current") return props.currentFile?.name;
-		return T()("media.image.compact.empty");
-	});
+	const { isReady, hdrUrl, showHdr, Menu } = useFilePreviewOptions(() => ({
+		file: props.preview,
+		focalPoint: props.focalPoint,
+		mediaGeneration: props.mediaGeneration,
+		imageCrop: props.imageCrop,
+		pendingChange:
+			props.state.hasCurrent || props.imageCrop?.state.hasCrop
+				? props.pendingChange
+				: undefined,
+		clearFile:
+			state() === "current" && props.disableRemoveCurrent
+				? undefined
+				: () => resetFile(true),
+	}));
+	const fileName = () =>
+		props.preview?.name ?? props.emptyLabel ?? T()("media.image.compact.empty");
 	const fileStatus = createMemo(() => {
-		if (state() === "new") return T()("media.image.compact.pending");
-		if (state() === "current") return T()("media.image.compact.current");
-		return T()("media.image.compact.help");
+		if (!isReady())
+			return props.preview?.status === "processing"
+				? T()("media.status.processing.description")
+				: T()("media.status.failed.description");
+		if (state() === "empty")
+			return props.state.hasCurrent
+				? T()("media.file.blank.removes.file.help")
+				: T()("media.image.compact.help");
+		if (state() === "current")
+			return props.details ?? T()("media.image.compact.current");
+		return [T()("media.image.compact.pending"), props.details]
+			.filter(Boolean)
+			.join(" · ");
 	});
 
 	// ----------------------------------------
@@ -76,19 +81,17 @@ const CompactImageUpload: Component<CompactImageUploadProps> = (props) => {
 		props.state.setValue(file);
 		props.state.setRemovedCurrent(false);
 	};
-	const removeFile = () => {
+	const resetFile = (removeCurrent: boolean) => {
 		props.state.setValue(null);
-		props.state.setRemovedCurrent(true);
-	};
-	const restoreCurrentFile = () => {
-		props.state.setValue(null);
-		props.state.setRemovedCurrent(false);
+		props.state.setRemovedCurrent(removeCurrent);
+		// Both the menu and the undo button disappear after their action.
+		thumbnail?.focus({ preventScroll: true });
 	};
 
 	// ----------------------------------------
 	// Render
 	return (
-		<div class={"w-full"}>
+		<div class="@container/upload w-full">
 			<FormLabel
 				id={props.id}
 				label={props.copy?.label}
@@ -112,7 +115,7 @@ const CompactImageUpload: Component<CompactImageUploadProps> = (props) => {
 			/>
 			<div
 				class={classNames(
-					"relative flex flex-col gap-3 overflow-hidden rounded-lg border border-border bg-card p-3 transition-colors sm:flex-row sm:items-center",
+					"relative grid grid-cols-[auto_minmax(0,1fr)] gap-3 overflow-hidden rounded-lg border border-border bg-card p-3 transition-colors",
 					{
 						"border-primary bg-primary-low": dragOver(),
 						"opacity-60": props.disabled,
@@ -135,9 +138,10 @@ const CompactImageUpload: Component<CompactImageUploadProps> = (props) => {
 				}}
 			>
 				<button
+					ref={thumbnail}
 					type="button"
 					class={classNames(
-						"grid size-24 shrink-0 place-items-center overflow-hidden rounded-lg border bg-background focus-ring",
+						"grid w-14 place-items-center overflow-hidden rounded-lg border bg-background focus-ring @md/upload:row-span-2 @md/upload:w-20",
 						{
 							"border-border": state() !== "empty",
 							"rectangle-background": state() !== "empty",
@@ -154,11 +158,11 @@ const CompactImageUpload: Component<CompactImageUploadProps> = (props) => {
 					}
 				>
 					<Show
-						when={previewUrl()}
+						when={isReady() && (hdrUrl() ?? props.preview?.url)}
 						fallback={
 							<span class="flex flex-col items-center gap-1.5 text-muted">
-								<TbOutlinePhoto class="size-5" />
-								<TbOutlineUpload class="size-3" />
+								<TbOutlinePhoto class="size-4 @md/upload:size-5" />
+								<TbOutlineUpload class="size-3 @max-md/upload:hidden" />
 							</span>
 						}
 					>
@@ -166,98 +170,93 @@ const CompactImageUpload: Component<CompactImageUploadProps> = (props) => {
 							<img
 								src={url()}
 								alt=""
-								class="relative z-10 size-full object-contain p-2"
+								class={classNames(
+									"absolute inset-0 z-10 size-full object-contain p-1 @md/upload:p-2",
+									{
+										"[dynamic-range-limit:standard]":
+											hdrUrl() !== undefined && !showHdr(),
+									},
+								)}
 							/>
 						)}
 					</Show>
 				</button>
 
-				<div class="min-w-0 flex-1">
-					<p
-						class="truncate text-sm font-medium text-subtitle"
-						title={fileName()}
-					>
-						{fileName()}
-					</p>
-					<p class="mt-0.5 text-xs">{fileStatus()}</p>
-					<div class="mt-3 flex flex-wrap items-center gap-2">
+				<div class="flex min-w-0 items-start justify-between gap-2">
+					<div class="min-w-0">
+						<p class="line-clamp-2 wrap-anywhere text-sm font-medium text-subtitle">
+							{fileName()}
+						</p>
+						<p class="mt-0.5 text-xs text-pretty">{fileStatus()}</p>
+					</div>
+					<Show when={state() === "empty" && props.state.hasCurrent}>
 						<Button
-							type="button"
-							variant="outline"
-							size="sm"
-							onClick={openFileBrowser}
+							variant="ghost"
+							size="xs"
+							onClick={() => resetFile(false)}
+							tooltip={T()("media.file.back.to.current")}
 							disabled={props.disabled}
 						>
-							<TbOutlineUpload class="size-3" />
-							{state() === "empty"
-								? T()("media.file.choose")
-								: T()("media.file.replace")}
+							{T()("common.undo")}
 						</Button>
-						<Show when={state() !== "empty" ? props.imageCrop : undefined}>
-							{(imageCrop) => (
-								<>
-									<Button
-										type="button"
-										variant="ghost"
-										size="sm"
-										onClick={imageCrop().callbacks.open}
-										disabled={props.disabled || imageCrop().state.disabled}
-										tooltip={imageCrop().state.tooltip}
-									>
-										<TbOutlineCrop class="size-3" />
-										{T()("media.crop.action")}
-									</Button>
-									<Show when={imageCrop().state.hasCrop}>
-										<Button
-											type="button"
-											variant="danger-ghost"
-											size="sm"
-											onClick={imageCrop().callbacks.remove}
-											disabled={props.disabled || imageCrop().state.disabled}
-										>
-											<TbOutlineTrash class="size-3" />
-											{T()("media.crop.remove")}
-										</Button>
-									</Show>
-								</>
-							)}
-						</Show>
-						<Show
-							when={
-								state() !== "empty" &&
-								!(state() === "current" && props.disableRemoveCurrent === true)
-							}
-						>
+					</Show>
+				</div>
+				<div class="col-span-full flex flex-wrap items-center gap-1.5 @md/upload:col-span-1">
+					<Button
+						type="button"
+						variant="outline"
+						size="xs"
+						onClick={openFileBrowser}
+						disabled={props.disabled}
+					>
+						<TbOutlineUpload class="size-3 @max-md/upload:hidden" />
+						{state() === "empty"
+							? T()("media.file.choose")
+							: T()("media.file.replace")}
+					</Button>
+					<Show when={state() === "empty"}>{props.emptyAction}</Show>
+					<Show when={isReady() && props.preview && props.imageCrop}>
+						{(crop) => (
 							<Button
-								type="button"
-								variant="danger-ghost"
-								size="sm"
-								onClick={removeFile}
-								disabled={props.disabled}
+								variant="outline"
+								size="xs"
+								onClick={() => crop().callbacks.open()}
+								disabled={props.disabled || crop().state.disabled}
 							>
-								<TbOutlineTrash class="size-3" />
-								{T()("common.remove")}
+								<TbOutlineCrop class="size-3 @max-md/upload:hidden" />
+								{T()("media.crop.action")}
 							</Button>
-						</Show>
-						<Show
-							when={
-								state() === "empty" &&
-								props.state.removedCurrent &&
-								props.currentFile !== undefined
-							}
-						>
+						)}
+					</Show>
+					<Show when={state() === "empty" && props.mediaGeneration}>
+						{(generation) => (
 							<Button
-								type="button"
-								variant="ghost"
-								size="sm"
-								onClick={restoreCurrentFile}
-								disabled={props.disabled}
+								variant="outline"
+								size="xs"
+								disabled={
+									props.disabled ||
+									(generation().state.disabled &&
+										!generation().state.disabledClickable)
+								}
+								aria-disabled={generation().state.disabled ? "true" : undefined}
+								tooltip={generation().state.tooltip}
+								loading={generation().state.loading}
+								onClick={() => generation().callbacks.open()}
 							>
-								<TbOutlineRotate class="size-3" />
-								{T()("media.file.back.to.current")}
+								<TbOutlineWand class="size-3 @max-md/upload:hidden" />
+								{T()("common.generate")}
 							</Button>
-						</Show>
-					</div>
+						)}
+					</Show>
+					<Show when={props.preview && !props.disabled}>
+						<Menu
+							size="xs"
+							variant="outline"
+							aria-label={T()("common.actions.options.for", {
+								name: fileName(),
+							})}
+						/>
+					</Show>
 				</div>
 
 				<Show when={props.progress?.active}>

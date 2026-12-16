@@ -61,9 +61,9 @@ const createTransferArchive = async (
 	const bundled: Zippable = {};
 	let missing = 0;
 
-	const entries: TransferMediaEntry[] = [];
-	for (const [index, entry] of media.entries()) {
-		options.onProgress?.(index, media.length);
+	const bundle = async (
+		entry: NonNullable<TransferMediaEntry["darkVariant"]>,
+	) => {
 		const path =
 			typeof entry.file === "string"
 				? entry.file
@@ -73,14 +73,22 @@ const createTransferArchive = async (
 			(options.fetch && entry.url ? await fetchSiteFile(entry.url) : undefined);
 		if (!bytes) {
 			missing++;
-			const { file: _, ...linked } = entry;
-			entries.push(linked);
-			continue;
+			return undefined;
 		}
 
 		//* files are mostly compressed already, so they're stored as they are
 		bundled[path] = [bytes, { level: 0 }];
-		entries.push({ ...entry, file: path });
+		return path;
+	};
+	const entries: TransferMediaEntry[] = [];
+	for (const [index, entry] of media.entries()) {
+		options.onProgress?.(index, media.length);
+		const dark = entry.darkVariant;
+		entries.push({
+			...entry,
+			file: await bundle(entry),
+			darkVariant: dark ? { ...dark, file: await bundle(dark) } : undefined,
+		});
 	}
 	options.onProgress?.(media.length, media.length);
 

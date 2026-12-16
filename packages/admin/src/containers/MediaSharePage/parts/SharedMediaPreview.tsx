@@ -12,6 +12,7 @@ import {
 import AudioPill from "@/components/AudioPill/AudioPill";
 import Button from "@/components/Button/Button";
 import { mediaTypeIcons } from "@/components/MediaPreview/MediaIcon";
+import themeStore from "@/store/themeStore/themeStore";
 import T from "@/translations";
 
 type SharedMedia = ShareLinkAccessGranted["media"];
@@ -73,7 +74,11 @@ const SharedMediaPreview: Component<{ media: SharedMedia; title: string }> = (
 				<Match when={previewable() && props.media.type === "image"}>
 					<div class="rectangle-background flex justify-center">
 						<img
-							src={props.media.shareUrl}
+							src={
+								themeStore.resolved() === "dark" && props.media.darkVariant
+									? props.media.darkVariant.shareUrl
+									: props.media.shareUrl
+							}
 							alt={props.title}
 							class="relative z-10 max-h-[40dvh] max-w-full object-contain"
 							onError={() => setFailed(props.media.shareUrl)}

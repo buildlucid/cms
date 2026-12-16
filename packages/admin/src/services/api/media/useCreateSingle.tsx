@@ -1,6 +1,7 @@
 import type {
 	Media,
 	MediaCropInput,
+	MediaOwnedImageInput,
 	MediaImageMeta,
 	ResponseBody,
 } from "@types";
@@ -35,6 +36,8 @@ interface Params {
 	aiGenerationRequestId?: string;
 	folderId?: number | null;
 	posterId?: number | null;
+	darkVariantId?: number | null;
+	ownedImage?: MediaOwnedImageInput;
 	/** Makes the media personal to you. It must be private and outside folders. */
 	owned?: boolean;
 	width?: number;

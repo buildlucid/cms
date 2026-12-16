@@ -332,39 +332,44 @@ const ImportModal: Component<ImportModalProps> = (props) => {
 		});
 
 		let upload: { key: string } | undefined;
-		const bytes = item.entry.file
-			? item.upload.files.get(item.entry.file)
-			: undefined;
+		let attachments: Record<string, string> | undefined;
 		//* reused media is matched by uid, so only new files are uploaded. Upload sessions also
 		//* need permission to update media, so without it the server downloads the file instead.
 		const media = isMediaEntry(item.entry) ? item.entry : undefined;
 		if (
 			media &&
-			bytes &&
 			item.planned.status === "created" &&
 			userStore.get.hasPermission([
 				Permissions.MediaCreate,
 				Permissions.MediaUpdate,
 			]).all
 		) {
-			updateItem(item.id, { state: "uploading", progress: 0 });
-			const file = new File([bytes], media.fileName, { type: media.mimeType });
-			const uploadRes = await uploadMediaFile({
-				file,
-				scope: `transfer:${media.uid}`,
-				start: () =>
-					createUploadSessionReq({
-						body: {
-							fileName: media.fileName,
-							mimeType: media.mimeType,
-							size: file.size,
-							public: media.public,
-						},
-					}),
-				onProgress: (progress) => updateItem(item.id, { progress }),
-			});
-			if (uploadRes.error) return failed(uploadRes.error.message);
-			upload = { key: uploadRes.data };
+			for (const source of [media, media.darkVariant]) {
+				if (!source?.file) continue;
+				const bytes = item.upload.files.get(source.file);
+				if (!bytes) continue;
+				updateItem(item.id, { state: "uploading", progress: 0 });
+				const file = new File([bytes], source.fileName, {
+					type: source.mimeType,
+				});
+				const uploadRes = await uploadMediaFile({
+					file,
+					scope: `transfer:${source.uid}`,
+					start: () =>
+						createUploadSessionReq({
+							body: {
+								fileName: source.fileName,
+								mimeType: source.mimeType,
+								size: file.size,
+								public: media.public,
+							},
+						}),
+					onProgress: (progress) => updateItem(item.id, { progress }),
+				});
+				if (uploadRes.error) return failed(uploadRes.error.message);
+				if (source === media) upload = { key: uploadRes.data };
+				else attachments = { [source.file]: uploadRes.data };
+			}
 		}
 
 		updateItem(item.id, { state: "importing", progress: 100 });
@@ -380,6 +385,7 @@ const ImportModal: Component<ImportModalProps> = (props) => {
 					),
 					final,
 					upload,
+					attachments,
 				},
 			});
 			return response.data;
@@ -521,7 +527,7 @@ const ImportModal: Component<ImportModalProps> = (props) => {
 		for (const failedExport of buildFailedExports(uploads(), items(), failed)) {
 			const download = await createTransferDownload(failedExport.file, {
 				bundle: (failedExport.file.resources.media ?? []).some(
-					(entry) => entry.file,
+					(entry) => entry.file || entry.darkVariant?.file,
 				),
 				files: failedExport.upload.files,
 			});
@@ -556,7 +562,7 @@ const ImportModal: Component<ImportModalProps> = (props) => {
 	};
 	const subtitleFor = (item: ImportItem) => {
 		if (isMediaEntry(item.entry)) {
-			return `${helpers.bytesToSize(item.entry.size)} · ${item.entry.mimeType}`;
+			return `${helpers.bytesToSize(item.entry.size + (item.entry.darkVariant?.size ?? 0))} · ${item.entry.mimeType}`;
 		}
 		const collectionKey =
 			"collectionKey" in item.entry &&

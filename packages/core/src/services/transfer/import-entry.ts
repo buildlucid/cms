@@ -1,11 +1,14 @@
-import type { TransferImportMode, TransferItemResult } from "@lucidcms/types";
+import type {
+	TransferEntry,
+	TransferImportMode,
+	TransferItemResult,
+} from "@lucidcms/types";
 import { copy } from "../../libs/i18n/index.js";
 import type { Actor } from "../../libs/permission/actor.js";
 import validateSchema from "../../libs/standard-schema/validate-schema.js";
 import createToolkit from "../../libs/toolkit/create-toolkit.js";
 import { getTransferRegistry } from "../../libs/transfer/registry.js";
 import type {
-	TransferFileSource,
 	TransferImportOutcome,
 	TransferImportProps,
 } from "../../libs/transfer/types.js";
@@ -35,7 +38,7 @@ const importEntry: ServiceFn<
 			/** Entries later in the same import, whose links are held back until they're imported. */
 			pending: Iterable<{ resource: string; uid: string }>;
 			/** Reads the entry's bundled file, if there is one. */
-			file?: () => Promise<TransferFileSource | undefined>;
+			file?: TransferImportProps<TransferEntry>["file"];
 			/** The last attempt, so links that can't be made are reported instead of held back. */
 			final?: boolean;
 			dryRun: boolean;

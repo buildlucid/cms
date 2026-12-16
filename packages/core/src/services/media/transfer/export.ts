@@ -1,5 +1,8 @@
 import formatter from "../../../libs/formatters/helpers.js";
-import { formatFocalPoint } from "../../../libs/formatters/media.js";
+import {
+	formatFocalPoint,
+	type MediaFileProps,
+} from "../../../libs/formatters/media.js";
 import { copy } from "../../../libs/i18n/index.js";
 import { Permissions } from "../../../libs/permission/definitions.js";
 import hasAccess from "../../../libs/permission/has-access.js";
@@ -11,7 +14,36 @@ import type { ServiceFn } from "../../../utils/services/types.js";
 import resolveActorUser from "../../users/helpers/resolve-actor-user.js";
 import { mediaTextFields } from "../helpers/text-fields.js";
 import getFolderPath from "./helpers/get-folder-path.js";
-import type { MediaEntry } from "./schema.js";
+import type { MediaEntry, MediaFile } from "./schema.js";
+
+const exportFile = (media: MediaFileProps, host: string): MediaFile => {
+	const fileName =
+		media.file_name ??
+		(media.file_extension ? `${media.uid}.${media.file_extension}` : media.uid);
+	return {
+		uid: media.uid,
+		fileName,
+		mimeType: media.mime_type,
+		size: media.file_size,
+		meta: {
+			width: media.width,
+			height: media.height,
+			duration: media.duration ?? null,
+			focalPoint: formatFocalPoint(media.focal_x, media.focal_y),
+			blurHash: media.blur_hash,
+			averageColor: media.average_color,
+			base64: media.base64 ?? null,
+			isDark: formatter.formatBoolean(media.is_dark),
+			isLight: formatter.formatBoolean(media.is_light),
+		},
+		url: createMediaUrl({
+			uid: media.uid,
+			url: host,
+			fileName: media.file_name,
+			extension: media.file_extension,
+		}),
+	};
+};
 
 /**
  * Exports library media with the details an upload can't work out from the file, and the URL the file is served from.
@@ -50,6 +82,7 @@ const exportMedia: ServiceFn<[TransferExportProps], MediaEntry[]> = async (
 	});
 	if (mediaRes.error) return mediaRes;
 
+	const host = getBaseUrl(context);
 	const folders = new Map<number, string[]>();
 	const entries: MediaEntry[] = [];
 	for (const media of mediaRes.data) {
@@ -88,37 +121,14 @@ const exportMedia: ServiceFn<[TransferExportProps], MediaEntry[]> = async (
 			}
 		}
 
-		const fileName =
-			media.file_name ??
-			(media.file_extension
-				? `${media.uid}.${media.file_extension}`
-				: media.uid);
+		const dark = media.type === "image" ? media.owned_image[0] : undefined;
 		entries.push({
-			uid: media.uid,
-			fileName,
-			mimeType: media.mime_type,
+			...exportFile(media, host),
 			type: media.type,
-			size: media.file_size,
 			public: formatter.formatBoolean(media.public),
 			folder,
-			meta: {
-				width: media.width,
-				height: media.height,
-				duration: media.duration,
-				focalPoint: formatFocalPoint(media.focal_x, media.focal_y),
-				blurHash: media.blur_hash,
-				averageColor: media.average_color,
-				base64: media.base64,
-				isDark: formatter.formatBoolean(media.is_dark),
-				isLight: formatter.formatBoolean(media.is_light),
-			},
 			text,
-			url: createMediaUrl({
-				uid: media.uid,
-				url: getBaseUrl(context),
-				fileName: media.file_name,
-				extension: media.file_extension,
-			}),
+			darkVariant: dark ? exportFile(dark, host) : undefined,
 		});
 	}
 

@@ -9,7 +9,7 @@ import type { BooleanInt } from "../db/types.js";
 import { Permissions } from "../permission/definitions.js";
 import hasAccess from "../permission/has-access.js";
 import formatter from "./helpers.js";
-import type { MediaFormatterOptions, MediaPosterPropsT } from "./media.js";
+import type { MediaFormatterOptions, MediaFileProps } from "./media.js";
 import mediaFormatter from "./media.js";
 import userPermissionsFormatter from "./user-permissions.js";
 
@@ -29,7 +29,7 @@ export interface UserPropT {
 	deleted_at: Date | string | null;
 	password?: string | null;
 	two_factor_enabled_at?: Date | string | null;
-	profile_picture?: MediaPosterPropsT[];
+	profile_picture?: MediaFileProps[];
 	auth_providers?: {
 		id: number;
 		provider_key: string;
@@ -56,7 +56,7 @@ type ContentAccountPropT = Pick<
 	UserPropT,
 	"id" | "username" | "email" | "first_name" | "last_name"
 > & {
-	content_profile_picture?: MediaPosterPropsT[];
+	content_profile_picture?: MediaFileProps[];
 };
 
 const formatMultiple = (props: {
@@ -185,7 +185,7 @@ const formatSingle = (props: {
 /** Formats how a person is shown next to their activity, leaving out contact details. */
 const formatDisplay = (props: {
 	user: Pick<UserPropT, "id" | "username" | "first_name" | "last_name"> & {
-		profile_picture?: MediaPosterPropsT[];
+		profile_picture?: MediaFileProps[];
 	};
 	mediaOptions: MediaFormatterOptions;
 }): UserDisplay => ({

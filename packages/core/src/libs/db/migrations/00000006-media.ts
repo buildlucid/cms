@@ -200,7 +200,7 @@ const Migration00000006: MigrationFn = (adapter: DatabaseAdapter) => {
 					"lucid_media_owned_relation_complete",
 					sql`(
 						(parent_media_id IS NULL AND relation_type IS NULL) OR
-						(parent_media_id IS NOT NULL AND relation_type IN ('crop', 'poster'))
+						(parent_media_id IS NOT NULL AND relation_type IN ('crop', 'poster', 'dark'))
 					)`,
 				)
 				.addCheckConstraint(

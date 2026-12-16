@@ -36,10 +36,18 @@ const file: TransferFile = {
 describe("createTransferDownload", () => {
 	it("bundles media files in a zip that reads back with them", async () => {
 		const bytes = Uint8Array.from([1, 2, 3]);
-		const download = await createTransferDownload(file, {
-			bundle: true,
-			files: new Map([["files/logo.png", bytes]]),
-		});
+		const dark = { ...logo, uid: "dark", fileName: "dark.png" };
+		const paired = { ...logo, darkVariant: dark };
+		const download = await createTransferDownload(
+			{ ...file, resources: { media: [paired] } },
+			{
+				bundle: true,
+				files: new Map([
+					["files/logo.png", bytes],
+					["files/dark.png", Uint8Array.from([4, 5, 6])],
+				]),
+			},
+		);
 		const upload = await readTransferUpload(
 			new File([download.blob], "export.zip"),
 		);
@@ -47,6 +55,12 @@ describe("createTransferDownload", () => {
 		expect(download.extension).toBe("zip");
 		expect(download.missing).toBe(0);
 		expect(upload.file.resources.media?.[0]?.file).toBe("files/logo.png");
+		expect(upload.file.resources.media?.[0]?.darkVariant?.file).toBe(
+			"files/dark.png",
+		);
+		expect(upload.files.get("files/dark.png")).toEqual(
+			Uint8Array.from([4, 5, 6]),
+		);
 		expect(Array.from(upload.files.get("files/logo.png") ?? [])).toEqual([
 			1, 2, 3,
 		]);

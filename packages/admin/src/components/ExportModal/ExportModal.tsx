@@ -95,7 +95,10 @@ const ExportModal: Component<ExportModalProps> = (props) => {
 	const documents = createMemo(() => file()?.resources.documents ?? []);
 	const media = createMemo(() => file()?.resources.media ?? []);
 	const mediaSize = createMemo(() =>
-		media().reduce((total, entry) => total + entry.size, 0),
+		media().reduce(
+			(total, entry) => total + entry.size + (entry.darkVariant?.size ?? 0),
+			0,
+		),
 	);
 	const privateCount = createMemo(
 		() => media().filter((entry) => !entry.public).length,

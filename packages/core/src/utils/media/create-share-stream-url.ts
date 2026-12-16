@@ -6,10 +6,10 @@ import constants from "../../constants/constants.js";
 const createShareStreamUrl = (props: {
 	token: string;
 	host: string;
-	poster?: boolean;
+	image?: "poster" | "dark";
 }) => {
 	const url = `${props.host}${constants.paths.api}/v1/share/${props.token}/stream`;
-	return props.poster ? `${url}?poster=true` : url;
+	return props.image ? `${url}?${props.image}=true` : url;
 };
 
 export default createShareStreamUrl;

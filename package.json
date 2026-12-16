@@ -7,7 +7,7 @@
 		"dev:full": "turbo dev --filter=@lucidcms/node-playground --filter=@lucidcms/admin --filter=@lucidcms/core",
 		"dev:core": "turbo dev --filter=@lucidcms/node-playground --filter=@lucidcms/core",
 		"dev:cms": "turbo dev --filter=@lucidcms/node-playground --filter=@lucidcms/admin",
-		"test": "vitest run --test-timeout=0 --hook-timeout=0 --silent",
+		"test": "vitest run --test-timeout=0 --hook-timeout=0 --silent=true",
 		"test:watch": "vitest watch --test-timeout=0 --hook-timeout=0",
 		"format": "oxfmt --check",
 		"format:fix": "oxfmt",

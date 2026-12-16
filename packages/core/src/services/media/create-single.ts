@@ -1,6 +1,9 @@
-import type { Media } from "../../exports/types.js";
+import { copy } from "../../libs/i18n/index.js";
+import type { LucidErrorData } from "../../types/errors.js";
 import type {
+	Media,
 	MediaCropInput,
+	MediaOwnedImageInput,
 	MediaOrigin,
 	MediaType,
 } from "../../types/response.js";
@@ -12,6 +15,59 @@ import checkHasMediaStorage from "./checks/check-has-media-storage.js";
 import claimAwaitingSync from "./helpers/claim-awaiting-sync.js";
 import registerUploadedMedia from "./helpers/register-uploaded-media.js";
 import syncMedia from "./strategies/sync-media.js";
+
+type ImageUpload = Extract<MediaOwnedImageInput, { id?: never }>;
+
+/** Keeps the attachment's validation errors separate from the main file's. */
+export const ownedImageError = (error: LucidErrorData): LucidErrorData => ({
+	...error,
+	errors: error.errors ? { ownedImage: error.errors } : undefined,
+});
+
+/** Registers a pending image inside the parent's transaction, using the same upload checks. */
+export const createOwnedImage: ServiceFn<
+	[
+		{
+			image: ImageUpload;
+			parentType: MediaType;
+			ownerUserId?: number | null;
+			isSystem?: boolean;
+			actor: MediaActor;
+			userId: number | null;
+			agentRunId?: string;
+		},
+	],
+	{ posterId: number } | { darkVariantId: number }
+> = async (context, { image, parentType, ...owner }) => {
+	if (parentType !== "image" && parentType !== "video") {
+		return {
+			error: {
+				type: "basic",
+				status: 400,
+				message: copy("server:core.media.owned.parent.type"),
+			},
+			data: undefined,
+		};
+	}
+	const result = await createSingle(context, {
+		...image,
+		...owner,
+		allowedType: "image",
+		origin: image.origin ?? "human",
+		alt: parentType === "video" ? image.alt : undefined,
+		focalPoint: image.focalPoint ?? undefined,
+		crop: image.crop ?? undefined,
+	});
+	if (result.error)
+		return { error: ownedImageError(result.error), data: undefined };
+	return {
+		error: undefined,
+		data:
+			parentType === "video"
+				? { posterId: result.data.id }
+				: { darkVariantId: result.data.id },
+	};
+};
 
 const createSingle: ServiceFn<
 	[
@@ -41,7 +97,9 @@ const createSingle: ServiceFn<
 			base64?: string | null;
 			isDark?: boolean;
 			isLight?: boolean;
+			ownedImage?: ImageUpload;
 			posterId?: number | null;
+			darkVariantId?: number | null;
 			crop?: MediaCropInput;
 			expectedSize?: number;
 			validation?: { maxBytes?: number; mimeTypes?: readonly string[] };
@@ -76,9 +134,21 @@ const createSingle: ServiceFn<
 	//* the transaction rolls back failed database writes, but the stored file has to be deleted
 	let registered = false;
 	try {
+		const owned =
+			data.ownedImage &&
+			(await createOwnedImage(context, {
+				image: data.ownedImage,
+				parentType: syncMediaRes.data.type,
+				ownerUserId: data.ownerUserId,
+				isSystem: data.isSystem,
+				actor: data.actor,
+				userId: data.userId,
+				agentRunId: data.agentRunId,
+			}));
+		if (owned?.error) return owned;
 		const result = await registerUploadedMedia(
 			context,
-			{ ...data, public: claimRes.data.public },
+			{ ...data, ...owned?.data, public: claimRes.data.public },
 			syncMediaRes.data,
 		);
 		registered = !result.error;

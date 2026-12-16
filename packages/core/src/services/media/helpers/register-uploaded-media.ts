@@ -21,7 +21,7 @@ import notifyChange from "../notify-change.js";
 import type { SyncedMedia } from "../strategies/sync-media.js";
 import prepareMediaTranslations from "./prepare-media-translations.js";
 import resolveAiGeneration from "./resolve-ai-generation.js";
-import resolvePoster from "./resolve-poster.js";
+import setOwnedImage from "./set-owned-image.js";
 import syncOwnedVisibility from "./sync-owned-visibility.js";
 import { type MediaTextField, mediaTextFields } from "./text-fields.js";
 import upsertCrop from "./upsert-crop.js";
@@ -64,17 +64,6 @@ const registerUploadedMedia: ServiceFn<
 
 	const isPublic = data.public;
 
-	if (data.posterId != null && uploaded.type !== "video") {
-		return {
-			error: {
-				type: "basic",
-				status: 400,
-				message: copy("server:core.media.poster.video.only"),
-			},
-			data: undefined,
-		};
-	}
-
 	const ownerUserId = data.ownerUserId ?? null;
 	const isSystem = data.isSystem ?? false;
 
@@ -92,17 +81,6 @@ const registerUploadedMedia: ServiceFn<
 			},
 			data: undefined,
 		};
-	}
-
-	if (data.posterId !== undefined && data.posterId !== null) {
-		const posterRes = await resolvePoster(context, {
-			posterId: data.posterId,
-			ownership: getMediaOwnership({
-				owner_user_id: ownerUserId,
-				is_system: isSystem,
-			}),
-		});
-		if (posterRes.error) return posterRes;
 	}
 
 	const aiGenerationRes = await resolveAiGeneration(context, {
@@ -177,21 +155,21 @@ const registerUploadedMedia: ServiceFn<
 		};
 	}
 
-	if (data.posterId !== undefined && data.posterId !== null) {
-		const hidePosterRes = await Media.updateSingle({
-			where: [{ key: "id", operator: "=", value: data.posterId }],
-			data: {
-				folder_id: null,
-				parent_media_id: mediaRes.data.id,
-				relation_type: "poster",
-				updated_at: new Date().toISOString(),
-				updated_by: data.userId,
-			},
-			validation: {
-				enabled: true,
-			},
+	if (data.posterId !== undefined || data.darkVariantId !== undefined) {
+		const owned = await setOwnedImage(context, {
+			parentId: mediaRes.data.id,
+			type: uploaded.type,
+			ownership: getMediaOwnership({
+				owner_user_id: ownerUserId,
+				is_system: isSystem,
+			}),
+			actor: data.actor,
+			posterId: data.posterId,
+			darkVariantId: data.darkVariantId,
+			userId: data.userId,
+			agentRunId: data.agentRunId,
 		});
-		if (hidePosterRes.error) return hidePosterRes;
+		if (owned.error) return owned;
 	}
 
 	if (data.crop) {
@@ -307,15 +285,6 @@ const registerUploadedMedia: ServiceFn<
 		where: [{ key: "key", operator: "=", value: data.key }],
 	});
 	if (cleared.error) return cleared;
-
-	if (data.posterId !== undefined && data.posterId !== null) {
-		const changedPoster = await notifyChange(context, {
-			ids: [data.posterId],
-			change: { type: "updated" },
-			actor,
-		});
-		if (changedPoster.error) return changedPoster;
-	}
 
 	const changed = await notifyChange(context, {
 		change: { type: "created" },

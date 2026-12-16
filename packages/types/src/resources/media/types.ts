@@ -41,6 +41,25 @@ export interface MediaCropInput {
 	state: MediaCropState;
 }
 
+/** A pending poster or dark image saved with its parent. An ID edits the current attachment. */
+export type MediaOwnedImageInput = {
+	origin?: MediaOrigin;
+	aiGenerationRequestId?: string;
+	alt?: MediaTranslation[];
+	width?: number;
+	height?: number;
+	focalPoint?: MediaImageMeta["focalPoint"];
+	blurHash?: string;
+	averageColor?: string;
+	base64?: string | null;
+	isDark?: boolean;
+	isLight?: boolean;
+	crop?: MediaCropInput | null;
+} & (
+	| { id?: never; key: string; fileName: string }
+	| { id: number; key?: string; fileName?: string }
+);
+
 export interface MediaFileMeta {
 	mimeType: string;
 	extension: string;
@@ -147,6 +166,8 @@ interface MediaBase<Type extends MediaType> {
 export type MediaImage = MediaBase<"image"> &
 	MediaImageFile & {
 		alt: MediaTranslationMap;
+		/** An alternate image for dark backgrounds, sharing this image's title and alt text. */
+		darkVariant: MediaDarkVariant | null;
 	};
 
 export type MediaVideo = MediaBase<"video"> &
@@ -219,22 +240,22 @@ export interface MediaTranslation {
 	value: string | null;
 }
 
-type MediaImageReference = {
-	id: number;
-	type: "image";
-	status: MediaStatus;
-	origin: MediaOrigin;
-	alt: MediaTranslationMap;
-};
+type MediaImageReference = Pick<
+	MediaBase<"image">,
+	"id" | "type" | "status" | "origin"
+> &
+	MediaImageFile;
 
-export type MediaPoster = MediaImageReference & MediaImageFile;
+export type MediaDarkVariant = MediaImageReference;
+
+export type MediaPoster = MediaImageReference & { alt: MediaTranslationMap };
 
 export type MediaRef = Media;
 
-export type MediaImagePreview = MediaImageReference &
-	MediaImageFile & {
-		title: MediaTranslationMap;
-	};
+export type MediaImagePreview = MediaImageReference & {
+	title: MediaTranslationMap;
+	alt: MediaTranslationMap;
+};
 
 export type ProfilePicture = MediaImagePreview;
 
@@ -353,9 +374,8 @@ export interface ShareLinkAccessGranted {
 		} | null;
 		previewable: boolean;
 		shareUrl: string;
-		poster: {
-			shareUrl: string;
-		} | null;
+		poster: { shareUrl: string } | null;
+		darkVariant: { shareUrl: string } | null;
 	};
 }
 

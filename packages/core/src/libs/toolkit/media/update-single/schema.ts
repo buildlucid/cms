@@ -9,6 +9,8 @@ import {
 export const inputSchema = z.strictObject({
 	id: z.number().int().positive(),
 	fileName: z.string().trim().min(1).optional(),
+	/** Attach an unused image or pass null to delete the current dark variant. */
+	darkVariantId: z.number().int().positive().nullable().optional(),
 	folderId: z.number().int().positive().nullable().optional(),
 	public: z.boolean().optional(),
 	isDeleted: z.boolean().optional(),

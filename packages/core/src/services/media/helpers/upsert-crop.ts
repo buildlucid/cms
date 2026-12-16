@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import type { LucidMedia } from "../../../libs/db/tables/index.js";
 import type { BooleanInt } from "../../../libs/db/types.js";
 import { copy } from "../../../libs/i18n/index.js";
 import { MediaRepository } from "../../../libs/repositories/index.js";
@@ -23,7 +24,7 @@ type CropParent = {
 	public: BooleanInt;
 	owner_user_id: number | null;
 	is_system: BooleanInt;
-	relation_type?: "crop" | "poster" | null;
+	relation_type?: LucidMedia["relation_type"];
 };
 
 /**

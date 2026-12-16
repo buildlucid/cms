@@ -11,6 +11,7 @@ import type { TransferExportFile } from "../../libs/transfer/types.js";
 import createServiceContext from "../../utils/services/create-service-context.js";
 import createMemoryStorage from "../../utils/test-helpers/create-memory-storage.js";
 import getTestConfig from "../../utils/test-helpers/get-test-config.js";
+import { mediaEntrySchema } from "../media/transfer/schema.js";
 import syncCollections from "../sync/sync-collections.js";
 import syncLocales from "../sync/sync-locales.js";
 
@@ -241,6 +242,71 @@ describe("transfer", () => {
 	afterAll(async () => {
 		await source.fixture.destroy();
 		await target.fixture.destroy();
+	});
+
+	test("transfers a private image pair as one entry and rolls both files back on failure", async () => {
+		const dark = await source.toolkit.media.uploadFile({
+			actor,
+			file: { fileName: "night.png", mimeType: "image/png", body: png },
+		});
+		assert(dark.data, JSON.stringify(dark.error));
+		const image = await source.toolkit.media.uploadFile({
+			actor,
+			file: { fileName: "day.png", mimeType: "image/png", body: png },
+			darkVariantId: dark.data.id,
+		});
+		assert(image.data, JSON.stringify(image.error));
+		const result = await source.toolkit.transfer.export({
+			actor,
+			select: { media: [image.data.id] },
+		});
+		assert(result.data, JSON.stringify(result.error));
+		const entry = mediaEntrySchema.parse(result.data.resources.media?.[0]);
+		assert(entry.darkVariant);
+		expect(entry.darkVariant.fileName).toBe("night.png");
+		const bundled = {
+			...entry,
+			file: "files/day.png",
+			darkVariant: { ...entry.darkVariant, file: "files/night.png" },
+		};
+		const file = { ...result.data, resources: { media: [bundled] } };
+
+		// A non-image parent fails after its variant is stored. The same UIDs must be free to retry.
+		const invalid = { ...bundled, fileName: "day.txt", mimeType: "text/plain" };
+		const failed = await target.toolkit.transfer.import({
+			actor,
+			file: { ...file, resources: { media: [invalid] } },
+			files: async (path) =>
+				path === bundled.file
+					? {
+							fileName: "day.txt",
+							mimeType: "text/plain",
+							body: new TextEncoder().encode("bad file"),
+						}
+					: files(path),
+		});
+		expect(failed.data?.items[0]?.status).toBe("failed");
+
+		const paths: string[] = [];
+		const imported = await target.toolkit.transfer.import({
+			actor,
+			file,
+			files: async (path) => {
+				paths.push(path);
+				return files(path);
+			},
+		});
+		expect(paths).toEqual(["files/day.png", "files/night.png"]);
+		expect(imported.data?.items).toMatchObject([{ status: "created" }]);
+		const restored = await target.toolkit.media.getSingle({
+			actor,
+			id: Number(imported.data?.items[0]?.id),
+		});
+		expect(restored.data).toMatchObject({
+			public: false,
+			fileName: "day.png",
+			darkVariant: { fileName: "night.png" },
+		});
 	});
 
 	test("exports the selection with its linked documents and media", () => {

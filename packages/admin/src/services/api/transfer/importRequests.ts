@@ -39,6 +39,7 @@ export const importEntryReq = (params: {
 		final?: boolean;
 		/** The entry's bundled file, already uploaded through an upload session. */
 		upload?: { key: string };
+		attachments?: Record<string, string>;
 	};
 }) =>
 	request<ResponseBody<TransferItemResult>>({

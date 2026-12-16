@@ -52,14 +52,10 @@ export type TransferMediaText = Partial<
 >;
 
 /** A media file in an export file, with what an upload can't work out from the file itself. */
-export interface TransferMediaEntry extends TransferEntry {
+interface TransferMediaFile extends Pick<TransferEntry, "uid" | "file"> {
 	fileName: string;
 	mimeType: string;
-	type: MediaType;
 	size: number;
-	public: boolean;
-	/** Folder titles from the top level down. */
-	folder: string[];
 	meta: {
 		width: number | null;
 		height: number | null;
@@ -71,9 +67,17 @@ export interface TransferMediaEntry extends TransferEntry {
 		isDark: boolean | null;
 		isLight: boolean | null;
 	};
-	text: TransferMediaText;
 	/** Where the source site serves the file. Private files need a login there. */
 	url: string | null;
+}
+
+export interface TransferMediaEntry extends TransferEntry, TransferMediaFile {
+	type: MediaType;
+	public: boolean;
+	/** Folder titles from the top level down. */
+	folder: string[];
+	text: TransferMediaText;
+	darkVariant?: TransferMediaFile;
 }
 
 /** An export file. Every resource's entries are an array, even for one document. */

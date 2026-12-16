@@ -27,6 +27,7 @@ import {
 	resolveDeliveryUrl,
 } from "../../utils/media/index.js";
 import type { ServiceContext } from "../../utils/services/types.js";
+import type { LucidMedia } from "../db/tables/index.js";
 import type { BooleanInt } from "../db/types.js";
 import type {
 	MediaDeliveryFile,
@@ -53,7 +54,7 @@ export type MediaFormatterOptions = {
 	binned?: boolean;
 };
 
-export interface MediaPosterPropsT {
+export interface MediaFileProps {
 	id: number;
 	uid: string;
 	key: string;
@@ -86,16 +87,16 @@ export interface MediaPosterPropsT {
 	is_light: BooleanInt | null;
 	hdr: MediaHdr | null;
 	translations?: MediaTranslationProps[];
-	crop?: MediaPosterPropsT[];
+	crop?: MediaFileProps[];
 }
 
-export interface MediaPropsT extends MediaPosterPropsT {
+export interface MediaPropsT extends MediaFileProps {
 	parent_media_id?: number | null;
-	relation_type?: "crop" | "poster" | null;
+	relation_type?: LucidMedia["relation_type"];
 	e_tag: string | null;
 	created_at: Date | string | null;
 	updated_at: Date | string | null;
-	poster?: MediaPosterPropsT[];
+	owned_image?: MediaFileProps[];
 	folder_id: number | null;
 	owner_user_id: number | null;
 	is_system: BooleanInt;
@@ -121,7 +122,7 @@ export const formatFocalPoint = (
 /** Gives delivery adapters a stored file's details. Binned files count as private. */
 export const toDeliveryFile = (
 	media: Pick<
-		MediaPosterPropsT,
+		MediaFileProps,
 		| "uid"
 		| "key"
 		| "file_name"
@@ -181,10 +182,7 @@ const locate = (
 	return file.public ? location.url : null;
 };
 
-const formatFile = (
-	media: MediaPosterPropsT,
-	options: MediaFormatterOptions,
-) => {
+const formatFile = (media: MediaFileProps, options: MediaFormatterOptions) => {
 	const { context } = options;
 	const delivery = context.mediaDelivery;
 	const file = toDeliveryFile(media, options);
@@ -226,7 +224,7 @@ const formatFile = (
 		},
 	};
 };
-const formatCropState = (media: MediaPosterPropsT): MediaCropState => {
+const formatCropState = (media: MediaFileProps): MediaCropState => {
 	const {
 		crop_x: x,
 		crop_y: y,
@@ -253,10 +251,10 @@ const formatCropState = (media: MediaPosterPropsT): MediaCropState => {
 };
 
 const formatImageFile = (
-	media: MediaPosterPropsT,
+	media: MediaFileProps,
 	options: MediaFormatterOptions,
 ): MediaImageFile => {
-	const formatSource = (source: MediaPosterPropsT) => {
+	const formatSource = (source: MediaFileProps) => {
 		const file = formatFile(source, options);
 
 		return {
@@ -292,7 +290,7 @@ const formatImageFile = (
 };
 
 const translationsFor = (
-	media: MediaPosterPropsT,
+	media: MediaFileProps,
 	field: "title" | "alt" | "description" | "summary" | "transcript",
 	options: Pick<MediaFormatterOptions, "defaultLocale" | "locales">,
 ): MediaTranslationMap => {
@@ -321,92 +319,41 @@ const translationsFor = (
 };
 
 const formatMediaImagePreview = (props: {
-	poster?: MediaPosterPropsT | null;
+	poster?: MediaFileProps | null;
 	options: MediaFormatterOptions;
 }): MediaImagePreview | null => {
 	if (!props.poster) return null;
-	const image = formatImageFile(props.poster, props.options);
-	const title = translationsFor(props.poster, "title", props.options);
-	const alt = translationsFor(props.poster, "alt", props.options);
-
-	if (image.sourceType === "original") {
-		return {
-			id: props.poster.id,
-			type: "image",
-			status: props.poster.status,
-			sourceType: image.sourceType,
-			origin: props.poster.origin,
-			title,
-			alt,
-			key: image.key,
-			fileName: image.fileName,
-			url: image.url,
-			meta: image.meta,
-			delivery: image.delivery,
-		};
-	}
-
 	return {
-		id: props.poster.id,
-		type: "image",
-		status: props.poster.status,
-		sourceType: image.sourceType,
-		origin: props.poster.origin,
-		title,
-		alt,
-		key: image.key,
-		fileName: image.fileName,
-		url: image.url,
-		meta: image.meta,
-		delivery: image.delivery,
-		crop: image.crop,
-		original: image.original,
+		...formatImage(props.poster, props.options),
+		title: translationsFor(props.poster, "title", props.options),
+		alt: translationsFor(props.poster, "alt", props.options),
 	};
 };
+
+const formatImage = (
+	image: MediaFileProps,
+	options: MediaFormatterOptions,
+) => ({
+	id: image.id,
+	type: "image" as const,
+	status: image.crop?.[0]?.status ?? image.status,
+	origin: image.origin,
+	...formatImageFile(image, options),
+});
 
 const formatPoster = (props: {
-	poster?: MediaPosterPropsT | null;
+	poster?: MediaFileProps | null;
 	options: MediaFormatterOptions;
-}): MediaPoster | null => {
-	if (!props.poster) return null;
-	const image = formatImageFile(props.poster, props.options);
-	const alt = translationsFor(props.poster, "alt", props.options);
-
-	if (image.sourceType === "original") {
-		return {
-			id: props.poster.id,
-			type: "image",
-			status: props.poster.status,
-			sourceType: image.sourceType,
-			origin: props.poster.origin,
-			alt,
-			key: image.key,
-			fileName: image.fileName,
-			url: image.url,
-			meta: image.meta,
-			delivery: image.delivery,
-		};
-	}
-
-	return {
-		id: props.poster.id,
-		type: "image",
-		status: props.poster.status,
-		sourceType: image.sourceType,
-		origin: props.poster.origin,
-		alt,
-		key: image.key,
-		fileName: image.fileName,
-		url: image.url,
-		meta: image.meta,
-		delivery: image.delivery,
-		crop: image.crop,
-		original: image.original,
-	};
-};
+}): MediaPoster | null =>
+	props.poster
+		? {
+				...formatImage(props.poster, props.options),
+				alt: translationsFor(props.poster, "alt", props.options),
+			}
+		: null;
 
 const formatVideoFile = (
-	media: MediaPosterPropsT,
+	media: MediaFileProps,
 	options: MediaFormatterOptions,
 ): MediaVideoFile => {
 	const file = formatFile(media, options);
@@ -454,7 +401,7 @@ const formatMedia = (props: {
 	media: MediaPropsT;
 	options: MediaFormatterOptions;
 }): Media => {
-	//* binned media, and its crop and poster, are only seen by people who can browse the library
+	//* binned media, and its owned images, are only seen by people who can browse the library
 	const options = formatter.formatBoolean(props.media.is_deleted)
 		? { ...props.options, binned: true }
 		: props.options;
@@ -475,41 +422,13 @@ const formatMedia = (props: {
 
 	switch (props.media.type) {
 		case "image": {
-			const image = formatImageFile(props.media, options);
-			const alt = translationsFor(props.media, "alt", options);
-
-			if (image.sourceType === "original") {
-				return {
-					id: props.media.id,
-					type: "image",
-					status: props.media.status,
-					sourceType: image.sourceType,
-					...details,
-					alt,
-					key: image.key,
-					fileName: image.fileName,
-					url: image.url,
-					meta: image.meta,
-					delivery: image.delivery,
-					...lifecycle,
-				};
-			}
-
+			const dark = props.media.owned_image?.[0];
 			return {
-				id: props.media.id,
-				type: "image",
-				status: props.media.status,
-				sourceType: image.sourceType,
 				...details,
-				alt,
-				key: image.key,
-				fileName: image.fileName,
-				url: image.url,
-				meta: image.meta,
-				delivery: image.delivery,
-				crop: image.crop,
-				original: image.original,
 				...lifecycle,
+				...formatImage(props.media, options),
+				alt: translationsFor(props.media, "alt", options),
+				darkVariant: dark ? formatImage(dark, options) : null,
 			};
 		}
 		case "video": {
@@ -522,7 +441,7 @@ const formatMedia = (props: {
 				description: translationsFor(props.media, "description", options),
 				...file,
 				poster: formatPoster({
-					poster: props.media.poster?.[0],
+					poster: props.media.owned_image?.[0],
 					options,
 				}),
 				...lifecycle,

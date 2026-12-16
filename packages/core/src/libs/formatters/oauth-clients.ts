@@ -1,7 +1,7 @@
 import type { OAuthClientAuthMethod } from "../db/tables/index.js";
 import type { BooleanInt } from "../db/types.js";
 import formatter from "./helpers.js";
-import type { MediaFormatterOptions, MediaPosterPropsT } from "./media.js";
+import type { MediaFormatterOptions, MediaFileProps } from "./media.js";
 import mediaFormatter from "./media.js";
 
 export type OAuthClientRow = {
@@ -18,7 +18,7 @@ export type OAuthClientRow = {
 	redirect_uris: Array<{
 		redirect_uri: string;
 	}>;
-	logo: MediaPosterPropsT[];
+	logo: MediaFileProps[];
 };
 
 const formatSingle = (props: {

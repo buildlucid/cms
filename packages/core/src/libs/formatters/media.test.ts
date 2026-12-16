@@ -84,3 +84,33 @@ test("keeps private videos on sources Lucid checks access to", () => {
 		"https://cms.example.com/cdn/123e4567-e89b-12d3-a456-426614174000/clip.mp4?source=hls",
 	]);
 });
+
+test("a dark image stays unavailable until its active crop is ready", () => {
+	const image: MediaPropsT = {
+		...video,
+		type: "image",
+		file_name: "map.png",
+		mime_type: "image/png",
+		file_extension: "png",
+	};
+	const crop: MediaPropsT = {
+		...image,
+		id: 3,
+		status: "processing",
+		crop_x: 0,
+		crop_y: 0,
+		crop_width: 0.5,
+		crop_height: 0.5,
+		crop_rotation: 0,
+		crop_skew_x: 0,
+		crop_skew_y: 0,
+	};
+	const formatted = mediaFormatter.formatSingle({
+		media: { ...image, owned_image: [{ ...image, id: 2, crop: [crop] }] },
+		options,
+	});
+	expect(formatted).toMatchObject({
+		status: "ready",
+		darkVariant: { status: "processing", sourceType: "crop" },
+	});
+});

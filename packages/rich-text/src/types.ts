@@ -26,7 +26,13 @@ export type RichTextHydratedImage = {
 };
 
 export type RichTextHydratedMedia =
-	| ({ type: "image" } & RichTextHydratedImage)
+	| (RichTextHydratedImage & {
+			type: "image";
+			darkVariant: Pick<
+				RichTextHydratedImage,
+				"src" | "width" | "height" | "mimeType"
+			> | null;
+	  })
 	| {
 			type: "audio";
 			src: string;

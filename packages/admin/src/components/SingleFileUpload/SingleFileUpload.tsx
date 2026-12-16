@@ -19,24 +19,19 @@ import {
 import ActionIcon, {
 	type ActionIconName,
 } from "@/components/ActionIcon/ActionIcon";
-import ActionMenu, {
-	type ActionMenuProps,
-} from "@/components/ActionMenu/ActionMenu";
 import AudioPill from "@/components/AudioPill/AudioPill";
 import Button from "@/components/Button/Button";
 import { FieldFeedback } from "@/components/FieldFeedback/FieldFeedback";
-import FocalPointEditorModal, {
-	type FocalPoint,
-} from "@/components/FocalPointEditorModal/FocalPointEditorModal";
+import type { FocalPoint } from "@/components/FocalPointEditorModal/FocalPointEditorModal";
 import { FormLabel } from "@/components/FormLabel/FormLabel";
 import MediaStatusPreview from "@/components/MediaStatusPreview/MediaStatusPreview";
 import ProgressBar from "@/components/ProgressBar/ProgressBar";
 import UploadPrompt from "@/components/UploadPrompt/UploadPrompt";
 import VideoPlayer from "@/components/VideoPlayer/VideoPlayer";
-import { useHdrScreen } from "@/hooks/useHdrScreen/useHdrScreen";
+import { useMediaQuery } from "@/hooks/useMediaQuery/useMediaQuery";
 import T from "@/translations";
-import { createFilePreviewUrl, fileMatchesAccept } from "@/utils/file-preview";
-import helpers from "@/utils/helpers";
+import { fileMatchesAccept } from "@/utils/file-preview";
+import useFilePreviewOptions from "./useFilePreviewOptions";
 
 export type SingleFileUploadMediaGeneration = {
 	state: {
@@ -70,13 +65,15 @@ export interface SingleFileUploadProps {
 	state: {
 		value: File | null;
 		setValue: (_value: File | null) => void;
-		removedCurrent: boolean;
+		hasCurrent: boolean;
 		setRemovedCurrent: (_value: boolean) => void;
 	};
-	currentFile?: {
+	preview?: {
 		status?: Media["status"];
-		type?: Media["type"];
-		url?: string;
+		type: Media["type"];
+		url: string;
+		/** The full-size file to open from the preview menu. */
+		fullUrl?: string;
 		sources?: MediaVideoSource[];
 		focalPointUrl?: string;
 		originalUrl?: string;
@@ -84,7 +81,7 @@ export interface SingleFileUploadProps {
 		originalFocalPointUrl?: string;
 		/** URL for the full-range preview on supported displays. */
 		hdrUrl?: string;
-		name?: string;
+		name: string;
 		mimeType?: string | null;
 		origin?: Media["origin"];
 		width?: number | null;
@@ -143,39 +140,12 @@ export const SingleFileUpload: Component<SingleFileUploadProps> = (props) => {
 	const openFileBrowser = () => {
 		if (!props.disabled) inputRef?.click();
 	};
-	const downloadFile = () => {
-		const url = props.currentFile?.url?.includes("?")
-			? props.currentFile.url.split("?")[0]
-			: props.currentFile?.url;
-		window.open(url, "_blank");
-	};
 	const selectFile = (file: File) => {
 		if (props.disabled || !fileMatchesAccept(file, props.accept)) return;
 
 		props.state.setValue(file);
 		props.state.setRemovedCurrent(false);
 	};
-
-	// ------------------------------------
-	// Memos
-	const preview = createMemo(() => {
-		const file = props.state.value;
-		if (file) {
-			return {
-				url: createFilePreviewUrl(file),
-				type: helpers.getMediaType(file.type),
-				name: file.name,
-			};
-		}
-		const current = props.currentFile;
-		if (props.state.removedCurrent || !current) return;
-		return {
-			...current,
-			url: current.url ?? "",
-			type: current.type ?? helpers.getMediaType(current.mimeType ?? undefined),
-			name: current.name ?? "",
-		};
-	});
 
 	// ------------------------------------
 	// Render
@@ -207,8 +177,8 @@ export const SingleFileUpload: Component<SingleFileUploadProps> = (props) => {
 			/>
 			<div
 				class={classNames("w-full rounded-lg border overflow-hidden", {
-					"border-border": preview() && !getDragOver(),
-					"border-dashed border-control": !preview() && !getDragOver(),
+					"border-border": props.preview && !getDragOver(),
+					"border-dashed border-control": !props.preview && !getDragOver(),
 					"border-primary bg-primary-low": getDragOver(),
 				})}
 				onDragOver={(e) => {
@@ -228,14 +198,14 @@ export const SingleFileUpload: Component<SingleFileUploadProps> = (props) => {
 				}}
 			>
 				<Show
-					when={preview()}
+					when={props.preview}
 					fallback={
 						<div class="flex min-h-44 flex-col items-center justify-center gap-3 p-4 text-center md:min-h-56">
 							<UploadPrompt
 								onChoose={openFileBrowser}
 								disabled={props.disabled}
 							/>
-							<Show when={props.currentFile}>
+							<Show when={props.state.hasCurrent}>
 								<Show when={!props.disableRemoveCurrent}>
 									<p class="text-ui text-muted">
 										{T()("media.file.blank.removes.file.help")}
@@ -265,10 +235,6 @@ export const SingleFileUpload: Component<SingleFileUploadProps> = (props) => {
 									!props.state.value && props.disableRemoveCurrent
 										? undefined
 										: clearFile,
-								downloadFile:
-									props.state.value || !props.currentFile?.url
-										? undefined
-										: downloadFile,
 								uploadFile: openFileBrowser,
 								mediaGeneration: props.mediaGeneration,
 								imageCrop: props.imageCrop,
@@ -277,7 +243,7 @@ export const SingleFileUpload: Component<SingleFileUploadProps> = (props) => {
 					)}
 				</Show>
 			</div>
-			<Show when={!preview() && props.mediaGeneration}>
+			<Show when={!props.preview && props.mediaGeneration}>
 				{(mediaGeneration) => (
 					<Button
 						variant="outline"
@@ -309,32 +275,13 @@ export const SingleFileUpload: Component<SingleFileUploadProps> = (props) => {
 	);
 };
 
-interface FilePreviewScreenProps {
-	data: {
-		status?: Media["status"];
-		url: string;
-		sources?: MediaVideoSource[];
-		focalPointUrl?: string;
-		hdrUrl?: string;
-		type: Media["type"];
-		name: string;
-		width?: number | null;
-		height?: number | null;
-	};
-	progress?: {
-		active: boolean;
-		value: number;
-	};
-	focalPoint?: {
-		value: FocalPoint | null;
-		setValue: (_value: FocalPoint | null) => void;
-	};
-	pendingChange?: {
-		reset: () => void;
-	};
+interface FilePreviewScreenProps extends Pick<
+	SingleFileUploadProps,
+	"progress" | "focalPoint" | "pendingChange"
+> {
+	data: NonNullable<SingleFileUploadProps["preview"]>;
 	actions: {
 		clearFile?: () => void;
-		downloadFile?: () => void;
 		uploadFile: () => void;
 		mediaGeneration?: SingleFileUploadMediaGeneration;
 		imageCrop?: SingleFileUploadImageCrop;
@@ -344,32 +291,30 @@ interface FilePreviewScreenProps {
 const FilePreviewScreen: Component<FilePreviewScreenProps> = (props) => {
 	// ------------------------------------
 	// State
-	const [focalEditorOpen, setFocalEditorOpen] = createSignal(false);
 	const [renderNativeMedia, setRenderNativeMedia] = createSignal(false);
-	const [showHdr, setShowHdr] = createSignal(true);
-	const hdrScreen = useHdrScreen();
+	const narrow = useMediaQuery("(width < 40rem)");
+	// Keep the image toolbar on one row when switching between Details and Dark mode.
+	const compact = () => narrow() && props.data.type === "image";
+	const { isReady, hdrUrl, showHdr, Menu } = useFilePreviewOptions(() => ({
+		file: props.data,
+		focalPoint: props.focalPoint,
+		clearFile: props.actions.clearFile,
+		pendingChange: compact() ? props.pendingChange : undefined,
+		imageCrop: compact() ? props.actions.imageCrop : undefined,
+		mediaGeneration: compact() ? props.actions.mediaGeneration : undefined,
+	}));
 
 	// ------------------------------------
 	// Memos
-	const isReady = createMemo(
-		() => props.data.status === undefined || props.data.status === "ready",
-	);
-	const hdrUrl = createMemo(() =>
-		hdrScreen() ? props.data.hdrUrl : undefined,
-	);
-	const showFocalPoint = createMemo(
-		() =>
-			isReady() &&
-			props.data.type === "image" &&
-			props.focalPoint !== undefined,
-	);
 	const quickActions = createMemo(() => {
-		const mediaGeneration = props.actions.mediaGeneration;
+		const mediaGeneration = compact()
+			? undefined
+			: props.actions.mediaGeneration;
 		const actions: PreviewQuickAction[] = [
 			{
 				label: T()("media.file.pending.reset"),
 				icon: "restore",
-				show: props.pendingChange !== undefined,
+				show: !compact() && props.pendingChange !== undefined,
 				onClick: () => props.pendingChange?.reset(),
 			},
 			{
@@ -382,7 +327,10 @@ const FilePreviewScreen: Component<FilePreviewScreenProps> = (props) => {
 			{
 				label: T()("media.crop.remove"),
 				icon: "trash",
-				show: isReady() && props.actions.imageCrop?.state.hasCrop === true,
+				show:
+					!compact() &&
+					isReady() &&
+					props.actions.imageCrop?.state.hasCrop === true,
 				disabled: props.actions.imageCrop?.state.disabled,
 				onClick: () => props.actions.imageCrop?.callbacks.remove(),
 			},
@@ -401,44 +349,6 @@ const FilePreviewScreen: Component<FilePreviewScreenProps> = (props) => {
 				: []),
 		];
 		return actions.filter((action) => action.show !== false);
-	});
-	const overflowActions = createMemo<ActionMenuProps["actions"]>(() => {
-		return [
-			{
-				label: T()("common.preview"),
-				type: "button" as const,
-				icon: "eye" as const,
-				show: isReady() && props.actions.downloadFile !== undefined,
-				onClick: () => props.actions.downloadFile?.(),
-				sortOrder: 0,
-			},
-			{
-				label: T()("media.hdr.show"),
-				type: "checkbox" as const,
-				icon: "hdr" as const,
-				checked: showHdr(),
-				show: hdrUrl() !== undefined,
-				onClick: () => setShowHdr((value) => !value),
-				sortOrder: 20,
-			},
-			{
-				label: T()("media.focal.point.label"),
-				type: "button" as const,
-				icon: "bullseye" as const,
-				show: showFocalPoint(),
-				onClick: () => setFocalEditorOpen(true),
-				sortOrder: 30,
-			},
-			{
-				label: T()("common.remove"),
-				type: "button" as const,
-				icon: "trash",
-				show: props.actions.clearFile !== undefined,
-				onClick: () => props.actions.clearFile?.(),
-				variant: "danger" as const,
-				sortOrder: 70,
-			},
-		];
 	});
 
 	// ------------------------------------
@@ -471,22 +381,6 @@ const FilePreviewScreen: Component<FilePreviewScreenProps> = (props) => {
 	// Render
 	return (
 		<div class="@container/preview relative w-full">
-			<Show when={showFocalPoint()}>
-				<FocalPointEditorModal
-					state={{
-						open: focalEditorOpen(),
-						setOpen: setFocalEditorOpen,
-					}}
-					src={props.data.focalPointUrl ?? props.data.url}
-					alt={props.data.name}
-					dimensions={{
-						width: props.data.width,
-						height: props.data.height,
-					}}
-					value={props.focalPoint?.value ?? null}
-					onSave={(value) => props.focalPoint?.setValue(value)}
-				/>
-			</Show>
 			<div class="relative h-48 md:h-64">
 				<Show
 					when={!isReady()}
@@ -582,11 +476,7 @@ const FilePreviewScreen: Component<FilePreviewScreenProps> = (props) => {
 						/>
 						{T()("media.file.replace")}
 					</Button>
-					<ActionMenu
-						actions={overflowActions()}
-						size="xs"
-						placement="bottom-end"
-					/>
+					<Menu size="xs" />
 				</div>
 			</div>
 			<Show when={props.progress?.active}>

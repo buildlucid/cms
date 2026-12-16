@@ -86,6 +86,20 @@ const lucidCms = (options: LucidAstroOptions = {}): AstroIntegration => {
 					});
 				}
 
+				// Astro disables server minification when assembling its build. Restore it for
+				// the deployed Worker unless the project chose a minifier or opted out.
+				if (command === "build" && api.project.adapter.key === "cloudflare") {
+					const minify =
+						config.vite.environments?.ssr?.build?.minify ??
+						config.vite.build?.minify ??
+						true;
+					plugins.push({
+						name: "lucid:astro-worker",
+						configEnvironment: (name) =>
+							name === "ssr" ? { build: { minify } } : undefined,
+					});
+				}
+
 				addMiddleware({
 					entrypoint: constants.middlewareEntrypoint,
 					order: "pre",

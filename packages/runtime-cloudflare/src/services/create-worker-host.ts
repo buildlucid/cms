@@ -1,7 +1,6 @@
 import {
 	createAdminDocumentExtension,
 	createLucidHost,
-	handleDevTask,
 	handleHostRequest,
 } from "@lucidcms/core/runtime";
 import type { EnvironmentVariables, LucidBuild } from "@lucidcms/core/types";
@@ -54,7 +53,7 @@ const createWorkerHost = (build: LucidBuild, options?: { cache?: boolean }) => {
 		) => {
 			const host = await getHost(env, ctx);
 			if (build.dev) {
-				const task = await handleDevTask({
+				const task = await build.dev.handleTask({
 					request,
 					host,
 					dev: build.dev,

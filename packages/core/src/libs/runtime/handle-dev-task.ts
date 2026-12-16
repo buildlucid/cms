@@ -4,12 +4,14 @@ import collectExternalMigrations from "../db/collect-external-migrations.js";
 import type { DatabaseConnection } from "../db/types.js";
 import type { LucidHost } from "./create-lucid-host.js";
 import isDevTaskRequest from "./is-dev-task-request.js";
-import runtimeTasks, { type RuntimeTaskName } from "./tasks/index.js";
+import type { RuntimeTaskName, RuntimeTasks } from "./tasks/index.js";
 import loadDevModules from "./tasks/load-dev-modules.js";
 import type { EnvironmentVariables, LucidDevBuild } from "./types.js";
 
-const isRuntimeTaskName = (name: string): name is RuntimeTaskName =>
-	Object.hasOwn(runtimeTasks, name);
+const isRuntimeTaskName = (
+	tasks: RuntimeTasks,
+	name: string,
+): name is RuntimeTaskName => Object.hasOwn(tasks, name);
 
 /** Runs authenticated runtime tasks, returning undefined for other requests, optional JSON `result` on success and HTTP 500 errors with stacks omitted for `LucidError`. */
 const handleDevTask = async (props: {
@@ -24,7 +26,9 @@ const handleDevTask = async (props: {
 	const name = new URL(props.request.url).pathname.slice(
 		constants.dev.taskPath.length,
 	);
-	if (!isRuntimeTaskName(name)) {
+	// Keep the task registry and migration code out of production runtime imports.
+	const { default: runtimeTasks } = await import("./tasks/index.js");
+	if (!isRuntimeTaskName(runtimeTasks, name)) {
 		return Response.json(
 			{ message: `Lucid has no "${name}" task.` },
 			{ status: 404 },

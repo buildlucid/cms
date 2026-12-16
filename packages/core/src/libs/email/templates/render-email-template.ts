@@ -1,8 +1,8 @@
 import type { ServiceFn } from "../../../utils/services/types.js";
 import { copy } from "../../i18n/index.js";
-import createEmailKiln from "./create-email-kiln.js";
+import type CreateEmailKiln from "./create-email-kiln.js";
 
-type EmailKiln = ReturnType<typeof createEmailKiln>;
+type EmailKiln = ReturnType<typeof CreateEmailKiln>;
 
 /** Kiln environments by template map and mode, so each config compiles its templates once per mode. */
 const environments = {
@@ -32,6 +32,8 @@ const renderEmailTemplate: ServiceFn<
 		};
 	}
 
+	// Registering the send job shouldn't load the template engine on every Worker startup.
+	const { default: createEmailKiln } = await import("./create-email-kiln.js");
 	const preview = data.preview ?? false;
 	const cache = preview ? environments.preview : environments.send;
 	let kiln = cache.get(templates);

@@ -12,6 +12,7 @@ import type { PackageInfo } from "../package-updates/types.js";
 import type { StandardSchemaV1 } from "../standard-schema/types.js";
 import type { LucidAdapterOverrides } from "./create-lucid-adapters.js";
 import type { LucidInvocation } from "./create-lucid-host.js";
+import type handleDevTask from "./handle-dev-task.js";
 import type RuntimeAdapterSchema from "./schema.js";
 
 /** A runtime-specific artifact from a database adapter or plugin, such as a Cloudflare binding or Worker handler. */
@@ -46,7 +47,7 @@ export type LucidBuild = {
 	/** Admin HTML for admin navigations no route handles, omitted when static assets serve it. */
 	admin?: { html: string };
 	/** Runtime tasks supplied by the Vite plugin during development and omitted from builds. */
-	dev?: LucidDevBuild;
+	dev?: LucidDevBuild & { handleTask: typeof handleDevTask };
 };
 
 /** What the Vite plugin gives server entries during development to run tasks, such as migrations, inside the runtime. */

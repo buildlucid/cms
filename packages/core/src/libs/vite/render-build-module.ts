@@ -2,6 +2,7 @@ import path from "node:path";
 import { normalizePath } from "vite";
 import type { LogLevel } from "../logger/types.js";
 import type { ResourceFile } from "../resources/types.js";
+import renderEmailTemplates from "./render-email-templates.js";
 import type { LucidViteProject } from "./types.js";
 
 const importPath = (file: string) => JSON.stringify(normalizePath(file));
@@ -21,7 +22,7 @@ const renderBuildModule = (props: {
 	const json = JSON.stringify;
 
 	const meta = [
-		`emailTemplates: ${json(project.emailTemplates)}`,
+		"emailTemplates",
 		`migrationFiles: ${json(project.resources.files.migrations.map((file) => path.parse(file.path).name))}`,
 		...(dev ? ['admin: "development"'] : []),
 		...(props.host ? [`host: ${json(props.host)}`] : []),
@@ -51,7 +52,7 @@ const renderBuildModule = (props: {
 				.join(", ")}]`;
 
 		members.push(
-			`dev: { token: ${json(dev.token)}, migrations: ${modules(project.resources.files.migrations)}, seeds: ${modules(project.resources.files.seeds)} }`,
+			`dev: { handleTask, token: ${json(dev.token)}, migrations: ${modules(project.resources.files.migrations)}, seeds: ${modules(project.resources.files.seeds)} }`,
 		);
 	}
 
@@ -63,7 +64,7 @@ const renderBuildModule = (props: {
 		`import definition from ${importPath(project.configPath)};`,
 		...(dev
 			? [
-					`import { ${dev.taskServer ? "createHotLogTransport, inlineQueueAdapter" : "createHotLogTransport"} } from "@lucidcms/core/runtime";`,
+					`import { createHotLogTransport, handleDevTask as handleTask${dev.taskServer ? ", inlineQueueAdapter" : ""} } from "@lucidcms/core/runtime";`,
 				]
 			: []),
 		...props.pluginModules.map(
@@ -71,6 +72,7 @@ const renderBuildModule = (props: {
 				`import * as pluginModule${index} from ${json(module)};`,
 		),
 		"",
+		renderEmailTemplates(project.emailTemplates),
 		`const pluginModules = { ${props.pluginModules
 			.map(({ key }, index) => `${json(key)}: pluginModule${index}`)
 			.join(", ")} };`,

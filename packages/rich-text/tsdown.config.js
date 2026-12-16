@@ -15,6 +15,7 @@ export default defineConfig({
 	metafile: true,
 	deps: {
 		// Inlined so its stylesheet parser can be swapped out, see src/utils/no-stylesheets.ts.
+		// Keep its htmlparser2 import external so rich text and email conversion share one parser.
 		alwaysBundle: ["linkedom"],
 		onlyBundle: false,
 	},

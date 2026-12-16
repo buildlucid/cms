@@ -1,7 +1,6 @@
 import {
 	createAdminDocumentExtension,
 	createLucidHost,
-	handleDevTask,
 	handleHostRequest,
 	inlineQueueAdapter,
 	isDevTaskRequest,
@@ -78,7 +77,7 @@ export const createRequestHandler = (
 	return {
 		handle: async (request, requestBindings) => {
 			if (build.dev && isDevTaskRequest(request, build.dev)) {
-				const task = await handleDevTask({
+				const task = await build.dev.handleTask({
 					request,
 					host: await taskHost.get(),
 					dev: build.dev,

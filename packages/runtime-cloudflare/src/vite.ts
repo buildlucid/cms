@@ -1,9 +1,11 @@
 import { existsSync } from "node:fs";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { cloudflare } from "@cloudflare/vite-plugin";
 import { buildModuleId, hostedModuleId } from "@lucidcms/core/build";
 import { LucidError } from "@lucidcms/core/runtime";
 import type { RuntimeViteIntegration } from "@lucidcms/core/vite";
+import { normalizePath } from "vite";
 import constants, {
 	AGENT_RUNS_EXPORT,
 	DEFAULT_COMPATIBILITY_DATE,
@@ -18,11 +20,20 @@ import mergeWorkerConfig from "./services/merge-worker-config.js";
 import resolveWorkerArtifacts from "./services/resolve-worker-artifacts.js";
 import type { CloudflareRuntimeAdapter } from "./types.js";
 
-// Keep Zod's cyclic dependencies in one chunk in both standalone and hosted builds.
 const rolldownOptions = {
 	output: {
 		codeSplitting: {
-			groups: [{ name: "zod", test: /[/\\]node_modules[/\\]zod[/\\]/ }],
+			groups: [
+				// Keep Zod's cyclic dependencies together.
+				{ name: "zod", test: /[/\\]node_modules[/\\]zod[/\\]/ },
+				// Group the runtime's static imports without pulling in on-demand services or project code.
+				{
+					name: "lucid",
+					test: normalizePath(
+						fileURLToPath(import.meta.resolve("@lucidcms/core/runtime")),
+					),
+				},
+			],
 		},
 	},
 };

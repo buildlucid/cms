@@ -53,7 +53,9 @@
 - Routes, field validation, tools, jobs, `env`, notifications, query results and the other places you pass a schema now take any Standard Schema library, such as Valibot or ArkType, as well as Zod. Plugins can validate with the schemas they're given through `validateSchema`. ([921129e](https://github.com/buildlucid/cms/commit/921129edd35f42c01ac363533d07dd808ca915fb))
 - Added `lucidcms dev --tunnel` to share the Cloudflare dev server at a temporary public URL. ([9e83c58](https://github.com/buildlucid/cms/commit/9e83c58cad41caadebc692fdcf59f68108fc9ad9))
 - Added `darkVariant` for serving a different image in dark mode. ([891eb55](https://github.com/buildlucid/cms/commit/891eb5550aecb1d2b89053ba65f4c51105dee739))
-- Editors can mark uploaded media as human, AI generated or AI modified, and keep those labels when moving content between sites.
+- Editors can mark uploaded media as human, AI generated or AI modified, and keep those labels when moving content between sites. ([7a2b018](https://github.com/buildlucid/cms/commit/7a2b0184512c25c4a4f7531002ff82e87898129e))
+- Added `context.db.batch()` to run bulk queries within each database's parameter limit, `query().run()` to execute a query without collecting its results, and `contains()`, `startsWith()` and `endsWith()` on `context.db.fn` for literal text searches. ([db422ac](https://github.com/buildlucid/cms/commit/db422ac31a25f6745bd59f0786cb139dce5ce526))
+- Managed query errors now include `databaseCode` for recognized failures such as unique and foreign key violations. ([db422ac](https://github.com/buildlucid/cms/commit/db422ac31a25f6745bd59f0786cb139dce5ce526))
 
 ### Breaking Changes:
 
@@ -140,17 +142,12 @@
 - `@lucidcms/core` no longer exports `z`. Add `zod` to your dependencies and import it from there. ([921129e](https://github.com/buildlucid/cms/commit/921129edd35f42c01ac363533d07dd808ca915fb))
 - `LucidError` and service errors take `issues`, such as `issues: result.error.issues`, instead of `zod`. ([921129e](https://github.com/buildlucid/cms/commit/921129edd35f42c01ac363533d07dd808ca915fb))
 - `defineTable` columns no longer take a `schema`, and the `results` option was removed. To validate rows, pass a schema to `many()` or `first()` on a query. ([921129e](https://github.com/buildlucid/cms/commit/921129edd35f42c01ac363533d07dd808ca915fb))
-- Media updates now reject changes to a file's Lucid AI generation link or the origin it sets unless you replace the file.
+- Media updates now reject changes to a file's Lucid AI generation link or the origin it sets unless you replace the file. ([7a2b018](https://github.com/buildlucid/cms/commit/7a2b0184512c25c4a4f7531002ff82e87898129e))
+- Removed `DatabaseAdapter.getQueryBatchSize()` and `QueryBatchOptions`. Use `context.db.batch()` to size groups from the compiled query. ([db422ac](https://github.com/buildlucid/cms/commit/db422ac31a25f6745bd59f0786cb139dce5ce526))
+- Database adapters must declare `sharedRowLocks` and `serializedWrites` in `config.support`. Move `config.tableNameByteLimit` to `limits.maxIdentifierBytes`. ([db422ac](https://github.com/buildlucid/cms/commit/db422ac31a25f6745bd59f0786cb139dce5ce526))
 
 ### Bug Fixes:
 
-- Enforced sign-in and two-factor request limits even when no KV store is configured.
-- Enforced required password changes on the server before users can access the admin API.
-- Sped up media listings when browsing without a title filter or sort.
-- Sped up revision cleanup and version replacement in collections with many document versions.
-- Sped up single-document reads in the content API and toolkit when several documents match the filter.
-- Fixed slow sign-in providers holding database connections while Lucid waited for a response.
-- Fixed upload completion holding a database connection while storage providers assembled and checked files. Interrupted completions can be retried after 15 minutes.
 - Fixed API dates being read in the server or browser's local timezone. Dates are now always returned as UTC ISO strings, and Postgres timestamps use `timestamptz`. ([3aa60ed](https://github.com/buildlucid/cms/commit/3aa60ed42c9ef377de512e4688250d1e807cda46))
 - Fixed JSON columns being stored as JSON strings on Postgres, which stopped SQL from reading inside them. JSON values now go through the adapter's `formatInsertValue`, so each adapter encodes them once. ([190b3d4](https://github.com/buildlucid/cms/commit/190b3d483f107adb29d192514d8b5969f5ecd37d))
 - Fixed the content API returning deleted documents and media. Content reads now always leave them out, and no longer accept an `isDeleted` filter. ([eaf605d](https://github.com/buildlucid/cms/commit/eaf605db85f9b80bc3bbc31f2a2c8f9d962ad46f))
@@ -231,6 +228,10 @@
 - Fixed collections and locales removed from the config having their content deleted without warning once `retention.removedCollections` or `retention.removedLocales` ran out. Every sync now warns with the date it goes. ([04322b2](https://github.com/buildlucid/cms/commit/04322b2122725163848aedf3b359a86b0256bc6d))
 - Fixed the media API accepting an image used elsewhere as a video's poster, which took it out of the library and deleted it with the video. ([04322b2](https://github.com/buildlucid/cms/commit/04322b2122725163848aedf3b359a86b0256bc6d))
 - Fixed rich text saving links to script URLs, such as `javascript:`. ([04322b2](https://github.com/buildlucid/cms/commit/04322b2122725163848aedf3b359a86b0256bc6d))
+- Fixed slow sign-in providers holding database connections while Lucid waited for a response. ([672429f](https://github.com/buildlucid/cms/commit/672429f478bbaedb154c731b66985c2504f76455))
+- Fixed upload completion holding a database connection while storage providers assembled and checked files. Interrupted completions can be retried after 15 minutes. ([55be8c4](https://github.com/buildlucid/cms/commit/55be8c4c86ca30515a599d1eab9da2c66000c782))
+- Fixed sign-in rate limits being ignored when no KV store was configured. ([782dc97](https://github.com/buildlucid/cms/commit/782dc97822f7ce79e093cabd6c14efb6b7bf789c))
+- Enforced required password changes on the server before users can access the admin API. ([782dc97](https://github.com/buildlucid/cms/commit/782dc97822f7ce79e093cabd6c14efb6b7bf789c))
 
 ## v0.19.0-alpha.0
 

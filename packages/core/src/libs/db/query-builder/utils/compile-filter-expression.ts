@@ -2,6 +2,7 @@ import {
 	type ComparisonOperatorExpression,
 	type ExpressionBuilder,
 	type OperandExpression,
+	type OperationNodeSource,
 	type ReferenceExpression,
 	type SqlBool,
 	sql,
@@ -10,49 +11,18 @@ import type {
 	FilterObject,
 	FilterOperator,
 } from "../../../../types/query-params.js";
+import textMatch from "../../client/query/text-match.js";
+import type { DatabaseConfig, TextMatch } from "../../types.js";
 
-const TEXT_FILTER_OPERATORS = [
-	"contains",
-	"not-contains",
-	"starts-with",
-	"not-starts-with",
-	"ends-with",
-	"not-ends-with",
-] as const satisfies FilterOperator[];
-
-type TextFilterOperator = (typeof TEXT_FILTER_OPERATORS)[number];
-
-/** Narrows operators that need semantic LIKE compilation. */
-const isTextFilterOperator = (
-	operator: FilterOperator,
-): operator is TextFilterOperator =>
-	(TEXT_FILTER_OPERATORS as readonly FilterOperator[]).includes(operator);
-
-/** Escapes SQL LIKE metacharacters so filter values remain literal. */
-const escapeLikeValue = (value: FilterObject["value"]): string => {
-	const stringValue = Array.isArray(value)
-		? value.join(",")
-		: String(value ?? "");
-	return stringValue
-		.replaceAll("!", "!!")
-		.replaceAll("%", "!%")
-		.replaceAll("_", "!_");
-};
-
-/** Adds the wildcard placement required by a semantic text operator. */
-const textFilterPattern = (
-	operator: TextFilterOperator,
-	value: FilterObject["value"],
-): string => {
-	const escapedValue = escapeLikeValue(value);
-
-	if (operator === "contains" || operator === "not-contains") {
-		return `%${escapedValue}%`;
-	}
-	if (operator === "starts-with" || operator === "not-starts-with") {
-		return `${escapedValue}%`;
-	}
-	return `%${escapedValue}`;
+const TEXT_FILTER_OPERATORS: Partial<
+	Record<FilterOperator, TextMatch["operator"]>
+> = {
+	contains: "contains",
+	"not-contains": "contains",
+	"starts-with": "starts-with",
+	"not-starts-with": "starts-with",
+	"ends-with": "ends-with",
+	"not-ends-with": "ends-with",
 };
 
 /** Maps public hyphenated operators to Kysely's SQL operator tokens. */
@@ -69,7 +39,7 @@ const compileFilterExpression = <DB, Table extends keyof DB>(params: {
 	eb: ExpressionBuilder<DB, Table>;
 	reference: ReferenceExpression<DB, Table>;
 	filter: FilterObject;
-	caseInsensitiveLikeOperator: "like" | "ilike";
+	database: Pick<DatabaseConfig, "caseInsensitiveLikeOperator" | "textMatch">;
 }): OperandExpression<SqlBool> => {
 	const operator =
 		params.filter.operator ??
@@ -79,7 +49,8 @@ const compileFilterExpression = <DB, Table extends keyof DB>(params: {
 				? "is"
 				: "=");
 
-	if (!isTextFilterOperator(operator)) {
+	const match = TEXT_FILTER_OPERATORS[operator];
+	if (!match) {
 		return params.eb(
 			params.reference,
 			comparisonOperator(operator),
@@ -87,19 +58,22 @@ const compileFilterExpression = <DB, Table extends keyof DB>(params: {
 		);
 	}
 
-	const negated = operator.startsWith("not-");
-	const databaseOperator = negated
-		? params.caseInsensitiveLikeOperator === "ilike"
-			? "not ilike"
-			: "not like"
-		: params.caseInsensitiveLikeOperator;
-	const expression = params.eb(
-		params.reference,
-		databaseOperator,
-		textFilterPattern(operator, params.filter.value),
-	);
+	//* textMatch takes an expression, so resolve column names and factories first
+	const { reference, eb } = params;
+	let column: OperationNodeSource;
+	if (typeof reference === "string") column = sql.ref(reference);
+	else if (typeof reference === "function") column = reference(eb);
+	else column = reference;
 
-	return sql<SqlBool>`${expression} escape '!'`;
+	return textMatch({
+		database: params.database,
+		reference: column,
+		operator: match,
+		value: Array.isArray(params.filter.value)
+			? params.filter.value.join(",")
+			: String(params.filter.value ?? ""),
+		negated: operator.startsWith("not-"),
+	});
 };
 
 export default compileFilterExpression;

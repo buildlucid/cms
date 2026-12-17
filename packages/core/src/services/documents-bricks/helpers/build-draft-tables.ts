@@ -36,7 +36,7 @@ const buildDraftTables = (params: {
 		localization: params.config.localization,
 		bricks: preparedBricks,
 		fields: preparedFields,
-		tableNameByteLimit: params.config.db.config.tableNameByteLimit,
+		tableNameByteLimit: params.config.db.limits.maxIdentifierBytes,
 	});
 
 	const rows: Record<LucidBrickTableName, Select<LucidBricksTable>[]> = {};

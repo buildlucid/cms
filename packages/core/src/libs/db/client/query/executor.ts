@@ -1,4 +1,4 @@
-import type { Executable } from "kysely";
+import type { SimplifySingleResult as FirstResult } from "kysely";
 import constants from "../../../../constants/constants.js";
 import type { LucidErrorData } from "../../../../exports/types.js";
 import { copy } from "../../../i18n/index.js";
@@ -6,9 +6,11 @@ import logger from "../../../logger/index.js";
 import type { StandardSchemaV1 } from "../../../standard-schema/types.js";
 import validateSchemaArray from "../../../standard-schema/validate-schema-array.js";
 import validateSchema from "../../../standard-schema/validate-schema.js";
+import type DatabaseAdapter from "../../adapter-base.js";
+import QueryParameterLimitError from "../../query-parameter-limit-error.js";
 import type { DatabaseConnection, KyselyDb } from "../../types.js";
 import logValidationFailure from "./log-validation-failure.js";
-import { captureQueryTableName } from "./metadata.js";
+import type { QueryStatement } from "./metadata.js";
 
 export type ManagedQueryResult<T> =
 	| { error: undefined; data: T }
@@ -44,42 +46,23 @@ export type FirstQueryTerminalOptions<
 	required?: boolean;
 };
 
-type ManyResult<Output> = Awaited<ReturnType<Executable<Output>["execute"]>>;
-type FirstResult<Output> = Awaited<
-	ReturnType<Executable<Output>["executeTakeFirst"]>
->;
-type ManagedRun = <T>(
-	execute: () => Promise<T>,
-	options: QueryExecutionOptions,
-) => Promise<ManagedExecution<T>>;
-
 const executionTime = (startedAt: number) =>
 	`${(performance.now() - startedAt).toFixed(2)}ms`;
 
-/** A deferred managed query that can return many rows or its first row. */
-export class ManagedQuery<Output> {
-	readonly #query: () => Executable<Output>;
-	readonly #options: QueryExecutionOptions;
-	readonly #run: ManagedRun;
+/** Shared terminals for single statements and explicit batches. */
+export class ManagedRows<Row> {
+	constructor(
+		protected readonly execute: (
+			collect: boolean,
+		) => Promise<ManagedExecution<Row[]>>,
+	) {}
 
-	constructor(props: {
-		query: () => Executable<Output>;
-		options: QueryExecutionOptions;
-		run: ManagedRun;
-	}) {
-		this.#query = props.query;
-		this.#options = props.options;
-		this.#run = props.run;
-	}
+	/** Runs the statement or all batches without collecting their results. */
+	async run(): Promise<ManagedQueryResult<undefined>> {
+		const { response } = await this.execute(false);
+		if (response.error) return response;
 
-	#runQuery<T>(execute: (query: Executable<Output>) => Promise<T>) {
-		const executionOptions = { ...this.#options };
-		return this.#run(() => {
-			const query = captureQueryTableName(this.#query(), (tableName) => {
-				executionOptions.tableName ??= tableName;
-			});
-			return execute(query);
-		}, executionOptions);
+		return { error: undefined, data: undefined };
 	}
 
 	/** Executes the query and optionally validates every returned row. */
@@ -88,11 +71,11 @@ export class ManagedQuery<Output> {
 	): Promise<ManagedQueryResult<Array<StandardSchemaV1.InferOutput<Schema>>>>;
 	many(
 		options?: QueryTerminalOptions & { schema?: undefined },
-	): Promise<ManagedQueryResult<ManyResult<Output>>>;
+	): Promise<ManagedQueryResult<Row[]>>;
 	async many(
 		options: QueryTerminalOptions = {},
 	): Promise<ManagedQueryResult<unknown>> {
-		const execution = await this.#runQuery((query) => query.execute());
+		const execution = await this.execute(true);
 		if (execution.response.error || !options.schema) return execution.response;
 
 		const result = await validateSchemaArray(
@@ -117,7 +100,10 @@ export class ManagedQuery<Output> {
 			},
 		};
 	}
+}
 
+/** Only a single query has a meaningful first row. */
+export class ManagedQuery<Output> extends ManagedRows<Output> {
 	/** Executes the query, optionally requiring and validating its first row. */
 	first<Schema extends StandardSchemaV1>(
 		options: FirstQueryTerminalOptions<Schema> & {
@@ -145,14 +131,11 @@ export class ManagedQuery<Output> {
 	async first(
 		options: FirstQueryTerminalOptions = {},
 	): Promise<ManagedQueryResult<unknown>> {
-		const execution = await this.#runQuery((query) => query.executeTakeFirst());
+		const execution = await this.execute(true);
 		if (execution.response.error) return execution.response;
 
-		if (
-			options.required === true &&
-			(execution.response.data === undefined ||
-				execution.response.data === null)
-		) {
+		const row = execution.response.data[0];
+		if (options.required && row == null) {
 			return {
 				data: undefined,
 				error: {
@@ -162,14 +145,11 @@ export class ManagedQuery<Output> {
 			};
 		}
 
-		if (!options.schema || execution.response.data == null) {
-			return execution.response;
+		if (!options.schema || row == null) {
+			return { error: undefined, data: row };
 		}
 
-		const result = await validateSchema(
-			options.schema,
-			execution.response.data,
-		);
+		const result = await validateSchema(options.schema, row);
 		if (!result.issues) {
 			return {
 				error: undefined,
@@ -193,12 +173,13 @@ export class ManagedQuery<Output> {
 	}
 }
 
-export type QueryFactory<Output> = (db: KyselyDb) => Executable<Output>;
+export type QueryFactory<Output> = (db: KyselyDb) => QueryStatement<Output>;
 
 /** Executes a query and provides the shared Lucid logging/error envelope. */
 export const executeManagedQuery = async <T>(
 	execute: () => Promise<T>,
 	options: QueryExecutionOptions,
+	adapter: DatabaseAdapter,
 	getPoolStats?: DatabaseConnection["getPoolStats"],
 ): Promise<ManagedExecution<T>> => {
 	const startedAt = performance.now();
@@ -227,6 +208,10 @@ export const executeManagedQuery = async <T>(
 		};
 	} catch (error) {
 		const elapsed = executionTime(startedAt);
+		const databaseCode =
+			error instanceof QueryParameterLimitError
+				? "parameter-limit"
+				: adapter.classifyError?.(error);
 		logger.error({
 			error,
 			event: "query.execution.failed",
@@ -236,6 +221,7 @@ export const executeManagedQuery = async <T>(
 				table: options.tableName ?? "unknown",
 				method: options.method,
 				executionTime: elapsed,
+				databaseCode,
 				pool: getPoolStats?.(),
 				errorMessage:
 					error instanceof Error ? error.message : "An unknown error occurred",
@@ -253,6 +239,7 @@ export const executeManagedQuery = async <T>(
 							: undefined,
 					),
 					status: 500,
+					databaseCode,
 				},
 			},
 			meta: {

@@ -1,9 +1,11 @@
 import type { EnvironmentVariables, LucidConfig } from "@lucidcms/core/types";
+import { pages } from "@lucidcms/pages";
 import {
 	CLIENT_ADDRESS_HEADER,
 	type HarnessEnv,
 	harnessEnv,
 } from "#harness/config";
+import LandingPageCollection from "./collections/landing-page.ts";
 import PageCollection from "./collections/page.ts";
 import ProposedStoryCollection from "./collections/proposed-story.ts";
 import RestrictedStoryCollection from "./collections/restricted-story.ts";
@@ -14,6 +16,7 @@ import StoryCollection from "./collections/story.ts";
 import TeamStoryCollection from "./collections/team-story.ts";
 import { aiCollections, aiConfig } from "./fragments/ai.ts";
 import { authentication } from "./fragments/auth.ts";
+import { harnessDatabase } from "./fragments/database.ts";
 import { harnessJobs } from "./fragments/jobs.ts";
 import { mediaConfig } from "./fragments/media.ts";
 import { outbox } from "./fragments/outbox.ts";
@@ -29,6 +32,7 @@ export const getDatabaseUrl = (env: EnvironmentVariables): string =>
 /** The collections every setup registers. Setups may add their own on top. */
 const sharedCollections = [
 	PageCollection,
+	LandingPageCollection,
 	SettingsCollection,
 	StoryCollection,
 	ReviewedStoryCollection,
@@ -111,6 +115,8 @@ export const harnessConfig = (
 			...collections,
 		],
 		plugins: [
+			pages({ collections: [{ key: LandingPageCollection.key }] }),
+			harnessDatabase,
 			...plugins,
 			...(has("jobs") ? [harnessJobs(env.HARNESS_LEDGER)] : []),
 		],

@@ -62,7 +62,7 @@ const getEditorRefs: ServiceFn<
 		const tableRes = buildTableName(
 			"document",
 			{ collection: collection.key },
-			context.config.db.config.tableNameByteLimit,
+			context.config.db.limits.maxIdentifierBytes,
 		);
 		if (tableRes.error) return tableRes;
 

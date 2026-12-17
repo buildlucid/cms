@@ -31,7 +31,6 @@ const getDependantVersions: ServiceFn<
 		{
 			target: ChangedTarget;
 			collections: CollectionDefinition[];
-			batchSize: number;
 		},
 	],
 	DependantVersion[]
@@ -39,25 +38,23 @@ const getDependantVersions: ServiceFn<
 	const DocumentReferences = new DocumentReferencesRepository(context.db);
 	const DocumentVersions = new DocumentVersionsRepository(context.db);
 	const versionIdsByCollection = new Map<string, Set<number>>();
-	const { target, batchSize } = data;
+	const { target } = data;
 
-	// Collect all owners first so a version shared by several target batches is read once.
-	for (let offset = 0; offset < target.ids.length; offset += batchSize) {
-		const references = await DocumentReferences.selectDependants({
-			resource: target.resource,
-			table: target.table,
-			ids: target.ids.slice(offset, offset + batchSize),
-		});
-		if (references.error) return references;
+	// Group the owning versions by collection so each collection is read once.
+	const references = await DocumentReferences.selectDependants({
+		resource: target.resource,
+		table: target.table,
+		ids: target.ids,
+	});
+	if (references.error) return references;
 
-		for (const row of references.data) {
-			let ids = versionIdsByCollection.get(row.collection_key);
-			if (!ids) {
-				ids = new Set<number>();
-				versionIdsByCollection.set(row.collection_key, ids);
-			}
-			ids.add(row.version_id);
+	for (const row of references.data) {
+		let ids = versionIdsByCollection.get(row.collection_key);
+		if (!ids) {
+			ids = new Set<number>();
+			versionIdsByCollection.set(row.collection_key, ids);
 		}
+		ids.add(row.version_id);
 	}
 
 	const dependants: DependantVersion[] = [];
@@ -95,27 +92,24 @@ const getDependantVersions: ServiceFn<
 		);
 		if (affectedTypes.size === 0) continue;
 
-		const ids = [...versionIds];
-		for (let offset = 0; offset < ids.length; offset += batchSize) {
-			const versions = await DocumentVersions.selectExistingDocumentVersions(
-				{
-					ids: ids.slice(offset, offset + batchSize),
-					documentTable: tables.data.document,
-				},
-				{ tableName: tables.data.version },
-			);
-			if (versions.error) return versions;
+		const versions = await DocumentVersions.selectExistingDocumentVersions(
+			{
+				ids: [...versionIds],
+				documentTable: tables.data.document,
+			},
+			{ tableName: tables.data.version },
+		);
+		if (versions.error) return versions;
 
-			for (const version of versions.data) {
-				if (!affectedTypes.has(version.type)) continue;
+		for (const version of versions.data) {
+			if (!affectedTypes.has(version.type)) continue;
 
-				dependants.push({
-					collectionKey: collection.key,
-					documentId: version.document_id,
-					version: version.type,
-					table: table.data.name,
-				});
-			}
+			dependants.push({
+				collectionKey: collection.key,
+				documentId: version.document_id,
+				version: version.type,
+				table: table.data.name,
+			});
 		}
 	}
 

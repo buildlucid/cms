@@ -329,48 +329,15 @@ abstract class StaticRepository<
 			selectAll: props.returnAll,
 		});
 	}
-	async createMultiple<K extends keyof Select<T>, V extends boolean = false>(
-		props: QueryProps<
-			V,
-			{
-				data: Partial<Insert<T>>[];
-				returning?: K[];
-				returnAll?: true;
-			}
-		>,
-	) {
-		let query = this.db
-			.insertInto(this.tableName)
-			.values(props.data.map((data) => this.asInsertData(data)));
-
-		if (
-			props.returnAll !== true &&
-			props.returning &&
-			props.returning.length > 0
-		) {
-			// @ts-expect-error
-			query = query.returning(props.returning);
-		}
-
-		if (props.returnAll) {
-			// @ts-expect-error
-			query = query.returningAll();
-		}
-
-		const exec = await this.executeQuery(
-			() => query.execute() as Promise<Pick<Select<T>, K>[]>,
-			{
-				method: "createMultiple",
-			},
-		);
-		if (exec.response.error) return exec.response;
-
-		return this.validateResponse(exec, {
-			...props.validation,
-			mode: "multiple",
-			select: props.returning as string[],
-			selectAll: props.returnAll,
-		});
+	/** Inserts rows in groups that fit the database's parameter limit. Use a transaction to keep every group or none. */
+	createMultiple(props: { data: readonly Partial<Insert<T>>[] }) {
+		return this.database
+			.batch("createMultiple", props.data, (db, rows) =>
+				db
+					.insertInto(this.tableName)
+					.values(rows.map((row) => this.asInsertData(row))),
+			)
+			.run();
 	}
 
 	// ----------------------------------------

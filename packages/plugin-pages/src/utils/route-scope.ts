@@ -1,5 +1,5 @@
 import type { DocumentHookRequest } from "@lucidcms/core/types";
-import { type RawBuilder, sql } from "kysely";
+import { expressionBuilder, sql } from "kysely";
 import type { RouteScope } from "../types/types.js";
 
 /** The scope hooks work in: a request's captured versions when a request owns the write, otherwise the version type. */
@@ -46,32 +46,33 @@ export const scopeRelationVersionType = (scope: RouteScope) =>
 	scope.type === "version" ? scope.versionType : scope.fallback;
 
 /** Matches the one version a scope reads for each document. */
-export const scopeVersionFilter = (
-	versionTable: string,
-	scope: RouteScope,
-): RawBuilder<boolean> => {
-	const type = sql.ref(`${versionTable}.type`);
-	if (scope.type === "version") {
-		return sql<boolean>`${type} = ${scope.versionType}`;
-	}
-	if (scope.versions.size === 0) {
-		return sql<boolean>`${type} = ${scope.fallback}`;
-	}
-	return sql<boolean>`(${sql.ref(`${versionTable}.id`)} in (${sql.join([...scope.versions.values()])}) or (${type} = ${scope.fallback} and ${sql.ref(`${versionTable}.document_id`)} not in (${sql.join([...scope.versions.keys()])})))`;
+export const scopeVersionFilter = (versionTable: string, scope: RouteScope) => {
+	const eb = expressionBuilder();
+	const type = sql.ref<string>(`${versionTable}.type`);
+	if (scope.type === "version") return eb(type, "=", scope.versionType);
+	if (scope.versions.size === 0) return eb(type, "=", scope.fallback);
+
+	return eb.or([
+		eb(sql.ref<number>(`${versionTable}.id`), "in", [
+			...scope.versions.values(),
+		]),
+		eb.and([
+			eb(type, "=", scope.fallback),
+			eb(sql.ref<number>(`${versionTable}.document_id`), "not in", [
+				...scope.versions.keys(),
+			]),
+		]),
+	]);
 };
 
 /** Matches only the versions a scope may rewrite: a request never touches documents outside it. */
-export const scopeMemberFilter = (
-	versionTable: string,
-	scope: RouteScope,
-): RawBuilder<boolean> => {
+export const scopeMemberFilter = (versionTable: string, scope: RouteScope) => {
+	const eb = expressionBuilder();
 	if (scope.type === "version") {
-		return sql<boolean>`${sql.ref(`${versionTable}.type`)} = ${scope.versionType}`;
+		return eb(sql.ref<string>(`${versionTable}.type`), "=", scope.versionType);
 	}
 	if (scope.versions.size === 0) return sql<boolean>`1 = 0`;
-	return sql<boolean>`${sql.ref(`${versionTable}.id`)} in (${sql.join([...scope.versions.values()])})`;
+	return eb(sql.ref<number>(`${versionTable}.id`), "in", [
+		...scope.versions.values(),
+	]);
 };
-
-/** Bound parameters a scope filter adds to a statement. */
-export const scopeParameterCount = (scope: RouteScope) =>
-	scope.type === "version" ? 1 : scope.versions.size * 2 + 1;

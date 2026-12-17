@@ -143,14 +143,14 @@ describe("the job schedules API", () => {
 		const { jobId } = first.body.data;
 
 		//* its first attempt fails and waits an hour to retry, so it stays active
-		const job = await waitForJob(lucid, jobId, "queued", { tick: false });
-		expect(job).toMatchObject({
-			triggerType: "schedule",
-			scheduleKey: PROBE_SCHEDULES.runNow,
-		});
 		await expect
-			.poll(async () => (await readJob(lucid, jobId)).attempts)
-			.toBe(1);
+			.poll(() => readJob(lucid, jobId), { timeout: 5_000 })
+			.toMatchObject({
+				triggerType: "schedule",
+				scheduleKey: PROBE_SCHEDULES.runNow,
+				status: "queued",
+				attempts: 1,
+			});
 		expect((await runSchedule(lucid, PROBE_SCHEDULES.runNow)).status).toBe(409);
 
 		const admin = await lucid.admin();

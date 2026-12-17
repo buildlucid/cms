@@ -21,14 +21,14 @@ const createVersionsTable = (props: {
 		{
 			collection: props.collection.key,
 		},
-		props.db.config.tableNameByteLimit,
+		props.db.limits.maxIdentifierBytes,
 	);
 	const documentTableRes = buildTableName(
 		"document",
 		{
 			collection: props.collection.key,
 		},
-		props.db.config.tableNameByteLimit,
+		props.db.limits.maxIdentifierBytes,
 	);
 
 	if (tableNameRes.error) return tableNameRes;

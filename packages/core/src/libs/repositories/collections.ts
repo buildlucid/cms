@@ -11,15 +11,17 @@ export default class CollectionsRepository extends StaticRepository<"lucid_colle
 	 * transactions without row locks.
 	 */
 	async lockForUpdate(props: { key: string }) {
-		if (!this.dbAdapter.supports("sharedRowLocks")) {
+		if (this.dbAdapter.supports("serializedWrites")) {
 			return { error: undefined, data: undefined };
 		}
 
-		const query = this.db
-			.selectFrom("lucid_collections")
-			.select("key")
-			.where("key", "=", props.key)
-			.forUpdate();
+		const query = this.dbAdapter.lockRows(
+			this.db
+				.selectFrom("lucid_collections")
+				.select("key")
+				.where("key", "=", props.key),
+			"exclusive",
+		);
 
 		const exec = await this.executeQuery(() => query.executeTakeFirst(), {
 			method: "lockForUpdate",

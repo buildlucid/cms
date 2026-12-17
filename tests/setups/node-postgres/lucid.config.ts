@@ -1,6 +1,5 @@
 import { defineConfig } from "@lucidcms/core";
 import { node } from "@lucidcms/node";
-import { pages } from "@lucidcms/pages";
 import { postgres } from "@lucidcms/postgres";
 import { workerQueues } from "@lucidcms/worker-queues";
 import { harnessEnv } from "#harness/config";
@@ -15,7 +14,6 @@ import {
 	localization,
 } from "../../shared/config/fragments/localization.ts";
 import { nodeHarnessConfig } from "../../shared/config/node-config.ts";
-import LandingPageCollection from "./collections/landing-page.ts";
 
 export const env = harnessEnv;
 
@@ -26,10 +24,9 @@ export default defineConfig({
 	config: (env) =>
 		nodeHarnessConfig(env, {
 			localization,
-			collections: [ArticleCollection, GuideCollection, LandingPageCollection],
+			collections: [ArticleCollection, GuideCollection],
 			sources: { emails: [FORMS_EMAIL_TEMPLATES] },
 			plugins: [
-				pages({ collections: [{ key: LandingPageCollection.key }] }),
 				formsPlugin({ localized: true }),
 				//* host mode runs a stand-in with the same key, as nothing is built to start the thread from
 				workerQueues(),

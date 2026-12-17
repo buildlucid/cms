@@ -197,8 +197,11 @@ export type {
 	OAuthClientAuthMethod,
 } from "../libs/db/tables/index.js";
 export type {
+	TextMatch,
+	DatabaseCapabilities,
 	DatabaseConfig,
 	DatabaseConnection,
+	DatabaseErrorCode,
 	DatabaseLimits,
 	DatabaseMigrationStatus,
 	ExternalMigration,
@@ -212,7 +215,6 @@ export type {
 	OnDelete,
 	OnUpdate,
 } from "../libs/db/types.js";
-export type { QueryBatchOptions } from "../libs/db/utils/get-query-batch-size.js";
 export type {
 	CaptchaAdapter,
 	CaptchaAdapterInstance,

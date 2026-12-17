@@ -54,50 +54,46 @@ const recordPaths: ServiceFn<
 	}
 
 	try {
-		const db = context.db.kysely.$extendTables<PathHistoryTables>();
 		const recordedAt = new Date().toISOString();
-		const batchSize = context.config.db.getQueryBatchSize({
-			parametersPerItem: 6,
-			reservedParameters: 2,
-		});
-
 		for (const [locale, entries] of byLocale) {
-			for (let offset = 0; offset < entries.length; offset += batchSize) {
-				const batch = entries.slice(offset, offset + batchSize);
+			const clearRes = await context.db
+				.batch("pages.path-history.replace", entries, (db, batch) =>
+					db
+						.$extendTables<PathHistoryTables>()
+						.deleteFrom(PATH_HISTORY_TABLE)
+						.where("environment", "=", environment)
+						.where(
+							"path",
+							"in",
+							batch.map((entry) => entry.path),
+						)
+						.where(
+							locale === null
+								? sql<boolean>`${sql.ref("locale")} is null`
+								: sql<boolean>`${sql.ref("locale")} = ${locale}`,
+						),
+				)
+				.run();
+			if (clearRes.error) return clearRes;
 
-				const clearQuery = db
-					.deleteFrom(PATH_HISTORY_TABLE)
-					.where("environment", "=", environment)
-					.where(
-						"path",
-						"in",
-						batch.map((entry) => entry.path),
-					)
-					.where(
-						locale === null
-							? sql<boolean>`${sql.ref("locale")} is null`
-							: sql<boolean>`${sql.ref("locale")} = ${locale}`,
-					);
-				const clearRes = await context.db
-					.query("pages.path-history.replace", () => clearQuery)
-					.many();
-				if (clearRes.error) return clearRes;
-
-				const insertQuery = db.insertInto(PATH_HISTORY_TABLE).values(
-					batch.map((entry) => ({
-						collection_key: data.collection.key,
-						document_id: entry.documentId,
-						environment,
-						locale,
-						path: entry.path,
-						recorded_at: recordedAt,
-					})),
-				);
-				const insertRes = await context.db
-					.query("pages.path-history.record", () => insertQuery)
-					.many();
-				if (insertRes.error) return insertRes;
-			}
+			const insertRes = await context.db
+				.batch("pages.path-history.record", entries, (db, batch) =>
+					db
+						.$extendTables<PathHistoryTables>()
+						.insertInto(PATH_HISTORY_TABLE)
+						.values(
+							batch.map((entry) => ({
+								collection_key: data.collection.key,
+								document_id: entry.documentId,
+								environment,
+								locale,
+								path: entry.path,
+								recorded_at: recordedAt,
+							})),
+						),
+				)
+				.run();
+			if (insertRes.error) return insertRes;
 		}
 
 		return { error: undefined, data: undefined };

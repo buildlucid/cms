@@ -105,31 +105,15 @@ export default class DocumentVersionsRepository extends DynamicRepository<LucidV
 		);
 	}
 	/** Version identities have no foreign key to their dynamic version table, so they are deleted alongside it. */
-	private async deleteIdentities(collectionKey: string, versionIds: number[]) {
-		const batchSize = this.dbAdapter.getQueryBatchSize({
-			parametersPerItem: 1,
-			reservedParameters: 1,
-			maxItems: 500,
-		});
-
-		for (let offset = 0; offset < versionIds.length; offset += batchSize) {
-			const query = this.db
-				.deleteFrom("lucid_document_version_identities")
-				.where("collection_key", "=", collectionKey)
-				.where(
-					"version_id",
-					"in",
-					versionIds.slice(offset, offset + batchSize),
-				);
-
-			const result = await this.executeQuery(() => query.execute(), {
-				method: "deleteIdentities",
-				tableName: "lucid_document_version_identities",
-			});
-			if (result.response.error) return result.response;
-		}
-
-		return { error: undefined, data: undefined };
+	private deleteIdentities(collectionKey: string, versionIds: number[]) {
+		return this.database
+			.batch("deleteIdentities", versionIds, (db, ids) =>
+				db
+					.deleteFrom("lucid_document_version_identities")
+					.where("collection_key", "=", collectionKey)
+					.where("version_id", "in", ids),
+			)
+			.run();
 	}
 	/**
 	 * Takes a group of document IDs and their tables, document-field table schema and fetches all document-field rows for that version
@@ -506,85 +490,57 @@ export default class DocumentVersionsRepository extends DynamicRepository<LucidV
 	) {
 		const { table } = this.db.dynamic;
 		const versionTable = dynamicConfig.tableName;
-		const batchSize = this.dbAdapter.getQueryBatchSize({
-			parametersPerItem: 1,
-			reservedParameters: 3,
-			maxItems: 500,
-		});
-
-		for (
-			let offset = 0;
-			offset < props.documentIds.length;
-			offset += batchSize
-		) {
-			const query = this.db
-				.deleteFrom(versionTable)
-				.where(`${versionTable}.type`, "=", "revision")
-				.where(
-					`${versionTable}.document_id`,
-					"in",
-					props.documentIds.slice(offset, offset + batchSize),
-				)
-				.where(`${versionTable}.created_at`, "<", props.cutoffDate)
-				.where(({ not, exists, selectFrom }) =>
-					not(
-						exists(
-							selectFrom(table(versionTable).as("promoted"))
-								.select(sql.lit(1).as("one"))
-								.whereRef("promoted.promoted_from", "=", `${versionTable}.id`)
-								.where("promoted.type", "!=", "revision"),
+		const deleted = await this.database
+			.batch("deleteExpiredRevisions", props.documentIds, (db, ids) =>
+				db
+					.deleteFrom(versionTable)
+					.where(`${versionTable}.type`, "=", "revision")
+					.where(`${versionTable}.document_id`, "in", ids)
+					.where(`${versionTable}.created_at`, "<", props.cutoffDate)
+					.where(({ not, exists, selectFrom }) =>
+						not(
+							exists(
+								selectFrom(table(versionTable).as("promoted"))
+									.select(sql.lit(1).as("one"))
+									.whereRef("promoted.promoted_from", "=", `${versionTable}.id`)
+									.where("promoted.type", "!=", "revision"),
+							),
 						),
-					),
-				)
-				.returning("id");
+					)
+					.returning("id"),
+			)
+			.many();
+		if (deleted.error) return deleted;
 
-			const deleted = await this.executeQuery(() => query.execute(), {
-				method: "deleteExpiredRevisions",
-				tableName: versionTable,
-			});
-			if (deleted.response.error) return deleted.response;
-
-			const identities = await this.deleteIdentities(
-				props.collectionKey,
-				deleted.response.data.map((version) => version.id),
-			);
-			if (identities.error) return identities;
-		}
-
-		return { error: undefined, data: undefined };
+		return this.deleteIdentities(
+			props.collectionKey,
+			deleted.data.map((version) => version.id),
+		);
 	}
 	/** Referencing versions whose owner document still exists and is not in the bin. */
-	async selectExistingDocumentVersions(
+	selectExistingDocumentVersions(
 		props: { ids: number[]; documentTable: LucidDocumentTableName },
 		dynamicConfig: DynamicConfig<LucidVersionTableName>,
 	) {
-		const query = this.db
-			.selectFrom(dynamicConfig.tableName)
-			.select(["id", "document_id", "type"])
-			.where("id", "in", props.ids)
-			.where(
-				"document_id",
-				"in",
-				this.db
-					.selectFrom(props.documentTable)
-					.select("id")
+		return this.database
+			.batch("selectExistingDocumentVersions", props.ids, (db, ids) =>
+				db
+					.selectFrom(dynamicConfig.tableName)
+					.select(["id", "document_id", "type"])
+					.where("id", "in", ids)
 					.where(
-						"is_deleted",
-						"=",
-						this.dbAdapter.getDefault("boolean", "false"),
+						"document_id",
+						"in",
+						db
+							.selectFrom(props.documentTable)
+							.select("id")
+							.where(
+								"is_deleted",
+								"=",
+								this.dbAdapter.getDefault("boolean", "false"),
+							),
 					),
-			);
-
-		const result = await this.executeQuery(() => query.execute(), {
-			method: "selectExistingDocumentVersions",
-			tableName: dynamicConfig.tableName,
-		});
-		if (result.response.error) return result.response;
-
-		return this.validateResponse(result, {
-			enabled: true,
-			mode: "multiple",
-			select: ["id", "document_id", "type"],
-		});
+			)
+			.many();
 	}
 }

@@ -322,8 +322,7 @@ export default class EmailsRepository extends StaticRepository<"lucid_emails"> {
 						eb: recipientEb,
 						reference: "lucid_email_recipients.address",
 						filter: excluded ? { ...filter, operator: excluded } : filter,
-						caseInsensitiveLikeOperator:
-							this.dbAdapter.config.caseInsensitiveLikeOperator,
+						database: this.dbAdapter.config,
 					}),
 				),
 		);

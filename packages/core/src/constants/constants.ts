@@ -286,6 +286,8 @@ export default Object.freeze({
 		//* core migrations use a zero-padded numeric prefix which always sorts before a
 		//* 13 digit timestamp, so external migrations can never clash and always run after core
 		externalMigrationKeyRegex: /^\d{13}-[a-z0-9][a-z0-9_-]*$/,
+		//* most items a managed batch puts in one statement before measuring its parameters
+		batchSize: 500,
 	},
 	seeds: {
 		/** Kebab-case segments, joined by colons when a plugin namespaces its seeds, eg. "pages:example". */

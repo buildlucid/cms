@@ -952,7 +952,7 @@ export default class DocumentsRepository extends DynamicRepository<LucidDocument
 				isDeleted?: Select<LucidDocumentTable>["is_deleted"];
 				/** False excludes documents awaiting completion of their create request. */
 				pending?: boolean;
-				/** Share-locks matched documents until transaction end on adapters supporting shared row locks. */
+				/** Protects referenced documents until commit. */
 				protectTargets?: boolean;
 			}
 		>,
@@ -973,8 +973,8 @@ export default class DocumentsRepository extends DynamicRepository<LucidDocument
 				null,
 			);
 		}
-		if (props.protectTargets && this.dbAdapter.supports("sharedRowLocks")) {
-			query = query.orderBy("id", "asc").forShare();
+		if (props.protectTargets) {
+			query = this.dbAdapter.lockRows(query.orderBy("id", "asc"), "shared");
 		}
 
 		const exec = await this.executeQuery(() => query.execute(), {
@@ -1240,8 +1240,7 @@ export default class DocumentsRepository extends DynamicRepository<LucidDocument
 			eb,
 			reference: ref(filterRef),
 			filter,
-			caseInsensitiveLikeOperator:
-				this.dbAdapter.config.caseInsensitiveLikeOperator,
+			database: this.dbAdapter.config,
 		});
 	}
 	/**
@@ -1274,8 +1273,7 @@ export default class DocumentsRepository extends DynamicRepository<LucidDocument
 						eb,
 						reference: ref(`bf.${filter.column}`),
 						filter,
-						caseInsensitiveLikeOperator:
-							this.dbAdapter.config.caseInsensitiveLikeOperator,
+						database: this.dbAdapter.config,
 					}),
 				);
 			}

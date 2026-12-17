@@ -18,7 +18,7 @@ const createDocumentTable = (props: {
 		{
 			collection: props.collection.key,
 		},
-		props.db.config.tableNameByteLimit,
+		props.db.limits.maxIdentifierBytes,
 	);
 	if (tableNameRes.error) return tableNameRes;
 	const tableName = tableNameRes.data.name;

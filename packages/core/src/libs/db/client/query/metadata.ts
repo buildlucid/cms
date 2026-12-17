@@ -1,5 +1,4 @@
 import type {
-	Executable,
 	KyselyPlugin,
 	OperationNode,
 	PluginTransformQueryArgs,
@@ -10,15 +9,11 @@ import type {
 } from "kysely";
 import { tableName } from "./operation-node.js";
 
-type PluginExecutable<Output> = Executable<Output> & {
-	withPlugin(plugin: KyselyPlugin): Executable<Output>;
+/** Only the row execution method is needed to infer the result of a managed query. */
+export type QueryStatement<Row> = {
+	execute(): Promise<Row[]>;
+	withPlugin?(plugin: KyselyPlugin): QueryStatement<Row>;
 };
-
-const isPluginExecutable = <Output>(
-	query: Executable<Output>,
-): query is PluginExecutable<Output> =>
-	"withPlugin" in query &&
-	typeof (query as Partial<PluginExecutable<Output>>).withPlugin === "function";
 
 const cteExpression = (
 	node: RootOperationNode,
@@ -107,9 +102,9 @@ class QueryMetadataPlugin implements KyselyPlugin {
 
 /** Captures query metadata during Kysely's existing compilation pass. */
 export const captureQueryTableName = <Output>(
-	query: Executable<Output>,
+	query: QueryStatement<Output>,
 	onTableName: (tableName: string) => void,
-): Executable<Output> =>
-	isPluginExecutable(query)
+): QueryStatement<Output> =>
+	query.withPlugin
 		? query.withPlugin(new QueryMetadataPlugin(onTableName))
 		: query;

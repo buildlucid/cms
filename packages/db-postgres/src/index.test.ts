@@ -30,6 +30,42 @@ test("an unused Postgres client cannot connect after it is destroyed", async () 
 	});
 });
 
+test("uses an exclusive lock when the adapter cannot take a shared lock", async () => {
+	class ExclusiveAdapter extends PostgresAdapter {
+		override get config() {
+			const config = super.config;
+			config.support.sharedRowLocks = false;
+			return config;
+		}
+	}
+	const adapter = new PostgresAdapter({ url: "postgres://localhost:1/unused" });
+	const connection = await adapter.connect();
+	try {
+		const query = connection.client.selectFrom("lucid_users").select("id");
+		expect(adapter.lockRows(query, "shared").compile().sql).toMatch(
+			/for share$/,
+		);
+		expect(adapter.lockRows(query, "exclusive").compile().sql).toMatch(
+			/for update$/,
+		);
+		expect(
+			new ExclusiveAdapter().lockRows(query, "shared").compile().sql,
+		).toMatch(/for update$/);
+	} finally {
+		await connection.destroy();
+	}
+});
+
+test("classifies transaction failures and leaves an unknown outcome unclassified", () => {
+	const adapter = new PostgresAdapter();
+	const classify = (code: string) =>
+		adapter.classifyError(Object.assign(new Error(), { code }));
+	expect(classify("40P01")).toBe("deadlock");
+	expect(classify("40001")).toBe("serialization-failure");
+	expect(classify("QUEUE_TIMEOUT")).toBe("connection-timeout");
+	expect(classify("CONNECTION_CLOSED")).toBeUndefined();
+});
+
 const postgresUrl = process.env.LUCID_TEST_POSTGRES_URL;
 
 test.runIf(postgresUrl)(

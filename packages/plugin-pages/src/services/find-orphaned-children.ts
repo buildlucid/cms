@@ -33,7 +33,7 @@ const findOrphanedChildren: ServiceFn<
 	if (orphans.length === 0) return { error: undefined, data: [] };
 
 	const liveRes = await context.db
-		.query<{ id: number }>("pages.orphaned-children.live", () =>
+		.query("pages.orphaned-children.live", () =>
 			context.db.kysely
 				.selectFrom(
 					context.db.kysely.dynamic.table(data.tables.document).as("d"),

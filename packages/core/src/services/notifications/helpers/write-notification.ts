@@ -17,6 +17,7 @@ import {
 	NotificationsRepository,
 } from "../../../libs/repositories/index.js";
 import validateSchema from "../../../libs/standard-schema/validate-schema.js";
+import { transactional } from "../../../utils/services/transactions/index.js";
 import type { ServiceFn } from "../../../utils/services/types.js";
 import getTypeSettings from "./get-type-settings.js";
 import resolveRecipients from "./resolve-recipients.js";
@@ -305,4 +306,4 @@ const writeNotification: ServiceFn<
 	return { error: undefined, data: { id } };
 };
 
-export default writeNotification;
+export default transactional(writeNotification);

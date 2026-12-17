@@ -62,47 +62,42 @@ const markChanges: ServiceFn<
 
 		const { changed, removed } = diffUrls(listed, storedRes.data);
 
-		const upsertSize = adapter.getQueryBatchSize({ parametersPerItem: 5 });
-		for (let offset = 0; offset < changed.length; offset += upsertSize) {
-			const upsertQuery = db
-				.insertInto(indexNow.urlsTable)
-				.values(
-					changed.slice(offset, offset + upsertSize).map((change) => ({
-						url: change.url,
-						last_modified: change.lastModified,
-						listed: yes,
-						pending: yes,
-						revision,
-					})),
-				)
-				.onConflict((conflict) =>
-					conflict.column("url").doUpdateSet((eb) => ({
-						last_modified: eb.ref("excluded.last_modified"),
-						listed: eb.ref("excluded.listed"),
-						pending: eb.ref("excluded.pending"),
-						revision: eb.ref("excluded.revision"),
-					})),
-				);
-			const upsertRes = await context.db
-				.query("seo.index-now.urls.mark", () => upsertQuery)
-				.many();
-			if (upsertRes.error) return upsertRes;
-		}
+		const upsertRes = await context.db
+			.batch("seo.index-now.urls.mark", changed, (client, batch) =>
+				client
+					.$extendTables<IndexNowTables>()
+					.insertInto(indexNow.urlsTable)
+					.values(
+						batch.map((change) => ({
+							url: change.url,
+							last_modified: change.lastModified,
+							listed: yes,
+							pending: yes,
+							revision,
+						})),
+					)
+					.onConflict((conflict) =>
+						conflict.column("url").doUpdateSet((eb) => ({
+							last_modified: eb.ref("excluded.last_modified"),
+							listed: eb.ref("excluded.listed"),
+							pending: eb.ref("excluded.pending"),
+							revision: eb.ref("excluded.revision"),
+						})),
+					),
+			)
+			.run();
+		if (upsertRes.error) return upsertRes;
 
-		const removeSize = adapter.getQueryBatchSize({
-			parametersPerItem: 1,
-			reservedParameters: 3,
-		});
-		for (let offset = 0; offset < removed.length; offset += removeSize) {
-			const removeQuery = db
-				.updateTable(indexNow.urlsTable)
-				.set({ listed: no, pending: yes, revision })
-				.where("url", "in", removed.slice(offset, offset + removeSize));
-			const removeRes = await context.db
-				.query("seo.index-now.urls.unlist", () => removeQuery)
-				.many();
-			if (removeRes.error) return removeRes;
-		}
+		const removeRes = await context.db
+			.batch("seo.index-now.urls.unlist", removed, (client, urls) =>
+				client
+					.$extendTables<IndexNowTables>()
+					.updateTable(indexNow.urlsTable)
+					.set({ listed: no, pending: yes, revision })
+					.where("url", "in", urls),
+			)
+			.run();
+		if (removeRes.error) return removeRes;
 
 		return { error: undefined, data: revision };
 	} catch (_error) {

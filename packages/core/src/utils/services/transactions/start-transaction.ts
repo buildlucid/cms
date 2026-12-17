@@ -1,30 +1,19 @@
-import { randomUUID } from "node:crypto";
-import { sql } from "kysely";
+import UnknownCommitError from "../../../libs/db/unknown-commit-error.js";
 import type { ServiceContext } from "../types.js";
 import { transactionOwner } from "./owner.js";
 import { TransactionScope } from "./scope.js";
 
-/** Savepoint SQL also works with libSQL and Kysely's migration clients. */
 const startSavepoint = async (context: ServiceContext) => {
-	const name = sql.id(`lucid_${randomUUID().replaceAll("-", "")}`);
 	const scope = new TransactionScope(context, context.db);
-	const db = scope.connection.kysely;
 	try {
-		await sql`savepoint ${name}`.execute(db);
+		const savepoint = await scope.connection.adapter.startSavepoint(
+			scope.connection.kysely,
+		);
+		return { scope, ...savepoint };
 	} catch (error) {
-		await scope.settle(false);
+		await scope.settle("rolledBack");
 		throw error;
 	}
-	return {
-		scope,
-		commit: async () => {
-			await sql`release savepoint ${name}`.execute(db);
-		},
-		rollback: async () => {
-			await sql`rollback to savepoint ${name}`.execute(db);
-			await sql`release savepoint ${name}`.execute(db);
-		},
-	};
 };
 
 const startRoot = async (context: ServiceContext) => {
@@ -50,12 +39,12 @@ const openTransaction = async (
 		: await startRoot(context);
 	const { scope } = transaction;
 
-	const discard = async () => {
+	const discard = async (outcome: "rolledBack" | "unknown" = "rolledBack") => {
 		scope.close();
 		try {
 			await transaction.rollback();
 		} finally {
-			await scope.settle(false);
+			await scope.settle(outcome);
 		}
 	};
 
@@ -64,10 +53,12 @@ const openTransaction = async (
 		try {
 			await transaction.commit();
 		} catch (error) {
-			await discard();
+			await discard(
+				error instanceof UnknownCommitError ? "unknown" : "rolledBack",
+			);
 			throw error;
 		}
-		await scope.settle(true);
+		await scope.settle("committed");
 	};
 
 	//* Cleanup waits for a commit or rollback that has already started.

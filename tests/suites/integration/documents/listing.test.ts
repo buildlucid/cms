@@ -147,6 +147,34 @@ describe("listing documents", () => {
 		).toEqual(idsOf("Banana"));
 	});
 
+	test("matches long literal text including wildcards, escaped punctuation and multibyte characters", async ({
+		lucid,
+	}) => {
+		const admin = await lucid.admin();
+		const marker = randomUUID();
+		const needle = `Look_!%${"é".repeat(23)}`;
+		const create = (title: string) =>
+			createDocument(admin, STORY_KEY, {
+				fields: [
+					{ key: "title", type: "text", value: title },
+					{ key: "text", type: "text", value: marker },
+				],
+			});
+		const title = `Before ${needle} after`;
+		const id = await create(title);
+		const other = await create(title.replace("_!%", "XY!"));
+		const list = (operator: string, value: string) =>
+			listDocumentIds(admin, STORY_KEY, {
+				"filter[fields.text]": marker,
+				[`filter[fields.title:${operator}]`]: value,
+			});
+
+		expect(await list("contains", needle.toLowerCase())).toEqual([id]);
+		expect(await list("not-contains", needle)).toEqual([other]);
+		expect(await list("starts-with", `before ${needle}`)).toEqual([id]);
+		expect(await list("ends-with", `${needle} AFTER`)).toEqual([id]);
+	});
+
 	test("pages through the list without repeating or dropping a document", async ({
 		stories,
 	}) => {

@@ -13,6 +13,7 @@ import type {
 	ExternalMigration,
 	KyselyDb,
 } from "./types.js";
+import UnknownCommitError from "./unknown-commit-error.js";
 
 /** Runs migration callbacks once Kysely has released its connection. */
 export default class LucidMigrator extends Migrator {
@@ -67,7 +68,7 @@ export default class LucidMigrator extends Migrator {
 			scope.assertAvailable();
 		};
 
-		//* Postgres runs the entire migration batch in one transaction.
+		//* Dialects with transactional DDL run the whole migration batch in one transaction.
 		if (db.isTransaction) {
 			this.shared ??= createScope(db);
 			return run(this.shared);
@@ -87,9 +88,17 @@ export default class LucidMigrator extends Migrator {
 		const result = await operation;
 		const shared = this.shared;
 		this.shared = undefined;
-		if (shared) await shared.settle(!result.error);
+		if (shared) {
+			await shared.settle(
+				result.error instanceof UnknownCommitError
+					? "unknown"
+					: result.error
+						? "rolledBack"
+						: "committed",
+			);
+		}
 		for (const { scope, committed } of this.individual.splice(0)) {
-			await scope.settle(committed);
+			await scope.settle(committed ? "committed" : "rolledBack");
 		}
 		return result;
 	}

@@ -4,7 +4,6 @@ import {
 } from "../../libs/collection/custom-fields/storage/index.js";
 import type CollectionDefinition from "../../libs/collection/definitions/collection/index.js";
 import { getBricksTableSchema } from "../../libs/collection/schema/runtime/runtime-schema-selectors.js";
-import type { LucidBricksTable } from "../../libs/db/tables/index.js";
 import { DocumentBricksRepository } from "../../libs/repositories/index.js";
 import type { ServiceFn } from "../../utils/services/types.js";
 import recordTable from "../document-references/record-table.js";
@@ -80,13 +79,6 @@ const insertBrickTables: ServiceFn<
 			}
 		}
 
-		const hasParentIdRef = table.data.some((row) => "parent_id_ref" in row);
-		const hasBrickIdRef = table.data.some((row) => "brick_id_ref" in row);
-		const returningColumns: Array<keyof LucidBricksTable> = [];
-		returningColumns.push("id");
-		if (hasParentIdRef) returningColumns.push("parent_id_ref");
-		if (hasBrickIdRef) returningColumns.push("brick_id_ref");
-
 		const schema = bricksTableSchemaRes.data.find(
 			(s) => s.name === table.table,
 		);
@@ -106,75 +98,22 @@ const insertBrickTables: ServiceFn<
 			if (references.error) return references;
 		}
 
-		const columns = new Set<string>();
-		for (const row of table.data) {
-			for (const column of Object.keys(row)) columns.add(column);
-		}
-		const batchSize = context.config.db.getQueryBatchSize({
-			parametersPerItem: columns.size,
+		const response = await Bricks.insertRows({
+			table: table.table,
+			rows: table.data,
 		});
-		for (let offset = 0; offset < table.data.length; offset += batchSize) {
-			const rows = table.data.slice(offset, offset + batchSize);
-			const response = await Bricks.createMultiple(
-				{
-					data: rows,
-					returning: returningColumns,
-				},
-				{
-					tableName: table.table,
-				},
-			);
-			if (response.error) return response;
+		if (response.error) return response;
 
-			// Prefer returned ref values when available; fall back to original row
-			// refs for adapters that do not return custom columns in insert results.
-			if (response.data?.length) {
-				for (let i = 0; i < response.data.length; i++) {
-					const insertedRow = response.data[i];
-					const originalRow = rows[i];
-					if (!insertedRow) continue;
-					if (typeof insertedRow.id !== "number") continue;
-
-					let mappedFromInsertedRefs = false;
-
-					if (
-						"parent_id_ref" in insertedRow &&
-						typeof insertedRow.parent_id_ref === "number" &&
-						insertedRow.parent_id_ref < 0 &&
-						isTreeTableInsert
-					) {
-						idMapping[insertedRow.parent_id_ref] = insertedRow.id;
-						mappedFromInsertedRefs = true;
-					}
-
-					if (
-						"brick_id_ref" in insertedRow &&
-						typeof insertedRow.brick_id_ref === "number" &&
-						insertedRow.brick_id_ref < 0
-					) {
-						idMapping[insertedRow.brick_id_ref] = insertedRow.id;
-						mappedFromInsertedRefs = true;
-					}
-
-					if (mappedFromInsertedRefs || !originalRow) continue;
-
-					if (
-						"parent_id_ref" in originalRow &&
-						typeof originalRow.parent_id_ref === "number" &&
-						originalRow.parent_id_ref < 0 &&
-						isTreeTableInsert
-					) {
-						idMapping[originalRow.parent_id_ref] = insertedRow.id;
-					}
-
-					if (
-						"brick_id_ref" in originalRow &&
-						typeof originalRow.brick_id_ref === "number" &&
-						originalRow.brick_id_ref < 0
-					) {
-						idMapping[originalRow.brick_id_ref] = insertedRow.id;
-					}
-				}
+		for (const row of response.data) {
+			if (
+				isTreeTableInsert &&
+				typeof row.parent_id_ref === "number" &&
+				row.parent_id_ref < 0
+			) {
+				idMapping[row.parent_id_ref] = row.id;
+			}
+			if (typeof row.brick_id_ref === "number" && row.brick_id_ref < 0) {
+				idMapping[row.brick_id_ref] = row.id;
 			}
 		}
 	}

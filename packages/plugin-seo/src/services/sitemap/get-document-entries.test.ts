@@ -50,7 +50,7 @@ const tableName = (
 	const name = buildTableName(
 		type,
 		{ collection, brick: "seo" },
-		adapter.config.tableNameByteLimit,
+		adapter.limits.maxIdentifierBytes,
 	);
 	if (name.error) throw new Error(name.error.message);
 	return name.data.name;

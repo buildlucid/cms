@@ -24,19 +24,13 @@ const registerUrlKeys: ServiceFn<
 			props.messages.flatMap((message) => [...messageUrlKeys(message)]),
 		),
 	].map(urlKeyDigest);
-	const batchSize = context.config.db.getQueryBatchSize({
-		parametersPerItem: 2,
-		maxItems: 500,
-	});
 	const AgentUrlKeys = new AgentUrlKeysRepository(context.db);
 
-	for (let offset = 0; offset < keys.length; offset += batchSize) {
-		const inserted = await AgentUrlKeys.insertMultiple({
-			conversationId: props.conversationId,
-			keys: keys.slice(offset, offset + batchSize),
-		});
-		if (inserted.error) return inserted;
-	}
+	const insertRes = await AgentUrlKeys.insertMultiple({
+		conversationId: props.conversationId,
+		keys,
+	});
+	if (insertRes.error) return insertRes;
 
 	return { error: undefined, data: undefined };
 };

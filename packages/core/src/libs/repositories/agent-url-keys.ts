@@ -8,21 +8,19 @@ export default class AgentUrlKeysRepository extends StaticRepository<"lucid_agen
 	}
 
 	/** Saving a key twice is harmless, so a retried message write can register its keys again. */
-	async insertMultiple(props: { conversationId: string; keys: string[] }) {
-		const query = this.db
-			.insertInto("lucid_agent_url_keys")
-			.values(
-				props.keys.map((key) => ({
-					conversation_id: props.conversationId,
-					url_key: key,
-				})),
+	insertMultiple(props: { conversationId: string; keys: string[] }) {
+		return this.database
+			.batch("insertMultiple", props.keys, (db, keys) =>
+				db
+					.insertInto("lucid_agent_url_keys")
+					.values(
+						keys.map((key) => ({
+							conversation_id: props.conversationId,
+							url_key: key,
+						})),
+					)
+					.onConflict((conflict) => conflict.doNothing()),
 			)
-			.onConflict((conflict) => conflict.doNothing());
-
-		const exec = await this.executeQuery(() => query.execute(), {
-			method: "insertMultiple",
-		});
-
-		return exec.response;
+			.run();
 	}
 }

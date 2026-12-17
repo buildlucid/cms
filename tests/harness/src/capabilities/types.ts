@@ -9,7 +9,7 @@ export type Capability =
 	| `runtime:${string}`
 	/** The database adapter, such as `database:postgres`. */
 	| `database:${string}`
-	/** A database behavior, such as `database.sharedRowLocks` or `database.concurrentWrites`. */
+	/** A database behavior, such as `database.sharedRowLocks`. */
 	| `database.${string}`
 	| `plugin:${string}`
 	/** The queue adapter jobs run through, such as `queue:inline` or `queue:worker-queues`. */

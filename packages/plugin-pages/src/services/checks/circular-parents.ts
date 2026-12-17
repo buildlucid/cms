@@ -46,7 +46,7 @@ const checkCircularParents: ServiceFn<
 		const parentPageField = prefixGeneratedColName("document_id");
 		const parentPageTableRes = getParentPageRelationTable(
 			data.collectionKey,
-			context.config.db.config.tableNameByteLimit,
+			context.config.db.limits.maxIdentifierBytes,
 		);
 		if (parentPageTableRes.error) return parentPageTableRes;
 		const parentPageTable = parentPageTableRes.data;

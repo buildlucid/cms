@@ -8,10 +8,12 @@ import {
 	type SelectQueryNode,
 	type ShallowDehydrateObject,
 	type Simplify,
+	type OperationNodeSource,
 } from "kysely";
 import type DatabaseAdapter from "../../adapter-base.js";
 import type { DatabaseCodec } from "../codecs/types.js";
 import { type TaggedResult, tagResultNode } from "./result/plan.js";
+import textMatch from "./text-match.js";
 
 type SelectExpression<O> = AliasableExpression<O> & {
 	readonly isSelectQueryBuilder: true;
@@ -99,6 +101,36 @@ export default class LucidDatabaseFunctions {
 
 	constructor(adapter: DatabaseAdapter) {
 		this.#adapter = adapter;
+	}
+
+	/** Matches a literal substring using the same case rules as collection filters. */
+	contains(reference: OperationNodeSource, value: string) {
+		return textMatch({
+			database: this.#adapter.config,
+			reference,
+			operator: "contains",
+			value,
+		});
+	}
+
+	/** Matches a literal prefix. */
+	startsWith(reference: OperationNodeSource, value: string) {
+		return textMatch({
+			database: this.#adapter.config,
+			reference,
+			operator: "starts-with",
+			value,
+		});
+	}
+
+	/** Matches a literal suffix. */
+	endsWith(reference: OperationNodeSource, value: string) {
+		return textMatch({
+			database: this.#adapter.config,
+			reference,
+			operator: "ends-with",
+			value,
+		});
 	}
 
 	/**

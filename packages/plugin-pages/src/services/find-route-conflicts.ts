@@ -109,12 +109,7 @@ const getExistingRouteItems: ServiceFn<
 	}
 
 	const rowsRes = await context.db
-		.query<{
-			document_id: number;
-			document_version_id: number;
-			locale: string | null;
-			_path: string | null;
-		}>("pages.unique.existing-routes.find", () => query)
+		.query("pages.unique.existing-routes.find", () => query)
 		.many();
 	if (rowsRes.error) return rowsRes;
 

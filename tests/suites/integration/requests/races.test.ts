@@ -59,8 +59,6 @@ const stagingTitle = async (admin: Session, id: number) =>
 
 describe("requests changed from several places at once", () => {
 	requires(`collection:${STORY_KEY}`);
-	//* separate connections only block and race each other on a real Postgres server
-	requires("database.concurrentWrites");
 
 	test("completes a request once when it is completed twice at once", async ({
 		lucid,
@@ -95,10 +93,12 @@ describe("requests changed from several places at once", () => {
 			]);
 			const reviewed = await readRequest(admin, requestId);
 
-			await Promise.all([
+			const [approval, edit] = await Promise.all([
 				approve(admin, requestId, reviewed.reviewToken),
 				editProposal(admin, onlyDocument(reviewed), titled("Unreviewed")),
 			]);
+			expect(edit.status).toBe(200);
+			expect([204, 409]).toContain(approval.status);
 
 			const request = await readRequest(admin, requestId);
 			const approvedVersionId = onlyDocument(request).approvedVersionId;
@@ -176,7 +176,6 @@ describe("requests changed from several places at once", () => {
 
 describe("approvals given at once", () => {
 	requires("harness:outbox", `collection:${TEAM_STORY_KEY}`);
-	requires("database.concurrentWrites");
 
 	test("counts two reviewers approving at once as two approvals, and one reviewer approving twice as one", async ({
 		lucid,

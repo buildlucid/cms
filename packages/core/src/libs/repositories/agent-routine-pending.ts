@@ -24,36 +24,34 @@ export default class AgentRoutinePendingRepository extends StaticRepository<"luc
 		}[];
 		now: string;
 	}) {
-		const query = this.db
-			.insertInto("lucid_agent_routine_pending")
-			.values(
-				props.rows.map((row) => ({
-					id: crypto.randomUUID(),
-					routine_id: row.routineId,
-					event: props.event,
-					subject_type: row.subject.subject_type,
-					subject_id: row.subject.subject_id,
-					collection_key: row.subject.collection_key,
-					subject_key: row.subject.subject_key,
-					fields: row.fields,
-					first_at: props.now,
-					last_at: props.now,
-				})),
+		return this.database
+			.batch("record", props.rows, (db, rows) =>
+				db
+					.insertInto("lucid_agent_routine_pending")
+					.values(
+						rows.map((row) => ({
+							id: crypto.randomUUID(),
+							routine_id: row.routineId,
+							event: props.event,
+							subject_type: row.subject.subject_type,
+							subject_id: row.subject.subject_id,
+							collection_key: row.subject.collection_key,
+							subject_key: row.subject.subject_key,
+							fields: row.fields,
+							first_at: props.now,
+							last_at: props.now,
+						})),
+					)
+					.onConflict((conflict) =>
+						conflict
+							.columns(["routine_id", "event", "subject_key"])
+							.doUpdateSet((eb) => ({
+								last_at: eb.ref("excluded.last_at"),
+								fields: eb.ref("excluded.fields"),
+							})),
+					),
 			)
-			.onConflict((conflict) =>
-				conflict
-					.columns(["routine_id", "event", "subject_key"])
-					.doUpdateSet((eb) => ({
-						last_at: eb.ref("excluded.last_at"),
-						fields: eb.ref("excluded.fields"),
-					})),
-			);
-
-		const exec = await this.executeQuery(() => query.execute(), {
-			method: "record",
-		});
-
-		return exec.response;
+			.run();
 	}
 	/** Finds enabled routines whose quiet period or maximum wait threshold has elapsed. */
 	async selectReady(props: {

@@ -2,15 +2,18 @@ import type { KyselyPlugin } from "kysely";
 import type DatabaseAdapter from "../adapter-base.js";
 import type { DatabaseConnection, KyselyDb } from "../types.js";
 import { codecs } from "./codecs/index.js";
+import executeBatch, { type BatchQueryFactory } from "./query/execute-batch.js";
 import {
 	executeManagedQuery,
 	type ManagedExecution,
 	ManagedQuery,
+	ManagedRows,
 	type QueryExecutionOptions,
 	type QueryFactory,
 } from "./query/executor.js";
 import LucidDatabaseFunctions from "./query/expressions.js";
 import QueryGuardPlugin from "./query/guard-plugin.js";
+import { captureQueryTableName } from "./query/metadata.js";
 import LucidQueryPlugin from "./query/plugin.js";
 import type {
 	ResolvedTableDefinition,
@@ -44,6 +47,7 @@ export default class LucidDatabase {
 	readonly kysely: KyselyDb;
 	readonly getPoolStats?: DatabaseConnection["getPoolStats"];
 	readonly tables: TableRegistry;
+
 	private constructor(options: LucidDatabaseOptions, pluginsApplied = false) {
 		this.adapter = options.adapter;
 		this.getPoolStats = options.getPoolStats;
@@ -56,17 +60,21 @@ export default class LucidDatabase {
 					new LucidQueryPlugin(options.adapter, this.tables),
 				);
 	}
+
 	static create(options: LucidDatabaseOptions): LucidDatabase {
 		return new LucidDatabase(options);
 	}
+
 	get isTransaction(): boolean {
 		return this.kysely.isTransaction;
 	}
+
 	registerTable(definition: TableDefinition | ResolvedTableDefinition) {
 		if ("resolve" in definition) this.tables.register(definition);
 		else this.tables.registerResolved(definition);
 		return this;
 	}
+
 	/** Decodes one row using only codecs registered for the specified table. */
 	decodeTableRow<Row>(tableName: string, row: Row): Row {
 		if (row === null || typeof row !== "object" || Array.isArray(row))
@@ -85,12 +93,14 @@ export default class LucidDatabase {
 
 		return decoded as Row;
 	}
+
 	/** Decodes a table-row array, accepting either driver-native or serialized JSON. */
 	decodeTableRows<Row>(tableName: string, rows: Row[] | string): Row[] {
 		const decodedRows = codecs.json.decode(rows, { adapter: this.adapter });
 		if (!Array.isArray(decodedRows)) return [];
 		return decodedRows.map((row) => this.decodeTableRow(tableName, row));
 	}
+
 	/** Reuses the table registry and installs Lucid's codecs only on raw clients. */
 	withKysely(client: KyselyDb): LucidDatabase {
 		const managed = client
@@ -106,6 +116,7 @@ export default class LucidDatabase {
 			managed,
 		);
 	}
+
 	/** Adds a query plugin to a copy of this client. */
 	withPlugin(plugin: KyselyPlugin): LucidDatabase {
 		const client = this.kysely.withPlugin(plugin);
@@ -115,9 +126,10 @@ export default class LucidDatabase {
 		guard?.guardCompiledQueries(client);
 		return this.withKysely(client);
 	}
+
 	/**
-	 * Builds a managed Kysely query. Finish with `many()` or `first()` to execute
-	 * it and optionally validate the returned rows.
+	 * Builds a managed Kysely query. Use `many()` or `first()` to read results,
+	 * or `run()` to discard them.
 	 *
 	 * @example
 	 * const result = await context.db
@@ -134,21 +146,60 @@ export default class LucidDatabase {
 		query: QueryFactory<Output>,
 		options: QueryOptions = {},
 	): ManagedQuery<Output> {
-		return new ManagedQuery({
-			query: () => query(this.kysely),
-			options: {
-				method,
-				tableName: options.tableName,
-			},
-			run: (execute, options) => this.execute(execute, options),
+		return new ManagedQuery<Output>(() => {
+			const execution = { method, tableName: options.tableName };
+			return this.execute(() => {
+				const statement = captureQueryTableName(query(this.kysely), (table) => {
+					execution.tableName ??= table;
+				});
+				return statement.execute();
+			}, execution);
 		});
 	}
+
+	/**
+	 * Builds one statement per group of independent items. Finish with
+	 * `many()` to collect results or `run()` to discard them. Ordering and limits
+	 * apply per statement. Build each query with the supplied client and keep the
+	 * builder pure as it may run again with fewer items. Use the caller's
+	 * transaction when all groups must succeed together.
+	 *
+	 * @example
+	 * await context.db.batch("jobs.clear", ids, (db, batch) =>
+	 *     db.deleteFrom("lucid_jobs").where("id", "in", batch),
+	 * ).run();
+	 */
+	batch<Item, Output>(
+		method: string,
+		items: readonly Item[],
+		build: BatchQueryFactory<Item, Output>,
+		options: QueryOptions = {},
+	): ManagedRows<Output> {
+		return new ManagedRows<Output>((collect) => {
+			const execution = { method, ...options };
+			return this.execute(
+				() =>
+					executeBatch(this.kysely, items, build, {
+						execution,
+						collect,
+						limit: this.adapter.limits.maxQueryParameters,
+					}),
+				execution,
+			);
+		});
+	}
+
 	/** Executes arbitrary repository work through the shared Lucid envelope. */
 	execute<T>(
 		execute: () => Promise<T>,
 		options: QueryExecutionOptions,
 	): Promise<ManagedExecution<T>> {
-		return executeManagedQuery(execute, options, this.getPoolStats);
+		return executeManagedQuery(
+			execute,
+			options,
+			this.adapter,
+			this.getPoolStats,
+		);
 	}
 }
 

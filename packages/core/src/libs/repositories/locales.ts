@@ -8,15 +8,17 @@ export default class LocalesRepository extends StaticRepository<"lucid_locales">
 	}
 	/** Locks a locale against concurrent restore and purge. SQLite serializes writes without row locks. */
 	async lockForUpdate(props: { code: string }) {
-		if (!this.dbAdapter.supports("sharedRowLocks")) {
+		if (this.dbAdapter.supports("serializedWrites")) {
 			return { error: undefined, data: undefined };
 		}
 
-		const query = this.db
-			.selectFrom("lucid_locales")
-			.select("code")
-			.where("code", "=", props.code)
-			.forUpdate();
+		const query = this.dbAdapter.lockRows(
+			this.db
+				.selectFrom("lucid_locales")
+				.select("code")
+				.where("code", "=", props.code),
+			"exclusive",
+		);
 
 		const exec = await this.executeQuery(() => query.executeTakeFirst(), {
 			method: "lockForUpdate",

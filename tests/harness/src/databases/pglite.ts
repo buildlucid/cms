@@ -37,7 +37,7 @@ const serve = async (db: PGlite) => {
  */
 const pgliteDriver = defineDriver<PGliteState>({
 	key: "pglite",
-	capabilities: { remove: ["database.concurrentWrites"] },
+	capabilities: {},
 	createTemplate: async (location) => {
 		const db = await PGlite.create();
 		const served = await serve(db);

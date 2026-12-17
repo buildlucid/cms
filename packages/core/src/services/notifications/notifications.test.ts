@@ -9,6 +9,7 @@ import { enqueueJob } from "../../libs/jobs/enqueue.js";
 import { notifications } from "../../libs/notifications/lucid-notifications.js";
 import { getCollectionPermission } from "../../libs/permission/collection-permissions.js";
 import type { LucidUser } from "../../types/hono.js";
+import type { NotificationStatus } from "../../types/response.js";
 import createServiceContext from "../../utils/services/create-service-context.js";
 import type { ServiceContext } from "../../utils/services/types.js";
 import { createTestQueueAdapter } from "../../utils/test-helpers/create-jobs-context.js";
@@ -66,7 +67,7 @@ afterAll(async () => {
 	await fixture.destroy();
 });
 
-const inbox = async (userId: number, status = "inbox") => {
+const inbox = async (userId: number, status: NotificationStatus = "inbox") => {
 	const listed = await getMultiple(context, {
 		userId,
 		query: { filter: { status: { value: status } }, page: 1, perPage: 50 },
@@ -134,14 +135,13 @@ const sendReview = (requestId: number, key?: string) =>
 test("a send reaches its recipients, never the actor, and a keyed resend is a no-op", async () => {
 	const first = await sendReview(1, "requests:1:review");
 	assert(first.data?.id, JSON.stringify(first.error));
+	const id = first.data.id;
 	const again = await sendReview(1, "requests:1:review");
-	expect(again.data?.id).toBe(first.data.id);
+	expect(again.data?.id).toBe(id);
 
 	const listed = await inbox(reviewer);
-	expect(listed.map((notification) => notification.id)).toContain(
-		first.data.id,
-	);
-	const notification = listed.find((entry) => entry.id === first.data.id);
+	expect(listed.map((notification) => notification.id)).toContain(id);
+	const notification = listed.find((entry) => entry.id === id);
 	expect(notification?.title).toBe("Review requested: Spring launch");
 	expect(notification?.actionRequired).toBe(true);
 	expect(notification?.actor?.id).toBe(author);
@@ -195,11 +195,12 @@ test("an upsert refreshes content quietly and only re-notifies when the fingerpr
 		},
 	});
 	assert(first.data?.id, JSON.stringify(first.error));
+	const id = first.data.id;
 	expect(
 		(
 			await updateMultiple(context, {
 				userId: reviewer,
-				ids: [first.data.id],
+				ids: [id],
 				read: true,
 			})
 		).error,
@@ -217,10 +218,8 @@ test("an upsert refreshes content quietly and only re-notifies when the fingerpr
 			storageRemaining: 150,
 		},
 	});
-	expect(same.data?.id).toBe(first.data.id);
-	const quiet = (await inbox(reviewer)).find(
-		(entry) => entry.id === first.data.id,
-	);
+	expect(same.data?.id).toBe(id);
+	const quiet = (await inbox(reviewer)).find((entry) => entry.id === id);
 	expect(quiet?.title).toBe("Media storage is 85% full");
 	expect(quiet?.readAt).not.toBeNull();
 
@@ -236,10 +235,8 @@ test("an upsert refreshes content quietly and only re-notifies when the fingerpr
 			storageRemaining: 90,
 		},
 	});
-	expect(climbed.data?.id).toBe(first.data.id);
-	const loud = (await inbox(reviewer)).find(
-		(entry) => entry.id === first.data.id,
-	);
+	expect(climbed.data?.id).toBe(id);
+	const loud = (await inbox(reviewer)).find((entry) => entry.id === id);
 	expect(loud?.readAt).toBeNull();
 });
 
@@ -572,4 +569,50 @@ test("the summary counts unread and open to-dos, and mark all read clears them",
 	const after = await getSummary(context, { user });
 	expect(after.data?.unread).toBe(0);
 	expect(after.data?.actionRequired).toBe(before.data.actionRequired);
+});
+
+test("a failed recipient batch rolls back the notification so a keyed retry reaches everyone", async () => {
+	const users = await context.db.kysely
+		.insertInto("lucid_users")
+		.values(
+			Array.from({ length: constants.db.batchSize + 1 }, () => ({
+				email: `${randomUUID()}@example.test`,
+				username: randomUUID(),
+				secret: "test",
+			})),
+		)
+		.returning("id")
+		.execute();
+	const input = {
+		definition: notifications.requests.approved,
+		key: "requests:10:approved",
+		recipients: users.map((user) => user.id),
+		data: { requestId: 10, title: "Spring launch" },
+	};
+	const failingContext: ServiceContext = {
+		...context,
+		config: {
+			...context.config,
+			hooks: [
+				{
+					service: "notifications",
+					event: "beforeSend",
+					handler: ({ data }) => {
+						//* Only the last batch references a missing user.
+						data.recipients[constants.db.batchSize] = -1;
+					},
+				},
+			],
+		},
+	};
+
+	const failed = await send(failingContext, input);
+	expect(failed.error?.databaseCode).toBe("foreign-key-violation");
+
+	const retry = await send(context, input);
+	assert(retry.data?.id, JSON.stringify(retry.error));
+	const recipients = await emailState(retry.data.id);
+	expect(new Set(recipients.map((row) => row.user_id))).toEqual(
+		new Set(input.recipients),
+	);
 });

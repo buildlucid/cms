@@ -12,6 +12,7 @@ import createLucidDatabase from "../create-lucid-database.js";
 import type { DatabaseConnection } from "../types.js";
 import type { DatabaseCodec } from "./codecs/types.js";
 import type LucidDatabase from "./lucid-database.js";
+import QueryCountPlugin from "./query/count-plugin.js";
 import type { QueryTerminalOptions } from "./query/executor.js";
 import { defineTable } from "./table/definition.js";
 
@@ -283,6 +284,121 @@ describe("LucidDatabase codecs", () => {
 		expect(selected).toEqual({ error: undefined, data: { rows: [row] } });
 	});
 
+	test("splits on compiled parameters, including conflict updates, and decodes returning rows", async () => {
+		class SmallSqliteAdapter extends SqliteAdapter {
+			override readonly limits = {
+				maxQueryParameters: 5,
+				maxIdentifierBytes: null,
+			};
+		}
+		const queries = new QueryCountPlugin();
+		const limited = createLucidDatabase({
+			client: connection.client,
+			adapter: new SmallSqliteAdapter({ database: ":memory:" }),
+			registry: database.tables,
+		}).withPlugin(queries);
+		const items = [31, 32, 33, 34, 35].map((id) => ({ id, value: String(id) }));
+		const results = new QueryCountPlugin();
+		const insert = limited.batch("test.codec.insert", items, (db, rows) =>
+			db
+				.$extendTables<{ test_codec: CodecTable }>()
+				.insertInto("test_codec")
+				.values(rows)
+				.onConflict((oc) => oc.column("id").doUpdateSet({ value: "changed" }))
+				.returningAll()
+				.withPlugin(results),
+		);
+		expect(queries.count).toBe(0);
+		const result = await insert.many();
+		expectTypeOf(result.data).toEqualTypeOf<CodecTable[] | undefined>();
+		expect(result).toEqual({ error: undefined, data: items });
+		expect(queries.count).toBe(3);
+		expect(results.count).toBe(3);
+
+		const invalid = await insert.many({
+			schema: z.object({ id: z.number().max(34) }),
+		});
+		expect(invalid.error?.issues?.[0]?.path).toEqual([4, "id"]);
+
+		const oversized = await limited
+			.batch("test.oversized", [[31, 32, 33, 34, 35, 36]], (db, [ids]) =>
+				db
+					.$extendTables<{ test_codec: CodecTable }>()
+					.selectFrom("test_codec")
+					.select("id")
+					.where("id", "in", ids ?? []),
+			)
+			.many();
+		expect(oversized.error?.databaseCode).toBe("parameter-limit");
+	});
+
+	test("preserves Kysely write results and lets either terminal discard them", async () => {
+		const inserted = await database
+			.batch("test.insert", [{ id: 41, value: "hello" }], (db, rows) =>
+				db
+					.$extendTables<{ test_codec: CodecTable }>()
+					.insertInto("test_codec")
+					.values(rows),
+			)
+			.many();
+		expect(inserted.data?.[0]?.numInsertedOrUpdatedRows).toBe(1n);
+
+		const update = await database
+			.query("test.update", (db) =>
+				db
+					.$extendTables<{ test_codec: CodecTable }>()
+					.updateTable("test_codec")
+					.set({ value: "world" })
+					.where("id", "=", 41),
+			)
+			.run();
+		expect(update).toEqual({ data: undefined, error: undefined });
+		const removed = await database
+			.batch("test.remove", [41], (db, ids) =>
+				db
+					.$extendTables<{ test_codec: CodecTable }>()
+					.deleteFrom("test_codec")
+					.where("id", "in", ids),
+			)
+			.run();
+		expect(removed).toEqual({ data: undefined, error: undefined });
+		expect(
+			await connection.client
+				.$extendTables<{ test_codec: CodecTable }>()
+				.selectFrom("test_codec")
+				.select("id")
+				.where("id", "=", 41)
+				.execute(),
+		).toEqual([]);
+	});
+
+	test("rejects a batch built on a connection outside its transaction", async () => {
+		const other = await new SqliteAdapter({ database: ":memory:" }).connect();
+		try {
+			await other.client.transaction().execute(async (tx) => {
+				const result = await database
+					.withKysely(tx)
+					.batch("test.foreign", [{ id: 51, value: "outside" }], (_, rows) =>
+						database.kysely
+							.$extendTables<{ test_codec: CodecTable }>()
+							.insertInto("test_codec")
+							.values(rows),
+					)
+					.run();
+				expect(result.error?.status).toBe(500);
+			});
+			const leaked = await database.kysely
+				.$extendTables<{ test_codec: CodecTable }>()
+				.selectFrom("test_codec")
+				.select("id")
+				.where("id", "=", 51)
+				.execute();
+			expect(leaked).toEqual([]);
+		} finally {
+			await other.destroy();
+		}
+	});
+
 	test("handles construction failures inside the managed envelope", async () => {
 		const selected = await database
 			.query("test.codec.invalid", () => {
@@ -292,5 +408,6 @@ describe("LucidDatabase codecs", () => {
 
 		expect(selected.data).toBeUndefined();
 		expect(selected.error?.status).toBe(500);
+		expect(selected.error?.databaseCode).toBeUndefined();
 	});
 });

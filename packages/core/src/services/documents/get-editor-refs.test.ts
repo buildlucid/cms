@@ -43,7 +43,7 @@ vi.mock("../../utils/helpers/index.js", () => ({
 import getEditorRefs from "./get-editor-refs.js";
 
 const context = {
-	config: { db: { config: { tableNameByteLimit: null } } },
+	config: { db: { limits: { maxIdentifierBytes: null } } },
 } as never;
 
 const user = (permissions: Permission[]) => ({

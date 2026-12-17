@@ -231,15 +231,14 @@ export default class MediaRepository extends StaticRepository<"lucid_media"> {
 	 * transactions without row locks.
 	 */
 	async lockForUpdate(props: { id: number }) {
-		if (!this.dbAdapter.supports("sharedRowLocks")) {
+		if (this.dbAdapter.supports("serializedWrites")) {
 			return { error: undefined, data: undefined };
 		}
 
-		const query = this.db
-			.selectFrom("lucid_media")
-			.select("id")
-			.where("id", "=", props.id)
-			.forUpdate();
+		const query = this.dbAdapter.lockRows(
+			this.db.selectFrom("lucid_media").select("id").where("id", "=", props.id),
+			"exclusive",
+		);
 
 		const exec = await this.executeQuery(() => query.executeTakeFirst(), {
 			method: "lockForUpdate",

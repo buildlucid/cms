@@ -1,4 +1,12 @@
-import type { ColumnDataType, ColumnType, Kysely, Transaction } from "kysely";
+import type {
+	ColumnDataType,
+	ColumnType,
+	Kysely,
+	Transaction,
+	OperationNodeSource,
+	Expression,
+	SqlBool,
+} from "kysely";
 import type { Migration } from "kysely/migration";
 import type { ServiceContext } from "../../utils/services/types.js";
 import type { Toolkit } from "../toolkit/types.js";
@@ -118,6 +126,15 @@ export type BooleanInt = 0 | 1 | boolean;
 
 export type KyselyDb = Kysely<LucidDb> | Transaction<LucidDb>;
 
+/** Stable identifiers for recognized database failures. They do not indicate that a retry is safe. */
+export type DatabaseErrorCode =
+	| "unique-violation"
+	| "foreign-key-violation"
+	| "deadlock"
+	| "serialization-failure"
+	| "connection-timeout"
+	| "parameter-limit";
+
 export type DatabaseConnection = {
 	/** Live Kysely client owned by one runtime or invocation scope. */
 	client: Kysely<LucidDb>;
@@ -178,50 +195,38 @@ export type DefaultValueType<T> = T extends object
 export type OnDelete = "cascade" | "set null" | "restrict" | "no action";
 export type OnUpdate = "cascade" | "set null" | "no action" | "restrict";
 
+/** Bounds used to size SQL statements and generated table and index names. */
 export type DatabaseLimits = {
-	/** Maximum bound parameters in one SQL statement. */
 	readonly maxQueryParameters: number;
+	/** Maximum UTF-8 bytes in an identifier, or null for no explicit limit. */
+	readonly maxIdentifierBytes: number | null;
+};
+
+export type DatabaseCapabilities = {
+	alterColumn: boolean;
+	/** Whether a single ALTER TABLE statement can modify multiple columns. */
+	multipleAlterTables: boolean;
+	/** Whether booleans are stored natively rather than as integers. */
+	boolean: boolean;
+	/** Whether primary key columns need an explicit auto increment modifier. */
+	autoIncrement: boolean;
+	/** Protects referenced rows from modification until commit. */
+	sharedRowLocks: boolean;
+	/** Whether write transactions run one at a time. Otherwise the dialect must support `FOR UPDATE`. */
+	serializedWrites: boolean;
+};
+
+/** The literal and its escaped LIKE pattern, including the operator's wildcards. */
+export type TextMatch = {
+	reference: OperationNodeSource;
+	operator: "contains" | "starts-with" | "ends-with";
+	value: string;
+	pattern: string;
 };
 
 export type DatabaseConfig = {
-	/**
-	 * Maximum allowed table-name length in bytes for this database.
-	 * - `null` means no explicit limit is enforced.
-	 */
-	tableNameByteLimit: number | null;
-	support: {
-		/**
-		 * Whether the database supports the ALTER COLUMN statement.
-		 */
-		alterColumn: boolean;
-		/** Whether SELECT FOR SHARE can protect referenced rows until transaction commit. */
-		sharedRowLocks: boolean;
-		/**
-		 * Whether multiple columns can be altered in a single ALTER TABLE statement.
-		 * Some databases require separate statements for each column modification.
-		 */
-		multipleAlterTables: boolean;
-		/**
-		 * Set to true if the database supports boolean column data types.
-		 * If you're database doesnt, booleans are stored as integers as either 1 or 0.
-		 */
-		boolean: boolean;
-		/**
-		 * Determines if a primary key colum needs auto increment.
-		 */
-		autoIncrement: boolean;
-	};
-	/**
-	 * Maps column data types to their database-specific implementations.
-	 * Each adapter maps these standard types to what their database supports:
-	 *
-	 * Examples:
-	 * - 'primary' maps to 'serial' in PostgreSQL, 'integer' in SQLite (with autoincrement)
-	 * - 'bigint' maps to 'bigint' in PostgreSQL, 'integer' in SQLite, for values such as byte sizes
-	 * - 'real' maps to 'double precision' in PostgreSQL, 'real' in SQLite
-	 * - 'boolean' maps to 'boolean' in PostgreSQL, 'integer' in SQLite
-	 * - 'json' maps to 'jsonb' in PostgreSQL, 'json' in SQLite
-	 */
+	support: DatabaseCapabilities;
+	/** Maps logical column types to SQL types or factories for parameterized types. */
 	dataTypes: {
 		primary: ColumnDataType;
 		integer: ColumnDataType;
@@ -235,16 +240,7 @@ export type DatabaseConfig = {
 		char: ((length: number) => ColumnDataType) | ColumnDataType;
 		varchar: ((length?: number) => ColumnDataType) | ColumnDataType;
 	};
-	/**
-	 * Maps column default values to their database-specific implementations.
-	 * Each adapter maps these values to what their database supports:
-	 *
-	 * Examples:
-	 * - 'timestamp.now' maps to 'NOW()' in PostgreSQL and an ISO `strftime()` in SQLite
-	 * - 'boolean.true' maps to 'true' in PostgreSQL and '1' in SQLite
-	 *
-	 * Remember that the values used here should reflect the column dataTypes as well as database support.
-	 */
+	/** Default expressions and boolean values for the dialect's column types. */
 	defaults: {
 		timestamp: {
 			now: string;
@@ -256,6 +252,8 @@ export type DatabaseConfig = {
 	};
 	/** The adapter's native case-insensitive SQL pattern operator. */
 	caseInsensitiveLikeOperator: "like" | "ilike";
+	/** Return an alternative expression, or undefined to use the native pattern operator. */
+	textMatch?: (match: TextMatch) => Expression<SqlBool> | undefined;
 };
 
 export interface InferredColumn {

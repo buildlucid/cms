@@ -11,10 +11,7 @@ import type { RouteScope } from "../types/types.js";
 import getCollectionDefaultLocale from "../utils/get-collection-default-locale.js";
 import getParentPageRelationTable from "../utils/get-parent-page-relation-table.js";
 import resolveInheritedLocaleRows from "../utils/resolve-inherited-locale-rows.js";
-import {
-	scopeParameterCount,
-	scopeVersionFilter,
-} from "../utils/route-scope.js";
+import { scopeVersionFilter } from "../utils/route-scope.js";
 
 /** A page version's route fields in one locale, as read from the database. */
 export const pageFieldsRowSchema = z.object({
@@ -61,7 +58,7 @@ const getPagesFields: ServiceFn<
 		const parentPageColumn = prefixGeneratedColName("document_id");
 		const parentPageTableRes = getParentPageRelationTable(
 			data.collectionKey,
-			context.config.db.config.tableNameByteLimit,
+			context.config.db.limits.maxIdentifierBytes,
 		);
 		if (parentPageTableRes.error) return parentPageTableRes;
 		const parentPageTable = parentPageTableRes.data;
@@ -73,61 +70,53 @@ const getPagesFields: ServiceFn<
 				? `${versionTable}.document_id`
 				: `${versionTable}.id`;
 
-		const batchSize = context.config.db.getQueryBatchSize({
-			parametersPerItem: 1,
-			reservedParameters: scopeParameterCount(data.scope),
-		});
 		const rowSchema = pageFieldsRowSchema.extend({
 			document_id: z.number(),
 			document_version_id: z.number(),
 		});
-		const rows: Array<z.infer<typeof rowSchema>> = [];
-		for (let offset = 0; offset < ids.length; offset += batchSize) {
-			const query = context.db.kysely
-				.selectFrom(fieldsTable)
-				.innerJoin(
-					versionTable,
-					`${versionTable}.id`,
-					`${fieldsTable}.document_version_id`,
-				)
-				.leftJoin(`${fieldsTable} as ${defaultFieldsAlias}`, (join) =>
-					join
-						.onRef(
-							`${defaultFieldsAlias}.document_version_id`,
-							"=",
-							`${fieldsTable}.document_version_id`,
-						)
-						.on(`${defaultFieldsAlias}.locale`, "is", null),
-				)
-				.leftJoin(`${parentPageTable} as ${parentPageAlias}`, (join) =>
-					join
-						.onRef(
-							`${parentPageAlias}.parent_id`,
-							"=",
-							`${defaultFieldsAlias}.id`,
-						)
-						.on(`${parentPageAlias}.locale`, "is", null),
-				)
-				.select([
-					`${versionTable}.document_id`,
-					`${fieldsTable}.document_version_id`,
-					`${fieldsTable}.locale`,
-					`${fieldsTable}.${slugColumn} as _slug`,
-					`${fieldsTable}.${pathColumn} as _path`,
-					`${parentPageAlias}.${parentPageColumn} as _parentPage`,
-				])
-				.where(idColumn, "in", ids.slice(offset, offset + batchSize))
-				.where(scopeVersionFilter(versionTable, data.scope));
-
-			const result = await context.db
-				.query("pages.fields.find", () => query)
-				.many({ schema: rowSchema });
-			if (result.error) return result;
-			rows.push(...result.data);
-		}
+		const rowsRes = await context.db
+			.batch("pages.fields.find", ids, (db, batch) =>
+				db
+					.selectFrom(fieldsTable)
+					.innerJoin(
+						versionTable,
+						`${versionTable}.id`,
+						`${fieldsTable}.document_version_id`,
+					)
+					.leftJoin(`${fieldsTable} as ${defaultFieldsAlias}`, (join) =>
+						join
+							.onRef(
+								`${defaultFieldsAlias}.document_version_id`,
+								"=",
+								`${fieldsTable}.document_version_id`,
+							)
+							.on(`${defaultFieldsAlias}.locale`, "is", null),
+					)
+					.leftJoin(`${parentPageTable} as ${parentPageAlias}`, (join) =>
+						join
+							.onRef(
+								`${parentPageAlias}.parent_id`,
+								"=",
+								`${defaultFieldsAlias}.id`,
+							)
+							.on(`${parentPageAlias}.locale`, "is", null),
+					)
+					.select([
+						`${versionTable}.document_id`,
+						`${fieldsTable}.document_version_id`,
+						`${fieldsTable}.locale`,
+						`${fieldsTable}.${slugColumn} as _slug`,
+						`${fieldsTable}.${pathColumn} as _path`,
+						`${parentPageAlias}.${parentPageColumn} as _parentPage`,
+					])
+					.where(idColumn, "in", batch)
+					.where(scopeVersionFilter(versionTable, data.scope)),
+			)
+			.many({ schema: rowSchema });
+		if (rowsRes.error) return rowsRes;
 
 		const versions = new Map<number, PageVersionFields>();
-		for (const row of rows) {
+		for (const row of rowsRes.data) {
 			const version = versions.get(row.document_version_id) ?? {
 				document_id: row.document_id,
 				document_version_id: row.document_version_id,

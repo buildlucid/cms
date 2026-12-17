@@ -40,7 +40,7 @@ const drop = (database: string) =>
 /** A real Postgres server, where each copy is a database created from a template database. */
 const postgresDriver = defineDriver<PostgresState>({
 	key: "postgres",
-	capabilities: { add: ["database.concurrentWrites"] },
+	capabilities: {},
 	createTemplate: async (location) => {
 		const database = location.name;
 		await withServer((sql) => sql`CREATE DATABASE ${sql(database)}`);

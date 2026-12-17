@@ -12,39 +12,34 @@ const clearSent: ServiceFn<
 	undefined
 > = async (context, data) => {
 	try {
-		const db = context.db.kysely.$extendTables<IndexNowTables>();
 		const adapter = context.config.db;
 		const yes = adapter.getDefault("boolean", "true");
 		const no = adapter.getDefault("boolean", "false");
-		const batchSize = adapter.getQueryBatchSize({
-			parametersPerItem: 1,
-			reservedParameters: 3,
-		});
 
-		for (let offset = 0; offset < data.urls.length; offset += batchSize) {
-			const urls = data.urls.slice(offset, offset + batchSize);
+		const settleRes = await context.db
+			.batch("seo.index-now.urls.settle", data.urls, (db, urls) =>
+				db
+					.$extendTables<IndexNowTables>()
+					.updateTable(indexNow.urlsTable)
+					.set({ pending: no })
+					.where("url", "in", urls)
+					.where("listed", "=", yes)
+					.where("revision", "<=", data.revision),
+			)
+			.run();
+		if (settleRes.error) return settleRes;
 
-			const settleQuery = db
-				.updateTable(indexNow.urlsTable)
-				.set({ pending: no })
-				.where("url", "in", urls)
-				.where("listed", "=", yes)
-				.where("revision", "<=", data.revision);
-			const settleRes = await context.db
-				.query("seo.index-now.urls.settle", () => settleQuery)
-				.many();
-			if (settleRes.error) return settleRes;
-
-			const removeQuery = db
-				.deleteFrom(indexNow.urlsTable)
-				.where("url", "in", urls)
-				.where("listed", "=", no)
-				.where("revision", "<=", data.revision);
-			const removeRes = await context.db
-				.query("seo.index-now.urls.remove", () => removeQuery)
-				.many();
-			if (removeRes.error) return removeRes;
-		}
+		const removeRes = await context.db
+			.batch("seo.index-now.urls.remove", data.urls, (db, urls) =>
+				db
+					.$extendTables<IndexNowTables>()
+					.deleteFrom(indexNow.urlsTable)
+					.where("url", "in", urls)
+					.where("listed", "=", no)
+					.where("revision", "<=", data.revision),
+			)
+			.run();
+		if (removeRes.error) return removeRes;
 
 		return { error: undefined, data: undefined };
 	} catch (_error) {

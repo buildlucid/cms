@@ -1,3 +1,4 @@
+import constants from "../../../constants/constants.js";
 import { referenceKey } from "../../../libs/agent/references.js";
 import { getAgents } from "../../../libs/agent/registry.js";
 import type { LucidAgentRoutinePending } from "../../../libs/db/tables/agent-routine-pending.js";
@@ -15,6 +16,7 @@ import type {
 	AgentResource,
 	ContentEventName,
 } from "../../../types/response.js";
+import batches from "../../../utils/helpers/batches.js";
 import type {
 	ServiceFn,
 	ServiceResponse,
@@ -139,14 +141,12 @@ const recordRoutineEvent: ServiceFn<
 	const now = new Date().toISOString();
 	const fields = facts.fields ?? [];
 	const subjects = input.subjects.map(pendingSubject);
-	const batchSize = context.config.db.getQueryBatchSize({
-		parametersPerItem: 10 * routineIds.length,
-		maxItems: 500,
-	});
-
-	for (let offset = 0; offset < subjects.length; offset += batchSize) {
-		const batch = subjects.slice(offset, offset + batchSize);
-
+	//* Each subject queues one row per matching routine.
+	const subjectBatchSize = Math.max(
+		1,
+		Math.floor(constants.db.batchSize / routineIds.length),
+	);
+	for (const batch of batches(subjects, subjectBatchSize)) {
 		//* Merge prior and current field names for repeated events.
 		const waiting = await AgentRoutinePending.selectMultiple({
 			select: ["routine_id", "subject_key", "fields"],
@@ -163,19 +163,23 @@ const recordRoutineEvent: ServiceFn<
 		});
 		if (waiting.error) return waiting;
 
+		const priorFields = new Map(
+			waiting.data.map((row) => [
+				`${row.routine_id}:${row.subject_key}`,
+				row.fields,
+			]),
+		);
 		const recorded = await AgentRoutinePending.record({
 			event: input.event,
 			rows: routineIds.flatMap((routineId) =>
 				batch.map((subject) => {
-					const earlier = waiting.data.find(
-						(row) =>
-							row.routine_id === routineId &&
-							row.subject_key === subject.subject_key,
+					const earlier = priorFields.get(
+						`${routineId}:${subject.subject_key}`,
 					);
 					return {
 						routineId,
 						subject,
-						fields: [...new Set([...(earlier?.fields ?? []), ...fields])],
+						fields: [...new Set([...(earlier ?? []), ...fields])],
 					};
 				}),
 			),

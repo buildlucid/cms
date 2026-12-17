@@ -1,7 +1,6 @@
 import type { ServiceContext, ServiceResponse } from "@lucidcms/core/types";
 import type { UpdateResult } from "kysely";
 import z from "zod";
-import batches from "../utils/batches.js";
 import type { PendingWork, PluginTables } from "./types.js";
 import { pendingWorkSchema } from "./types.js";
 
@@ -14,40 +13,27 @@ export default class WorkRepository {
 		ids: readonly number[];
 		revision: string;
 	}): ServiceResponse<undefined> {
-		const ids = [...new Set(data.ids)];
-		if (ids.length === 0) return { error: undefined, data: undefined };
-		for (const batch of batches(
-			ids,
-			this.database.adapter.getQueryBatchSize({
-				parametersPerItem: 5,
-				reservedParameters: 2,
-				maxItems: 200,
-			}),
-		)) {
-			const result = await this.database
-				.query("typesense.work.put", (db) =>
-					db
-						.$extendTables<PluginTables>()
-						.insertInto("plugin_typesense_work")
-						.values(
-							batch.map((id) => ({
-								index_key: data.indexKey,
-								source_key: data.sourceKey,
-								document_id: id,
-								revision: data.revision,
-								cursor: 0,
-							})),
-						)
-						.onConflict((conflict) =>
-							conflict
-								.columns(["index_key", "source_key", "document_id"])
-								.doUpdateSet({ revision: data.revision, cursor: 0 }),
-						),
-				)
-				.first();
-			if (result.error) return result;
-		}
-		return { error: undefined, data: undefined };
+		return this.database
+			.batch("typesense.work.put", [...new Set(data.ids)], (db, batch) =>
+				db
+					.$extendTables<PluginTables>()
+					.insertInto("plugin_typesense_work")
+					.values(
+						batch.map((id) => ({
+							index_key: data.indexKey,
+							source_key: data.sourceKey,
+							document_id: id,
+							revision: data.revision,
+							cursor: 0,
+						})),
+					)
+					.onConflict((conflict) =>
+						conflict
+							.columns(["index_key", "source_key", "document_id"])
+							.doUpdateSet({ revision: data.revision, cursor: 0 }),
+					),
+			)
+			.run();
 	}
 	async next(data: {
 		indexKey: string;
@@ -68,34 +54,26 @@ export default class WorkRepository {
 	}
 	/** A concurrent notification changes the revision and keeps its work pending. */
 	async finish(rows: readonly PendingWork[]): ServiceResponse<undefined> {
-		for (const batch of batches(
-			rows,
-			this.database.adapter.getQueryBatchSize({
-				parametersPerItem: 4,
-				maxItems: 100,
-			}),
-		)) {
-			const finished = await this.database
-				.query("typesense.work.finish", (db) =>
-					db
-						.$extendTables<PluginTables>()
-						.deleteFrom("plugin_typesense_work")
-						.where((eb) =>
-							eb.or(
-								batch.map((row) =>
-									eb.and([
-										eb("index_key", "=", row.index_key),
-										eb("source_key", "=", row.source_key),
-										eb("document_id", "=", row.document_id),
-										eb("revision", "=", row.revision),
-									]),
-								),
+		const finished = await this.database
+			.batch("typesense.work.finish", rows, (db, batch) =>
+				db
+					.$extendTables<PluginTables>()
+					.deleteFrom("plugin_typesense_work")
+					.where((eb) =>
+						eb.or(
+							batch.map((row) =>
+								eb.and([
+									eb("index_key", "=", row.index_key),
+									eb("source_key", "=", row.source_key),
+									eb("document_id", "=", row.document_id),
+									eb("revision", "=", row.revision),
+								]),
 							),
 						),
-				)
-				.first();
-			if (finished.error) return finished;
-		}
+					),
+			)
+			.run();
+		if (finished.error) return finished;
 
 		return { error: undefined, data: undefined };
 	}
@@ -120,27 +98,15 @@ export default class WorkRepository {
 			.filter((row) => !configured.has(row.source_key))
 			.map((row) => row.source_key);
 
-		for (const batch of batches(
-			unknown,
-			this.database.adapter.getQueryBatchSize({
-				parametersPerItem: 1,
-				reservedParameters: 1,
-				maxItems: 200,
-			}),
-		)) {
-			const removed = await this.database
-				.query("typesense.work.removeUnknownSources", (db) =>
-					db
-						.$extendTables<PluginTables>()
-						.deleteFrom("plugin_typesense_work")
-						.where("index_key", "=", data.indexKey)
-						.where("source_key", "in", batch),
-				)
-				.first();
-			if (removed.error) return removed;
-		}
-
-		return { error: undefined, data: undefined };
+		return this.database
+			.batch("typesense.work.removeUnknownSources", unknown, (db, batch) =>
+				db
+					.$extendTables<PluginTables>()
+					.deleteFrom("plugin_typesense_work")
+					.where("index_key", "=", data.indexKey)
+					.where("source_key", "in", batch),
+			)
+			.run();
 	}
 	async advance(
 		row: PendingWork,

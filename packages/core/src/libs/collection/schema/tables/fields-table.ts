@@ -118,7 +118,7 @@ const createFieldTables = (props: {
 			brick: props.brick?.key,
 			fieldPath: props.fieldPath,
 		},
-		props.db.config.tableNameByteLimit,
+		props.db.limits.maxIdentifierBytes,
 	);
 	if (tableNameRes.error) return tableNameRes;
 

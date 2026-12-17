@@ -25,10 +25,6 @@ const getStoredRouteSegmentSelections: ServiceFn<
 	const versionIds = [
 		...new Set(data.sources.map((source) => source.versionId)),
 	];
-	const batchSize = context.config.db.getQueryBatchSize({
-		parametersPerItem: 1,
-		reservedParameters: 1,
-	});
 	const results = await Promise.all(
 		data.collection.segments.map(async (segment, index) => {
 			const tableRes = buildTableName<LucidBrickTableName>(
@@ -37,47 +33,35 @@ const getStoredRouteSegmentSelections: ServiceFn<
 					collection: data.collection.key,
 					fieldPath: [segment.relation],
 				},
-				context.config.db.config.tableNameByteLimit,
+				context.config.db.limits.maxIdentifierBytes,
 			);
 			if (tableRes.error) return tableRes;
 
 			const table = tableRes.data.name;
-			const rows: Array<{
-				document_version_id: number;
-				collection_key: string;
-				document_id: number;
-			}> = [];
-			for (let offset = 0; offset < versionIds.length; offset += batchSize) {
-				const query = context.db.kysely
-					.selectFrom(table)
-					.select([
-						`${table}.document_version_id`,
-						`${table}.${prefixGeneratedColName("collection_key")} as collection_key`,
-						`${table}.${prefixGeneratedColName("document_id")} as document_id`,
-					])
-					.where(
-						`${table}.document_version_id`,
-						"in",
-						versionIds.slice(offset, offset + batchSize),
-					)
-					.where(`${table}.locale`, "is", null)
-					.where(`${table}.position`, "=", 0);
-
-				const result = await context.db
-					.query("pages.route-segment.relation.find", () => query)
-					.many({
-						schema: z.object({
-							document_version_id: z.number(),
-							collection_key: z.string(),
-							document_id: z.number(),
-						}),
-					});
-				if (result.error) return result;
-				rows.push(...result.data);
-			}
+			const result = await context.db
+				.batch("pages.route-segment.relation.find", versionIds, (db, ids) =>
+					db
+						.selectFrom(table)
+						.select([
+							`${table}.document_version_id`,
+							`${table}.${prefixGeneratedColName("collection_key")} as collection_key`,
+							`${table}.${prefixGeneratedColName("document_id")} as document_id`,
+						])
+						.where(`${table}.document_version_id`, "in", ids)
+						.where(`${table}.locale`, "is", null)
+						.where(`${table}.position`, "=", 0),
+				)
+				.many({
+					schema: z.object({
+						document_version_id: z.number(),
+						collection_key: z.string(),
+						document_id: z.number(),
+					}),
+				});
+			if (result.error) return result;
 
 			const rowsByVersionId = new Map(
-				rows.map((row) => [row.document_version_id, row]),
+				result.data.map((row) => [row.document_version_id, row]),
 			);
 
 			return {

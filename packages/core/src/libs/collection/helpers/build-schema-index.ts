@@ -16,7 +16,7 @@ const buildSchemaIndex = (props: {
 	name: buildIndexName({
 		tableName: props.tableName,
 		columns: props.columns,
-		tableNameByteLimit: props.db.config.tableNameByteLimit,
+		tableNameByteLimit: props.db.limits.maxIdentifierBytes,
 	}),
 	columns: props.columns,
 	source: props.source,

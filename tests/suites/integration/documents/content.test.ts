@@ -20,6 +20,8 @@ describe("document content", () => {
 		const admin = await lucid.admin();
 		const story = fullStory({
 			title: "Round trip",
+			//* Two nested rows per item put the last children in a separate insert.
+			items: 251,
 			...(await createStoryTargets(admin)),
 		});
 

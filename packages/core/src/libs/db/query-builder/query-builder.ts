@@ -82,7 +82,7 @@ const queryBuilder = <DB, Table extends keyof DB, O>(
 	},
 	config: {
 		queryParams: Partial<QueryParams>;
-		database: Pick<DatabaseConfig, "caseInsensitiveLikeOperator">;
+		database: Pick<DatabaseConfig, "caseInsensitiveLikeOperator" | "textMatch">;
 		meta?: QueryBuilderMeta<DB, Table>;
 	},
 ) => {
@@ -123,8 +123,7 @@ const queryBuilder = <DB, Table extends keyof DB, O>(
 				eb,
 				reference: condition.key,
 				filter: condition.filter,
-				caseInsensitiveLikeOperator:
-					config.database.caseInsensitiveLikeOperator,
+				database: config.database,
 			}),
 		);
 		if (countQuery) {
@@ -133,8 +132,7 @@ const queryBuilder = <DB, Table extends keyof DB, O>(
 					eb,
 					reference: condition.key,
 					filter: condition.filter,
-					caseInsensitiveLikeOperator:
-						config.database.caseInsensitiveLikeOperator,
+					database: config.database,
 				}),
 			);
 		}
@@ -196,8 +194,7 @@ const queryBuilder = <DB, Table extends keyof DB, O>(
 								eb,
 								reference: filter.condition.key,
 								filter: filter.condition.filter,
-								caseInsensitiveLikeOperator:
-									config.database.caseInsensitiveLikeOperator,
+								database: config.database,
 							}),
 						);
 					}

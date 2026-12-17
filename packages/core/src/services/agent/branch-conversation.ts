@@ -106,17 +106,14 @@ const branchConversation: ServiceFn<
 	const through = message.data.position;
 	//* use the reply's update time as the reference cutoff
 	const linkedBy = formatter.formatDate(message.data.updated_at);
-	const batchSize = context.config.db.getQueryBatchSize({
-		parametersPerItem: 10,
-		maxItems: 100,
-	});
+	const pageSize = 100;
 
 	let after = 0;
 	while (true) {
 		const page = await AgentMessages.selectAfter({
 			conversationId: input.conversationId,
 			after,
-			limit: batchSize,
+			limit: pageSize,
 		});
 		if (page.error) return page;
 
@@ -158,7 +155,7 @@ const branchConversation: ServiceFn<
 		if (registered.error) return registered;
 
 		const last = page.data.at(-1);
-		if (!last || last.position >= through || page.data.length < batchSize) {
+		if (!last || last.position >= through || page.data.length < pageSize) {
 			break;
 		}
 		after = last.position;
@@ -207,47 +204,41 @@ const branchConversation: ServiceFn<
 	if (media.error) return media;
 	if (documents.error) return documents;
 
-	for (let offset = 0; offset < compactions.data.length; offset += batchSize) {
-		const inserted = await AgentCompactions.createMultiple({
-			data: compactions.data.slice(offset, offset + batchSize).map((row) => ({
-				id: randomUUID(),
-				conversation_id: branch.data.id,
-				run_id: null,
-				through_position: row.through_position,
-				summary: row.summary,
-				created_at: formatter.formatDate(row.created_at),
-			})),
-		});
-		if (inserted.error) return inserted;
-	}
+	const compactionsCopy = await AgentCompactions.createMultiple({
+		data: compactions.data.map((row) => ({
+			id: randomUUID(),
+			conversation_id: branch.data.id,
+			run_id: null,
+			through_position: row.through_position,
+			summary: row.summary,
+			created_at: formatter.formatDate(row.created_at),
+		})),
+	});
+	if (compactionsCopy.error) return compactionsCopy;
 
-	for (let offset = 0; offset < media.data.length; offset += batchSize) {
-		const inserted = await AgentMediaReferences.createMultiple({
-			data: media.data.slice(offset, offset + batchSize).map((row) => ({
-				...row,
-				id: randomUUID(),
-				conversation_id: branch.data.id,
-				//* Allow users to unlink copied references in the branch.
-				managed: context.config.db.getDefault("boolean", "false"),
-				created_at: formatter.formatDate(row.created_at),
-			})),
-		});
-		if (inserted.error) return inserted;
-	}
+	const mediaCopy = await AgentMediaReferences.createMultiple({
+		data: media.data.map((row) => ({
+			...row,
+			id: randomUUID(),
+			conversation_id: branch.data.id,
+			//* Allow users to unlink copied references in the branch.
+			managed: context.config.db.getDefault("boolean", "false"),
+			created_at: formatter.formatDate(row.created_at),
+		})),
+	});
+	if (mediaCopy.error) return mediaCopy;
 
-	for (let offset = 0; offset < documents.data.length; offset += batchSize) {
-		const inserted = await AgentDocumentReferences.createMultiple({
-			data: documents.data.slice(offset, offset + batchSize).map((row) => ({
-				...row,
-				id: randomUUID(),
-				conversation_id: branch.data.id,
-				//* Allow users to unlink copied references in the branch.
-				managed: context.config.db.getDefault("boolean", "false"),
-				created_at: formatter.formatDate(row.created_at),
-			})),
-		});
-		if (inserted.error) return inserted;
-	}
+	const documentsCopy = await AgentDocumentReferences.createMultiple({
+		data: documents.data.map((row) => ({
+			...row,
+			id: randomUUID(),
+			conversation_id: branch.data.id,
+			//* Allow users to unlink copied references in the branch.
+			managed: context.config.db.getDefault("boolean", "false"),
+			created_at: formatter.formatDate(row.created_at),
+		})),
+	});
+	if (documentsCopy.error) return documentsCopy;
 
 	return { error: undefined, data: branch.data };
 };

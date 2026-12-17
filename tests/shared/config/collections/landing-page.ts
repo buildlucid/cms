@@ -1,9 +1,6 @@
 import { defineCollection, field } from "@lucidcms/core";
 
-/**
- * A collection only this setup has, for the pages plugin to manage.
- * Plugins that change a collection get their own, so the shared ones behave the same everywhere.
- */
+/** Pages owns this collection so its route fields stay separate from plain pages. */
 const LandingPageCollection = defineCollection({
 	key: "landing-page",
 	mode: "multiple",
@@ -11,6 +8,10 @@ const LandingPageCollection = defineCollection({
 		labels: { singular: "Landing page", plural: "Landing pages" },
 	},
 	fields: [field.text("heading")],
+	publishing: {
+		environments: [{ key: "production", label: "Production" }],
+		review: { publish: ["production"], selfApproval: true },
+	},
 });
 
 export default LandingPageCollection;

@@ -4,6 +4,21 @@ import logger from "../../../libs/logger/index.js";
 import type { ServiceContext } from "../types.js";
 
 type Callback = (context: ServiceContext) => Promise<unknown>;
+const callbackErrors = {
+	committed: {
+		event: "db.after-commit.failed",
+		message: "Work queued after commit failed",
+	},
+	rolledBack: {
+		event: "db.after-rollback.failed",
+		message: "Work queued after rollback failed",
+	},
+	unknown: {
+		event: "db.after-transaction.failed",
+		message: "Work queued after the transaction failed",
+	},
+};
+type Outcome = keyof typeof callbackErrors;
 const scope = Symbol.for("@lucidcms/core/transaction");
 type ScopedContext = ServiceContext & { [scope]?: TransactionScope };
 const currentScope = (context: ScopedContext) => context[scope]?.owner;
@@ -14,10 +29,13 @@ export class TransactionScope {
 	readonly connection: ServiceContext["db"];
 	readonly root: TransactionScope;
 	private readonly parent?: TransactionScope;
-	private readonly commits: Callback[] = [];
-	private readonly rollbacks: Callback[] = [];
+	private readonly callbacks: Record<Outcome, Callback[]> = {
+		committed: [],
+		rolledBack: [],
+		unknown: [],
+	};
 	private child?: TransactionScope;
-	private state: "open" | "closing" | "committed" | "rolledBack" = "open";
+	private state: "open" | "closing" | Outcome = "open";
 
 	constructor(
 		readonly outside: ScopedContext,
@@ -65,41 +83,48 @@ export class TransactionScope {
 
 	async afterCommit(callback: Callback) {
 		if (this.state === "committed") await callback(this.outside);
-		else if (this.state === "open") this.commits.push(callback);
+		else if (this.state === "open") this.callbacks.committed.push(callback);
 	}
 
 	afterRollback(callback: Callback) {
-		if (this.state === "open") this.rollbacks.push(callback);
+		if (this.state === "open") this.callbacks.rolledBack.push(callback);
 	}
 
-	async settle(committed: boolean, outside = this.outside) {
-		this.state = committed ? "committed" : "rolledBack";
+	async afterTransaction(callback: Callback) {
+		if (this.state === "open") {
+			this.callbacks.unknown.push(callback);
+			this.afterRollback(callback);
+		}
+		await this.afterCommit(callback);
+	}
+
+	async settle(outcome: Outcome, outside = this.outside) {
+		this.state = outcome;
+		const committed = outcome === "committed";
 		if (this.parent) this.parent.child = undefined;
-		if (!committed && this.child) await this.child.settle(false, outside);
+		if (!committed && this.child) await this.child.settle(outcome, outside);
 		if (committed && this.parent) {
-			this.parent.commits.push(...this.commits);
-			this.parent.rollbacks.push(...this.rollbacks);
+			this.parent.callbacks.committed.push(...this.callbacks.committed);
+			this.parent.callbacks.rolledBack.push(...this.callbacks.rolledBack);
 		} else {
-			const callbacks = committed ? this.commits : this.rollbacks.reverse();
+			// Only unconditional work is safe if a commit reply was lost.
+			const callbacks = this.callbacks[outcome];
+			if (outcome === "rolledBack") callbacks.reverse();
 			for (const callback of callbacks) {
 				try {
 					await callback(outside);
 				} catch (error) {
 					logger.error({
 						error,
-						event: committed
-							? "db.after-commit.failed"
-							: "db.after-rollback.failed",
-						message: committed
-							? "Work queued after commit failed"
-							: "Work queued after rollback failed",
+						...callbackErrors[outcome],
 						scope: constants.logScopes.lucid,
 					});
 				}
 			}
 		}
-		this.commits.length = 0;
-		this.rollbacks.length = 0;
+		this.callbacks.committed.length = 0;
+		this.callbacks.rolledBack.length = 0;
+		this.callbacks.unknown.length = 0;
 	}
 }
 
@@ -123,10 +148,7 @@ export const afterTransaction = (
 	context: ServiceContext,
 	callback: Callback,
 ) => {
-	const root = currentScope(context)?.root;
-	if (!root) return;
-	root.afterRollback(callback);
-	return root.afterCommit(callback);
+	return currentScope(context)?.root.afterTransaction(callback);
 };
 
 /** Combines successful writes into one batch when the outer transaction commits. */

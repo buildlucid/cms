@@ -4,6 +4,7 @@ import type {
 	FieldError as PublicFieldError,
 	GroupError as PublicGroupError,
 } from "@lucidcms/types";
+import type { DatabaseErrorCode } from "../libs/db/types.js";
 import type { LiteralCopy, ServerCopyDescriptor } from "../libs/i18n/types.js";
 import type { StandardSchemaV1 } from "../libs/standard-schema/types.js";
 
@@ -70,6 +71,8 @@ export interface LucidErrorData extends Omit<
 	errors?: ErrorResult;
 	/** Validation issues formatted as HTTP field errors. */
 	issues?: readonly StandardSchemaV1.Issue[];
+	/** Server-only classification for managed database failures. */
+	databaseCode?: DatabaseErrorCode;
 	/** Original exception retained for diagnostics. */
 	cause?: unknown;
 }

@@ -15,10 +15,7 @@ import type {
 } from "../types/types.js";
 import getCollectionDefaultLocale from "../utils/get-collection-default-locale.js";
 import normalizePathValue from "../utils/normalize-path-value.js";
-import {
-	scopeMemberFilter,
-	scopeParameterCount,
-} from "../utils/route-scope.js";
+import { scopeMemberFilter } from "../utils/route-scope.js";
 import recordPaths from "./record-paths.js";
 
 /**
@@ -66,40 +63,39 @@ const updateRouteFields: ServiceFn<
 			}
 		}
 
-		const batchSize = context.config.db.getQueryBatchSize({
-			parametersPerItem: 3,
-			reservedParameters: scopeParameterCount(data.scope) + 3,
-		});
 		for (const [locale, entries] of byLocale) {
-			for (let offset = 0; offset < entries.length; offset += batchSize) {
-				const batch = entries.slice(offset, offset + batchSize);
-				const versionIds = batch.map((entry) => entry.versionId);
-				const query = context.db.kysely
-					.updateTable(fieldsTable)
-					.set({
-						[column]: sql`case ${sql.ref("document_version_id")} ${sql.join(
-							batch.map(
-								(entry) => sql`when ${entry.versionId} then ${entry.value}`,
-							),
-							sql` `,
-						)} end`,
-					})
-					.where(
-						sql<boolean>`${sql.ref("document_version_id")} in (select ${sql.ref(`${versionTable}.id`)} from ${sql.table(versionTable)} where ${sql.ref(`${versionTable}.id`)} in (${sql.join(versionIds)}) and ${scopeMemberFilter(versionTable, data.scope)})`,
-					)
-					.where(
-						locale === null
-							? sql<boolean>`${sql.ref("locale")} is null`
-							: locale !== defaultLocale
-								? sql<boolean>`${sql.ref("locale")} = ${locale}`
-								: sql<boolean>`(${sql.ref("locale")} = ${locale} or (${sql.ref("locale")} is null and not exists (select 1 from ${sql.table(fieldsTable)} as assigned_fields where assigned_fields.document_version_id = ${sql.ref(`${fieldsTable}.document_version_id`)} and assigned_fields.locale = ${locale})))`,
-					);
-
-				const result = await context.db
-					.query("pages.route-field.update", () => query)
-					.many();
-				if (result.error) return result;
-			}
+			const result = await context.db
+				.batch("pages.route-field.update", entries, (db, batch) => {
+					const versionIds = batch.map((entry) => entry.versionId);
+					return db
+						.updateTable(fieldsTable)
+						.set({
+							[column]: sql`case ${sql.ref("document_version_id")} ${sql.join(
+								batch.map(
+									(entry) => sql`when ${entry.versionId} then ${entry.value}`,
+								),
+								sql` `,
+							)} end`,
+						})
+						.where(
+							"document_version_id",
+							"in",
+							db
+								.selectFrom(versionTable)
+								.select("id")
+								.where("id", "in", versionIds)
+								.where(scopeMemberFilter(versionTable, data.scope)),
+						)
+						.where(
+							locale === null
+								? sql<boolean>`${sql.ref("locale")} is null`
+								: locale !== defaultLocale
+									? sql<boolean>`${sql.ref("locale")} = ${locale}`
+									: sql<boolean>`(${sql.ref("locale")} = ${locale} or (${sql.ref("locale")} is null and not exists (select 1 from ${sql.table(fieldsTable)} as assigned_fields where assigned_fields.document_version_id = ${sql.ref(`${fieldsTable}.document_version_id`)} and assigned_fields.locale = ${locale})))`,
+						);
+				})
+				.run();
+			if (result.error) return result;
 		}
 
 		if (data.field !== "path") return { error: undefined, data: undefined };

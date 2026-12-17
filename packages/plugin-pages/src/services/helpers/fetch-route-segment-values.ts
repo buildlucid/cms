@@ -10,7 +10,7 @@ import type {
 	LucidVersionTableName,
 	ServiceFn,
 } from "@lucidcms/core/types";
-import { sql } from "kysely";
+import { expressionBuilder, sql } from "kysely";
 import type {
 	CollectionConfig,
 	RouteSegmentTarget,
@@ -50,17 +50,17 @@ const fetchRouteSegmentValues: ServiceFn<
 					buildTableName<LucidDocumentTableName>(
 						"document",
 						{ collection: collectionKey },
-						context.config.db.config.tableNameByteLimit,
+						context.config.db.limits.maxIdentifierBytes,
 					),
 					buildTableName<LucidVersionTableName>(
 						"versions",
 						{ collection: collectionKey },
-						context.config.db.config.tableNameByteLimit,
+						context.config.db.limits.maxIdentifierBytes,
 					),
 					buildTableName<LucidBrickTableName>(
 						"document-fields",
 						{ collection: collectionKey },
-						context.config.db.config.tableNameByteLimit,
+						context.config.db.limits.maxIdentifierBytes,
 					),
 				]);
 			if (documentTableRes.error) return documentTableRes;
@@ -95,6 +95,11 @@ const fetchRouteSegmentValues: ServiceFn<
 				targetCollectionKey: collectionKey,
 			});
 
+			const eb = expressionBuilder();
+			const localeColumn = sql.ref<string | null>(`${fieldsTable}.locale`);
+			const assignedLocales = requiredLocales.filter(
+				(locale) => locale !== null,
+			);
 			const query = context.db.kysely
 				.selectFrom(documentTable)
 				.innerJoin(
@@ -128,7 +133,12 @@ const fetchRouteSegmentValues: ServiceFn<
 					context.config.db.getDefault("boolean", "false"),
 				)
 				.where(
-					sql<boolean>`(${sql.ref(`${fieldsTable}.locale`)} is null or ${requiredLocales.filter((locale) => locale !== null).length ? sql`${sql.ref(`${fieldsTable}.locale`)} in (${sql.join(requiredLocales.filter((locale) => locale !== null))})` : sql`false`})`,
+					assignedLocales.length > 0
+						? eb.or([
+								eb(localeColumn, "is", null),
+								eb(localeColumn, "in", assignedLocales),
+							])
+						: eb(localeColumn, "is", null),
 				);
 
 			const result = await context.db

@@ -1,6 +1,6 @@
+import { batches } from "@lucidcms/core/extension";
 import type { CoreToolkit, ServiceFn } from "@lucidcms/core/types";
 import type { IndexRecord, IndexSource, ResolvedOptions } from "../types.js";
-import batches from "../utils/batches.js";
 import projectDocuments from "./project-documents.js";
 import projectMedia from "./project-media.js";
 
@@ -16,15 +16,8 @@ const readRecords: ServiceFn<
 	],
 	IndexRecord[]
 > = async (context, data) => {
-	const batchSize = context.db.adapter.getQueryBatchSize({
-		parametersPerItem: 1,
-		// Leave room for the toolkit's version, visibility, locale and pagination filters.
-		reservedParameters: 16,
-		maxItems: 50,
-	});
-
 	const results = await Promise.all(
-		[...batches(data.ids, batchSize)].map(async (ids) => {
+		[...batches(data.ids, 50)].map(async (ids) => {
 			if (data.source.kind === "media") {
 				const result = await data.toolkit.media.getMultiple({
 					libraryOnly: true,

@@ -2,6 +2,7 @@ import collections from "../../libs/collection/collections.js";
 import cacheKeys from "../../libs/kv/cache-keys.js";
 import { invalidateHttpCacheTags } from "../../libs/kv/http-cache.js";
 import type { Actor } from "../../libs/permission/actor.js";
+import batches from "../../utils/helpers/batches.js";
 import type { ServiceFn } from "../../utils/services/types.js";
 import emitDocumentChange from "../documents/helpers/emit-change.js";
 import invalidateContentDocumentCache from "../documents/helpers/invalidate-content-cache.js";
@@ -32,11 +33,6 @@ const notifyDependants: ServiceFn<
 	const configured = await collections.getAll(context, {});
 	if (configured.error) return configured;
 
-	const batchSize = context.config.db.getQueryBatchSize({
-		parametersPerItem: 1,
-		reservedParameters: 4,
-		maxItems: 500,
-	});
 	const rootIds = new Set(data.ids);
 	const pending: ChangedTarget[] = [data];
 	const queued = new Map<string, ChangedTarget>();
@@ -49,7 +45,6 @@ const notifyDependants: ServiceFn<
 		const dependants = await getDependantVersions(context, {
 			target,
 			collections: configured.data,
-			batchSize,
 		});
 		if (dependants.error) return dependants;
 
@@ -101,10 +96,10 @@ const notifyDependants: ServiceFn<
 			group.version,
 		);
 
-		for (let offset = 0; offset < group.ids.length; offset += batchSize) {
+		for (const ids of batches(group.ids, 500)) {
 			const result = await emitDocumentChange(context, {
 				collectionKey: group.collectionKey,
-				ids: group.ids.slice(offset, offset + batchSize),
+				ids,
 				change: { type: "referencesUpdated", version: group.version },
 				actor: data.actor,
 			});

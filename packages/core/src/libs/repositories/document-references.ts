@@ -14,42 +14,32 @@ export default class DocumentReferencesRepository extends StaticRepository<"luci
 	}
 
 	/** Refresh existing edges without deleting references before a save succeeds. */
-	async upsertMultiple(props: {
+	upsertMultiple(props: {
 		rows: LucidDocumentReferences[];
 		generation: string;
 	}) {
-		const batchSize = this.dbAdapter.getQueryBatchSize({
-			parametersPerItem: 11,
-			reservedParameters: 1,
-			maxItems: 500,
-		});
-		for (let offset = 0; offset < props.rows.length; offset += batchSize) {
-			const query = this.db
-				.insertInto("lucid_document_references")
-				.values(props.rows.slice(offset, offset + batchSize))
-				.onConflict((oc) =>
-					oc
-						.columns([
-							"collection_key",
-							"version_id",
-							"source_table",
-							"source_column",
-							"locale",
-							"kind",
-							"target_resource",
-							"target_table",
-							"target_id",
-						])
-						.doUpdateSet({ generation: props.generation }),
-				);
-
-			const result = await this.executeQuery(() => query.executeTakeFirst(), {
-				method: "upsertMultiple",
-			});
-			if (result.response.error) return result.response;
-		}
-
-		return { error: undefined, data: undefined };
+		return this.database
+			.batch("upsertMultiple", props.rows, (db, rows) =>
+				db
+					.insertInto("lucid_document_references")
+					.values(rows)
+					.onConflict((oc) =>
+						oc
+							.columns([
+								"collection_key",
+								"version_id",
+								"source_table",
+								"source_column",
+								"locale",
+								"kind",
+								"target_resource",
+								"target_table",
+								"target_id",
+							])
+							.doUpdateSet({ generation: props.generation }),
+					),
+			)
+			.run();
 	}
 	/** A replaced version no longer owns any of its previous content references. */
 	async deleteByVersion(props: { collectionKey: string; versionId: number }) {
@@ -64,32 +54,21 @@ export default class DocumentReferencesRepository extends StaticRepository<"luci
 		return result.response;
 	}
 	/** Embedded identities stay because authored JSON still contains them. */
-	async deleteDirectTargets(props: {
+	deleteDirectTargets(props: {
 		resource: FieldRefResource;
 		table: string;
 		ids: number[];
 	}) {
-		const batchSize = this.dbAdapter.getQueryBatchSize({
-			parametersPerItem: 1,
-			reservedParameters: 3,
-			maxItems: 500,
-		});
-
-		for (let offset = 0; offset < props.ids.length; offset += batchSize) {
-			const query = this.db
-				.deleteFrom("lucid_document_references")
-				.where("target_resource", "=", props.resource)
-				.where("target_table", "=", props.table)
-				.where("kind", "=", "direct")
-				.where("target_id", "in", props.ids.slice(offset, offset + batchSize));
-
-			const result = await this.executeQuery(() => query.executeTakeFirst(), {
-				method: "deleteDirectTargets",
-			});
-			if (result.response.error) return result.response;
-		}
-
-		return { error: undefined, data: undefined };
+		return this.database
+			.batch("deleteDirectTargets", props.ids, (db, ids) =>
+				db
+					.deleteFrom("lucid_document_references")
+					.where("target_resource", "=", props.resource)
+					.where("target_table", "=", props.table)
+					.where("kind", "=", "direct")
+					.where("target_id", "in", ids),
+			)
+			.run();
 	}
 	/** Remove only the native relationships cleared from a particular field table. */
 	async deleteRelationTargets(props: {
@@ -179,28 +158,21 @@ export default class DocumentReferencesRepository extends StaticRepository<"luci
 			select: ["target_id"],
 		});
 	}
-	async selectDependants(props: {
+	selectDependants(props: {
 		resource: FieldRefResource;
 		table: string;
 		ids: number[];
 	}) {
-		const query = this.db
-			.selectFrom("lucid_document_references")
-			.select(["collection_key", "document_id", "version_id"])
-			.distinct()
-			.where("target_resource", "=", props.resource)
-			.where("target_table", "=", props.table)
-			.where("target_id", "in", props.ids);
-
-		const result = await this.executeQuery(() => query.execute(), {
-			method: "selectDependants",
-		});
-		if (result.response.error) return result.response;
-
-		return this.validateResponse(result, {
-			enabled: true,
-			mode: "multiple",
-			select: ["collection_key", "document_id", "version_id"],
-		});
+		return this.database
+			.batch("selectDependants", props.ids, (db, ids) =>
+				db
+					.selectFrom("lucid_document_references")
+					.select(["collection_key", "document_id", "version_id"])
+					.distinct()
+					.where("target_resource", "=", props.resource)
+					.where("target_table", "=", props.table)
+					.where("target_id", "in", ids),
+			)
+			.many();
 	}
 }

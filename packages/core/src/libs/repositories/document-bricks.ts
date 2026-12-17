@@ -10,7 +10,7 @@ import type {
 	LucidVersionTable,
 	LucidVersionTableName,
 } from "../db/tables/index.js";
-import type { Select } from "../db/types.js";
+import type { Insert, Select } from "../db/types.js";
 import DynamicRepository from "./parents/dynamic-repository.js";
 import type { DynamicConfig } from "./types.js";
 
@@ -21,6 +21,25 @@ export interface BrickQueryResponse extends Select<LucidVersionTable> {
 export default class DocumentBricksRepository extends DynamicRepository<LucidBrickTableName> {
 	constructor(db: LucidDatabase) {
 		super(db, documentBricksTable);
+	}
+
+	/** Return the temporary references with each generated ID so nested rows can resolve their parents. */
+	insertRows(props: {
+		table: LucidBrickTableName;
+		rows: Partial<Insert<LucidBricksTable>>[];
+	}) {
+		const parent = props.rows.some((row) => "parent_id_ref" in row);
+		const brick = props.rows.some((row) => "brick_id_ref" in row);
+		return this.database
+			.batch("insertRows", props.rows, (db, rows) =>
+				db
+					.insertInto(props.table)
+					.values(rows.map((row) => this.asInsertData(row)))
+					.returning("id")
+					.$if(parent, (query) => query.returning("parent_id_ref"))
+					.$if(brick, (query) => query.returning("brick_id_ref")),
+			)
+			.many();
 	}
 
 	async selectMultipleByVersionId(

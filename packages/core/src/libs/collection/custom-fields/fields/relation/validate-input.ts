@@ -45,7 +45,7 @@ const fetchDocumentsFromCollection = async (
 			{
 				collection: collectionKey,
 			},
-			context.config.db.config.tableNameByteLimit,
+			context.config.db.limits.maxIdentifierBytes,
 		);
 		if (tableNameRes.error) {
 			logger.error({

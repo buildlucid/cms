@@ -49,7 +49,7 @@ const getDocumentEntries: ServiceFn<
 		const brickTableRes = buildTableName<LucidBrickTableName>(
 			"brick",
 			{ collection: collectionKey, brick: target.brickKey },
-			context.config.db.config.tableNameByteLimit,
+			context.config.db.limits.maxIdentifierBytes,
 		);
 		if (brickTableRes.error) return brickTableRes;
 

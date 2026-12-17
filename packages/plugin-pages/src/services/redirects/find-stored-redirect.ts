@@ -121,7 +121,7 @@ const findStoredRedirect: ServiceFn<
 				collection: REDIRECTS_COLLECTION_KEY,
 				fieldPath: [redirectFields.targetDocument],
 			},
-			context.config.db.config.tableNameByteLimit,
+			context.config.db.limits.maxIdentifierBytes,
 		);
 		if (relationTableRes.error) return relationTableRes;
 		const relationTable = relationTableRes.data.name;

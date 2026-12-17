@@ -1,9 +1,9 @@
 import { copy } from "@lucidcms/core";
+import { batches } from "@lucidcms/core/extension";
 import type { ServiceFn, ServiceResponse } from "@lucidcms/core/types";
 import type { Client } from "typesense";
 import { IMPORT_BATCH_SIZE } from "../constants.js";
 import type { IndexRecord } from "../types.js";
-import batches from "../utils/batches.js";
 import providerError from "../utils/provider-error.js";
 
 /** Checks every import row before removing records no longer produced by these owners. */

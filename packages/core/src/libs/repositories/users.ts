@@ -1169,38 +1169,20 @@ export default class UsersRepository extends StaticRepository<"lucid_users"> {
 	}
 	/** Uses the profile-picture foreign-key index. Capture before media deletion nullifies it. */
 	async selectProfilePictureUserIds(props: { mediaIds: number[] }) {
-		const ids = new Set<number>();
-		const size = this.dbAdapter.getQueryBatchSize({
-			parametersPerItem: 1,
-			maxItems: 500,
-		});
+		const result = await this.database
+			.batch("selectProfilePictureUserIds", props.mediaIds, (db, mediaIds) =>
+				db
+					.selectFrom("lucid_users")
+					.select("id")
+					.where("profile_picture_media_id", "in", mediaIds),
+			)
+			.many();
+		if (result.error) return result;
 
-		for (let offset = 0; offset < props.mediaIds.length; offset += size) {
-			const query = this.db
-				.selectFrom("lucid_users")
-				.select("id")
-				.where(
-					"profile_picture_media_id",
-					"in",
-					props.mediaIds.slice(offset, offset + size),
-				);
-
-			const result = await this.executeQuery(() => query.execute(), {
-				method: "selectProfilePictureUserIds",
-			});
-			if (result.response.error) return result.response;
-
-			const validated = await this.validateResponse(result, {
-				enabled: true,
-				mode: "multiple",
-				select: ["id"],
-			});
-			if (validated.error) return validated;
-
-			for (const row of validated.data) ids.add(row.id);
-		}
-
-		return { error: undefined, data: [...ids] };
+		return {
+			error: undefined,
+			data: [...new Set(result.data.map((row) => row.id))],
+		};
 	}
 
 	// ----------------------------------------
@@ -1246,15 +1228,14 @@ export default class UsersRepository extends StaticRepository<"lucid_users"> {
 	 * transactions without row locks.
 	 */
 	async lockForUpdate(props: { id: number }) {
-		if (!this.dbAdapter.supports("sharedRowLocks")) {
+		if (this.dbAdapter.supports("serializedWrites")) {
 			return { error: undefined, data: undefined };
 		}
 
-		const query = this.db
-			.selectFrom("lucid_users")
-			.select("id")
-			.where("id", "=", props.id)
-			.forUpdate();
+		const query = this.dbAdapter.lockRows(
+			this.db.selectFrom("lucid_users").select("id").where("id", "=", props.id),
+			"exclusive",
+		);
 
 		const exec = await this.executeQuery(() => query.executeTakeFirst(), {
 			method: "lockForUpdate",
@@ -1354,8 +1335,7 @@ export default class UsersRepository extends StaticRepository<"lucid_users"> {
 				eb,
 				reference,
 				filter: { value: filter.value, operator },
-				caseInsensitiveLikeOperator:
-					this.dbAdapter.config.caseInsensitiveLikeOperator,
+				database: this.dbAdapter.config,
 			}),
 		);
 

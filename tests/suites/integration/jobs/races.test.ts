@@ -17,8 +17,6 @@ const sleepUntil = (date: Date) =>
 
 describe("jobs delivered by queues that race each other", () => {
 	requires("plugin:harness-jobs");
-	//* separate connections only block and race each other on a real Postgres server
-	requires("database.concurrentWrites");
 	requires("queue.delayedDelivery");
 
 	test("runs a job once when its message arrives many times at once", async ({

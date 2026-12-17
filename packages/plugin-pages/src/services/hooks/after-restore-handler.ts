@@ -21,41 +21,35 @@ const afterRestoreHandler =
 		}
 
 		const versionTypes = getRouteVersionTypes(meta.collection);
-		const batchSize = context.config.db.getQueryBatchSize({
-			parametersPerItem: 1,
-			reservedParameters: versionTypes.length,
-		});
-		for (let offset = 0; offset < data.ids.length; offset += batchSize) {
-			const query = context.db.kysely
-				.selectFrom(meta.collectionTableNames.version)
-				.select(["id", "document_id", "type"])
-				.where("document_id", "in", data.ids.slice(offset, offset + batchSize))
-				.where("type", "in", versionTypes)
-				.orderBy("document_id");
+		const versions = await context.db
+			.batch("pages.restored-versions.find", data.ids, (db, ids) =>
+				db
+					.selectFrom(meta.collectionTableNames.version)
+					.select(["id", "document_id", "type"])
+					.where("document_id", "in", ids)
+					.where("type", "in", versionTypes)
+					.orderBy("document_id"),
+			)
+			.many({
+				schema: z.object({
+					id: z.number(),
+					document_id: z.number(),
+					type: z.string(),
+				}),
+			});
+		if (versions.error) throw new LucidError(versions.error);
 
-			const versions = await context.db
-				.query("pages.restored-versions.find", () => query)
-				.many({
-					schema: z.object({
-						id: z.number(),
-						document_id: z.number(),
-						type: z.string(),
-					}),
-				});
-			if (versions.error) throw new LucidError(versions.error);
-
-			for (const version of versions.data) {
-				const refreshed = await refreshVersionRoute(context, {
-					collection: targetCollectionRes.data,
-					collectionInstance: meta.collection,
-					tables: meta.collectionTableNames,
-					toolkit,
-					scope: { type: "version", versionType: version.type },
-					documentId: version.document_id,
-					versionId: version.id,
-				});
-				if (refreshed.error) throw new LucidError(refreshed.error);
-			}
+		for (const version of versions.data) {
+			const refreshed = await refreshVersionRoute(context, {
+				collection: targetCollectionRes.data,
+				collectionInstance: meta.collection,
+				tables: meta.collectionTableNames,
+				toolkit,
+				scope: { type: "version", versionType: version.type },
+				documentId: version.document_id,
+				versionId: version.id,
+			});
+			if (refreshed.error) throw new LucidError(refreshed.error);
 		}
 		return;
 	};

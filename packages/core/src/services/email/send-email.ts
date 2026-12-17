@@ -138,29 +138,23 @@ const sendEmail: ServiceFn<
 	});
 	if (newEmailRes.error) return newEmailRes;
 
-	const recipientsRes = await EmailRecipients.createMultiple({
-		data: [
-			...toRes.data.map((recipient) => ({ kind: "to" as const, ...recipient })),
-			...ccRes.data.map((recipient) => ({ kind: "cc" as const, ...recipient })),
-			...bccRes.data.map((recipient) => ({
-				kind: "bcc" as const,
-				...recipient,
-			})),
-		].map((recipient) => ({
-			email_id: newEmailRes.data.id,
-			kind: recipient.kind,
-			address: recipient.email,
-			name: recipient.name ?? null,
-			delivery_status: "scheduled",
-			message: null,
+	const recipients = [
+		...toRes.data.map((recipient) => ({ kind: "to" as const, ...recipient })),
+		...ccRes.data.map((recipient) => ({ kind: "cc" as const, ...recipient })),
+		...bccRes.data.map((recipient) => ({
+			kind: "bcc" as const,
+			...recipient,
 		})),
-		returnAll: true,
-		validation: {
-			enabled: true,
-			defaultError: {
-				status: 500,
-			},
-		},
+	].map((recipient) => ({
+		email_id: newEmailRes.data.id,
+		kind: recipient.kind,
+		address: recipient.email,
+		name: recipient.name ?? null,
+		delivery_status: "scheduled" as const,
+		message: null,
+	}));
+	const recipientsRes = await EmailRecipients.createMultiple({
+		data: recipients,
 	});
 	if (recipientsRes.error) return recipientsRes;
 
@@ -176,13 +170,6 @@ const sendEmail: ServiceFn<
 				content_id: attachment.contentId ?? null,
 				order: index,
 			})),
-			returning: ["id"],
-			validation: {
-				enabled: true,
-				defaultError: {
-					status: 500,
-				},
-			},
 		});
 		if (attachmentsCreateRes.error) return attachmentsCreateRes;
 	}
@@ -263,7 +250,7 @@ const sendEmail: ServiceFn<
 		data: {
 			jobId: queueRes.data.jobId,
 			email: emailsFormatter.formatSingle({
-				email: { ...newEmailRes.data, recipients: recipientsRes.data },
+				email: { ...newEmailRes.data, recipients },
 				data: previewDataRes.data,
 				attachments: attachmentsRes.data,
 				html: undefined,

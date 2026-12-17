@@ -680,6 +680,19 @@ export const routes = {
 		"documents:cookie-settings:read",
 		{ plugin: "cookies", query: { days: 30 } },
 	),
+	//* plugins: the harness's database probes, which roll back their writes
+	"POST /api/v1/harness/database/upsert": needs("settings:update", {
+		plugin: "harness-database",
+	}),
+	"POST /api/v1/harness/database/batch": needs("settings:update", {
+		plugin: "harness-database",
+	}),
+	"POST /api/v1/harness/database/foreign-key": needs("settings:update", {
+		plugin: "harness-database",
+	}),
+	"POST /api/v1/harness/database/json": needs("settings:update", {
+		plugin: "harness-database",
+	}),
 	//* plugins: the harness's probe job routes, which every setup registers for job tests
 	"POST /api/v1/harness/jobs": needs("jobs:run", {
 		plugin: "harness-jobs",

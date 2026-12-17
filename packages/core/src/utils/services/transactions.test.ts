@@ -1,6 +1,7 @@
-import { CompiledQuery, sql } from "kysely";
-import { afterAll, beforeAll, expect, test } from "vitest";
+import { Command, CompiledQuery, ControlledTransaction, sql } from "kysely";
+import { afterAll, beforeAll, expect, test, vi } from "vitest";
 import QueryCountPlugin from "../../libs/db/client/query/count-plugin.js";
+import UnknownCommitError from "../../libs/db/unknown-commit-error.js";
 import { copy, createTranslationStore } from "../../libs/i18n/index.js";
 import getTestConfig from "../test-helpers/get-test-config.js";
 import createServiceContext from "./create-service-context.js";
@@ -8,6 +9,7 @@ import {
 	startTransaction,
 	afterCommit,
 	afterRollback,
+	afterTransaction,
 	transactional,
 } from "./transactions/index.js";
 import type { ServiceContext } from "./types.js";
@@ -284,6 +286,24 @@ test.each(["committed", "rolled back"])(
 		expect(ran).toEqual([outcome]);
 	},
 );
+
+test("a lost commit reply runs only unconditional cleanup", async () => {
+	const ran: string[] = [];
+	await using tx = await startTransaction(context);
+	await afterCommit(tx.context, async () => ran.push("commit"));
+	afterRollback(tx.context, async () => ran.push("rollback"));
+	await afterTransaction(tx.context, async () => ran.push("finished"));
+	using commit = vi
+		.spyOn(ControlledTransaction.prototype, "commit")
+		.mockReturnValueOnce(
+			new Command<void>(async () => {
+				throw new UnknownCommitError(new Error("Lost RPC connection"));
+			}),
+		);
+	await expect(tx.commit()).rejects.toBeInstanceOf(UnknownCommitError);
+	expect(commit).toHaveBeenCalledOnce();
+	expect(ran).toEqual(["finished"]);
+});
 
 test("a failed commit undoes queued work and releases the connection", async () => {
 	const ran: string[] = [];

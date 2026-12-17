@@ -15,7 +15,7 @@ const getPageDocumentIds: ServiceFn<
 			context.config.db.getDefault("boolean", "false"),
 		);
 	const documentsRes = await context.db
-		.query<{ id: number }>("pages.document-ids", () => query)
+		.query("pages.document-ids", () => query)
 		.many();
 	if (documentsRes.error) return documentsRes;
 

@@ -167,7 +167,7 @@ const cloneVersion: ServiceFn<
 			host: baseUrl,
 			editable: true,
 		}),
-		tableNameByteLimit: context.config.db.config.tableNameByteLimit,
+		tableNameByteLimit: context.config.db.limits.maxIdentifierBytes,
 	});
 	const sortedTables = brickTables.sort((a, b) => a.priority - b.priority);
 

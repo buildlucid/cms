@@ -23,7 +23,7 @@ const collection = defineCollection({
 
 const context = {
 	config: {
-		db: { config: { tableNameByteLimit: null } },
+		db: { limits: { maxIdentifierBytes: null } },
 	},
 } as unknown as ServiceContext;
 

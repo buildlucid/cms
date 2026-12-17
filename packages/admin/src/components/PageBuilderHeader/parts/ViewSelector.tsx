@@ -47,12 +47,6 @@ export const ViewSelector: Component<{
 
 	// ----------------------------------
 	// Memos
-	const currentPath = createMemo(() => {
-		const search = new URLSearchParams(location.search);
-		search.delete("compare");
-		const suffix = search.toString();
-		return `${location.pathname}${suffix ? `?${suffix}` : ""}`;
-	});
 	const versionOptions = (type: "latest" | "environment" | "proposal") =>
 		props.options().filter((o) => o.type === type && o.hideInDropdown !== true);
 	//* request proposals sit below a separator, apart from latest and its targets
@@ -68,9 +62,17 @@ export const ViewSelector: Component<{
 			.options()
 			.filter((o) => o.type === "link" && o.hideInDropdown !== true),
 	);
-	const currentOption = createMemo(() => {
-		return props.options().find((option) => currentPath() === option.location);
-	});
+	const currentOption = createMemo(() =>
+		props.options().find((option) => option.location === location.pathname),
+	);
+	const hasMenu = createMemo(() =>
+		props
+			.options()
+			.some(
+				(option) =>
+					!option.hideInDropdown && option.location !== location.pathname,
+			),
+	);
 	const collectionLabel = createMemo(() => props.collectionSingularName());
 
 	const optionLabel = (option: ViewSelectorOption) => {
@@ -139,17 +141,22 @@ export const ViewSelector: Component<{
 
 	// ----------------------------------
 	// Render
-	return (
+	const label = () => (
+		<>
+			<StatusIndicator variant={currentStatusVariant()} />
+			{/* long names, eg. a request's proposal, stay on one line on narrow screens */}
+			<span
+				class="truncate text-start transition-colors group-hover:text-body"
+				title={currentOptionLabel()}
+			>
+				{currentOptionLabel()}
+			</span>
+		</>
+	);
+	const menu = () => (
 		<Menu.Root>
 			<Menu.Trigger class="group flex min-h-8 min-w-0 max-w-full items-center gap-2 text-base font-semibold text-title rounded-md transition-colors focus-ring">
-				<StatusIndicator variant={currentStatusVariant()} />
-				{/* long names, eg. a request's proposal, stay on one line on narrow screens */}
-				<span
-					class="truncate text-start transition-colors group-hover:text-body"
-					title={currentOptionLabel()}
-				>
-					{currentOptionLabel()}
-				</span>
+				{label()}
 				<TbOutlineChevronDown
 					size={11}
 					class="shrink-0 text-icon group-hover:text-icon-hover"
@@ -247,5 +254,16 @@ export const ViewSelector: Component<{
 				</For>
 			</Menu.Content>
 		</Menu.Root>
+	);
+
+	return (
+		<Show
+			when={hasMenu()}
+			fallback={
+				<span class="flex min-h-8 min-w-0 items-center gap-2">{label()}</span>
+			}
+		>
+			{menu()}
+		</Show>
 	);
 };

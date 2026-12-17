@@ -69,6 +69,7 @@ export const BrickHeader: Component<BrickHeaderProps> = (props) => {
 					aria-hidden="true"
 					class={classNames(
 						"shrink-0 transition-colors",
+						{ "ms-0.5": props.brick.type === "builder" },
 						props.open ? "text-primary-low-foreground" : "text-icon",
 					)}
 				/>

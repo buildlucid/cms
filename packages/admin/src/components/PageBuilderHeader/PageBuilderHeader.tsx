@@ -529,23 +529,10 @@ export const PageBuilderHeader: Component<{
 		}
 		return [];
 	});
-	const showViewSelector = createMemo(() => {
-		const collection = props.state.collection();
-		if (!collection) return false;
-		//* a requested document only exists as its create request's proposal
-		if (props.state.document()?.createRequestId) return false;
-
-		const environments = collection.publishing.environments ?? [];
-
-		return (
-			props.mode !== "create" &&
-			(props.currentViewLabel?.() !== undefined ||
-				(proposals.data?.data.length ?? 0) > 0 ||
-				collection.revisions.enabled ||
-				environments.length > 0 ||
-				(collection.publishing.review?.publish.length ?? 0) > 0)
-		);
-	});
+	//* a requested document only exists as its create request's proposal
+	const showViewSelector = createMemo(
+		() => props.mode !== "create" && !props.state.document()?.createRequestId,
+	);
 	const showCopyPreview = createMemo(() => {
 		const version = props.version?.() ?? "latest";
 		const requiresVersionId =

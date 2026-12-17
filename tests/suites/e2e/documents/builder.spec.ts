@@ -1,4 +1,5 @@
 import { expect, requires, test } from "#harness/playwright";
+import { RESTRICTED_STORY_KEY } from "#shared/config/collections/restricted-story";
 import { STORY_KEY } from "#shared/config/collections/story";
 import {
 	createDocument,
@@ -20,6 +21,24 @@ const itinerary = (stops: string[]) => ({
 			})),
 		},
 	],
+});
+
+test.describe("editing a document with only one view", () => {
+	requires(`collection:${RESTRICTED_STORY_KEY}`);
+
+	test("shows the current view without a menu", async ({ page, lucid }) => {
+		const id = await createDocument(
+			await lucid.admin(),
+			RESTRICTED_STORY_KEY,
+			titled("Itinerary"),
+		);
+		await page.goto(`/admin/collections/${RESTRICTED_STORY_KEY}/latest/${id}`);
+		const heading = page.getByRole("heading", {
+			name: "Edit Latest Restricted story",
+		});
+		await expect(heading).toBeVisible();
+		await expect(heading.getByRole("button")).toHaveCount(0);
+	});
 });
 
 test.describe("editing a document in the builder", () => {

@@ -5,6 +5,7 @@ import type {
 	MediaOwnedImageInput,
 	MediaTranslation,
 } from "@types";
+import classNames from "classnames";
 import { TbOutlineSun, TbOutlineMoon, TbOutlinePhoto } from "solid-icons/tb";
 import {
 	type Accessor,
@@ -24,9 +25,11 @@ import MediaLinkAccess from "@/components/MediaLinkAccess/MediaLinkAccess";
 import MediaStatusPreview from "@/components/MediaStatusPreview/MediaStatusPreview";
 import RadioCards from "@/components/RadioCards/RadioCards";
 import Select from "@/components/Select/Select";
+import { HdrPreviewContext } from "@/components/SingleFileUpload/useFilePreviewOptions";
 import Tabs from "@/components/Tabs/Tabs";
 import Textarea from "@/components/Textarea/Textarea";
 import { useCreateMedia } from "@/hooks/useCreateMedia/useCreateMedia";
+import { useHdrScreen } from "@/hooks/useHdrScreen/useHdrScreen";
 import useMediaAltGeneration from "@/hooks/useMediaAltGeneration/useMediaAltGeneration";
 import useMediaGeneration from "@/hooks/useMediaGeneration/useMediaGeneration";
 import { useMediaUpload } from "@/hooks/useMediaUpload/useMediaUpload";
@@ -124,6 +127,8 @@ const CreateUpdateMediaDrawer: Component<CreateUpdateMediaPanelProps> = (
 	const [posterAlt, setPosterAlt] = createSignal<MediaTranslation[]>([]);
 	const [posterSnapshotLoading, setPosterSnapshotLoading] = createSignal(false);
 	const [scheme, setScheme] = createSignal<"light" | "dark">("light");
+	const hdrScreen = useHdrScreen();
+	const [showHdr, setShowHdr] = createSignal(true);
 	const [hydratedMediaId, setHydratedMediaId] = createSignal<number>();
 	const createMedia = useCreateMedia();
 	const ownedUpload = useMediaUpload();
@@ -494,6 +499,9 @@ const CreateUpdateMediaDrawer: Component<CreateUpdateMediaPanelProps> = (
 			? OwnedFile.getPreview()
 			: MediaFile.getPreview();
 	});
+
+	const compareHdrUrl = () =>
+		hdrScreen() ? compareImage()?.hdrUrl : undefined;
 
 	const targetUploadProgress = createMemo(
 		() => targetAction()?.uploadProgress() ?? 0,
@@ -1002,13 +1010,21 @@ const CreateUpdateMediaDrawer: Component<CreateUpdateMediaPanelProps> = (
 				setPosterSnapshotLoading(false);
 				setPosterAlt([]);
 				setScheme("light");
+				setShowHdr(true);
 				setHydratedMediaId(undefined);
 				setActiveTab("details");
 			}}
 			zIndex={props.state.zIndex}
 		>
 			{(contentLocale) => (
-				<>
+				<HdrPreviewContext
+					value={{
+						supported: hdrScreen,
+						show: showHdr,
+						canToggle: () => activeTab() !== "dark",
+						toggle: () => setShowHdr((value) => !value),
+					}}
+				>
 					<Drawer.Header>
 						<Drawer.Title>{panelContent().title}</Drawer.Title>
 						<Drawer.LocaleSelect invalid={hasTranslationErrors()} />
@@ -1028,9 +1044,15 @@ const CreateUpdateMediaDrawer: Component<CreateUpdateMediaPanelProps> = (
 												}
 											>
 												<img
-													src={image().url}
+													src={compareHdrUrl() ?? image().url}
 													alt={image().name ?? ""}
-													class="relative z-10 size-full object-contain p-4"
+													class={classNames(
+														"relative z-10 size-full object-contain p-4",
+														{
+															"[dynamic-range-limit:standard]":
+																compareHdrUrl() !== undefined && !showHdr(),
+														},
+													)}
 												/>
 											</Show>
 										</div>
@@ -1383,7 +1405,7 @@ const CreateUpdateMediaDrawer: Component<CreateUpdateMediaPanelProps> = (
 							</Drawer.Actions>
 						</Drawer.Footer>
 					</Drawer.Form>
-				</>
+				</HdrPreviewContext>
 			)}
 		</Drawer.Root>
 	);

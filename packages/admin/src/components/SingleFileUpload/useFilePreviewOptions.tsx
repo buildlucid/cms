@@ -1,11 +1,25 @@
-import { type Accessor, createMemo, createSignal, Show } from "solid-js";
+import {
+	type Accessor,
+	createContext,
+	useContext,
+	createMemo,
+	createSignal,
+	Show,
+} from "solid-js";
 import ActionMenu, {
 	type ActionMenuProps,
 } from "@/components/ActionMenu/ActionMenu";
 import FocalPointEditorModal from "@/components/FocalPointEditorModal/FocalPointEditorModal";
-import { useHdrScreen } from "@/hooks/useHdrScreen/useHdrScreen";
 import T from "@/translations";
 import type { SingleFileUploadProps } from "./SingleFileUpload";
+
+/** Shares the HDR preference across previews while the media drawer is open. */
+export const HdrPreviewContext = createContext<{
+	supported: Accessor<boolean>;
+	show: Accessor<boolean>;
+	canToggle: Accessor<boolean>;
+	toggle: () => void;
+}>();
 
 type PreviewOptions = Pick<
 	SingleFileUploadProps,
@@ -20,8 +34,8 @@ const useFilePreviewOptions = (getOptions: Accessor<PreviewOptions>) => {
 	// ----------------------------------------
 	// State
 	const [focalEditorOpen, setFocalEditorOpen] = createSignal(false);
-	const [showHdr, setShowHdr] = createSignal(true);
-	const hdrScreen = useHdrScreen();
+	const hdr = useContext(HdrPreviewContext);
+	const showHdr = () => hdr?.show() ?? true;
 
 	// ----------------------------------------
 	// Memos
@@ -29,7 +43,8 @@ const useFilePreviewOptions = (getOptions: Accessor<PreviewOptions>) => {
 	const file = () => options().file;
 	const isReady = () =>
 		file()?.status === undefined || file()?.status === "ready";
-	const hdrUrl = () => (hdrScreen() && isReady() ? file()?.hdrUrl : undefined);
+	const hdrUrl = () =>
+		hdr?.supported() && isReady() ? file()?.hdrUrl : undefined;
 	const focalImage = () =>
 		isReady() && file()?.type === "image" && options().focalPoint
 			? file()
@@ -52,8 +67,8 @@ const useFilePreviewOptions = (getOptions: Accessor<PreviewOptions>) => {
 				type: "checkbox",
 				icon: "hdr",
 				checked: showHdr(),
-				show: hdrUrl() !== undefined,
-				onClick: () => setShowHdr((value) => !value),
+				show: hdrUrl() !== undefined && hdr?.canToggle(),
+				onClick: () => hdr?.toggle(),
 				sortOrder: 20,
 			},
 			{

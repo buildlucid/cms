@@ -1,5 +1,5 @@
 import type { PublicErrorData } from "../../common/errors.js";
-import type { MediaType } from "../media/types.js";
+import type { MediaOrigin, MediaType } from "../media/types.js";
 
 /**
  * Portable identities of the records an entry links to, keyed by resource and then by the
@@ -54,6 +54,7 @@ export type TransferMediaText = Partial<
 /** A media file in an export file, with what an upload can't work out from the file itself. */
 interface TransferMediaFile extends Pick<TransferEntry, "uid" | "file"> {
 	fileName: string;
+	origin?: MediaOrigin;
 	mimeType: string;
 	size: number;
 	meta: {

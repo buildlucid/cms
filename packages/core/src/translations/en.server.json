@@ -717,6 +717,7 @@
 	"core.media.errors.image.only": "Crops can only be created for image media.",
 	"core.media.errors.detected.type.mismatch": "The uploaded file content does not match the declared file type.",
 	"core.media.errors.ai.generation.origin.required": "An AI origin must be provided when linking a media item to an AI generation.",
+	"core.media.errors.ai.generation.origin.locked": "Replace the file to change its Lucid AI origin.",
 	"core.media.errors.ai.generation.human": "Human-origin media cannot be linked to an AI generation.",
 	"core.media.errors.ai.generation.not.found": "We couldn't find the completed AI image generation you selected.",
 	"core.seed.error.name": "Seed Error",

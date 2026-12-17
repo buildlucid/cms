@@ -2537,6 +2537,8 @@ export default {
 	"actions.view.snapshot": "View snapshot",
 	"media.origin.ai.generated": "AI generated",
 	"media.origin.ai.modified": "AI modified",
+	"media.origin.locked": "Lucid AI set the origin for this file.",
+	"media.origin.for": "Origin of {{name}}",
 	"integrations.last.used.ip": "Last used IP",
 	"common.decision.comment": "Decision comment",
 	"common.execution.status": "Execution status",

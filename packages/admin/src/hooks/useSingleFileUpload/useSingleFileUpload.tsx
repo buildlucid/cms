@@ -67,6 +67,22 @@ const useSingleFileUpload = (data: UseSingleFileUploadProps) => {
 
 	// ----------------------------------------
 	// Functions
+	//* Replacements start with their own origin. Cropping keeps the source file's origin.
+	const getOrigin = () =>
+		getFileProvenance()?.origin ??
+		(getFile() ? "human" : (getCurrentFile()?.origin ?? "human"));
+	const originLocked = () =>
+		getFile()
+			? getFileProvenance()?.aiGenerationRequestId !== undefined
+			: getCurrentFile()?.originLocked === true;
+	const setOrigin = (origin: FileProvenance["origin"] | undefined) => {
+		if (!origin || originLocked()) return;
+		setFileProvenance(
+			!getFile() && origin === getCurrentFile()?.origin
+				? undefined
+				: { origin },
+		);
+	};
 	const imageGenerationSource = (): AiImageSource | null => {
 		const file = getFile();
 		if (file && helpers.getMediaType(file.type) === "image") {
@@ -166,9 +182,7 @@ const useSingleFileUpload = (data: UseSingleFileUploadProps) => {
 			url,
 			name: currentFile.name ?? "image",
 			mimeType: currentFile.mimeType,
-			provenance: {
-				origin: currentFile.origin ?? "human",
-			},
+			provenance: { origin: getOrigin() },
 			crop: getCropRemoved() ? undefined : getCropState(),
 		};
 	});
@@ -211,23 +225,21 @@ const useSingleFileUpload = (data: UseSingleFileUploadProps) => {
 		const previousCropState = cropHistory[cropHistory.length - 1];
 		if (previousCropState) {
 			setCropHistory(cropHistory.slice(0, -1));
-			setGetFile(previousCropState.file);
 			setCropFile(previousCropState.cropFile);
 			setCropState(previousCropState.cropState);
 			setCropRemoved(previousCropState.cropRemoved);
 			setGetRemovedCurrent(previousCropState.removedCurrent);
 			setFocalPoint(previousCropState.focalPoint);
-			setFileProvenance(previousCropState.provenance);
 			return;
 		}
 
+		if (getFile()) setFileProvenance(undefined);
 		setGetFile(null);
 		setCropFile(null);
 		setCropState(getCurrentFile()?.crop);
 		setCropRemoved(false);
 		setGetRemovedCurrent(false);
 		setFocalPoint(getCurrentFile()?.focalPoint ?? null);
-		setFileProvenance(undefined);
 	};
 	const pendingChange = createMemo<SingleFileUploadProps["pendingChange"]>(
 		() => {
@@ -313,13 +325,11 @@ const useSingleFileUpload = (data: UseSingleFileUploadProps) => {
 		setCropHistory((history) => [
 			...history,
 			{
-				file: getFile(),
 				cropFile: getCropFile(),
 				cropState: getCropState(),
 				cropRemoved: getCropRemoved(),
 				removedCurrent: getRemovedCurrent(),
 				focalPoint: getFocalPoint(),
-				provenance: getFileProvenance(),
 			},
 		]);
 		setCropFile(file);
@@ -340,7 +350,9 @@ const useSingleFileUpload = (data: UseSingleFileUploadProps) => {
 		getCropState,
 		getCropRemoved,
 		getFileProvenance,
-		setFileProvenance,
+		getOrigin,
+		originLocked,
+		setOrigin,
 		getRemovedCurrent,
 		setGetRemovedCurrent,
 		getCurrentFile,

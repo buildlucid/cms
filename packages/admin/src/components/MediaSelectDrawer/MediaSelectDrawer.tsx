@@ -36,6 +36,7 @@ import contentLocaleStore from "@/store/contentLocaleStore/contentLocaleStore";
 import type { MediaDimensionValidation } from "@/store/pageBuilderModalsStore/pageBuilderModalsStore";
 import userStore from "@/store/userStore/userStore";
 import T from "@/translations";
+import { mediaOriginOptions } from "@/utils/media-origin";
 import type { MediaRelationRef } from "@/utils/relation-field-helpers";
 import { mediaResponseToRef } from "@/utils/relation-field-helpers";
 import MediaPickerCard from "./parts/MediaPickerCard";
@@ -290,17 +291,7 @@ const MediaSelectContent: Component<MediaSelectContentProps> = (props) => {
 						label: T()("common.origin"),
 						key: "origin",
 						type: "select",
-						options: [
-							{ label: T()("common.human"), value: "human" },
-							{
-								label: T()("media.origin.ai.generated"),
-								value: "ai_generated",
-							},
-							{
-								label: T()("media.origin.ai.modified"),
-								value: "ai_modified",
-							},
-						],
+						options: mediaOriginOptions(),
 					},
 				]}
 				sorts={[

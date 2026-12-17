@@ -153,6 +153,8 @@ interface MediaBase<Type extends MediaType> {
 	status: MediaStatus;
 	folderId: number | null;
 	origin: MediaOrigin;
+	/** Set on admin detail reads when a Lucid AI generation determines the file's origin. */
+	originLocked?: boolean;
 	title: MediaTranslationMap;
 	public: boolean;
 	ownership: MediaOwnership;
@@ -220,14 +222,19 @@ export type MediaListItem =
 /** Media details only the admin uses, which the content API leaves out. */
 export type MediaAdminKey =
 	| "folderId"
+	| "originLocked"
 	| "ownership"
 	| "isDeleted"
 	| "deletedAt"
 	| "deletedBy";
 
-type WithoutAdminDetails<TMedia> = TMedia extends unknown
-	? Omit<TMedia, MediaAdminKey>
-	: never;
+type WithoutAdminDetails<TMedia> = {
+	[TKey in keyof TMedia as Exclude<TKey, MediaAdminKey>]: TKey extends
+		| "poster"
+		| "darkVariant"
+		? WithoutAdminDetails<TMedia[TKey]>
+		: TMedia[TKey];
+};
 
 /** Media as the content API returns it, without the details only the admin uses. */
 export type PublicMedia = WithoutAdminDetails<Media>;
@@ -242,7 +249,7 @@ export interface MediaTranslation {
 
 type MediaImageReference = Pick<
 	MediaBase<"image">,
-	"id" | "type" | "status" | "origin"
+	"id" | "type" | "status" | "origin" | "originLocked"
 > &
 	MediaImageFile;
 
@@ -252,7 +259,7 @@ export type MediaPoster = MediaImageReference & { alt: MediaTranslationMap };
 
 export type MediaRef = Media;
 
-export type MediaImagePreview = MediaImageReference & {
+export type MediaImagePreview = WithoutAdminDetails<MediaImageReference> & {
 	title: MediaTranslationMap;
 	alt: MediaTranslationMap;
 };

@@ -84,6 +84,7 @@ export interface SingleFileUploadProps {
 		name: string;
 		mimeType?: string | null;
 		origin?: Media["origin"];
+		originLocked?: boolean;
 		width?: number | null;
 		height?: number | null;
 		focalPoint?: FocalPoint | null;

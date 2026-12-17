@@ -63,6 +63,7 @@ export interface MediaFileProps {
 	storage_adapter_data: MediaAdapterData | null;
 	public: BooleanInt;
 	origin: MediaOrigin;
+	ai_generation_id?: number | null;
 	type: MediaType;
 	mime_type: string;
 	file_extension: string;
@@ -509,12 +510,27 @@ function toPublicMedia(
 ): PublicMedia | PublicMediaListItem {
 	const {
 		folderId: _folderId,
+		originLocked: _originLocked,
 		ownership: _ownership,
 		isDeleted: _isDeleted,
 		deletedAt: _deletedAt,
 		deletedBy: _deletedBy,
 		...publicMedia
 	} = media;
+	if (
+		publicMedia.type === "image" &&
+		publicMedia.darkVariant?.originLocked !== undefined
+	) {
+		const { originLocked, ...image } = publicMedia.darkVariant;
+		publicMedia.darkVariant = image;
+	}
+	if (
+		publicMedia.type === "video" &&
+		publicMedia.poster?.originLocked !== undefined
+	) {
+		const { originLocked, ...poster } = publicMedia.poster;
+		publicMedia.poster = poster;
+	}
 	return publicMedia;
 }
 
@@ -545,6 +561,18 @@ function formatSingle(
 	},
 ): PublicMedia | LocalizedMedia<PublicMedia> {
 	const formatted = formatMedia(props);
+	if (!props.public) {
+		if (props.media.ai_generation_id != null) formatted.originLocked = true;
+		const owned =
+			formatted.type === "image"
+				? formatted.darkVariant
+				: formatted.type === "video"
+					? formatted.poster
+					: null;
+		if (owned && props.media.owned_image?.[0]?.ai_generation_id != null) {
+			owned.originLocked = true;
+		}
+	}
 	const media = props.public ? toPublicMedia(formatted) : formatted;
 	return props.read ? localizeMedia(media, props.read) : media;
 }

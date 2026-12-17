@@ -1,5 +1,6 @@
 import z from "zod";
 import { transferEntrySchema } from "../../../libs/transfer/schema.js";
+import { mediaOriginSchema } from "../../../schemas/media.js";
 
 const textSchema = z
 	.array(
@@ -14,6 +15,7 @@ const mediaFileSchema = transferEntrySchema
 	.pick({ uid: true, file: true })
 	.extend({
 		fileName: z.string().min(1),
+		origin: mediaOriginSchema.default("human"),
 		mimeType: z.string().min(1),
 		size: z.number().int().nonnegative(),
 		meta: z.object({

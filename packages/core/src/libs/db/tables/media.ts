@@ -272,6 +272,7 @@ export const mediaTable = defineCoreTable("lucid_media", (adapter) => ({
 							z.literal(adapter.config.defaults.boolean.false),
 						]),
 						origin: z.enum(["human", "ai_generated", "ai_modified"]),
+						ai_generation_id: z.number().nullable(),
 						type: z.string(),
 						mime_type: z.string(),
 						file_extension: z.string(),

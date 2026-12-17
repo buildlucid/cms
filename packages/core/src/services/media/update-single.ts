@@ -304,17 +304,43 @@ const updateSingle: ServiceFn<
 		mediaRes.data.type === "image" &&
 		(updateObjectRes !== undefined ||
 			(data.focalPoint !== undefined && activeCrop === undefined));
-	const shouldClearActiveCropProcessed =
+	const keepingCrop =
 		activeCrop !== undefined &&
-		data.focalPoint !== undefined &&
 		data.crop === undefined &&
 		updateObjectRes === undefined;
+	const shouldClearActiveCropProcessed =
+		keepingCrop && data.focalPoint !== undefined;
+	const originChanged =
+		data.origin !== undefined && data.origin !== mediaRes.data.origin;
 
 	const aiGenerationRes = await resolveAiGeneration(context, {
 		origin: data.origin,
 		aiGenerationRequestId: data.aiGenerationRequestId,
 	});
 	if (aiGenerationRes.error) return aiGenerationRes;
+	//* A generation belongs to the file. Only replacing it can change that link.
+	if (
+		!updateObjectRes &&
+		((mediaRes.data.ai_generation_id !== null && originChanged) ||
+			(aiGenerationRes.data !== null &&
+				aiGenerationRes.data !== mediaRes.data.ai_generation_id))
+	) {
+		return {
+			error: {
+				type: "basic",
+				status: 400,
+				errors: {
+					origin: {
+						code: "media_error",
+						message: copy(
+							"server:core.media.errors.ai.generation.origin.locked",
+						),
+					},
+				},
+			},
+			data: undefined,
+		};
+	}
 
 	const focalPoint = updateObjectRes
 		? (data.focalPoint ?? null)
@@ -329,7 +355,7 @@ const updateSingle: ServiceFn<
 		storage_adapter_key: updateObjectRes?.storageAdapterKey,
 		storage_adapter_data: updateObjectRes?.storageAdapterData,
 		origin: data.origin,
-		ai_generation_id: aiGenerationRes.data,
+		ai_generation_id: updateObjectRes ? aiGenerationRes.data : undefined,
 		type: updateObjectRes?.type,
 		mime_type: updateObjectRes?.mimeType,
 		file_extension: updateObjectRes?.extension,
@@ -416,7 +442,7 @@ const updateSingle: ServiceFn<
 		if (clearActiveCropProcessedRes.error) return clearActiveCropProcessedRes;
 	}
 
-	const [mediaUpdateRes, mediaTranslationsRes, cropFocalRes] =
+	const [mediaUpdateRes, mediaTranslationsRes, cropUpdateRes] =
 		await Promise.all([
 			Media.updateSingle({
 				where: [
@@ -441,18 +467,17 @@ const updateSingle: ServiceFn<
 					}),
 				),
 			),
-			shouldClearActiveCropProcessed
+			keepingCrop && (originChanged || data.focalPoint !== undefined)
 				? Media.updateSingle({
 						where: [{ key: "id", operator: "=", value: activeCrop.id }],
 						data: {
-							focal_x:
-								data.focalPoint === null
-									? null
-									: Math.round((data.focalPoint?.x ?? 0) * 10000),
-							focal_y:
-								data.focalPoint === null
-									? null
-									: Math.round((data.focalPoint?.y ?? 0) * 10000),
+							origin: data.origin,
+							focal_x: data.focalPoint
+								? Math.round(data.focalPoint.x * 10000)
+								: data.focalPoint,
+							focal_y: data.focalPoint
+								? Math.round(data.focalPoint.y * 10000)
+								: data.focalPoint,
 							updated_at: new Date().toISOString(),
 							updated_by: data.userId,
 						},
@@ -463,7 +488,7 @@ const updateSingle: ServiceFn<
 	if (mediaUpdateRes.error) return mediaUpdateRes;
 	const failedTranslation = mediaTranslationsRes.find((result) => result.error);
 	if (failedTranslation?.error) return failedTranslation;
-	if (cropFocalRes.error) return cropFocalRes;
+	if (cropUpdateRes.error) return cropUpdateRes;
 
 	const actor = getActor(data);
 	// The parent row is locked. Edit only its current image and keep both changes in this transaction.

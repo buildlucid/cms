@@ -20,6 +20,7 @@ import contentLocaleStore from "@/store/contentLocaleStore/contentLocaleStore";
 import T from "@/translations";
 import dateHelpers from "@/utils/date-helpers";
 import helpers from "@/utils/helpers";
+import { mediaOriginOptions } from "@/utils/media-origin";
 
 type ViewMediaDrawerTab = "details" | "access" | "meta";
 
@@ -280,6 +281,15 @@ const ViewMediaDrawer: Component<ViewMediaPanelProps> = (props) => {
 									</Show>
 								)}
 							</For>
+							<Select
+								id="media-origin"
+								name="origin"
+								label={T()("common.origin")}
+								value={media.data?.data.origin}
+								options={mediaOriginOptions()}
+								onChange={() => {}}
+								disabled
+							/>
 						</Show>
 						<Show when={activeTab() === "access" && isLibraryMedia()}>
 							<Select

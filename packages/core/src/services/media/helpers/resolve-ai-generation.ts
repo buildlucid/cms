@@ -4,6 +4,7 @@ import { AiGenerationsRepository } from "../../../libs/repositories/index.js";
 import type { MediaOrigin } from "../../../types/response.js";
 import type { ServiceFn } from "../../../utils/services/types.js";
 
+/** Resolves the generation linked to a new file. A manually assigned origin has no link. */
 const resolveAiGeneration: ServiceFn<
 	[
 		{
@@ -11,16 +12,12 @@ const resolveAiGeneration: ServiceFn<
 			aiGenerationRequestId?: string;
 		},
 	],
-	number | null | undefined
+	number | null
 > = async (context, data) => {
+	if (data.aiGenerationRequestId === undefined) {
+		return { error: undefined, data: null };
+	}
 	if (data.origin === undefined) {
-		if (data.aiGenerationRequestId === undefined) {
-			return {
-				error: undefined,
-				data: undefined,
-			};
-		}
-
 		return {
 			error: {
 				type: "basic",
@@ -39,13 +36,6 @@ const resolveAiGeneration: ServiceFn<
 	}
 
 	if (data.origin === "human") {
-		if (data.aiGenerationRequestId === undefined) {
-			return {
-				error: undefined,
-				data: null,
-			};
-		}
-
 		return {
 			error: {
 				type: "basic",
@@ -58,13 +48,6 @@ const resolveAiGeneration: ServiceFn<
 				},
 			},
 			data: undefined,
-		};
-	}
-
-	if (data.aiGenerationRequestId === undefined) {
-		return {
-			error: undefined,
-			data: null,
 		};
 	}
 

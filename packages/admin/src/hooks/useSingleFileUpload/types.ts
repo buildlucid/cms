@@ -51,11 +51,9 @@ export interface UseSingleFileUploadProps {
 
 export type FileProvenance = ImageCropProvenance;
 export type FileSnapshot = {
-	file: File | null;
 	cropFile: File | null;
 	cropState?: MediaCropState;
 	cropRemoved: boolean;
 	removedCurrent: boolean;
 	focalPoint: FocalPoint | null;
-	provenance?: FileProvenance;
 };

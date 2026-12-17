@@ -329,34 +329,6 @@ export const mediaImagePreviewResponseSchema = z.discriminatedUnion(
 	],
 );
 
-const ownedImageShape = {
-	id: z.number().meta({ description: "Media ID", example: 2 }),
-	type: z.literal("image"),
-	status: mediaStatusSchema,
-	origin: mediaOriginSchema.meta({
-		description: "The provenance origin of the media item",
-		example: "human",
-	}),
-};
-
-const mediaDarkVariantSchema = z.discriminatedUnion("sourceType", [
-	z.object({ ...ownedImageShape, ...mediaImageOriginalResponseShape }),
-	z.object({ ...ownedImageShape, ...mediaImageCropResponseShape }),
-]);
-
-const mediaPosterResponseSchema = z.discriminatedUnion("sourceType", [
-	z.object({
-		...ownedImageShape,
-		alt: mediaTranslationsResponseSchema,
-		...mediaImageOriginalResponseShape,
-	}),
-	z.object({
-		...ownedImageShape,
-		alt: mediaTranslationsResponseSchema,
-		...mediaImageCropResponseShape,
-	}),
-]);
-
 const mediaIdResponseSchema = z
 	.number()
 	.meta({ description: "Media ID", example: 1 });
@@ -403,6 +375,9 @@ const mediaStateResponseShape = {
 
 /** Details only the admin uses, which content API responses leave out. */
 const mediaAdminResponseShape = {
+	originLocked: z.boolean().optional().meta({
+		description: "Whether a Lucid AI generation fixes the file origin",
+	}),
 	folderId: z.number().nullable().meta({
 		description: "Media folder ID",
 		example: 1,
@@ -426,6 +401,37 @@ const mediaAdminResponseShape = {
 const createMediaResponseSchemas = <TAdminShape extends z.ZodRawShape>(
 	adminShape: TAdminShape,
 ) => {
+	const ownedImageShape = {
+		...("originLocked" in adminShape
+			? { originLocked: mediaAdminResponseShape.originLocked }
+			: {}),
+		id: z.number().meta({ description: "Media ID", example: 2 }),
+		type: z.literal("image"),
+		status: mediaStatusSchema,
+		origin: mediaOriginSchema.meta({
+			description: "The provenance origin of the media item",
+			example: "human",
+		}),
+	};
+
+	const mediaDarkVariantSchema = z.discriminatedUnion("sourceType", [
+		z.object({ ...ownedImageShape, ...mediaImageOriginalResponseShape }),
+		z.object({ ...ownedImageShape, ...mediaImageCropResponseShape }),
+	]);
+
+	const mediaPosterResponseSchema = z.discriminatedUnion("sourceType", [
+		z.object({
+			...ownedImageShape,
+			alt: mediaTranslationsResponseSchema,
+			...mediaImageOriginalResponseShape,
+		}),
+		z.object({
+			...ownedImageShape,
+			alt: mediaTranslationsResponseSchema,
+			...mediaImageCropResponseShape,
+		}),
+	]);
+
 	const stateShape = { ...mediaStateResponseShape, ...adminShape };
 	const imageShape = {
 		id: mediaIdResponseSchema,

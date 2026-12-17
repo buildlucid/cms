@@ -78,6 +78,8 @@ test.describe("the media library", () => {
 			.locator('input[type="file"]')
 			.setInputFiles(asPickedFile(original));
 		await upload.getByRole("textbox", { name: "Name" }).fill(title);
+		await upload.getByRole("button", { name: "Origin, Human" }).click();
+		await page.getByRole("menu").getByText("AI generated").click();
 		const created = page.waitForResponse(
 			(response) =>
 				response.request().method() === "POST" &&
@@ -90,6 +92,7 @@ test.describe("the media library", () => {
 		await expect(upload).toBeHidden();
 		await expect(create).toBeFocused();
 		await expectPreviewLoaded(page, title);
+		await expect(cardOf(page, title).getByText("AI generated")).toBeVisible();
 
 		await page.getByRole("heading", { name: title, exact: true }).click();
 		const edit = page.getByRole("dialog", { name: "Update media" });
@@ -115,8 +118,72 @@ test.describe("the media library", () => {
 
 		const media = await getMedia(admin, data.id);
 		expect(media.meta.fileSize).toBe(replacement.bytes.byteLength);
+		expect(media.origin).toBe("human");
 		expect(JSON.stringify(media)).toContain("A gray square");
 		await expectPreviewLoaded(page, title);
+	});
+
+	test("keeps the origins of mixed bulk uploads separate", async ({
+		page,
+		lucid,
+	}) => {
+		const folderId = await createFolder(
+			await lucid.admin(),
+			uniqueName("Mixed"),
+		);
+		await page.goto(`/admin/media/${folderId}`);
+		await page.getByRole("button", { name: "Create" }).click();
+		await page.getByRole("menuitem", { name: "Bulk upload" }).click();
+		const bulk = page.getByRole("dialog", { name: "Bulk upload" });
+		await bulk.locator('input[type="file"]').setInputFiles(
+			["photo", "illustration"].map((name) => ({
+				...asPickedFile(files.png()),
+				name: `${name}.png`,
+			})),
+		);
+		await bulk
+			.getByRole("button", { name: "Origin of illustration.png, Human" })
+			.click();
+		await page.getByRole("menu").getByText("AI generated").click();
+		await bulk.getByRole("button", { name: "Upload", exact: true }).click();
+		await bulk.getByRole("button", { name: "Done" }).click();
+		await expect(
+			cardOf(page, "illustration").getByText("AI generated"),
+		).toBeVisible();
+		await expect(cardOf(page, "photo")).toBeVisible();
+		await page.getByRole("button", { name: "Filter", exact: true }).click();
+		await page.getByRole("button", { name: "Where, Select a field" }).click();
+		await page.getByRole("menuitem", { name: "Origin", exact: true }).click();
+		await page.getByRole("button", { name: /^Value,/ }).click();
+		await page
+			.getByRole("menuitem", { name: "AI generated", exact: true })
+			.click();
+		await expect(cardOf(page, "photo")).toHaveCount(0);
+		await expect(cardOf(page, "illustration")).toBeVisible();
+	});
+
+	test("changes only the origin of an existing file", async ({
+		page,
+		lucid,
+	}) => {
+		const admin = await lucid.admin();
+		const title = uniqueName("Retouched");
+		const id = await uploadMedia(admin, { title, file: files.png() });
+		const before = await getMedia(admin, id);
+		await page.goto("/admin/media");
+		await page.getByRole("heading", { name: title, exact: true }).click();
+		const edit = page.getByRole("dialog", { name: "Update media" });
+		const save = edit.getByRole("button", { name: "Update", exact: true });
+		await expect(save).toBeDisabled();
+		await edit.getByRole("button", { name: "Origin, Human" }).click();
+		await page.getByRole("menu").getByText("AI modified").click();
+		await save.click();
+		await expect(edit).toBeHidden();
+		expect(await getMedia(admin, id)).toMatchObject({
+			key: before.key,
+			origin: "ai_modified",
+		});
+		await expect(cardOf(page, title).getByText("AI modified")).toBeVisible();
 	});
 
 	test("edits a poster while keeping the video in view", async ({
@@ -187,6 +254,8 @@ test.describe("the media library", () => {
 		await input.setInputFiles(
 			asPickedFile(files.png({ width: 80, height: 40, shade: 8 })),
 		);
+		await upload.getByRole("button", { name: "Origin, Human" }).click();
+		await page.getByRole("menu").getByText("AI modified").click();
 		const saves: string[] = [];
 		page.on("request", (request) => {
 			const path = new URL(request.url()).pathname;
@@ -207,7 +276,8 @@ test.describe("the media library", () => {
 		const original = await getMedia(admin, data.id);
 		expect(original).toMatchObject({
 			meta: { width: 120 },
-			darkVariant: { meta: { width: 80 } },
+			origin: "human",
+			darkVariant: { meta: { width: 80 }, origin: "ai_modified" },
 		});
 
 		await page.getByRole("button", { name: title, exact: true }).click();
@@ -222,7 +292,7 @@ test.describe("the media library", () => {
 		expect(saves).toEqual(["/api/v1/media", `/api/v1/media/${data.id}`]);
 		expect(await getMedia(admin, data.id)).toMatchObject({
 			key: original.key,
-			darkVariant: { meta: { width: 40 } },
+			darkVariant: { meta: { width: 40 }, origin: "human" },
 		});
 	});
 
@@ -326,6 +396,24 @@ test.describe("the media library", () => {
 		expect((await getMedia(admin, id)).meta).toMatchObject({
 			width: 40,
 			height: 40,
+		});
+
+		//* Restoring a saved crop leaves edits to the file's origin alone.
+		await page.getByRole("button", { name: title, exact: true }).press("Enter");
+		await edit.getByRole("button", { name: "Origin, Human" }).press("Enter");
+		await page.getByRole("menuitem", { name: "AI modified" }).press("Enter");
+		await edit.getByRole("button", { name: "Remove crop" }).press("Enter");
+		await edit.getByRole("button", { name: "Reset file" }).press("Enter");
+		await expect(
+			edit.getByRole("button", { name: "Origin, AI modified" }),
+		).toBeVisible();
+		await edit
+			.getByRole("button", { name: "Update", exact: true })
+			.press("Enter");
+		await expect(edit).toBeHidden();
+		expect(await getMedia(admin, id)).toMatchObject({
+			origin: "ai_modified",
+			meta: { width: 40, height: 40 },
 		});
 	});
 

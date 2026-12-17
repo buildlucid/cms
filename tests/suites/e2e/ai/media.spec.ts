@@ -29,6 +29,9 @@ test.describe("AI media generation", () => {
 
 		//* the generated image waits in the upload form, like a file the person picked
 		const upload = page.getByRole("dialog", { name: "Upload media" });
+		await expect(
+			upload.getByRole("button", { name: "Origin, AI generated" }),
+		).toBeDisabled();
 		await upload.getByRole("textbox", { name: "Name" }).fill(name);
 		const created = page.waitForResponse(
 			(response) =>
@@ -37,9 +40,11 @@ test.describe("AI media generation", () => {
 		);
 		await upload.getByRole("button", { name: "Upload" }).click();
 		expect((await created).status()).toBe(201);
+		await page.getByRole("heading", { name, exact: true }).click();
+		const edit = page.getByRole("dialog", { name: "Update media" });
 		await expect(
-			page.getByRole("heading", { name, exact: true }),
-		).toBeVisible();
+			edit.getByRole("button", { name: "Origin, AI generated" }),
+		).toBeDisabled();
 	});
 
 	test("writes alt text for an image from its drawer", async ({

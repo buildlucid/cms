@@ -85,6 +85,32 @@ test("keeps private videos on sources Lucid checks access to", () => {
 	]);
 });
 
+test("only editors see that a poster's origin is locked by a generation", () => {
+	const formatted = mediaFormatter.formatSingle({
+		media: {
+			...video,
+			owned_image: [
+				{
+					...video,
+					id: 2,
+					type: "image",
+					origin: "ai_modified",
+					ai_generation_id: 42,
+				},
+			],
+		},
+		options,
+	});
+	expect(formatted).toMatchObject({
+		origin: "human",
+		poster: { origin: "ai_modified", originLocked: true },
+	});
+	expect(formatted.originLocked).toBeUndefined();
+	const published = mediaFormatter.toPublicMedia(formatted);
+	expect(published).toMatchObject({ poster: { origin: "ai_modified" } });
+	expect(published).not.toHaveProperty("poster.originLocked");
+});
+
 test("a dark image stays unavailable until its active crop is ready", () => {
 	const image: MediaPropsT = {
 		...video,

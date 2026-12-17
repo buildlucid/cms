@@ -76,6 +76,7 @@ export const mediaImageSelect = <Alias extends string>(
 					"related_media_image.storage_adapter_data",
 					"related_media_image.public",
 					"related_media_image.origin",
+					"related_media_image.ai_generation_id",
 					"related_media_image.type",
 					"related_media_image.mime_type",
 					"related_media_image.file_extension",

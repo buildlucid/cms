@@ -44,6 +44,7 @@ import {
 	acceptedGenerationTypes,
 	mediaGenerationTypes,
 } from "@/utils/media-generation";
+import { mediaOriginOptions } from "@/utils/media-origin";
 import mediaUrl from "@/utils/media-url";
 import {
 	getTranslation,
@@ -82,6 +83,7 @@ const storedFile = (media: Media | MediaDarkVariant) => {
 		type: media.type,
 		name: media.fileName ?? media.key,
 		origin: media.origin,
+		originLocked: media.originLocked,
 	};
 	if (media.type !== "image") {
 		return {
@@ -436,6 +438,7 @@ const CreateUpdateMediaDrawer: Component<CreateUpdateMediaPanelProps> = (
 	});
 	const hasDetailsErrors = createMemo(() => {
 		return (
+			Boolean(getBodyError("origin", mutateErrors())) ||
 			Boolean(getBodyError("translations", mutateErrors())) ||
 			Boolean(getBodyError("title", mutateErrors())) ||
 			Boolean(getBodyError("alt", mutateErrors())) ||
@@ -473,6 +476,15 @@ const CreateUpdateMediaDrawer: Component<CreateUpdateMediaPanelProps> = (
 		(current = "details") =>
 			visibleTabs().includes(current) ? current : "details",
 	);
+	const originFile = createMemo(() => {
+		if (activeTab() === "details" && currentMediaType()) return MediaFile;
+		if (
+			(activeTab() === "poster" || activeTab() === "dark") &&
+			hasOwnedImage()
+		) {
+			return OwnedFile;
+		}
+	});
 
 	// Compare pending edits without changing which file the compact controls edit.
 	const previewScheme = () => (hasOwnedImage() ? scheme() : "light");
@@ -549,6 +561,8 @@ const CreateUpdateMediaDrawer: Component<CreateUpdateMediaPanelProps> = (
 					: undefined,
 				folderId: item?.folderId ?? null,
 				public: item?.public ?? true,
+				origin: item?.origin,
+				ownedOrigin: image?.origin,
 				ownedImageId: image?.id ?? null,
 				focalPoint:
 					item?.type === "image" ? (item.meta.focalPoint ?? null) : undefined,
@@ -565,6 +579,8 @@ const CreateUpdateMediaDrawer: Component<CreateUpdateMediaPanelProps> = (
 				transcript: showTranscriptInput() ? state?.transcript() : undefined,
 				folderId: state?.folderId(),
 				public: state?.public(),
+				origin: MediaFile.getOrigin(),
+				ownedOrigin: hasOwnedImage() ? OwnedFile.getOrigin() : undefined,
 				ownedImageId: OwnedFile.getRemovedCurrent()
 					? null
 					: (image?.id ?? null),
@@ -712,8 +728,9 @@ const CreateUpdateMediaDrawer: Component<CreateUpdateMediaPanelProps> = (
 				{
 					alt: showPosterInput() ? storedPosterAlt() : undefined,
 					focalPoint: image.meta.focalPoint,
+					origin: image.origin,
 				},
-				{ alt, focalPoint },
+				{ alt, focalPoint, origin: OwnedFile.getOrigin() },
 			);
 			if (!changed) return {};
 		}
@@ -1225,6 +1242,28 @@ const CreateUpdateMediaDrawer: Component<CreateUpdateMediaPanelProps> = (
 										)}
 									</For>
 								</Show>
+							</Show>
+							<Show when={originFile()} keyed>
+								{(file) => (
+									<Select
+										id="media-origin"
+										name="origin"
+										label={T()("common.origin")}
+										value={file.getOrigin()}
+										options={mediaOriginOptions()}
+										onChange={file.setOrigin}
+										disabled={file.originLocked() || saving()}
+										description={
+											file.originLocked()
+												? T()("media.origin.locked")
+												: undefined
+										}
+										errors={getBodyError(
+											"origin",
+											file === OwnedFile ? ownedErrors() : mutateErrors(),
+										)}
+									/>
+								)}
 							</Show>
 							<Show when={activeTab() === "access" && showAccessTab()}>
 								<Show when={props.allowOwned && panelMode() === "create"}>

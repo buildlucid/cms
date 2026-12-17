@@ -23,6 +23,7 @@ import {
 	mediaDisplayTitle,
 	mediaFileDetails,
 } from "@/utils/media-file-details";
+import { mediaOriginLabels } from "@/utils/media-origin";
 
 type MediaCardProps = {
 	media: Media;
@@ -188,7 +189,17 @@ const MediaCard: Component<MediaCardProps> = (props) => {
 						</span>
 					)}
 				</Show>
-				<div class="absolute end-2 bottom-2 z-30 flex items-center gap-1">
+				<div
+					class={classNames(
+						"pointer-events-none absolute end-2 bottom-2 z-30 flex flex-wrap-reverse items-center justify-end gap-1",
+						ownershipLabel() ? "start-10" : "start-2",
+					)}
+				>
+					<Show when={props.media.origin !== "human"}>
+						<span class="rounded-sm border border-border bg-card px-1.5 py-0.5 text-2xs font-medium text-subtitle shadow-raised">
+							{T()(mediaOriginLabels[props.media.origin])}
+						</span>
+					</Show>
 					<Show when={props.media.type === "image" && props.media.darkVariant}>
 						<span class="flex size-6 items-center justify-center rounded-full border border-border bg-card text-icon shadow-raised">
 							<TbOutlineMoon size={13} aria-hidden="true" />
@@ -197,7 +208,7 @@ const MediaCard: Component<MediaCardProps> = (props) => {
 					</Show>
 					<Show when={props.media.type === "image" && props.media.meta.hdr}>
 						<span
-							class="rounded-sm border border-border bg-card px-1.5 py-0.5 text-2xs font-medium text-subtitle shadow-raised"
+							class="pointer-events-auto rounded-sm border border-border bg-card px-1.5 py-0.5 text-2xs font-medium text-subtitle shadow-raised"
 							title={T()("media.hdr.description")}
 						>
 							HDR

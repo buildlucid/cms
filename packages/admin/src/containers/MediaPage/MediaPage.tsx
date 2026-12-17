@@ -43,6 +43,7 @@ import userStore from "@/store/userStore/userStore";
 import T from "@/translations";
 import { screenLabel } from "@/utils/agent-screen";
 import helpers from "@/utils/helpers";
+import { mediaOriginOptions } from "@/utils/media-origin";
 import { getMediaFolderRoute } from "@/utils/route-helpers";
 import { tabId } from "@/utils/tab-id";
 
@@ -507,17 +508,7 @@ const MediaPage: Component = () => {
 							label: T()("common.origin"),
 							key: "origin",
 							type: "select",
-							options: [
-								{ label: T()("common.human"), value: "human" },
-								{
-									label: T()("media.origin.ai.generated"),
-									value: "ai_generated",
-								},
-								{
-									label: T()("media.origin.ai.modified"),
-									value: "ai_modified",
-								},
-							],
+							options: mediaOriginOptions(),
 						},
 						{
 							label: T()("common.width"),

@@ -23,6 +23,7 @@ const exportFile = (media: MediaFileProps, host: string): MediaFile => {
 	return {
 		uid: media.uid,
 		fileName,
+		origin: media.origin,
 		mimeType: media.mime_type,
 		size: media.file_size,
 		meta: {

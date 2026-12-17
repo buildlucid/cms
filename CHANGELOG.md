@@ -53,6 +53,7 @@
 - Routes, field validation, tools, jobs, `env`, notifications, query results and the other places you pass a schema now take any Standard Schema library, such as Valibot or ArkType, as well as Zod. Plugins can validate with the schemas they're given through `validateSchema`. ([921129e](https://github.com/buildlucid/cms/commit/921129edd35f42c01ac363533d07dd808ca915fb))
 - Added `lucidcms dev --tunnel` to share the Cloudflare dev server at a temporary public URL. ([9e83c58](https://github.com/buildlucid/cms/commit/9e83c58cad41caadebc692fdcf59f68108fc9ad9))
 - Added `darkVariant` for serving a different image in dark mode. ([891eb55](https://github.com/buildlucid/cms/commit/891eb5550aecb1d2b89053ba65f4c51105dee739))
+- Editors can mark uploaded media as human, AI generated or AI modified, and keep those labels when moving content between sites.
 
 ### Breaking Changes:
 
@@ -139,6 +140,7 @@
 - `@lucidcms/core` no longer exports `z`. Add `zod` to your dependencies and import it from there. ([921129e](https://github.com/buildlucid/cms/commit/921129edd35f42c01ac363533d07dd808ca915fb))
 - `LucidError` and service errors take `issues`, such as `issues: result.error.issues`, instead of `zod`. ([921129e](https://github.com/buildlucid/cms/commit/921129edd35f42c01ac363533d07dd808ca915fb))
 - `defineTable` columns no longer take a `schema`, and the `results` option was removed. To validate rows, pass a schema to `many()` or `first()` on a query. ([921129e](https://github.com/buildlucid/cms/commit/921129edd35f42c01ac363533d07dd808ca915fb))
+- Media updates now reject changes to a file's Lucid AI generation link or the origin it sets unless you replace the file.
 
 ### Bug Fixes:
 

@@ -16,7 +16,7 @@ import {
 } from "#shared/helpers/ai";
 import { createApiKey } from "#shared/helpers/integrations";
 import { mcpRpc } from "#shared/helpers/mcp";
-import { getMedia, uploadMedia } from "#shared/helpers/media";
+import { getMedia, replaceMedia, uploadMedia } from "#shared/helpers/media";
 
 type Generated = {
 	data?: Record<string, unknown>;
@@ -152,7 +152,7 @@ describe("generating through the toolkit", () => {
 	describe("with media storage", () => {
 		requires("feature:mediaStorage");
 
-		test("generates an image and saves it as library media", async ({
+		test("keeps a generated image's origin until the file is replaced", async ({
 			lucid,
 		}) => {
 			await connectLucid(lucid);
@@ -173,11 +173,38 @@ describe("generating through the toolkit", () => {
 			expect(media).toMatchObject({
 				type: "image",
 				origin: "ai_generated",
+				originLocked: true,
 				ownership: { type: "library" },
 			});
 			expect(await usageRecords(admin, "media-image", sessionId)).toMatchObject(
 				[{ source: TOOLKIT_SOURCE, status: "success" }],
 			);
+
+			const path = `/api/v1/media/${media.id}`;
+			const edit = await admin.request({
+				method: "PATCH",
+				path,
+				body: { origin: media.origin, fileName: "renamed.png" },
+			});
+			expect(edit.status).toBe(204);
+			const relabel = await admin.request({
+				method: "PATCH",
+				path,
+				body: { origin: "human" },
+			});
+			expect(relabel.status).toBe(400);
+			expect(await getMedia(admin, media.id)).toMatchObject({
+				origin: "ai_generated",
+				originLocked: true,
+			});
+
+			const replacement = await replaceMedia(admin, media.id, files.png(), {
+				body: { origin: "ai_modified" },
+			});
+			expect(replacement.status).toBe(204);
+			const replaced = await getMedia(admin, media.id);
+			expect(replaced.origin).toBe("ai_modified");
+			expect(replaced.originLocked).toBeUndefined();
 		});
 
 		describe("and an image processor", () => {

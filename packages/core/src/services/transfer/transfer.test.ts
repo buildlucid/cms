@@ -248,11 +248,13 @@ describe("transfer", () => {
 		const dark = await source.toolkit.media.uploadFile({
 			actor,
 			file: { fileName: "night.png", mimeType: "image/png", body: png },
+			origin: "ai_generated",
 		});
 		assert(dark.data, JSON.stringify(dark.error));
 		const image = await source.toolkit.media.uploadFile({
 			actor,
 			file: { fileName: "day.png", mimeType: "image/png", body: png },
+			origin: "ai_modified",
 			darkVariantId: dark.data.id,
 		});
 		assert(image.data, JSON.stringify(image.error));
@@ -305,7 +307,8 @@ describe("transfer", () => {
 		expect(restored.data).toMatchObject({
 			public: false,
 			fileName: "day.png",
-			darkVariant: { fileName: "night.png" },
+			origin: "ai_modified",
+			darkVariant: { fileName: "night.png", origin: "ai_generated" },
 		});
 	});
 

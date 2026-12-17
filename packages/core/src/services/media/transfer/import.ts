@@ -133,6 +133,7 @@ const importMedia: ServiceFn<
 	) => {
 		const details = {
 			uid: file.uid,
+			origin: file.origin,
 			actor,
 			userId: user.id,
 			agentRunId: props.actor.agentRunId,
@@ -163,7 +164,6 @@ const importMedia: ServiceFn<
 					...details,
 					key: source.key,
 					fileName: file.fileName,
-					origin: "human",
 					expectedSize: file.size,
 				})
 			: uploadMedia(tx.context, {

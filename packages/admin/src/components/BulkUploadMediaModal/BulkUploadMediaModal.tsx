@@ -1,5 +1,5 @@
 import { useQueryClient } from "@tanstack/solid-query";
-import type { ErrorResponse } from "@types";
+import type { ErrorResponse, MediaOrigin } from "@types";
 import classNames from "classnames";
 import { nanoid } from "nanoid";
 import {
@@ -23,6 +23,7 @@ import {
 import Button from "@/components/Button/Button";
 import Modal from "@/components/Modal/Modal";
 import ProgressBar from "@/components/ProgressBar/ProgressBar";
+import Select from "@/components/Select/Select";
 import UploadPrompt from "@/components/UploadPrompt/UploadPrompt";
 import { createSingleReq } from "@/services/api/media/useCreateSingle";
 import { createUploadSessionReq } from "@/services/api/media/useCreateUploadSession";
@@ -31,6 +32,7 @@ import T from "@/translations";
 import { validateSetError } from "@/utils/error-handling";
 import helpers from "@/utils/helpers";
 import { getAudioMeta, getImageMeta, getVideoMeta } from "@/utils/media-meta";
+import { mediaOriginOptions } from "@/utils/media-origin";
 import { preferredScrollBehavior } from "@/utils/motion";
 import { uploadMediaFile } from "@/utils/upload-session";
 
@@ -39,6 +41,7 @@ type UploadStatus = "queued" | "uploading" | "creating" | "success" | "error";
 type UploadItem = {
 	id: string;
 	file: File;
+	origin: MediaOrigin;
 	status: UploadStatus;
 	progress: number;
 	error?: ErrorResponse;
@@ -140,6 +143,7 @@ const BulkUploadMediaModal: Component<BulkUploadMediaModalProps> = (props) => {
 				.map<UploadItem>((file) => ({
 					id: nanoid(),
 					file,
+					origin: "human",
 					status: "queued",
 					progress: 0,
 				}));
@@ -231,7 +235,7 @@ const BulkUploadMediaModal: Component<BulkUploadMediaModalProps> = (props) => {
 			await createSingleReq({
 				key: uploadRes.data,
 				fileName: row.file.name,
-				origin: "human",
+				origin: row.origin,
 				folderId: resolvedFolderId(),
 				width: imageMeta?.width ?? videoMeta?.width,
 				height: imageMeta?.height ?? videoMeta?.height,
@@ -424,7 +428,7 @@ const BulkUploadMediaModal: Component<BulkUploadMediaModalProps> = (props) => {
 										},
 									)}
 								>
-									<div class="grid grid-cols-[2rem_minmax(0,1fr)_auto] items-center gap-2 md:gap-3">
+									<div class="grid grid-cols-[2rem_minmax(0,1fr)_auto] items-start gap-2 md:gap-3">
 										<div class="flex h-8 w-8 items-center justify-center rounded-md bg-input text-icon">
 											<Show
 												when={row.status === "success"}
@@ -455,6 +459,25 @@ const BulkUploadMediaModal: Component<BulkUploadMediaModalProps> = (props) => {
 													{rowStatusLabel(row.status)}
 												</span>
 											</div>
+											<Show
+												when={row.status === "queued" || row.status === "error"}
+											>
+												<Select
+													id={`origin-${row.id}`}
+													name="origin"
+													aria-label={T()("media.origin.for", {
+														name: row.file.name,
+													})}
+													size="sm"
+													class="mt-2 max-w-48"
+													options={mediaOriginOptions()}
+													value={row.origin}
+													disabled={isProcessing()}
+													onChange={(origin) => {
+														if (origin) updateRow(row.id, { origin });
+													}}
+												/>
+											</Show>
 											<Show when={row.error}>
 												{(error) => (
 													<p class="mt-2 text-xs text-danger">

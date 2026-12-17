@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import constants from "../constants.js";
-import renderWorkerHandlers from "./render-worker-handlers.js";
+import renderWorkerModules from "./render-worker-modules.js";
 import resolveWorkerArtifacts from "./resolve-worker-artifacts.js";
 
 const handlerArtifact = (event: string, module: string, queue?: string) => ({
@@ -9,7 +9,7 @@ const handlerArtifact = (event: string, module: string, queue?: string) => ({
 });
 
 test("maps each plugin event to its handler module", () => {
-	const rendered = renderWorkerHandlers([
+	const rendered = renderWorkerModules([
 		handlerArtifact("email", "@example/plugin/worker"),
 		{ type: "other", custom: {} },
 	]);
@@ -21,7 +21,7 @@ test("maps each plugin event to its handler module", () => {
 });
 
 test("routes each queue's batches to the handler that names it", () => {
-	const rendered = renderWorkerHandlers([
+	const rendered = renderWorkerModules([
 		handlerArtifact("queue", "@example/jobs/worker", "jobs"),
 		handlerArtifact("queue", "@example/events/worker", "LUCID_EMAIL_EVENTS"),
 	]);
@@ -40,16 +40,16 @@ test("routes each queue's batches to the handler that names it", () => {
 
 test("rejects events and queues that already have a handler, and unnamed queues", () => {
 	expect(() =>
-		renderWorkerHandlers([handlerArtifact("fetch", "@example/plugin/worker")]),
+		renderWorkerModules([handlerArtifact("fetch", "@example/plugin/worker")]),
 	).toThrow('The "fetch" Worker event already has a handler.');
 	expect(() =>
-		renderWorkerHandlers([
+		renderWorkerModules([
 			handlerArtifact("queue", "@example/a/worker", "LUCID_QUEUE"),
 			handlerArtifact("queue", "@example/b/worker", "LUCID_QUEUE"),
 		]),
 	).toThrow('The "LUCID_QUEUE" queue already has a handler.');
 	expect(() =>
-		renderWorkerHandlers([handlerArtifact("queue", "@example/a/worker")]),
+		renderWorkerModules([handlerArtifact("queue", "@example/a/worker")]),
 	).toThrow(
 		`The "queue" handler in "@example/a/worker" doesn't name the queue it handles.`,
 	);

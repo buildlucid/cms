@@ -10,7 +10,7 @@ Using this runtime is by far the simplest way to deploy Lucid CMS.
 
 [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/buildlucid/cms/tree/master/templates/cloudflare-deploy)
 
-Use the Cloudflare deploy template to deploy a Lucid CMS Worker with Postgres through Hyperdrive, KV, R2, and the Pages plugin.
+Use the Cloudflare deploy template to deploy a Lucid CMS Worker with Durable SQLite, KV, R2, Images, and the Pages plugin.
 
 ## Installation
 
@@ -41,12 +41,14 @@ export default defineConfig({
 
 The `cloudflare` function accepts a single parameter, `options`, which is either an optional object or a callback that receives Lucid's resolved env object.
 
-| Property   | Type                                                                           | Description                                                                                                                                                                                                                           |
-| ---------- | ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `server`   | `{ port?: number; hostname?: string }`                                         | Listen options for `lucidcms dev` and `lucidcms preview`. A deployed Worker ignores them                                                                                                                                              |
-| `bindings` | `object`                                                                       | Explicit Cloudflare bindings to generate or override. Passing `true` for a binding uses Lucid's default binding name                                                                                                                  |
-| `cache`    | `boolean`                                                                      | Serves public media from [Workers Cache](https://developers.cloudflare.com/workers/cache/). See [Media Caching](#media-caching)                                                                                                       |
-| `worker`   | `{ name?: string; compatibilityDate?: string; compatibilityFlags?: string[] }` | The Worker's name, compatibility date and flags. The name defaults to the package name and the compatibility date to Lucid's tested `2026-12-08`. With a `cloudflare.config.ts`, its own name and compatibility date are used instead |
+| Property        | Type                                                                           | Description                                                                                                                                                                                                                           |
+| --------------- | ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `inspectorPort` | `number` or `false`                                                            | Choose the local Worker debugger port or disable the debugger with `false`                                                                                                                                                            |
+| `server`        | `{ port?: number; hostname?: string }`                                         | Listen options for `lucidcms dev` and `lucidcms preview`. A deployed Worker ignores them                                                                                                                                              |
+| `persistState`  | `boolean` or `{ path: string }`                                                | Where standalone commands, dev and preview store local binding data. Defaults to `.cloudflare/state`. Set to `false` to discard state on exit                                                                                         |
+| `bindings`      | `object`                                                                       | Explicit Cloudflare bindings to generate or override. Passing `true` for a binding uses Lucid's default binding name                                                                                                                  |
+| `cache`         | `boolean`                                                                      | Serves public media from [Workers Cache](https://developers.cloudflare.com/workers/cache/). See [Media Caching](#media-caching)                                                                                                       |
+| `worker`        | `{ name?: string; compatibilityDate?: string; compatibilityFlags?: string[] }` | The Worker's name, compatibility date and flags. The name defaults to the package name and the compatibility date to Lucid's tested `2026-12-08`. With a `cloudflare.config.ts`, its own name and compatibility date are used instead |
 
 ```typescript
 export default defineConfig({
@@ -83,7 +85,9 @@ Lucid passes its Worker, bindings, [agent run Durable Object](#agent-runs), cron
 
 ## Database
 
-Lucid needs a database with transactions. On Workers, use Postgres through [Hyperdrive](https://developers.cloudflare.com/hyperdrive/), declared in `cloudflare.config.ts`:
+For SQLite in a Durable Object, use [`@lucidcms/durable-sqlite`](../db-durable-sqlite/README.md). The adapter declares its own namespace and a private Worker service for remote commands.
+
+For Postgres, declare [Hyperdrive](https://developers.cloudflare.com/hyperdrive/) in `cloudflare.config.ts`:
 
 ```typescript
 // cloudflare.config.ts
@@ -143,9 +147,9 @@ To use the deployed resources behind Lucid's bindings, such as KV and R2, pass `
 lucidcms seed --all --remote
 ```
 
-The database isn't one of Lucid's bindings, so `--remote` doesn't change which database a command uses. See [Database](#database) for running migrations against production.
+With Durable SQLite, `--remote` connects to the deployed database too. For Postgres through Hyperdrive, see [Database](#database) for running migrations against production.
 
-In Astro projects, commands run through Astro's Vite config instead, so they use Astro's Cloudflare adapter, its options, such as `persistState`, and the bindings in `cloudflare.config.ts`, the same as `astro dev`. `--remote` isn't supported there. Set `dev: { remote: true }` on bindings in `cloudflare.config.ts` instead.
+In Astro projects, commands use the same Vite config, Cloudflare adapter options (including `persistState`) and bindings as `astro dev`. Astro doesn't support `--remote`. Set `dev: { remote: true }` on supported bindings in `cloudflare.config.ts`. [Durable SQLite](../db-durable-sqlite/README.md#migrations) requires a Worker service binding for remote commands.
 
 ## Astro
 

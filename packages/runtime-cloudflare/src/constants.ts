@@ -1,6 +1,7 @@
 import packageJson from "../package.json" with { type: "json" };
 import type {
 	CloudflareBindingsArtifact,
+	CloudflareDurableObjectArtifact,
 	CloudflareWorkerHandlerArtifact,
 } from "./types.js";
 
@@ -27,6 +28,8 @@ export const DEFAULT_COMPATIBILITY_DATE = "2026-12-08";
 export const REQUEST_SIGNAL_DEFAULT_DATE = "2026-11-17";
 
 export default {
+	DURABLE_OBJECT_ARTIFACT_TYPE:
+		"cloudflare:durable-object" satisfies CloudflareDurableObjectArtifact["type"],
 	WORKER_HANDLER_ARTIFACT_TYPE:
 		"cloudflare:worker-handler" satisfies CloudflareWorkerHandlerArtifact["type"],
 	BINDINGS_ARTIFACT_TYPE:

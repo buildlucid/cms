@@ -4,6 +4,8 @@
 
 ### Features:
 
+- Set `persistState` and `inspectorPort` to run standalone Workers with separate local data and debugger ports.
+- Adapters and plugins can bind SQLite-backed Durable Objects with `cloudflare:durable-object` in standalone and hosted Workers.
 - Plugins add Worker event handlers as modules with `cloudflare:worker-handler` artifacts.
 - Added the `cache` option, which serves public media from Workers Cache without running the Worker and purges it when media changes.
 - Added the `email` binding, which declares a Send Email binding for Cloudflare Email Service.

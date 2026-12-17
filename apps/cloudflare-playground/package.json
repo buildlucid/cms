@@ -27,7 +27,7 @@
 		"@lucidcms/cloudflare-r2": "*",
 		"@lucidcms/pages": "*",
 		"@lucidcms/cloudflare": "*",
-		"@lucidcms/postgres": "*",
+		"@lucidcms/durable-sqlite": "*",
 		"zod": "^4.6.6"
 	},
 	"author": "Build Lucid Ltd",

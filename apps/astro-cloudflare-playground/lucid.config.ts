@@ -2,19 +2,13 @@ import { cloudflare } from "@lucidcms/cloudflare";
 import { cloudflareKv } from "@lucidcms/cloudflare-kv";
 import { cloudflareR2 } from "@lucidcms/cloudflare-r2";
 import { defineConfig } from "@lucidcms/core";
+import { durableSqlite } from "@lucidcms/durable-sqlite";
 import { pages } from "@lucidcms/pages";
-import { postgres } from "@lucidcms/postgres";
 import z from "zod";
 import BlogCollection from "./src/lucid/collections/blogs.js";
 import PageCollection from "./src/lucid/collections/pages.js";
 
 export const env = z.object({
-	BUILDLUCID_CMS_DB: z
-		.object({
-			connectionString: z.string(),
-		})
-		.optional(),
-	DATABASE_URL: z.string(),
 	ENCRYPTION_SECRET: z.string(),
 	COOKIE_SECRET: z.string(),
 	REFRESH_TOKEN_SECRET: z.string(),
@@ -24,9 +18,7 @@ export const env = z.object({
 export default defineConfig({
 	env: env,
 	runtime: cloudflare,
-	db: postgres((env) => ({
-		url: env.BUILDLUCID_CMS_DB?.connectionString ?? env.DATABASE_URL,
-	})),
+	db: durableSqlite,
 	config: (env) => ({
 		url: "http://localhost:4321",
 		secrets: {

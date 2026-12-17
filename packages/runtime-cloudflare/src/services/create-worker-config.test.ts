@@ -4,9 +4,75 @@ import constants, {
 	REQUEST_SIGNAL_DEFAULT_DATE,
 } from "../constants.js";
 import createWorkerConfig from "./create-worker-config.js";
+import resolveWorkerArtifacts from "./resolve-worker-artifacts.js";
 
 /** A compatibility date that needs the request signal flag. */
 const earlierDate = "2026-06-30";
+
+test("exports a local Durable Object and binds a second Worker to the same database by name", () => {
+	const database = {
+		binding: "DB",
+		exportName: "LucidSqlite",
+		service: "LucidSqliteService",
+	};
+	const module = "@lucidcms/durable-sqlite/worker";
+	const resolve = (source: { module: string } | { worker: string }) =>
+		resolveWorkerArtifacts(
+			[
+				{
+					type: constants.DURABLE_OBJECT_ARTIFACT_TYPE,
+					custom: { ...database, ...source },
+				},
+			],
+			undefined,
+			"primary",
+		);
+	const config = {
+		name: "cms",
+		compatibilityDate: DEFAULT_COMPATIBILITY_DATE,
+		entrypoint: "virtual:lucid/cloudflare-worker",
+		role: "primary" as const,
+		secrets: [],
+	};
+	const local = resolve({ module });
+	const owner = createWorkerConfig({ ...config, options: local.options });
+	expect(owner.exports.LucidSqlite).toEqual({
+		type: "durable-object",
+		storage: "sqlite",
+	});
+	expect(local.handlers.modules).toContain(module);
+	expect(local.handlers.imports).toContain(
+		`export { "LucidSqlite", "LucidSqliteService" } from "${module}"`,
+	);
+	expect(owner.exports.LucidSqliteService).toEqual({ type: "worker" });
+	const remote = createWorkerConfig({
+		...config,
+		options: local.options,
+		remote: true,
+	});
+	expect(remote.env?.DB).toEqual({
+		type: "worker",
+		worker: "cms",
+		exportName: "LucidSqliteService",
+		dev: { remote: true },
+	});
+
+	const external = resolve({ worker: config.name });
+	const content = createWorkerConfig({
+		...config,
+		name: "site",
+		role: "content",
+		options: external.options,
+	});
+	expect(content.env?.DB).toEqual({
+		type: "durable-object",
+		worker: "cms",
+		exportName: "LucidSqlite",
+	});
+	expect(content.env?.DB).toEqual(owner.env?.DB);
+	expect(content.exports.LucidSqlite).toBeUndefined();
+	expect(external.handlers.modules).not.toContain(module);
+});
 
 test("declares the entry, secrets, bindings, exports and triggers Lucid needs", () => {
 	const config = createWorkerConfig({

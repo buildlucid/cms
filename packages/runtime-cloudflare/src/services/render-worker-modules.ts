@@ -1,7 +1,10 @@
 import { LucidError } from "@lucidcms/core/runtime";
 import type { RuntimeArtifactCustom } from "@lucidcms/core/types";
 import constants from "../constants.js";
-import type { CloudflareWorkerHandlerArtifact } from "../types.js";
+import type {
+	CloudflareDurableObjectArtifact,
+	CloudflareWorkerHandlerArtifact,
+} from "../types.js";
 import isRecord from "../utils/is-record.js";
 
 const isWorkerHandlerArtifact = (
@@ -14,10 +17,11 @@ const isWorkerHandlerArtifact = (
 	(artifact.custom.queue === undefined ||
 		typeof artifact.custom.queue === "string");
 
-/**
- * Generates Worker handler imports and routes named consumers through a shared `queue` handler.
- */
-const renderWorkerHandlers = (artifacts: RuntimeArtifactCustom[]) => {
+/** Renders the Worker's handler imports and Durable Object exports, routing named consumers through a shared queue handler. */
+const renderWorkerModules = (
+	artifacts: RuntimeArtifactCustom[],
+	durableObjects: CloudflareDurableObjectArtifact["custom"][] = [],
+) => {
 	const handlers = artifacts
 		.filter(isWorkerHandlerArtifact)
 		.map((artifact) => artifact.custom);
@@ -57,10 +61,23 @@ const renderWorkerHandlers = (artifacts: RuntimeArtifactCustom[]) => {
 		);
 	}
 
+	const modules = handlers.map((handler) => handler.module);
+	const objectExports: string[] = [];
+	for (const object of durableObjects) {
+		if (object.module === undefined) continue;
+		modules.push(object.module);
+		const names = [object.exportName];
+		if (object.service) names.push(object.service);
+		objectExports.push(
+			`export { ${names.map((name) => JSON.stringify(name)).join(", ")} } from ${JSON.stringify(object.module)};`,
+		);
+	}
+
 	return {
 		queues,
-		modules: handlers.map((handler) => handler.module),
+		modules,
 		imports: [
+			...objectExports,
 			...handlers.map(
 				(handler, index) =>
 					`import handler${index} from ${JSON.stringify(handler.module)};`,
@@ -73,4 +90,4 @@ const renderWorkerHandlers = (artifacts: RuntimeArtifactCustom[]) => {
 	};
 };
 
-export default renderWorkerHandlers;
+export default renderWorkerModules;

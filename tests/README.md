@@ -14,6 +14,7 @@ npm run harness -- --lane performance            # the benchmarks
 npm run harness -- --profile full                # tests and benchmarks, as CI runs on master
 npm run harness -- list                          # show setups, lanes and what would run
 npm run harness -- --setup node-sqlite           # one setup
+npm run harness -- --setup cloudflare-durable-sqlite --lane integration
 npm run harness -- --lane integration --mode host
 npm run harness -- --file documents/listing --test "lists stories"
 npm run harness -- --failed                      # what failed in the latest run, again
@@ -194,7 +195,6 @@ Capabilities are read from each setup's config, so a setup that goes without an 
 | `runtime:node`                        | the setup's runtime                             |
 | `database:postgres`                   | the database adapter                            |
 | `database.sharedRowLocks`             | the adapter's support flags                     |
-| `database.concurrentWrites`           | a real Postgres server only                     |
 | `plugin:pages`                        | registered plugins                              |
 | `collection:page`, `locale:fr`        | collections and locales                         |
 | `agent:harness`                       | enabled agents, from the `ai` ability           |
@@ -224,7 +224,7 @@ A full run also lists any test that applied to no setup at all. That usually mea
 
 ## Add a setup
 
-1. Create `setups/<name>/lucid.config.ts`. Read the database from `getDatabaseUrl(env)` and return `nodeHarnessConfig(env)` from `shared/config/node-config.ts`, or `harnessConfig(env)` from `shared/config/config.ts` on another runtime. Every shared collection and ability comes with it. Add the setup's own collections and plugins with `collections` and `plugins`, and switch off what it can't do with `without`, such as `without: ["ai"]`. Tests that need an ability it goes without are then reported as not applicable there.
+1. Create `setups/<name>/lucid.config.ts`. Read the database location from `getDatabaseUrl(env)` or a Worker binding. Use `nodeHarnessConfig` from `shared/config/node-config.ts` on Node and `cloudflareHarnessConfig` from `shared/config/cloudflare-config.ts` on Cloudflare. Both start with `harnessConfig` from `shared/config/config.ts`, which provides the shared collections and abilities. Add collections and plugins with `collections` and `plugins`, and switch off what the setup can't do with `without`, such as `without: ["ai"]`. Tests that need an ability it goes without are then reported as not applicable there.
 2. Create `setups/<name>/setup.ts`:
 
 ```ts
@@ -251,17 +251,20 @@ A lane is a command that reads the context file named in `HARNESS_CONTEXT` and w
 
 ## Databases and services
 
-| Setup asks for | The harness provides                                  |
-| -------------- | ----------------------------------------------------- |
-| `sqlite`       | a temporary file per test file                        |
-| `libsql`       | a real libSQL server, with a namespace per database   |
-| `postgres`     | a real Postgres server, with a database per test file |
+| Setup asks for   | The harness provides                                  |
+| ---------------- | ----------------------------------------------------- |
+| `sqlite`         | a temporary file per test file                        |
+| `durable-sqlite` | a local Cloudflare state directory per database       |
+| `libsql`         | a real libSQL server, with a namespace per database   |
+| `postgres`       | a real Postgres server, with a database per test file |
+
+The `cloudflare-durable-sqlite` setup runs in workerd without Docker or a Cloudflare account. The harness migrates a local SQLite-backed Durable Object and copies its state for the test server. Commands such as `lucid.cli("seed", name)` connect to the running server's object so only one Worker writes to the database. The harness removes both state directories when the run ends.
 
 Postgres and libSQL run in Docker from `docker-compose.yml`. The harness starts the ones a run needs and leaves them running, so the next run starts at once. Stop them with `docker compose down` in this folder.
 
 - To use a server that is already running, set `HARNESS_POSTGRES_URL`, or `HARNESS_LIBSQL_URL` and `HARNESS_LIBSQL_ADMIN_URL`.
 - Every database a run makes has a name starting with the run's ID. At the end of a run, Postgres databases its test processes left behind are removed. libSQL cannot list its namespaces, so those stay until `docker compose down`.
-- Without Docker, or with `--no-services`, Postgres falls back to PGlite in memory. PGlite is one session shared by every connection, so tests of how connections block or race each other should require `database.concurrentWrites`.
+- Without Docker, or with `--no-services`, Postgres falls back to PGlite in memory. PGlite is one session shared by every connection, so it can't show how separate connections block or race each other.
 
 To support another engine, add a driver in `harness/src/databases/` and register it in `get-driver.ts`.
 

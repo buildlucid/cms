@@ -7,7 +7,7 @@ import type { ServerLauncher } from "./types.ts";
  * Runs the built Worker in workerd through `lucidcms preview`, which also builds it.
  * The setup's config reads its port from `HARNESS_PORT`.
  */
-const OUTPUT = ".cloudflare/output/v0/workers/default";
+const OUTPUT = ".cloudflare/output/v1/workers/default";
 
 const MINUTE_MS = 60_000;
 

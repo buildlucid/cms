@@ -1,3 +1,4 @@
+import type { PluginConfig } from "@cloudflare/vite-plugin";
 import type {
 	AgentRunStart,
 	AgentRunWatch,
@@ -76,6 +77,18 @@ export type CloudflareWorkerHandlerArtifact = RuntimeArtifactCustom<{
 	type: "cloudflare:worker-handler";
 };
 
+/** Binds a SQLite-backed Durable Object exported by a module in this Worker or by another Worker. */
+export type CloudflareDurableObjectArtifact = RuntimeArtifactCustom<
+	{
+		binding: string;
+		exportName: string;
+		/** Named Worker entrypoint providing access to the deployed namespace for --remote. */
+		service?: string;
+	} & ({ module: string; worker?: never } | { worker: string; module?: never })
+> & {
+	type: "cloudflare:durable-object";
+};
+
 /** Declares the Cloudflare bindings an adapter or plugin needs. */
 export type CloudflareBindingsArtifact = RuntimeArtifactCustom<{
 	bindings?: CloudflareBindingsOptions;
@@ -85,6 +98,10 @@ export type CloudflareBindingsArtifact = RuntimeArtifactCustom<{
 
 /** Worker, binding and local server settings accepted by cloudflare(). */
 export type CloudflareRuntimeOptions = {
+	/** Where the Cloudflare Vite plugin keeps local binding data for commands, dev and preview. */
+	persistState?: PluginConfig["persistState"];
+	/** Local Worker debugger port. Set to false when running several Workers without a debugger. */
+	inspectorPort?: PluginConfig["inspectorPort"];
 	/**
 	 * HTTP listener settings, as Node's `server` takes them. On Cloudflare they only apply locally, to
 	 * `lucidcms dev` and `lucidcms preview`, and a deployed Worker ignores them.

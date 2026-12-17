@@ -2,7 +2,7 @@
 
 [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/buildlucid/cms/tree/master/templates/cloudflare-deploy)
 
-Lucid CMS starter for Cloudflare Workers, Postgres through Hyperdrive, KV, R2, Images, and the Pages plugin.
+Lucid CMS starter for Cloudflare Workers with Durable SQLite, KV, R2, Images, and the Pages plugin.
 
 ## Commands
 
@@ -21,10 +21,10 @@ Lucid CMS starter for Cloudflare Workers, Postgres through Hyperdrive, KV, R2, I
 
 ## Database
 
-Lucid stores content in Postgres, which the Worker reaches through the `LUCID_DB` Hyperdrive binding in `cloudflare.config.ts`. Set its `id` to your Hyperdrive configuration, and its `dev.connectionString` to the database you develop against.
+Lucid stores content in a SQLite-backed Durable Object. The `durableSqlite` adapter adds the `LUCID_DB` binding automatically.
 
-Commands such as `npm run migrate` use that development connection string. To migrate production before a deploy, set it for the command:
+Run `npm run migrate` before starting local development. The deployed Worker has a separate database. After the first deploy, run this command from your project directory to initialize it.
 
 ```bash
-CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_LUCID_DB="postgres://..." npm run migrate -- --yes
+npm run migrate -- --remote
 ```

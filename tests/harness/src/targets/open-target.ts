@@ -24,7 +24,7 @@ const openTarget = async (
 			captureLucidCli({
 				setup: context.setup,
 				args,
-				env,
+				env: { ...env, HARNESS_MODE: target.mode },
 				log: path.join(context.paths.work, `cli-${randomUUID()}.log`),
 				running,
 			});

@@ -144,6 +144,8 @@ export const ${AGENT_RUNS_EXPORT} = agentRuns;
 			inspectorPortLogsPlugin(),
 			cloudflare({
 				viteEnvironment: { name: "ssr" },
+				persistState: options.persistState,
+				inspectorPort: options.inspectorPort,
 				tunnel,
 				// Receives `cloudflare.config.ts`, or the plugin's defaults, and returns it with Lucid's settings added.
 				config: (loaded) => ({

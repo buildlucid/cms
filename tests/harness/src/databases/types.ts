@@ -2,7 +2,7 @@ import type { CapabilityChanges } from "../capabilities/types.ts";
 import type { JsonObject } from "../utils/json.ts";
 
 /** The databases a setup can ask for. */
-export type DatabaseKey = "sqlite" | "libsql" | "postgres";
+export type DatabaseKey = "sqlite" | "durable-sqlite" | "libsql" | "postgres";
 
 /** Where a driver may keep a database's files, and the name to give it. */
 export type DatabaseLocation = {

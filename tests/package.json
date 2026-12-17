@@ -17,6 +17,7 @@
 		"@lucidcms/cloudflare-r2": "*",
 		"@lucidcms/cookies": "*",
 		"@lucidcms/core": "*",
+		"@lucidcms/durable-sqlite": "*",
 		"@lucidcms/filesystem": "*",
 		"@lucidcms/forms": "*",
 		"@lucidcms/libsql": "*",

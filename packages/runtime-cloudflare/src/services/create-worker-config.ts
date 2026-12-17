@@ -8,6 +8,7 @@ import constants, {
 	REQUEST_SIGNAL_DEFAULT_DATE,
 } from "../constants.js";
 import type {
+	CloudflareDurableObjectArtifact,
 	CloudflareQueueBindingOptions,
 	CloudflareRuntimeOptions,
 } from "../types.js";
@@ -15,10 +16,10 @@ import { normalizeCloudflareBindings } from "../utils/bindings.js";
 import defaultResourceName from "../utils/default-resource-name.js";
 
 type WorkerEnv = NonNullable<ParsedWorkerConfig["env"]>;
-/** The Durable Object exports Lucid declares, which suit both the Vite plugin's config and `cloudflare.config.ts`. */
+/** Exports shared by the Vite plugin's config and `cloudflare.config.ts`. */
 type LucidExports = Record<
 	string,
-	{ type: "durable-object"; storage: "sqlite" }
+	{ type: "durable-object"; storage: "sqlite" } | { type: "worker" }
 >;
 type WorkerTriggers = NonNullable<ParsedWorkerConfig["triggers"]>;
 /** Lucid's Worker settings, which `mergeWorkerConfig` combines with the Worker's own. */
@@ -39,7 +40,9 @@ const createWorkerConfig = (props: {
 	compatibilityDate: string;
 	entrypoint: string;
 	role: LucidRole;
-	options?: CloudflareRuntimeOptions;
+	options?: CloudflareRuntimeOptions & {
+		durableObjects?: CloudflareDurableObjectArtifact["custom"][];
+	};
 	/** Env variable names to declare as secrets, which Cloudflare requires at deploy. */
 	secrets: string[];
 	/** The Worker's own settings, from `cloudflare.config.ts` or the Cloudflare plugin's defaults. */
@@ -155,6 +158,37 @@ const createWorkerConfig = (props: {
 	});
 	if (!props.worker?.exports?.[AGENT_RUNS_EXPORT]) {
 		exports[AGENT_RUNS_EXPORT] = { type: "durable-object", storage: "sqlite" };
+	}
+
+	for (const object of props.options?.durableObjects ?? []) {
+		const { binding, exportName, worker, service } = object;
+		if (props.remote) {
+			// Only service bindings can reach a deployed Durable Object from local workerd.
+			if (!service || binding in workerEnv) {
+				throw new LucidError({
+					message: `Cannot connect "${binding}" with --remote. The adapter needs its own binding and a deployed service entrypoint.`,
+				});
+			}
+			addBinding(binding, {
+				type: "worker",
+				worker: worker ?? props.name,
+				exportName: service,
+				...dev,
+			});
+		} else {
+			addBinding(binding, {
+				type: "durable-object",
+				exportName,
+				worker: worker ?? props.name,
+			});
+		}
+		if (worker) continue;
+		if (!props.worker?.exports?.[exportName]) {
+			exports[exportName] = { type: "durable-object", storage: "sqlite" };
+		}
+		if (service && !props.worker?.exports?.[service]) {
+			exports[service] = { type: "worker" };
+		}
 	}
 
 	if (bindings.kv) {

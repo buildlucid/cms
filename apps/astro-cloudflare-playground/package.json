@@ -25,7 +25,7 @@
 		"@lucidcms/admin": "*",
 		"@lucidcms/client": "*",
 		"@lucidcms/core": "*",
-		"@lucidcms/postgres": "*",
+		"@lucidcms/durable-sqlite": "*",
 		"@lucidcms/cloudflare-kv": "*",
 		"@lucidcms/cloudflare-r2": "*",
 		"@lucidcms/pages": "*",

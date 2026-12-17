@@ -20,6 +20,7 @@ export const cloudflare = (
 		vite: "@lucidcms/cloudflare/vite",
 		artifactTypes: [
 			constants.BINDINGS_ARTIFACT_TYPE,
+			constants.DURABLE_OBJECT_ARTIFACT_TYPE,
 			constants.WORKER_HANDLER_ARTIFACT_TYPE,
 		],
 		adaptConfig,

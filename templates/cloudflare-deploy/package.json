@@ -21,7 +21,7 @@
 	},
 	"dependencies": {
 		"@lucidcms/core": "0.20.0-alpha.0",
-		"@lucidcms/postgres": "0.20.0-alpha.0",
+		"@lucidcms/durable-sqlite": "0.20.0-alpha.0",
 		"@lucidcms/cloudflare-images": "0.20.0-alpha.0",
 		"@lucidcms/cloudflare-kv": "0.20.0-alpha.0",
 		"@lucidcms/cloudflare-r2": "0.20.0-alpha.0",

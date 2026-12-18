@@ -12,9 +12,10 @@ import type {
 	KyselyDb,
 	LucidDb,
 } from "@lucidcms/core/types";
-import { type ColumnDataType, Kysely, SqliteDialect, sql } from "kysely";
+import { type ColumnDataType, Kysely, sql } from "kysely";
 import { jsonArrayFrom } from "kysely/helpers/sqlite";
 import packageJson from "../package.json" with { type: "json" };
+import { ImmediateSqliteDialect } from "./lib/kysely-sqlite.js";
 import type {
 	SqliteAdapterCreator,
 	SqliteAdapterOptions,
@@ -92,7 +93,7 @@ export class SqliteAdapter extends DatabaseAdapter {
 
 		try {
 			const client = new Kysely<LucidDb>({
-				dialect: new SqliteDialect(config),
+				dialect: new ImmediateSqliteDialect(config),
 			});
 			await sql`PRAGMA journal_mode = WAL`.execute(client);
 			await sql`PRAGMA foreign_keys = ON`.execute(client);

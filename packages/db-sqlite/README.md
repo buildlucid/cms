@@ -40,3 +40,5 @@ The no-call `db: sqlite` form uses the same default as `sqlite()`: `./db.sqlite`
 | `onCreateConnection` | `(connection: Database) => void`                              | A function that is called when a connection is created on the first query |
 
 Lucid closes databases opened by path or factory. If you pass a native database directly, use it with one Lucid connection at a time and close it yourself. For concurrent connections, pass a file path or a factory that opens a fresh database each time.
+
+Each transaction takes the database's write lock when it begins. Processes that share the file, such as a command run beside the dev server, take turns: each waits up to the connection's busy timeout (better-sqlite3's `timeout`, 5 seconds by default).

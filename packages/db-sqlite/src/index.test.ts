@@ -1,3 +1,5 @@
+import { mkdtemp, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
 import path from "node:path";
 import Database from "better-sqlite3";
 import { sql } from "kysely";
@@ -67,6 +69,28 @@ test("returns a supplied SQLite handle without handing over an open transaction"
 		}
 	} finally {
 		database.close();
+	}
+});
+
+test("a transaction holds the write lock from its start, so other processes take turns", async () => {
+	const directory = await mkdtemp(path.join(tmpdir(), "lucid-sqlite-"));
+	const database = path.join(directory, "db.sqlite");
+	const connection = await new SqliteAdapter({ database }).connect();
+	//* stands in for another process. It never waits: nothing in this process could release the lock meanwhile
+	const other = new Database(database, { timeout: 0 });
+	try {
+		const transaction = await connection.client.startTransaction().execute();
+		expect(() => other.exec("begin immediate")).toThrow(
+			expect.objectContaining({ code: "SQLITE_BUSY" }),
+		);
+		await transaction.commit().execute();
+
+		other.exec("begin immediate");
+		other.exec("rollback");
+	} finally {
+		other.close();
+		await connection.destroy();
+		await rm(directory, { recursive: true, force: true });
 	}
 });
 

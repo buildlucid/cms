@@ -35,12 +35,11 @@ export default class DurableSqliteConnection implements DatabaseConnection {
 		const target = this.#transaction
 			? (this.#savepoints.at(-1) ?? (await this.#transaction))
 			: this.#database;
-		const result: QueryResult<unknown> = await target.query(
-			sql,
-			parameters.map(bindParameter),
-		);
+		// RPC results hold their handle until disposed. Their values are plain data, which outlive it.
+		using result = await target.query(sql, parameters.map(bindParameter));
+		const { rows, numAffectedRows, insertId }: QueryResult<unknown> = result;
 		// Kysely infers the row shape from the query. The RPC response only knows SQLite values.
-		return result as QueryResult<R>;
+		return { rows, numAffectedRows, insertId } as QueryResult<R>;
 	}
 
 	async *streamQuery<R>(query: CompiledQuery, chunkSize: number) {
@@ -108,7 +107,7 @@ export default class DurableSqliteConnection implements DatabaseConnection {
 			if (action === "rollback") {
 				await this.#rollbackSavepoints(index);
 			} else {
-				const result = await child.commit();
+				using result = await child.commit();
 				if (!result.committed) throw new Error(result.message);
 				this.#savepoints.pop();
 				child[Symbol.dispose]();
@@ -140,7 +139,7 @@ export default class DurableSqliteConnection implements DatabaseConnection {
 
 		using transaction = await this.#transaction;
 		try {
-			const result = await transaction.commit().catch((cause: unknown) => {
+			using result = await transaction.commit().catch((cause: unknown) => {
 				throw new UnknownCommitError(cause);
 			});
 			if (!result.committed) throw new Error(result.message);

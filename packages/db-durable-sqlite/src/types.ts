@@ -8,7 +8,21 @@ export type DurableSqliteAdapterOptions = {
 	name?: string;
 	/** Another Worker exporting LucidSqlite, for a shared database. */
 	worker?: string;
+	/** Where Cloudflare creates the database. Only a new database uses it, as an object's location is fixed on first use. */
+	locationHint?: DurableObjectLocationHint;
+	/**
+	 * Stores and processes the database only inside this jurisdiction. A jurisdiction has its own objects, so setting or
+	 * changing it selects another database, and every Worker sharing the database must set the same one. Local
+	 * development ignores it and logs a warning, as workerd doesn't implement jurisdictions.
+	 */
+	jurisdiction?: DurableObjectJurisdiction;
 };
+
+/** Where the database object lives, which every route to it applies. */
+export type DurableSqlitePlacement = Pick<
+	DurableSqliteAdapterOptions,
+	"locationHint" | "jurisdiction"
+>;
 
 /** The RPC stub for one named LucidSqlite object. */
 export type DurableSqliteDatabase = DurableObjectStub<LucidSqlite>;

@@ -82,6 +82,8 @@ export class DurableSqliteAdapter extends DatabaseAdapter {
 					false: 0,
 				},
 			},
+			//* Transactions close after TRANSACTION_TIMEOUT_MS, which a whole run of migrations can pass
+			migrationTransactionScope: "migration",
 			caseInsensitiveLikeOperator: "like",
 			textMatch,
 		};
@@ -89,9 +91,16 @@ export class DurableSqliteAdapter extends DatabaseAdapter {
 
 	/** Opens a client for the named object and releases its RPC handle on shutdown. */
 	async connect(env: EnvironmentVariables = {}): Promise<DatabaseConnection> {
-		const { binding = DEFAULT_BINDING, name = DEFAULT_DATABASE } =
-			this.#options;
-		const database = await getDatabase(env, binding, name);
+		const {
+			binding = DEFAULT_BINDING,
+			name = DEFAULT_DATABASE,
+			locationHint,
+			jurisdiction,
+		} = this.#options;
+		const database = await getDatabase(env, binding, name, {
+			locationHint,
+			jurisdiction,
+		});
 		const client = new Kysely<LucidDb>({
 			dialect: new DurableSqliteDialect(database),
 		});

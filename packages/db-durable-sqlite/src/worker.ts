@@ -1,6 +1,7 @@
 import { DurableObject, WorkerEntrypoint } from "cloudflare:workers";
 import { DATABASE_EXPORT } from "./constants.js";
 import StorageTransaction from "./lib/storage-transaction.js";
+import type { DurableSqlitePlacement } from "./types.js";
 import executeQuery from "./utils/execute-query.js";
 import getDatabase from "./utils/get-database.js";
 
@@ -25,9 +26,12 @@ export class LucidSqlite extends DurableObject {
 	}
 }
 
-/** Private service binding for local commands that need the deployed database. */
+/** Private service binding for local commands that need the deployed database, which it reaches with the caller's placement. */
 export class LucidSqliteService extends WorkerEntrypoint {
-	getByName(name: string): Promise<DurableObjectStub<LucidSqlite>> {
-		return getDatabase(this.ctx.exports, DATABASE_EXPORT, name);
+	getByName(
+		name: string,
+		placement: DurableSqlitePlacement,
+	): Promise<DurableObjectStub<LucidSqlite>> {
+		return getDatabase(this.ctx.exports, DATABASE_EXPORT, name, placement);
 	}
 }

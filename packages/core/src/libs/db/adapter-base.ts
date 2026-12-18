@@ -279,6 +279,12 @@ export default abstract class DatabaseAdapter {
 		if (!targetMigration) return;
 
 		const migrator = await this.createMigrator(connection);
+		if (this.config.migrationTransactionScope === "migration") {
+			//* Lucid's migrations sort first, so these steps run only Lucid's. If a concurrent run finished them, a step that
+			//* reaches a project migration fails without a service context instead of running it early
+			await this.migrateEach(migrator, status.pendingCore.length);
+			return;
+		}
 		this.handleMigrationResult(await migrator.migrateTo(targetMigration));
 	}
 
@@ -298,6 +304,10 @@ export default abstract class DatabaseAdapter {
 		if (status.pendingExternal.length === 0) return;
 
 		const migrator = await this.createMigrator(connection, context);
+		if (this.config.migrationTransactionScope === "migration") {
+			await this.migrateEach(migrator);
+			return;
+		}
 		this.handleMigrationResult(await migrator.migrateToLatest());
 	}
 
@@ -317,6 +327,18 @@ export default abstract class DatabaseAdapter {
 			this.externalMigrations,
 			context,
 		);
+	}
+
+	/**
+	 * Runs pending migrations one Kysely call at a time, so each commits with its history row in its own transaction. Each
+	 * `migrateUp` picks the next pending migration under the migration lock, so a concurrent run never makes it migrate down.
+	 */
+	private async migrateEach(migrator: Migrator, steps = Infinity) {
+		for (let step = 0; step < steps; step++) {
+			const result = await migrator.migrateUp();
+			this.handleMigrationResult(result);
+			if (!result.results?.length) return;
+		}
 	}
 
 	/** Checks for missing core migrations even when no new migrations are pending. */

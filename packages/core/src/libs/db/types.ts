@@ -257,6 +257,12 @@ export type DatabaseConfig = {
 			false: false | 0;
 		};
 	};
+	/**
+	 * What one migration transaction spans on dialects with transactional DDL: every migration in a run, the default,
+	 * or each migration with its history row, for databases that close long transactions. With `migration`, a failed run
+	 * keeps the migrations before the failure and the next run resumes there.
+	 */
+	migrationTransactionScope?: "run" | "migration";
 	/** The adapter's native case-insensitive SQL pattern operator. */
 	caseInsensitiveLikeOperator: "like" | "ilike";
 	/** Return an alternative expression, or undefined to use the native pattern operator. */

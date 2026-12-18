@@ -68,7 +68,8 @@ export default class LucidMigrator extends Migrator {
 			scope.assertAvailable();
 		};
 
-		//* Dialects with transactional DDL run the whole migration batch in one transaction.
+		//* Dialects with transactional DDL run it in the migrator's transaction, which spans the run or, with the adapter's
+		//* `migration` transaction scope, this migration alone. Scopes settle after each migrator call.
 		if (db.isTransaction) {
 			this.shared ??= createScope(db);
 			return run(this.shared);

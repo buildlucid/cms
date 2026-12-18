@@ -23,6 +23,8 @@ Lucid CMS starter for Cloudflare Workers with Durable SQLite, KV, R2, Images, an
 
 Lucid stores content in a SQLite-backed Durable Object. The `durableSqlite` adapter adds the `LUCID_DB` binding automatically.
 
+The deployed database stays where its first request came from, which can be anywhere, and a distant one adds a round trip to every query. Before the first deploy, set its region with `locationHint`, as the comment in `lucid.config.ts` shows.
+
 Run `npm run migrate` before starting local development. The deployed Worker has a separate database. After the first deploy, run this command from your project directory to initialize it.
 
 ```bash

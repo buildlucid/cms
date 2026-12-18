@@ -32,14 +32,22 @@ const locales = async (client: KyselyDb) =>
 export default {
 	async fetch(request: Request, env: EnvironmentVariables) {
 		const { pathname } = new URL(request.url);
-		const adapter = await durableSqlite({ name: pathname }).resolve(env);
+		const placement =
+			pathname === "/placement"
+				? ({ locationHint: "weur", jurisdiction: "eu" } as const)
+				: {};
+		const adapter = await durableSqlite({
+			name: pathname,
+			...placement,
+		}).resolve(env);
 		const connection = await adapter.connect(env);
 		const { client } = connection;
 		try {
-			if (pathname === "/command") {
+			if (pathname === "/command" || pathname === "/placement") {
 				const command = await durableSqlite({
 					name: pathname,
 					binding: "COMMAND_DB",
+					...placement,
 				}).resolve(env);
 				const remote = await command.connect(env);
 				try {

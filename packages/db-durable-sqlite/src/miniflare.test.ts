@@ -87,6 +87,10 @@ test("a command can migrate through the private service and the app reads the sa
 	expect(await run("command")).toEqual({ rows: ["en"], remaining: [] });
 });
 
+test("a placed database is reached through the private service too, as local workerd skips its jurisdiction", async () => {
+	expect(await run("placement")).toEqual({ rows: ["en"], remaining: [] });
+});
+
 test("resumes the parent after rolling back a nested savepoint", async () => {
 	expect(await run("savepoints")).toEqual({ count: 1, rows: ["de", "en'GB"] });
 });

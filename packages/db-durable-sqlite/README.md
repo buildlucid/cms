@@ -33,17 +33,29 @@ Lucid adds the `LucidSqlite` export and binding to the Worker. Astro projects us
 
 Both `db: durableSqlite` and `db: durableSqlite()` use the defaults.
 
-| Option    | Default        | Description                                                                 |
-| --------- | -------------- | --------------------------------------------------------------------------- |
-| `binding` | `LUCID_DB`     | Durable Object namespace binding                                            |
-| `name`    | `lucid`        | Object name within the namespace. Changing it selects a different database. |
-| `worker`  | Current Worker | Name of the Worker that exports `LucidSqlite`                               |
+| Option         | Default                | Description                                                                                   |
+| -------------- | ---------------------- | --------------------------------------------------------------------------------------------- |
+| `binding`      | `LUCID_DB`             | Durable Object namespace binding                                                              |
+| `name`         | `lucid`                | Object name within the namespace. Changing it selects a different database.                   |
+| `worker`       | Current Worker         | Name of the Worker that exports `LucidSqlite`                                                 |
+| `locationHint` | Near the first request | Region for a new database, such as `weur`                                                     |
+| `jurisdiction` | None                   | Keeps the data inside a jurisdiction, such as `eu`. Changing it selects a different database. |
 
 For a separate content Worker, use `durableSqlite({ worker: "my-cms" })` with the primary Worker's name and the same object name. Reserve that object for Lucid. A database reset clears its entire storage.
+
+## Location
+
+Cloudflare creates the database near the first request that uses it, and it stays there. Set `locationHint` to choose the region of a new database instead. It has no effect on an existing one.
+
+Set `locationHint` before the first deploy. The first request to a new Worker can come from anywhere, including automated scanners that find a new address within minutes. A database far from the Worker adds a round trip to every query.
+
+Set `jurisdiction` to store and process the data only inside that jurisdiction. A jurisdiction has its own objects, so adding or changing it later starts an empty database. Every Worker that shares the database needs the same `name` and `jurisdiction`. Local development ignores it and logs a warning, as workerd has no jurisdictions.
 
 ## Migrations
 
 Run `lucidcms migrate` for the local database. After deploying the primary Worker, standalone projects can run `lucidcms migrate --remote` for the deployed database. This also connects the command to other remote bindings.
+
+Each migration commits in its own transaction with its history row, as a whole run can outlast the 25 second transaction limit. If one fails, the migrations before it stay applied and the next `lucidcms migrate` continues from the failed one.
 
 Remote commands reach the database through the private `LucidSqliteService` entrypoint, which grants full database access. Only bind trusted Workers to it.
 

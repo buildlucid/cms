@@ -1,5 +1,11 @@
 # @lucidcms/postgres
 
+## v0.21.0-alpha.0 (unreleased)
+
+### Features:
+
+- Reports the database's size to diagnostics, and writes a full database refuses fail with the `storage-full` `databaseCode`. ([ba93541](https://github.com/buildlucid/cms/commit/ba93541330210f64fde5c4aa6ceff6544e49d9b0))
+
 ## v0.20.0-alpha.0
 
 ### Features:

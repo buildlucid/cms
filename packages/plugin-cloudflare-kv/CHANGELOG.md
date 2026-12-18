@@ -1,5 +1,11 @@
 # @lucidcms/cloudflare-kv
 
+## v0.21.0-alpha.0 (unreleased)
+
+### Features:
+
+- Under `--remote`, a namespace without a `namespaceId` is now reached through the deployed Worker's private `LucidKvService` entrypoint. ([3ac2f83](https://github.com/buildlucid/cms/commit/3ac2f8337cd68679ab94955fca81ea88cff49335))
+
 ## v0.20.0-alpha.0
 
 ### Features:

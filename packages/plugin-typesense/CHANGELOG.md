@@ -1,5 +1,11 @@
 # @lucidcms/typesense
 
+## v0.21.0-alpha.0 (unreleased)
+
+### Features:
+
+- `typesense:reconcile` now wakes a sleeping job scheduler only when an index has a retry due. ([f91df7e](https://github.com/buildlucid/cms/commit/f91df7ef7ea0a5ec8afc4171772cdc8bd7fa2335))
+
 ## v0.20.0-alpha.0
 
 ### Features:

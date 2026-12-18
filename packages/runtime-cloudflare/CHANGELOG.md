@@ -1,5 +1,19 @@
 # @lucidcms/cloudflare
 
+## v0.21.0-alpha.0 (unreleased)
+
+### Features:
+
+- The job scheduler now runs from a `LucidScheduler` Durable Object's alarm, which sleeps until the next due work, so an idle site runs nothing. ([3ac2f83](https://github.com/buildlucid/cms/commit/3ac2f8337cd68679ab94955fca81ea88cff49335))
+- Commands with `--remote` now run inside the deployed Worker, with its code, config and secrets, through a private `LucidTaskService` entrypoint. ([3ac2f83](https://github.com/buildlucid/cms/commit/3ac2f8337cd68679ab94955fca81ea88cff49335))
+- Added `primaryWorker`, so a content Worker's writes wake the primary Worker's job scheduler. ([3ac2f83](https://github.com/buildlucid/cms/commit/3ac2f8337cd68679ab94955fca81ea88cff49335))
+- Finished agent run objects now delete their storage. ([3ac2f83](https://github.com/buildlucid/cms/commit/3ac2f8337cd68679ab94955fca81ea88cff49335))
+
+### Breaking Changes:
+
+- Removed Lucid's cron trigger and `scheduled` handler. ([3ac2f83](https://github.com/buildlucid/cms/commit/3ac2f8337cd68679ab94955fca81ea88cff49335))
+- Renamed the agent run Durable Object's export from `LucidAgentRuns` to `LucidAgentRun`. ([3ac2f83](https://github.com/buildlucid/cms/commit/3ac2f8337cd68679ab94955fca81ea88cff49335))
+
 ## v0.20.0-alpha.0
 
 ### Features:

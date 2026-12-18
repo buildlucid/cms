@@ -1,5 +1,26 @@
 # @lucidcms/core
 
+## v0.21.0-alpha.0 (unreleased)
+
+### Features:
+
+- Runtime adapters can supply a `scheduler` that sleeps until the next due work and wakes after writes, with `nextWorkAt` on job schedules to say when a schedule next has work. ([f91df7e](https://github.com/buildlucid/cms/commit/f91df7ef7ea0a5ec8afc4171772cdc8bd7fa2335))
+- Delayed jobs and scheduled publishing now work with every queue adapter, not only those with delayed delivery. ([f91df7e](https://github.com/buildlucid/cms/commit/f91df7ef7ea0a5ec8afc4171772cdc8bd7fa2335))
+- Diagnostics now shows the database's size and fails its check near a platform's size limit, and writes a full database refuses fail with the `storage-full` `databaseCode`. ([ba93541](https://github.com/buildlucid/cms/commit/ba93541330210f64fde5c4aa6ceff6544e49d9b0))
+- Database adapters can set `migrationTransactionScope: "migration"` to commit each migration in its own transaction. ([14e744c](https://github.com/buildlucid/cms/commit/14e744c309e0f9166eb5863f9e39ff372ff72430))
+- Added `handleRemoteTask` and `runRemoteTask` to `@lucidcms/core/runtime`, so runtime adapters can run commands with `--remote` inside the deployed server. ([3ac2f83](https://github.com/buildlucid/cms/commit/3ac2f8337cd68679ab94955fca81ea88cff49335))
+
+### Breaking Changes:
+
+- Creating the first account now needs a setup link, which the server prints while no account exists, `lucidcms migrate` prints in a terminal and `lucidcms users:setup-link` prints on request. ([0257bb3](https://github.com/buildlucid/cms/commit/0257bb39e9419e06034dc988f3781819889aaf0e))
+- Previews now live only in the URL's `preview` parameter, which the preview toolbar adds to the site's links as they're used, so `toolkit.previews.getState` no longer takes `cookies`. ([6e4b11e](https://github.com/buildlucid/cms/commit/6e4b11e8c05ed76adaae4e19acf21cd4e069b570))
+- Runtime adapters get project migrations and seeds from `build.resources`, which production builds now include, replacing `dev.migrations` and `dev.seeds`. ([3ac2f83](https://github.com/buildlucid/cms/commit/3ac2f8337cd68679ab94955fca81ea88cff49335))
+
+### Bug Fixes:
+
+- Routes can now set their own `Referrer-Policy`, which the configured default no longer replaces. ([6e4b11e](https://github.com/buildlucid/cms/commit/6e4b11e8c05ed76adaae4e19acf21cd4e069b570))
+- A transaction whose savepoint fails to roll back can no longer run queries or commit. ([ba93541](https://github.com/buildlucid/cms/commit/ba93541330210f64fde5c4aa6ceff6544e49d9b0))
+
 ## v0.20.0-alpha.0
 
 ### Features:

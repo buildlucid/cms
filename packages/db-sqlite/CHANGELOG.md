@@ -1,5 +1,15 @@
 # @lucidcms/sqlite
 
+## v0.21.0-alpha.0 (unreleased)
+
+### Features:
+
+- Reports the database's size to diagnostics, and writes a full database refuses fail with the `storage-full` `databaseCode`. ([ba93541](https://github.com/buildlucid/cms/commit/ba93541330210f64fde5c4aa6ceff6544e49d9b0))
+
+### Bug Fixes:
+
+- Transactions now take the write lock when they begin, so processes sharing a database file wait their turn instead of failing with `SQLITE_BUSY`. ([bfc716e](https://github.com/buildlucid/cms/commit/bfc716e9666fb4f0202905c25ec703372c83b727))
+
 ## v0.20.0-alpha.0
 
 ### Features:

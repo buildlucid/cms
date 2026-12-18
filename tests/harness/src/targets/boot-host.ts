@@ -1,5 +1,6 @@
 import {
 	createLucidHost,
+	createSetupLink,
 	handleHostRequest,
 	prepareTranslations,
 } from "@lucidcms/core/runtime";
@@ -27,6 +28,8 @@ const bootHost = async (options: {
 }): Promise<
 	Omit<Target, "outbox" | "ledger" | "uploads" | "cli"> & {
 		config: ResolvedLucidConfig;
+		/** Makes a setup link for the first admin, as a server does when it starts. Undefined while an earlier link is still valid, or once an admin exists. */
+		setupLink(): Promise<string | undefined>;
 	}
 > => {
 	const loaded = await loadSetupConfig({
@@ -70,6 +73,10 @@ const bootHost = async (options: {
 		url: HOST_URL,
 		config: host.config,
 		transport: (request) => handleHostRequest(host, { request, env: host.env }),
+		setupLink: async () => {
+			const setup = await createSetupLink(host, { env: host.env });
+			return setup.status === "created" ? setup.link : undefined;
+		},
 		query: async <Result>(use: (kysely: KyselyDb) => Promise<Result>) =>
 			use((await connect()).client),
 		close: async () => {

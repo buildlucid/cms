@@ -3,6 +3,7 @@ import { ensureAdmin } from "../client/admin.ts";
 import createSession from "../client/create-session.ts";
 import type { ProvisionedDatabase } from "../databases/types.ts";
 import getLauncher from "../servers/get-launcher.ts";
+import readSetupLink from "../servers/read-setup-link.ts";
 import waitForServer from "../servers/wait-for-server.ts";
 import type { Setup } from "../setup/types.ts";
 import getFreePort from "../utils/get-free-port.ts";
@@ -38,6 +39,7 @@ const startServer = async (options: {
 		//* a no-op when the template was already seeded
 		await ensureAdmin(
 			createSession({ url, transport: (request) => fetch(request) }),
+			() => readSetupLink(server.log),
 		);
 	} catch (error) {
 		await running.stop();

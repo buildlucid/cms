@@ -21,14 +21,26 @@ export const expectOk = (
 	}
 };
 
-/** Creates the first admin through the CMS's own setup flow, unless a user already exists. */
-export const ensureAdmin = async (session: Session): Promise<void> => {
+/**
+ * Creates the first admin through the CMS's own setup flow, unless a user already exists.
+ * `setupLink` gets the link the CMS made for it, such as the one a served server printed when it
+ * started, and is only called when setup is needed.
+ */
+export const ensureAdmin = async (
+	session: Session,
+	setupLink: () => Promise<string | undefined>,
+): Promise<void> => {
 	const status = await session.request<{ data: { setupRequired: boolean } }>({
 		path: "/api/v1/auth/setup-required",
 	});
 	expectOk("Checking whether setup is required", status);
 	if (!status.body.data.setupRequired) {
 		return;
+	}
+
+	const link = await setupLink();
+	if (!link) {
+		throw new Error("The CMS needs its first admin but gave no setup link.");
 	}
 
 	const setup = await session.request({
@@ -41,6 +53,7 @@ export const ensureAdmin = async (session: Session): Promise<void> => {
 			lastName: "Admin",
 			password: ADMIN.password,
 			passwordConfirmation: ADMIN.password,
+			token: new URL(link).searchParams.get("token"),
 		},
 	});
 	expectOk("Creating the admin", setup);

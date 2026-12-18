@@ -45,6 +45,18 @@ export type MigrationDatabase = {
 		) => Promise<Result>,
 	): Promise<Result>;
 	/**
+	 * Starts the CMS like `cms`, but leaves creating the first admin to the test. `setupLink` is the
+	 * link the CMS made when it started, as a server prints one while no account exists.
+	 */
+	serve<Result>(
+		step: Step,
+		use: (server: {
+			url: string;
+			setupLink: string | undefined;
+			session(): Session;
+		}) => Promise<Result>,
+	): Promise<Result>;
+	/**
 	 * Reads the tables, columns and indexes the database has now, as the setup's adapter reports
 	 * them and sorted by name. Adapters may leave out tables that are not Lucid's.
 	 */

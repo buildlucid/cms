@@ -28,6 +28,7 @@ const seed = async (
 	try {
 		await ensureAdmin(
 			createSession({ url: host.url, transport: host.transport }),
+			host.setupLink,
 		);
 		return host.config;
 	} finally {

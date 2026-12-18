@@ -7,6 +7,7 @@ import inlineQueueAdapter from "../libs/queue/adapters/inline.js";
 import createAdminDocumentExtension from "../libs/runtime/create-admin-document-extension.js";
 import createLucidAdapters from "../libs/runtime/create-lucid-adapters.js";
 import createLucidHost from "../libs/runtime/create-lucid-host.js";
+import createSetupLink from "../libs/runtime/create-setup-link.js";
 import handleDevTask from "../libs/runtime/handle-dev-task.js";
 import handleHostRequest from "../libs/runtime/handle-host-request.js";
 import handleRemoteTask from "../libs/runtime/handle-remote-task.js";
@@ -37,6 +38,7 @@ export {
 	createLucidAdapters,
 	createLucidHost,
 	createServiceContext,
+	createSetupLink,
 	handleDevTask,
 	handleHostRequest,
 	handleRemoteTask,

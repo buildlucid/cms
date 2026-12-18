@@ -304,6 +304,19 @@ export const controllerSchemas = {
 					description: "A repeat of the admin password",
 					example: "securepassword123",
 				}),
+				token: z
+					.string({
+						error: translate("server:core.setup.token.missing.message"),
+					})
+					.min(1, {
+						error: translate("server:core.setup.token.missing.message"),
+					})
+					.meta({
+						description:
+							"The token from a setup link, which the server prints when it starts while no user exists, and `lucidcms users:setup-link` prints on request",
+						example:
+							"4f6c1d0a9e2b7c3f8a5d6e1b2c9f0a7d4e3b6c5a8f1d2e9b0c7a6f5e4d3c2b1a",
+					}),
 			})
 			.refine((data) => data.password === data.passwordConfirmation, {
 				message: translate("server:core.input.ensure.passwords.match"),

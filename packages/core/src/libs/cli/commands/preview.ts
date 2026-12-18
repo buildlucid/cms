@@ -11,12 +11,13 @@ import runMigrateTask from "../../vite/run-migrate-task.js";
 import cliLogger from "../logger.js";
 import buildProject from "../services/build-project.js";
 import createViteConfig from "../services/create-vite-config.js";
+import getSetupLink from "../services/get-setup-link.js";
 import { getServerUrl, logServerReady } from "../services/server-logger.js";
 import startTaskServer from "../services/start-task-server.js";
 import updateAvailable from "../services/update-available.js";
 import cliSpinner from "../spinner.js";
 
-/** Runs migrations, builds and serves the same production project through the runtime adapter. */
+/** Runs migrations, builds and serves the same production project through the runtime adapter, with a setup link while no account exists. */
 const previewCommand = async () => {
 	const commandStartedAt = Date.now();
 	let server: PreviewServer | undefined;
@@ -38,9 +39,17 @@ const previewCommand = async () => {
 		const previewProject = await loadProject(configPath, "production");
 		const tasks = await startTaskServer({ previewProject });
 		cliSpinner.start("Running migrations");
-		const migration = await runMigrateTask(tasks.run, { quiet: true }).finally(
-			tasks.close,
-		);
+		let migration: Awaited<ReturnType<typeof runMigrateTask>>;
+		let setupLink: string | undefined;
+		try {
+			migration = await runMigrateTask(tasks.run, { quiet: true });
+			// The task server closes before the build, so the link is created now and printed once the server starts.
+			if (migration.status === "complete") {
+				setupLink = await getSetupLink(tasks.run);
+			}
+		} finally {
+			await tasks.close();
+		}
 		// Exits as `lucidcms migrate` does: a failure or nobody to ask is an error, declining isn't.
 		if (migration.status !== "complete") {
 			cliSpinner.stop();
@@ -88,6 +97,7 @@ const previewCommand = async () => {
 			config: project.config,
 			apiDocs: project.config.http.docs.enabled,
 			heading: "Previewing the build",
+			setupLink,
 		});
 
 		void telemetryReporter?.report({ outcome: "succeeded", stage });

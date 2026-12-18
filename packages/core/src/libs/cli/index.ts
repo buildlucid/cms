@@ -229,6 +229,18 @@ program
 		),
 	);
 
+program
+	.command("users:setup-link")
+	.description(
+		"Print a link for creating the first account, which replaces any earlier link",
+	)
+	.option("--remote", remoteOptionDescriptions.deployed)
+	.action(
+		lazy(
+			async () => (await import("./commands/users.js")).usersSetupLinkCommand,
+		),
+	);
+
 const requested = process.argv[2];
 const builtIn =
 	requested !== undefined &&

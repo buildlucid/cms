@@ -15,6 +15,7 @@ export const env = z.object({
 	COOKIE_SECRET: z.string(),
 	REFRESH_TOKEN_SECRET: z.string(),
 	ACCESS_TOKEN_SECRET: z.string(),
+	LUCID_CMS_URL: z.url().default("http://localhost:6543"),
 });
 
 export default defineConfig({
@@ -22,7 +23,7 @@ export default defineConfig({
 	runtime: cloudflare,
 	db: durableSqlite,
 	config: (env) => ({
-		url: "http://localhost:6543",
+		url: env.LUCID_CMS_URL,
 		secrets: {
 			encryption: env.ENCRYPTION_SECRET,
 			signing: env.COOKIE_SECRET,

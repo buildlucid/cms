@@ -1,3 +1,4 @@
+import type { ErrorResponse } from "@types";
 import { type Component, createSignal } from "solid-js";
 import CaptchaWidget from "@/components/CaptchaWidget/CaptchaWidget";
 import { Form } from "@/components/Form/Form";
@@ -7,7 +8,10 @@ import useSetup from "@/services/api/auth/useSetup";
 import T from "@/translations";
 import { getBodyError } from "@/utils/error-helpers";
 
-const SetupForm: Component = () => {
+const SetupForm: Component<{
+	token: string;
+	onError?: (error: ErrorResponse | undefined) => void;
+}> = (props) => {
 	// ----------------------------------------
 	// State & Hooks
 	const captcha = useCaptcha("setup");
@@ -20,7 +24,7 @@ const SetupForm: Component = () => {
 
 	// ----------------------------------------
 	// Mutations
-	const setup = useSetup();
+	const setup = useSetup({ onError: props.onError });
 
 	// ----------------------------------------
 	// Render
@@ -47,6 +51,7 @@ const SetupForm: Component = () => {
 						lastName: lastName() || undefined,
 						password: password(),
 						passwordConfirmation: passwordConfirmation(),
+						token: props.token,
 						captchaToken,
 					}),
 				);

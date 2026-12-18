@@ -340,6 +340,12 @@ export default Object.freeze({
 		/** Window after login or reauthentication for changing sign-in methods. */
 		windowSeconds: 600,
 	},
+	setupToken: {
+		/** How long the link for creating the first account stays valid. Creating another replaces it. */
+		expirationMinutes: 1440,
+		/** The admin screen the link opens. */
+		path: "/admin/setup",
+	},
 	passwordReset: {
 		/** Repeat requests inside this window send nothing. */
 		resendCooldownSeconds: 60,

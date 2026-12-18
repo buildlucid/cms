@@ -8,6 +8,7 @@ export * as magicLink from "./magic-link/index.js";
 export * as passkeys from "./passkeys/index.js";
 export * as providers from "./providers/index.js";
 export * as refreshToken from "./refresh-token/index.js";
+export * as setup from "./setup/index.js";
 export { default as setupRequired } from "./setup-required.js";
 export * as twoFactor from "./two-factor/index.js";
 export { default as verifyPassword } from "./verify-password.js";

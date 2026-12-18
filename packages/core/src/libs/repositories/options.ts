@@ -64,6 +64,41 @@ export default class OptionsRepository extends StaticRepository<"lucid_options">
 		});
 	}
 
+	/**
+	 * Inserts an option whose `value_int` is its expiry time in milliseconds, or replaces a stored one
+	 * that has none or has expired. One statement, so concurrent callers can't both write while a value
+	 * is unexpired. Returns whether it wrote: if not, another caller holds an unexpired value.
+	 */
+	async upsertIfExpired(props: { data: Insert<LucidOptions> }) {
+		const query = this.db
+			.insertInto("lucid_options")
+			.values(this.asInsertData(props.data))
+			.onConflict((conflict) =>
+				conflict
+					.column("name")
+					.doUpdateSet((eb) => ({
+						value_int: eb.ref("excluded.value_int"),
+						value_text: eb.ref("excluded.value_text"),
+						value_bool: eb.ref("excluded.value_bool"),
+					}))
+					//* qualified, as Postgres finds an unqualified column ambiguous with `excluded`
+					.where((eb) =>
+						eb.or([
+							eb("lucid_options.value_int", "is", null),
+							eb("lucid_options.value_int", "<=", Date.now()),
+						]),
+					),
+			)
+			.returning("name");
+
+		const exec = await this.executeQuery(() => query.executeTakeFirst(), {
+			method: "upsertIfExpired",
+		});
+		if (exec.response.error) return exec.response;
+
+		return { error: undefined, data: exec.response.data !== undefined };
+	}
+
 	/** Inserts an integer option at 0 if absent. An existing value is left alone. */
 	async ensureIntValue(props: { name: Select<LucidOptions>["name"] }) {
 		const query = this.db

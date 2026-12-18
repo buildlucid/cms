@@ -28,6 +28,7 @@ const taskSteps: Record<RuntimeTaskName, string> = {
 	"users:reset-passkeys": "Removing passkeys",
 	"users:reset-password": "Resetting the password",
 	"users:super-admin": "Making the user a super admin",
+	"users:setup-link": "Creating a setup link",
 	plugin: "Running the plugin's task",
 };
 

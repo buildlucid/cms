@@ -1,6 +1,7 @@
 /**
- * Serves a CMS on a free local port and prints it when ready. Migration tests use separate
- * processes to isolate server state.
+ * Serves a CMS on a free local port and prints its port and setup link as JSON when ready, as a
+ * server prints its link when it starts. Migration tests use separate processes to isolate server
+ * state.
  *
  * Usage: node serve-host.ts <configPath> <databaseUrl> <env as JSON>
  */
@@ -19,7 +20,9 @@ const host = await bootHost({
 });
 //* requests keep the address the CMS believes it is served from, as they do in host mode
 const server = await serveFetch(host.transport, { base: host.url });
-console.log(server.port);
+console.log(
+	JSON.stringify({ port: server.port, setupLink: await host.setupLink() }),
+);
 
 process.once("SIGTERM", async () => {
 	await server.close();

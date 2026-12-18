@@ -1,8 +1,8 @@
 import { createHash } from "node:crypto";
 
 /**
- * Creates a deterministic SHA-256 hex digest for a user token so the raw token
- * never needs to be stored in `lucid_user_tokens`.
+ * Creates a deterministic SHA-256 hex digest for a token a user holds, such as a refresh, magic
+ * link or setup token, so the raw token is never stored.
  */
 const hashUserToken = (token: string): string =>
 	createHash("sha256").update(token).digest("hex");

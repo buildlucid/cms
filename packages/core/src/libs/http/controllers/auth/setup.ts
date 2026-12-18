@@ -17,7 +17,7 @@ const factory = createFactory();
 const setupController = factory.createHandlers(
 	openApi.describeRoute(() => ({
 		description:
-			"Creates the initial admin user. This endpoint can only be used when no users exist in the system. Even if password auth is disabled, you will still be required to set one here.",
+			"Creates the initial admin user. This endpoint can only be used when no users exist in the system, and needs the token from a setup link. The server prints a setup link when it starts while no users exist, unless an earlier link is still valid, and `lucidcms users:setup-link` prints a new one, which replaces the last. Links expire after 24 hours. Even if password auth is disabled, you will still be required to set one here.",
 		tags: ["auth"],
 		summary: "Initial Admin Setup",
 		responses: openApi.responses(),
@@ -39,7 +39,7 @@ const setupController = factory.createHandlers(
 	verifyCaptcha("setup"),
 	validate("json", controllerSchemas.setup.body),
 	async (c) => {
-		const { email, username, firstName, lastName, password } =
+		const { email, username, firstName, lastName, password, token } =
 			c.req.valid("json");
 		const context = createServiceContext(c);
 
@@ -50,6 +50,7 @@ const setupController = factory.createHandlers(
 				firstName,
 				lastName,
 				password,
+				token,
 			}),
 			{
 				defaultError: {

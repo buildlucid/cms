@@ -1,5 +1,5 @@
 import { useNavigate } from "@solidjs/router";
-import type { ResponseBody } from "@types";
+import type { ErrorResponse, ResponseBody } from "@types";
 import { queryKeys } from "@/services/query-keys";
 import T from "@/translations";
 import request from "@/utils/request";
@@ -12,6 +12,7 @@ interface Params {
 	lastName?: string;
 	password: string;
 	passwordConfirmation: string;
+	token: string;
 	captchaToken?: string;
 }
 
@@ -28,6 +29,7 @@ export const setupReq = (params: Params) => {
 			lastName: params.lastName,
 			password: params.password,
 			passwordConfirmation: params.passwordConfirmation,
+			token: params.token,
 		},
 		captchaToken: params.captchaToken,
 	});
@@ -35,7 +37,7 @@ export const setupReq = (params: Params) => {
 
 interface UseSetupProps {
 	onSuccess?: () => void;
-	onError?: () => void;
+	onError?: (error: ErrorResponse | undefined) => void;
 }
 
 const useSetup = (props?: UseSetupProps) => {

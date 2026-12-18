@@ -1403,6 +1403,12 @@ export default {
 	"routes.auth.setup.title": "Welcome to Lucid CMS",
 	"routes.auth.setup.page.title": "Setup",
 	"routes.auth.setup.description": "Create your first super admin account.",
+	"auth.setup.link.needed.title": "Setup link needed",
+	"auth.setup.link.needed.description":
+		"No account exists yet. To create the first one, open the setup link the server printed when it started, or run lucidcms users:setup-link for a new one.",
+	"auth.setup.link.invalid.title": "Setup link unavailable",
+	"auth.setup.link.invalid.description":
+		"Open the newest setup link the server printed when it started, or run lucidcms users:setup-link for a new one.",
 	"toasts.roles.created.title": "Role created",
 	"toasts.roles.update.title": "Role updated",
 	"toasts.roles.deleted.title": "Role deleted",

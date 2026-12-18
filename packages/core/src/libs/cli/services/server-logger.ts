@@ -11,6 +11,8 @@ import {
 } from "../../logger/console-transport/formatters.js";
 import type { ServerLink } from "../../vite/types.js";
 import cliLogger from "../logger.js";
+import isInteractiveTerminal from "./is-interactive-terminal.js";
+import logSetupLink from "./log-setup-link.js";
 
 /** Returns the URL a server listens on, preferring the local URL Vite resolved, such as `http://localhost:6543`. */
 export const getServerUrl = (
@@ -45,6 +47,8 @@ export const logServerReady = (props: {
 	heading: string;
 	/** Milliseconds the server took to become ready. */
 	elapsed?: number;
+	/** The link for creating the first account, while no account exists. */
+	setupLink?: string;
 }) => {
 	cliLogger.log(
 		cliLogger.createBadge("LUCID CMS"),
@@ -59,6 +63,7 @@ export const logServerReady = (props: {
 	);
 
 	logServerUrls(props);
+	if (props.setupLink) logSetupLink(props.setupLink);
 
 	cliLogger.log(cliLogger.color.gray("Press CTRL-C to stop the server"), {
 		spaceBefore: true,
@@ -113,7 +118,7 @@ export const logRestart = (message: string) => {
 
 /** Clears the visible screen without deleting scrollback or writing escapes to log files. */
 export const clearDevScreen = () => {
-	if (!process.stdout.isTTY || process.env.CI) return;
+	if (!isInteractiveTerminal()) return;
 
 	process.stdout.write(
 		"\n".repeat(Math.max(0, (process.stdout.rows ?? 0) - 2)),

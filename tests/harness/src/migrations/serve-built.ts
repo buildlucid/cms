@@ -5,6 +5,7 @@ import createSession from "../client/create-session.ts";
 import type { Session } from "../client/types.ts";
 import type { HarnessContext } from "../environment/types.ts";
 import getLauncher from "../servers/get-launcher.ts";
+import readSetupLink from "../servers/read-setup-link.ts";
 import waitForServer from "../servers/wait-for-server.ts";
 import getFreePort from "../utils/get-free-port.ts";
 import type { Step } from "./types.ts";
@@ -55,7 +56,7 @@ const serveBuilt = async (options: {
 		const session = () =>
 			createSession({ url, transport: (request) => fetch(request) });
 		const admin = session();
-		await ensureAdmin(admin);
+		await ensureAdmin(admin, () => readSetupLink(log));
 		await login(admin, ADMIN);
 		return {
 			url,

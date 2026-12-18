@@ -8,11 +8,13 @@ import {
 import createCommandTelemetryReporter, {
 	type CommandTelemetryReporter,
 } from "../../telemetry/command-reporter.js";
+import createTaskClient from "../../vite/create-task-client.js";
 import findLucidViteApi from "../../vite/find-lucid-vite-api.js";
 import type { LucidViteApi } from "../../vite/types.js";
 import watchProject from "../../vite/watch-project.js";
 import cliLogger from "../logger.js";
 import createViteConfig from "../services/create-vite-config.js";
+import getSetupLink from "../services/get-setup-link.js";
 import {
 	clearDevScreen,
 	getServerUrl,
@@ -243,6 +245,14 @@ const devCommand = async (options?: {
 		started = true;
 
 		const url = getServerUrl(server.resolvedUrls, server.httpServer.address());
+		// Only this first banner creates a setup link, so restarts leave the printed one working. A deployed database
+		// gets its link from `lucidcms users:setup-link --remote`, which uses the deployed site's URL.
+		const setupLink =
+			migrated && !api.deployedDatabase
+				? await getSetupLink(
+						createTaskClient({ origin: url, token: api.token }),
+					)
+				: undefined;
 		logServerReady({
 			url,
 			config: api.project.config,
@@ -251,6 +261,7 @@ const devCommand = async (options?: {
 			links: api.devLinks?.(url),
 			heading: "Development server ready",
 			elapsed: elapsed(),
+			setupLink,
 		});
 
 		await stopLoggerBuffering();

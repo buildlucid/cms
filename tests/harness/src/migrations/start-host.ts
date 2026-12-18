@@ -13,7 +13,12 @@ const startHost = async (options: {
 	configPath: string;
 	databaseUrl: string;
 	env: HostEnv;
-}): Promise<{ url: string; stop(): Promise<void> }> => {
+}): Promise<{
+	url: string;
+	/** The link it made for creating the first admin when it started, while none existed. */
+	setupLink: string | undefined;
+	stop(): Promise<void>;
+}> => {
 	const child = spawn(
 		process.execPath,
 		[
@@ -30,18 +35,22 @@ const startHost = async (options: {
 		errors += chunk.toString();
 	});
 
-	//* the first line it prints is its port
+	//* the first line it prints is its port and setup link
 	const lines = createInterface({ input: child.stdout });
-	const port = await Promise.race([
-		once(lines, "line").then(([line]) => Number(line)),
+	const started = await Promise.race([
+		once(lines, "line").then(
+			([line]) =>
+				JSON.parse(String(line)) as { port: number; setupLink?: string },
+		),
 		exited.then(() => undefined),
 	]);
-	if (!port) {
+	if (!started) {
 		throw new Error(`The CMS did not start.\n${errors}`);
 	}
 
 	return {
-		url: `http://127.0.0.1:${port}`,
+		url: `http://127.0.0.1:${started.port}`,
+		setupLink: started.setupLink,
 		stop: async () => {
 			child.kill("SIGTERM");
 			await exited;

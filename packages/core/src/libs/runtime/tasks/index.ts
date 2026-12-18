@@ -15,6 +15,7 @@ import syncTask from "./sync.js";
 import usersResetPasskeysTask from "./users-reset-passkeys.js";
 import usersResetPasswordTask from "./users-reset-password.js";
 import usersResetTwoFactorTask from "./users-reset-two-factor.js";
+import usersSetupLinkTask from "./users-setup-link.js";
 import usersSuperAdminTask from "./users-super-admin.js";
 
 /** Lucid's runtime tasks, keyed by the name their requests' path ends with: `/__lucid/tasks/<name>`. */
@@ -35,6 +36,7 @@ const runtimeTasks = {
 	"users:reset-passkeys": usersResetPasskeysTask,
 	"users:reset-password": usersResetPasswordTask,
 	"users:super-admin": usersSuperAdminTask,
+	"users:setup-link": usersSetupLinkTask,
 	plugin: pluginTask,
 };
 

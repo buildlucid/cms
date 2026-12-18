@@ -30,3 +30,13 @@ Run `npm run migrate` before starting local development. The deployed Worker has
 ```bash
 npm run migrate -- --remote
 ```
+
+## First Account
+
+Lucid creates the first account from a setup link, which lasts 24 hours. `npm run dev` prints one while no account exists, and so does `npm run migrate` in a terminal. To get a new link for the deployed Worker, run:
+
+```bash
+npx lucidcms users:setup-link --remote
+```
+
+The deployed Worker creates the link from its own `LUCID_CMS_URL`, so make sure that is the Worker's public address.

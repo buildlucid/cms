@@ -1,13 +1,18 @@
 import formatter from "../../libs/formatters/index.js";
 import { copy } from "../../libs/i18n/index.js";
-import { UsersRepository } from "../../libs/repositories/index.js";
+import {
+	OptionsRepository,
+	UsersRepository,
+} from "../../libs/repositories/index.js";
 import generateSecret from "../../utils/helpers/generate-secret.js";
 import hashSecret from "../../utils/helpers/hash-secret.js";
 import { normalizeEmailInput } from "../../utils/helpers/normalize-input.js";
 import { transactional } from "../../utils/services/transactions/index.js";
 import type { ServiceFn } from "../../utils/services/types.js";
 import checkPasswordRules from "../auth/checks/check-password-rules.js";
+import validateSetupToken from "../auth/setup/validate-token.js";
 
+/** Creates the first account as a super admin. It needs the setup token from a setup link, which it removes. */
 const createInitialAdmin: ServiceFn<
 	[
 		{
@@ -16,11 +21,14 @@ const createInitialAdmin: ServiceFn<
 			firstName?: string;
 			lastName?: string;
 			password: string;
+			/** The token from a setup link. See `authServices.setup.createLink`. */
+			token: string;
 		},
 	],
 	number
 > = async (context, data) => {
 	const Users = new UsersRepository(context.db);
+	const Options = new OptionsRepository(context.db);
 	const email = normalizeEmailInput(data.email);
 
 	const userCountRes = await Users.count({ where: [] });
@@ -36,6 +44,9 @@ const createInitialAdmin: ServiceFn<
 			data: undefined,
 		};
 	}
+
+	const tokenRes = await validateSetupToken(context, { token: data.token });
+	if (tokenRes.error) return tokenRes;
 
 	const passwordRulesRes = await checkPasswordRules(context, {
 		password: data.password,
@@ -65,6 +76,30 @@ const createInitialAdmin: ServiceFn<
 		validation: { enabled: true },
 	});
 	if (newUserRes.error) return newUserRes;
+
+	//* a request that used the same link at the same time finds the token gone here and rolls back
+	const deleteTokenRes = await Options.deleteSingle({
+		where: [
+			{
+				key: "name",
+				operator: "=",
+				value: "setup_token",
+			},
+		],
+		returning: ["name"],
+	});
+	if (deleteTokenRes.error) return deleteTokenRes;
+
+	if (deleteTokenRes.data === undefined) {
+		return {
+			error: {
+				type: "authorization",
+				status: 401,
+				message: copy("server:core.setup.token.invalid.message"),
+			},
+			data: undefined,
+		};
+	}
 
 	return {
 		error: undefined,

@@ -1,6 +1,7 @@
 import type { RuntimeTaskClient } from "../../vite/create-task-client.js";
 import cliLogger from "../logger.js";
 import confirmCommand from "../services/confirm-command.js";
+import logSetupLink from "../services/log-setup-link.js";
 import runTaskCommand from "../services/run-task-command.js";
 import type { TaskServerOptions } from "../services/start-task-server.js";
 
@@ -106,3 +107,22 @@ export const usersSuperAdminCommand = (
 			return undefined;
 		},
 	});
+
+/** Prints a new link for creating the first account, which replaces any earlier one. With `--remote` it works on a deployed site. */
+export const usersSetupLinkCommand = (options?: TaskServerOptions) =>
+	runTaskCommand(
+		"Setup link failed",
+		async (run) => {
+			const link = await run("users:setup-link", {});
+			if (!link) {
+				cliLogger.error(
+					"An account already exists, so there's nothing to set up. Log in instead, or recover access with `lucidcms users:reset-password` or `lucidcms users:super-admin`.",
+				);
+				return 1;
+			}
+
+			logSetupLink(link, { spaceAfter: true });
+			return 0;
+		},
+		options,
+	);

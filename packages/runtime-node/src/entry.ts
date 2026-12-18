@@ -1,6 +1,7 @@
 import { serve } from "@hono/node-server";
 import {
 	createLucidHost,
+	createSetupLink,
 	handleHostRequest,
 	logger,
 } from "@lucidcms/core/runtime";
@@ -72,18 +73,45 @@ export const startServer = async (build: LucidBuild) => {
 			jobScheduler.start();
 		}
 
+		/** Prints a setup link to the console only while no account exists, keeping one that hasn't expired. */
+		const printSetupLink = async () => {
+			// Content deployments don't serve the admin, so their link would lead nowhere.
+			if (host.config.role === "content") return;
+
+			try {
+				const setup = await createSetupLink(host, { env });
+				if (setup.status === "created") {
+					console.log(
+						`No account exists yet. Create the first one with this link, which expires in ${setup.expiresInHours} hours:\n${setup.link}`,
+					);
+				} else if (setup.status === "kept") {
+					console.log(
+						"No account exists yet. A setup link was already created. For a new one, run `lucidcms users:setup-link`.",
+					);
+				}
+			} catch (error) {
+				logger.warn({
+					error,
+					event: "runtime-node.setup-link.failed",
+					message: "Couldn't create a setup link",
+					scope: "runtime-node",
+				});
+			}
+		};
+
 		server.on("listening", () => {
 			const address = server.address();
 			if (!address || typeof address === "string") {
 				console.log(address);
-				return;
+			} else {
+				console.log(
+					address.address === "::"
+						? `http://localhost:${address.port}`
+						: `http://${address.address}:${address.port}`,
+				);
 			}
 
-			console.log(
-				address.address === "::"
-					? `http://localhost:${address.port}`
-					: `http://${address.address}:${address.port}`,
-			);
+			void printSetupLink();
 		});
 		server.on("close", () => {
 			void destroyRuntime();

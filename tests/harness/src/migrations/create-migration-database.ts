@@ -54,6 +54,30 @@ const createMigrationDatabase = (options: {
 		}
 	};
 
+	const serve: MigrationDatabase["serve"] = async (step, use) => {
+		const host = await startHost({
+			configPath: context.setup.configPath,
+			databaseUrl: url,
+			env: {
+				HARNESS_UPLOADS: uploads,
+				...(step ? { HARNESS_SCHEMA_STEP: step } : {}),
+			},
+		});
+		try {
+			return await use({
+				url: HOST_URL,
+				setupLink: host.setupLink,
+				session: () =>
+					createSession({
+						url: host.url,
+						transport: (request) => fetch(request),
+					}),
+			});
+		} finally {
+			await host.stop();
+		}
+	};
+
 	return {
 		url,
 		uploads,
@@ -65,29 +89,14 @@ const createMigrationDatabase = (options: {
 				log: path.join(context.paths.work, `${name}-${++commands}.log`),
 				running: options.running,
 			}),
-		cms: async (step, use) => {
-			const host = await startHost({
-				configPath: context.setup.configPath,
-				databaseUrl: url,
-				env: {
-					HARNESS_UPLOADS: uploads,
-					...(step ? { HARNESS_SCHEMA_STEP: step } : {}),
-				},
-			});
-			try {
-				const session = () =>
-					createSession({
-						url: host.url,
-						transport: (request) => fetch(request),
-					});
-				const admin = session();
-				await ensureAdmin(admin);
+		cms: (step, use) =>
+			serve(step, async (server) => {
+				const admin = server.session();
+				await ensureAdmin(admin, async () => server.setupLink);
 				await login(admin, ADMIN);
-				return await use(admin, { url: HOST_URL, session });
-			} finally {
-				await host.stop();
-			}
-		},
+				return use(admin, { url: server.url, session: server.session });
+			}),
+		serve,
 		schema: async () => {
 			const tables = await connect((kysely, adapter) =>
 				adapter.inferSchema(kysely),

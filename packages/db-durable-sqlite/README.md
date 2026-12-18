@@ -43,6 +43,17 @@ Both `db: durableSqlite` and `db: durableSqlite()` use the defaults.
 
 For a separate content Worker, use `durableSqlite({ worker: "my-cms" })` with the primary Worker's name and the same object name. Reserve that object for Lucid. A database reset clears its entire storage. Set the Cloudflare runtime's [`primaryWorker`](../runtime-cloudflare/README.md#job-scheduler) to the same name too, so the content Worker's writes wake the primary Worker's job scheduler.
 
+To set the options per environment, pass a callback that reads them from Lucid's resolved env:
+
+```typescript
+db: durableSqlite((env) => ({
+  locationHint: env.LUCID_DB_LOCATION_HINT,
+  jurisdiction: env.LUCID_DB_JURISDICTION,
+})),
+```
+
+The build reads `binding` and `worker` from the build's environment, because Lucid writes them into the Worker's configuration. Code that runs on your machine against the deployed database, such as plugin commands with `--remote` and `lucidcms dev --remote`, reads `name` and `jurisdiction` from your local environment. Keep them the same as the deployed values, or the command reaches a different, empty database.
+
 ## Location
 
 Cloudflare creates the database near the first request that uses it, and it stays there. Set `locationHint` to choose the region of a new database instead. It has no effect on an existing one.

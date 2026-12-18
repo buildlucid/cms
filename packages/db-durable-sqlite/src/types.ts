@@ -1,3 +1,4 @@
+import type { DatabaseAdapterOptionsFactory } from "@lucidcms/core/types";
 import type { LucidSqlite } from "./worker.js";
 
 /** Selects one SQLite database in a Durable Object namespace. */
@@ -17,6 +18,10 @@ export type DurableSqliteAdapterOptions = {
 	 */
 	jurisdiction?: DurableObjectJurisdiction;
 };
+
+/** Resolves the options from parsed environment values, once for the build and again for each connection. */
+export type DurableSqliteAdapterOptionsFactory =
+	DatabaseAdapterOptionsFactory<DurableSqliteAdapterOptions>;
 
 /** Where the database object lives, which every route to it applies. */
 export type DurableSqlitePlacement = Pick<

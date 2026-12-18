@@ -25,6 +25,7 @@ import DurableSqliteConnection from "./lib/connection.js";
 import { DurableSqliteDialect } from "./lib/kysely-durable-sqlite.js";
 import type {
 	DurableSqliteAdapterOptions,
+	DurableSqliteAdapterOptionsFactory,
 	DurableSqliteDatabase,
 } from "./types.js";
 import createDurableSqliteAdapter from "./utils/create-adapter.js";
@@ -34,7 +35,9 @@ import textMatch from "./utils/text-match.js";
 
 /** SQLite in a Cloudflare Durable Object, accessed through Kysely over RPC. */
 export class DurableSqliteAdapter extends DatabaseAdapter {
-	readonly #options: DurableSqliteAdapterOptions;
+	readonly #options:
+		| DurableSqliteAdapterOptions
+		| DurableSqliteAdapterOptionsFactory;
 
 	readonly limits: DatabaseLimits = {
 		maxQueryParameters: MAX_QUERY_PARAMETERS,
@@ -45,7 +48,11 @@ export class DurableSqliteAdapter extends DatabaseAdapter {
 		version: packageJson.version,
 	};
 
-	constructor(options: DurableSqliteAdapterOptions = {}) {
+	constructor(
+		options:
+			| DurableSqliteAdapterOptions
+			| DurableSqliteAdapterOptionsFactory = {},
+	) {
 		super(ADAPTER_KEY);
 		this.#options = options;
 	}
@@ -91,14 +98,16 @@ export class DurableSqliteAdapter extends DatabaseAdapter {
 		};
 	}
 
-	/** Opens a client for the named object and releases its RPC handle on shutdown. */
+	/** Opens a client for the named object, with options resolved from this invocation's env, and releases its RPC handle on shutdown. */
 	async connect(env: EnvironmentVariables = {}): Promise<DatabaseConnection> {
 		const {
 			binding = DEFAULT_BINDING,
 			name = DEFAULT_DATABASE,
 			locationHint,
 			jurisdiction,
-		} = this.#options;
+		} = typeof this.#options === "function"
+			? await this.#options(env)
+			: this.#options;
 		const database = await getDatabase(env, binding, name, {
 			locationHint,
 			jurisdiction,
@@ -197,7 +206,7 @@ export class DurableSqliteAdapter extends DatabaseAdapter {
 	}
 }
 
-/** Binds a SQLite-backed Durable Object in the current Worker or a named Worker. */
+/** Binds a SQLite-backed Durable Object in the current Worker or a named Worker. Pass options or an environment callback. */
 export const durableSqlite = createDatabaseAdapterCreator(
 	createDurableSqliteAdapter,
 	createDurableSqliteAdapter(),

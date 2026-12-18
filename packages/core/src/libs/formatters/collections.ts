@@ -39,7 +39,6 @@ const conditionFields = (expression: ConditionExpression): string[] =>
 const formatMultiple = (props: {
 	collections: CollectionDefinition[];
 	allCollections: CollectionDefinition[];
-	queueSupportsDelayedDelivery?: boolean;
 	adminTranslations?: Record<string, string>;
 	localization: LocalizationConfig;
 	include?: {
@@ -62,7 +61,6 @@ const formatMultiple = (props: {
 		formatSingle({
 			collection: c,
 			documentTargetCollectionKeys,
-			queueSupportsDelayedDelivery: props.queueSupportsDelayedDelivery,
 			adminTranslations: props.adminTranslations,
 			localization: props.localization,
 			include: props.include,
@@ -76,7 +74,6 @@ const formatSingle = (props: {
 	collection: CollectionDefinition;
 	allCollections?: CollectionDefinition[];
 	documentTargetCollectionKeys?: Set<string>;
-	queueSupportsDelayedDelivery?: boolean;
 	adminTranslations?: Record<string, string>;
 	localization: LocalizationConfig;
 	migrationStatus?: MigrationStatus;
@@ -159,9 +156,7 @@ const formatSingle = (props: {
 		transfer: collectionData.transfer,
 		preview: collectionData.preview,
 		capabilities: {
-			scheduling:
-				collectionData.publishing.scheduling === true &&
-				props.queueSupportsDelayedDelivery === true,
+			scheduling: collectionData.publishing.scheduling === true,
 			preview: collectionData.preview !== null,
 		},
 		permissions: resolvedPermissions,

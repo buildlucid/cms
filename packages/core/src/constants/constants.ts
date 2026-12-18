@@ -573,11 +573,15 @@ export default Object.freeze({
 		inputNotifyDelayMs: 120_000,
 		/** Builder response timeout, checked each agent tick before reporting the screen as closed. */
 		screenCallTimeoutMs: 30_000,
+		/** How old pending agent usage must be before the agent tick asks Lucid to settle it. */
+		usageReconcileDelayMs: 120_000,
 		subagents: {
 			/** The most sub-agents one chat can have working at once. */
 			activeLimit: 4,
 			/** The longest sub-agent reply passed back to its parent, in characters. Longer replies are read with lucid_subagents_read. */
 			replyChars: 8_000,
+			/** How long after a sub-agent finishes the agent tick checks its parent's wait once more, in case resuming the parent straight away failed. */
+			waitRecheckMs: 60_000,
 		},
 		batchSize: 50,
 		modelCatalogTtlSeconds: 300,

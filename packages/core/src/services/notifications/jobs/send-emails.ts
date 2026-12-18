@@ -1,9 +1,11 @@
 import z from "zod";
 import constants from "../../../constants/constants.js";
+import formatter from "../../../libs/formatters/index.js";
 import defineJob from "../../../libs/jobs/define-job.js";
 import type { JobService } from "../../../libs/jobs/types.js";
 import { NotificationRecipientsRepository } from "../../../libs/repositories/index.js";
 import { LucidError } from "../../../utils/errors/index.js";
+import type { ServiceContext } from "../../../utils/services/types.js";
 import emailNotification from "../helpers/email-notification.js";
 
 const input = z
@@ -55,6 +57,17 @@ const sendNotificationEmails: JobService<z.infer<typeof input>> = async ({
 	return { error: undefined, data: undefined };
 };
 
+/** When the next delayed email falls due, or `null` when none waits. */
+const nextEmailDueAt = async (context: ServiceContext) => {
+	const Recipients = new NotificationRecipientsRepository(context.db);
+
+	const nextRes = await Recipients.selectNextEmailDueAt();
+	if (nextRes.error) throw new LucidError(nextRes.error);
+
+	const dueAt = nextRes.data?.email_due_at;
+	return dueAt ? new Date(formatter.formatDate(dueAt)) : null;
+};
+
 export const sendNotificationEmailsJob = defineJob({
 	key: constants.notifications.emailJob.key,
 	version: constants.notifications.emailJob.version,
@@ -68,13 +81,10 @@ export const sendNotificationEmailsJob = defineJob({
 			input: null,
 			//* only stores a job in minutes with an email to send
 			when: async ({ context }) => {
-				const Recipients = new NotificationRecipientsRepository(context.db);
-				const due = await Recipients.hasDueEmails({
-					before: new Date().toISOString(),
-				});
-				if (due.error) throw new LucidError(due.error);
-				return due.data;
+				const dueAt = await nextEmailDueAt(context);
+				return dueAt !== null && dueAt.getTime() <= Date.now();
 			},
+			nextWorkAt: ({ context }) => nextEmailDueAt(context),
 		},
 	],
 	handler: async (args) => {

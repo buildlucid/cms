@@ -46,7 +46,10 @@ const resolveIdempotencyKey = (
 	return { error: undefined, data: key };
 };
 
-/** Checks a requested run time against the delay the queue adapter supports. */
+/**
+ * Checks a requested run time against the delay the queue adapter supports. Adapters without
+ * delayed delivery take any delay, as a scheduler tick sends the job once it is due.
+ */
 const resolveAvailableAt = (
 	context: ServiceContext,
 	props: { runAt: Date; now: Date },
@@ -61,18 +64,7 @@ const resolveAvailableAt = (
 	const delayMs = Math.max(0, props.runAt.getTime() - props.now.getTime());
 	const support = context.queue.support;
 
-	if (delayMs > 0 && !support.delayedDelivery) {
-		return {
-			error: {
-				message: copy("server:core.jobs.scheduling.not.supported", {
-					data: { adapter: context.queue.key },
-				}),
-			},
-			data: undefined,
-		};
-	}
 	if (
-		delayMs > 0 &&
 		support.delayedDelivery &&
 		support.maxDelayMs !== null &&
 		delayMs > support.maxDelayMs

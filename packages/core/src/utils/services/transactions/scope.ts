@@ -1,5 +1,6 @@
 import constants from "../../../constants/constants.js";
 import QueryGuardPlugin from "../../../libs/db/client/query/guard-plugin.js";
+import QueryWritePlugin from "../../../libs/db/client/query/write-plugin.js";
 import logger from "../../../libs/logger/index.js";
 import type { ServiceContext } from "../types.js";
 
@@ -57,6 +58,23 @@ export class TransactionScope {
 				}
 			}
 			this.parent.child = this;
+		} else {
+			//* The root holds back the client's write listener until it commits, or may have
+			//* committed, so the listener never hears about writes a rollback undoes
+			const writes = db.findPlugin(QueryWritePlugin);
+			if (writes) {
+				let wrote = false;
+				this.connection = db.withoutPlugin(writes).withPlugin(
+					new QueryWritePlugin(() => {
+						wrote = true;
+					}),
+				);
+				const notify = async () => {
+					if (wrote) writes.onWrite();
+				};
+				this.callbacks.committed.push(notify);
+				this.callbacks.unknown.push(notify);
+			}
 		}
 		//* Only the innermost scope can issue queries on the shared connection.
 		const guarded = this.connection.withPlugin(

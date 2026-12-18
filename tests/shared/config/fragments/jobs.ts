@@ -132,7 +132,14 @@ export const HARNESS_JOB_ROUTES = {
 	cancel: "/api/v1/harness/jobs/cancel",
 	deliver: "/api/v1/harness/jobs/deliver",
 	tick: "/api/v1/harness/scheduler/tick",
+	nextRun: "/api/v1/harness/scheduler/next-run",
 } as const;
+
+/** What the next run route answers: the scheduler's next run time and each schedule hint's own answer. */
+export type NextRunReport = {
+	nextRunAt: string | null;
+	hints: { key: string; workAt: string | null; error: string | null }[];
+};
 
 /** Waits for `ms`, or until `signal` aborts. Returns whether it was aborted. */
 const hang = (signal: AbortSignal, ms: number) =>
@@ -494,6 +501,58 @@ export const harnessJobs = (
 					throw new LucidError(result.error);
 				}
 				return hono.json(formatApiResponse(hono, { data: null }));
+			},
+		}),
+		defineRoute({
+			method: "post",
+			path: HARNESS_JOB_ROUTES.nextRun,
+			schema: {
+				body: z.object({ scheduledAt: z.iso.datetime().optional() }),
+				query: undefined,
+				params: undefined,
+				response: undefined,
+			},
+			middleware: guarded,
+			docs: docs("Read when the job scheduler next has work"),
+			handler: async ({ hono, context, toolkit, input }) => {
+				const after = input.body.scheduledAt ?? new Date().toISOString();
+				const nextRun = await setupJobScheduler().getNextRunAt(context, {
+					scheduledAt: new Date(after),
+				});
+				if (nextRun.error) {
+					throw new LucidError(nextRun.error);
+				}
+
+				//* the scheduler only logs a hint that throws, so each one is asked here too
+				const hints: NextRunReport["hints"] = [];
+				for (const job of context.config.jobs) {
+					for (const schedule of job.schedules) {
+						if (!schedule.nextWorkAt) continue;
+
+						const key = `${job.key}/${schedule.key}`;
+						try {
+							const workAt = await schedule.nextWorkAt({
+								context,
+								toolkit,
+								after,
+							});
+							hints.push({
+								key,
+								workAt: workAt?.toISOString() ?? null,
+								error: null,
+							});
+						} catch (error) {
+							hints.push({
+								key,
+								workAt: null,
+								error: error instanceof Error ? error.message : String(error),
+							});
+						}
+					}
+				}
+
+				const report: NextRunReport = { nextRunAt: nextRun.data, hints };
+				return hono.json(formatApiResponse(hono, { data: report }));
 			},
 		}),
 	];

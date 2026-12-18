@@ -200,8 +200,7 @@ const collectionResponseSchema = z.object({
 		}),
 	capabilities: z.object({
 		scheduling: z.boolean().meta({
-			description:
-				"Whether this collection can create scheduled requests in the current runtime",
+			description: "Whether this collection can create scheduled requests",
 			example: false,
 		}),
 		preview: z.boolean().meta({

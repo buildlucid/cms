@@ -419,6 +419,22 @@ export default class RequestsRepository extends StaticRepository<"lucid_requests
 		return exec.response;
 	}
 
+	/** Returns the earliest time an approved, scheduled request still waits to be queued. */
+	async selectNextUnqueuedSchedule() {
+		const query = this.db
+			.selectFrom("lucid_requests")
+			.select((eb) => eb.fn.min("scheduled_at").as("scheduled_at"))
+			.where("status", "=", "open")
+			.where("execution_job_id", "is", null)
+			.where("scheduled_at", "is not", null)
+			.where("failure", "is", null)
+			.whereRef("approved_revision", "=", "revision");
+
+		const exec = await this.executeQuery(() => query.executeTakeFirst(), {
+			method: "selectNextUnqueuedSchedule",
+		});
+		return exec.response;
+	}
 	/** Counts open requests for each request type. Types without open requests are left out. */
 	async selectOverview<V extends boolean = false>(
 		props: QueryProps<V, { access: RequestAccess }>,

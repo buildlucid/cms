@@ -66,6 +66,20 @@ export default class DeployRunsRepository extends StaticRepository<"lucid_deploy
 		return exec.response;
 	}
 
+	/** Runs still queued, starting or running, for the deploy tick's next work time. */
+	async selectUnfinished() {
+		const query = this.db
+			.selectFrom("lucid_deploy_runs")
+			.select(["deploy_key", "status", "external_id", "expires_at"])
+			.where("status", "in", ["queued", "starting", "running"]);
+
+		const exec = await this.executeQuery(() => query.execute(), {
+			method: "selectUnfinished",
+		});
+
+		return exec.response;
+	}
+
 	/** A later run of the deploy that reached its host, which then owns the deploy's failure notification. */
 	async selectNewerReached(props: { deployKey: string; id: number }) {
 		const query = this.db

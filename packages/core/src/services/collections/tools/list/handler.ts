@@ -20,7 +20,6 @@ const listCollections: ServiceFn<
 		.formatMultiple({
 			collections: readable,
 			allCollections: readable,
-			queueSupportsDelayedDelivery: context.queue.support.delayedDelivery,
 			adminTranslations: context.translate.adminBundle(),
 			localization: context.config.localization,
 		})

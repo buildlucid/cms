@@ -149,6 +149,21 @@ export type SharedCachePurgeParams = {
 	tags: string[];
 };
 
+/**
+ * A runtime scheduler that sleeps between ticks instead of ticking every minute. After each tick it
+ * reads `setupJobScheduler().getNextRunAt` to decide when to wake, and Lucid wakes it sooner when a
+ * write may have created timed work.
+ */
+export type RuntimeScheduler = {
+	/**
+	 * Called after a database write commits, or straight after a write outside a transaction, so
+	 * the runtime runs a tick and reads the next run time again. It may be called many times, so
+	 * the runtime throttles. A scheduler tick's own writes don't call it, while runtime tasks'
+	 * writes do, like any other. Lucid doesn't wait for it and logs a throw or rejection.
+	 */
+	wake: (context: ServiceContext) => void | Promise<void>;
+};
+
 export type AdapterRuntimeContext = {
 	/** The runtime key of the adapter */
 	runtime: string;
@@ -167,6 +182,11 @@ export type AdapterRuntimeContext = {
 	fetchPublic?: PublicFetch;
 	/** The runtime's own cache in front of Lucid, beside any CDN. Omit when there is none, and responses keep their own headers. */
 	sharedCache?: SharedCache;
+	/**
+	 * A scheduler that sleeps until its next run time. Omit it when the runtime ticks every minute, so
+	 * writes cost nothing extra, and in a process whose writes shouldn't wake it.
+	 */
+	scheduler?: RuntimeScheduler;
 	/** The support information for the runtime adapter */
 	support?: RuntimeSupport;
 	/** Path to an emitted `lucid:build` module relative to the build output, or null, for loading the project in another thread. */

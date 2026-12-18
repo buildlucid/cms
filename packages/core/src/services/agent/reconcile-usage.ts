@@ -1,3 +1,4 @@
+import constants from "../../constants/constants.js";
 import getAgentRequest from "../../libs/lucid-remote/services/get-agent-request/index.js";
 import { AiGenerationsRepository } from "../../libs/repositories/index.js";
 import type { ServiceFn } from "../../utils/services/types.js";
@@ -8,7 +9,6 @@ import storeFailedUsage from "./helpers/store-failed-usage.js";
 import storeUsage from "./helpers/store-usage.js";
 
 const batchSize = 50;
-const minimumAgeMs = 2 * 60_000;
 const missingRequestAgeMs = 20 * 60_000;
 
 /**
@@ -35,7 +35,9 @@ const reconcileUsage: ServiceFn<
 		connectionId: token.data.lucidRemoteConnectionId,
 		before: input?.requestId
 			? undefined
-			: new Date(Date.now() - minimumAgeMs).toISOString(),
+			: new Date(
+					Date.now() - constants.agent.usageReconcileDelayMs,
+				).toISOString(),
 		requestId: input?.requestId,
 		limit: input?.requestId ? 1 : batchSize,
 	});

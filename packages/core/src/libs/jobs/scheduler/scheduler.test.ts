@@ -424,6 +424,59 @@ describe("job schedules", () => {
 	});
 });
 
+describe("the scheduler's next run time", () => {
+	test("follows each schedule's next work hint and skips paused schedules", async () => {
+		let hint: () => Date | null = () => null;
+		const job = defineJob({
+			key: "test:hinted",
+			version: 1,
+			input: z.object({}),
+			schedules: [
+				{ key: "hourly", cron: "0 * * * *", input: {} },
+				{
+					key: "every-minute",
+					cron: "* * * * *",
+					input: {},
+					nextWorkAt: () => hint(),
+				},
+			],
+			handler: async () => {},
+		});
+		const context = await createContext({ jobs: [job] });
+		const scheduledAt = new Date("2026-08-30T09:15:00.000Z");
+		const nextRunAt = async (nextWork: () => Date | null) => {
+			hint = nextWork;
+			const next = await setupJobScheduler().getNextRunAt(context, {
+				scheduledAt,
+			});
+			expect(next.error).toBeUndefined();
+			return next.data;
+		};
+
+		//* later work wakes at the first occurrence from then, earlier work at the next occurrence
+		expect(await nextRunAt(() => new Date("2026-08-30T09:40:30.000Z"))).toBe(
+			"2026-08-30T09:41:00.000Z",
+		);
+		expect(await nextRunAt(() => new Date("2026-08-30T09:00:00.000Z"))).toBe(
+			"2026-08-30T09:16:00.000Z",
+		);
+		//* no work leaves the hourly schedule, and a hint that throws counts as none given
+		expect(await nextRunAt(() => null)).toBe("2026-08-30T10:00:00.000Z");
+		expect(
+			await nextRunAt(() => {
+				throw new Error("Nothing to read.");
+			}),
+		).toBe("2026-08-30T09:16:00.000Z");
+
+		const paused = await setScheduleState(context, {
+			scheduleKey: "test:hinted/hourly",
+			state: "paused",
+		});
+		expect(paused.error).toBeUndefined();
+		expect(await nextRunAt(() => null)).toBeNull();
+	});
+});
+
 describe("resolveRegisteredJobSchedule", () => {
 	const job = defineJob({
 		key: "test:generate-report",

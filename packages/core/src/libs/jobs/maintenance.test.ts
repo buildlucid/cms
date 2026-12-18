@@ -13,10 +13,15 @@ import {
 	createTestQueueAdapter,
 } from "../../utils/test-helpers/create-jobs-context.js";
 import getTestConfig from "../../utils/test-helpers/get-test-config.js";
+import inlineQueueAdapter from "../queue/adapters/inline.js";
 import defineJob from "./define-job.js";
 import { flushPendingJobs } from "./dispatch.js";
 import { enqueueJob } from "./enqueue.js";
-import { maintainJobQueue, recoverExpiredJobs } from "./maintenance.js";
+import {
+	getNextMaintenanceAt,
+	maintainJobQueue,
+	recoverExpiredJobs,
+} from "./maintenance.js";
 
 const testConfig = getTestConfig();
 
@@ -172,5 +177,87 @@ describe("resending lost dispatches", () => {
 		//* once sent again, it waits as long again before another resend
 		await maintainJobQueue(context);
 		expect(publish).toHaveBeenCalledOnce();
+	});
+});
+
+describe("finding the next maintenance time", () => {
+	const job = defineJob({
+		key: "test:maintenance-time",
+		version: 1,
+		input: z.object({ value: z.number() }),
+		handler: async () => {},
+	});
+
+	test("wakes when a sent job may be lost, a lease expires or a dispatch is ready", async () => {
+		const context = await createJobsContext(testConfig, {
+			jobs: [job],
+			adapter: createTestQueueAdapter(async () => undefined, "test-push"),
+		});
+		const nextAt = async () => {
+			const next = await getNextMaintenanceAt(context);
+			expect(next.error).toBeUndefined();
+			return next.data?.toISOString() ?? null;
+		};
+		const enqueue = async (value: number) => {
+			const enqueued = await enqueueJob(context, { job, payload: { value } });
+			if (enqueued.error) throw new Error("Failed to enqueue the test job");
+			return enqueued.data.jobId;
+		};
+		expect(await nextAt()).toBeNull();
+
+		const sentAt = new Date(Date.now() - 60_000);
+		await context.db.kysely
+			.updateTable("lucid_jobs")
+			.set({
+				available_at: sentAt.toISOString(),
+				dispatched_at: sentAt.toISOString(),
+			})
+			.where("job_id", "=", await enqueue(1))
+			.execute();
+		expect(await nextAt()).toBe(
+			new Date(sentAt.getTime() + 10 * 60_000).toISOString(),
+		);
+
+		const leaseEndsAt = new Date(Date.now() + 30_000);
+		await context.db.kysely
+			.updateTable("lucid_jobs")
+			.set({ status: "running", lease_expires_at: leaseEndsAt.toISOString() })
+			.where("job_id", "=", await enqueue(2))
+			.execute();
+		expect(await nextAt()).toBe(leaseEndsAt.toISOString());
+
+		const retryAt = new Date(Date.now() + 10_000);
+		await context.db.kysely
+			.updateTable("lucid_jobs")
+			.set({
+				dispatch_status: "pending",
+				next_dispatch_at: retryAt.toISOString(),
+			})
+			.where("job_id", "=", await enqueue(3))
+			.execute();
+		expect(await nextAt()).toBe(retryAt.toISOString());
+	});
+
+	test("holds a delayed job on a queue without delayed delivery until it is due", async () => {
+		const context = await createJobsContext(testConfig, {
+			jobs: [job],
+			adapter: inlineQueueAdapter(),
+		});
+		const runAt = new Date(Date.now() + 5 * 60_000);
+
+		const enqueued = await enqueueJob(context, {
+			job,
+			payload: { value: 1 },
+			options: { runAt },
+		});
+		expect(enqueued.error).toBeUndefined();
+
+		const stored = await context.db.kysely
+			.selectFrom("lucid_jobs")
+			.select(["status", "dispatch_status"])
+			.executeTakeFirstOrThrow();
+		expect(stored).toEqual({ status: "queued", dispatch_status: "pending" });
+		const next = await getNextMaintenanceAt(context);
+		expect(next.data?.toISOString()).toBe(runAt.toISOString());
 	});
 });

@@ -1,12 +1,14 @@
 import { copy, defineJob, LucidError } from "@lucidcms/core";
 import z from "zod";
+import getNextReconcileAt from "../services/get-next-reconcile-at.js";
 import syncIndex from "../services/sync-index.js";
 import type { ResolvedOptions } from "../types.js";
 import type { SyncJob } from "./types.js";
 
 /**
- * Reconciles indexes every minute. Pending retries block later occurrences, enforcing the retry
- * backoff.
+ * Reconciles indexes every minute, while a runtime that sleeps between ticks wakes for an index
+ * only when its schedule's hint says it has work. Pending retries block later occurrences,
+ * enforcing the retry backoff.
  */
 const createReconcileJob = (options: ResolvedOptions, sync: SyncJob) =>
 	defineJob({
@@ -26,6 +28,15 @@ const createReconcileJob = (options: ResolvedOptions, sync: SyncJob) =>
 			input: { index: index.key },
 			overlap: "skip",
 			missed: "run-once",
+			nextWorkAt: async ({ context, after }) => {
+				const next = await getNextReconcileAt(context, {
+					options,
+					index,
+					after,
+				});
+				if (next.error) throw new LucidError(next.error);
+				return next.data;
+			},
 		})),
 		handler: async ({ context, input, execution, toolkit }) => {
 			const index = options.indexes.find((index) => index.key === input.index);

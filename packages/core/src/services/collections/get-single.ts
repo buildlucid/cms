@@ -63,7 +63,6 @@ const getSingle: ServiceFn<
 			data: collectionsFormatter.formatSingle({
 				collection: collectionRes.data,
 				allCollections: collectionsRes.data,
-				queueSupportsDelayedDelivery: context.queue.support.delayedDelivery,
 				adminTranslations,
 				localization: context.config.localization,
 				include: {
@@ -89,7 +88,6 @@ const getSingle: ServiceFn<
 		data: collectionsFormatter.formatSingle({
 			collection: collectionRes.data,
 			allCollections: collectionsRes.data,
-			queueSupportsDelayedDelivery: context.queue.support.delayedDelivery,
 			adminTranslations,
 			localization: context.config.localization,
 			migrationStatus: migrationStatus.data,

@@ -1,6 +1,7 @@
 import createLucidDatabase from "../../libs/db/create-lucid-database.js";
 import { passthroughEmailAdapterInstance } from "../../libs/email/adapters/passthrough.js";
 import { createTranslator } from "../../libs/i18n/index.js";
+import { trackSchedulerWrites } from "../../libs/jobs/scheduler/wake.js";
 import passthroughKvAdapter from "../../libs/kv/adapters/passthrough.js";
 import passthroughMediaDeliveryAdapter from "../../libs/media-delivery/adapters/passthrough.js";
 import combineMediaDelivery from "../../libs/media-delivery/combine-delivery.js";
@@ -10,13 +11,14 @@ import type { CreateServiceContextOptions, ServiceContext } from "./types.js";
 /**
  * Internal helper for building service contexts outside the HTTP request pipeline.
  * HTTP service contexts resolve request metadata and locale from the Hono context.
+ * With a runtime scheduler, the context's writes wake it.
  */
 const createServiceContext = (
 	options: CreateServiceContextOptions,
 ): ServiceContext => {
 	const locale = options.config.translations.defaultLocale;
 
-	return {
+	const context: ServiceContext = {
 		db:
 			options.db ??
 			createLucidDatabase({
@@ -53,6 +55,12 @@ const createServiceContext = (
 			locale,
 		},
 	};
+	context.db = trackSchedulerWrites(context.db, {
+		runtimeContext: options.runtimeContext,
+		getContext: () => context,
+	});
+
+	return context;
 };
 
 export default createServiceContext;

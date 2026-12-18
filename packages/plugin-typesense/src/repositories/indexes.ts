@@ -40,6 +40,18 @@ export default class IndexesRepository {
 			)
 			.first({ required: true });
 	}
+	/** Like `get`, for an index that may not have synced yet. */
+	async find(indexKey: string): ServiceResponse<IndexState | undefined> {
+		return this.database
+			.query("typesense.index.find", (db) =>
+				db
+					.$extendTables<PluginTables>()
+					.selectFrom("plugin_typesense_indexes")
+					.selectAll()
+					.where("index_key", "=", indexKey),
+			)
+			.first();
+	}
 	/** A conditional write gives one worker ownership across supported databases. */
 	async claim(data: {
 		indexKey: string;

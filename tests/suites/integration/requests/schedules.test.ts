@@ -83,9 +83,8 @@ const jobOf = async (admin: Session, requestId: number) => {
 };
 
 describe("scheduled requests", () => {
+	//* each request's job waits until its time, in the queue or for a scheduler tick
 	requires(`collection:${REVIEWED_STORY_KEY}`);
-	//* the queue holds each request's job until its time
-	requires("queue.delayedDelivery");
 
 	test(
 		"completes approved requests at their time, and never ones closed or changed since they were approved",

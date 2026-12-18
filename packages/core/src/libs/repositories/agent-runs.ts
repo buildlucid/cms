@@ -369,6 +369,208 @@ export default class AgentRunsRepository extends StaticRepository<"lucid_agent_r
 		};
 	}
 	/**
+	 * Returns the earliest times the agent tick's timed steps count from: running leases, interrupted
+	 * and queued runs, waits not yet notified (screen calls apart), due routines, content changes of
+	 * idle routines and of any routine, and agent usage on the current connection. Also returns when
+	 * the latest sub-agent of a run waiting on its sub-agents finished.
+	 * @remarks The caller adds each step's delay. `connected` tells whether the connection is set up.
+	 */
+	async selectNextTickWork() {
+		const query = this.db
+			.selectFrom("lucid_agent_runs")
+			.select((eb) => {
+				const unnotified = eb.and([
+					eb("status", "=", "waiting"),
+					eb("waiting_for", "=", "person"),
+					eb("user_id", "is not", null),
+					eb("input_notified_at", "is", null),
+				]);
+				const widgetKey = eb
+					.ref("checkpoint", "->>")
+					.key("pending")
+					.key("widget")
+					.key("key");
+				const screenKey = constants.agent.widgets.screen;
+				const connection = eb
+					.selectFrom("lucid_remote_connections")
+					.select("lucid_remote_connections.id")
+					.where("lucid_remote_connections.status", "=", "connected");
+				//* each idle routine's changes settle when its latest arrives, or wait from its first
+				const changes = eb
+					.selectFrom("lucid_agent_routine_pending")
+					.innerJoin(
+						"lucid_agent_routines",
+						"lucid_agent_routines.id",
+						"lucid_agent_routine_pending.routine_id",
+					)
+					.select((eb) => [
+						eb.fn.max("lucid_agent_routine_pending.last_at").as("last_at"),
+						eb.fn.min("lucid_agent_routine_pending.first_at").as("first_at"),
+					])
+					.where(
+						"lucid_agent_routines.enabled",
+						"=",
+						this.dbAdapter.getDefault("boolean", "true"),
+					)
+					.where((eb) =>
+						eb.not(
+							eb.exists(
+								eb
+									.selectFrom("lucid_agent_runs as routine_run")
+									.select("routine_run.id")
+									.whereRef(
+										"routine_run.routine_id",
+										"=",
+										"lucid_agent_routines.id",
+									)
+									.where(
+										"routine_run.status",
+										"in",
+										constants.agent.runStatuses.active,
+									),
+							),
+						),
+					)
+					.groupBy("lucid_agent_routines.id")
+					.as("changes");
+
+				return [
+					eb.fn
+						.min(
+							eb
+								.case()
+								.when("status", "=", "running")
+								.then(eb.ref("lease_expires_at"))
+								.end(),
+						)
+						.as("lease_expires_at"),
+					eb.fn
+						.min(
+							eb
+								.case()
+								.when("status", "=", "interrupted")
+								.then(eb.ref("updated_at"))
+								.end(),
+						)
+						.as("interrupted_at"),
+					eb.fn
+						.min(
+							eb
+								.case()
+								.when("status", "=", "queued")
+								.then(eb.ref("updated_at"))
+								.end(),
+						)
+						.as("queued_at"),
+					eb.fn
+						.min(
+							eb
+								.case()
+								.when(eb.and([unnotified, eb(widgetKey, "=", screenKey)]))
+								.then(eb.ref("updated_at"))
+								.end(),
+						)
+						.as("screen_waiting_at"),
+					eb.fn
+						.min(
+							eb
+								.case()
+								.when(
+									eb.and([
+										unnotified,
+										eb.or([
+											eb(widgetKey, "is", null),
+											eb(widgetKey, "!=", screenKey),
+										]),
+									]),
+								)
+								.then(eb.ref("updated_at"))
+								.end(),
+						)
+						.as("person_waiting_at"),
+					eb
+						.selectFrom("lucid_agent_routines")
+						.select((eb) =>
+							eb.fn.min("lucid_agent_routines.next_run_at").as("next_run_at"),
+						)
+						.where(
+							"lucid_agent_routines.enabled",
+							"=",
+							this.dbAdapter.getDefault("boolean", "true"),
+						)
+						.as("routine_due_at"),
+					eb
+						.selectFrom(changes)
+						.select((eb) => eb.fn.min("changes.last_at").as("last_at"))
+						.as("changes_last_at"),
+					eb
+						.selectFrom(changes)
+						.select((eb) => eb.fn.min("changes.first_at").as("first_at"))
+						.as("changes_first_at"),
+					eb
+						.selectFrom("lucid_agent_routine_pending")
+						.select((eb) =>
+							eb.fn.min("lucid_agent_routine_pending.first_at").as("first_at"),
+						)
+						.as("changes_expire_from"),
+					eb
+						.selectFrom("lucid_ai_generations")
+						.select((eb) =>
+							eb.fn.min("lucid_ai_generations.created_at").as("created_at"),
+						)
+						.where("lucid_ai_generations.status", "=", sql.lit("pending"))
+						.where("lucid_ai_generations.session_type", "=", "agent")
+						.where(
+							"lucid_ai_generations.feature_key",
+							"in",
+							constants.agent.usageFeatureKeys,
+						)
+						.where(
+							"lucid_ai_generations.feature_version",
+							"=",
+							constants.agent.usageFeatureVersion,
+						)
+						.where(
+							"lucid_ai_generations.lucid_remote_connection_id",
+							"in",
+							connection,
+						)
+						.as("usage_created_at"),
+					eb
+						.selectFrom("lucid_agent_runs as waiting_run")
+						.innerJoin(
+							"lucid_agent_conversations as subagent",
+							"subagent.parent_conversation_id",
+							"waiting_run.conversation_id",
+						)
+						.innerJoin(
+							"lucid_agent_runs as subagent_run",
+							"subagent_run.conversation_id",
+							"subagent.id",
+						)
+						.select((eb) =>
+							eb.fn.max("subagent_run.updated_at").as("updated_at"),
+						)
+						.where("waiting_run.status", "=", "waiting")
+						.where("waiting_run.waiting_for", "=", "subagents")
+						.where(
+							"subagent_run.status",
+							"in",
+							constants.agent.runStatuses.terminal,
+						)
+						.as("subagent_finished_at"),
+					eb.exists(connection).as("connected"),
+				];
+			})
+			.where("status", "in", constants.agent.runStatuses.active);
+
+		const exec = await this.executeQuery(() => query.executeTakeFirst(), {
+			method: "selectNextTickWork",
+		});
+
+		return exec.response;
+	}
+	/**
 	 * Selects overdue waits that have not notified their user, filtered by screen or non-screen calls.
 	 * @remarks Separate filters prevent either maintenance batch from filling with waits handled by the other.
 	 */

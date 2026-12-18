@@ -9,6 +9,7 @@ import { LucidError } from "../../../utils/errors/index.js";
 import dispatchDueRoutines from "../dispatch-due-routines.js";
 import dispatchEventRoutines from "../dispatch-event-routines.js";
 import expireScreenCalls from "../expire-screen-calls.js";
+import getNextTickAt from "../get-next-tick-at.js";
 import notifyWaitingRuns from "../notify-waiting-runs.js";
 import reconcileUsage from "../reconcile-usage.js";
 import recoverInputs from "../recover-inputs.js";
@@ -46,7 +47,8 @@ const tick: JobService = async ({ context }) => {
 
 /**
  * Runs the agent tick in each minute with agent work in flight, so an idle site stores no job for
- * it. Registered only when agents are in use.
+ * it. A runtime that sleeps wakes for it only when a step next acts. Registered only when agents
+ * are in use.
  */
 export const agentTickJob = defineJob({
 	key: "core:tick-agents",
@@ -63,6 +65,11 @@ export const agentTickJob = defineJob({
 				const work = await Runs.hasTickWork({ now: new Date().toISOString() });
 				if (work.error) throw new LucidError(work.error);
 				return work.data;
+			},
+			nextWorkAt: async ({ context }) => {
+				const next = await getNextTickAt(context);
+				if (next.error) throw new LucidError(next.error);
+				return next.data;
 			},
 		},
 	],

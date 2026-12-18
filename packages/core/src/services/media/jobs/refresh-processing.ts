@@ -6,6 +6,7 @@ import logger from "../../../libs/logger/index.js";
 import { MediaRepository } from "../../../libs/repositories/index.js";
 import { LucidError } from "../../../utils/errors/index.js";
 import handleServiceResult from "../../../utils/services/handle-service-result.js";
+import type { ServiceContext } from "../../../utils/services/types.js";
 import refreshFile from "../refresh-file.js";
 
 /**
@@ -61,6 +62,17 @@ const refreshProcessing: JobService = async ({ context }) => {
 	return { error: undefined, data: undefined };
 };
 
+/** Whether any file is still processing with a configured storage adapter. */
+const hasProcessing = async (context: ServiceContext) => {
+	const Media = new MediaRepository(context.db);
+
+	const processing = await Media.hasProcessing({
+		adapterKeys: context.mediaStorage.map((adapter) => adapter.key),
+	});
+	if (processing.error) throw new LucidError(processing.error);
+	return processing.data;
+};
+
 export const refreshProcessingMediaJob = defineJob({
 	key: "core:refresh-processing-media",
 	version: 1,
@@ -71,14 +83,10 @@ export const refreshProcessingMediaJob = defineJob({
 			cron: "*/5 * * * *",
 			timezone: "UTC",
 			input: null,
-			when: async ({ context }) => {
-				const Media = new MediaRepository(context.db);
-				const processing = await Media.hasProcessing({
-					adapterKeys: context.mediaStorage.map((adapter) => adapter.key),
-				});
-				if (processing.error) throw new LucidError(processing.error);
-				return processing.data;
-			},
+			when: ({ context }) => hasProcessing(context),
+			//* processing files are polled each occurrence; an upload starting one wakes the scheduler
+			nextWorkAt: async ({ context, after }) =>
+				(await hasProcessing(context)) ? new Date(after) : null,
 		},
 	],
 	handler: async (args) => {

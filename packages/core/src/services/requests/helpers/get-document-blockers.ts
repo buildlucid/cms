@@ -1,5 +1,4 @@
 import type { RequestBlocker } from "../../../types/response.js";
-import type { ServiceContext } from "../../../utils/services/types.js";
 import { workflowStageAllowsTarget } from "../../document-workflows/helpers/index.js";
 import type {
 	RequestDocumentRecord,
@@ -9,14 +8,11 @@ import type {
 import getAllowedTargets from "./get-allowed-targets.js";
 import getTargetAcknowledgment from "./get-target-acknowledgment.js";
 
-const getDocumentBlockers = (
-	context: ServiceContext,
-	data: {
-		request: RequestRecord;
-		document: RequestDocumentRecord;
-		state: RequestDocumentState;
-	},
-): RequestBlocker[] => {
+const getDocumentBlockers = (data: {
+	request: RequestRecord;
+	document: RequestDocumentRecord;
+	state: RequestDocumentState;
+}): RequestBlocker[] => {
 	const { request, document, state } = data;
 	if (request.status !== "open") return [];
 	if (!state.collection) return [{ code: "collection_unavailable" }];
@@ -104,8 +100,7 @@ const getDocumentBlockers = (
 
 	if (
 		request.scheduled_at !== null &&
-		(!context.queue.support.delayedDelivery ||
-			state.collection.getData.publishing.scheduling !== true)
+		state.collection.getData.publishing.scheduling !== true
 	) {
 		blockers.push({ code: "scheduling_unavailable" });
 	}

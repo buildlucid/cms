@@ -23,7 +23,7 @@ const getBlockers: ServiceFn<
 			const state = data.state.get(document.id);
 			if (!state) return [];
 
-			return getDocumentBlockers(context, {
+			return getDocumentBlockers({
 				request: data.request,
 				document,
 				state,

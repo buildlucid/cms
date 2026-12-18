@@ -39,6 +39,7 @@ const normalizeSchedules = <Input extends JobPayload | null>(
 		overlap: schedule.overlap ?? "skip",
 		missed: schedule.missed ?? "run-once",
 		...(schedule.when ? { when: schedule.when } : {}),
+		...(schedule.nextWorkAt ? { nextWorkAt: schedule.nextWorkAt } : {}),
 	}));
 
 /**

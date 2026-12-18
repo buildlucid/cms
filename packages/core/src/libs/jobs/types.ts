@@ -74,6 +74,21 @@ export type JobScheduleCheck = (args: {
 	scheduledFor: string;
 }) => boolean | Promise<boolean>;
 
+/**
+ * Returns the earliest time a schedule could next have work, so a runtime that sleeps between ticks
+ * knows when to wake. `null` means only a database write can create work. A time at or before the
+ * schedule's next occurrence wakes for that occurrence.
+ *
+ * @remarks Runs after the scheduler tick, outside its transaction; keep it to a quick read. A throw
+ * falls back to the schedule's next occurrence. It never changes which occurrences run.
+ */
+export type JobScheduleHint = (args: {
+	context: ServiceContext;
+	toolkit: Toolkit;
+	/** The tick's time, as an ISO string. */
+	after: string;
+}) => Date | null | Promise<Date | null>;
+
 /** A resolved schedule attached to a job definition. */
 export type JobSchedule = ScheduleTiming & {
 	/** Stable identifier, unique within the job definition. */
@@ -92,6 +107,14 @@ export type JobSchedule = ScheduleTiming & {
 	 * occurrence.
 	 */
 	readonly when?: JobScheduleCheck;
+	/**
+	 * Tells a runtime that sleeps between ticks when this schedule could next have work. Omit to
+	 * wake for every occurrence.
+	 *
+	 * @remarks Runs after the scheduler tick, outside its transaction; keep it to a quick read. A
+	 * throw falls back to the next occurrence.
+	 */
+	readonly nextWorkAt?: JobScheduleHint;
 };
 
 /** Options for attaching a recurring schedule to a job definition. */
@@ -112,6 +135,14 @@ export type DefineJobSchedule<Input extends JobPayload | null> =
 		 * occurrence.
 		 */
 		readonly when?: JobScheduleCheck;
+		/**
+		 * Tells a runtime that sleeps between ticks when this schedule could next have work. Omit to
+		 * wake for every occurrence.
+		 *
+		 * @remarks Runs after the scheduler tick, outside its transaction; keep it to a quick read. A
+		 * throw falls back to the next occurrence.
+		 */
+		readonly nextWorkAt?: JobScheduleHint;
 	};
 
 /** Identifies how a durable job was created. */

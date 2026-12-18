@@ -919,7 +919,6 @@
 	"core.jobs.schedule.trigger.failed": "The job schedule could not be triggered.",
 	"core.jobs.definition.not.registered": "Job definition \"{{definition}}\" is not registered.",
 	"core.jobs.run.at.invalid": "The job runAt value must be a valid date.",
-	"core.jobs.scheduling.not.supported": "Queue adapter \"{{adapter}}\" does not support scheduled jobs.",
 	"core.jobs.scheduling.delay.exceeded": "Queue adapter \"{{adapter}}\" only supports delays up to {{maxDelayMs}}ms.",
 	"core.jobs.payload.invalid": "Invalid payload for job \"{{job}}\".",
 	"core.jobs.payload.not.json": "Job \"{{job}}\" produced a payload that cannot be stored as JSON.",

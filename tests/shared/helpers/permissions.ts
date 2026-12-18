@@ -710,6 +710,10 @@ export const routes = {
 		plugin: "harness-jobs",
 		body: {},
 	}),
+	"POST /api/v1/harness/scheduler/next-run": needs("jobs:run", {
+		plugin: "harness-jobs",
+		body: {},
+	}),
 } satisfies Record<RouteKey, RouteEntry>;
 
 /** Splits a route key into its method and its path with every `{name}` filled in. */

@@ -117,13 +117,32 @@ export default class LucidDatabase {
 		);
 	}
 
+	/** Finds this client's query plugin of a class, such as `QueryWritePlugin`. */
+	findPlugin<Plugin extends KyselyPlugin>(
+		type: new (...args: never[]) => Plugin,
+	): Plugin | undefined {
+		return this.kysely
+			.getExecutor()
+			.plugins.find((plugin): plugin is Plugin => plugin instanceof type);
+	}
+
 	/** Adds a query plugin to a copy of this client. */
 	withPlugin(plugin: KyselyPlugin): LucidDatabase {
-		const client = this.kysely.withPlugin(plugin);
-		const guard = client
-			.getExecutor()
-			.plugins.find((item) => item instanceof QueryGuardPlugin);
-		guard?.guardCompiledQueries(client);
+		const db = this.withKysely(this.kysely.withPlugin(plugin));
+		db.findPlugin(QueryGuardPlugin)?.guardCompiledQueries(db.kysely);
+		return db;
+	}
+
+	/** Removes one query plugin from a copy of this client, keeping the others in order. */
+	withoutPlugin(plugin: KyselyPlugin): LucidDatabase {
+		const plugins = this.kysely.getExecutor().plugins;
+		if (!plugins.includes(plugin)) return this;
+
+		let client = this.kysely.withoutPlugins();
+		for (const item of plugins) {
+			if (item !== plugin) client = client.withPlugin(item);
+		}
+		this.findPlugin(QueryGuardPlugin)?.guardCompiledQueries(client);
 		return this.withKysely(client);
 	}
 

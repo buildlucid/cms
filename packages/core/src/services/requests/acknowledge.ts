@@ -52,7 +52,7 @@ const acknowledge: ServiceFn<
 			const documentState = state.get(document.id);
 			if (!documentState) return [];
 
-			return getDocumentBlockers(context, {
+			return getDocumentBlockers({
 				request,
 				document,
 				state: documentState,

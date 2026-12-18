@@ -21,6 +21,7 @@ import {
 import type LucidDatabase from "../db/client/lucid-database.js";
 import { createTranslator, resolveInterfaceLocale } from "../i18n/index.js";
 import type { TranslationStore } from "../i18n/types.js";
+import { trackSchedulerWrites } from "../jobs/scheduler/wake.js";
 import logger from "../logger/index.js";
 import requestIdStorage from "../logger/request-id-storage.js";
 import type { LucidAdapterInstances } from "../runtime/create-lucid-adapters.js";
@@ -35,6 +36,7 @@ import createDocumentHandler from "./openapi/create-document-handler.js";
 import contentRoleRoutes from "./routes/content-role.js";
 import routes from "./routes/index.js";
 import type { HttpExtension, HttpExtensionPhase } from "./types.js";
+import createServiceContext from "./utils/create-service-context.js";
 import getSecurityHeaders from "./utils/get-security-headers.js";
 import registerCustomRoutes from "./utils/register-custom-routes.js";
 import runHttpExtensions from "./utils/run-http-extensions.js";
@@ -132,7 +134,13 @@ const createApp = async (props: {
 			}
 
 			c.set("config", props.config);
-			c.set("db", invocation.db);
+			c.set(
+				"db",
+				trackSchedulerWrites(invocation.db, {
+					runtimeContext: props.runtimeContext,
+					getContext: () => createServiceContext(c),
+				}),
+			);
 			c.set("translationStore", props.translationStore);
 			c.set("runtimeContext", props.runtimeContext);
 			c.set("queue", props.adapters.queue);

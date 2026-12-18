@@ -2,7 +2,9 @@ import { describe, expect, requires, test } from "#harness/vitest";
 import {
 	enqueueProbe,
 	executions,
+	readJob,
 	requestProbe,
+	tick,
 	uniqueTag,
 	waitForJob,
 } from "#shared/helpers/jobs";
@@ -62,19 +64,27 @@ describe("delivering jobs", () => {
 	describe("on an inline queue", () => {
 		requires("queue:inline");
 
-		test("refuses a delayed job, as it can only run jobs straight away", async ({
+		test("holds a delayed job until a scheduler tick after its time", async ({
 			lucid,
 		}) => {
-			const tag = uniqueTag("refused");
-			const response = await requestProbe(lucid, {
+			const tag = uniqueTag("held");
+			const runAt = new Date(Date.now() + DELAY_MS);
+			const jobId = await enqueueProbe(lucid, {
 				tag,
 				steps: ["succeed"],
-				runAt: new Date(Date.now() + DELAY_MS),
+				runAt,
 			});
 
-			expect(response.status).toBe(400);
-			expect(JSON.stringify(response.body)).toContain("inline");
+			await tick(lucid);
+			expect((await readJob(lucid, jobId)).status).toBe("queued");
 			expect(await executions(lucid, { tag })).toEqual([]);
+
+			await waitForJob(lucid, jobId, "completed");
+			const started = await executions(lucid, { tag, event: "started" });
+			expect(started).toHaveLength(1);
+			expect(Date.parse(started[0]?.at ?? "")).toBeGreaterThanOrEqual(
+				runAt.getTime(),
+			);
 		});
 	});
 

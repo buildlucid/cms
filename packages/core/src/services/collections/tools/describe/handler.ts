@@ -65,7 +65,6 @@ const describeCollection: ServiceFn<
 	const formatted = collectionsFormatter.formatSingle({
 		collection: selected,
 		allCollections: readable,
-		queueSupportsDelayedDelivery: context.queue.support.delayedDelivery,
 		adminTranslations: context.translate.adminBundle(),
 		localization: context.config.localization,
 		include: { bricks: true, fields: true },

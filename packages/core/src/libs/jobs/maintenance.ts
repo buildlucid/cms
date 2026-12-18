@@ -1,4 +1,5 @@
 import notifyFailure from "../../services/jobs/helpers/notify-failure.js";
+import getEarliestTime from "../../utils/helpers/get-earliest-time.js";
 import type { ServiceFn } from "../../utils/services/types.js";
 import { copy } from "../i18n/index.js";
 import { JobsRepository } from "../repositories/index.js";
@@ -68,6 +69,30 @@ export const resendStaleDispatches: ServiceFn<[], { resent: number }> = async (
 	if (marked.error) return marked;
 
 	return { error: undefined, data: { resent: marked.data.length } };
+};
+
+/**
+ * Returns when queued or running jobs next need `maintainJobQueue`, or `null` when none do: a
+ * pending dispatch becoming ready to send, an expired lease or a stale send. A past time means now.
+ */
+export const getNextMaintenanceAt: ServiceFn<[], Date | null> = async (
+	context,
+) => {
+	const Jobs = new JobsRepository(context.db);
+
+	const timesRes = await Jobs.selectMaintenanceTimes({
+		dueOnly: !context.queue.support.delayedDelivery,
+	});
+	if (timesRes.error) return timesRes;
+
+	return {
+		error: undefined,
+		data: getEarliestTime([
+			{ at: timesRes.data?.dispatch_ready_at },
+			{ at: timesRes.data?.lease_expiry_at },
+			{ at: timesRes.data?.sent_at, delayMs: STALE_DISPATCH_MS },
+		]),
+	};
 };
 
 /** Recovers abandoned work, resends lost dispatches and retries failed ones. */

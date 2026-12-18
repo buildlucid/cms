@@ -42,7 +42,7 @@
 	},
 	"scripts": {
 		"build": "tsdown",
-		"typecheck": "tsc --noEmit --declaration false --declarationMap false --incremental --tsBuildInfoFile node_modules/.cache/tsc/tsbuildinfo",
+		"typecheck": "tsc --noEmit --incremental --tsBuildInfoFile node_modules/.cache/tsc/tsbuildinfo",
 		"dev": "tsdown --watch --no-clean"
 	},
 	"files": [
@@ -73,8 +73,8 @@
 		"@types/node": "^24.19.2",
 		"@types/semver": "^7.8.0",
 		"@types/slug": "^5.0.9",
-		"tsdown": "^0.23.7",
-		"typescript": "7.1.0-beta"
+		"tsdown": "^0.23.10",
+		"typescript": "^7.1.2"
 	},
 	"dependencies": {
 		"@inquirer/confirm": "^6.3.5",

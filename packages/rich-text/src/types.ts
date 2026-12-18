@@ -1,8 +1,13 @@
 import type { CollectionDocument, DocumentRef, Refs } from "@lucidcms/types";
 import type { Extensions, JSONContent } from "@tiptap/core";
 
-/** Tiptap JSON document stored by Lucid rich-text fields. */
-export type RichTextJson = JSONContent;
+/**
+ * Tiptap JSON document stored by Lucid rich-text fields.
+ *
+ * An interface rather than an alias, so declarations that infer it name `RichTextJson`
+ * instead of importing `JSONContent` from `@tiptap/core`, which dependents don't depend on.
+ */
+export interface RichTextJson extends JSONContent {}
 
 export type RichTextVariableSource = "document" | "user";
 

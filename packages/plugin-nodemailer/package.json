@@ -39,8 +39,8 @@
 		"@lucidcms/core": "0.20.0-alpha.0",
 		"@types/node": "^24.19.2",
 		"nodemailer": "^10.3.1",
-		"tsdown": "^0.23.7",
-		"typescript": "7.1.0-beta"
+		"tsdown": "^0.23.10",
+		"typescript": "^7.1.2"
 	},
 	"peerDependencies": {
 		"@lucidcms/core": "0.20.0-alpha.0",

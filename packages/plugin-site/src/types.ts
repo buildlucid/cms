@@ -321,7 +321,7 @@ export type SitePluginOptions = {
 	 * site URL on one domain.
 	 */
 	locale?: (context: SiteLocaleContext) => string;
-	/** Default `Cache-Control` for SSR and ISR pages, overridable per page, and for 404 pages; prefer `s-maxage` over browser caching that cannot be purged and bypass CDN caches for the `lucid_preview` cookie. */
+	/** Default `Cache-Control` for SSR and ISR pages, overridable per page, and for 404 pages; prefer `s-maxage` over browser caching that cannot be purged. Previews always send `no-store` and are marked only by the `preview` query parameter, so caches must keep the query string in their key. */
 	cacheControl?: string;
 	/**
 	 * Which form of an HTML page's URL is canonical, defaulting to `never`: `/about/` redirects to `/about` with a 301, or the other way round with `always`.

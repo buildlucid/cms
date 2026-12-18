@@ -15,10 +15,7 @@ export const resolvePageLocale = (path: string): PageLocale | undefined => {
 type GetLucidDataOptions = {
 	path: string;
 	locale: PageLocale;
-	astro: Pick<
-		AstroGlobal,
-		"cookies" | "locals" | "request" | "response" | "url"
-	>;
+	astro: Pick<AstroGlobal, "locals" | "request" | "response" | "url">;
 };
 
 const getLucidData = async ({ path, locale, astro }: GetLucidDataOptions) => {

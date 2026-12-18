@@ -3,7 +3,8 @@ import type { CdnAdapterInstance } from "../../cdn/types.js";
 import addContentSecurityPolicySources from "./add-content-security-policy-sources.js";
 
 /**
- * Adds the CDN origin to CSP and leaves CORP to the route-aware middleware.
+ * Adds the CDN origin to CSP and leaves CORP and Referrer-Policy to `defaultSecurityHeaders`, so
+ * routes can set their own.
  */
 const getSecurityHeaders = (
 	configured: ResolvedLucidConfig["http"]["security"]["headers"],
@@ -12,6 +13,7 @@ const getSecurityHeaders = (
 	const headers = {
 		...configured,
 		crossOriginResourcePolicy: false,
+		referrerPolicy: false,
 	};
 	if (!cdn || !headers.contentSecurityPolicy) return headers;
 

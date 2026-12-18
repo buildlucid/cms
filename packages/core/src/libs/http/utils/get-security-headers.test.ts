@@ -30,5 +30,6 @@ test("allows the CDN's origin wherever the policy restricts media, leaving the c
 	expect(getSecurityHeaders(configured, null)).toEqual({
 		...configured,
 		crossOriginResourcePolicy: false,
+		referrerPolicy: false,
 	});
 });

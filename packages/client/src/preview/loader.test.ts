@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 
 import { afterEach, describe, expect, test, vi } from "vitest";
-import { previewScripts, storePreview } from "../contract.js";
+import { previewScripts } from "../contract.js";
 import { setupPreview } from "./loader.js";
 
 const pageScriptKey = previewScripts.page.key;
@@ -30,7 +30,6 @@ afterEach(() => {
 	setupPreview().cleanup();
 	window.name = "";
 	window.history.replaceState(null, "", "/");
-	window.sessionStorage.clear();
 	Reflect.deleteProperty(window, "top");
 	Reflect.deleteProperty(window, pageScriptKey);
 	Reflect.deleteProperty(window, toolbarScriptKey);
@@ -47,7 +46,7 @@ describe("setupPreview", () => {
 		expect(preview.token).toBeNull();
 	});
 
-	test("starts the toolbar on a shared preview, and reads its token from the URL or the stored preview", async () => {
+	test("starts the toolbar on a shared preview, and reads its token from the URL only", async () => {
 		const { runtime, setup } = withToolbarScript();
 		window.history.replaceState(null, "", `/?preview=${token}`);
 		const navigate = vi.fn();
@@ -62,17 +61,7 @@ describe("setupPreview", () => {
 		});
 		expect(preview.token).toBe(token);
 		window.history.replaceState(null, "", "/about");
-		storePreview(window, window.location.origin, {
-			token,
-			expiresAt: new Date(Date.now() + 60_000).toISOString(),
-			entry: {
-				collectionKey: "page",
-				documentId: 1,
-				version: "latest",
-				versionId: null,
-			},
-		});
-		expect(preview.token).toBe(token);
+		expect(preview.token).toBeNull();
 		await preview.exit();
 		expect(runtime.exit).toHaveBeenCalledOnce();
 	});

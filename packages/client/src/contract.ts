@@ -1,4 +1,4 @@
-import type { PreviewSession, PreviewTarget } from "@lucidcms/types";
+import type { PreviewTarget } from "@lucidcms/types";
 
 export {
 	default as flattenFilters,
@@ -11,8 +11,9 @@ export {
  */
 
 /**
- * Query parameters on preview URLs: the token, and on the URLs the builder frames, its mark and
- * the admin's theme (`light` or `dark`), for pages that want to match it.
+ * Query parameters on preview URLs: the token, which alone marks a request as a preview so caches
+ * keyed on the URL keep previews apart, and on the URLs the builder frames, its mark and the
+ * admin's theme (`light` or `dark`), for pages that want to match it.
  */
 export const previewParams = {
 	token: "preview",
@@ -21,9 +22,6 @@ export const previewParams = {
 } as const;
 
 export const builderPreviewContext = "builder";
-
-/** The `preview` value that ends a stored preview. */
-export const previewExitValue = "exit";
 
 /** The name the builder gives its preview frame. */
 export const previewFrameName = "lucid-preview";
@@ -47,12 +45,6 @@ export const previewScripts = {
 		path: "/admin/toolbar.js",
 		key: Symbol.for("lucid.preview-toolbar"),
 	},
-} as const;
-
-/** The cookie server-rendered sites keep a navigable preview in while it's browsed. */
-export const previewCookie = {
-	name: "lucid_preview",
-	options: { path: "/", httpOnly: true, sameSite: "lax" },
 } as const;
 
 const tokenPattern = /^[A-Za-z0-9_-]{43}$/;
@@ -92,66 +84,5 @@ export const decodeEditMarkup = (value: string): unknown => {
 		);
 	} catch {
 		return null;
-	}
-};
-
-/** A navigable preview kept in the browser while its site is browsed, per CMS origin. */
-export type StoredPreview = Pick<PreviewSession, "entry" | "expiresAt"> & {
-	token: string;
-};
-
-const storedPreviewKey = (baseUrl: string) => `lucid.preview:${baseUrl}`;
-
-/** Reads the navigable preview kept for a CMS origin, or null when there's none or it has expired. */
-export const readStoredPreview = (
-	targetWindow: Window,
-	baseUrl: string,
-): StoredPreview | null => {
-	try {
-		const value: unknown = JSON.parse(
-			targetWindow.sessionStorage.getItem(storedPreviewKey(baseUrl)) ?? "null",
-		);
-		if (
-			typeof value === "object" &&
-			value !== null &&
-			"token" in value &&
-			"expiresAt" in value &&
-			"entry" in value &&
-			typeof value.token === "string" &&
-			typeof value.expiresAt === "string" &&
-			typeof value.entry === "object" &&
-			value.entry !== null &&
-			normalizePreviewToken(value.token) &&
-			Date.parse(value.expiresAt) > Date.now()
-		) {
-			return value as StoredPreview;
-		}
-	} catch {
-		return null;
-	}
-	clearStoredPreview(targetWindow, baseUrl);
-	return null;
-};
-
-export const storePreview = (
-	targetWindow: Window,
-	baseUrl: string,
-	preview: StoredPreview,
-) => {
-	try {
-		targetWindow.sessionStorage.setItem(
-			storedPreviewKey(baseUrl),
-			JSON.stringify(preview),
-		);
-	} catch {
-		return;
-	}
-};
-
-export const clearStoredPreview = (targetWindow: Window, baseUrl: string) => {
-	try {
-		targetWindow.sessionStorage.removeItem(storedPreviewKey(baseUrl));
-	} catch {
-		return;
 	}
 };

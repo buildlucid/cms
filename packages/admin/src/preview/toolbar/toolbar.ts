@@ -1,10 +1,6 @@
 import {
-	clearStoredPreview,
 	normalizePreviewToken,
-	previewExitValue,
 	previewParams,
-	readStoredPreview,
-	storePreview,
 } from "@lucidcms/client/contract";
 import type {
 	PreviewDocument,
@@ -22,30 +18,9 @@ import { installToolbarNavigation } from "./navigation.js";
 type ActivePreview = PreviewResolution & { token: string };
 type EditTarget = PreviewSession["entry"];
 
+/** The `preview` parameter in the page's URL, the only thing that marks a preview. */
 const readUrlToken = (targetWindow: Window) =>
 	new URL(targetWindow.location.href).searchParams.get(previewParams.token);
-
-/** Takes the preview parameters off the page's URL without navigating. */
-const stripPreviewQuery = (targetWindow: Window) => {
-	const url = withoutPreviewParams(new URL(targetWindow.location.href));
-	targetWindow.history.replaceState(
-		targetWindow.history.state,
-		"",
-		`${url.pathname}${url.search}${url.hash}`,
-	);
-};
-
-/** Whether another site frames the page, whose session storage the page can't rely on. */
-const isFramedElsewhere = (targetWindow: Window) => {
-	try {
-		return (
-			targetWindow.self !== targetWindow.top &&
-			targetWindow.top?.location.origin !== targetWindow.location.origin
-		);
-	} catch {
-		return true;
-	}
-};
 
 const isResolution = (value: unknown): value is PreviewResolution => {
 	if (typeof value !== "object" || value === null) return false;
@@ -92,23 +67,61 @@ const fetchResolution = async (
 	return isResolution(data) ? data : null;
 };
 
-/** The preview the page shows: its URL's token, checked with the CMS, or the navigable preview being browsed. */
+const cacheKey = (host: URL) => `lucid.preview:${host.origin}`;
+
+/**
+ * The CMS's answer for a token this tab resolved before, until it expires, which saves calls to the
+ * rate-limited resolve endpoint while the site is browsed. It's only read for the URL's token.
+ */
+const readCachedPreview = (
+	targetWindow: Window,
+	host: URL,
+	token: string,
+): ActivePreview | null => {
+	try {
+		const value: unknown = JSON.parse(
+			targetWindow.sessionStorage.getItem(cacheKey(host)) ?? "null",
+		);
+		if (
+			isResolution(value) &&
+			"token" in value &&
+			value.token === token &&
+			Date.parse(value.expiresAt) > Date.now()
+		) {
+			return { ...value, token };
+		}
+	} catch {
+		return null;
+	}
+	return null;
+};
+
+const cachePreview = (
+	targetWindow: Window,
+	host: URL,
+	preview: ActivePreview,
+) => {
+	try {
+		targetWindow.sessionStorage.setItem(
+			cacheKey(host),
+			JSON.stringify(preview),
+		);
+	} catch {
+		return;
+	}
+};
+
+/** The preview the page's URL asks for, checked with the CMS unless this tab already has its answer. */
 const resolvePreview = async (
 	targetWindow: Window,
 	host: URL,
 	signal: AbortSignal,
 ): Promise<ActivePreview | null> => {
 	const value = readUrlToken(targetWindow);
-	if (value === previewExitValue) {
-		clearStoredPreview(targetWindow, host.origin);
-		stripPreviewQuery(targetWindow);
-		return null;
-	}
+	if (value === null) return null;
 
-	const stored = readStoredPreview(targetWindow, host.origin);
-	if (value === null || stored?.token === value) {
-		return stored ? { mode: "navigable", ...stored } : null;
-	}
+	const cached = readCachedPreview(targetWindow, host, value);
+	if (cached) return cached;
 
 	const token = normalizePreviewToken(value);
 	const resolution = token
@@ -121,17 +134,9 @@ const resolvePreview = async (
 		return null;
 	}
 
-	if (resolution.mode === "navigable") {
-		storePreview(targetWindow, host.origin, {
-			token,
-			expiresAt: resolution.expiresAt,
-			entry: resolution.entry,
-		});
-		if (!isFramedElsewhere(targetWindow)) stripPreviewQuery(targetWindow);
-	} else {
-		clearStoredPreview(targetWindow, host.origin);
-	}
-	return { ...resolution, token };
+	const preview = { ...resolution, token };
+	cachePreview(targetWindow, host, preview);
+	return preview;
 };
 
 const toEditTarget = (document: PreviewDocument): EditTarget => ({
@@ -153,8 +158,9 @@ const getEditHref = (host: URL, target: EditTarget): string | null => {
 };
 
 /**
- * Starts the toolbar outside the builder frame, preserving navigable previews and offering exit
- * and document edit links.
+ * Starts the toolbar outside the builder frame. It keeps a navigable preview's token on the site's
+ * links and forms, and offers exit and document edit links. The token stays in the address bar, so
+ * reloads, history and copied URLs keep the preview.
  */
 export const setupToolbar = (
 	options: PreviewToolbarOptions,
@@ -232,18 +238,11 @@ export const setupToolbar = (
 		if (!preview) return;
 		revision += 1;
 		pending?.abort();
-		clearStoredPreview(targetWindow, host.origin);
 		showPreview(null);
 
-		//* the exit value tells server-rendered sites to drop their preview cookie
-		const url = new URL(targetWindow.location.href);
-		url.searchParams.delete(previewParams.context);
-		url.searchParams.set(previewParams.token, previewExitValue);
+		const url = withoutPreviewParams(new URL(targetWindow.location.href));
 		if (options.navigate) {
 			await options.navigate(url);
-			if (readUrlToken(targetWindow) === previewExitValue) {
-				stripPreviewQuery(targetWindow);
-			}
 			return;
 		}
 		targetWindow.location.assign(url.toString());

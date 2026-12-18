@@ -219,9 +219,11 @@ const page = await client.documents.getSingle({
 });
 ```
 
+Only the `preview` query parameter marks a preview, so caches keyed on the URL keep previews apart from published pages. The token stays in the address bar, so copying the URL shares the preview until it expires or is revoked. On navigable previews, Lucid's toolbar adds the token to the site's own links and GET forms as they're used. Client routers that build URLs from props rather than from the clicked link drop it, and forms posted from a preview return to the published page.
+
 ## Builder Preview Runtime
 
-The `@lucidcms/client/preview` browser entry lazily installs scroll restoration and click-to-field targeting inside Lucid's builder iframe. `setupPreview()` reads the token from the builder-controlled frame context; outside the recognized iframe it remains inactive and does not load the runtime.
+The `@lucidcms/client/preview` browser entry lazily installs scroll restoration and click-to-field targeting inside Lucid's builder iframe. `setupPreview()` reads the token from the page's URL; outside the builder's frame it loads Lucid's toolbar on previews instead.
 
 ```typescript
 import { setupPreview } from "@lucidcms/client/preview";

@@ -25,7 +25,7 @@ const respondToRenderError = async (props: {
 	if (cause instanceof SiteRedirectError) {
 		// The query string, such as a preview token or a form's status, must survive the redirect.
 		return hono.redirect(
-			carryQueryString(cause.location, new URL(hono.req.url).search),
+			carryQueryString(cause.location, new URL(hono.req.url)),
 			cause.status,
 		);
 	}

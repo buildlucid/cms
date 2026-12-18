@@ -10,7 +10,7 @@ import getState, {
 import resolve, { type ToolkitPreviewsResolveInput } from "./resolve/index.js";
 
 export type ToolkitPreviews = {
-	/** Resolves preview state and synchronizes its session for a frontend request. */
+	/** Reads the preview a frontend request's URL asks for, and keeps a preview's response out of caches. */
 	getState: (
 		input: ToolkitPreviewsGetStateInput,
 	) => ServiceResponse<ToolkitPreviewState>;

@@ -1,6 +1,5 @@
 // @vitest-environment happy-dom
 
-import { readStoredPreview } from "@lucidcms/client/contract";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { setupToolbar } from "./toolbar.js";
 
@@ -36,7 +35,7 @@ afterEach(() => {
 });
 
 describe("setupToolbar", () => {
-	it("keeps a navigable link's preview while browsing, then exits it", async () => {
+	it("keeps a navigable link's token in the address bar, then exits to the URL without it", async () => {
 		const fetch = vi
 			.spyOn(window, "fetch")
 			.mockImplementation(async (input) =>
@@ -45,7 +44,7 @@ describe("setupToolbar", () => {
 					: respond(200, { mode: "navigable", expiresAt, entry }),
 			);
 		const navigate = vi.fn();
-		window.history.replaceState({}, "", `/about?preview=${token}`);
+		window.history.replaceState({}, "", `/about?preview=${token}&tab=2#top`);
 
 		const toolbar = setupToolbar({
 			baseUrl: window.location.origin,
@@ -55,10 +54,7 @@ describe("setupToolbar", () => {
 		});
 		await settle();
 
-		expect(window.location.search).toBe("");
-		expect(readStoredPreview(window, window.location.origin)?.token).toBe(
-			token,
-		);
+		expect(window.location.search).toBe(`?preview=${token}&tab=2`);
 		expect(toolbarRoot()?.querySelector(".status-label")?.textContent).toBe(
 			"Navigable preview",
 		);
@@ -69,11 +65,42 @@ describe("setupToolbar", () => {
 
 		await toolbar.exit();
 		expect(navigate).toHaveBeenCalledWith(
-			new URL(`/about?preview=exit`, window.location.origin),
+			new URL("/about?tab=2#top", window.location.origin),
 		);
-		expect(readStoredPreview(window, window.location.origin)).toBeNull();
 		expect(toolbarRoot()).toBeNull();
 		toolbar.cleanup();
+	});
+
+	it("reuses the tab's answer for a token, and only for a URL that carries it", async () => {
+		const fetch = vi
+			.spyOn(window, "fetch")
+			.mockImplementation(async (input) =>
+				String(input).endsWith("/auth/status")
+					? respond(401)
+					: respond(200, { mode: "navigable", expiresAt, entry }),
+			);
+		const resolves = () =>
+			fetch.mock.calls.filter(([input]) =>
+				String(input).endsWith("/previews/resolve"),
+			).length;
+		const open = async (path: string) => {
+			window.history.replaceState({}, "", path);
+			const toolbar = setupToolbar({
+				baseUrl: window.location.origin,
+				document: null,
+				visible: true,
+			});
+			await settle();
+			const label =
+				toolbarRoot()?.querySelector(".status-label")?.textContent ?? null;
+			toolbar.cleanup();
+			return label;
+		};
+
+		expect(await open(`/about?preview=${token}`)).toBe("Navigable preview");
+		expect(await open(`/blog?preview=${token}`)).toBe("Navigable preview");
+		expect(resolves()).toBe(1);
+		expect(await open("/blog")).toBeNull();
 	});
 
 	it("links signed-in editors to the page's document, following later changes", async () => {

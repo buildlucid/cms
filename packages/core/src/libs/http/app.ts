@@ -26,8 +26,8 @@ import requestIdStorage from "../logger/request-id-storage.js";
 import type { LucidAdapterInstances } from "../runtime/create-lucid-adapters.js";
 import type { AdapterRuntimeContext } from "../runtime/types.js";
 import createCorsMiddleware from "./middleware/cors.js";
-import crossOriginResourcePolicy from "./middleware/cross-origin-resource-policy.js";
 import defaultCacheControl from "./middleware/default-cache-control.js";
+import defaultSecurityHeaders from "./middleware/default-security-headers.js";
 import logRoute from "./middleware/log-route.js";
 import noIndex from "./middleware/no-index.js";
 import serverTiming from "./middleware/server-timing.js";
@@ -119,11 +119,7 @@ const createApp = async (props: {
 				),
 			),
 		)
-		.use(
-			crossOriginResourcePolicy(
-				props.config.http.security.headers?.crossOriginResourcePolicy,
-			),
-		)
+		.use(defaultSecurityHeaders(props.config.http.security.headers))
 		.use(async (c, next) => {
 			const invocation = (c.env as HttpInvocationBindings | undefined)?.[
 				invocationSymbol

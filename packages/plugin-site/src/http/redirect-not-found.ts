@@ -33,10 +33,7 @@ const redirectNotFound = async (props: {
 	if (!redirect.data) return null;
 
 	return props.hono.redirect(
-		carryQueryString(
-			redirect.data.location,
-			new URL(props.hono.req.url).search,
-		),
+		carryQueryString(redirect.data.location, new URL(props.hono.req.url)),
 		redirect.data.status,
 	);
 };

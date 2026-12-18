@@ -10,7 +10,6 @@ import {
 	normalizePreviewToken,
 	previewParams,
 	previewScripts,
-	readStoredPreview,
 } from "../contract.js";
 import { loadScript } from "./scripts.js";
 import { recordServerMarkup } from "./server-markup.js";
@@ -28,6 +27,7 @@ const inactiveController = (): PreviewController => ({
 	cleanup: () => undefined,
 });
 
+/** The `preview` parameter in the page's URL, the only thing that marks a preview. */
 const readUrlToken = (targetWindow: Window) =>
 	new URL(targetWindow.location.href).searchParams.get(previewParams.token);
 
@@ -114,10 +114,7 @@ const createSiteController = (
 		});
 		return loading;
 	};
-	const previewing =
-		readUrlToken(targetWindow) !== null ||
-		readStoredPreview(targetWindow, baseUrl) !== null;
-	if (document || previewing) void start();
+	if (document || readUrlToken(targetWindow) !== null) void start();
 
 	return {
 		get active() {
@@ -127,12 +124,9 @@ const createSiteController = (
 			return loading ?? Promise.resolve();
 		},
 		get token() {
-			if (cleanedUp) return null;
-			return (
-				normalizePreviewToken(readUrlToken(targetWindow)) ??
-				readStoredPreview(targetWindow, baseUrl)?.token ??
-				null
-			);
+			return cleanedUp
+				? null
+				: normalizePreviewToken(readUrlToken(targetWindow));
 		},
 		onUpdate: () => () => undefined,
 		setDocument: (next) => {

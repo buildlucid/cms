@@ -5,13 +5,20 @@ import type {
 	ResolvedLucidConfig,
 } from "@lucidcms/core/types";
 import { Hono } from "hono";
-import { describe, expect, test, vi } from "vitest";
+import { beforeEach, describe, expect, test, vi } from "vitest";
 import { PLUGIN_KEY } from "../constants.js";
 import site from "../plugin.js";
+import type { SitePluginOptions } from "../types.js";
 
-vi.mock("../preview/read-preview.js", () => ({
-	default: async () => ({ preview: null }),
-}));
+type ReadPreview = typeof import("../preview/read-preview.js").default;
+
+const readPreview = vi.hoisted(() => vi.fn<ReadPreview>());
+vi.mock("../preview/read-preview.js", () => ({ default: readPreview }));
+
+beforeEach(() => {
+	readPreview.mockReset();
+	readPreview.mockResolvedValue({ preview: null });
+});
 
 const templates: Record<string, string> = {
 	"pages/about.kiln": "Site about",
@@ -42,14 +49,41 @@ const pluginRoutes: HttpExtension = {
 	},
 };
 
+/** A KV store kept in memory, which records what the site reads and stores. */
+const createKv = () => {
+	const values = new Map<string, unknown>();
+	return {
+		key: "memory",
+		get: vi.fn(async (_context: unknown, params: { key: string }) =>
+			values.has(params.key) ? values.get(params.key) : null,
+		),
+		set: vi.fn(
+			async (_context: unknown, params: { key: string; value: unknown }) => {
+				values.set(params.key, params.value);
+			},
+		),
+		// Cache tag tokens, which no page here reads.
+		getMany: vi.fn(
+			async (_context: unknown, params: { keys: Array<{ key: string }> }) =>
+				params.keys.map(({ key }) => ({ key, value: null })),
+		),
+	};
+};
+
 /** An app with the site plugin's routes and another plugin's, registered phase by phase as Lucid does. */
-const createApp = async (pages = templates) => {
+const createApp = async (
+	pages = templates,
+	options: {
+		site?: SitePluginOptions;
+		kv?: ReturnType<typeof createKv>;
+	} = {},
+) => {
 	const draft = {
 		http: { extensions: [pluginRoutes], routes: [] },
 		admin: { slots: [] },
 		hooks: [],
 	};
-	site().configure?.(draft as never);
+	site(options.site).configure?.(draft as never);
 	const config = {
 		url: "https://example.com",
 		http: { security: {} },
@@ -63,8 +97,8 @@ const createApp = async (pages = templates) => {
 	const app = new Hono<LucidHonoGeneric>();
 	app.use(async (c, next) => {
 		c.set("config", config);
-		// No store, so ISR pages render for each request, as without a KV plugin.
-		c.set("kv", { key: "passthrough" } as never);
+		// Without a store, ISR pages render for each request, as without a KV plugin.
+		c.set("kv", (options.kv ?? { key: "passthrough" }) as never);
 		c.set("runtimeContext", {
 			compiled: true,
 			getConnectionInfo: () => ({ address: null }),
@@ -169,5 +203,69 @@ describe("registerSiteRoute", () => {
 			"/new?form=contact&status=sent",
 		);
 		expect(await location("/moved?form=contact")).toBe("/new?tab=2");
+	});
+
+	test("renders a preview of an ISR page for its request, without storing it or letting caches keep it", async () => {
+		const kv = createKv();
+		const app = await createApp(
+			{
+				...templates,
+				"pages/listing.kiln": `{% export mode = "isr" %}{{ isPreview() ? "Preview" : "Published" }}`,
+			},
+			{ site: { cacheControl: "public, s-maxage=60" }, kv },
+		);
+
+		const published = await app.request("/listing");
+		expect(await published.text()).toBe("Published");
+		expect(published.headers.get("cache-control")).toBe("public, s-maxage=60");
+		expect(kv.set).toHaveBeenCalledOnce();
+		vi.clearAllMocks();
+
+		readPreview.mockImplementationOnce(async ({ hono }) => {
+			// The headers the toolkit sets on every preview.
+			hono.header("Cache-Control", "private, no-store");
+			hono.header("X-Robots-Tag", "noindex, nofollow");
+			return {
+				preview: {
+					kind: "preview",
+					token: "a".repeat(43),
+					mode: "navigable",
+					expiresAt: "2099-01-01T00:00:00.000Z",
+					entry: {
+						collectionKey: "page",
+						documentId: 1,
+						version: "latest",
+						versionId: null,
+					},
+					builder: false,
+				},
+			};
+		});
+		const preview = await app.request(`/listing?preview=${"a".repeat(43)}`);
+		expect(preview.status).toBe(200);
+		expect(await preview.text()).toMatch(/^Preview/);
+		expect(preview.headers.get("cache-control")).toBe("private, no-store");
+		expect(preview.headers.get("x-robots-tag")).toBe("noindex, nofollow");
+		expect(kv.get).not.toHaveBeenCalled();
+		expect(kv.getMany).not.toHaveBeenCalled();
+		expect(kv.set).not.toHaveBeenCalled();
+	});
+
+	test("answers a preview link that has expired or isn't valid with a 401 page that caches and search engines skip", async () => {
+		const actual = await vi.importActual<{ default: ReadPreview }>(
+			"../preview/read-preview.js",
+		);
+		readPreview.mockImplementationOnce(actual.default);
+
+		const response = await (
+			await createApp()
+		).request("/contact?tab=2&preview=not-a-token");
+		expect(response.status).toBe(401);
+		expect(response.headers.get("cache-control")).toBe("private, no-store");
+		expect(response.headers.get("x-robots-tag")).toBe("noindex, nofollow");
+		expect(response.headers.get("referrer-policy")).toBe("no-referrer");
+		expect(await response.text()).toContain(
+			'<a href="/contact?tab=2">View the published page</a>',
+		);
 	});
 });

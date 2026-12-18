@@ -36,6 +36,8 @@ export class TransactionScope {
 	};
 	private child?: TransactionScope;
 	private state: "open" | "closing" | Outcome = "open";
+	/** Set on the root once the transaction is in an unknown state, such as after a savepoint that couldn't roll back. */
+	private failed = false;
 
 	constructor(
 		readonly outside: ScopedContext,
@@ -69,8 +71,16 @@ export class TransactionScope {
 	}
 
 	assertAvailable() {
+		if (this.root.failed) {
+			throw new Error("The transaction failed and can no longer be used.");
+		}
 		if (!this.open) throw new Error("The transaction is no longer open.");
 		if (this.child) throw new Error("Finish the open savepoint first.");
+	}
+
+	/** Stops every scope of the transaction from querying or committing again, while rollbacks still run. */
+	fail() {
+		this.root.failed = true;
 	}
 
 	close() {

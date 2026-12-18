@@ -20,3 +20,12 @@ describe("formatUserInitials", () => {
 		expect(helpers.formatUserInitials({ username: "👩🏽‍💻dev" })).toBe("👩🏽‍💻d");
 	});
 });
+
+describe("bytesToSize", () => {
+	test("steps in 1024s, or in 1000s when decimal", () => {
+		expect(helpers.bytesToSize(10_000_000_000)).toBe("9.3 GB");
+		expect(helpers.bytesToSize(10_000_000_000, { decimal: true })).toBe(
+			"10 GB",
+		);
+	});
+});

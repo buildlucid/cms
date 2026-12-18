@@ -53,6 +53,14 @@ export default class DurableSqliteConnection implements DatabaseConnection {
 		}
 	}
 
+	/** Asks the object for its database size. An open transaction would hold the call until it ends. */
+	databaseSize() {
+		if (this.#transaction) {
+			throw new Error("Read the Durable SQLite size outside a transaction.");
+		}
+		return this.#database.databaseSize();
+	}
+
 	async beginTransaction() {
 		if (this.#closed || this.#transaction) {
 			throw new Error(

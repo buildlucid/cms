@@ -212,10 +212,14 @@ export const executeManagedQuery = async <T>(
 			error instanceof QueryParameterLimitError
 				? "parameter-limit"
 				: adapter.classifyError?.(error);
+		//* A full database needs someone to free space, so it has its own event and message.
+		const storageFull = databaseCode === "storage-full";
 		logger.error({
 			error,
-			event: "query.execution.failed",
-			message: "Query execution failed",
+			event: storageFull ? "db.storage.full" : "query.execution.failed",
+			message: storageFull
+				? "Database storage is full"
+				: "Query execution failed",
 			scope: constants.logScopes.query,
 			data: {
 				table: options.tableName ?? "unknown",
@@ -232,13 +236,15 @@ export const executeManagedQuery = async <T>(
 			response: {
 				data: undefined,
 				error: {
-					message: copy(
-						"server:core.errors.unknown",
-						error instanceof Error
-							? { defaultMessage: error.message }
-							: undefined,
-					),
-					status: 500,
+					message: storageFull
+						? copy("server:core.database.storage.full")
+						: copy(
+								"server:core.errors.unknown",
+								error instanceof Error
+									? { defaultMessage: error.message }
+									: undefined,
+							),
+					status: storageFull ? 507 : 500,
 					databaseCode,
 				},
 			},

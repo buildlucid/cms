@@ -56,13 +56,14 @@ test("uses an exclusive lock when the adapter cannot take a shared lock", async 
 	}
 });
 
-test("classifies transaction failures and leaves an unknown outcome unclassified", () => {
+test("classifies transaction failures and a full disk, and leaves an unknown outcome unclassified", () => {
 	const adapter = new PostgresAdapter();
 	const classify = (code: string) =>
 		adapter.classifyError(Object.assign(new Error(), { code }));
 	expect(classify("40P01")).toBe("deadlock");
 	expect(classify("40001")).toBe("serialization-failure");
 	expect(classify("QUEUE_TIMEOUT")).toBe("connection-timeout");
+	expect(classify("53100")).toBe("storage-full");
 	expect(classify("CONNECTION_CLOSED")).toBeUndefined();
 });
 
@@ -102,6 +103,22 @@ test.runIf(postgresUrl)(
 				idle: 1,
 				waiting: 0,
 			});
+		} finally {
+			await connection.destroy();
+		}
+	},
+);
+
+test.runIf(postgresUrl)(
+	"reports the database's size with no limit",
+	async () => {
+		if (!postgresUrl) throw new Error("Missing test database URL");
+		const adapter = new PostgresAdapter({ url: postgresUrl });
+		const connection = await adapter.connect();
+		try {
+			const usage = await adapter.getStorageUsage(connection.client);
+			expect(usage.usedBytes).toBeGreaterThan(0);
+			expect(usage.limitBytes).toBeNull();
 		} finally {
 			await connection.destroy();
 		}

@@ -1831,7 +1831,9 @@ export default {
 	"diagnostics.checks.skipped": "Skipped",
 	"diagnostics.database.title": "Database",
 	"diagnostics.database.description":
-		"Review custom tables and applied migrations.",
+		"Review the database's size, custom tables and applied migrations.",
+	"diagnostics.database.size": "Size",
+	"diagnostics.database.size.limit": "{{used}} of {{limit}}",
 	"diagnostics.database.tables": "Custom tables",
 	"diagnostics.database.migrations.executed": "Migrations run",
 	"diagnostics.database.migrations.pending": "Pending migrations",

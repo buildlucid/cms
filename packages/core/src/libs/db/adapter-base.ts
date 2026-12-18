@@ -39,6 +39,7 @@ import type {
 	DatabaseErrorCode,
 	DatabaseLimits,
 	DatabaseMigrationStatus,
+	DatabaseStorageUsage,
 	ExternalMigration,
 	InferredTable,
 	KyselyDb,
@@ -114,6 +115,9 @@ export default abstract class DatabaseAdapter {
 
 	/** Maps known driver errors to Lucid codes. Leave unknown failures unclassified. */
 	classifyError?(error: unknown): DatabaseErrorCode | undefined;
+
+	/** Reads how much storage the database uses, with the platform's hard limit when it has one. */
+	getStorageUsage?(db: KyselyDb): Promise<DatabaseStorageUsage>;
 
 	/** Aggregates the rows of a subquery into a JSON array. */
 	abstract get jsonArrayFrom(): typeof jsonArrayFrom;

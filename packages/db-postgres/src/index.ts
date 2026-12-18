@@ -164,12 +164,23 @@ export class PostgresAdapter extends DatabaseAdapter {
 				return "deadlock";
 			case "40001":
 				return "serialization-failure";
+			case "53100":
+				return "storage-full";
 			case "CONNECT_TIMEOUT":
 			case "QUEUE_TIMEOUT":
 				return "connection-timeout";
 			case "MAX_PARAMETERS_EXCEEDED":
 				return "parameter-limit";
 		}
+	}
+
+	/** Reads the current database's size. PostgreSQL has no size limit of its own. */
+	override async getStorageUsage(db: KyselyDb) {
+		//* The adapter reads 64-bit integers as numbers, unless the project overrides `types`
+		const { rows } = await sql<{ size: number | string }>`
+			SELECT pg_database_size(current_database()) AS size
+		`.execute(db);
+		return { usedBytes: Number(rows[0]?.size ?? 0), limitBytes: null };
 	}
 
 	/** Aggregates a subquery as a JSON array using the dialect helper. */

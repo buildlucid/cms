@@ -1,8 +1,20 @@
 import type { EnvironmentVariables, KyselyDb } from "@lucidcms/core/types";
 import { sql } from "kysely";
 import { durableSqlite } from "../index.js";
+import { LucidSqlite } from "../worker.js";
 
 export { LucidSqlite, LucidSqliteService } from "../worker.js";
+
+/** Caps the database at its current pages, so the next write that needs a page fills it. Needs workerd's experimental flag. */
+export class FullSqlite extends LucidSqlite {
+	fill() {
+		const storage = this.ctx.storage.sql as SqlStorage & {
+			setMaxPageCountForTest(count: number): void;
+		};
+		//* SQLite never lowers the cap below the pages in use
+		storage.setMaxPageCountForTest(1);
+	}
+}
 
 const insert = (client: KyselyDb, code: string) =>
 	client.insertInto("lucid_locales").values({ code }).executeTakeFirstOrThrow();
@@ -205,6 +217,41 @@ export default {
 					} finally {
 						await next.destroy();
 					}
+				}
+				case "/size": {
+					const command = await durableSqlite({
+						name: pathname,
+						binding: "COMMAND_DB",
+					}).resolve(env);
+					const remote = await command.connect(env);
+					try {
+						return Response.json({
+							app: await adapter.getStorageUsage(client),
+							command: await command.getStorageUsage(remote.client),
+							transaction: await client
+								.transaction()
+								.execute((transaction) => adapter.getStorageUsage(transaction))
+								.then(
+									() => null,
+									(error: unknown) =>
+										error instanceof Error ? error.message : null,
+								),
+						});
+					} finally {
+						await remote.destroy();
+					}
+				}
+				case "/full": {
+					const database = env.LUCID_DB as DurableObjectNamespace<FullSqlite>;
+					await database.getByName(pathname).fill();
+					//* Outside a transaction: local workerd aborts when a write fills the database inside one
+					const error = await insert(client, "x".repeat(100_000)).catch(
+						(error: unknown) => error,
+					);
+					return Response.json({
+						code: adapter.classifyError(error),
+						message: error instanceof Error ? error.message : null,
+					});
 				}
 				case "/foreign-key": {
 					await sql`create table child (locale text references lucid_locales(code))`.execute(

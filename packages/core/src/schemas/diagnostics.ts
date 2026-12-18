@@ -100,6 +100,23 @@ const diagnosticsResponseSchema = z.object({
 				example: "00000014-agents",
 			}),
 		}),
+		storage: z
+			.object({
+				usedBytes: z.number().meta({
+					description: "Bytes the database uses",
+					example: 52428800,
+				}),
+				limitBytes: z.number().nullable().meta({
+					description:
+						"The platform's hard size limit in bytes, or null when it has none",
+					example: 10000000000,
+				}),
+			})
+			.nullable()
+			.meta({
+				description:
+					"The database's size, or null when the adapter can't report it",
+			}),
 	}),
 	content: z.object({
 		collections: z.array(

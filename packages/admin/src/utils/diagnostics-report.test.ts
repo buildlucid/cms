@@ -27,6 +27,7 @@ const diagnostics: Diagnostics = {
 		adapter: "sqlite",
 		tables: 0,
 		migrations: { executed: 14, pending: 0, latest: "00000014-agent" },
+		storage: { usedBytes: 50_000_000, limitBytes: null },
 	},
 	content: {
 		collections: [
@@ -104,6 +105,33 @@ describe("buildDiagnosticsReport", () => {
 		expect(buildDiagnosticsReport(data)).toContain(
 			"## Packages\n- @lucidcms/core 0.20.0\n- @lucidcms/sqlite 1.2.2",
 		);
+	});
+
+	it("gives the database size, against its limit when it has one", () => {
+		expect(buildDiagnosticsReport(data)).toContain(
+			"## Database\n- Size: 50 MB\n",
+		);
+		expect(
+			buildDiagnosticsReport({
+				...data,
+				diagnostics: {
+					...diagnostics,
+					database: {
+						...diagnostics.database,
+						storage: { usedBytes: 9_000_000_000, limitBytes: 10_000_000_000 },
+					},
+				},
+			}),
+		).toContain("- Size: 9 GB of 10 GB\n");
+		expect(
+			buildDiagnosticsReport({
+				...data,
+				diagnostics: {
+					...diagnostics,
+					database: { ...diagnostics.database, storage: null },
+				},
+			}),
+		).toContain("- Size: -\n");
 	});
 
 	it("includes failed check steps", () => {

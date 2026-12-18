@@ -204,6 +204,7 @@ export type {
 	DatabaseErrorCode,
 	DatabaseLimits,
 	DatabaseMigrationStatus,
+	DatabaseStorageUsage,
 	ExternalMigration,
 	InferredColumn,
 	InferredForeignKey,

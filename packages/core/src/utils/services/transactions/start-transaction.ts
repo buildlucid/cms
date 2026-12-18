@@ -1,4 +1,5 @@
 import UnknownCommitError from "../../../libs/db/unknown-commit-error.js";
+import logger from "../../../libs/logger/index.js";
 import type { ServiceContext } from "../types.js";
 import { transactionOwner } from "./owner.js";
 import { TransactionScope } from "./scope.js";
@@ -9,7 +10,25 @@ const startSavepoint = async (context: ServiceContext) => {
 		const savepoint = await scope.connection.adapter.startSavepoint(
 			scope.connection.kysely,
 		);
-		return { scope, ...savepoint };
+		return {
+			scope,
+			...savepoint,
+			rollback: async () => {
+				try {
+					await savepoint.rollback();
+				} catch (error) {
+					//* The failure that led here stays the one reported. SQLite can end the whole transaction
+					//* after errors such as a full database, so the transaction around the savepoint is in an
+					//* unknown state, and later queries could run outside it: nothing may use or commit it again
+					scope.fail();
+					logger.error({
+						error,
+						event: "db.savepoint.rollback.failed",
+						message: "Rolling back a savepoint failed",
+					});
+				}
+			},
+		};
 	} catch (error) {
 		await scope.settle("rolledBack");
 		throw error;
@@ -22,7 +41,20 @@ const startRoot = async (context: ServiceContext) => {
 		return {
 			scope: new TransactionScope(context, context.db.withKysely(transaction)),
 			commit: () => transaction.commit().execute(),
-			rollback: () => transaction.rollback().execute(),
+			rollback: async () => {
+				try {
+					await transaction.rollback().execute();
+				} catch (error) {
+					//* Kysely releases the connection either way and nothing was committed, so the failure that
+					//* led here stays the one reported. SQLite ends a transaction itself after errors such as a
+					//* full database, which fails the rollback.
+					logger.error({
+						error,
+						event: "db.transaction.rollback.failed",
+						message: "Rolling back a transaction failed",
+					});
+				}
+			},
 		};
 	} catch (error) {
 		await transaction.rollback().execute();

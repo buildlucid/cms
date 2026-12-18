@@ -14,6 +14,11 @@ export class LucidSqlite extends DurableObject {
 		return StorageTransaction.open(this.ctx.storage);
 	}
 
+	/** Bytes the database uses, as Cloudflare counts them against the storage limit. */
+	databaseSize() {
+		return this.ctx.storage.sql.databaseSize;
+	}
+
 	/** Reset this dedicated database atomically, including tables that reference each other. */
 	reset() {
 		return this.ctx.storage.deleteAll();

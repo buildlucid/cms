@@ -45,6 +45,28 @@ beforeAll(async () => {
 					},
 				},
 			},
+			{
+				config: {
+					name: "full",
+					compatibilityDate: "2026-12-08",
+					//* setMaxPageCountForTest is only exposed with the experimental flag
+					compatibilityFlags: ["nodejs_compat", "experimental"],
+					env: {
+						LUCID_DB: {
+							type: "durable-object",
+							worker: "full",
+							exportName: "FullSqlite",
+						},
+					},
+					exports: {
+						FullSqlite: { type: "durable-object", storage: "sqlite" },
+					},
+					manifest: {
+						mainModule: "index.mjs",
+						modules: { "index.mjs": { type: "esm", contents: entry.code } },
+					},
+				},
+			},
 		],
 	});
 });
@@ -121,6 +143,25 @@ test(
 		expect(await run("abandoned")).toEqual([]);
 	},
 );
+
+test("reads the database size through the namespace and the private service, but not inside a transaction", async () => {
+	const { app, command, transaction } = await run("size");
+	expect(app.usedBytes).toBeGreaterThan(0);
+	expect(app.limitBytes).toBe(10_000_000_000);
+	expect(command).toEqual(app);
+	expect(transaction).toBe(
+		"Read the Durable SQLite size outside a transaction.",
+	);
+});
+
+test("classifies a write that fills the database as storage-full", async () => {
+	const worker = await miniflare.getWorker("full");
+	const response = await worker.fetch("http://localhost/full");
+	expect(await response.json()).toEqual({
+		code: "storage-full",
+		message: "database or disk is full: SQLITE_FULL",
+	});
+});
 
 test("enforces foreign keys", async () => {
 	expect(await run("foreign-key")).toEqual({ failed: true });

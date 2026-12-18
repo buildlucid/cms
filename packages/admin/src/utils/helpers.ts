@@ -86,13 +86,20 @@ const resolveValue = <T>(value: Accessor<T> | T): T =>
 	typeof value === "function" ? (value as any)() : value;
 
 // ---------------------------------------------
-// Bytes to human readable format
-const bytesToSize = (bytes?: number | null): string => {
+// Bytes to human readable format, in steps of 1024. `decimal` steps in 1000s instead, the units
+// providers give database limits in, so Cloudflare's 10 GB limit reads as 10 GB, not 9.3 GB.
+const bytesToSize = (
+	bytes?: number | null,
+	options?: { decimal?: boolean },
+): string => {
 	if (!bytes || !Number.isFinite(bytes) || bytes < 1) return "0 B";
 
 	const units = ["B", "KB", "MB", "GB", "TB", "PB"];
-	const index = Math.min(units.length - 1, Math.floor(Math.log2(bytes) / 10));
-	const size = bytes / 1024 ** index;
+	const steps = options?.decimal
+		? Math.log10(bytes) / 3
+		: Math.log2(bytes) / 10;
+	const index = Math.min(units.length - 1, Math.floor(steps));
+	const size = bytes / (options?.decimal ? 1000 : 1024) ** index;
 	const rounded = size < 10 ? Math.round(size * 10) / 10 : Math.round(size);
 	return `${rounded} ${units[index]}`;
 };

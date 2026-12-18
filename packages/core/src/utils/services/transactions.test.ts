@@ -358,3 +358,66 @@ test("a parent cannot commit an unfinished child and a closed child cannot write
 	expect(await exists("child_unfinished")).toBe(false);
 	expect(await exists("child_closed")).toBe(false);
 });
+
+/** Runs `fill` with the test database capped at its current size, so a write that grows it fails. */
+const withFullDatabase = async (fill: () => Promise<void>) => {
+	const { client } = await fixture.getDatabase();
+	const { rows } = await sql<{ page_count: number }>`PRAGMA page_count`.execute(
+		client,
+	);
+	await sql
+		.raw(`PRAGMA max_page_count = ${rows[0]?.page_count}`)
+		.execute(client);
+	try {
+		await fill();
+	} finally {
+		await sql`PRAGMA max_page_count = 4294967294`.execute(client);
+	}
+};
+
+test("a write that fills the database returns its storage-full error after the rollback", async () => {
+	await withFullDatabase(async () => {
+		const result = await transactional((transaction) =>
+			transaction.db
+				.query("test.fill", (db) =>
+					db
+						.insertInto("lucid_collections")
+						.values({ key: "x".repeat(100_000) }),
+				)
+				.run(),
+		)(context);
+		expect(result.error).toMatchObject({
+			status: 507,
+			message: copy("server:core.database.storage.full"),
+			databaseCode: "storage-full",
+		});
+	});
+});
+
+test("a savepoint that fills the database returns its storage-full error and ends the caller's transaction", async () => {
+	await withFullDatabase(async () => {
+		await using parent = await startTransaction(context);
+		const result = await transactional(
+			(transaction) =>
+				transaction.db
+					.query("test.fill", (db) =>
+						db
+							.insertInto("lucid_collections")
+							.values({ key: "y".repeat(100_000) }),
+					)
+					.run(),
+			{ isolate: true },
+		)(parent.context);
+		expect(result.error).toMatchObject({
+			status: 507,
+			databaseCode: "storage-full",
+		});
+
+		//* SQLite may have ended the whole transaction, so carrying on could write outside one
+		await expect(insert(parent.context, "after_full")).rejects.toThrow(
+			"can no longer be used",
+		);
+		await expect(parent.commit()).rejects.toThrow("can no longer be used");
+	});
+	expect(await exists("after_full")).toBe(false);
+});

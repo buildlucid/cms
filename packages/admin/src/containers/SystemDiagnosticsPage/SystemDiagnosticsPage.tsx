@@ -12,6 +12,7 @@ import ToolGroupsReveal from "@/components/ToolGroupsReveal/ToolGroupsReveal";
 import { useDiagnostics } from "@/hooks/useDiagnostics/useDiagnostics";
 import { usePageTitle } from "@/hooks/usePageTitle/usePageTitle";
 import T from "@/translations";
+import helpers from "@/utils/helpers";
 import AiStatusSection from "./parts/AiStatusSection";
 import ContentSection from "./parts/ContentSection";
 import HealthChecksSection from "./parts/HealthChecksSection";
@@ -45,6 +46,18 @@ const SystemDiagnosticsPage: Component = () => {
 	const emailTemplates = createMemo(() => emailInfo()?.templates ?? []);
 	const mcpTools = createMemo(() => mcpInfo()?.tools ?? []);
 	const agentsInfo = createMemo(() => settingsData.data?.data?.agents);
+	const databaseSize = createMemo(() => {
+		const storage = state.diagnostics.data?.data?.database.storage;
+		if (!storage) return undefined;
+
+		const used = helpers.bytesToSize(storage.usedBytes, { decimal: true });
+		if (storage.limitBytes === null) return used;
+
+		return T()("diagnostics.database.size.limit", {
+			used,
+			limit: helpers.bytesToSize(storage.limitBytes, { decimal: true }),
+		});
+	});
 
 	// ----------------------------------------
 	// Render
@@ -155,6 +168,10 @@ const SystemDiagnosticsPage: Component = () => {
 											layout="columns"
 											variant="plain"
 											items={[
+												{
+													label: T()("diagnostics.database.size"),
+													value: databaseSize(),
+												},
 												{
 													label: T()("diagnostics.database.tables"),
 													value: diagnostics().database.tables,

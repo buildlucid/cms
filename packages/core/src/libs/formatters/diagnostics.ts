@@ -7,7 +7,10 @@ import type {
 	Diagnostics,
 } from "../../types/response.js";
 import { aiFeatureFlags } from "../config/ai-features.js";
-import type { DatabaseMigrationStatus } from "../db/types.js";
+import type {
+	DatabaseMigrationStatus,
+	DatabaseStorageUsage,
+} from "../db/types.js";
 import getUpdateStatus from "../package-updates/get-update-status.js";
 import type { LatestPackage, PackageInfo } from "../package-updates/types.js";
 import formatter from "./helpers.js";
@@ -20,6 +23,7 @@ interface DiagnosticsPropsT {
 	runtimeVersion: string | null;
 	packages: PackageInfo[];
 	migrations: DatabaseMigrationStatus;
+	storage: DatabaseStorageUsage | null;
 	documentCounts: Array<{ collection_key: string; count: number | string }>;
 	connectionStatus: Diagnostics["ai"]["connection"] | null;
 	captchaKey: string | null;
@@ -68,6 +72,7 @@ const formatSingle = (props: {
 					props.diagnostics.migrations.pendingExternal.length,
 				latest: props.diagnostics.migrations.executed.at(-1) ?? null,
 			},
+			storage: props.diagnostics.storage,
 		},
 		content: {
 			collections: props.config.collections.map((collection) => ({

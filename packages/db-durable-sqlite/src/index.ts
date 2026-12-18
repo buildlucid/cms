@@ -18,6 +18,7 @@ import {
 	ADAPTER_KEY,
 	DEFAULT_BINDING,
 	DEFAULT_DATABASE,
+	MAX_DATABASE_BYTES,
 	MAX_QUERY_PARAMETERS,
 } from "./constants.js";
 import DurableSqliteConnection from "./lib/connection.js";
@@ -123,9 +124,11 @@ export class DurableSqliteAdapter extends DatabaseAdapter {
 		};
 	}
 
-	/** Reads the extended SQLite code from the RPC error message. */
+	/** Reads the SQLite code from the RPC error message, which ends with the extended code when it differs. */
 	override classifyError(error: unknown): DatabaseErrorCode | undefined {
 		if (!(error instanceof Error)) return;
+		//* Cloudflare's storage limit fails writes with "database or disk is full: SQLITE_FULL"
+		if (error.message.endsWith(": SQLITE_FULL")) return "storage-full";
 		if (
 			error.message.endsWith("(extended: SQLITE_CONSTRAINT_UNIQUE)") ||
 			error.message.endsWith("(extended: SQLITE_CONSTRAINT_PRIMARYKEY)")
@@ -135,6 +138,19 @@ export class DurableSqliteAdapter extends DatabaseAdapter {
 		if (error.message.endsWith("(extended: SQLITE_CONSTRAINT_FOREIGNKEY)")) {
 			return "foreign-key-violation";
 		}
+	}
+
+	/** Asks the object for its size, which Cloudflare limits. */
+	override async getStorageUsage(db: KyselyDb) {
+		const usedBytes = await db
+			.getExecutor()
+			.provideConnection(async (connection) => {
+				if (!(connection instanceof DurableSqliteConnection)) {
+					throw new Error("Expected a Durable SQLite connection.");
+				}
+				return connection.databaseSize();
+			});
+		return { usedBytes, limitBytes: MAX_DATABASE_BYTES };
 	}
 
 	/** Aggregates a subquery as a JSON array using the dialect helper. */

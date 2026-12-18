@@ -8,6 +8,7 @@ import { getSiteUrl } from "../../utils/helpers/index.js";
 import type { ServiceFn } from "../../utils/services/types.js";
 import { resolveEffectiveConnection } from "../connection/storage.js";
 import getDocumentCounts from "./helpers/get-document-counts.js";
+import getStorageUsage from "./helpers/get-storage-usage.js";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -16,27 +17,32 @@ const getDiagnostics: ServiceFn<[], Diagnostics> = async (context) => {
 	const Jobs = new JobsRepository(context.db);
 	const generatedAt = new Date();
 
-	const [migrations, documentCounts, connection, pendingJobs, failedJobs] =
-		await Promise.all([
-			context.config.db.getMigrationStatus(context.db.kysely),
-			getDocumentCounts(context),
-			resolveEffectiveConnection(context),
-			Jobs.count({
-				where: [
-					{ key: "status", operator: "in", value: ["queued", "running"] },
-				],
-			}),
-			Jobs.count({
-				where: [
-					{ key: "status", operator: "=", value: "failed" },
-					{
-						key: "failed_at",
-						operator: ">=",
-						value: new Date(generatedAt.getTime() - DAY_MS).toISOString(),
-					},
-				],
-			}),
-		]);
+	const [
+		migrations,
+		storage,
+		documentCounts,
+		connection,
+		pendingJobs,
+		failedJobs,
+	] = await Promise.all([
+		context.config.db.getMigrationStatus(context.db.kysely),
+		getStorageUsage(context),
+		getDocumentCounts(context),
+		resolveEffectiveConnection(context),
+		Jobs.count({
+			where: [{ key: "status", operator: "in", value: ["queued", "running"] }],
+		}),
+		Jobs.count({
+			where: [
+				{ key: "status", operator: "=", value: "failed" },
+				{
+					key: "failed_at",
+					operator: ">=",
+					value: new Date(generatedAt.getTime() - DAY_MS).toISOString(),
+				},
+			],
+		}),
+	]);
 	if (documentCounts.error) return documentCounts;
 	if (connection.error) return connection;
 	if (pendingJobs.error) return pendingJobs;
@@ -58,6 +64,7 @@ const getDiagnostics: ServiceFn<[], Diagnostics> = async (context) => {
 					runtimeContext: context.runtimeContext,
 				}),
 				migrations,
+				storage,
 				documentCounts: documentCounts.data,
 				connectionStatus: connection.data?.status ?? null,
 				captchaKey: context.captcha?.key ?? null,

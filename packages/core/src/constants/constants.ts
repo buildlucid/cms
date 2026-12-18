@@ -288,6 +288,8 @@ export default Object.freeze({
 		externalMigrationKeyRegex: /^\d{13}-[a-z0-9][a-z0-9_-]*$/,
 		//* most items a managed batch puts in one statement before measuring its parameters
 		batchSize: 500,
+		//* share of a known size limit, as a percentage, at which the diagnostics database check fails
+		storageFailPercent: 90,
 	},
 	seeds: {
 		/** Kebab-case segments, joined by colons when a plugin namespaces its seeds, eg. "pages:example". */

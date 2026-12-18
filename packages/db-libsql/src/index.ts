@@ -136,11 +136,21 @@ export class LibsqlAdapter extends DatabaseAdapter {
 					return "foreign-key-violation";
 				}
 				break;
+			case "SQLITE_FULL":
+				return "storage-full";
 			case "SQLITE_ERROR":
 				if (error.message.includes("too many SQL variables")) {
 					return "parameter-limit";
 				}
 		}
+	}
+
+	/** Multiplies the allocated pages by their size. A server's size limit isn't visible to clients, so none is reported. */
+	override async getStorageUsage(db: KyselyDb) {
+		const { rows } = await sql<{ size: number }>`
+			SELECT page_count * page_size AS size FROM pragma_page_count(), pragma_page_size()
+		`.execute(db);
+		return { usedBytes: rows[0]?.size ?? 0, limitBytes: null };
 	}
 
 	/** Aggregates a subquery as a JSON array using the dialect helper. */

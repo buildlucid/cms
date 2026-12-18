@@ -133,7 +133,14 @@ export type DatabaseErrorCode =
 	| "deadlock"
 	| "serialization-failure"
 	| "connection-timeout"
-	| "parameter-limit";
+	| "parameter-limit"
+	| "storage-full";
+
+/** Bytes a database uses, and its hard size limit when the platform has one. */
+export type DatabaseStorageUsage = {
+	usedBytes: number;
+	limitBytes: number | null;
+};
 
 export type DatabaseConnection = {
 	/** Live Kysely client owned by one runtime or invocation scope. */

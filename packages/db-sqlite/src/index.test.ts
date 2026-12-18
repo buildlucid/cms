@@ -90,3 +90,31 @@ test("failed initialization releases supplied handles and closes factory handles
 		if (database.open) database.close();
 	}
 });
+
+test("classifies a write past the page limit as storage-full and reports the size it reached", async () => {
+	const connection = await new SqliteAdapter({
+		database: ":memory:",
+	}).connect();
+	const adapter = new SqliteAdapter();
+	try {
+		await sql`create table filler (value text)`.execute(connection.client);
+		const { rows } = await sql<{
+			page_count: number;
+		}>`PRAGMA page_count`.execute(connection.client);
+		const pages = rows[0]?.page_count ?? 0;
+		await sql
+			.raw(`PRAGMA max_page_count = ${pages}`)
+			.execute(connection.client);
+
+		const error = await sql`insert into filler values (${"x".repeat(100_000)})`
+			.execute(connection.client)
+			.catch((error: unknown) => error);
+		expect(adapter.classifyError(error)).toBe("storage-full");
+		expect(await adapter.getStorageUsage(connection.client)).toEqual({
+			usedBytes: pages * 4096,
+			limitBytes: null,
+		});
+	} finally {
+		await connection.destroy();
+	}
+});

@@ -82,6 +82,12 @@ export interface Diagnostics {
 			/** The newest executed migration's name. */
 			latest: string | null;
 		};
+		/** The database's size, or null when the adapter can't report it. */
+		storage: {
+			usedBytes: number;
+			/** The platform's hard size limit, such as Cloudflare's 10 GB per Durable Object, or null when it has none. */
+			limitBytes: number | null;
+		} | null;
 	};
 	content: {
 		collections: {

@@ -18,7 +18,10 @@ export type LucidViteOptions = {
 	serverEntry?: { environment: string; input: string };
 	/** Default host Worker module exporting a request handler, wrapped with Lucid's events unless the project supplies one through options such as `withLucid`'s `entrypoint`. */
 	workerEntry?: string;
-	/** Connects the runtime's bindings to their deployed resources, where the runtime supports it, for `--remote`. */
+	/**
+	 * Connects the runtime's bindings to their deployed resources, where the runtime supports it, for `--remote`. A
+	 * command's task server may run built-in tasks in the deployment instead, where the runtime supports that.
+	 */
 	remote?: boolean;
 	/** Enables `lucidcms dev --tunnel` on runtimes that provide `tunnelUrl`. */
 	tunnel?: boolean;
@@ -50,6 +53,11 @@ export type LucidViteApi = {
 	token: string;
 	/** Resolves to the active server's startup migration result after any in-place restart. */
 	ready: Promise<boolean>;
+	/**
+	 * Whether `--remote` connects the database adapter to the deployed database, which the server then only checks
+	 * migrations for, leaving them to deploys and `lucidcms migrate --remote`.
+	 */
+	deployedDatabase: boolean;
 	/** What Lucid's dev command shows while the server starts, from the runtime's Vite integration. */
 	startMessage: string;
 	/** Runtime links for the dev banner. */

@@ -10,8 +10,12 @@ import createToolkit from "../../toolkit/create-toolkit.js";
 import createTaskServiceContext from "./create-task-service-context.js";
 import defineRuntimeTask from "./define-runtime-task.js";
 
-/** Runs one of a plugin's `tasks` for its CLI commands, with a service context and toolkit. */
+/**
+ * Runs one of a plugin's `tasks` for its CLI commands, with a service context and toolkit. Plugin
+ * commands, such as `site:build`, work with local files, so it always runs with local code.
+ */
 const pluginTask = defineRuntimeTask({
+	local: true,
 	input: z.object({
 		pluginKey: z.string(),
 		taskKey: z.string(),

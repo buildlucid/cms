@@ -3,7 +3,7 @@ import { enableCompileCache } from "node:module";
 import { Command } from "commander";
 import packageJson from "../../../package.json" with { type: "json" };
 import cliLogger from "./logger.js";
-import { remoteOptionDescription } from "./services/remote-option.js";
+import { remoteOptionDescriptions } from "./services/remote-option.js";
 
 // Reuse compiled modules between CLI processes, before loading the selected command.
 enableCompileCache();
@@ -32,7 +32,7 @@ program
 		"-w, --watch <path>",
 		"Also restart the server when files under this path change",
 	)
-	.option("--remote", remoteOptionDescription)
+	.option("--remote", remoteOptionDescriptions.resources)
 	.option(
 		"--tunnel",
 		"Share the development server at a temporary public URL where supported, such as a Cloudflare Quick Tunnel",
@@ -63,7 +63,7 @@ program
 		"--allow-destructive",
 		"Run destructive collection migrations without prompting. Existing data may be permanently lost.",
 	)
-	.option("--remote", remoteOptionDescription)
+	.option("--remote", remoteOptionDescriptions.deployed)
 	.action(lazy(async () => (await import("./commands/migrate.js")).default));
 
 program
@@ -71,7 +71,7 @@ program
 	.description(
 		"Sync collections, locales and other config-defined records to the database",
 	)
-	.option("--remote", remoteOptionDescription)
+	.option("--remote", remoteOptionDescriptions.deployed)
 	.action(lazy(async () => (await import("./commands/sync.js")).default));
 
 program
@@ -81,7 +81,7 @@ program
 		"--check",
 		"Exit with a non-zero code when migrations are pending or history is unhealthy",
 	)
-	.option("--remote", remoteOptionDescription)
+	.option("--remote", remoteOptionDescriptions.deployed)
 	.action(
 		lazy(async () => (await import("./commands/migrate-status.js")).default),
 	);
@@ -91,7 +91,7 @@ program
 	.description("Rollback the last database migration")
 	.option("-s, --steps <number>", "Number of migrations to rollback", "1")
 	.option("-y, --yes", "Skip the confirmation prompt")
-	.option("--remote", remoteOptionDescription)
+	.option("--remote", remoteOptionDescriptions.deployed)
 	.action(
 		lazy(async () => (await import("./commands/migrate-rollback.js")).default),
 	);
@@ -100,7 +100,7 @@ program
 	.command("migrate:reset")
 	.description("Drop all database tables")
 	.option("-y, --yes", "Skip the confirmation prompt")
-	.option("--remote", remoteOptionDescription)
+	.option("--remote", remoteOptionDescriptions.deployed)
 	.action(
 		lazy(async () => (await import("./commands/migrate-reset.js")).default),
 	);
@@ -116,7 +116,7 @@ program
 	.command("migrate:fresh")
 	.description("Drop all tables and re-run all migrations")
 	.option("-y, --yes", "Skip the confirmation prompt")
-	.option("--remote", remoteOptionDescription)
+	.option("--remote", remoteOptionDescriptions.deployed)
 	.action(
 		lazy(async () => (await import("./commands/migrate-fresh.js")).default),
 	);
@@ -125,13 +125,13 @@ program
 	.command("seed [key]")
 	.description("Run a registered data seed")
 	.option("--all", "Run all registered seeds")
-	.option("--remote", remoteOptionDescription)
+	.option("--remote", remoteOptionDescriptions.deployed)
 	.action(lazy(async () => (await import("./commands/seed.js")).default));
 
 program
 	.command("seed:list")
 	.description("List registered data seeds")
-	.option("--remote", remoteOptionDescription)
+	.option("--remote", remoteOptionDescriptions.deployed)
 	.action(
 		lazy(async () => (await import("./commands/seed.js")).seedListCommand),
 	);
@@ -146,7 +146,7 @@ program
 	.description(
 		"Run a registered job schedule now, picked from a list in a terminal when omitted",
 	)
-	.option("--remote", remoteOptionDescription)
+	.option("--remote", remoteOptionDescriptions.deployed)
 	.action(
 		lazy(async () => (await import("./commands/job-scheduler.js")).default),
 	);
@@ -157,13 +157,13 @@ program
 		"Clear Lucid's KV store, such as cached responses and rate limits",
 	)
 	.option("-y, --yes", "Skip the confirmation prompt")
-	.option("--remote", remoteOptionDescription)
+	.option("--remote", remoteOptionDescriptions.deployed)
 	.action(lazy(async () => (await import("./commands/kv-clear.js")).default));
 
 program
 	.command("email:test <email>")
 	.description("Send a test email through the configured email adapter")
-	.option("--remote", remoteOptionDescription)
+	.option("--remote", remoteOptionDescriptions.deployed)
 	.action(lazy(async () => (await import("./commands/email-test.js")).default));
 
 program
@@ -171,7 +171,7 @@ program
 	.description(
 		"Test that the media storage adapter can write, read and delete a file",
 	)
-	.option("--remote", remoteOptionDescription)
+	.option("--remote", remoteOptionDescriptions.deployed)
 	.action(
 		lazy(async () => (await import("./commands/storage-test.js")).default),
 	);
@@ -182,7 +182,7 @@ program
 		"Turn off a user's two-factor authentication, for when they've lost their app and recovery codes",
 	)
 	.option("-y, --yes", "Skip the confirmation prompt")
-	.option("--remote", remoteOptionDescription)
+	.option("--remote", remoteOptionDescriptions.deployed)
 	.action(
 		lazy(
 			async () =>
@@ -196,7 +196,7 @@ program
 		"Remove all of a user's passkeys, for when a device is lost and nobody can reset them in the admin",
 	)
 	.option("-y, --yes", "Skip the confirmation prompt")
-	.option("--remote", remoteOptionDescription)
+	.option("--remote", remoteOptionDescriptions.deployed)
 	.action(
 		lazy(
 			async () =>
@@ -210,7 +210,7 @@ program
 		"Give a user a temporary password, which they have to change when they next log in",
 	)
 	.option("-y, --yes", "Skip the confirmation prompt")
-	.option("--remote", remoteOptionDescription)
+	.option("--remote", remoteOptionDescriptions.deployed)
 	.action(
 		lazy(
 			async () =>
@@ -222,7 +222,7 @@ program
 	.command("users:super-admin <email>")
 	.description("Make a user a super admin, for when no super admin can log in")
 	.option("-y, --yes", "Skip the confirmation prompt")
-	.option("--remote", remoteOptionDescription)
+	.option("--remote", remoteOptionDescriptions.deployed)
 	.action(
 		lazy(
 			async () => (await import("./commands/users.js")).usersSuperAdminCommand,

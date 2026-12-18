@@ -3,9 +3,10 @@ import type { Plugin, ViteDevServer } from "vite";
 import constants from "../../constants/constants.js";
 import cliLogger from "../cli/logger.js";
 import { startLoggerBuffering, stopLoggerBuffering } from "../logger/index.js";
+import checkDeployedMigrations from "./check-deployed-migrations.js";
 import createTaskClient from "./create-task-client.js";
 import runMigrateTask from "./run-migrate-task.js";
-import type { LucidPluginProps } from "./types.js";
+import type { LucidPluginProps, LucidViteApi } from "./types.js";
 import writeRuntimeLog from "./write-runtime-log.js";
 
 /** A host can reuse the same plugins when Vite replaces the server and runs migrations again. */
@@ -29,12 +30,14 @@ const getOrigin = (server: ViteDevServer) => {
 /**
  * Waits for startup restarts, then migrates before serving requests and reports `onReady`.
  * Flushes logs after startup output. Closing the server cancels migrations and prompts.
- * Middleware hosts run their own migrations.
+ * Middleware hosts run their own migrations. A deployed database, under `--remote`, only has its
+ * migrations checked, and the server serves whatever the check finds.
  */
 const lucidDevPlugin = (
-	props: Pick<LucidPluginProps, "token"> & {
-		onReady: (ready: boolean) => void;
-	},
+	props: Pick<LucidPluginProps, "token"> &
+		Pick<LucidViteApi, "deployedDatabase"> & {
+			onReady: (ready: boolean) => void;
+		},
 ): Plugin => {
 	const active = new Set<AbortSignal>();
 	let cancelBeforeListen: (() => void) | undefined;
@@ -83,7 +86,7 @@ const lucidDevPlugin = (
 			server.middlewares.use(async (request, response, next) => {
 				if (
 					request.method === "POST" &&
-					request.url?.startsWith(constants.dev.taskPath) &&
+					request.url?.startsWith(constants.tasks.path) &&
 					request.headers[constants.dev.taskTokenHeader] === props.token
 				) {
 					return next();
@@ -108,22 +111,27 @@ const lucidDevPlugin = (
 
 				const origin = getOrigin(server);
 				if (!origin) return resolve(false);
+				const { signal } = startup;
+				const run = createTaskClient({ origin, token: props.token, signal });
 				try {
-					const { signal } = startup;
-					const result = await runMigrateTask(
-						createTaskClient({ origin, token: props.token, signal }),
-						{ quiet: true },
-						signal,
-					);
+					if (props.deployedDatabase) {
+						await checkDeployedMigrations(run);
+						return resolve(true);
+					}
+
+					const result = await runMigrateTask(run, { quiet: true }, signal);
 					resolve(result.status === "complete");
 				} catch (error) {
-					if (!startup.signal.aborted) {
+					if (!signal.aborted) {
 						cliLogger.errorInstance(
 							error instanceof Error ? error : new Error(String(error)),
-							"Migrations failed",
+							props.deployedDatabase
+								? "Couldn't check the deployed database's migrations"
+								: "Migrations failed",
 						);
 					}
-					resolve(false);
+					// Requests still reach a deployed database the check couldn't, so they report their own errors.
+					resolve(props.deployedDatabase && !signal.aborted);
 				}
 			});
 

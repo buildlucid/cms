@@ -1,4 +1,8 @@
-import type { AdapterRuntimeContext, SharedCache } from "@lucidcms/core/types";
+import type {
+	AdapterRuntimeContext,
+	RuntimeScheduler,
+	SharedCache,
+} from "@lucidcms/core/types";
 import { ADAPTER_KEY, PACKAGE_INFO } from "../constants.js";
 import getCloudflareConnInfo from "../utils/cloudflare-conn-info.js";
 
@@ -10,6 +14,8 @@ const getRuntimeContext = (params: {
 	pluginModules?: Record<string, unknown>;
 	/** Workers Cache, which only the Worker passes, as `cloudflare:workers` doesn't load in Node. */
 	sharedCache?: SharedCache;
+	/** Wakes the job scheduler after writes. `createWorkerHost` passes it when the Worker binds the scheduler, except in a command's task server without `--remote`. */
+	scheduler?: RuntimeScheduler;
 }) =>
 	({
 		runtime: ADAPTER_KEY,
@@ -20,6 +26,7 @@ const getRuntimeContext = (params: {
 		//* Workers send requests from Cloudflare's network, which can't reach the project's private network
 		fetchPublic: (url, init) => fetch(url, { ...init, redirect: "manual" }),
 		...(params.sharedCache && { sharedCache: params.sharedCache }),
+		...(params.scheduler && { scheduler: params.scheduler }),
 		support: {
 			unsupported: {
 				databaseAdapter: [

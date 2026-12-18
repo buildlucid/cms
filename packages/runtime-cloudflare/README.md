@@ -48,6 +48,7 @@ The `cloudflare` function accepts a single parameter, `options`, which is either
 | `persistState`  | `boolean` or `{ path: string }`                                                | Where standalone commands, dev and preview store local binding data. Defaults to `.cloudflare/state`. Set to `false` to discard state on exit                                                                                         |
 | `bindings`      | `object`                                                                       | Explicit Cloudflare bindings to generate or override. Passing `true` for a binding uses Lucid's default binding name                                                                                                                  |
 | `cache`         | `boolean`                                                                      | Serves public media from [Workers Cache](https://developers.cloudflare.com/workers/cache/). See [Media Caching](#media-caching)                                                                                                       |
+| `primaryWorker` | `string`                                                                       | The primary Worker's name, for a content Worker. Its deployed writes, and its writes under `--remote`, then wake the primary Worker's [job scheduler](#job-scheduler). A primary Worker ignores it                                    |
 | `worker`        | `{ name?: string; compatibilityDate?: string; compatibilityFlags?: string[] }` | The Worker's name, compatibility date and flags. The name defaults to the package name and the compatibility date to Lucid's tested `2026-12-08`. With a `cloudflare.config.ts`, its own name and compatibility date are used instead |
 
 ```typescript
@@ -81,7 +82,7 @@ With `observability` enabled in `cloudflare.config.ts`, the build emits the Work
 
 Use `lucidcms dev` and `lucidcms build` rather than `cf dev` and `cf build`. `cf` doesn't recognize Lucid projects, so it would run Vite without Lucid.
 
-Lucid passes its Worker, bindings, [agent run Durable Object](#agent-runs), cron trigger and the variables from your `env` schema to the plugin. Add a `cloudflare.config.ts` only for settings Lucid doesn't manage, such as a Hyperdrive binding.
+Lucid passes its Worker, bindings, queue triggers, the [agent run](#agent-runs) and [job scheduler](#job-scheduler) Durable Objects, the private `LucidTaskService` and `LucidSchedulerService` entrypoints through which `--remote` runs [commands](#commands) and wakes the job scheduler, and the variables from your `env` schema to the plugin. Add a `cloudflare.config.ts` only for settings Lucid doesn't manage, such as a Hyperdrive binding.
 
 ## Database
 
@@ -129,7 +130,7 @@ export default defineConfig({
 });
 ```
 
-Commands connect through the binding's local connection string. To migrate another database, such as production, set `CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_LUCID_DB` for that command:
+Commands connect through the binding's local connection string. With `--remote`, `lucidcms migrate` runs in the deployed Worker, which reaches production through its Hyperdrive config. To migrate another database from your machine, set `CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_LUCID_DB` for that command:
 
 ```bash
 CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_LUCID_DB="postgres://..." lucidcms migrate --yes
@@ -139,21 +140,21 @@ CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_LUCID_DB="postgres://..." lucidcms
 
 ## Commands
 
-Commands such as `migrate`, `migrate:status`, `sync`, `seed`, `jobs:run` and plugin commands such as `site:build` run inside the Worker, through a short-lived dev server. They use the same bindings and local state as `lucidcms dev`, and can run while it does.
+Commands such as `migrate`, `sync`, `seed` and plugin commands such as `site:build` run inside the Worker through a short-lived dev server. They use the same bindings and local state as `lucidcms dev`, and can run while it does.
 
-To use the deployed resources behind Lucid's bindings, such as KV and R2, pass `--remote` to `lucidcms dev` or a command:
+With `--remote`, built-in commands run in the deployed Worker instead, with its code, config, secrets and resources. Your terminal answers the command's prompts and prints its output. Your machine needs Cloudflare credentials, such as `CLOUDFLARE_API_TOKEN` in CI. It also needs the environment variables your config reads, though their values don't have to match the deployed ones. Deploy first, as the command stops if the deployed Worker runs another Lucid version. Each command runs in one invocation of the Worker, so Cloudflare's per-invocation limits apply, such as CPU time and subrequests. A very large seed may need the Worker's `limits` raised in `cloudflare.config.ts`.
 
 ```bash
-lucidcms seed --all --remote
+lucidcms migrate --remote
 ```
 
-With Durable SQLite, `--remote` connects to the deployed database too. For Postgres through Hyperdrive, see [Database](#database) for running migrations against production.
+Plugin commands work with local files, so they always run locally. With `--remote`, they and `lucidcms dev` connect to the deployed resources behind Lucid's bindings, such as KV, R2 and a Durable SQLite database. `lucidcms dev --remote` only warns about the deployed database's pending migrations. A KV namespace without an ID is reached through the deployed Worker, so deploy first.
 
-In Astro projects, commands use the same Vite config, Cloudflare adapter options (including `persistState`) and bindings as `astro dev`. Astro doesn't support `--remote`. Set `dev: { remote: true }` on supported bindings in `cloudflare.config.ts`. [Durable SQLite](../db-durable-sqlite/README.md#migrations) requires a Worker service binding for remote commands.
+In Astro projects, commands use the same Vite config, Cloudflare adapter options (including `persistState`) and bindings as `astro dev`. Astro doesn't support `--remote`. Set `dev: { remote: true }` on supported bindings in `cloudflare.config.ts`, and give a KV binding its namespace ID too. [Durable SQLite](../db-durable-sqlite/README.md#migrations) requires a Worker service binding for remote commands.
 
 ## Astro
 
-Astro's Cloudflare adapter reads its Worker from `cloudflare.config.ts` alone. Wrap the Worker in `withLucid`, which adds Lucid's Worker entry around Astro's, its cron and queue triggers, the [agent run Durable Object](#agent-runs), and the bindings and secrets Lucid's adapters and plugins declare:
+Astro's Cloudflare adapter reads its Worker from `cloudflare.config.ts` alone. Wrap the Worker in `withLucid`, which adds Lucid's Worker entry around Astro's, its queue triggers, the [agent run](#agent-runs) and [job scheduler](#job-scheduler) Durable Objects, and the bindings and secrets Lucid's adapters and plugins declare:
 
 ```typescript
 // cloudflare.config.ts
@@ -171,7 +172,7 @@ export default defineConfig({
 });
 ```
 
-Lucid's Worker entry runs Astro's Worker alongside Lucid's job scheduler and plugins' event handlers, such as the queue consumer, and exports the agent run Durable Object. The Worker's own settings and bindings come first. If you use a custom Worker, such as one adding its own `queue` handler, name its module in `entrypoint` and Lucid wraps that instead. Deploy with `cf deploy`, which builds the project with `astro build`.
+Lucid's Worker entry runs Astro's Worker alongside plugins' event handlers, such as the queue consumer, and exports Lucid's Durable Objects. The Worker's own settings, bindings, `scheduled` handler and cron triggers come first. If you use a custom Worker, such as one adding its own `queue` handler, name its module in `entrypoint` and Lucid wraps that instead. Deploy with `cf deploy`, which builds the project with `astro build`.
 
 ## Bindings
 
@@ -219,11 +220,23 @@ export default defineConfig({
 });
 ```
 
+Under `--remote`, a KV binding without a namespace ID reaches the namespace through a private entrypoint on the deployed Worker, which only trusted Workers should bind, as [Cloudflare KV](../plugin-cloudflare-kv/README.md) explains.
+
 ## Agent Runs
 
-Agent runs execute in a Durable Object, one per run, rather than in the request or job that starts them. A run keeps going when the person who started it closes the chat, and everyone watching it streams its live events from the object. An alarm runs each part of a long run, and Cloudflare retries it if it fails.
+Agent runs execute in a Durable Object, one per run, rather than in the request or job that starts them. A run keeps going when the person who started it closes the chat, and everyone watching it streams its live events from the object. An alarm runs each part of a long run, and Cloudflare retries it if it fails. When no part is left to run, the object deletes its storage, so a finished run isn't billed for storage.
 
-Lucid exports the object from its Worker entry as `LucidAgentRuns`, with SQLite storage, and binds it as `LUCID_AGENT_RUNS`. It's declared even when you have no agents, so removing them later never needs a `deleted` export. If `cloudflare.config.ts` declares the binding or the export itself, Lucid leaves that one as it is.
+Lucid exports the object from its Worker entry as `LucidAgentRun`, with SQLite storage, and binds it as `LUCID_AGENT_RUNS`. It's declared even when you have no agents, so removing them later never needs a `deleted` export. If `cloudflare.config.ts` declares the binding or the export itself, Lucid leaves that one as it is.
+
+## Job Scheduler
+
+Lucid's job scheduler runs from a Durable Object's alarm, not a cron trigger. After each tick it sleeps until its next timed work, such as a schedule's next run or a delayed job, and ticks at least once a day. Writes wake it for the next minute, so new work starts as soon as it would with a cron trigger. After a deploy, it plans again within a minute of the Worker's first request.
+
+The primary Worker's writes wake it, including those from queue consumers, Durable Objects and commands run with `--remote`. A content Worker's writes wake it only with `primaryWorker` set, once deployed or under `--remote`, so deploy the primary Worker first. Locally without `--remote`, a content Worker's writes don't wake a scheduler.
+
+Under `--remote`, writes from `lucidcms dev` and plugin commands, which run locally, wake the deployed scheduler through the deployed Worker's private `LucidSchedulerService` entrypoint, which can only wake it. Deploy the Worker first, as the entrypoint has to exist. Without `--remote`, commands' writes don't wake the local scheduler, which `lucidcms dev` runs, so timed work they add starts after the dev server's next write or tick.
+
+Local workerd fires alarms too, so jobs run during `lucidcms dev` and `lucidcms preview`. Other commands and `lucidcms dev --remote` never tick it. Lucid exports the object as `LucidScheduler`, with SQLite storage, and binds it as `LUCID_SCHEDULER`, or binds the entrypoint there under `--remote`. Content Workers export neither.
 
 ## Media Storage
 

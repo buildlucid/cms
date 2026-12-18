@@ -79,8 +79,9 @@ export const createRequestHandler = (
 			if (build.dev && isDevTaskRequest(request, build.dev)) {
 				const task = await build.dev.handleTask({
 					request,
-					host: await taskHost.get(),
+					getHost: taskHost.get,
 					dev: build.dev,
+					resources: build.resources,
 				});
 				if (task) return task;
 			}

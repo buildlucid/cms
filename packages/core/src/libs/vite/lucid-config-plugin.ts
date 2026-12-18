@@ -42,6 +42,7 @@ const lucidConfigPlugin = (
 		project: props.project,
 		token: props.token,
 		ready: props.ready,
+		deployedDatabase: props.deployedDatabase,
 		startMessage: props.startMessage,
 		devLinks: props.devLinks,
 		tunnelUrl: props.tunnelUrl,

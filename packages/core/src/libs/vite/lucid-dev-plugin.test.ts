@@ -1,6 +1,7 @@
 import { EventEmitter } from "node:events";
 import type { Connect, ViteDevServer } from "vite";
 import { beforeEach, expect, test, vi } from "vitest";
+import checkDeployedMigrations from "./check-deployed-migrations.js";
 import lucidDevPlugin from "./lucid-dev-plugin.js";
 import runMigrateTask from "./run-migrate-task.js";
 
@@ -10,6 +11,9 @@ vi.mock("../logger/index.js", () => ({
 }));
 vi.mock("./run-migrate-task.js", () => ({
 	default: vi.fn(async () => ({ status: "complete" })),
+}));
+vi.mock("./check-deployed-migrations.js", () => ({
+	default: vi.fn(async () => {}),
 }));
 
 beforeEach(() => {
@@ -55,11 +59,12 @@ const createServer = () => {
 };
 
 /** Runs Vite server hooks and spies on `onReady`. */
-const createPlugin = () => {
+const createPlugin = (options?: { deployedDatabase?: boolean }) => {
 	const onReady = vi.fn();
 	const plugin = lucidDevPlugin({
 		onReady,
 		token: "token",
+		deployedDatabase: options?.deployedDatabase ?? false,
 	});
 	const configureServer = plugin.configureServer;
 	if (typeof configureServer !== "function") {
@@ -207,4 +212,18 @@ test("closing during migration cancels the task and settles readiness once", asy
 	migration.resolve({ status: "complete", migrated: false });
 	await migration.promise;
 	expect(onReady).toHaveBeenCalledExactlyOnceWith(false);
+});
+
+test("with --remote on a deployed database, the server only checks migrations and serves", async () => {
+	const { onReady, setUp } = createPlugin({ deployedDatabase: true });
+	const { server, httpServer, request, close } = createServer();
+	await setUp(server);
+
+	httpServer.emit("listening");
+
+	await vi.waitFor(() => expect(onReady).toHaveBeenCalledExactlyOnceWith(true));
+	expect(checkDeployedMigrations).toHaveBeenCalledOnce();
+	expect(runMigrateTask).not.toHaveBeenCalled();
+	expect(await request({ url: "/admin", method: "GET" })).toBe("next");
+	close();
 });

@@ -22,6 +22,10 @@ import {
 import updateAvailable from "../services/update-available.js";
 import cliSpinner from "../spinner.js";
 
+/** The spinner's startup step, as a deployed database, under `--remote`, only has its migrations checked. */
+const migrationStep = (api: LucidViteApi) =>
+	api.deployedDatabase ? "Checking migrations" : "Running migrations";
+
 const warnMigrationsIncomplete = () => {
 	cliLogger.warn(
 		"Lucid answers requests with an error until its migrations complete. Fix the problem above, then save a file to retry.",
@@ -172,7 +176,7 @@ const devCommand = async (options?: {
 					return;
 				}
 
-				cliSpinner.start("Running migrations");
+				cliSpinner.start(migrationStep(next));
 				const ready = await next.ready;
 				if (closing) return;
 				cliSpinner.stop();
@@ -221,7 +225,7 @@ const devCommand = async (options?: {
 		});
 
 		await server.listen();
-		cliSpinner.start("Running migrations");
+		cliSpinner.start(migrationStep(findLucidViteApi(server.config.plugins)));
 		// Await the active server's migrations. A replaced server settles `ready` when it closes.
 		let api: LucidViteApi;
 		let migrated: boolean;

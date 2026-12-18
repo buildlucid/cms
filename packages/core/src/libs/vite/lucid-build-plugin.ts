@@ -1,10 +1,10 @@
 import type { Plugin, ResolvedConfig } from "vite";
 import constants from "../../constants/constants.js";
+import isTaskServer from "./is-task-server.js";
 import renderBuildModule from "./render-build-module.js";
 import type { LucidPluginProps, LucidViteOptions } from "./types.js";
 
 const { moduleId } = constants.build;
-const { taskServerPlugin } = constants.dev;
 const resolvedModuleId = `\0${moduleId}`;
 
 /** Serves `lucid:build`, the module server entries import the project from, to server environments. */
@@ -31,10 +31,7 @@ const lucidBuildPlugin = (
 
 			// Task servers, including those Lucid's commands start through a host's config, print only runtime errors.
 			const taskServer =
-				dev &&
-				this.environment
-					.getTopLevelConfig()
-					.plugins.some((plugin) => plugin.name === taskServerPlugin);
+				dev && isTaskServer(this.environment.getTopLevelConfig().plugins);
 
 			return renderBuildModule({
 				project: props.project,

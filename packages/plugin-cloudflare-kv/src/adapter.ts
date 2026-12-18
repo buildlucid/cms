@@ -130,7 +130,7 @@ const cloudflareKvAdapter = (options: PluginOptions): KvAdapterInstance => {
 			let cursor: string | undefined;
 
 			while (true) {
-				const keys = cursor
+				const page = cursor
 					? await binding.list({
 							cursor,
 							prefix: keyPrefix || undefined,
@@ -138,18 +138,17 @@ const cloudflareKvAdapter = (options: PluginOptions): KvAdapterInstance => {
 					: await binding.list({
 							prefix: keyPrefix || undefined,
 						});
+				const resolvedKeys = page.keys.map((key) => key.name);
+				cursor = page.list_complete ? undefined : page.cursor;
+				//* a list over RPC, such as through `--remote`, holds its handle until disposed
+				page[Symbol.dispose]?.();
 
-				if (keys.keys.length > 0) {
-					const resolvedKeys = keys.keys.map((key) => key.name);
-
-					for (let i = 0; i < resolvedKeys.length; i += CLEAR_BATCH_SIZE) {
-						const batch = resolvedKeys.slice(i, i + CLEAR_BATCH_SIZE);
-						await Promise.all(batch.map((key) => binding.delete(key)));
-					}
+				for (let i = 0; i < resolvedKeys.length; i += CLEAR_BATCH_SIZE) {
+					const batch = resolvedKeys.slice(i, i + CLEAR_BATCH_SIZE);
+					await Promise.all(batch.map((key) => binding.delete(key)));
 				}
 
-				if (keys.list_complete) break;
-				cursor = keys.cursor;
+				if (cursor === undefined) break;
 			}
 		},
 	};

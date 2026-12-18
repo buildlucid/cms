@@ -17,7 +17,7 @@ import usersResetPasswordTask from "./users-reset-password.js";
 import usersResetTwoFactorTask from "./users-reset-two-factor.js";
 import usersSuperAdminTask from "./users-super-admin.js";
 
-/** Lucid's runtime tasks, keyed by the name their route ends with: `/__lucid/tasks/<name>`. */
+/** Lucid's runtime tasks, keyed by the name their requests' path ends with: `/__lucid/tasks/<name>`. */
 const runtimeTasks = {
 	migrate: migrateTask,
 	"migrate:status": migrateStatusTask,

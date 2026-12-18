@@ -41,7 +41,7 @@ Both `db: durableSqlite` and `db: durableSqlite()` use the defaults.
 | `locationHint` | Near the first request | Region for a new database, such as `weur`                                                     |
 | `jurisdiction` | None                   | Keeps the data inside a jurisdiction, such as `eu`. Changing it selects a different database. |
 
-For a separate content Worker, use `durableSqlite({ worker: "my-cms" })` with the primary Worker's name and the same object name. Reserve that object for Lucid. A database reset clears its entire storage.
+For a separate content Worker, use `durableSqlite({ worker: "my-cms" })` with the primary Worker's name and the same object name. Reserve that object for Lucid. A database reset clears its entire storage. Set the Cloudflare runtime's [`primaryWorker`](../runtime-cloudflare/README.md#job-scheduler) to the same name too, so the content Worker's writes wake the primary Worker's job scheduler.
 
 ## Location
 
@@ -53,11 +53,11 @@ Set `jurisdiction` to store and process the data only inside that jurisdiction. 
 
 ## Migrations
 
-Run `lucidcms migrate` for the local database. After deploying the primary Worker, standalone projects can run `lucidcms migrate --remote` for the deployed database. This also connects the command to other remote bindings.
+Run `lucidcms migrate` for the local database. For the deployed database, deploy the primary Worker, then run `lucidcms migrate --remote` in a standalone project. The command runs in the deployed Worker, with the code you deployed. `lucidcms dev --remote` connects to the deployed database too, but only warns about its pending migrations.
 
 Each migration commits in its own transaction with its history row, as a whole run can outlast the 25 second transaction limit. If one fails, the migrations before it stay applied and the next `lucidcms migrate` continues from the failed one.
 
-Remote commands reach the database through the private `LucidSqliteService` entrypoint, which grants full database access. Only bind trusted Workers to it.
+Code on your machine, such as `lucidcms dev --remote` and plugin commands, reaches the deployed database through the private `LucidSqliteService` entrypoint, which grants full database access. Only bind trusted Workers to it.
 
 Astro projects don't support `--remote`. For the remote command only, override `LUCID_DB` in `cloudflare.config.ts` with `bindings.worker()` from `cf/config`. Set `worker` to the deployed Worker's name, `exportName` to `"LucidSqliteService"` and `dev` to `{ remote: true }`. Keep the Durable Object namespace binding for local development and deployment.
 

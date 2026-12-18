@@ -74,6 +74,74 @@ test("exports a local Durable Object and binds a second Worker to the same datab
 	expect(external.handlers.modules).not.toContain(module);
 });
 
+test("binds KV through the deployed Worker's entrypoint for --remote when the namespace has no ID", () => {
+	const service = {
+		exportName: "LucidKvService",
+		module: "@lucidcms/cloudflare-kv/worker",
+	};
+	const resolve = (namespaceId?: string) =>
+		resolveWorkerArtifacts(
+			[
+				{
+					type: constants.BINDINGS_ARTIFACT_TYPE,
+					custom: { bindings: { kv: { binding: "CACHE", service } } },
+				},
+			],
+			namespaceId ? { bindings: { kv: { namespaceId } } } : undefined,
+			"primary",
+		);
+	const { options, handlers } = resolve();
+	const config = {
+		name: "cms",
+		compatibilityDate: DEFAULT_COMPATIBILITY_DATE,
+		entrypoint: "virtual:lucid/cloudflare-worker",
+		role: "primary" as const,
+		secrets: [],
+		options,
+	};
+	expect(handlers.modules).toContain(service.module);
+	expect(handlers.imports).toContain(
+		`export { "LucidKvService" } from "${service.module}";`,
+	);
+
+	const deployed = createWorkerConfig(config);
+	expect(deployed.env?.CACHE).toEqual({ type: "kv" });
+	expect(deployed.exports.LucidKvService).toEqual({ type: "worker" });
+
+	const throughService = {
+		type: "worker",
+		worker: "cms",
+		exportName: "LucidKvService",
+		props: { binding: "CACHE" },
+		dev: { remote: true },
+	};
+	expect(createWorkerConfig({ ...config, remote: true }).env?.CACHE).toEqual(
+		throughService,
+	);
+	//* a binding the Worker declares without an ID, as `cf deploy` keeps the ID of a namespace it creates to itself
+	const declared = (binding: { type: "kv"; id?: string }) =>
+		createWorkerConfig({
+			...config,
+			remote: true,
+			worker: { env: { CACHE: binding } },
+		}).env?.CACHE;
+	expect(declared({ type: "kv" })).toEqual(throughService);
+
+	//* with an ID, the remote binding reaches the namespace directly
+	expect(declared({ type: "kv", id: "declared-id" })).toEqual({
+		type: "kv",
+		id: "declared-id",
+		dev: { remote: true },
+	});
+	expect(
+		createWorkerConfig({
+			...config,
+			options: resolve("kv-id").options,
+			remote: true,
+		}).env?.CACHE,
+	).toEqual({ type: "kv", id: "kv-id", dev: { remote: true } });
+});
+
 test("declares the entry, secrets, bindings, exports and triggers Lucid needs", () => {
 	const config = createWorkerConfig({
 		name: "my-site",
@@ -104,7 +172,12 @@ test("declares the entry, secrets, bindings, exports and triggers Lucid needs", 
 			LUCID_AGENT_RUNS: {
 				type: "durable-object",
 				worker: "my-site",
-				exportName: "LucidAgentRuns",
+				exportName: "LucidAgentRun",
+			},
+			LUCID_SCHEDULER: {
+				type: "durable-object",
+				worker: "my-site",
+				exportName: "LucidScheduler",
 			},
 			LUCID_QUEUE: { type: "queue", name: "jobs" },
 			LUCID_EMAIL: {
@@ -117,10 +190,12 @@ test("declares the entry, secrets, bindings, exports and triggers Lucid needs", 
 			},
 		},
 		exports: {
-			LucidAgentRuns: { type: "durable-object", storage: "sqlite" },
+			LucidAgentRun: { type: "durable-object", storage: "sqlite" },
+			LucidScheduler: { type: "durable-object", storage: "sqlite" },
+			LucidSchedulerService: { type: "worker" },
+			LucidTaskService: { type: "worker" },
 		},
 		triggers: [
-			{ type: "scheduled", schedule: constants.JOB_SCHEDULER_CRON },
 			{ type: "queue", name: "jobs", maxBatchSize: 10 },
 			{ type: "queue", name: "my-site-email-events", maxRetries: 5 },
 		],
@@ -151,6 +226,7 @@ test("leaves out the Worker's own bindings and flags, and binds its queue to the
 	expect(Object.keys(config.env ?? {})).toEqual([
 		"ASSETS",
 		"LUCID_AGENT_RUNS",
+		"LUCID_SCHEDULER",
 		constants.QUEUE_ROUTES_BINDING,
 	]);
 	expect(config.env?.[constants.QUEUE_ROUTES_BINDING]).toEqual({
@@ -184,7 +260,7 @@ test.each([
 	expect(config.compatibilityFlags).toEqual(["nodejs_compat"]);
 });
 
-test("connects the Worker's own declarations of Lucid's bindings for --remote", () => {
+test("connects the Worker's own declarations of Lucid's bindings for --remote, waking the deployed job scheduler", () => {
 	const config = createWorkerConfig({
 		name: "my-site",
 		compatibilityDate: DEFAULT_COMPATIBILITY_DATE,
@@ -206,6 +282,12 @@ test("connects the Worker's own declarations of Lucid's bindings for --remote", 
 	expect(config.env).toEqual({
 		ASSETS: { type: "assets" },
 		LUCID_AGENT_RUNS: expect.objectContaining({ type: "durable-object" }),
+		LUCID_SCHEDULER: {
+			type: "worker",
+			worker: "my-site",
+			exportName: "LucidSchedulerService",
+			dev: { remote: true },
+		},
 		LUCID_KV: { type: "kv", id: "my-kv", dev: { remote: true } },
 		LUCID_MEDIA_BUCKET: {
 			type: "r2",
@@ -214,9 +296,12 @@ test("connects the Worker's own declarations of Lucid's bindings for --remote", 
 		},
 		LUCID_EMAIL: { type: "send-email", dev: { remote: true } },
 	});
+	//* the deployed Worker runs jobs, so local alarms never tick against its resources
+	expect(config.exports).not.toHaveProperty("LucidScheduler");
+	expect(config.exports.LucidSchedulerService).toEqual({ type: "worker" });
 });
 
-test("leaves out triggers the Worker declares itself", () => {
+test("adds no trigger for the Worker's own schedules or queue consumers", () => {
 	const config = createWorkerConfig({
 		name: "my-site",
 		compatibilityDate: DEFAULT_COMPATIBILITY_DATE,
@@ -226,7 +311,7 @@ test("leaves out triggers the Worker declares itself", () => {
 		secrets: [],
 		worker: {
 			triggers: [
-				{ type: "scheduled", schedule: constants.JOB_SCHEDULER_CRON },
+				{ type: "scheduled", schedule: "0 0 * * *" },
 				{ type: "queue", name: "my-jobs", maxBatchSize: 1 },
 			],
 		},
@@ -236,17 +321,56 @@ test("leaves out triggers the Worker declares itself", () => {
 });
 
 test("leaves out the scheduler and queue consumer for content role Workers", () => {
-	const config = createWorkerConfig({
+	const base = {
 		name: "my-site",
 		compatibilityDate: DEFAULT_COMPATIBILITY_DATE,
 		entrypoint: "virtual:lucid/cloudflare-worker",
-		role: "content",
+		role: "content" as const,
 		options: { bindings: { queues: { queueName: "my-jobs" } } },
 		secrets: [],
-	});
+	};
+	const config = createWorkerConfig(base);
 
 	expect(config.triggers).toEqual([]);
 	expect(config.env?.LUCID_QUEUE).toEqual({ type: "queue", name: "my-jobs" });
+	expect(config.env).not.toHaveProperty("LUCID_SCHEDULER");
+	expect(config.exports).not.toHaveProperty("LucidScheduler");
+	expect(config.exports).not.toHaveProperty("LucidSchedulerService");
+	expect(createWorkerConfig({ ...base, remote: true }).env).not.toHaveProperty(
+		"LUCID_SCHEDULER",
+	);
+});
+
+test("binds a deployed or --remote content role Worker to the scheduler of the primary Worker it names", () => {
+	const base = {
+		name: "my-site-content",
+		compatibilityDate: DEFAULT_COMPATIBILITY_DATE,
+		entrypoint: "virtual:lucid/cloudflare-worker",
+		role: "content" as const,
+		options: { primaryWorker: "my-site" },
+		secrets: [],
+	};
+
+	const deployed = createWorkerConfig({ ...base, deploy: true });
+	expect(deployed.env?.LUCID_SCHEDULER).toEqual({
+		type: "durable-object",
+		worker: "my-site",
+		exportName: "LucidScheduler",
+	});
+	expect(deployed.exports).not.toHaveProperty("LucidScheduler");
+
+	//* locally the primary Worker usually isn't running, so the work waits for the next tick
+	expect(createWorkerConfig(base).env).not.toHaveProperty("LUCID_SCHEDULER");
+
+	//* `--remote` wakes the deployed primary Worker's scheduler through its entry
+	const remote = createWorkerConfig({ ...base, remote: true });
+	expect(remote.env?.LUCID_SCHEDULER).toEqual({
+		type: "worker",
+		worker: "my-site",
+		exportName: "LucidSchedulerService",
+		dev: { remote: true },
+	});
+	expect(remote.exports).not.toHaveProperty("LucidSchedulerService");
 });
 
 test("rejects a content role Worker that declares Lucid's queue consumer", () => {
@@ -313,7 +437,7 @@ test("rejects queues the Worker couldn't route", () => {
 	).toThrow("is reserved for Lucid's queue routing");
 });
 
-test("leaves out the agent run Durable Object when the Worker declares it", () => {
+test("leaves out Lucid's Durable Objects and scheduler service when the Worker declares them", () => {
 	const config = createWorkerConfig({
 		name: "my-site",
 		compatibilityDate: DEFAULT_COMPATIBILITY_DATE,
@@ -325,17 +449,97 @@ test("leaves out the agent run Durable Object when the Worker declares it", () =
 				LUCID_AGENT_RUNS: {
 					type: "durable-object",
 					worker: "my-site",
-					exportName: "LucidAgentRuns",
+					exportName: "LucidAgentRun",
+				},
+				LUCID_SCHEDULER: {
+					type: "durable-object",
+					worker: "my-site",
+					exportName: "LucidScheduler",
 				},
 			},
 			exports: {
-				LucidAgentRuns: { type: "durable-object", storage: "sqlite" },
+				LucidAgentRun: { type: "durable-object", storage: "sqlite" },
+				LucidScheduler: { type: "durable-object", storage: "sqlite" },
+				LucidSchedulerService: { type: "worker" },
 			},
 		},
 	});
 
 	expect(config.env).toEqual({ ASSETS: { type: "assets" } });
-	expect(config.exports).toEqual({});
+	expect(config.exports).toEqual({ LucidTaskService: { type: "worker" } });
+});
+
+test("refuses a job scheduler the Worker declares itself under --remote, as it would run locally against the deployed resources", () => {
+	const base = {
+		name: "my-site",
+		compatibilityDate: DEFAULT_COMPATIBILITY_DATE,
+		entrypoint: "virtual:lucid/cloudflare-worker",
+		role: "primary" as const,
+		secrets: [],
+		remote: true,
+	};
+
+	expect(() =>
+		createWorkerConfig({
+			...base,
+			worker: {
+				env: {
+					LUCID_SCHEDULER: {
+						type: "durable-object",
+						worker: "my-site",
+						exportName: "LucidScheduler",
+					},
+				},
+			},
+		}),
+	).toThrow('Cannot connect "LUCID_SCHEDULER" with --remote');
+	expect(() =>
+		createWorkerConfig({
+			...base,
+			worker: {
+				exports: {
+					LucidScheduler: { type: "durable-object", storage: "sqlite" },
+				},
+			},
+		}),
+	).toThrow('Cannot connect "LUCID_SCHEDULER" with --remote');
+});
+
+test("binds the deployed Worker's task service only for a command's task server under --remote", () => {
+	const base = {
+		name: "my-site",
+		compatibilityDate: DEFAULT_COMPATIBILITY_DATE,
+		entrypoint: "virtual:lucid/cloudflare-worker",
+		role: "primary" as const,
+		secrets: [],
+	};
+	const taskServer = createWorkerConfig({
+		...base,
+		remote: true,
+		taskServer: true,
+	});
+
+	expect(taskServer.env?.LUCID_TASKS).toEqual({
+		type: "worker",
+		worker: "my-site",
+		exportName: "LucidTaskService",
+		dev: { remote: true },
+	});
+	expect(taskServer.exports?.LucidTaskService).toEqual({ type: "worker" });
+	expect(createWorkerConfig({ ...base, remote: true }).env).not.toHaveProperty(
+		"LUCID_TASKS",
+	);
+	expect(
+		createWorkerConfig({ ...base, taskServer: true }).env,
+	).not.toHaveProperty("LUCID_TASKS");
+	const content = createWorkerConfig({
+		...base,
+		role: "content",
+		remote: true,
+		taskServer: true,
+	});
+	expect(content.env).not.toHaveProperty("LUCID_TASKS");
+	expect(content.exports).not.toHaveProperty("LucidTaskService");
 });
 
 test("turns on Workers Cache with the cache option, keeping the Worker's other cache settings", () => {

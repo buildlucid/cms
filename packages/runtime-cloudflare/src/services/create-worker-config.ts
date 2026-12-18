@@ -4,8 +4,13 @@ import { LucidError } from "@lucidcms/core/runtime";
 import type { LucidRole } from "@lucidcms/core/types";
 import constants, {
 	AGENT_RUNS_BINDING,
-	AGENT_RUNS_EXPORT,
+	AGENT_RUN_EXPORT,
 	REQUEST_SIGNAL_DEFAULT_DATE,
+	SCHEDULER_BINDING,
+	SCHEDULER_EXPORT,
+	SCHEDULER_SERVICE_EXPORT,
+	TASKS_BINDING,
+	TASK_SERVICE_EXPORT,
 } from "../constants.js";
 import type {
 	CloudflareDurableObjectArtifact,
@@ -26,14 +31,15 @@ type WorkerTriggers = NonNullable<ParsedWorkerConfig["triggers"]>;
 export type LucidWorkerConfig = Omit<ParsedWorkerConfig, "exports"> & {
 	exports: LucidExports;
 };
-type LucidTrigger = Extract<
-	WorkerTriggers[number],
-	{ type: "scheduled" | "queue" }
->;
+type QueueTrigger = Extract<WorkerTriggers[number], { type: "queue" }>;
 
 /**
- * Adds Lucid's Worker settings without overriding declared settings. `--remote` connects
- * remote resources. Content Workers omit job triggers and reject Lucid queue consumers and caching.
+ * Adds Lucid's Worker settings without overriding declared settings. `--remote` connects remote
+ * resources and leaves the job scheduler to the deployed Worker: it binds that Worker's scheduler
+ * service, so writes wake it, and binds a command's task server to its task service. Content
+ * Workers omit the job scheduler and Lucid's private services, and reject Lucid queue consumers
+ * and caching. They bind only the primary Worker's scheduler, when they name it in
+ * `primaryWorker`: the scheduler itself once deployed, or its scheduler service under `--remote`.
  */
 const createWorkerConfig = (props: {
 	name: string;
@@ -52,8 +58,12 @@ const createWorkerConfig = (props: {
 	> & {
 		exports?: Record<string, unknown>;
 	};
+	/** Builds the Worker to deploy, rather than for `lucidcms dev` or `lucidcms preview`. */
+	deploy?: boolean;
 	/** Connects Lucid's bindings to their deployed resources during development, for `--remote`. */
 	remote?: boolean;
+	/** The Worker is a command's task server, which `--remote` binds to the deployed Worker's task service. */
+	taskServer?: boolean;
 }): LucidWorkerConfig => {
 	//* Media writes cannot purge a separate content Worker's cache.
 	if (props.options?.cache && props.role === "content") {
@@ -71,16 +81,12 @@ const createWorkerConfig = (props: {
 	const triggers: WorkerTriggers = [];
 	const queueRoutes: Record<string, string> = {};
 
-	/** Adds a trigger unless the Worker runs no jobs or declares the same schedule or queue consumer itself. */
-	const addTrigger = (trigger: LucidTrigger) => {
+	/** Adds a queue consumer unless the Worker runs no jobs or declares the same consumer itself. */
+	const addQueueTrigger = (trigger: QueueTrigger) => {
 		if (props.role === "content") return;
 
-		const declared = props.worker?.triggers?.some((existing) =>
-			existing.type === "scheduled" && trigger.type === "scheduled"
-				? existing.schedule === trigger.schedule
-				: existing.type === "queue" &&
-					trigger.type === "queue" &&
-					existing.name === trigger.name,
+		const declared = props.worker?.triggers?.some(
+			(existing) => existing.type === "queue" && existing.name === trigger.name,
 		);
 		if (!declared) triggers.push(trigger);
 	};
@@ -88,7 +94,7 @@ const createWorkerConfig = (props: {
 	const toQueueTrigger = (
 		name: string,
 		consumer: CloudflareQueueBindingOptions["consumer"],
-	): LucidTrigger => ({
+	): QueueTrigger => ({
 		type: "queue",
 		name,
 		...(consumer?.maxBatchSize !== undefined && {
@@ -123,7 +129,7 @@ const createWorkerConfig = (props: {
 			});
 		}
 
-		addTrigger(toQueueTrigger(name, consumer));
+		addQueueTrigger(toQueueTrigger(name, consumer));
 		queueRoutes[name] = route;
 	};
 
@@ -145,7 +151,6 @@ const createWorkerConfig = (props: {
 		}
 	};
 
-	addTrigger({ type: "scheduled", schedule: constants.JOB_SCHEDULER_CRON });
 	for (const name of props.secrets) addBinding(name, { type: "secret" });
 	addBinding(constants.ASSETS_BINDING, { type: "assets" });
 
@@ -154,10 +159,71 @@ const createWorkerConfig = (props: {
 	addBinding(AGENT_RUNS_BINDING, {
 		type: "durable-object",
 		worker: props.name,
-		exportName: AGENT_RUNS_EXPORT,
+		exportName: AGENT_RUN_EXPORT,
 	});
-	if (!props.worker?.exports?.[AGENT_RUNS_EXPORT]) {
-		exports[AGENT_RUNS_EXPORT] = { type: "durable-object", storage: "sqlite" };
+	if (!props.worker?.exports?.[AGENT_RUN_EXPORT]) {
+		exports[AGENT_RUN_EXPORT] = { type: "durable-object", storage: "sqlite" };
+	}
+
+	//* Content Workers leave jobs to the primary Worker, and `--remote` leaves them to the deployed
+	//* one, so local code never ticks against its resources. Under `--remote`, writes wake the
+	//* deployed scheduler through its Worker's private scheduler service. A deployed content Worker
+	//* that names its primary binds the primary's scheduler without exporting one, so its writes
+	//* wake it. Locally the primary Worker usually isn't running, so the binding would only fail
+	const schedulerWorker =
+		props.role === "content" ? props.options?.primaryWorker : props.name;
+	if (props.remote) {
+		//* a scheduler the Worker declares itself would run locally, against the deployed resources
+		if (
+			SCHEDULER_BINDING in workerEnv ||
+			props.worker?.exports?.[SCHEDULER_EXPORT]
+		) {
+			throw new LucidError({
+				message: `Cannot connect "${SCHEDULER_BINDING}" with --remote. Remove the job scheduler's binding and its "${SCHEDULER_EXPORT}" export from ${constants.CONFIG_FILE}, as Lucid adds them.`,
+			});
+		}
+		if (schedulerWorker) {
+			addBinding(SCHEDULER_BINDING, {
+				type: "worker",
+				worker: schedulerWorker,
+				exportName: SCHEDULER_SERVICE_EXPORT,
+				...dev,
+			});
+		}
+	} else if (props.role !== "content") {
+		addBinding(SCHEDULER_BINDING, {
+			type: "durable-object",
+			worker: props.name,
+			exportName: SCHEDULER_EXPORT,
+		});
+		if (!props.worker?.exports?.[SCHEDULER_EXPORT]) {
+			exports[SCHEDULER_EXPORT] = { type: "durable-object", storage: "sqlite" };
+		}
+	} else if (props.options?.primaryWorker && props.deploy) {
+		addBinding(SCHEDULER_BINDING, {
+			type: "durable-object",
+			worker: props.options.primaryWorker,
+			exportName: SCHEDULER_EXPORT,
+		});
+	}
+
+	//* Commands with `--remote` run built-in tasks in the deployed Worker, with its code, config and
+	//* secrets, through its private task service. Content Workers leave tasks and jobs to the
+	//* primary Worker, so they export neither private service
+	if (props.role !== "content") {
+		if (props.remote && props.taskServer) {
+			addBinding(TASKS_BINDING, {
+				type: "worker",
+				worker: props.name,
+				exportName: TASK_SERVICE_EXPORT,
+				...dev,
+			});
+		}
+		for (const service of [SCHEDULER_SERVICE_EXPORT, TASK_SERVICE_EXPORT]) {
+			if (!props.worker?.exports?.[service]) {
+				exports[service] = { type: "worker" };
+			}
+		}
 	}
 
 	for (const object of props.options?.durableObjects ?? []) {
@@ -192,11 +258,33 @@ const createWorkerConfig = (props: {
 	}
 
 	if (bindings.kv) {
-		addBinding(bindings.kv.binding, {
-			type: "kv",
-			...(bindings.kv.namespaceId && { id: bindings.kv.namespaceId }),
-			...dev,
-		});
+		const { binding, namespaceId, service } = bindings.kv;
+		const declared = workerEnv[binding];
+		//* KV bindings name a namespace only by ID, so `--remote` reaches one that only the deployed Worker knows,
+		//* such as one `cf deploy` created, through that Worker's entrypoint
+		if (
+			props.remote &&
+			service &&
+			!namespaceId &&
+			(!declared || (declared.type === "kv" && !declared.id))
+		) {
+			env[binding] = {
+				type: "worker",
+				worker: props.name,
+				exportName: service.exportName,
+				props: { binding },
+				...dev,
+			};
+		} else {
+			addBinding(binding, {
+				type: "kv",
+				...(namespaceId && { id: namespaceId }),
+				...dev,
+			});
+		}
+		if (service && !props.worker?.exports?.[service.exportName]) {
+			exports[service.exportName] = { type: "worker" };
+		}
 	}
 
 	if (bindings.r2) {

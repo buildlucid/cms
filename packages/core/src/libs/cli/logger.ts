@@ -1,6 +1,7 @@
 import picocolors from "picocolors";
 import { ZodError } from "zod";
 import LucidError from "../../utils/errors/lucid-error.js";
+import { type CliOutputStream, printCliOutput } from "./output.js";
 import cliSpinner from "./spinner.js";
 
 const symbols = {
@@ -26,7 +27,7 @@ interface LogConfig {
 
 interface PrintConfig extends LogConfig {
 	defaultSymbol?: SymbolKey;
-	output?: "stdout" | "stderr";
+	output?: CliOutputStream;
 }
 
 const printMessage = (parts: string[], config: PrintConfig) => {
@@ -40,10 +41,7 @@ const printMessage = (parts: string[], config: PrintConfig) => {
 		output = "stdout",
 	} = config;
 
-	const print = (message?: string) => {
-		if (output === "stderr") console.error(message ?? "");
-		else console.log(message ?? "");
-	};
+	const print = (message?: string) => printCliOutput(output, message ?? "");
 
 	if (spaceBefore && silent !== true) print();
 

@@ -59,8 +59,9 @@ test("lets a site on latest draw and send an unpublished form, which the public 
 				headers: { "x-lucid-task-token": "test" },
 				body: JSON.stringify({ yes: true, quiet: true }),
 			}),
-			host,
-			dev: { token: "test", migrations: [], seeds: [] },
+			getHost: async () => host,
+			dev: { token: "test" },
+			resources: { migrations: [], seeds: [] },
 		});
 		expect(await migration?.json()).toEqual({
 			result: { status: "complete", migrated: true },

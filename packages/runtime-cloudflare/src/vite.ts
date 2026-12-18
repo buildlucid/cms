@@ -4,11 +4,14 @@ import { fileURLToPath } from "node:url";
 import { cloudflare } from "@cloudflare/vite-plugin";
 import { buildModuleId, hostedModuleId } from "@lucidcms/core/build";
 import { LucidError } from "@lucidcms/core/runtime";
-import type { RuntimeViteIntegration } from "@lucidcms/core/vite";
+import { isTaskServer, type RuntimeViteIntegration } from "@lucidcms/core/vite";
 import { normalizePath } from "vite";
 import constants, {
-	AGENT_RUNS_EXPORT,
+	AGENT_RUN_EXPORT,
 	DEFAULT_COMPATIBILITY_DATE,
+	SCHEDULER_EXPORT,
+	SCHEDULER_SERVICE_EXPORT,
+	TASK_SERVICE_EXPORT,
 } from "./constants.js";
 import assetHeadersPlugin from "./services/asset-headers-plugin.js";
 import createWorkerConfig from "./services/create-worker-config.js";
@@ -83,13 +86,27 @@ const cloudflareVite: RuntimeViteIntegration<CloudflareRuntimeAdapter> = {
 			project.adapter.getOptions(),
 			project.config.role,
 		);
+		// Content Workers leave jobs to the primary Worker, and `--remote` to the deployed one, so
+		// they get no job scheduler object.
+		const schedulerExport =
+			project.config.role === "content" || remote
+				? ""
+				: `export const ${SCHEDULER_EXPORT} = scheduler;\n`;
+		// Content Workers leave tasks and jobs to the primary Worker, so they get no task or scheduler service.
+		const serviceExports =
+			project.config.role === "content"
+				? ""
+				: `export const ${TASK_SERVICE_EXPORT} = taskService;
+export { ${SCHEDULER_SERVICE_EXPORT} } from "@lucidcms/cloudflare/entry";\n`;
 		// A project's own `cloudflare.config.ts` names its Worker and sets the compatibility date.
 		const ownsWorker = existsSync(
 			path.join(project.projectRoot, constants.CONFIG_FILE),
 		);
 		// Set by this plugin's `config` hook, which runs before the Cloudflare plugin asks for the Worker's settings. Builds
-		// for `lucidcms preview` are only previewed locally.
+		// for `lucidcms preview` are only previewed locally, and `--remote` binds a command's task server to the deployed
+		// Worker's task service.
 		let deploy = false;
+		let taskServer = false;
 		// Read once `deploy` is known. Only deployed Workers run Workers Cache, so only they mark and purge responses.
 		const entrySource = () => {
 			const workerOptions = JSON.stringify({
@@ -99,17 +116,18 @@ const cloudflareVite: RuntimeViteIntegration<CloudflareRuntimeAdapter> = {
 import { createWorker } from "@lucidcms/cloudflare/entry";
 ${handlers.imports}
 
-const { worker, agentRuns } = createWorker(build, ${handlers.handlers}, ${workerOptions});
+const { worker, agentRun, scheduler, taskService } = createWorker(build, ${handlers.handlers}, ${workerOptions});
 export default worker;
-export const ${AGENT_RUNS_EXPORT} = agentRuns;
-`;
+export const ${AGENT_RUN_EXPORT} = agentRun;
+${schedulerExport}${serviceExports}`;
 		};
 
 		return [
 			{
 				name: "lucid:runtime-cloudflare",
-				config: (_, env) => {
+				config: (config, env) => {
 					deploy = env.command === "build" && !preview;
+					taskServer = isTaskServer(config.plugins);
 					return {
 						environments: {
 							ssr: {
@@ -167,7 +185,9 @@ export const ${AGENT_RUNS_EXPORT} = agentRuns;
 							options,
 							secrets: getWorkerSecrets(project, { deploy }),
 							worker: loaded.worker,
+							deploy,
 							remote,
+							taskServer,
 						}),
 					),
 				}),
@@ -176,7 +196,7 @@ export const ${AGENT_RUNS_EXPORT} = agentRuns;
 	},
 	hosted: {
 		module: "@lucidcms/cloudflare/hosted",
-		/** Serves `withLucid`'s Worker entry, which wraps the host's Worker with Lucid's scheduler, plugin handlers and agent run Durable Object, and caches built assets through `_headers`. */
+		/** Serves `withLucid`'s Worker entry, which wraps the host's Worker with Lucid's plugin handlers and exports Lucid's Durable Objects and private task and scheduler entries, and caches built assets through `_headers`. */
 		plugins: (project, { workerEntry }) => {
 			if (!existsSync(path.join(project.projectRoot, constants.CONFIG_FILE))) {
 				throw new LucidError({
@@ -229,20 +249,22 @@ export const ${AGENT_RUNS_EXPORT} = agentRuns;
 								});
 							}
 
-							const schedule =
+							// Content Workers leave jobs and tasks to the primary Worker, so they get no job scheduler object
+							// or scheduler and task services.
+							const primaryExports =
 								project.config.role === "content"
-									? "host"
-									: params.has("sharedCron")
-										? "shared"
-										: "lucid";
+									? ""
+									: `export const ${SCHEDULER_EXPORT} = createHostedScheduler(lucid);
+export const ${TASK_SERVICE_EXPORT} = createHostedTaskService(lucid);
+export { ${SCHEDULER_SERVICE_EXPORT} } from "@lucidcms/cloudflare/entry";\n`;
 							return `import lucid from "${hostedModuleId}";
 import hostWorker from ${JSON.stringify(entry)};
-import { createHostedAgentRuns, createHostedWorker } from "@lucidcms/cloudflare/entry";
+import { createHostedAgentRun, createHostedScheduler, createHostedTaskService, createHostedWorker } from "@lucidcms/cloudflare/entry";
 ${handlers.imports}
 
-export default createHostedWorker(lucid, hostWorker, ${handlers.handlers}, ${JSON.stringify(schedule)});
-export const ${AGENT_RUNS_EXPORT} = createHostedAgentRuns(lucid);
-`;
+export default createHostedWorker(lucid, hostWorker, ${handlers.handlers});
+export const ${AGENT_RUN_EXPORT} = createHostedAgentRun(lucid);
+${primaryExports}`;
 						},
 					},
 				},

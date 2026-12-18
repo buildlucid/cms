@@ -4,6 +4,7 @@ import type {
 	AgentRunWatch,
 	EnvironmentVariables,
 	HostedLucid,
+	LucidBuild,
 	LucidErrorData,
 	LucidInvocation,
 	RuntimeAdapter,
@@ -26,8 +27,12 @@ export type CloudflarePlatform = {
 export type CloudflareHostedLucid = Omit<HostedLucid, "createInvocation"> & {
 	/** Creates an invocation for a Worker event, or for the host's current request when no event is given. */
 	createInvocation(platform?: CloudflarePlatform): Promise<LucidInvocation>;
+	/** Runs a task the host Worker's private task service received, in that Worker event. */
+	handleTask(request: Request, platform: CloudflarePlatform): Promise<Response>;
 	/** Runs the host's handling of a request with its Worker event, which Lucid reads when the host passes a request on. */
 	withPlatform<Result>(platform: CloudflarePlatform, run: () => Result): Result;
+	/** The build Lucid runs, for the job scheduler object and the host Worker's `fetch`. */
+	build: Pick<LucidBuild, "id" | "dev">;
 };
 
 /** Cloudflare queue batch fields used by the router. */
@@ -60,6 +65,35 @@ export type AgentRunNamespace = {
 	get(id: unknown): AgentRunObjectStub;
 };
 
+/** The Worker's private task service, which a command's task server reaches through a service binding under `--remote`. */
+export type TaskServiceStub = {
+	fetch(request: Request): Promise<Response>;
+};
+
+/** The RPC methods of the Durable Object that runs Lucid's job scheduler, which the Worker calls. */
+export type SchedulerObjectStub = {
+	/**
+	 * Has a tick start by the next minute, after a write that may have added work, and returns the
+	 * time in milliseconds before which writes need no other wake. It is the current time while a
+	 * tick runs, as that tick picks the next alarm when it ends.
+	 */
+	wake(): Promise<number>;
+	/**
+	 * Has a tick start by the next minute when no alarm is set, or when the object runs a build other
+	 * than the one that last planned, such as after a deploy.
+	 */
+	ensure(): Promise<void>;
+};
+
+/** The Durable Object namespace bound as `LUCID_SCHEDULER`. */
+export type SchedulerNamespace = {
+	idFromName(name: string): unknown;
+	get(id: unknown): SchedulerObjectStub;
+};
+
+/** The Worker's private scheduler service, which `--remote` binds as `LUCID_SCHEDULER` so writes wake the deployed scheduler. */
+export type SchedulerServiceStub = Pick<SchedulerObjectStub, "wake">;
+
 /** One line of a watched run: an event with its stream cursor, or the error that ended the watch. */
 export type AgentRunWatchLine =
 	| { event: Parameters<AgentRunWatch["emit"]>[0]; id?: string }
@@ -67,7 +101,7 @@ export type AgentRunWatchLine =
 
 /** Declares a Worker event handler provided by a plugin. */
 export type CloudflareWorkerHandlerArtifact = RuntimeArtifactCustom<{
-	/** The Worker event, such as `queue`. Lucid handles `fetch` and `scheduled`. */
+	/** The Worker event, such as `queue`. Lucid handles `fetch`. */
 	event: string;
 	/** Module whose default export is a `CloudflareWorkerHandler`. */
 	module: string;
@@ -123,6 +157,14 @@ export type CloudflareRuntimeOptions = {
 	 */
 	cache?: boolean;
 	/**
+	 * The primary Worker's name, for a content Worker. Its deployed writes, and its writes under
+	 * `--remote`, then wake the primary Worker's job scheduler, so work they add, such as a form's
+	 * notification email, runs on time. Deploy the primary Worker first, as it exports the
+	 * scheduler. Locally without `--remote`, in `lucidcms dev` and `lucidcms preview`, its writes
+	 * don't wake a scheduler. Only content Workers use it, and a primary Worker ignores it.
+	 */
+	primaryWorker?: string;
+	/**
 	 * Worker settings. `name` and `compatibilityDate` apply when the project has no `cloudflare.config.ts`, which sets its
 	 * own otherwise.
 	 */
@@ -136,10 +178,22 @@ export type CloudflareRuntimeOptions = {
 	};
 };
 
+/** A named Worker entrypoint that a module exports, which Lucid exports from the Worker's entry. */
+export type CloudflareServiceEntrypoint = {
+	exportName: string;
+	module: string;
+};
+
 export type CloudflareKvNamespaceBindingOptions = {
 	binding?: string;
 	/** The KV namespace's ID. */
 	namespaceId?: string;
+	/**
+	 * An entrypoint that answers the binding's calls on the Worker, reading the binding's name from `ctx.props.binding`.
+	 * KV bindings name a namespace only by its ID, so without one `--remote` binds this entrypoint on the deployed Worker.
+	 * The Cloudflare KV plugin sets it.
+	 */
+	service?: CloudflareServiceEntrypoint;
 };
 
 export type CloudflareR2BucketBindingOptions = {

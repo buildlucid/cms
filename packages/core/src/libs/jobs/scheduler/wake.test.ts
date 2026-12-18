@@ -8,7 +8,9 @@ import getTestConfig from "../../../utils/test-helpers/get-test-config.js";
 import QueryWritePlugin from "../../db/client/query/write-plugin.js";
 import { copy, createTranslationStore } from "../../i18n/index.js";
 import inlineQueueAdapter from "../../queue/adapters/inline.js";
+import type { LucidHost } from "../../runtime/create-lucid-host.js";
 import setupJobScheduler from "../../runtime/setup-job-scheduler.js";
+import createTaskServiceContext from "../../runtime/tasks/create-task-service-context.js";
 import type { AdapterRuntimeContext } from "../../runtime/types.js";
 import defineJob from "../define-job.js";
 
@@ -104,6 +106,29 @@ test("leaves the scheduler's own writes and the jobs it runs in process unwoken"
 		.executeTakeFirst();
 	expect(written).toBeDefined();
 	expect(wake).not.toHaveBeenCalled();
+});
+
+test("wakes the scheduler after a runtime task's writes, which keep the host's runtime context", async () => {
+	//* enough of a host for a task's service context
+	const host = {
+		config: context.config,
+		translationStore,
+		runtimeContext: context.runtimeContext,
+		adapters: {},
+	} as unknown as LucidHost;
+	const database = await fixture.getDatabase();
+	const task = createTaskServiceContext(
+		{
+			host,
+			env: undefined,
+			resources: { migrations: [], seeds: [] },
+			connect: async () => database,
+		},
+		database,
+	);
+
+	await insert(task, "wake_task");
+	expect(wake).toHaveBeenCalledOnce();
 });
 
 test("keeps a wake that throws out of the write", async () => {

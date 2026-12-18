@@ -25,7 +25,7 @@ Lucid stores content in a SQLite-backed Durable Object. The `durableSqlite` adap
 
 The deployed database stays where its first request came from, which can be anywhere, and a distant one adds a round trip to every query. Before the first deploy, set its region with `locationHint`, as the comment in `lucid.config.ts` shows.
 
-Run `npm run migrate` before starting local development. The deployed Worker has a separate database. After the first deploy, run this command from your project directory to initialize it.
+Run `npm run migrate` before starting local development. The deployed Worker has a separate database, which it migrates with the code you deployed. Deploy first, then run this command from your project directory:
 
 ```bash
 npm run migrate -- --remote

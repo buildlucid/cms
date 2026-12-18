@@ -1,6 +1,7 @@
 import z from "zod";
 import constants from "../../constants/constants.js";
 import { LucidError } from "../../utils/errors/index.js";
+import { restoreTaskError } from "../runtime/task-error.js";
 import type {
 	RuntimeTaskInput,
 	RuntimeTaskName,
@@ -31,7 +32,7 @@ const createTaskClient =
 		input: RuntimeTaskInput<Name>,
 	) => {
 		const response = await fetch(
-			new URL(`${constants.dev.taskPath}${name}`, props.origin),
+			new URL(`${constants.tasks.path}${name}`, props.origin),
 			{
 				method: "POST",
 				headers: {
@@ -49,13 +50,7 @@ const createTaskClient =
 				throw new LucidError({ message: await response.text() });
 			}
 
-			const { message, stack } = taskErrorSchema.parse(await response.json());
-			if (!stack) throw new LucidError({ message });
-
-			// Unexpected errors keep the runtime's stack, so the CLI shows where they came from.
-			const error = new Error(message);
-			error.stack = stack;
-			throw error;
+			throw restoreTaskError(taskErrorSchema.parse(await response.json()));
 		}
 
 		// The server runs this version's tasks, so its JSON holds the task's result, which is absent for tasks returning nothing.

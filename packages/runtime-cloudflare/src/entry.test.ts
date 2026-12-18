@@ -1,35 +1,72 @@
+import {
+	createLucidHost,
+	handleHostRequest,
+	handleRemoteTask,
+} from "@lucidcms/core/runtime";
+import type { LucidBuild } from "@lucidcms/core/types";
 import { expect, test, vi } from "vitest";
 import constants from "./constants.js";
-import { createHostedWorker, createWorker } from "./entry.js";
+import {
+	createHostedWorker,
+	createWorker,
+	LucidSchedulerService,
+} from "./entry.js";
+import workersScheduler from "./services/workers-scheduler.js";
 
-vi.mock("cloudflare:workers", () => ({ DurableObject: class {} }));
+vi.mock("cloudflare:workers", () => ({
+	DurableObject: class {},
+	WorkerEntrypoint: class {
+		constructor(
+			protected ctx: unknown,
+			protected env: unknown,
+		) {}
+	},
+}));
+vi.mock("@lucidcms/core/runtime", async (importOriginal) => {
+	const actual =
+		await importOriginal<typeof import("@lucidcms/core/runtime")>();
+	return {
+		...actual,
+		createLucidHost: vi.fn(actual.createLucidHost),
+		handleHostRequest: vi.fn(async () => new Response("site")),
+		handleRemoteTask: vi.fn(async () => new Response("task")),
+	};
+});
 
-test("concurrent HTTP and scheduled events share startup and can retry it after failure", async () => {
+/** A deployed build, without the dev server's task route. */
+const createBuild = (
+	runtime: LucidBuild["host"]["definition"]["runtime"] = vi.fn<
+		() => Promise<never>
+	>(),
+): LucidBuild => ({
+	id: "build-1",
+	host: {
+		definition: {
+			runtime,
+			db: { adapter: "test", resolve: vi.fn() },
+			config: vi.fn(),
+		},
+		meta: {},
+		translationBundles: {},
+	},
+	pluginModules: {},
+	resources: { migrations: [], seeds: [] },
+});
+
+test("concurrent events share startup and can retry it after failure", async () => {
 	const failure = new Error("Failed to start");
 	const runtime = vi.fn(async () => {
 		throw failure;
 	});
-	const { worker } = createWorker({
-		host: {
-			definition: {
-				runtime,
-				db: { adapter: "test", resolve: vi.fn() },
-				config: vi.fn(),
-			},
-			meta: {},
-			translationBundles: {},
-		},
-		pluginModules: {},
-	});
+	const { worker } = createWorker(createBuild(runtime));
 	const pending: Promise<unknown>[] = [];
 	const ctx = { waitUntil: (task: Promise<unknown>) => pending.push(task) };
 	const env = {};
 	const request = new Request("https://example.com/api/health");
-	const tick = { cron: constants.JOB_SCHEDULER_CRON, scheduledTime: 0 };
-	const fetch = worker.fetch(request, env, ctx);
-	worker.scheduled(tick, env, ctx);
-	const results = await Promise.allSettled([fetch, ...pending]);
-	// The request, the scheduler and the initiating event's waitUntil all see the failure.
+	const first = worker.fetch(request, env, ctx);
+	const second = worker.fetch(request, env, ctx);
+	const results = await Promise.allSettled([first, second, ...pending]);
+	// Both requests and the initiating event's waitUntil see the failure.
 	expect(results).toHaveLength(3);
 	for (const result of results) {
 		expect(result).toEqual({ status: "rejected", reason: failure });
@@ -40,57 +77,186 @@ test("concurrent HTTP and scheduled events share startup and can retry it after 
 	expect(runtime).toHaveBeenCalledTimes(2);
 });
 
-test.each([
-	{ schedule: "lucid", hostTicks: 0, lucidTicks: 1 },
-	{ schedule: "shared", hostTicks: 1, lucidTicks: 1 },
-	{ schedule: "host", hostTicks: 1, lucidTicks: 0 },
-] as const)(
-	"routes the minute tick to $schedule and other events only to the host",
-	async ({ schedule, hostTicks, lucidTicks }) => {
-		const destroy = vi.fn();
-		const createInvocation = vi.fn(async () => ({
-			destroy,
-			getToolkit: vi.fn(),
-			handle: vi.fn(),
-			getServiceContext: vi
-				.fn()
-				.mockResolvedValue({ config: { role: "content" } }),
-		}));
-		const hostWorker = {
-			fetch: () => new Response(),
-			scheduled: vi.fn(),
-		};
-		const worker = createHostedWorker(
-			{
-				createInvocation,
-				handle: vi.fn(),
-				destroy: vi.fn(),
-				withPlatform: (_, run) => run(),
-			},
-			hostWorker,
-			{},
-			schedule,
-		);
-		const waitUntil = vi.fn();
-		const env = {};
-		const ctx = { waitUntil };
-		const midnight = { cron: "0 0 * * *", scheduledTime: 0 };
-		await worker.scheduled(midnight, env, ctx);
-		expect(hostWorker.scheduled).toHaveBeenCalledWith(midnight, env, ctx);
-		expect(hostWorker.scheduled.mock.contexts[0]).toBe(hostWorker);
-		expect(createInvocation).not.toHaveBeenCalled();
+test("runs tasks through the private task service only, never the deployed Worker's public fetch", async () => {
+	const host = { destroy: vi.fn() };
+	vi.mocked(createLucidHost).mockResolvedValueOnce(host as never);
+	const { worker, taskService } = createWorker(createBuild());
+	const env = {};
+	const ctx = { waitUntil: vi.fn() };
+	const request = () =>
+		new Request("https://example.com/__lucid/tasks/migrate", {
+			method: "POST",
+			body: "{}",
+		});
 
-		await worker.scheduled(
-			{ cron: constants.JOB_SCHEDULER_CRON, scheduledTime: 0 },
-			env,
-			ctx,
+	const site = await worker.fetch(request(), env, ctx);
+	expect(await site.text()).toBe("site");
+	expect(handleHostRequest).toHaveBeenCalledOnce();
+	expect(handleRemoteTask).not.toHaveBeenCalled();
+
+	const task = await new taskService(ctx as never, env as never).fetch(
+		request(),
+	);
+	expect(await task.text()).toBe("task");
+	const [props] = vi.mocked(handleRemoteTask).mock.calls[0] ?? [];
+	expect(props?.env).toBe(env);
+	await expect(props?.getHost()).resolves.toBe(host);
+});
+
+test("the private scheduler service only wakes the Worker's scheduler object", async () => {
+	const wake = vi.fn(async () => 60_000);
+	const env = {
+		LUCID_SCHEDULER: {
+			idFromName: (name: string) => name,
+			get: () => ({ wake }),
+		},
+	};
+	const service = new LucidSchedulerService({ waitUntil: vi.fn() }, env);
+
+	await expect(service.wake()).resolves.toBe(60_000);
+	expect(wake).toHaveBeenCalledOnce();
+	expect("ensure" in service).toBe(false);
+});
+
+const schedulerObjects = { idFromName: (name: string) => name, get: vi.fn() };
+const schedulerService = { wake: vi.fn() };
+
+test.each([
+	{
+		server: "a deployed Worker",
+		dev: undefined,
+		binding: schedulerObjects,
+		wakes: true,
+	},
+	{ server: "lucidcms dev", dev: {}, binding: schedulerObjects, wakes: true },
+	{
+		server: "a command's task server",
+		dev: { taskServer: true },
+		binding: schedulerObjects,
+		wakes: false,
+	},
+	{
+		server: "lucidcms dev --remote",
+		dev: {},
+		binding: schedulerService,
+		wakes: true,
+	},
+	{
+		server: "a command's task server under --remote",
+		dev: { taskServer: true },
+		binding: schedulerService,
+		wakes: true,
+	},
+])(
+	"writes in $server wake the job scheduler: $wakes",
+	async ({ dev, binding, wakes }) => {
+		vi.mocked(createLucidHost).mockResolvedValueOnce({} as never);
+		const { taskService } = createWorker({
+			...createBuild(),
+			dev: dev && { token: "task-token", handleTask: vi.fn(), ...dev },
+		});
+		const env = { LUCID_SCHEDULER: binding };
+
+		//* every event starts the same host, so the private task service stands in for them all
+		await new taskService({ waitUntil: vi.fn() } as never, env as never).fetch(
+			new Request("https://example.com/__lucid/tasks/migrate", {
+				method: "POST",
+				body: "{}",
+			}),
 		);
-		await Promise.all(waitUntil.mock.calls.map(([promise]) => promise));
-		expect(hostWorker.scheduled).toHaveBeenCalledTimes(1 + hostTicks);
-		expect(waitUntil).toHaveBeenCalledTimes(lucidTicks);
-		expect(destroy).toHaveBeenCalledTimes(lucidTicks);
+		await vi.mocked(handleRemoteTask).mock.lastCall?.[0].getHost();
+
+		const [options] = vi.mocked(createLucidHost).mock.lastCall ?? [];
+		expect(options?.runtimeContext.scheduler).toBe(
+			wakes ? workersScheduler : undefined,
+		);
 	},
 );
+
+test("a dev task responds only once the wakes its writes sent have finished", async () => {
+	let finish = () => {};
+	const settle = vi.spyOn(workersScheduler, "settle").mockImplementationOnce(
+		() =>
+			new Promise<void>((resolve) => {
+				finish = resolve;
+			}),
+	);
+	const { worker } = createWorker({
+		...createBuild(),
+		dev: {
+			token: "task-token",
+			taskServer: true,
+			handleTask: vi.fn(async () => new Response("task")),
+		},
+	});
+
+	let responded = false;
+	const response = worker
+		.fetch(
+			new Request("https://example.com/__lucid/tasks/plugin", {
+				method: "POST",
+				body: "{}",
+			}),
+			{},
+			{ waitUntil: vi.fn() },
+		)
+		.then((task) => {
+			responded = true;
+			return task;
+		});
+	await vi.waitFor(() => expect(settle).toHaveBeenCalledOnce());
+	expect(responded).toBe(false);
+
+	finish();
+	expect(await (await response).text()).toBe("task");
+});
+
+test("the host Worker's requests start the job scheduler, except commands' tasks", async () => {
+	const ensure = vi.fn(async () => {});
+	const env = {
+		LUCID_SCHEDULER: {
+			idFromName: (name: string) => name,
+			get: () => ({ ensure }),
+		},
+	};
+	const ctx = { waitUntil: vi.fn() };
+	const dev = { token: "task-token" };
+	const worker = createHostedWorker(
+		{
+			build: { id: "build-1", dev },
+			withPlatform: (_: unknown, run: () => unknown) => run(),
+		} as never,
+		{ fetch: () => new Response("page") },
+	);
+
+	await worker.fetch(
+		new Request("https://example.com/__lucid/tasks/migrate", {
+			method: "POST",
+			headers: { "x-lucid-task-token": dev.token },
+		}),
+		env,
+		ctx,
+	);
+	expect(ensure).not.toHaveBeenCalled();
+
+	const page = await worker.fetch(
+		new Request("https://example.com/blog"),
+		env,
+		ctx,
+	);
+	expect(await page.text()).toBe("page");
+	expect(ensure).toHaveBeenCalledOnce();
+});
+
+test("passes the host Worker's other events, such as its cron schedules, through untouched", () => {
+	const hostWorker = { fetch: () => new Response(), scheduled: vi.fn() };
+	const worker = createHostedWorker(
+		{ createInvocation: vi.fn() } as never,
+		hostWorker,
+	);
+
+	expect(worker.scheduled).toBe(hostWorker.scheduled);
+});
 
 test("keeps the host Worker's own queues on its own queue handler", async () => {
 	const handled: unknown[] = [];

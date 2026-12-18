@@ -1,7 +1,7 @@
 import { defineConfig } from "tsdown";
 
 export default defineConfig({
-	entry: ["src/index.ts"],
+	entry: ["src/index.ts", "src/worker.ts"],
 	dts: true,
 	format: "esm",
 	shims: false,
@@ -10,5 +10,6 @@ export default defineConfig({
 	metafile: true,
 	deps: {
 		onlyBundle: false,
+		neverBundle: ["cloudflare:workers"],
 	},
 });

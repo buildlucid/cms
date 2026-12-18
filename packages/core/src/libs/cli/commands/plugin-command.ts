@@ -13,7 +13,7 @@ import assertNoHost from "../../vite/assert-no-host.js";
 import loadProject from "../../vite/load-project.js";
 import cliLogger from "../logger.js";
 import createViteConfig from "../services/create-vite-config.js";
-import { remoteOptionDescription } from "../services/remote-option.js";
+import { remoteOptionDescriptions } from "../services/remote-option.js";
 import runTaskCommand from "../services/run-task-command.js";
 import type { TaskServerOptions } from "../services/start-task-server.js";
 
@@ -31,7 +31,10 @@ const logger: LucidPluginCommandLogger = {
 	},
 };
 
-/** Runs a plugin's command, which reaches the runtime through the plugin's tasks. */
+/**
+ * Runs a plugin's command, which reaches the runtime through the plugin's tasks. They always run
+ * with local code, so `--remote` only connects them to the runtime's deployed resources.
+ */
 const pluginCommand =
 	(command: LucidPluginCommand, key: string, loaded: LoadConfigResult) =>
 	(
@@ -130,7 +133,7 @@ export const registerPluginCommands = async (program: Command) => {
 				registered.option(option.flags, option.description);
 			}
 			registered
-				.option("--remote", remoteOptionDescription)
+				.option("--remote", remoteOptionDescriptions.resources)
 				.action(pluginCommand(command, key, loaded));
 		}
 	}

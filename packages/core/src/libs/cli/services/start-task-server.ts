@@ -14,7 +14,11 @@ import createViteConfig from "./create-vite-config.js";
 import createViteLogger from "./create-vite-logger.js";
 
 export type TaskServerOptions = {
-	/** Connects the runtime's bindings to their deployed resources, for `--remote`. */
+	/**
+	 * For `--remote`: runs built-in tasks in the deployment where the runtime supports it, and
+	 * connects the runtime's bindings to their deployed resources for tasks that run locally, such
+	 * as plugin tasks.
+	 */
 	remote?: boolean;
 };
 
@@ -65,8 +69,9 @@ const startTaskServer = async (
 
 	const server = await createServer({
 		...config,
-		// Names this server for Lucid's plugin, which then skips preparing the project and has the runtime print only
-		// errors and run jobs inline rather than starting the configured queue.
+		// Names this server, which `isTaskServer` finds, so Lucid's plugin skips preparing the project and has the runtime
+		// print only errors and run jobs inline rather than starting the configured queue, and runtimes can bind what only
+		// tasks use, such as a deployment's task entry.
 		plugins: [
 			...(config.plugins ?? []),
 			{

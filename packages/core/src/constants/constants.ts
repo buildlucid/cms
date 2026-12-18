@@ -67,6 +67,8 @@ export default Object.freeze({
 		requestId: "X-Request-Id",
 		/** Sent on agent run streams, so the admin knows the run before its first event. */
 		agentRunId: "Lucid-Agent-Run-Id",
+		/** The Lucid version of a task request's caller, and of the code that answered it. */
+		version: "Lucid-Version",
 	},
 	cookies: {
 		csrf: "_csrf",
@@ -190,14 +192,18 @@ export default Object.freeze({
 		/** The module a framework serving Lucid imports the runtime's `HostedLucid` from. */
 		hostedModuleId: "lucid:hosted",
 	},
+	tasks: {
+		/** Path prefix of runtime task requests, such as migrations: the dev server's task route, and a deployment's private task entry. */
+		path: "/__lucid/tasks/",
+		/** The streamed response a deployment's task entry sends: output lines, then the result or error. */
+		contentType: "application/x-ndjson",
+	},
 	dev: {
-		/** Path prefix for tasks the Vite plugin runs inside the server environment, such as migrations. */
-		taskPath: "/__lucid/tasks/",
 		/** Header carrying the development server's task token. */
 		taskTokenHeader: "x-lucid-task-token",
 		/** Hot channel event that carries runtime log entries to Lucid's Vite plugin. */
 		logEvent: "lucid:log",
-		/** A plugin naming the Vite servers Lucid's commands start to run their tasks. */
+		/** A plugin naming the Vite servers Lucid's commands start to run their tasks, which `isTaskServer` looks for. */
 		taskServerPlugin: "lucid:task-server",
 		/** The dev and preview servers' port when the runtime adapter's options don't set one. */
 		defaultPort: 6543,

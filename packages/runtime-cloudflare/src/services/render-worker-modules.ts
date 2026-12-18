@@ -3,6 +3,7 @@ import type { RuntimeArtifactCustom } from "@lucidcms/core/types";
 import constants from "../constants.js";
 import type {
 	CloudflareDurableObjectArtifact,
+	CloudflareServiceEntrypoint,
 	CloudflareWorkerHandlerArtifact,
 } from "../types.js";
 import isRecord from "../utils/is-record.js";
@@ -17,15 +18,16 @@ const isWorkerHandlerArtifact = (
 	(artifact.custom.queue === undefined ||
 		typeof artifact.custom.queue === "string");
 
-/** Renders the Worker's handler imports and Durable Object exports, routing named consumers through a shared queue handler. */
+/** Renders the Worker's handler imports and its Durable Object and service exports, routing named consumers through a shared queue handler. */
 const renderWorkerModules = (
 	artifacts: RuntimeArtifactCustom[],
 	durableObjects: CloudflareDurableObjectArtifact["custom"][] = [],
+	services: CloudflareServiceEntrypoint[] = [],
 ) => {
 	const handlers = artifacts
 		.filter(isWorkerHandlerArtifact)
 		.map((artifact) => artifact.custom);
-	const events = new Set(["fetch", "scheduled"]);
+	const events = new Set(["fetch"]);
 	const queues = new Set<string>();
 	const eventHandlers: string[] = [];
 	const queueHandlers: string[] = [];
@@ -62,22 +64,28 @@ const renderWorkerModules = (
 	}
 
 	const modules = handlers.map((handler) => handler.module);
-	const objectExports: string[] = [];
+	const entryExports: string[] = [];
+	const addExports = (module: string, names: string[]) => {
+		modules.push(module);
+		entryExports.push(
+			`export { ${names.map((name) => JSON.stringify(name)).join(", ")} } from ${JSON.stringify(module)};`,
+		);
+	};
 	for (const object of durableObjects) {
 		if (object.module === undefined) continue;
-		modules.push(object.module);
 		const names = [object.exportName];
 		if (object.service) names.push(object.service);
-		objectExports.push(
-			`export { ${names.map((name) => JSON.stringify(name)).join(", ")} } from ${JSON.stringify(object.module)};`,
-		);
+		addExports(object.module, names);
+	}
+	for (const service of services) {
+		addExports(service.module, [service.exportName]);
 	}
 
 	return {
 		queues,
 		modules,
 		imports: [
-			...objectExports,
+			...entryExports,
 			...handlers.map(
 				(handler, index) =>
 					`import handler${index} from ${JSON.stringify(handler.module)};`,

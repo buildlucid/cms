@@ -1,27 +1,29 @@
 import { expect, test, vi } from "vitest";
 import constants from "../../constants/constants.js";
+import { LucidError } from "../../utils/errors/index.js";
 import type { LucidHost } from "./create-lucid-host.js";
 import handleDevTask from "./handle-dev-task.js";
 
 const runSync = vi.hoisted(() => vi.fn(async () => {}));
+const runPlugin = vi.hoisted(() => vi.fn(async () => "local"));
 vi.mock("./tasks/index.js", () => ({
-	default: { sync: { execute: runSync } },
+	default: {
+		sync: { local: false, execute: runSync },
+		plugin: { local: true, execute: runPlugin },
+	},
 }));
 
-// Neither case reaches the host, so it can be empty.
-const host = {} as unknown as LucidHost;
-const dev = { token: "task-token", migrations: [], seeds: [] };
+const dev = { token: "task-token" };
+const resources = { migrations: [], seeds: [] };
 // Enough of a host for a task that doesn't connect to the database.
-const taskHost = {
-	resolveEnv: () => ({ port: 1234 }),
-	config: {
-		db: { registerExternalMigrations: () => {} },
-		migrations: [],
-	},
+const host = {
+	resolveEnv: () => ({}),
+	config: { db: {}, migrations: [] },
 } as unknown as LucidHost;
+const getHost = async () => host;
 
 const taskRequest = (name: string, token?: string) =>
-	new Request(`http://localhost${constants.dev.taskPath}${name}`, {
+	new Request(`http://localhost${constants.tasks.path}${name}`, {
 		method: "POST",
 		headers: token ? { [constants.dev.taskTokenHeader]: token } : {},
 		body: "{}",
@@ -29,46 +31,69 @@ const taskRequest = (name: string, token?: string) =>
 
 test("leaves task requests without the server's token to the app", async () => {
 	await expect(
-		handleDevTask({ request: taskRequest("migrate"), host, dev }),
+		handleDevTask({ request: taskRequest("sync"), getHost, dev, resources }),
 	).resolves.toBeUndefined();
 	await expect(
-		handleDevTask({ request: taskRequest("migrate", "wrong"), host, dev }),
+		handleDevTask({
+			request: taskRequest("sync", "wrong"),
+			getHost,
+			dev,
+			resources,
+		}),
 	).resolves.toBeUndefined();
 });
 
-test("rejects task names Lucid doesn't have", async () => {
-	const response = await handleDevTask({
+test("answers 404 for a task Lucid doesn't have and 500 for one that fails", async () => {
+	const missing = await handleDevTask({
 		request: taskRequest("deploy", dev.token),
-		host,
+		getHost,
 		dev,
+		resources,
+	});
+	const failed = await handleDevTask({
+		request: taskRequest("sync", dev.token),
+		getHost: async () => {
+			throw new LucidError({ message: 'The "SECRET" secret is missing.' });
+		},
+		dev,
+		resources,
 	});
 
-	expect(response?.status).toBe(404);
-	await expect(response?.json()).resolves.toEqual({
+	expect(missing?.status).toBe(404);
+	await expect(missing?.json()).resolves.toEqual({
 		message: 'Lucid has no "deploy" task.',
+	});
+	expect(failed?.status).toBe(500);
+	await expect(failed?.json()).resolves.toEqual({
+		message: 'The "SECRET" secret is missing.',
 	});
 });
 
-test("runs sync with the host's parsed environment without importing migrations", async () => {
-	const load = vi.fn(async () => {
-		throw new Error("Broken migration");
-	});
-	const response = await handleDevTask({
-		request: new Request(`http://localhost${constants.dev.taskPath}sync`, {
-			method: "POST",
-			headers: { [constants.dev.taskTokenHeader]: dev.token },
-			body: "{}",
-		}),
-		host: taskHost,
-		env: { port: "1234" },
-		dev: { ...dev, migrations: [{ path: "migration.ts", load }] },
-	});
+test("forwards tasks without starting the local host, except plugin tasks, which run locally", async () => {
+	const forward = vi.fn(async () => "deployed");
+	const start = vi.fn(getHost);
+	const run = async (name: string, options: { forward?: typeof forward }) => {
+		const response = await handleDevTask({
+			request: taskRequest(name, dev.token),
+			getHost: start,
+			dev,
+			resources,
+			...options,
+		});
+		return response?.json();
+	};
 
-	expect(load).not.toHaveBeenCalled();
-	expect(runSync).toHaveBeenCalledWith(
-		expect.objectContaining({ env: { port: 1234 } }),
-		{},
-	);
-	expect(response?.status).toBe(200);
-	await expect(response?.json()).resolves.toEqual({});
+	await expect(run("sync", { forward })).resolves.toEqual({
+		result: "deployed",
+	});
+	expect(start).not.toHaveBeenCalled();
+
+	await expect(run("plugin", { forward })).resolves.toEqual({
+		result: "local",
+	});
+	await expect(run("sync", {})).resolves.toEqual({});
+	expect(forward).toHaveBeenCalledExactlyOnceWith("sync", {});
+	expect(start).toHaveBeenCalledTimes(2);
+	expect(runPlugin).toHaveBeenCalledOnce();
+	expect(runSync).toHaveBeenCalledOnce();
 });

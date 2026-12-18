@@ -28,7 +28,7 @@ const createAgentRunObject = (
 		ctx: CloudflareExecutionContext,
 	) => Promise<LucidInvocation>,
 ): new (...args: never[]) => AgentRunObjectStub =>
-	class LucidAgentRuns
+	class LucidAgentRun
 		extends DurableObject<EnvironmentVariables>
 		implements AgentRunObjectStub
 	{
@@ -65,10 +65,12 @@ const createAgentRunObject = (
 				await invocation.destroy();
 			}
 
-			//* A start while the slice ran, such as its hand-off, saved the next slice
+			//* A start while the slice ran, such as its hand-off, saved the next slice and its alarm
 			const current = await this.ctx.storage.get<PendingRun>(PENDING_KEY);
 			if (current?.id === pending.id) {
-				await this.ctx.storage.delete(PENDING_KEY);
+				//* Leave nothing stored once no slice is waiting, as Cloudflare bills a finished object
+				//* for any storage it keeps
+				await this.ctx.storage.deleteAll();
 			}
 		}
 

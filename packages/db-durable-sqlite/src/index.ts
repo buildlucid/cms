@@ -84,6 +84,8 @@ export class DurableSqliteAdapter extends DatabaseAdapter {
 			},
 			//* Transactions close after TRANSACTION_TIMEOUT_MS, which a whole run of migrations can pass
 			migrationTransactionScope: "migration",
+			//* `--remote` binds the deployed Worker's database through `LucidSqliteService`
+			remoteConnection: "deployed",
 			caseInsensitiveLikeOperator: "like",
 			textMatch,
 		};

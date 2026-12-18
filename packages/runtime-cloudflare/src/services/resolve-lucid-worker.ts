@@ -40,21 +40,11 @@ const resolveLucidWorker = async (
 	}
 
 	// Lucid's entry adds Lucid's events around the host's Worker, or a custom one named in its query.
-	const params = new URLSearchParams();
-	if (worker.entrypoint) params.set("entry", worker.entrypoint);
-	// Cloudflare delivers a shared schedule once, even when both handlers need the tick.
-	if (
-		worker.triggers?.some(
-			(trigger) =>
-				trigger.type === "scheduled" &&
-				trigger.schedule === constants.JOB_SCHEDULER_CRON,
-		)
-	) {
-		params.set("sharedCron", "1");
-	}
-	const entrypoint = params.size
-		? `${constants.HOSTED_WORKER_ENTRY}?${params}`
+	const entrypoint = worker.entrypoint
+		? `${constants.HOSTED_WORKER_ENTRY}?${new URLSearchParams({ entry: worker.entrypoint })}`
 		: constants.HOSTED_WORKER_ENTRY;
+	// The host's adapter reads this file for its dev server and builds, which run under `NODE_ENV=production`.
+	const deploy = process.env.NODE_ENV === "production";
 	const lucid = createWorkerConfig({
 		name: worker.name,
 		compatibilityDate: worker.compatibilityDate,
@@ -65,11 +55,9 @@ const resolveLucidWorker = async (
 			adapter.getOptions(),
 			project.config.role,
 		).options,
-		// The host's adapter reads this file for its dev server and builds, which run under `NODE_ENV=production`.
-		secrets: getWorkerSecrets(project, {
-			deploy: process.env.NODE_ENV === "production",
-		}),
+		secrets: getWorkerSecrets(project, { deploy }),
 		worker,
+		deploy,
 	});
 	return mergeWorkerConfig(worker, lucid);
 };

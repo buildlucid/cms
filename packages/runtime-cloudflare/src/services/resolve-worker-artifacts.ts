@@ -43,7 +43,13 @@ const resolveWorkerArtifacts = (
 	const durableObjects = artifacts
 		.filter(isDurableObjectArtifact)
 		.map(({ custom }) => custom);
-	const handlers = renderWorkerModules(artifacts, durableObjects);
+	const service =
+		typeof bindings?.kv === "object" ? bindings.kv.service : undefined;
+	const handlers = renderWorkerModules(
+		artifacts,
+		durableObjects,
+		service ? [service] : [],
+	);
 	if (role !== "content") {
 		const consumers = new Set(Object.keys(bindings?.consumers ?? {}));
 		if (bindings?.queues) consumers.add(constants.JOBS_QUEUE_ROUTE);

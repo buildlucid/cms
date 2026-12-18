@@ -117,6 +117,10 @@ export const createLucidPlugins = async (
 		});
 	}
 	const props = { project, token, host };
+	// The dev server leaves a deployed database's migrations to deploys and `lucidcms migrate --remote`.
+	const deployedDatabase =
+		options?.remote === true &&
+		project.config.db.config.remoteConnection === "deployed";
 
 	const ready = Promise.withResolvers<boolean>();
 	const admin = await createClientPlugins(project, ready.promise, options);
@@ -125,6 +129,7 @@ export const createLucidPlugins = async (
 		lucidConfigPlugin({
 			...props,
 			ready: ready.promise,
+			deployedDatabase,
 			startMessage: integration.startMessage ?? "Starting the server",
 			devLinks: integration.devLinks,
 			tunnelUrl: integration.tunnelUrl,
@@ -133,7 +138,7 @@ export const createLucidPlugins = async (
 		...(options?.prepare === false
 			? []
 			: [lucidPreparePlugin({ ...props, clis })]),
-		lucidDevPlugin({ token, onReady: ready.resolve }),
+		lucidDevPlugin({ token, deployedDatabase, onReady: ready.resolve }),
 		publicAssetsPlugin(project.resources.files.public),
 		lucidBuildPlugin({
 			...props,

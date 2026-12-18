@@ -1,7 +1,7 @@
 import z from "zod";
 import collectSeeds from "../../seed/collect-seeds.js";
 import defineRuntimeTask from "./define-runtime-task.js";
-import loadDevModules from "./load-dev-modules.js";
+import loadResourceModules from "./load-resource-modules.js";
 
 /** Lists every project and plugin seed by key, without opening a database connection. */
 const seedListTask = defineRuntimeTask({
@@ -10,7 +10,7 @@ const seedListTask = defineRuntimeTask({
 		Object.keys(
 			collectSeeds({
 				definitions: context.host.config.seeds,
-				modules: await loadDevModules(context.dev.seeds),
+				modules: await loadResourceModules(context.resources.seeds),
 			}),
 		).sort(),
 });

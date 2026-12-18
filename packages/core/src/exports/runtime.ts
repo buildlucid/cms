@@ -9,9 +9,11 @@ import createLucidAdapters from "../libs/runtime/create-lucid-adapters.js";
 import createLucidHost from "../libs/runtime/create-lucid-host.js";
 import handleDevTask from "../libs/runtime/handle-dev-task.js";
 import handleHostRequest from "../libs/runtime/handle-host-request.js";
+import handleRemoteTask from "../libs/runtime/handle-remote-task.js";
 import isDevTaskRequest from "../libs/runtime/is-dev-task-request.js";
 import registerHostedLucid from "../libs/runtime/register-hosted-lucid.js";
 import { resolveDatabaseAdapter } from "../libs/runtime/resolve-database-adapter.js";
+import runRemoteTask from "../libs/runtime/run-remote-task.js";
 import setupJobScheduler from "../libs/runtime/setup-job-scheduler.js";
 import withResponseCleanup from "../libs/runtime/with-response-cleanup.js";
 import { LucidError } from "../utils/errors/index.js";
@@ -37,6 +39,7 @@ export {
 	createServiceContext,
 	handleDevTask,
 	handleHostRequest,
+	handleRemoteTask,
 	inlineQueueAdapter,
 	isDevTaskRequest,
 	isPublicAddress,
@@ -46,6 +49,7 @@ export {
 	processConfig,
 	registerHostedLucid,
 	resolveDatabaseAdapter,
+	runRemoteTask,
 	setupJobScheduler,
 	withResponseCleanup,
 };

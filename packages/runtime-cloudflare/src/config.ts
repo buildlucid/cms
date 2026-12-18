@@ -1,7 +1,7 @@
 import type { WorkerConfig } from "@cloudflare/config";
 
 /**
- * Wraps the host's Worker, or a custom `entrypoint`, with Lucid's scheduler, plugin handlers and agent run Durable Object, adding cron and queue triggers, bindings and secrets while preserving existing `cloudflare.config.ts` settings and bindings.
+ * Wraps the host's Worker, or a custom `entrypoint`, with Lucid's plugin handlers, its agent run and job scheduler Durable Objects and its private task and scheduler services, adding queue triggers, bindings and secrets while preserving existing `cloudflare.config.ts` settings and bindings.
  *
  * @example
  * ```ts

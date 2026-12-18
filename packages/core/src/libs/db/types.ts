@@ -263,6 +263,12 @@ export type DatabaseConfig = {
 	 * keeps the migrations before the failure and the next run resumes there.
 	 */
 	migrationTransactionScope?: "run" | "migration";
+	/**
+	 * What `--remote` connects the adapter to: the database the project configures, the default, such as a connection
+	 * string in local env, or the deployed database, such as through the runtime's bindings. `lucidcms dev --remote`
+	 * only checks a deployed database's migrations, as deploys and `lucidcms migrate --remote` run them.
+	 */
+	remoteConnection?: "configured" | "deployed";
 	/** The adapter's native case-insensitive SQL pattern operator. */
 	caseInsensitiveLikeOperator: "like" | "ilike";
 	/** Return an alternative expression, or undefined to use the native pattern operator. */

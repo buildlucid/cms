@@ -21,7 +21,17 @@ export const AGENT_RUNNER_KEY = "cloudflare-durable-object";
 /** The Durable Object binding that executes agent runs, one object per run. */
 export const AGENT_RUNS_BINDING = "LUCID_AGENT_RUNS";
 /** The Worker entry's export name for the agent run Durable Object class. */
-export const AGENT_RUNS_EXPORT = "LucidAgentRuns";
+export const AGENT_RUN_EXPORT = "LucidAgentRun";
+/** The binding that reaches Lucid's job scheduler: its Durable Object namespace, one object per Worker, or under `--remote` the deployed Worker's scheduler service. */
+export const SCHEDULER_BINDING = "LUCID_SCHEDULER";
+/** The Worker entry's export name for the job scheduler Durable Object class. */
+export const SCHEDULER_EXPORT = "LucidScheduler";
+/** The Worker entry's export name for the private entrypoint through which `--remote` writes wake the deployed job scheduler. */
+export const SCHEDULER_SERVICE_EXPORT = "LucidSchedulerService";
+/** The Worker entry's export name for the private entrypoint that runs Lucid's tasks in the deployed Worker. */
+export const TASK_SERVICE_EXPORT = "LucidTaskService";
+/** The service binding through which a command's task server runs tasks in the deployed Worker under `--remote`. */
+export const TASKS_BINDING = "LUCID_TASKS";
 /** Latest Cloudflare compatibility date validated against this runtime. */
 export const DEFAULT_COMPATIBILITY_DATE = "2026-12-08";
 /** The compatibility date from which a request's signal aborts when its client disconnects. Earlier dates need `enable_request_signal`. */
@@ -41,7 +51,8 @@ export default {
 	QUEUE_ROUTES_BINDING: "LUCID_QUEUE_ROUTES",
 	/** The route of Lucid's jobs queue. */
 	JOBS_QUEUE_ROUTE: "jobs",
-	JOB_SCHEDULER_CRON: "* * * * *",
+	/** The name of the one job scheduler Durable Object each Worker reaches. */
+	SCHEDULER_OBJECT_NAME: "scheduler",
 	/** The Worker entry `withLucid` names, which the hosted plugins serve around the host's Worker, or a custom one in its `entry` query. */
 	HOSTED_WORKER_ENTRY: "virtual:lucid/hosted-worker",
 	/** Local Explorer path for browsing dev bindings. */

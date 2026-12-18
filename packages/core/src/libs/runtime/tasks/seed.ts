@@ -8,7 +8,7 @@ import collectSeeds from "../../seed/collect-seeds.js";
 import createToolkit from "../../toolkit/create-toolkit.js";
 import createTaskServiceContext from "./create-task-service-context.js";
 import defineRuntimeTask from "./define-runtime-task.js";
-import loadDevModules from "./load-dev-modules.js";
+import loadResourceModules from "./load-resource-modules.js";
 import runSyncTasks from "./run-sync-tasks.js";
 
 /**
@@ -21,7 +21,7 @@ const seedTask = defineRuntimeTask({
 		const { config } = context.host;
 		const seeds = collectSeeds({
 			definitions: config.seeds,
-			modules: await loadDevModules(context.dev.seeds),
+			modules: await loadResourceModules(context.resources.seeds),
 		});
 		const selected = input.keys.map((key) => {
 			const seed = seeds[key];

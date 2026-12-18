@@ -22,7 +22,10 @@ export const createHostedLucid = (build: LucidBuild): CloudflareHostedLucid => {
 			const { env, ctx } = resolvePlatform(platform);
 			return host.createInvocation(env, ctx);
 		},
+		handleTask: (request, platform) =>
+			host.handleTask(request, platform.env, platform.ctx),
 		withPlatform: (platform, run) => platforms.run(platform, run),
+		build,
 		destroy: host.destroy,
 	};
 };

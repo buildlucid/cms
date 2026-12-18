@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import path from "node:path";
 import { normalizePath } from "vite";
 import type { LogLevel } from "../logger/types.js";
@@ -7,7 +8,13 @@ import type { LucidViteProject } from "./types.js";
 
 const importPath = (file: string) => JSON.stringify(normalizePath(file));
 
-/** Renders `lucid:build` from project config and optional admin HTML, adding development tasks, runtime logs honoring `logLevel`, inline command queues and agent runs, and plugin module HMR without server restarts. */
+/**
+ * Renders `lucid:build` from the project's config and optional admin HTML, with a new build `id`
+ * each time. Every build holds the project's migration and seed files for runtime tasks. During
+ * development it adds the task route, runtime logs that honor `logLevel` and plugin module HMR
+ * without server restarts, and for commands' task servers a `taskServer` mark, inline queues and no
+ * agent runner.
+ */
 const renderBuildModule = (props: {
 	project: LucidViteProject;
 	/** The key of the framework serving Lucid, when it isn't Lucid's own server. */
@@ -41,18 +48,24 @@ const renderBuildModule = (props: {
 			: []),
 	];
 
-	const members = [`host: { ${host.join(", ")} }`, "pluginModules"];
-	if (dev) {
-		const modules = (files: ResourceFile[]) =>
-			`[${files
-				.map(
-					(file) =>
-						`{ path: ${json(file.path)}, load: () => import(${importPath(file.path)}) }`,
-				)
-				.join(", ")}]`;
+	// Paths are relative to the project, so builds don't hold the machine's own. The bundler replaces the imports.
+	const modules = (files: ResourceFile[]) =>
+		`[${files
+			.map(
+				(file) =>
+					`{ path: ${json(normalizePath(path.relative(project.projectRoot, file.path)))}, load: () => import(${importPath(file.path)}) }`,
+			)
+			.join(", ")}]`;
 
+	const members = [
+		`id: ${json(randomUUID())}`,
+		`host: { ${host.join(", ")} }`,
+		"pluginModules",
+		`resources: { migrations: ${modules(project.resources.files.migrations)}, seeds: ${modules(project.resources.files.seeds)} }`,
+	];
+	if (dev) {
 		members.push(
-			`dev: { handleTask, token: ${json(dev.token)}, migrations: ${modules(project.resources.files.migrations)}, seeds: ${modules(project.resources.files.seeds)} }`,
+			`dev: { handleTask, token: ${json(dev.token)}${dev.taskServer ? ", taskServer: true" : ""} }`,
 		);
 	}
 

@@ -9,3 +9,5 @@ export const PACKAGE_INFO = {
 };
 export const SUPPORTED_RUNTIME_ADAPTER_KEY = "cloudflare";
 export const DEFAULT_KV_BINDING = "LUCID_KV";
+/** The Worker entry's export name for the entrypoint `--remote` reaches the namespace through. */
+export const KV_SERVICE_EXPORT = "LucidKvService";

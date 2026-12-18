@@ -19,7 +19,9 @@ declare module "cloudflare:workers" {
 		storage: {
 			get<T>(key: string): Promise<T | undefined>;
 			put(key: string, value: unknown): Promise<void>;
-			delete(key: string): Promise<boolean>;
+			deleteAll(): Promise<void>;
+			/** Inside `alarm()`, `null` until the handler sets a new alarm. */
+			getAlarm(): Promise<number | null>;
 			setAlarm(scheduledTime: number): Promise<void>;
 		};
 		waitUntil(promise: Promise<unknown>): void;
@@ -29,5 +31,12 @@ declare module "cloudflare:workers" {
 		protected ctx: DurableObjectState;
 		protected env: Env;
 		constructor(ctx: DurableObjectState, env: Env);
+	}
+
+	/** A named Worker entrypoint, with the parts of its context Lucid uses. */
+	export abstract class WorkerEntrypoint<Env = unknown> {
+		protected ctx: { waitUntil(promise: Promise<unknown>): void };
+		protected env: Env;
+		constructor(ctx: { waitUntil(promise: Promise<unknown>): void }, env: Env);
 	}
 }

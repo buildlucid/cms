@@ -57,7 +57,7 @@
 		"htmlparser2": "^10.1.0"
 	},
 	"volta": {
-		"node": "26.12.1"
+		"node": "26.15.1"
 	},
 	"engines": {
 		"node": ">=24"

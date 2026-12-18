@@ -40,14 +40,14 @@
 		"vitest": "^5.0.5"
 	},
 	"name": "lucid",
-	"packageManager": "npm@11.20.0",
+	"packageManager": "npm@11.21.3",
 	"workspaces": [
 		"apps/*",
 		"packages/*",
 		"tests"
 	],
 	"volta": {
-		"node": "26.12.1"
+		"node": "26.15.1"
 	},
 	"engines": {
 		"node": ">=24"

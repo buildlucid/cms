@@ -40,7 +40,7 @@
 	},
 	"sideEffects": false,
 	"volta": {
-		"node": "26.12.1"
+		"node": "26.15.1"
 	},
 	"engines": {
 		"node": ">=20"

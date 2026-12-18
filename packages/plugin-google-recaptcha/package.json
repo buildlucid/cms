@@ -58,7 +58,7 @@
 		"@solidjs/web": "^2.0.4"
 	},
 	"volta": {
-		"node": "26.12.1"
+		"node": "26.15.1"
 	},
 	"engines": {
 		"node": ">=24"

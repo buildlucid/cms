@@ -46,7 +46,7 @@
 		"@lucidcms/core": "0.20.0-alpha.0"
 	},
 	"volta": {
-		"node": "26.12.1"
+		"node": "26.15.1"
 	},
 	"engines": {
 		"node": ">=24"

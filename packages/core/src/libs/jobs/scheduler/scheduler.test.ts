@@ -12,6 +12,7 @@ import getSchedules from "../../../services/jobs/get-schedules.js";
 import setScheduleState from "../../../services/jobs/set-schedule-state.js";
 import triggerSchedule from "../../../services/jobs/trigger-schedule.js";
 import type { ResolvedLucidConfig } from "../../../types/config.js";
+import { LucidError } from "../../../utils/errors/index.js";
 import createServiceContext from "../../../utils/services/create-service-context.js";
 import getTestConfig from "../../../utils/test-helpers/get-test-config.js";
 import { copy, createTranslationStore } from "../../i18n/index.js";

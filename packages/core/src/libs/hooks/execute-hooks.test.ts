@@ -68,6 +68,8 @@ describe("execute hooks", () => {
 	it("runs ordered transforms with drafts and replacement data", async () => {
 		const document: InternalCollectionDocument = {
 			id: 1,
+			contentId: "content-1",
+			createRequestId: null,
 			collectionKey: "pages",
 			version: "snapshot",
 			versionId: 2,
@@ -75,9 +77,11 @@ describe("execute hooks", () => {
 			versions: {},
 			isDeleted: false,
 			createdBy: null,
+			createdByRunId: null,
 			createdAt: null,
 			updatedAt: null,
 			updatedBy: null,
+			updatedByRunId: null,
 			fields: [],
 		};
 		const order: string[] = [];

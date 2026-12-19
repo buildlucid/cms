@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { decodeApiKey, encodeApiKey } from "./encode-api-key";
+import { decodeApiKey, encodeApiKey } from "./encode-api-key.js";
 
 describe("API Key Encoding/Decoding", () => {
 	test("should correctly encode the integration key and API secret", () => {

@@ -122,7 +122,7 @@ const openRunSession = async (
 	const loseLease = () => lease.abort();
 
 	let beating = false;
-	const heartbeat = setInterval(async () => {
+	const beat = async () => {
 		if (beating) return;
 
 		beating = true;
@@ -140,6 +140,9 @@ const openRunSession = async (
 		} finally {
 			beating = false;
 		}
+	};
+	const heartbeat = setInterval(() => {
+		void beat();
 	}, constants.agent.heartbeatMs);
 
 	const abandoned = Promise.withResolvers<void>();

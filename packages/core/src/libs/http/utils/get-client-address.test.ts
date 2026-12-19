@@ -8,7 +8,9 @@ const addressFor = async (
 	proxy: HttpProxyConfig | undefined,
 	headers: Record<string, string>,
 ) => {
-	const app = new Hono();
+	const app = new Hono<{
+		Variables: { config: unknown; runtimeContext: unknown };
+	}>();
 	app.get("/", (c) => {
 		c.set("config", { http: { security: { proxy } } });
 		c.set("runtimeContext", {
@@ -19,7 +21,14 @@ const addressFor = async (
 	return (await app.request("http://localhost/", { headers })).text();
 };
 
-test.each([
+type Case = {
+	name: string;
+	proxy: HttpProxyConfig | undefined;
+	headers: Record<string, string>;
+	expected: string;
+};
+
+const cases: Case[] = [
 	{
 		name: "forwarding headers are ignored without a proxy setting",
 		proxy: undefined,
@@ -56,11 +65,8 @@ test.each([
 		headers: { "fly-client-ip": "unknown" },
 		expected: "10.0.0.1",
 	},
-] satisfies Array<{
-	name: string;
-	proxy: HttpProxyConfig | undefined;
-	headers: Record<string, string>;
-	expected: string;
-}>)("$name", async ({ proxy, headers, expected }) => {
+];
+
+test.each(cases)("$name", async ({ proxy, headers, expected }) => {
 	expect(await addressFor(proxy, headers)).toBe(expected);
 });

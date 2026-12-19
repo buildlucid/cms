@@ -119,7 +119,7 @@ test("email field reports each missing email by index", () => {
 });
 
 test("email field only accepts internal emails when allowInternal is set", () => {
-	const internalEmail = { id: 5, type: "internal" };
+	const internalEmail = { id: 5, type: "internal" } as const;
 
 	expect(
 		validateField({

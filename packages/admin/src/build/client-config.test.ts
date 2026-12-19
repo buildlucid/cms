@@ -22,7 +22,7 @@ test.each([true, false])(
 		};
 		const server = await createServer({
 			configFile: false,
-			envFile: false,
+			envDir: false,
 			logLevel: "silent",
 			plugins: [adminClientConfigPlugin(config)],
 			optimizeDeps: { noDiscovery: true, include: [] },
@@ -39,7 +39,7 @@ test.each([true, false])(
 		}
 		const result = await build({
 			configFile: false,
-			envFile: false,
+			envDir: false,
 			logLevel: "silent",
 			plugins: [adminClientConfigPlugin(config)],
 			build: {

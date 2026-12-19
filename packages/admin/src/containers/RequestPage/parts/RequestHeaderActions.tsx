@@ -109,7 +109,9 @@ export const RequestHeaderActions: Component<{
 						type: "button",
 						icon: "restore",
 						loading: reopen.action.isPending,
-						onClick: () => reopen.action.mutate({ id: props.request.id }),
+						onClick: () => {
+							reopen.action.mutate({ id: props.request.id });
+						},
 						show: props.request.permissions.reopen,
 					},
 					{

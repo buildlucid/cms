@@ -4,6 +4,7 @@ import z from "zod";
 import { createTranslationStore } from "../../../libs/i18n/index.js";
 import defineJob from "../../../libs/jobs/define-job.js";
 import { Permissions } from "../../../libs/permission/definitions.js";
+import type { Permission } from "../../../libs/permission/types.js";
 import createToolkit from "../../../libs/toolkit/create-toolkit.js";
 import { executeAgentTool } from "../../../libs/tools/execute-tool.js";
 import { agentTools } from "../../../libs/tools/lucid-tools.js";
@@ -15,6 +16,7 @@ import syncLocales from "../../sync/sync-locales.js";
 import { outputSchema as findOutputSchema } from "./find/schema.js";
 import { outputSchema as getOutputSchema } from "./get/schema.js";
 import { outputSchema as schedulesOutputSchema } from "./list-schedules/schema.js";
+import { outputSchema as runOutputSchema } from "./run-schedule/schema.js";
 
 const fixture = getTestConfig();
 const tidyJob = defineJob({
@@ -59,7 +61,7 @@ afterAll(() => fixture.destroy());
 const callAgent = (
 	tool: AgentToolDefinition,
 	input: unknown,
-	permissions: string[] = [Permissions.JobsRead],
+	permissions: Permission[] = [Permissions.JobsRead],
 ) => {
 	const runId = randomUUID();
 	return executeAgentTool({
@@ -96,6 +98,7 @@ test("finds jobs by key and reads one by its public ID with its stack trace", as
 		query: { filter: [{ key: "jobKey", value: tidyJob.key }] },
 	});
 	assert(found.type === "success", JSON.stringify(found));
+	assert("output" in found.data);
 	const jobs = findOutputSchema.parse(found.data.output).data;
 	expect(jobs.map((job) => job.jobId)).toContain(enqueued.data.jobId);
 	expect(jobs[0]).not.toHaveProperty("queueAdapterKey");
@@ -105,6 +108,7 @@ test("finds jobs by key and reads one by its public ID with its stack trace", as
 		jobId: enqueued.data.jobId,
 	});
 	assert(read.type === "success", JSON.stringify(read));
+	assert("output" in read.data);
 	expect(getOutputSchema.parse(read.data.output).data).toMatchObject({
 		jobId: enqueued.data.jobId,
 		jobKey: tidyJob.key,
@@ -125,6 +129,7 @@ test("finds jobs by key and reads one by its public ID with its stack trace", as
 test("lists schedules and runs one early after confirmation, attributing the job to the person", async () => {
 	const listed = await callAgent(agentTools.jobs.listSchedules(), {});
 	assert(listed.type === "success", JSON.stringify(listed));
+	assert("output" in listed.data);
 	const schedules = schedulesOutputSchema.parse(listed.data.output).data;
 	expect(schedules).toEqual([
 		expect.objectContaining({
@@ -140,14 +145,16 @@ test("lists schedules and runs one early after confirmation, attributing the job
 		Permissions.JobsRun,
 	]);
 	assert(ran.type === "success", JSON.stringify(ran));
+	assert("output" in ran.data);
 	expect(ran.data.output).toMatchObject({
 		job: { jobId: expect.any(String), key: tidyJob.key, version: 1 },
 	});
 
 	const read = await callAgent(agentTools.jobs.get(), {
-		jobId: ran.data.output.job.jobId,
+		jobId: runOutputSchema.parse(ran.data.output).job.jobId,
 	});
 	assert(read.type === "success", JSON.stringify(read));
+	assert("output" in read.data);
 	expect(getOutputSchema.parse(read.data.output).data).toMatchObject({
 		scheduleKey: `${tidyJob.key}/nightly`,
 		triggerType: "schedule",

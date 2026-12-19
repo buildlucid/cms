@@ -391,7 +391,10 @@ describe("content document reads", () => {
 	});
 
 	test("fills related documents in full to the depth, with their own relations and rich text", async () => {
-		const create = async (collectionKey: string, fields: object) => {
+		const create = async (
+			collectionKey: string,
+			fields: Record<string, unknown>,
+		) => {
 			const res = await toolkit.documents.createSingle({
 				collectionKey,
 				actor: { type: "system" },
@@ -548,7 +551,7 @@ describe("content document reads", () => {
 		const publisher = { ...user, superAdmin: true, permissions: [] };
 		const save = async (
 			collectionKey: string,
-			fields: object,
+			fields: Record<string, unknown>,
 			publishTo: string[],
 			id?: number,
 		) => {

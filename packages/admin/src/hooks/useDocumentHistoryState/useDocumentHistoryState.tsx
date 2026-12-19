@@ -358,9 +358,9 @@ export function useDocumentHistoryState() {
 	// Effects
 	createEffect(
 		() => {
-			const data = timelineData();
-			if (data.length > 0 && data[0].items.length > 0 && !selectedItem()) {
-				return data[0].items[0];
+			const first = timelineData()[0]?.items[0];
+			if (first && !selectedItem()) {
+				return first;
 			}
 		},
 		(first) => {

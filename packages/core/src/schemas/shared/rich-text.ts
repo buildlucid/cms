@@ -16,6 +16,6 @@ export const richTextJsonSchema = z
 			}
 		},
 		{
-			message: "Invalid rich text content.",
+			error: "Invalid rich text content.",
 		},
 	);

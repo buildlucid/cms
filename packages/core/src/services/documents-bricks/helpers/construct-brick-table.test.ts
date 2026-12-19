@@ -42,7 +42,7 @@ describe("brick table construction", () => {
 		});
 		const randomBytes = vi
 			.spyOn(crypto, "randomBytes")
-			.mockReturnValue(Buffer.from([0, 0, 1]));
+			.mockImplementation(() => Buffer.from([0, 0, 1]));
 		try {
 			const tables = aggregateBrickTables({
 				collection,
@@ -53,6 +53,7 @@ describe("brick table construction", () => {
 				bricks: Array.from({ length: 100 }, (_, index) => ({
 					ref: `brick-${index}`,
 					key: brick.key,
+					order: index,
 					type: "builder",
 					fields: [
 						{
@@ -283,44 +284,46 @@ describe("brick table construction", () => {
 		const [fieldsTable, simpleBrickTable, itemsTable, nestedItemsTable] =
 			brickTables;
 
-		expect(fieldsTable.table).toBe("lucid_document__simple__fld");
-		expect(simpleBrickTable.table).toBe("lucid_document__simple__simple");
-		expect(itemsTable.table).toBe("lucid_document__simple__simple__rep__items");
-		expect(nestedItemsTable.table).toBe(
+		expect(fieldsTable!.table).toBe("lucid_document__simple__fld");
+		expect(simpleBrickTable!.table).toBe("lucid_document__simple__simple");
+		expect(itemsTable!.table).toBe(
+			"lucid_document__simple__simple__rep__items",
+		);
+		expect(nestedItemsTable!.table).toBe(
 			"lucid_document__simple__simple__rep__items__nestedItems",
 		);
 
-		expect(fieldsTable.priority).toBe(0);
-		expect(simpleBrickTable.priority).toBe(0);
-		expect(itemsTable.priority).toBe(1);
-		expect(nestedItemsTable.priority).toBe(2);
+		expect(fieldsTable!.priority).toBe(0);
+		expect(simpleBrickTable!.priority).toBe(0);
+		expect(itemsTable!.priority).toBe(1);
+		expect(nestedItemsTable!.priority).toBe(2);
 
-		expect(fieldsTable.data).toHaveLength(3);
+		expect(fieldsTable!.data).toHaveLength(3);
 
-		const enField = fieldsTable.data.find((item) => item.locale === "en");
-		const frField = fieldsTable.data.find((item) => item.locale === "fr");
+		const enField = fieldsTable!.data.find((item) => item.locale === "en");
+		const frField = fieldsTable!.data.find((item) => item.locale === "fr");
 
 		expect(enField?._simpleHeading).toBe("Homepage");
 		expect(frField?._simpleHeading).toBe("Homepage FR");
 
-		expect(simpleBrickTable.data).toHaveLength(3);
+		expect(simpleBrickTable!.data).toHaveLength(3);
 
-		const enSimpleBrick = simpleBrickTable.data.find(
+		const enSimpleBrick = simpleBrickTable!.data.find(
 			(item) => item.locale === null,
 		);
-		const frSimpleBrick = simpleBrickTable.data.find(
+		const frSimpleBrick = simpleBrickTable!.data.find(
 			(item) => item.locale === "fr",
 		);
 
 		expect(enSimpleBrick?._heading).toBe("I am the heading");
 		expect(frSimpleBrick?._heading).toBeNull();
 
-		expect(itemsTable.data).toHaveLength(6);
+		expect(itemsTable!.data).toHaveLength(6);
 
-		const firstItemEn = itemsTable.data.find(
+		const firstItemEn = itemsTable!.data.find(
 			(item) => item.locale === "en" && item.position === 0,
 		);
-		const secondItemEn = itemsTable.data.find(
+		const secondItemEn = itemsTable!.data.find(
 			(item) => item.locale === "en" && item.position === 1,
 		);
 
@@ -340,12 +343,12 @@ describe("brick table construction", () => {
 		expect(secondItemEn?.is_open).toBe(true);
 		expect(secondItemEn?._itemTitle).toBe("Title Two");
 
-		expect(nestedItemsTable.data).toHaveLength(12);
+		expect(nestedItemsTable!.data).toHaveLength(12);
 
-		const nestedItemsUnderFirst = nestedItemsTable.data.filter(
+		const nestedItemsUnderFirst = nestedItemsTable!.data.filter(
 			(item) => item.parent_id === firstItemParentRef,
 		);
-		const nestedItemsUnderSecond = nestedItemsTable.data.filter(
+		const nestedItemsUnderSecond = nestedItemsTable!.data.filter(
 			(item) => item.parent_id === secondItemParentRef,
 		);
 
@@ -502,30 +505,30 @@ describe("brick table construction", () => {
 
 		const [rootTable, level1Table, level2Table, level3Table] = brickTables;
 
-		expect(rootTable.table).toBe("lucid_document__deep__deep");
-		expect(level1Table.table).toBe("lucid_document__deep__deep__rep__level1");
-		expect(level2Table.table).toBe(
+		expect(rootTable!.table).toBe("lucid_document__deep__deep");
+		expect(level1Table!.table).toBe("lucid_document__deep__deep__rep__level1");
+		expect(level2Table!.table).toBe(
 			"lucid_document__deep__deep__rep__level1__level2",
 		);
-		expect(level3Table.table).toBe(
+		expect(level3Table!.table).toBe(
 			"lucid_document__deep__deep__rep__level1__level2__level3",
 		);
 
-		expect(rootTable.priority).toBe(0);
-		expect(level1Table.priority).toBe(1);
-		expect(level2Table.priority).toBe(2);
-		expect(level3Table.priority).toBe(3);
+		expect(rootTable!.priority).toBe(0);
+		expect(level1Table!.priority).toBe(1);
+		expect(level2Table!.priority).toBe(2);
+		expect(level3Table!.priority).toBe(3);
 
-		const level1Item = level1Table.data.find((item) => item.locale === "en");
+		const level1Item = level1Table!.data.find((item) => item.locale === "en");
 		expect(level1Item).toBeDefined();
 		const level1Ref = level1Item?.parent_id_ref;
 
-		const level2Item = level2Table.data.find((item) => item.locale === "en");
+		const level2Item = level2Table!.data.find((item) => item.locale === "en");
 		expect(level2Item).toBeDefined();
 		expect(level2Item?.parent_id).toBe(level1Ref);
 		const level2Ref = level2Item?.parent_id_ref;
 
-		const level3Item = level3Table.data.find((item) => item.locale === "en");
+		const level3Item = level3Table!.data.find((item) => item.locale === "en");
 		expect(level3Item).toBeDefined();
 		expect(level3Item?.parent_id).toBe(level2Ref);
 

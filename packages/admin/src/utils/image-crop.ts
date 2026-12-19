@@ -88,7 +88,8 @@ const canvasHasTransparency = (canvas: HTMLCanvasElement) => {
 		const height = Math.min(chunkHeight, canvas.height - y);
 		const { data } = context.getImageData(0, y, canvas.width, height);
 		for (let index = 3; index < data.length; index += 4) {
-			if (data[index] < 255) return true;
+			const alpha = data[index];
+			if (alpha !== undefined && alpha < 255) return true;
 		}
 	}
 

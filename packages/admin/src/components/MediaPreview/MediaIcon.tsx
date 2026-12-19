@@ -1,4 +1,4 @@
-import { Dynamic } from "@solidjs/web";
+import { dynamic } from "@solidjs/web";
 import type { Media } from "@types";
 import {
 	TbOutlineFile,
@@ -32,6 +32,7 @@ const MediaIcon: Component<{ media: Media }> = (props) => {
 		if (media.type === "image") return previewMedia(media);
 		if (media.type === "video") return media.poster;
 	});
+	const Icon = dynamic(() => mediaTypeIcons[props.media.type]);
 
 	// ----------------------------------------
 	// Render
@@ -42,13 +43,7 @@ const MediaIcon: Component<{ media: Media }> = (props) => {
 		>
 			<Show
 				when={preview()}
-				fallback={
-					<Dynamic
-						component={mediaTypeIcons[props.media.type]}
-						size={14}
-						class="place-self-center"
-					/>
-				}
+				fallback={<Icon size={14} class="place-self-center" />}
 			>
 				{(image) => (
 					<Image

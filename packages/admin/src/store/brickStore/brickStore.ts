@@ -383,8 +383,10 @@ export const createBrickStore = (idPrefix = "") => {
 		setTranslationSource(params) {
 			set((state) => {
 				recordBricks(state, { brickIndex: params.brickIndex }, () => {
+					const fields = state.bricks[params.brickIndex]?.fields;
+					if (!fields) return;
 					const field = brickHelpers.findFieldRecursive({
-						fields: state.bricks[params.brickIndex].fields,
+						fields,
 						targetKey: params.key,
 						groupRef: params.ref,
 						repeaterKey: params.repeaterKey,
@@ -516,7 +518,7 @@ export const createBrickStore = (idPrefix = "") => {
 				const removedBrickRef = state.bricks[brickIndex]?.ref;
 
 				recordBricks(state, {}, () => {
-					if (state.bricks[brickIndex].type !== "builder") return;
+					if (state.bricks[brickIndex]?.type !== "builder") return;
 					state.bricks.splice(brickIndex, 1);
 					brickRemoved = true;
 					state.autoSaveCounter += 1;
@@ -530,7 +532,9 @@ export const createBrickStore = (idPrefix = "") => {
 		/** Toggles a brick's editor-only expansion state without treating it as persisted content. */
 		toggleBrickOpen(brickIndex) {
 			set((state) => {
-				state.bricks[brickIndex].open = state.bricks[brickIndex].open !== true;
+				const brick = state.bricks[brickIndex];
+				if (!brick) return;
+				brick.open = brick.open !== true;
 			});
 		},
 		/** Moves a builder brick to a position among the builder bricks, renumbering their order. */
@@ -625,11 +629,12 @@ export const createBrickStore = (idPrefix = "") => {
 				});
 				const isNew = (fields: InternalDocumentField[]) =>
 					!fields.some((field) => field.key === newField.key);
+				const brickFields = state.bricks[params.brickIndex]?.fields;
+				if (!brickFields) return;
 
 				if (params.ref === undefined) {
-					const fields = state.bricks[params.brickIndex].fields;
-					if (!isNew(fields)) return;
-					fields.push(newField);
+					if (!isNew(brickFields)) return;
+					brickFields.push(newField);
 					markDocumentChange(state, { content: true });
 					rebuildBrickFieldIndex(state, params.brickIndex);
 					return;
@@ -639,7 +644,7 @@ export const createBrickStore = (idPrefix = "") => {
 				if (repeaterKey === undefined) return;
 
 				const repeaterField = brickHelpers.findFieldRecursive({
-					fields: state.bricks[params.brickIndex].fields,
+					fields: brickFields,
 					targetKey: repeaterKey,
 					groupRef: params.ref,
 				});
@@ -659,8 +664,10 @@ export const createBrickStore = (idPrefix = "") => {
 		/** Adds config-defined fields missing from a brick so older documents remain editable after schema changes. */
 		ensureFields(params) {
 			set((state) => {
+				const fields = state.bricks[params.brickIndex]?.fields;
+				if (!fields) return;
 				const fieldsAdded = ensureFieldsForConfigs({
-					fields: state.bricks[params.brickIndex].fields,
+					fields,
 					fieldConfigs: params.fieldConfig,
 					locales: params.locales,
 					collectionLocalized: state.collectionLocalized,
@@ -683,7 +690,8 @@ export const createBrickStore = (idPrefix = "") => {
 				});
 
 				recordBricks(state, { brickIndex: params.brickIndex }, () => {
-					const fields = state.bricks[params.brickIndex].fields;
+					const fields = state.bricks[params.brickIndex]?.fields;
+					if (!fields) return;
 					const field =
 						(fieldPath && getFieldAtPath(fields, fieldPath)) ||
 						brickHelpers.findFieldRecursive({
@@ -749,7 +757,8 @@ export const createBrickStore = (idPrefix = "") => {
 				});
 
 				recordBricks(state, { brickIndex: params.brickIndex }, () => {
-					const fields = state.bricks[params.brickIndex].fields;
+					const fields = state.bricks[params.brickIndex]?.fields;
+					if (!fields) return;
 					const field =
 						(fieldPath && getFieldAtPath(fields, fieldPath)) ||
 						brickHelpers.findFieldRecursive({
@@ -785,7 +794,8 @@ export const createBrickStore = (idPrefix = "") => {
 				});
 
 				recordBricks(state, { brickIndex: params.brickIndex }, () => {
-					const fields = state.bricks[params.brickIndex].fields;
+					const fields = state.bricks[params.brickIndex]?.fields;
+					if (!fields) return;
 					const field =
 						(fieldPath && getFieldAtPath(fields, fieldPath)) ||
 						brickHelpers.findFieldRecursive({
@@ -826,7 +836,8 @@ export const createBrickStore = (idPrefix = "") => {
 					key: props.repeaterKey,
 					groupRef: props.parentRef,
 				});
-				const fields = state.bricks[props.brickIndex].fields;
+				const fields = state.bricks[props.brickIndex]?.fields;
+				if (!fields) return;
 				const field =
 					(fieldPath && getFieldAtPath(fields, fieldPath)) ||
 					brickHelpers.findFieldRecursive({
@@ -866,17 +877,14 @@ export const createBrickStore = (idPrefix = "") => {
 		/** Merges draft-check field data into existing bricks so validation feedback does not reset editor UI state. */
 		mergeDraftCheckResponse(response) {
 			set((state) => {
-				const collectionFieldsPseudoBrickIndex = state.bricks.findIndex(
+				const collectionFieldsPseudoBrick = state.bricks.find(
 					(brick) => brick.type === "collection-fields",
 				);
 				let fieldsMerged = false;
 
-				if (
-					collectionFieldsPseudoBrickIndex !== -1 &&
-					response.fields.length > 0
-				) {
+				if (collectionFieldsPseudoBrick && response.fields.length > 0) {
 					mergeDraftCheckFields(
-						state.bricks[collectionFieldsPseudoBrickIndex].fields,
+						collectionFieldsPseudoBrick.fields,
 						response.fields,
 					);
 					fieldsMerged = true;
@@ -884,7 +892,7 @@ export const createBrickStore = (idPrefix = "") => {
 
 				for (const responseBrick of response.bricks) {
 					const responseBrickFields = responseBrick.fields ?? [];
-					const brickIndex = state.bricks.findIndex((brick) => {
+					const matchedBrick = state.bricks.find((brick) => {
 						if (brick.type === "collection-fields") return false;
 						if (brick.type !== responseBrick.type) return false;
 						if (brick.key !== responseBrick.key) return false;
@@ -894,12 +902,9 @@ export const createBrickStore = (idPrefix = "") => {
 						return true;
 					});
 
-					if (brickIndex === -1 || responseBrickFields.length === 0) continue;
+					if (!matchedBrick || responseBrickFields.length === 0) continue;
 
-					mergeDraftCheckFields(
-						state.bricks[brickIndex].fields,
-						responseBrickFields,
-					);
+					mergeDraftCheckFields(matchedBrick.fields, responseBrickFields);
 					fieldsMerged = true;
 				}
 
@@ -959,18 +964,16 @@ export const createBrickStore = (idPrefix = "") => {
 		const brickErrorIndex = state.brickErrors.findIndex(
 			(error) => error.ref === brick.ref && error.key === brick.key,
 		);
-		if (brickErrorIndex === -1) return;
+		const brickError = state.brickErrors[brickErrorIndex];
+		if (!brickError) return;
 
-		const nextFields = clearTargetFieldErrors(
-			state.brickErrors[brickErrorIndex].fields,
-			target,
-		);
+		const nextFields = clearTargetFieldErrors(brickError.fields, target);
 		if (nextFields.length === 0) {
 			state.brickErrors.splice(brickErrorIndex, 1);
 			return;
 		}
 
-		state.brickErrors[brickErrorIndex].fields = nextFields;
+		brickError.fields = nextFields;
 	};
 
 	const writeFieldValue = (
@@ -993,7 +996,8 @@ export const createBrickStore = (idPrefix = "") => {
 			key: props.target.key,
 			groupRef: props.target.groupRef,
 		});
-		const fields = state.bricks[props.brickIndex].fields;
+		const fields = state.bricks[props.brickIndex]?.fields;
+		if (!fields) return undefined;
 		const field =
 			(fieldPath && getFieldAtPath(fields, fieldPath)) ||
 			brickHelpers.findFieldRecursive({

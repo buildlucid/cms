@@ -1,5 +1,6 @@
 import { describe, expect, test } from "vitest";
 import type { FieldInputSchema } from "../../schemas/collection-fields.js";
+import type { TranslationChange } from "../../types/response.js";
 import { fieldHooks } from "../collection/custom-fields/registered-fields.js";
 import defineBrick from "../collection/define-brick.js";
 import defineCollection from "../collection/define-collection.js";
@@ -50,11 +51,7 @@ const collection = defineCollection({
 
 const localization = resolveCollectionLocalization({
 	localization: {
-		locales: [
-			{ label: "English", code: "en" },
-			{ label: "French", code: "fr" },
-			{ label: "German", code: "de" },
-		],
+		locales: [{ code: "en" }, { code: "fr" }, { code: "de" }],
 		defaultLocale: "en",
 	},
 	collection,
@@ -405,7 +402,7 @@ describe("translation fixes", () => {
 			locale: "fr",
 			value: "Salut",
 			source: { source: hash("Hello"), origin: "ai", output: hash("Salut") },
-		} as const;
+		} satisfies TranslationChange;
 
 		const kept = applyTranslationChanges({
 			collection,

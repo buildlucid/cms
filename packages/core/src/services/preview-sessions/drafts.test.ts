@@ -282,9 +282,10 @@ describe("preview drafts", () => {
 			withoutMarks({
 				fields: document.fields,
 				bricks: document.bricks?.map(({ id: _id, ...brick }) => brick),
-				fixed: Object.values(document.fixed ?? {}).map(
-					({ id: _id, ...brick }) => brick,
-				),
+				fixed: Object.values(document.fixed ?? {}).map((entry) => {
+					const { id: _id, ...brick } = entry!;
+					return brick;
+				}),
 			});
 		expect(content(previewed.data)).toEqual(content(read.data));
 
@@ -339,11 +340,12 @@ describe("preview drafts", () => {
 		).toBeUndefined();
 
 		const listed = await getContentDocuments(context, {
+			actor: { type: "system" },
 			collectionKey: "pages",
 			versionType: "latest",
 			preview: token,
 			locale: "en",
-			query: {},
+			query: { page: 1, perPage: 10 },
 		});
 		assert(listed.data, JSON.stringify(listed.error));
 		const title = (id: number) =>

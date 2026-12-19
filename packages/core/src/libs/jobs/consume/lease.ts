@@ -92,10 +92,15 @@ export const startLeaseHeartbeat = (
 			return;
 		}
 
-		timeout = setTimeout(heartbeat, HEARTBEAT_INTERVAL_MS);
+		schedule();
+	};
+	const schedule = () => {
+		timeout = setTimeout(() => {
+			void heartbeat();
+		}, HEARTBEAT_INTERVAL_MS);
 	};
 
-	timeout = setTimeout(heartbeat, HEARTBEAT_INTERVAL_MS);
+	schedule();
 
 	return () => {
 		stopped = true;

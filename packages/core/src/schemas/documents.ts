@@ -37,7 +37,7 @@ const contentDocumentVersionSchema = z
 	.trim()
 	.min(1)
 	.refine((version) => version !== "revision" && version !== "snapshot", {
-		message: "Revisions and snapshots can only be accessed through a preview.",
+		error: "Revisions and snapshots can only be accessed through a preview.",
 	})
 	.meta({
 		description: "Latest or a configured collection environment",
@@ -1198,7 +1198,7 @@ export const controllerSchemas = {
 				.string()
 				.trim()
 				.refine((val) => val !== "revision" && val !== "latest", {
-					message: "Promote to a configured environment key",
+					error: "Promote to a configured environment key",
 				})
 				.meta({
 					description:

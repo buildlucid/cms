@@ -64,6 +64,7 @@ describe("cdn stream media", () => {
 				adapterKey: "filesystem",
 				mimeType: "image/png",
 				focalPoint: { x: 0.25, y: 0.75 },
+				hdr: null,
 				query: { preset: "portrait" },
 				accept: undefined,
 			},
@@ -80,6 +81,7 @@ describe("cdn stream media", () => {
 			expect.objectContaining({
 				sourceEtag: "source-etag",
 				focalPoint: { x: 0.25, y: 0.75 },
+				hdr: null,
 				options: expect.objectContaining({ rotate: 90 }),
 			}),
 		);
@@ -123,6 +125,7 @@ describe("cdn stream media", () => {
 				adapterKey: "filesystem",
 				mimeType: "image/png",
 				focalPoint: null,
+				hdr: null,
 				query: { preset: "thumb" },
 				accept: undefined,
 			},

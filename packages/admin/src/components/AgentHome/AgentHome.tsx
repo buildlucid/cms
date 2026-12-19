@@ -1,5 +1,5 @@
 import { useLocation, useNavigate } from "@solidjs/router";
-import { Dynamic } from "@solidjs/web";
+import { dynamic } from "@solidjs/web";
 import type { Agent, AgentConfirmationMode } from "@types";
 import classnames from "classnames";
 import {
@@ -117,6 +117,7 @@ const AgentHome: Component<{
 	const showPicker = createMemo(() =>
 		definitions.isLoading ? accessibleAgents().length > 1 : agents().length > 1,
 	);
+	const Heading = dynamic(() => (panel() ? "h2" : "h1"));
 
 	// ----------------------------------------
 	// Functions
@@ -171,15 +172,14 @@ const AgentHome: Component<{
 
 	const renderGreeting = () => (
 		<div class="flex min-w-0 flex-col items-center gap-1 text-center">
-			<Dynamic
-				component={panel() ? "h2" : "h1"}
+			<Heading
 				class={classnames(
 					"max-w-full text-balance wrap-anywhere font-semibold tracking-tight text-title",
 					panel() ? "text-lg" : headingClasses,
 				)}
 			>
 				{greeting()}
-			</Dynamic>
+			</Heading>
 			<Show
 				when={showPicker()}
 				fallback={

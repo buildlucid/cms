@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { FieldInputSchema } from "../../../types";
+import type { FieldInputSchema } from "../../../types/schema.js";
 import processFieldValues from "./process-field-values.js";
 
 describe("testing processFieldValues", () => {

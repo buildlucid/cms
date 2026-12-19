@@ -1,4 +1,4 @@
-import { Dynamic } from "@solidjs/web";
+import { dynamic } from "@solidjs/web";
 import type { MediaCropState } from "@types";
 import { createMemo, createSignal } from "solid-js";
 import CompactImageUpload, {
@@ -414,53 +414,57 @@ const useSingleFileUpload = (data: UseSingleFileUploadProps) => {
 				onApply={applyCrop}
 			/>
 		),
-		Render: (props: { compact?: CompactImageUploadOptions }) => (
-			<>
-				<ImageCropEditorModal
-					state={{
-						open: cropEditorOpen(),
-						setOpen: setCropEditorOpen,
-					}}
-					source={cropEditorSource()}
-					onApply={applyCrop}
-				/>
-				<Dynamic
-					component={props.compact ? CompactImageUpload : SingleFileUpload}
-					{...props.compact}
-					state={{
-						value: getCropFile() ?? getFile(),
-						setValue: (file) => {
-							setFile(file);
-							if (!file) setCropState(getCurrentFile()?.crop);
-							setFocalPoint(
-								file ? null : (getCurrentFile()?.focalPoint ?? null),
-							);
-						},
-						hasCurrent: getCurrentFile() !== undefined,
-						setRemovedCurrent: setGetRemovedCurrent,
-					}}
-					preview={getPreview()}
-					focalPoint={{
-						value: getFocalPoint(),
-						setValue: setFocalPoint,
-					}}
-					disableRemoveCurrent={data.disableRemoveCurrent}
-					id={data.id}
-					name={data.name}
-					copy={data.copy}
-					accept={accept()}
-					required={data.required}
-					disabled={data.disabled}
-					progress={data.progress?.()}
-					errors={
-						data.errors ? getBodyError(data.name, data.errors) : undefined
-					}
-					mediaGeneration={mediaGenerationAction()}
-					imageCrop={imageCrop()}
-					pendingChange={pendingChange()}
-				/>
-			</>
-		),
+		Render: (props: { compact?: CompactImageUploadOptions }) => {
+			const Upload = dynamic(() =>
+				props.compact ? CompactImageUpload : SingleFileUpload,
+			);
+			return (
+				<>
+					<ImageCropEditorModal
+						state={{
+							open: cropEditorOpen(),
+							setOpen: setCropEditorOpen,
+						}}
+						source={cropEditorSource()}
+						onApply={applyCrop}
+					/>
+					<Upload
+						{...props.compact}
+						state={{
+							value: getCropFile() ?? getFile(),
+							setValue: (file) => {
+								setFile(file);
+								if (!file) setCropState(getCurrentFile()?.crop);
+								setFocalPoint(
+									file ? null : (getCurrentFile()?.focalPoint ?? null),
+								);
+							},
+							hasCurrent: getCurrentFile() !== undefined,
+							setRemovedCurrent: setGetRemovedCurrent,
+						}}
+						preview={getPreview()}
+						focalPoint={{
+							value: getFocalPoint(),
+							setValue: setFocalPoint,
+						}}
+						disableRemoveCurrent={data.disableRemoveCurrent}
+						id={data.id}
+						name={data.name}
+						copy={data.copy}
+						accept={accept()}
+						required={data.required}
+						disabled={data.disabled}
+						progress={data.progress?.()}
+						errors={
+							data.errors ? getBodyError(data.name, data.errors) : undefined
+						}
+						mediaGeneration={mediaGenerationAction()}
+						imageCrop={imageCrop()}
+						pendingChange={pendingChange()}
+					/>
+				</>
+			);
+		},
 	};
 };
 

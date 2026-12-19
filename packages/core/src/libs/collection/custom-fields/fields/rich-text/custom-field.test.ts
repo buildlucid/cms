@@ -398,6 +398,7 @@ const referenceValidationData: RichTextValidationData = {
 			file_extension: "jpg",
 			width: 1200,
 			height: 800,
+			created_by: null,
 		},
 	],
 	documents: [
@@ -454,7 +455,7 @@ test("enforces the reference types configured for the rich-text editor", () => {
 		validationData: {
 			"rich-text": {
 				...referenceValidationData,
-				media: [{ ...referenceValidationData.media[0], type: "video" }],
+				media: [{ ...referenceValidationData.media[0]!, type: "video" }],
 				collections: {
 					...referenceValidationData.collections,
 					settings: {

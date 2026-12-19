@@ -1,4 +1,4 @@
-import { Dynamic, type JSX } from "@solidjs/web";
+import { dynamic, type JSX } from "@solidjs/web";
 import classnames from "classnames";
 import { TbOutlineArrowLeft } from "solid-icons/tb";
 import { type Component, children, Show } from "solid-js";
@@ -81,6 +81,7 @@ const PageLayoutHeader: Component<PageLayoutHeaderProps> = (props) => {
 	// ----------------------------------------
 	// Memos
 	const actions = children(() => props.actions);
+	const Heading = dynamic(() => `h${props.level ?? 1}`);
 
 	// ----------------------------------------
 	// Render
@@ -126,12 +127,9 @@ const PageLayoutHeader: Component<PageLayoutHeaderProps> = (props) => {
 						>
 							<Show when={props.title}>
 								<div class="flex items-center gap-2">
-									<Dynamic
-										component={`h${props.level ?? 1}`}
-										class="min-w-0 text-lg font-semibold wrap-anywhere text-pretty"
-									>
+									<Heading class="min-w-0 text-lg font-semibold wrap-anywhere text-pretty">
 										{props.title}
-									</Dynamic>
+									</Heading>
 									<Show when={props.count !== undefined}>
 										<span class="shrink-0 rounded-md bg-soft px-1.5 py-0.5 text-xs font-medium tabular-nums text-body">
 											{props.count}

@@ -1,4 +1,8 @@
-import { createServer } from "node:http";
+import {
+	createServer,
+	type IncomingMessage,
+	type ServerResponse,
+} from "node:http";
 import type { AddressInfo } from "node:net";
 import { buffer } from "node:stream/consumers";
 
@@ -11,7 +15,10 @@ const serveFetch = async (
 	handler: (request: Request) => Promise<Response>,
 	options?: { base?: string },
 ): Promise<{ url: string; port: number; close(): Promise<void> }> => {
-	const server = createServer(async (incoming, outgoing) => {
+	const respond = async (
+		incoming: IncomingMessage,
+		outgoing: ServerResponse,
+	) => {
 		const headers = new Headers();
 		for (const [name, value] of Object.entries(incoming.headers)) {
 			for (const item of [value].flat()) {
@@ -66,6 +73,9 @@ const serveFetch = async (
 			}
 		} catch {}
 		outgoing.end();
+	};
+	const server = createServer((incoming, outgoing) => {
+		void respond(incoming, outgoing);
 	});
 
 	await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));

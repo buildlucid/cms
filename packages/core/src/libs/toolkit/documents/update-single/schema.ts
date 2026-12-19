@@ -14,6 +14,6 @@ export const inputSchema = documentUpdateSchema
 		data: documentDataSchema,
 	})
 	.refine((input) => !(input.requestId && input.request), {
-		message: "Pass requestId or request, not both",
+		error: "Pass requestId or request, not both",
 		path: ["request"],
 	});

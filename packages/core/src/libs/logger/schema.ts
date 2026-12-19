@@ -22,7 +22,7 @@ export const LogTransportSchema = z.custom<LogTransport>(
 		return true;
 	},
 	{
-		message:
+		error:
 			"Expected a LogTransport object with a write function and optional flush and destroy functions",
 	},
 );

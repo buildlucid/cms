@@ -3,7 +3,7 @@ import os from "node:os";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { afterEach, beforeEach, expect, test } from "vitest";
-import type { ResolvedLucidConfig } from "../../types/config.js";
+import type { LucidConfig, ResolvedLucidConfig } from "../../types/config.js";
 import { collectResourceFiles } from "../resources/collect-files.js";
 import { prepareResources } from "../resources/prepare-resources.js";
 import { loadTranslationSources, prepareTranslations } from "./index.js";
@@ -61,19 +61,19 @@ test("loads translation sources from paths and URLs in runtime precedence order"
 			sources: {
 				translations: [pathToFileURL(pluginSource), "./user-translations"],
 			},
-		},
+		} as LucidConfig,
 		projectRoot,
 	);
 	const bundles = await loadTranslationSources({
 		files: prepared.files.translations,
 	});
 
-	expect(bundles.en.server["test.order"]).toBe("Project");
-	expect(bundles.en.server["test.plugin"]).toBe("Plugin only");
-	expect(bundles.en.server["test.user"]).toBe("User only");
-	expect(bundles.en.server["test.project"]).toBe("Project only");
-	expect(bundles.fr.admin["test.label"]).toBe("French user admin");
-	expect(bundles.en.server["core.config.duplicate.keys"]).toBeUndefined();
+	expect(bundles.en!.server["test.order"]).toBe("Project");
+	expect(bundles.en!.server["test.plugin"]).toBe("Plugin only");
+	expect(bundles.en!.server["test.user"]).toBe("User only");
+	expect(bundles.en!.server["test.project"]).toBe("Project only");
+	expect(bundles.fr!.admin["test.label"]).toBe("French user admin");
+	expect(bundles.en!.server["core.config.duplicate.keys"]).toBeUndefined();
 });
 
 test("loads a single translation file source", async () => {
@@ -90,7 +90,7 @@ test("loads a single translation file source", async () => {
 		files: await collectResourceFiles(sourceFile),
 	});
 
-	expect(bundles.es.server["test.file"]).toBe("Single file");
+	expect(bundles.es!.server["test.file"]).toBe("Single file");
 });
 
 test("loads scopes beyond admin and server, and rejects other file names", async () => {
@@ -104,8 +104,8 @@ test("loads scopes beyond admin and server, and rejects other file names", async
 	const bundles = await loadTranslationSources({
 		files: await collectResourceFiles(source),
 	});
-	expect(bundles["en-GB"].site["nav.home"]).toBe("Home");
-	expect(bundles["en-GB"].admin).toEqual({});
+	expect(bundles["en-GB"]!.site!["nav.home"]).toBe("Home");
+	expect(bundles["en-GB"]!.admin).toEqual({});
 
 	await writeFile(path.join(source, "en.json"), "{}");
 	await expect(
@@ -140,14 +140,16 @@ test("loads package sources from the project node_modules tree", async () => {
 	);
 
 	const prepared = await prepareResources(
-		{ sources: { translations: ["@example/translations/translations"] } },
+		{
+			sources: { translations: ["@example/translations/translations"] },
+		} as LucidConfig,
 		projectRoot,
 	);
 	const bundles = await loadTranslationSources({
 		files: prepared.files.translations,
 	});
 
-	expect(bundles.en.server["test.project-package"]).toBe("Project package");
+	expect(bundles.en!.server["test.project-package"]).toBe("Project package");
 });
 
 test("prepares a translation store from project and core translations", async () => {

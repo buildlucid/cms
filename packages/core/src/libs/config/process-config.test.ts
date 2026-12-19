@@ -62,7 +62,8 @@ test("processes each config independently", async () => {
 });
 
 test("only a build resolves a config without secrets", async () => {
-	const { secrets: _, ...withoutSecrets } = config;
+	const { secrets: _, ...rest } = config;
+	const withoutSecrets = rest as LucidConfig;
 
 	await expect(
 		processConfig(withoutSecrets, {
@@ -79,10 +80,7 @@ test("only a build resolves a config without secrets", async () => {
 });
 
 test("applies plugin transforms during fresh config processing", async () => {
-	const init = vi.fn(async () => ({
-		data: undefined,
-		error: undefined,
-	}));
+	const init = vi.fn(async () => {});
 	const pluginTable = defineTable<{ value: string }>("plugin_config", {
 		columns: {
 			value: { type: "text" },
@@ -567,7 +565,7 @@ test("each resolution owns collection mutations made by plugins", async () => {
 			{
 				key: "fields",
 				configure: (draft) => {
-					draft.collections[0].insertFields([field.text("pluginTitle")]);
+					draft.collections[0]!.insertFields([field.text("pluginTitle")]);
 				},
 			},
 		],
@@ -585,13 +583,14 @@ test("each resolution owns collection mutations made by plugins", async () => {
 	expect(second.collections[0]?.fieldTree).toEqual(
 		first.collections[0]?.fieldTree,
 	);
-	first.collections[0].insertFields([field.text("requestOnly")]);
+	first.collections[0]!.insertFields([field.text("requestOnly")]);
 	expect(second.collections[0]?.fields.has("requestOnly")).toBe(false);
 });
 
 test("unknown Lucid config keys report their section", async () => {
 	const invalid = { ...config, email: { resendWindowDay: 3 } };
 	await expect(
+		// @ts-expect-error -- resendWindowDay is deliberately not a known email key
 		processConfig(invalid, {
 			resolvedDb: createAdapter("test"),
 			skipValidation: true,

@@ -39,6 +39,7 @@ const startHost = async (options: CookiesPluginOptions) => {
 		}),
 		runtimeContext: {
 			runtime: "node",
+			host: "lucid",
 			compiled: false,
 			buildModule: null,
 			getConnectionInfo: () => ({}),

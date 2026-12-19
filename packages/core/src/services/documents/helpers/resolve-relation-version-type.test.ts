@@ -17,9 +17,9 @@ const buildContext = (collections: CollectionDefinition[] = []) =>
 const createCollection = (
 	key: string,
 	environments: NonNullable<
-		ConstructorParameters<
-			typeof CollectionDefinition
-		>[1]["publishing"]["targets"]
+		NonNullable<
+			ConstructorParameters<typeof CollectionDefinition>[1]["publishing"]
+		>["environments"]
 	> = [],
 ) =>
 	defineCollection({

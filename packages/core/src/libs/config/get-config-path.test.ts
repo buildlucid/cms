@@ -9,7 +9,7 @@ test("finds lucid.config.ts file", async () => {
 });
 
 test("throws on missing file", async () => {
-	expect(() => getConfigPath(process.cwd(), "test.cfdonfig")).toThrowError(
+	expect(() => getConfigPath(process.cwd(), "test.cfdonfig")).toThrow(
 		translate("server:core.config.file.not.found"),
 	);
 });

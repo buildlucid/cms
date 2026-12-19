@@ -79,7 +79,7 @@ export const OAuthTokenResponseSchema = z
 		access_token: z.string().optional(),
 		id_token: z.string().optional(),
 	})
-	.passthrough();
+	.loose();
 
 export const OidcDiscoverySchema = z.object({
 	/** Expected OpenID Connect issuer URL. */

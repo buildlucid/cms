@@ -45,6 +45,7 @@ const image = {
 	createdAt: null,
 	updatedAt: null,
 	alt: null,
+	darkVariant: null,
 	key: "preview-image",
 	url: "",
 	fileName: "preview.png",
@@ -60,6 +61,7 @@ const image = {
 		base64: null,
 		isDark: null,
 		isLight: null,
+		hdr: null,
 	},
 	delivery: {
 		data: null,

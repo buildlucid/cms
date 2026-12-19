@@ -21,7 +21,7 @@ export const brickChangeSchema = z
 			.meta({ description: "Removes the brick with this ref." }),
 	})
 	.refine((brick) => brick.ref !== undefined || brick.key !== undefined, {
-		message: "Give a ref or key",
+		error: "Give a ref or key",
 	});
 
 export const inputSchema = z
@@ -38,7 +38,7 @@ export const inputSchema = z
 		request: writeInput.request,
 	})
 	.refine((input) => input.fields !== undefined || input.bricks?.length, {
-		message: "Give fields or bricks to change",
+		error: "Give fields or bricks to change",
 	});
 
 export const outputSchema = writeOutputSchema;

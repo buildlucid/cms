@@ -319,7 +319,7 @@ export const controllerSchemas = {
 					}),
 			})
 			.refine((data) => data.password === data.passwordConfirmation, {
-				message: translate("server:core.input.ensure.passwords.match"),
+				error: translate("server:core.input.ensure.passwords.match"),
 				path: ["passwordConfirmation"],
 			})
 			.meta({ description: "Initial admin user setup data" }),
@@ -427,7 +427,7 @@ export const controllerSchemas = {
 					.optional(),
 			})
 			.refine((data) => data.password === data.passwordConfirmation, {
-				message: translate("server:core.input.ensure.passwords.match"),
+				error: translate("server:core.input.ensure.passwords.match"),
 				path: ["passwordConfirmation"],
 			}),
 		query: {

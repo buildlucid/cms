@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { afterAll, assert, beforeAll, expect, test } from "vitest";
+import { createTranslationStore } from "../../libs/i18n/index.js";
 import { Permissions } from "../../libs/permission/definitions.js";
 import {
 	MediaRepository,
@@ -21,6 +22,10 @@ beforeAll(async () => {
 	context = createServiceContext({
 		config: await fixture.getConfig(),
 		database: await fixture.getDatabase(),
+		translationStore: createTranslationStore({
+			defaultLocale: "en",
+			bundles: {},
+		}),
 	});
 	await fixture.migrate();
 });
@@ -100,7 +105,7 @@ test("lists library media by default, and personal or system media only for thos
 	};
 	const everything = {
 		ownership: { value: ["library", "user", "system"], operator: "in" },
-	} as const;
+	} satisfies GetMultipleQueryParams["filter"];
 
 	expect(await ids({ type: "user", user: owner })).toEqual([media.library]);
 	expect(await ids({ type: "user", user: owner }, everything)).toEqual(

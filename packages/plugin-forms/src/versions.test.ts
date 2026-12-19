@@ -43,6 +43,7 @@ test("lets a site on latest draw and send an unpublished form, which the public 
 		}),
 		runtimeContext: {
 			runtime: "node",
+			host: "lucid",
 			compiled: false,
 			buildModule: null,
 			getConnectionInfo: () => ({}),

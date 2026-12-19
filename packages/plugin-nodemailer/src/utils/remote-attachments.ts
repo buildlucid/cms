@@ -74,7 +74,7 @@ const resolvePublicAddress = async (
 	const hostname = normalizeHostname(url.hostname);
 	const addresses = await lookup(hostname, {
 		all: true,
-		verbatim: true,
+		order: "verbatim",
 	}).catch(() => null);
 
 	if (!addresses || addresses.length === 0) {

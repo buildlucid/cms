@@ -88,7 +88,7 @@ describe("Generate migration plan", async () => {
 				{
 					name: "lucid_document__pages",
 					rawName: "lucid_document__pages",
-					type: "relation",
+					type: "document",
 					key: { collection: "pages" },
 					columns: [
 						{ name: "id", source: "core", type: "integer", nullable: false },

@@ -1,4 +1,4 @@
-import { Dynamic, type JSX } from "@solidjs/web";
+import { dynamic, type JSX } from "@solidjs/web";
 import type { AgentConversation } from "@types";
 import classnames from "classnames";
 import { TbOutlineCaretRight } from "solid-icons/tb";
@@ -37,14 +37,16 @@ const AgentChatHeader: Component<{
 						when={props.emptyTitle}
 						fallback={<span class="skeleton block h-5 w-48" />}
 					>
-						{(title) => (
-							<Dynamic
-								component={props.variant === "panel" ? "h2" : "h1"}
-								class="min-w-0 truncate text-sm font-medium text-title"
-							>
-								{title()}
-							</Dynamic>
-						)}
+						{(title) => {
+							const Heading = dynamic(() =>
+								props.variant === "panel" ? "h2" : "h1",
+							);
+							return (
+								<Heading class="min-w-0 truncate text-sm font-medium text-title">
+									{title()}
+								</Heading>
+							);
+						}}
 					</Show>
 				}
 			>

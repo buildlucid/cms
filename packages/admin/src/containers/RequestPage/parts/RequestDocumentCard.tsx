@@ -190,11 +190,12 @@ export const RequestDocumentCard: Component<{
 										icon: "rotate",
 										show: canRefresh(),
 										loading: refresh.action.isPending,
-										onClick: () =>
+										onClick: () => {
 											refresh.action.mutate({
 												id: props.request.id,
 												requestDocumentId: props.document.id,
-											}),
+											});
+										},
 									},
 									{
 										label: T()("requests.documents.remove"),

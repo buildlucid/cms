@@ -20,9 +20,9 @@ afterAll(async () => {
 test("keeps reported errors and adds missing details", async () => {
 	const result = await handleServiceResult(
 		Promise.reject(new LucidError({ status: 409, message: "Conflict" })),
-		{ defaultError: { status: 500, code: "write_failed" } },
+		{ defaultError: { status: 500, code: "server_error" } },
 	);
-	expect(result.error).toMatchObject({ status: 409, code: "write_failed" });
+	expect(result.error).toMatchObject({ status: 409, code: "server_error" });
 });
 
 test("keeps the cause of an unexpected failure", async () => {

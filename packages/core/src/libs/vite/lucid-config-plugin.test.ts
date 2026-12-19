@@ -35,6 +35,7 @@ test("serves only files pages import or plugins register, and never the database
 			lucidConfigPlugin({
 				project: project as never,
 				token: "token",
+				deployedDatabase: false,
 				ready: Promise.resolve(true),
 				startMessage: "Starting",
 				listen: { port: 0 },

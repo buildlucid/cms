@@ -1,5 +1,5 @@
 import { debounce } from "@solid-primitives/scheduled";
-import { createHotkey, formatForDisplay } from "@tanstack/solid-hotkeys";
+import { createFormatForDisplay, createHotkey } from "@tanstack/solid-hotkeys";
 import { TbOutlineSearch, TbOutlineX } from "solid-icons/tb";
 import {
 	type Component,
@@ -26,6 +26,7 @@ const ListSearch: Component<{
 	// ----------------------------------------
 	// State & Hooks
 	let input: HTMLInputElement | undefined;
+	const formatForDisplay = createFormatForDisplay();
 	const committed = createMemo(() => {
 		if (props.advanced) return "";
 		const value = props.queryState.getFilter(props.field.key)?.value;

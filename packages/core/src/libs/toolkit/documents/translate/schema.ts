@@ -17,5 +17,5 @@ export const inputSchema = documentWriteSchema
 		instructions: z.string().trim().min(1).max(2_000).optional(),
 	})
 	.refine((input) => !(input.direct && input.requestId !== undefined), {
-		message: "Translate into a request or directly, not both",
+		error: "Translate into a request or directly, not both",
 	});

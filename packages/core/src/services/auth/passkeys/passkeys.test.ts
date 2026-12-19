@@ -134,7 +134,7 @@ const createAuthenticator = (options?: { aaguid?: string }) => {
 			const attestationObject = isoCBOR.encode(
 				new Map<string, string | Uint8Array | Map<string, never>>([
 					["fmt", "none"],
-					["attStmt", new Map()],
+					["attStmt", new Map<string, never>()],
 					["authData", new Uint8Array(authData)],
 				]),
 			);
@@ -467,7 +467,13 @@ const countEmails = async (to: string, template: string) => {
 const requireTwoFactor = async (userId: number, name: string) => {
 	const role = await context.db.kysely
 		.insertInto("lucid_roles")
-		.values({ name, require_two_factor: true })
+		.values({
+			name,
+			description: null,
+			key: null,
+			locked: false,
+			require_two_factor: true,
+		})
 		.returning("id")
 		.executeTakeFirstOrThrow();
 	await context.db.kysely
@@ -649,7 +655,7 @@ test("the last passkey stays when it's the only way to log in, even with a link 
 			...context.config,
 			auth: {
 				...context.config.auth,
-				password: { enabled: false },
+				password: { ...context.config.auth.password, enabled: false },
 				magicLink: { enabled: false },
 			},
 		},

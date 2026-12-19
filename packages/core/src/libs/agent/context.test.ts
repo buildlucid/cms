@@ -36,6 +36,7 @@ test("orders completed calls within their turn without moving earlier tool histo
 	const second = { id: "second", name: "read", input: {} };
 	const checkpoint: Checkpoint = {
 		version: 1,
+		mode: "chat",
 		confirmationMode: "confirm-all",
 		nudges: 0,
 		requestId: randomUUID(),
@@ -110,6 +111,7 @@ test("a call settled without a summary keeps the one it had while running", () =
 	const call = { id: "write", name: "write", input: {} };
 	const checkpoint: Checkpoint = {
 		version: 1,
+		mode: "chat",
 		confirmationMode: "confirm-all",
 		nudges: 0,
 		requestId: randomUUID(),
@@ -392,9 +394,15 @@ test("replays attachments with their names and types, keeping labels as quoted d
 });
 
 test("a routine request reads as the routine's standing task, not a request to schedule it", () => {
-	const request = (parts: Parameters<typeof historyMessage>[0]["parts"]) =>
-		historyMessage({ id: "m1", role: "user", position: 1, parts }).messages[0]
-			?.content;
+	const request = (parts: Parameters<typeof historyMessage>[0]["parts"]) => {
+		const message = historyMessage({
+			id: "m1",
+			role: "user",
+			position: 1,
+			parts,
+		}).messages[0];
+		return message && "content" in message ? message.content : undefined;
+	};
 	const routine = {
 		type: "routine",
 		label: "Fact check",

@@ -141,7 +141,7 @@ const homeCard = z
 			card.size === undefined ||
 			card.sizes === undefined ||
 			card.sizes.includes(card.size),
-		{ path: ["size"], message: "Pick a default size from the card's sizes." },
+		{ path: ["size"], error: "Pick a default size from the card's sizes." },
 	);
 
 const navigationIcon = z.enum({

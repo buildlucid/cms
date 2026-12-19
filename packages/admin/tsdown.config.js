@@ -20,7 +20,7 @@ export default defineConfig((options) => {
 			},
 			outDir: "dist",
 			format: "esm",
-			dts: { emitDtsOnly: true },
+			dts: { dtsOnly: true },
 			clean: true,
 		},
 		...["page", "toolbar"].map((script) => ({

@@ -4,7 +4,7 @@ import {
 	type RouteDefinition,
 	type RoutePreloadFuncArgs,
 } from "@solidjs/router";
-import { useQueryClient } from "@tanstack/solid-query";
+import { noop, useQueryClient } from "@tanstack/solid-query";
 import { routes as extensionRoutes } from "virtual:lucid-admin";
 import AdminExtensionBoundary from "@/components/AdminExtensionBoundary/AdminExtensionBoundary";
 import AuthenticatedRoutes from "@/components/AuthenticatedRoutes/AuthenticatedRoutes";
@@ -186,7 +186,7 @@ const preloadRequestRoute =
 		if (id === undefined) return;
 
 		const queryClient = useQueryClient();
-		void queryClient.prefetchQuery(requestQueryOptions(id));
+		void queryClient.query(requestQueryOptions(id)).catch(noop);
 	};
 
 const extensionRoute = (
@@ -242,12 +242,12 @@ const AppRouter = createRouter({
 								if (location.state) return;
 
 								const queryClient = useQueryClient();
-								void queryClient.prefetchQuery(
-									conversationQueryOptions(params.conversationId),
-								);
-								void queryClient.prefetchInfiniteQuery(
-									messagesQueryOptions(params.conversationId),
-								);
+								void queryClient
+									.query(conversationQueryOptions(params.conversationId))
+									.catch(noop);
+								void queryClient
+									.infiniteQuery(messagesQueryOptions(params.conversationId))
+									.catch(noop);
 							},
 							component: agentGuard(AgentConversationRoute),
 						},
@@ -316,7 +316,7 @@ const AppRouter = createRouter({
 								if (options.enabled === false) return;
 
 								const queryClient = useQueryClient();
-								void queryClient.prefetchQuery(options);
+								void queryClient.query(options).catch(noop);
 							},
 							component: () => (
 								<CollectionGuard>

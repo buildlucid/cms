@@ -140,10 +140,11 @@ const proposalOf = async (requestId: number) => {
 };
 
 const approveRequest = async (requestId: number) => {
+	const current = await getSingle(context, { id: requestId, user: reviewer });
+	assert(current.data, JSON.stringify(current.error));
 	const approved = await approve(context, {
 		id: requestId,
-		ifUnchanged: (await getSingle(context, { id: requestId, user: reviewer }))
-			.data?.reviewToken,
+		ifUnchanged: current.data.reviewToken,
 		user: reviewer,
 	});
 	assert(!approved.error, JSON.stringify(approved.error));

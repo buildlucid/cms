@@ -1,4 +1,4 @@
-import type { TransferEntry } from "@lucidcms/types";
+import type { TransferDocumentEntry, TransferEntry } from "@lucidcms/types";
 import { afterAll, assert, beforeAll, describe, expect, test } from "vitest";
 import applyCollectionMigrations from "../../libs/collection/apply-collection-migrations.js";
 import defineBrick from "../../libs/collection/define-brick.js";
@@ -588,7 +588,9 @@ describe("transfer", () => {
 				linked: true,
 			});
 			assert(file.data, JSON.stringify(file.error));
-			const documents = [...(file.data.resources.documents ?? [])].toSorted(
+			const documents = [
+				...((file.data.resources.documents ?? []) as TransferDocumentEntry[]),
+			].toSorted(
 				(a, b) =>
 					Number(b.label === "First, revised") -
 					Number(a.label === "First, revised"),

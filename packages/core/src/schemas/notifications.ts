@@ -183,7 +183,7 @@ export const controllerSchemas = {
 				archived: z.boolean().optional(),
 			})
 			.refine((body) => body.all === true || (body.ids?.length ?? 0) > 0, {
-				message: "Provide ids or set all to true.",
+				error: "Provide ids or set all to true.",
 				path: ["ids"],
 			}),
 		query: noQuery,

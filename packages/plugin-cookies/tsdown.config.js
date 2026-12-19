@@ -16,7 +16,7 @@ export default defineConfig([
 		entry: { components: "src/admin/components/index.ts" },
 		outDir: "dist/admin",
 		format: "esm",
-		dts: { emitDtsOnly: true },
+		dts: { dtsOnly: true },
 		clean: true,
 	},
 ]);

@@ -36,7 +36,7 @@ const signingKeySchema = z
 		e: z.string().optional(),
 		issuer: z.string().optional(),
 	})
-	.passthrough();
+	.loose();
 
 const signingKeysResponseSchema = z.object({
 	keys: z.array(signingKeySchema),

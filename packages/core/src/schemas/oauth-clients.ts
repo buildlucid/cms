@@ -116,7 +116,7 @@ export const oauthClientSchemas = {
 				removeLogo: z.boolean().optional(),
 			})
 			.refine((value) => !(value.logo && value.removeLogo), {
-				message: "A logo cannot be uploaded and removed in the same request.",
+				error: "A logo cannot be uploaded and removed in the same request.",
 				path: ["logo"],
 			}),
 		query: {

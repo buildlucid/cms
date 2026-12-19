@@ -30,8 +30,8 @@ test("only the person a run acts for can answer it", async () => {
 		},
 		database: await testConfig.getDatabase(),
 		translationStore: createTranslationStore({
-			config: { defaultLocale: "en", locales: ["en"] },
-			core: {},
+			defaultLocale: "en",
+			bundles: {},
 		}),
 	});
 	const user = await context.db.kysely
@@ -65,9 +65,9 @@ test("only the person a run acts for can answer it", async () => {
 	});
 	const checkpoint: Checkpoint = {
 		version: 1,
+		mode: "chat",
 		confirmationMode: "tool-defaults",
 		messages: [],
-		turns: 0,
 		nudges: 0,
 		requestId: randomUUID(),
 		messageId: randomUUID(),

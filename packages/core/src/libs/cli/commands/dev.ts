@@ -91,7 +91,9 @@ const devCommand = async (options?: {
 	const ownShutdownSignals = () => {
 		for (const signal of ["SIGINT", "SIGTERM", "SIGHUP"] as const) {
 			process.removeAllListeners(signal);
-			process.on(signal, shutdown);
+			process.on(signal, () => {
+				void shutdown();
+			});
 		}
 	};
 

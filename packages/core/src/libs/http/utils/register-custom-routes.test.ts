@@ -3,6 +3,7 @@ import { describe, expect, test, vi } from "vitest";
 import type { LucidHonoGeneric } from "../../../types/hono.js";
 import { LucidError } from "../../../utils/errors/index.js";
 import isPlainObject from "../../../utils/helpers/is-plain-object.js";
+import type { AdapterRuntimeContext } from "../../runtime/types.js";
 import type { StandardSchemaV1 } from "../../standard-schema/types.js";
 import defineContentApiRoute from "../define-content-api-route.js";
 import defineRoute from "../define-route.js";
@@ -18,10 +19,11 @@ vi.mock("./create-service-context.js", () => ({
 
 const runtimeContext = {
 	runtime: "test",
+	host: "lucid",
 	compiled: false,
 	buildModule: null,
 	getConnectionInfo: () => ({}),
-};
+} as AdapterRuntimeContext;
 
 describe("registerCustomRoutes", () => {
 	test("uses order to register a specific route before a catch-all", async () => {

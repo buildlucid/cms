@@ -78,7 +78,7 @@ const createPlugin = (options?: { deployedDatabase?: boolean }) => {
 		},
 		setUp: async (server: ViteDevServer) => {
 			const finish = configureServer.call({} as never, server);
-			if (finish) await finish();
+			if (typeof finish === "function") finish();
 		},
 	};
 };

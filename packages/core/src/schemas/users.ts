@@ -117,7 +117,7 @@ const updateProfilePictureBodySchema = z
 	.refine(
 		(data) => (data.key === undefined) === (data.fileName === undefined),
 		{
-			message: translate("server:core.profile.picture.file.name.key.required"),
+			error: translate("server:core.profile.picture.file.name.key.required"),
 			path: ["fileName"],
 		},
 	);

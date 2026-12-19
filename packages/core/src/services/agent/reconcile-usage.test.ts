@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { sql } from "kysely";
 import { afterAll, beforeAll, expect, test, vi } from "vitest";
 import { createInteraction } from "../../libs/agent/interactions.js";
 import { mediaGenerations } from "../../libs/config/ai-features.js";
@@ -127,7 +128,7 @@ const pending = async (
 		).client
 			.updateTable("lucid_ai_generations")
 			.set({
-				created_at: new Date(Date.now() - 25 * 60_000).toISOString(),
+				created_at: sql<never>`${new Date(Date.now() - 25 * 60_000).toISOString()}`,
 			})
 			.where("request_id", "=", input.requestId)
 			.execute();

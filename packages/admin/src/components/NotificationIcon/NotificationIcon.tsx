@@ -1,4 +1,4 @@
-import { Dynamic } from "@solidjs/web";
+import { dynamic } from "@solidjs/web";
 import type { Notification } from "@types";
 import classnames from "classnames";
 import type { IconTypes } from "solid-icons";
@@ -30,12 +30,15 @@ const categoryIcons: Record<string, IconTypes> = {
 /** The plain icon for a notification's category, with a bell for categories plugins add. */
 const NotificationIcon: Component<NotificationIconProps> = (props) => {
 	// ----------------------------------------
+	// Memos
+	const Icon = dynamic(
+		() => categoryIcons[props.notification.category.key] ?? TbOutlineBell,
+	);
+
+	// ----------------------------------------
 	// Render
 	return (
-		<Dynamic
-			component={
-				categoryIcons[props.notification.category.key] ?? TbOutlineBell
-			}
+		<Icon
 			size={14}
 			class={classnames("shrink-0", props.class)}
 			aria-hidden="true"

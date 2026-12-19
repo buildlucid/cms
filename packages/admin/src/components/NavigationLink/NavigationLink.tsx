@@ -1,5 +1,5 @@
 import { useLocation } from "@solidjs/router";
-import { Dynamic, type JSX } from "@solidjs/web";
+import { dynamic, type JSX } from "@solidjs/web";
 import type { IconTypes } from "solid-icons";
 import {
 	TbOutlineBell,
@@ -93,6 +93,7 @@ export const NavigationLink: Component<{
 			props.active ||
 			isNavigationLinkActive(location.pathname, props.href, props.exact),
 	);
+	const Icon = dynamic(() => navigationIcons[props.icon]);
 
 	// ----------------------------------
 	// Render
@@ -102,12 +103,7 @@ export const NavigationLink: Component<{
 				<Menu.Item
 					href={props.href}
 					current={active()}
-					icon={
-						<Dynamic
-							component={navigationIcons[props.icon]}
-							class="size-3.5 shrink-0"
-						/>
-					}
+					icon={<Icon class="size-3.5 shrink-0" />}
 					end={props.badge}
 					textValue={props.title}
 				>
@@ -132,8 +128,7 @@ export const NavigationLink: Component<{
 						aria-label={props.ariaLabel ?? props.title}
 						class="group navigation-item"
 					>
-						<Dynamic
-							component={navigationIcons[props.icon]}
+						<Icon
 							class={
 								props.compact
 									? "size-4"

@@ -1,4 +1,4 @@
-import { Dynamic, type JSX } from "@solidjs/web";
+import { dynamic, type JSX } from "@solidjs/web";
 import classNames from "classnames";
 import {
 	type Component,
@@ -50,14 +50,10 @@ const TableHeaderCell: Component<TableHeaderCellProps> = (props) => {
 		if (sort() === "asc") return "ascending";
 		if (sort() === "desc") return "descending";
 	};
+	const Icon = dynamic(() => props.icon);
 	const label = () => (
 		<>
-			<Dynamic
-				component={props.icon}
-				size={14}
-				class="shrink-0 text-icon"
-				aria-hidden="true"
-			/>
+			<Icon size={14} class="shrink-0 text-icon" aria-hidden="true" />
 			{props.label}
 		</>
 	);

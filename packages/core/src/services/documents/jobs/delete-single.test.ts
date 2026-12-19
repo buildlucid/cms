@@ -4,6 +4,7 @@ import defineCollection from "../../../libs/collection/define-collection.js";
 import field from "../../../libs/collection/definitions/fields/field.js";
 import planCollectionMigrations from "../../../libs/collection/plan-collection-migrations.js";
 import { getTableNames } from "../../../libs/collection/schema/runtime/runtime-schema-selectors.js";
+import type { LucidDocumentTableName } from "../../../libs/db/tables/document-table-name.js";
 import { copy, createTranslationStore } from "../../../libs/i18n/index.js";
 import createToolkit from "../../../libs/toolkit/create-toolkit.js";
 import createServiceContext from "../../../utils/services/create-service-context.js";
@@ -18,7 +19,7 @@ const DAY = 24 * 60 * 60 * 1000;
 const collectionKey = "expiring-pages";
 
 let context: ServiceContext;
-let documentTable: string;
+let documentTable: LucidDocumentTableName;
 
 beforeAll(async () => {
 	const config = await fixture.getConfig();

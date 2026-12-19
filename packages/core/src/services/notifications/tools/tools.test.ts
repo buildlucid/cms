@@ -90,6 +90,7 @@ test("finds the person's own notifications with a link, and routines have none",
 		query: { filter: [{ key: "status", value: "unread" }] },
 	});
 	assert(found.type === "success", JSON.stringify(found));
+	assert("output" in found.data);
 	const { data } = outputSchema.parse(found.data.output);
 	expect(data).toEqual([
 		expect.objectContaining({

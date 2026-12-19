@@ -10,7 +10,7 @@ export const inputSchema = generationSchema.extend({
 		.array(z.string().trim().min(2).max(32))
 		.min(1)
 		.refine((locales) => new Set(locales).size === locales.length, {
-			message: "Locales must be unique.",
+			error: "Locales must be unique.",
 		})
 		.optional(),
 });

@@ -1,3 +1,4 @@
+import type { OpenAPIV3_1 } from "openapi-types";
 import { expect, test } from "vitest";
 import type { StandardSchemaWithJson } from "../../standard-schema/types.js";
 import standardJsonOpenApi from "./standard-json-openapi.js";
@@ -21,7 +22,7 @@ test("converts definitions with names that aren't valid component names", () => 
 		}),
 	);
 
-	expect(schema.$ref).toMatch(
+	expect((schema as Partial<OpenAPIV3_1.ReferenceObject>).$ref).toMatch(
 		/^#\/components\/schemas\/Review_Input_[0-9a-f]{8}$/,
 	);
 	expect(Object.values(components.schemas ?? {})).toEqual([{ type: "string" }]);

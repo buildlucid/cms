@@ -1,4 +1,4 @@
-import { Dynamic } from "@solidjs/web";
+import { dynamic } from "@solidjs/web";
 import type { MediaGenerationType } from "@types";
 import type { IconProps } from "solid-icons";
 import { TbOutlinePhoto, TbOutlineVolume } from "solid-icons/tb";
@@ -15,15 +15,14 @@ const TypeOption: Component<{
 	label: string;
 }> = (props) => {
 	// -----------------------------
+	// Memos
+	const Icon = dynamic(() => typeIcons[props.type]);
+
+	// -----------------------------
 	// Render
 	return (
 		<span class="flex min-w-0 items-center gap-2">
-			<Dynamic
-				component={typeIcons[props.type]}
-				size={14}
-				class="shrink-0 text-icon"
-				aria-hidden="true"
-			/>
+			<Icon size={14} class="shrink-0 text-icon" aria-hidden="true" />
 			<span class="truncate">{props.label}</span>
 		</span>
 	);

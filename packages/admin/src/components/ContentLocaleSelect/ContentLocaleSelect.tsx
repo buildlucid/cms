@@ -1,4 +1,4 @@
-import { createHotkey, formatForDisplay } from "@tanstack/solid-hotkeys";
+import { createFormatForDisplay, createHotkey } from "@tanstack/solid-hotkeys";
 import type { Locale } from "@types";
 import {
 	TbOutlineAlertTriangle,
@@ -33,11 +33,15 @@ interface ContentLocaleSelectProps {
 	translate?: { onTranslate: () => void; unavailable: boolean };
 }
 
-const shortcutText = `${formatForDisplay(shortcuts.previousLocale.hotkey)} / ${formatForDisplay(shortcuts.nextLocale.hotkey)}`;
-
 const ContentLocaleSelect: Component<ContentLocaleSelectProps> = (props) => {
 	// ----------------------------------
+	// State & Hooks
+	const formatForDisplay = createFormatForDisplay();
+
+	// ----------------------------------
 	// Memos
+	const shortcutText = () =>
+		`${formatForDisplay(shortcuts.previousLocale.hotkey)} / ${formatForDisplay(shortcuts.nextLocale.hotkey)}`;
 	const listing = () => props.compact === "listing";
 	const contentLocale = createMemo(() => contentLocaleStore.get.contentLocale);
 	const locales = createMemo(
@@ -113,7 +117,7 @@ const ContentLocaleSelect: Component<ContentLocaleSelectProps> = (props) => {
 						})}
 						title={
 							props.showShortcut
-								? `${triggerLabel()} (${shortcutText})`
+								? `${triggerLabel()} (${shortcutText()})`
 								: triggerLabel()
 						}
 						variant={listing() ? undefined : "toolbar"}
@@ -222,7 +226,7 @@ const ContentLocaleSelect: Component<ContentLocaleSelectProps> = (props) => {
 					options={options()}
 					invalid={props.invalid}
 					size="sm"
-					shortcut={props.showShortcut ? shortcutText : undefined}
+					shortcut={props.showShortcut ? shortcutText() : undefined}
 					shortcutDisplay={props.showShortcut ? "compact" : undefined}
 				/>
 			</Match>
@@ -238,7 +242,7 @@ const ContentLocaleSelect: Component<ContentLocaleSelectProps> = (props) => {
 					options={options()}
 					invalid={props.invalid}
 					size="sm"
-					shortcut={props.showShortcut ? shortcutText : undefined}
+					shortcut={props.showShortcut ? shortcutText() : undefined}
 					shortcutDisplay={props.showShortcut ? "compact" : undefined}
 				/>
 			</Match>

@@ -17,10 +17,13 @@ export type NavigationGroup<TCollection = Collection> = {
 	items: NavigationItem<TCollection>[];
 };
 
-const compareOrder = (a: { order?: number }, b: { order?: number }) => {
-	if (a.order === b.order) return 0;
-	if (a.order === undefined) return 1;
-	if (b.order === undefined) return -1;
+const compareOrder = (
+	a: { order?: number } | undefined,
+	b: { order?: number } | undefined,
+) => {
+	if (a?.order === b?.order) return 0;
+	if (a?.order === undefined) return 1;
+	if (b?.order === undefined) return -1;
 	return a.order - b.order;
 };
 

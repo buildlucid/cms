@@ -7,11 +7,17 @@ const featureConfig = (mcp: boolean) => ({
 		enabled: true,
 		chatTitles: true,
 		altGeneration: true,
+		contentTranslation: true,
 		mediaGeneration: {
 			image: { enabled: true, models: {} },
 			audio: { enabled: true, models: {} },
 		},
 		customGeneration: true,
+		context: [],
+		memory: {
+			personal: { enabled: false, limit: 30 },
+			shared: { enabled: false, limit: 50 },
+		},
 		agents: [],
 	},
 	mcp: { enabled: mcp, tools: [], skills: [] },

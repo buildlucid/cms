@@ -45,7 +45,7 @@ const createContext = async (scheduler?: AdapterRuntimeContext["scheduler"]) =>
 			runtime: "test",
 			host: "lucid",
 			compiled: false,
-			getConnectionInfo: () => ({ remote: {} }),
+			getConnectionInfo: () => ({}),
 			buildModule: null,
 			scheduler,
 		},

@@ -9,6 +9,7 @@ import {
 	vi,
 } from "vitest";
 import defineAgent from "../../../../libs/agent/define-agent.js";
+import type { AgentDefinition } from "../../../../libs/agent/types.js";
 import { createTranslationStore } from "../../../../libs/i18n/index.js";
 import { aiAccessFeatureSchema } from "../../../../libs/lucid-remote/schema/connection.js";
 import {
@@ -329,7 +330,7 @@ test("refuses a file whose contents do not match its stored type", async () => {
 });
 
 test("analysis is on by default without library permission and can be disabled", () => {
-	const setup = (definition: typeof agent) =>
+	const setup = (definition: AgentDefinition) =>
 		resolveRunSetup(context, {
 			agent: definition,
 			aiAccess: aiAccessFeatureSchema.options,

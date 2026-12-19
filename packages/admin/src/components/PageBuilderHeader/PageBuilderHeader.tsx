@@ -1,5 +1,5 @@
 import type { JSX } from "@solidjs/web";
-import { createHotkey, formatForDisplay } from "@tanstack/solid-hotkeys";
+import { createFormatForDisplay, createHotkey } from "@tanstack/solid-hotkeys";
 import type {
 	Collection,
 	DocumentVersionUpdateResponse,
@@ -124,6 +124,7 @@ export const PageBuilderHeader: Component<{
 	// ----------------------------------
 	// State / Hooks
 	let headerRef: HTMLElement | undefined;
+	const formatForDisplay = createFormatForDisplay();
 	const documentLocalization = useDocumentLocalization();
 	const brickStore = useBrickStore();
 	const [revokeOpen, setRevokeOpen] = createSignal(false);

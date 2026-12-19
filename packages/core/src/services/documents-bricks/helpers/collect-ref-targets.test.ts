@@ -2,6 +2,7 @@ import { describe, expect, test } from "vitest";
 import defineCollection from "../../../libs/collection/define-collection.js";
 import field from "../../../libs/collection/definitions/fields/field.js";
 import { copy } from "../../../libs/i18n/index.js";
+import type { BrickQueryResponse } from "../../../libs/repositories/document-bricks.js";
 import type { ServiceContext } from "../../../utils/services/types.js";
 import collectRefTargets from "./collect-ref-targets.js";
 
@@ -36,7 +37,6 @@ describe("collectRefTargets", () => {
 			brickSchema: [
 				{
 					name: table,
-					rawName: table,
 					type: "document-fields",
 					key: { collection: "pages" },
 					columns: [
@@ -95,7 +95,7 @@ describe("collectRefTargets", () => {
 							},
 						},
 					],
-				},
+				} as unknown as BrickQueryResponse,
 			],
 		});
 
@@ -120,7 +120,6 @@ describe("collectRefTargets", () => {
 			brickSchema: [
 				{
 					name: table,
-					rawName: table,
 					type: "document-fields",
 					key: { collection: "pages" },
 					columns: [
@@ -158,7 +157,7 @@ describe("collectRefTargets", () => {
 							},
 						},
 					],
-				},
+				} as unknown as BrickQueryResponse,
 			],
 		});
 

@@ -21,8 +21,8 @@
 		"rootDir": "./src",
 		"outDir": "./dist",
 		"paths": {
-			"@lucidcms/sqlite": ["../db-sqlite/src"],
-			"@lucidcms/node": ["../runtime-node/src"]
+			"@lucidcms/core": ["./src/exports/index.ts"],
+			"@lucidcms/core/*": ["./src/exports/*.ts"]
 		}
 	},
 	"exclude": [
@@ -36,8 +36,6 @@
 		"./scripts",
 		"./vitest.config.ts",
 		"./vitest.setup.ts",
-		"**/*.test.ts",
-		"**/*.test-d.ts",
 		"**/mock-config/**",
 		"./src/utils/test-helpers/config/**"
 	]

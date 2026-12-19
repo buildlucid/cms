@@ -25,7 +25,7 @@ const CRC_TABLE = Array.from({ length: 256 }, (_, value) => {
 const crc32 = (bytes: Uint8Array) => {
 	let crc = 0xffffffff;
 	for (const byte of bytes) {
-		crc = CRC_TABLE[(crc ^ byte) & 0xff] ^ (crc >>> 8);
+		crc = (CRC_TABLE[(crc ^ byte) & 0xff] ?? 0) ^ (crc >>> 8);
 	}
 	return (crc ^ 0xffffffff) >>> 0;
 };

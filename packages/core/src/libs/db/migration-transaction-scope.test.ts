@@ -54,8 +54,11 @@ const setup = async (scope: DatabaseConfig["migrationTransactionScope"]) => {
 	return { adapter, database, context };
 };
 
-const createTable = (context: ServiceContext, name: string) =>
-	sql`CREATE TABLE ${sql.table(name)} (id integer)`.execute(context.db.kysely);
+const createTable = async (context: ServiceContext, name: string) => {
+	await sql`CREATE TABLE ${sql.table(name)} (id integer)`.execute(
+		context.db.kysely,
+	);
+};
 
 const failingRun = (ran: string[]): Record<string, ExternalMigration> => ({
 	[FIRST]: {

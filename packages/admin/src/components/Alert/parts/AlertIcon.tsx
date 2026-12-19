@@ -1,4 +1,4 @@
-import { Dynamic } from "@solidjs/web";
+import { dynamic } from "@solidjs/web";
 import type { IconTypes } from "solid-icons";
 import {
 	TbOutlineAlertCircle,
@@ -17,11 +17,13 @@ const icons: Record<AlertVariant, IconTypes> = {
 
 const AlertIcon: Component<{ variant: AlertVariant; size: number }> = (
 	props,
-) => (
-	<Dynamic
-		component={icons[props.variant]}
-		size={props.size}
-		aria-hidden="true"
-	/>
-);
+) => {
+	// ----------------------------------------
+	// Memos
+	const Icon = dynamic(() => icons[props.variant]);
+
+	// ----------------------------------------
+	// Render
+	return <Icon size={props.size} aria-hidden="true" />;
+};
 export default AlertIcon;

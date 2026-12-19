@@ -72,7 +72,7 @@ beforeAll(async () => {
 
 afterAll(async () => miniflare?.dispose());
 
-const run = async (name: string) => {
+const run = async (name: string): Promise<unknown> => {
 	const response = await miniflare.dispatchFetch(`http://localhost/${name}`);
 	if (!response.ok) throw new Error(await response.text());
 	return response.json();
@@ -148,7 +148,11 @@ test(
 );
 
 test("reads the database size through the namespace and the private service, but not inside a transaction", async () => {
-	const { app, command, transaction } = await run("size");
+	const { app, command, transaction } = (await run("size")) as {
+		app: { usedBytes: number; limitBytes: number };
+		command: unknown;
+		transaction: string;
+	};
 	expect(app.usedBytes).toBeGreaterThan(0);
 	expect(app.limitBytes).toBe(10_000_000_000);
 	expect(command).toEqual(app);

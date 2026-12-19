@@ -49,7 +49,9 @@ const tableName = (
 		{ collection, brick: "seo" },
 		adapter.limits.maxIdentifierBytes,
 	);
-	if (name.error) throw new Error(name.error.message);
+	if (name.error) {
+		throw new Error(`Could not build the ${type} table name for ${collection}`);
+	}
 	return name.data.name;
 };
 

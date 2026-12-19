@@ -82,7 +82,7 @@ describe("email storage data", () => {
 			};
 		};
 		const parts = stored.secret.value.split(".");
-		const encryptedPart = parts[2];
+		const encryptedPart = parts[2]!;
 		parts[2] = `${encryptedPart.startsWith("A") ? "B" : "A"}${encryptedPart.slice(1)}`;
 		stored.secret.value = parts.join(".");
 

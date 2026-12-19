@@ -18,7 +18,7 @@ describe("modifyTableQuery", async () => {
 			db,
 			tables: [],
 		},
-	} as ServiceContext;
+	} as unknown as ServiceContext;
 
 	beforeEach(async () => {
 		await connection.client.schema

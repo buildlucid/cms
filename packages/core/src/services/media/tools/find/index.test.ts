@@ -1,5 +1,6 @@
 import { afterAll, expect, test, vi } from "vitest";
 import z from "zod";
+import type { JSONSchema } from "zod/v4/core";
 import { createTranslationStore } from "../../../../libs/i18n/index.js";
 import { toolDefinitionInternal } from "../../../../libs/tools/tool-definition-internal.js";
 import type { Media } from "../../../../types/response.js";
@@ -29,6 +30,7 @@ const image = {
 	createdAt: null,
 	updatedAt: null,
 	alt: { en: "A waterfall", fr: "Une cascade" },
+	darkVariant: null,
 	key: "private/waterfall",
 	url: "https://cms.example.com/private/waterfall",
 	fileName: "waterfall.png",
@@ -44,6 +46,7 @@ const image = {
 		base64: null,
 		isDark: null,
 		isLight: null,
+		hdr: null,
 	},
 	delivery: {
 		data: null,
@@ -129,8 +132,8 @@ test("uses media filters and returns localized, bounded search details", async (
 
 test("model schemas offer selected conditions and accept a type-only search", () => {
 	const schema = z.toJSONSchema(inputSchema, { io: "input" });
-	const filter = schema.properties?.query.properties?.filter;
-	expect(filter?.type).toBe("array");
+	const query = schema.properties?.query as JSONSchema.BaseSchema;
+	expect(query.properties?.filter).toMatchObject({ type: "array" });
 	expect(
 		inputSchema.parse({ query: { filter: [{ key: "type", value: "image" }] } }),
 	).toEqual({

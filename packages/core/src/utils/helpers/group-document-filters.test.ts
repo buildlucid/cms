@@ -487,8 +487,8 @@ describe("groupDocumentFilters", () => {
 
 		expect(result.documentFilters).toEqual({});
 		expect(result.brickFilters).toHaveLength(1);
-		expect(result.brickFilters[0].table).toBe("lucid_document__simple__fld");
-		expect(result.brickFilters[0].filters).toEqual([
+		expect(result.brickFilters[0]!.table).toBe("lucid_document__simple__fld");
+		expect(result.brickFilters[0]!.filters).toEqual([
 			{
 				key: "simpleHeading",
 				value: "Test Heading",
@@ -869,8 +869,10 @@ describe("groupDocumentFilters", () => {
 
 		expect(result.documentFilters).toEqual({});
 		expect(result.brickFilters).toHaveLength(1);
-		expect(result.brickFilters[0].table).toBe("lucid_document__simple__simple");
-		expect(result.brickFilters[0].filters).toEqual([
+		expect(result.brickFilters[0]!.table).toBe(
+			"lucid_document__simple__simple",
+		);
+		expect(result.brickFilters[0]!.filters).toEqual([
 			{
 				key: "heading",
 				value: "Brick Heading",
@@ -921,10 +923,10 @@ describe("groupDocumentFilters", () => {
 
 		expect(result.documentFilters).toEqual({});
 		expect(result.brickFilters).toHaveLength(1);
-		expect(result.brickFilters[0].table).toBe(
+		expect(result.brickFilters[0]!.table).toBe(
 			"lucid_document__simple__simple__items",
 		);
-		expect(result.brickFilters[0].filters).toEqual([
+		expect(result.brickFilters[0]!.filters).toEqual([
 			{
 				key: "itemTitle",
 				value: "Item Title",
@@ -944,10 +946,10 @@ describe("groupDocumentFilters", () => {
 
 		expect(result.documentFilters).toEqual({});
 		expect(result.brickFilters).toHaveLength(1);
-		expect(result.brickFilters[0].table).toBe(
+		expect(result.brickFilters[0]!.table).toBe(
 			"lucid_document__simple__simple__items__nestedItems",
 		);
-		expect(result.brickFilters[0].filters).toEqual([
+		expect(result.brickFilters[0]!.filters).toEqual([
 			{
 				key: "nestedItemTitle",
 				value: "Nested Title",
@@ -975,10 +977,10 @@ describe("groupDocumentFilters", () => {
 
 		expect(result.documentFilters).toEqual({});
 		expect(result.brickFilters).toHaveLength(1);
-		expect(result.brickFilters[0].table).toBe(
+		expect(result.brickFilters[0]!.table).toBe(
 			"lucid_document__simple__fld__people",
 		);
-		expect(result.brickFilters[0].filters).toEqual([
+		expect(result.brickFilters[0]!.filters).toEqual([
 			{
 				key: "firstName",
 				value: "John",

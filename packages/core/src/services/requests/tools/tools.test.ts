@@ -104,7 +104,7 @@ const insertUser = async (superAdmin: boolean): Promise<LucidUser> => {
 };
 
 const startRun = async (
-	agentKey = reviewer.key,
+	agentKey: string = reviewer.key,
 	runUser: LucidUser | null = user,
 ) => {
 	const userId = runUser?.id ?? null;
@@ -166,6 +166,7 @@ const startRun = async (
 		call: async (tool: AgentToolDefinition, input: unknown) => {
 			const result = await execute(tool, input);
 			assert(result.type === "success", JSON.stringify(result));
+			assert("output" in result.data);
 			return result.data.output;
 		},
 		fail: async (tool: AgentToolDefinition, input: unknown) => {
@@ -351,6 +352,7 @@ test("MCP reads only reach collections the connection can read", async () => {
 
 	const page = await read(pageRequest);
 	assert(page.type === "success", JSON.stringify(page));
+	assert("output" in page.data);
 	expect(page.data.output).toMatchObject({ data: { id: pageRequest } });
 	expect(page.data.output).not.toHaveProperty("data.reviewToken");
 	expect((await read(postRequest)).type).toBe("failed");

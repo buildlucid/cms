@@ -12,12 +12,12 @@ describe("useTableSelection", () => {
 			dispose,
 		}));
 
-		selection.toggle(pageOne[0]);
+		selection.toggle(pageOne[0]!);
 		selection.set(pageTwo, true);
 		flush();
 		expect(selection.rows().map((row) => row.id)).toEqual([1, 3, 4]);
 
-		selection.clear([pageTwo[0].id]);
+		selection.clear([pageTwo[0]!.id]);
 		flush();
 		expect(selection.rows().map((row) => row.id)).toEqual([1, 4]);
 
@@ -25,7 +25,7 @@ describe("useTableSelection", () => {
 		flush();
 		expect(selection.rows().map((row) => row.id)).toEqual([1]);
 
-		selection.toggle(pageOne[0]);
+		selection.toggle(pageOne[0]!);
 		flush();
 		expect(selection.count()).toBe(0);
 		dispose();

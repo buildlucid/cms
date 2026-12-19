@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { normalizeEmailAttachments } from "./attachments";
+import { normalizeEmailAttachments } from "./attachments.js";
 
 describe("normalizeEmailAttachments", () => {
 	test("accepts valid URL attachments", () => {

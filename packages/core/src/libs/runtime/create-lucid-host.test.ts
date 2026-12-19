@@ -23,6 +23,7 @@ import withResponseCleanup from "./with-response-cleanup.js";
 
 const runtimeContext = {
 	runtime: "test",
+	host: "lucid" as const,
 	compiled: false,
 	buildModule: null,
 	getConnectionInfo: () => ({}),
@@ -69,10 +70,7 @@ const createFixture = () => {
 	adapter.connect = connect;
 	adapter.dropAllTables = vi.fn();
 	adapter.inferSchema = vi.fn();
-	const pluginInit = vi.fn(async () => ({
-		data: undefined,
-		error: undefined,
-	}));
+	const pluginInit = vi.fn(async () => undefined);
 
 	return {
 		adapter,
@@ -526,7 +524,7 @@ describe("createLucidHost database ownership", () => {
 						databaseScope: "runtime",
 						logger: { transport },
 						translationBundles: {
-							en: { server: { "test.startup": "Startup failed" } },
+							en: { admin: {}, server: { "test.startup": "Startup failed" } },
 						},
 						adapterOverrides: {
 							kv: {

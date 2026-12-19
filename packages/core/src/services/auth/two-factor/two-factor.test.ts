@@ -443,7 +443,13 @@ test("when it's required, the app can still be turned off by someone whose passk
 	const userId = await createUser("tf-passkey-cover");
 	const role = await context.db.kysely
 		.insertInto("lucid_roles")
-		.values({ name: "tf-passkey-cover-role", require_two_factor: true })
+		.values({
+			name: "tf-passkey-cover-role",
+			description: null,
+			key: null,
+			locked: false,
+			require_two_factor: true,
+		})
 		.returning("id")
 		.executeTakeFirstOrThrow();
 	await context.db.kysely
@@ -511,7 +517,13 @@ test("it can be required for everyone, for super admins only, or by a role", asy
 
 	const role = await context.db.kysely
 		.insertInto("lucid_roles")
-		.values({ name: "tf-required-role", require_two_factor: true })
+		.values({
+			name: "tf-required-role",
+			description: null,
+			key: null,
+			locked: false,
+			require_two_factor: true,
+		})
 		.returning("id")
 		.executeTakeFirstOrThrow();
 	await context.db.kysely

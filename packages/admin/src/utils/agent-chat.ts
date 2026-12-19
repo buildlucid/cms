@@ -119,7 +119,8 @@ export const createAgentMessages = () => {
 
 		setMessages((draft) => {
 			if (index !== undefined) {
-				draft[index].parts = [];
+				const message = draft[index];
+				if (message) message.parts = [];
 				return;
 			}
 
@@ -138,7 +139,8 @@ export const createAgentMessages = () => {
 
 	const appendText = (index: number, text: string) => {
 		setMessages((draft) => {
-			const parts = draft[index].parts;
+			const parts = draft[index]?.parts;
+			if (!parts) return;
 			const last = parts.at(-1);
 
 			if (last?.type === "text") {
@@ -155,7 +157,8 @@ export const createAgentMessages = () => {
 		part: AgentToolSummary | AgentWidgetPart | AgentRunResultPart,
 	) => {
 		setMessages((draft) => {
-			const parts = draft[index].parts;
+			const parts = draft[index]?.parts;
+			if (!parts) return;
 			const partIndex = parts.findIndex((existing) =>
 				part.type === "tool"
 					? existing.type === "tool" && existing.id === part.id
@@ -166,12 +169,14 @@ export const createAgentMessages = () => {
 							existing.interaction?.id === part.interaction.id,
 			);
 
-			if (partIndex < 0) {
+			const existingPart = parts[partIndex];
+
+			if (!existingPart) {
 				parts.push(part);
 			} else if (part.type === "tool") {
-				Object.assign(parts[partIndex], part);
+				Object.assign(existingPart, part);
 			} else {
-				reconcile(part)(parts[partIndex]);
+				reconcile(part)(existingPart);
 			}
 
 			if (part.type !== "tool" || part.status !== "skipped") return;

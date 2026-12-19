@@ -281,6 +281,7 @@ const startRun = async (principal: "user" | "system" = "user") => {
 			},
 		});
 		assert(result.type === "success", JSON.stringify(result));
+		assert("output" in result.data);
 		return result.data.output;
 	};
 
@@ -847,6 +848,7 @@ test("accepts a fixed brick by ref and a single media ID, and explains media out
 				uid: randomUUID(),
 				storage_adapter_key: "test",
 				origin: "human",
+				public: false,
 				type: "image",
 				mime_type: "image/png",
 				file_extension: "png",
@@ -962,6 +964,7 @@ test("registering a requested document needs access to its request", async () =>
 		mode: "chat",
 		checkpoint: {
 			version: 1,
+			mode: "chat",
 			confirmationMode: "automatic",
 			messages: [],
 			nudges: 0,
@@ -1465,6 +1468,7 @@ test("resolves refs for content the builder takes back, by each field's own conf
 			uid: randomUUID(),
 			storage_adapter_key: "test",
 			origin: "human",
+			public: false,
 			type: "image",
 			mime_type: "image/png",
 			file_extension: "png",
@@ -1531,6 +1535,7 @@ test("read tools leave out fields the reader can't see, in documents, filters an
 	const output = async (tool: AgentToolDefinition, input: unknown) => {
 		const result = await run(tool, input);
 		assert(result.type === "success", JSON.stringify(result));
+		assert("output" in result.data);
 		return JSON.stringify(result.data.output);
 	};
 
@@ -1598,7 +1603,11 @@ test("builder updates reject changes to locked fields instead of sending them to
 				actor: { type: "user", userId },
 				signal: AbortSignal.timeout(10_000),
 				operationId: randomUUID(),
-				run: { id: randomUUID(), conversationId: 1, agentKey: agent.key },
+				run: {
+					id: randomUUID(),
+					conversationId: randomUUID(),
+					agentKey: agent.key,
+				},
 				screen,
 			},
 			call: { action: "read", screen },
@@ -1756,6 +1765,7 @@ test("embedded bricks follow the field holding them, for writes and refs", async
 		},
 	});
 	assert(read.type === "success", JSON.stringify(read));
+	assert("output" in read.data);
 	const text = JSON.stringify(read.data.output);
 	expect(text).not.toContain("Hidden");
 	expect(text).not.toContain("Only linked privately");

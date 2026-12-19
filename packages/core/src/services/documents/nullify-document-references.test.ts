@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
+import { PostgresAdapter } from "@lucidcms/postgres";
 import { sql } from "kysely";
 import { afterAll, assert, beforeAll, expect, test, vi } from "vitest";
-import { PostgresAdapter } from "../../../../db-postgres/src/index.js";
 import applyCollectionMigrations from "../../libs/collection/apply-collection-migrations.js";
 import defineCollection from "../../libs/collection/define-collection.js";
 import field from "../../libs/collection/definitions/fields/field.js";
@@ -37,7 +37,7 @@ const collection = defineCollection({
 	details: { labels: { singular: "Document", plural: "Documents" } },
 	publishing: {
 		review: {
-			targets: [],
+			publish: true,
 			selfApproval: true,
 		},
 		environments: [{ key: "staging", label: "Staging" }],
@@ -287,7 +287,11 @@ test.skipIf(!postgresUrl)(
 			DocumentsRepository.prototype.selectMultipleValidationIds;
 		const validation = vi
 			.spyOn(DocumentsRepository.prototype, "selectMultipleValidationIds")
-			.mockImplementation(async function (props, dynamicConfig) {
+			.mockImplementation(async function (
+				this: DocumentsRepository,
+				props,
+				dynamicConfig,
+			) {
 				const result = await selectValidation.call(this, props, dynamicConfig);
 				if (props.protectTargets && props.ids.includes(target)) {
 					signalValidated?.();

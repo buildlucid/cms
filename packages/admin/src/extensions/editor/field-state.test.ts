@@ -102,8 +102,8 @@ describe("extension document route", () => {
 			localized: true,
 		});
 		set((draft) => {
-			draft.fields[0].translations = {
-				...draft.fields[0].translations,
+			draft.fields[0]!.translations = {
+				...draft.fields[0]!.translations,
 				en: "/unsaved-route",
 			};
 		});

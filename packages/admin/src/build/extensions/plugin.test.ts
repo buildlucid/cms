@@ -233,7 +233,7 @@ test.each(["lucid.config.js", "lucid.config.ts"])(
 					path.join(workspace, "packages/shared-plugin"),
 					"linked-workspace-panel",
 				],
-			]) {
+			] as const) {
 				await mkdir(directory, { recursive: true });
 				await writeFile(
 					path.join(directory, "package.json"),

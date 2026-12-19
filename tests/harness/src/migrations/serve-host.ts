@@ -16,8 +16,12 @@ console.log(
 	JSON.stringify({ port: server.port, setupLink: await host.setupLink() }),
 );
 
-process.once("SIGTERM", async () => {
+const shutdown = async () => {
 	await server.close();
 	await host.close();
 	process.exit(0);
+};
+
+process.once("SIGTERM", () => {
+	void shutdown();
 });

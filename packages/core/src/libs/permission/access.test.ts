@@ -55,6 +55,11 @@ const config = (groups: AccessGroup[] = [group]): AccessConfig => ({
 			audio: { enabled: true, models: {} },
 		},
 		customGeneration: true,
+		context: [],
+		memory: {
+			personal: { enabled: false, limit: 30 },
+			shared: { enabled: false, limit: 50 },
+		},
 		agents: [],
 	},
 	mcp: { enabled: false, tools: [], skills: [] },

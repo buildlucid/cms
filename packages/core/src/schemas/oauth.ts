@@ -145,7 +145,7 @@ export const oauthSchemas = {
 				(value) =>
 					value.decision === "deny" || value.principalType !== undefined,
 				{
-					message: "principalType is required when allowing access.",
+					error: "principalType is required when allowing access.",
 					path: ["principalType"],
 				},
 			),

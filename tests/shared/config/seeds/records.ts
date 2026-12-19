@@ -37,7 +37,7 @@ export const recordRun = async (
 	name: string,
 ): Promise<void> => {
 	await context.db.kysely
-		.withTables<RecordsTables>()
+		.$extendTables<RecordsTables>()
 		.insertInto(SEED_RECORDS_TABLE)
 		.values({ name, runs: 1 })
 		.onConflict((conflict) =>

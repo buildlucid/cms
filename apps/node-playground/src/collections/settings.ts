@@ -47,7 +47,7 @@ const SettingsCollection = defineCollection({
 						label: copy("admin:collections.settings.fields.social_url.label"),
 					},
 					validation: {
-						schema: z.string().url(),
+						schema: z.url(),
 						required: true,
 					},
 				}),

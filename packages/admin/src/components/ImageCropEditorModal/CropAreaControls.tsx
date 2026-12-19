@@ -112,7 +112,10 @@ const CropAreaControls: Component<{
 								step={1}
 								value={[values()[key]]}
 								disabled={limit(key, values()) === 0}
-								onChange={([value]) => update(key, value)}
+								onChange={([value]) => {
+									if (value === undefined) return;
+									update(key, value);
+								}}
 							/>
 						)}
 					</For>

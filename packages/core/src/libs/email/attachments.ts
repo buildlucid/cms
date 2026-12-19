@@ -53,7 +53,7 @@ const isValidFilename = (value: string) => {
 const emailAttachmentBaseSchema = z.object({
 	type: z.literal("url"),
 	url: z.url().refine((value) => isHttpUrl(value), {
-		message: translate("server:core.email.attachment.url.must.use.http"),
+		error: translate("server:core.email.attachment.url.must.use.http"),
 	}),
 	filename: z
 		.string()

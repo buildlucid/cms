@@ -34,7 +34,7 @@ const insertUser = async (binnedAt: Date | null) => {
 			username: name,
 			secret: "test",
 			is_deleted: binnedAt !== null,
-			deleted_at: binnedAt?.toISOString() ?? null,
+			deleted_at: binnedAt?.toISOString(),
 		})
 		.returning("id")
 		.executeTakeFirstOrThrow();

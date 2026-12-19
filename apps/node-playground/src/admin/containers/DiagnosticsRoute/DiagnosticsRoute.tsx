@@ -180,7 +180,9 @@ const DiagnosticsRoute: RouteComponent = () => {
 																type: "button",
 																label: "Copy key",
 																icon: "copy",
-																onClick: () => copyValue(item().key),
+																onClick: () => {
+																	void copyValue(item().key);
+																},
 															},
 														]}
 													>

@@ -1,5 +1,8 @@
 import { useNavigate } from "@solidjs/router";
-import { formatForDisplay, resolveModifier } from "@tanstack/solid-hotkeys";
+import {
+	createFormatForDisplay,
+	resolveModifier,
+} from "@tanstack/solid-hotkeys";
 import type { Collection } from "@types";
 import {
 	type Accessor,
@@ -51,6 +54,7 @@ export const usePreviewFocus = (props: {
 	/** The collections the person can read, whose documents the page can open. */
 	collections: Accessor<Collection[]>;
 }) => {
+	const formatForDisplay = createFormatForDisplay();
 	const brickStore = useBrickStore();
 	const navigate = useNavigate();
 	let revealController: AbortController | undefined;

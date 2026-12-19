@@ -1,3 +1,4 @@
+import { sql } from "kysely";
 import { afterAll, beforeAll, beforeEach, expect, test, vi } from "vitest";
 import { getDeployCallbackUrl } from "../../libs/deploys/callback.js";
 import defineDeploy from "../../libs/deploys/define-deploy.js";
@@ -178,7 +179,9 @@ const report = (id: number, status: "succeeded" | "failed") =>
 const backdateTriggers = (seconds: number) =>
 	context.db.kysely
 		.updateTable("lucid_deploy_triggers")
-		.set({ created_at: new Date(Date.now() - seconds * 1000).toISOString() })
+		.set({
+			created_at: sql<never>`${new Date(Date.now() - seconds * 1000).toISOString()}`,
+		})
 		.execute();
 
 test("triggers wait out the debounce, then start one run with every trigger", async () => {

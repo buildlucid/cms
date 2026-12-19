@@ -277,8 +277,8 @@ test("document client queries narrow filters, includes, and sorts from the colle
 		| "ends-with"
 		| "not-ends-with"
 	>();
-	expectTypeOf<CollectionDocumentKey>().toMatchTypeOf<string>();
-	expectTypeOf<CollectionDocumentLocaleCode>().toMatchTypeOf<string>();
+	expectTypeOf<CollectionDocumentKey>().toExtend<string>();
+	expectTypeOf<CollectionDocumentLocaleCode>().toExtend<string>();
 	expectTypeOf<
 		CollectionDocumentFilters<"page">
 	>().toEqualTypeOf<PageFilters>();

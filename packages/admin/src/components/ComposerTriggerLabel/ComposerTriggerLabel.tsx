@@ -1,4 +1,4 @@
-import { Dynamic, type JSX } from "@solidjs/web";
+import { dynamic, type JSX } from "@solidjs/web";
 import classnames from "classnames";
 import { TbOutlineChevronDown, TbOutlineChevronRight } from "solid-icons/tb";
 import type { Component } from "solid-js";
@@ -13,6 +13,12 @@ const ComposerTriggerLabel: Component<{
 	chevron?: "down" | "right";
 }> = (props) => {
 	// ----------------------------------------
+	// Memos
+	const Chevron = dynamic(() =>
+		props.chevron === "right" ? TbOutlineChevronRight : TbOutlineChevronDown,
+	);
+
+	// ----------------------------------------
 	// Render
 	return (
 		<>
@@ -25,12 +31,7 @@ const ComposerTriggerLabel: Component<{
 			>
 				{props.label}
 			</span>
-			<Dynamic
-				component={
-					props.chevron === "right"
-						? TbOutlineChevronRight
-						: TbOutlineChevronDown
-				}
+			<Chevron
 				size={10}
 				class={classnames(
 					"shrink-0",

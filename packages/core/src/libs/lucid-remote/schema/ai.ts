@@ -203,7 +203,7 @@ const cmsAiResponseEnvelopeSchema = z
 	.object({
 		data: cmsAiGenerateDataSchema,
 	})
-	.passthrough();
+	.loose();
 
 export type CmsAiGenerateCompletedData = z.infer<
 	typeof cmsAiGenerateCompletedDataSchema

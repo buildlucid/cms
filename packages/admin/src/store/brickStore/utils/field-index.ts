@@ -68,11 +68,15 @@ export const getFieldAtPath = (
 	let currentFields = fields;
 
 	for (let pathIndex = 0; pathIndex < path.length; pathIndex += 2) {
-		const field = currentFields[path[pathIndex]];
+		const fieldIndex = path[pathIndex];
+		if (fieldIndex === undefined) return undefined;
+		const field = currentFields[fieldIndex];
 		if (!field) return undefined;
 		if (pathIndex === path.length - 1) return field;
 
-		const group = field.groups?.[path[pathIndex + 1]];
+		const groupIndex = path[pathIndex + 1];
+		if (groupIndex === undefined) return undefined;
+		const group = field.groups?.[groupIndex];
 		if (!group) return undefined;
 		currentFields = group.fields;
 	}

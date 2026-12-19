@@ -151,6 +151,7 @@ describe("unassigned content locales", () => {
 				collection,
 				documentId: document.data.id,
 				versionId: version.data.id,
+				previous: null,
 				fields: [
 					{ key: "title", type: "text", value: "Hallo" },
 					{ key: "reference", type: "text", value: "shared" },

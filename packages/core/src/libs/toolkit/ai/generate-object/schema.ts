@@ -6,7 +6,7 @@ import { generationInputSchema } from "../schema.js";
 export const inputSchema = generationInputSchema.extend({
 	/** Schema for the generated value, from any library with Standard JSON Schema support. */
 	schema: z.custom<StandardSchemaWithJson>(isStandardSchemaWithJson, {
-		message:
+		error:
 			"Provide a schema with Standard JSON Schema support, such as one from Zod or ArkType",
 	}),
 });

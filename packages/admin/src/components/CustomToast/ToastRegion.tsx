@@ -1,5 +1,5 @@
 import { Toast } from "@kobalte/core/toast";
-import { formatForAria } from "@tanstack/solid-hotkeys";
+import { createFormatForAria } from "@tanstack/solid-hotkeys";
 import type { Component } from "solid-js";
 import T from "@/translations";
 import { shortcuts } from "@/utils/shortcuts";
@@ -8,6 +8,7 @@ import { shortcuts } from "@/utils/shortcuts";
 const ToastRegion: Component = () => {
 	// ----------------------------------------
 	// State
+	const formatForAria = createFormatForAria();
 	let previous: HTMLElement | undefined;
 
 	// ----------------------------------------

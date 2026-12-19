@@ -12,10 +12,10 @@ declare module "../types.js" {
 	}
 }
 
-// @ts-expect-error Core table schemas must match their declared row values.
 defineCoreTable("lucid_core_table_type_test", {
 	columns: {
 		id: { schema: z.number(), type: "primary" },
+		// @ts-expect-error Core table schemas must match their declared row values.
 		value: { schema: z.record(z.string(), z.string()), type: "text" },
 	},
 });

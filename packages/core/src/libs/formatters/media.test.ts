@@ -35,6 +35,7 @@ const video: MediaPropsT = {
 	is_deleted: 0,
 	deleted_at: null,
 	deleted_by: null,
+	hdr: null,
 };
 
 const delivery = combineMediaDelivery(passthroughMediaDeliveryAdapter(), [

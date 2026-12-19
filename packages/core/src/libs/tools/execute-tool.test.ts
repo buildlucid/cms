@@ -304,7 +304,9 @@ test("keeps the resources a call changed and drops an invalid list without faili
 	});
 	const dropped = await execute(invalid);
 	assert(dropped.type === "success");
-	expect(dropped.data.changes).toBeUndefined();
+	expect(
+		"changes" in dropped.data ? dropped.data.changes : undefined,
+	).toBeUndefined();
 });
 
 test("interaction schemas preserve raw JSON across validation and apply transforms once in the handler", async () => {

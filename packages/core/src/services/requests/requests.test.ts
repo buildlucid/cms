@@ -12,6 +12,7 @@ import { getJobDefinitionRuntime } from "../../libs/jobs/registry.js";
 import { getCollectionPermission } from "../../libs/permission/collection-permissions.js";
 import { Permissions } from "../../libs/permission/definitions.js";
 import systemActor from "../../libs/permission/system-actor.js";
+import type { Permission } from "../../libs/permission/types.js";
 import { RequestsRepository } from "../../libs/repositories/index.js";
 import type { LucidUser } from "../../types/hono.js";
 import type { RequestDetails } from "../../types/response.js";
@@ -1366,7 +1367,7 @@ test("without requests:read, people see the requests they made, review or can ac
 		>
 	) =>
 		actions.map((action) => getCollectionPermission("request-pages", action));
-	const as = (user: LucidUser, permissions: string[]): LucidUser => ({
+	const as = (user: LucidUser, permissions: Permission[]): LucidUser => ({
 		...user,
 		superAdmin: false,
 		permissions,

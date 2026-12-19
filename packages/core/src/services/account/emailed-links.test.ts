@@ -1,3 +1,4 @@
+import { sql } from "kysely";
 import { afterAll, beforeAll, expect, test } from "vitest";
 import constants from "../../constants/constants.js";
 import { createTranslationStore } from "../../libs/i18n/index.js";
@@ -73,7 +74,9 @@ const authFor = (id: number, email: string): LucidAuth => ({
 const ageResetLinks = (userId: number, ms: number) =>
 	context.db.kysely
 		.updateTable("lucid_user_tokens")
-		.set({ created_at: new Date(Date.now() - ms).toISOString() })
+		.set({
+			created_at: sql<never>`${new Date(Date.now() - ms).toISOString()}`,
+		})
 		.where("user_id", "=", userId)
 		.where("token_type", "=", constants.userTokens.passwordReset)
 		.execute();

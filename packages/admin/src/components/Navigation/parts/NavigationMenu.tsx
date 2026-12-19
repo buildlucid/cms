@@ -1,4 +1,4 @@
-import { Dynamic, type JSX } from "@solidjs/web";
+import { dynamic, type JSX } from "@solidjs/web";
 import type { IconTypes } from "solid-icons";
 import {
 	type Component,
@@ -44,6 +44,10 @@ export const NavigationMenu: Component<NavigationMenuProps> = (props) => {
 	let pin = false;
 	let panel: HTMLElement | undefined;
 	let focusEdge: "first" | "last" | undefined;
+
+	// ----------------------------------------
+	// Memos
+	const Icon = dynamic(() => props.icon);
 
 	// ----------------------------------------
 	// Functions
@@ -142,7 +146,7 @@ export const NavigationMenu: Component<NavigationMenuProps> = (props) => {
 				aria-label={props.ariaLabel ?? props.title}
 				aria-current={props.active ? "true" : undefined}
 			>
-				<Dynamic component={props.icon} class="size-4" />
+				<Icon class="size-4" />
 				<Show when={props.mobile}>
 					<span>{props.title}</span>
 				</Show>

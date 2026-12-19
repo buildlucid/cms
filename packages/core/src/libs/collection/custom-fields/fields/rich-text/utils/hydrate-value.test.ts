@@ -1,5 +1,6 @@
 import type { RichTextJson } from "@lucidcms/richtext";
 import { describe, expect, test } from "vitest";
+import type { MediaImage } from "../../../../../../types/response.js";
 import type { CustomFieldResponseFormatContext } from "../../../types.js";
 import hydrateRichTextValue from "./hydrate-value.js";
 import normalizeRichTextValue from "./normalize-value.js";
@@ -101,7 +102,7 @@ const context = {
 					base64: "data:image/jpeg;base64,preview",
 					averageColor: "#334455",
 				},
-			},
+			} as unknown as MediaImage,
 		],
 		users: [
 			{
@@ -185,10 +186,13 @@ describe("rich-text response hydration", () => {
 			...context,
 			refs: {
 				...context.refs,
-				media: context.refs.media.map((image) => ({
-					...image,
-					darkVariant: { ...image.darkVariant, status: "processing" },
-				})),
+				media: context.refs.media.map(
+					(image) =>
+						({
+							...image,
+							darkVariant: { ...image.darkVariant, status: "processing" },
+						}) as unknown as MediaImage,
+				),
 			},
 		});
 		expect(hydrated.content?.[1]?.attrs?.media).toMatchObject({

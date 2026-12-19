@@ -365,7 +365,7 @@ describe("media lifecycle", () => {
 			mediaStorage: [
 				withFaults(
 					resolveMediaStorageAdapter(
-						await filesystemStorageAdapter({ uploadDir: cms.uploads }),
+						filesystemStorageAdapter({ uploadDir: cms.uploads }),
 					),
 					{
 						methods: ["upload", "delete", "deleteMultiple"],

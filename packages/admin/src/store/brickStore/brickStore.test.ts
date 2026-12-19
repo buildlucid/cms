@@ -110,7 +110,7 @@ test("comparison content, dirty state and locks are independent of the editable 
 		state.locked = true;
 	});
 	left.set((state) => {
-		state.bricks[0].fields[0].value = "Changed";
+		state.bricks[0]!.fields[0]!.value = "Changed";
 	});
 	flush();
 	expect(left.getDocumentMutated()).toBe(true);

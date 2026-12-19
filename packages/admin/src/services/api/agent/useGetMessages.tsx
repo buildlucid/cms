@@ -61,6 +61,7 @@ const useGetMessages = (params: { id: Accessor<string | undefined> }) => {
 				if (!current) return current;
 
 				const first = current.pages[0];
+				if (!first) return current;
 				const position = first.data[0]?.position ?? 0;
 
 				return {
@@ -80,7 +81,7 @@ const useGetMessages = (params: { id: Accessor<string | undefined> }) => {
 		let rows = latest.data;
 		const previous = queryClient
 			.getQueryData<MessagePages>(key)
-			?.pages[0].data.at(-1)?.position;
+			?.pages[0]?.data.at(-1)?.position;
 
 		let first = rows[0]?.position;
 		// oxlint-disable-next-line oxc/no-accumulating-spread -- only prepends the few pages a background run added
@@ -90,10 +91,11 @@ const useGetMessages = (params: { id: Accessor<string | undefined> }) => {
 			first > previous + 1
 		) {
 			const earlier = await getPage(id, first);
-			if (!earlier.data.length) break;
+			const [head] = earlier.data;
+			if (!head) break;
 
 			rows = [...earlier.data, ...rows];
-			first = earlier.data[0].position;
+			first = head.position;
 		}
 
 		queryClient.setQueryData<MessagePages>(key, (current) => {
@@ -103,7 +105,8 @@ const useGetMessages = (params: { id: Accessor<string | undefined> }) => {
 			const earlier =
 				first === undefined
 					? []
-					: current.pages[0].data.filter((row) => row.position < first);
+					: (current.pages[0]?.data.filter((row) => row.position < first) ??
+						[]);
 
 			return {
 				...current,

@@ -4,6 +4,8 @@ const mocks = vi.hoisted(() => ({
 	documents: vi.fn(),
 	media: vi.fn(),
 	users: vi.fn(),
+	agents: vi.fn(),
+	emails: vi.fn(),
 }));
 
 import resolveRefs, { selectRefs } from "./resolve.js";
@@ -51,6 +53,8 @@ describe("resolveRefs", () => {
 				documents: mocks.documents,
 				media: mocks.media,
 				users: mocks.users,
+				agents: mocks.agents,
+				emails: mocks.emails,
 			},
 		});
 

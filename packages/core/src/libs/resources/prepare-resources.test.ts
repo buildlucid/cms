@@ -10,8 +10,15 @@ import os from "node:os";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { afterEach, beforeEach, expect, test } from "vitest";
+import type { LucidConfig } from "../../types/config.js";
 import { resolveSourcePath } from "../../utils/helpers/resolve-source-path.js";
 import { prepareResources } from "./prepare-resources.js";
+
+const prepare = (config: Partial<LucidConfig>, projectRoot: string) =>
+	prepareResources(
+		{ url: "http://localhost:6543", secrets: "test-secret", ...config },
+		projectRoot,
+	);
 
 let root: string;
 const write = async (name: string, source: string) => {
@@ -46,7 +53,7 @@ test("collects nested modules without importing them and ignores tests, declarat
 		await write(`database/seeds/${file}`, "");
 	}
 	await write("database/migrations/1751400000000-example.ts", "");
-	const result = await prepareResources({}, root);
+	const result = await prepare({}, root);
 	expect(result.files.seeds.map((file) => file.name)).toEqual([
 		"nested/js.js",
 		"nested/mjs.mjs",
@@ -60,7 +67,7 @@ test("collects nested modules without importing them and ignores tests, declarat
 test("disabling a project directory preserves plugin sources", async () => {
 	const pluginFile = await write("plugin/en.admin.json", "{}");
 	await write("translations/en.admin.json", "{}");
-	const result = await prepareResources(
+	const result = await prepare(
 		{
 			directories: { translations: false },
 			plugins: [
@@ -81,13 +88,10 @@ test("disabling a project directory preserves plugin sources", async () => {
 test("replaces a default directory and rejects missing configured directories", async () => {
 	const custom = await write("custom/welcome.kiln", "custom");
 	await write("emails/default.kiln", "default");
-	const result = await prepareResources(
-		{ directories: { emails: "./custom" } },
-		root,
-	);
+	const result = await prepare({ directories: { emails: "./custom" } }, root);
 	expect(result.files.emails.map((file) => file.path)).toEqual([custom]);
 	await expect(
-		prepareResources({ directories: { emails: "./missing" } }, root),
+		prepare({ directories: { emails: "./missing" } }, root),
 	).rejects.toThrow("could not be read");
 });
 
@@ -96,7 +100,7 @@ test("preserves source precedence and nested names for data and public resources
 	await write("project/emails/account/welcome.kiln", "project source");
 	await write("emails/account/welcome.kiln", "project directory");
 	await write("assets/icons/logo.svg", "logo");
-	const result = await prepareResources(
+	const result = await prepare(
 		{
 			plugins: [
 				{
@@ -122,7 +126,7 @@ test("deduplicates linked sources and terminates symlink loops", async () => {
 	const file = await write("shared/welcome.kiln", "shared");
 	await symlink(path.join(root, "shared"), path.join(root, "emails"));
 	await symlink(path.join(root, "shared"), path.join(root, "shared/loop"));
-	const result = await prepareResources(
+	const result = await prepare(
 		{ sources: { emails: [pathToFileURL(file)] } },
 		root,
 	);
@@ -141,7 +145,7 @@ test("resolves exported package directories from the owning project and refuses 
 		"node_modules/@example/resources/dist/translations/en.admin.json",
 		"{}",
 	);
-	const result = await prepareResources(
+	const result = await prepare(
 		{ sources: { translations: ["@example/resources/translations"] } },
 		root,
 	);
@@ -165,10 +169,7 @@ test("rejects public outputs that overwrite Lucid assets or escape the output di
 		"brand/../mcp",
 	]) {
 		await expect(
-			prepareResources(
-				{ sources: { public: [{ input: "./assets", output }] } },
-				root,
-			),
+			prepare({ sources: { public: [{ input: "./assets", output }] } }, root),
 		).rejects.toThrow("invalid or reserved");
 	}
 });
@@ -176,7 +177,7 @@ test("rejects public outputs that overwrite Lucid assets or escape the output di
 test("keeps the _lucid public folder for plugins", async () => {
 	await write("assets/icon.svg", "icon");
 	await expect(
-		prepareResources(
+		prepare(
 			{
 				sources: {
 					public: [{ input: "./assets/icon.svg", output: "_plugins/icon.svg" }],
@@ -186,7 +187,7 @@ test("keeps the _lucid public folder for plugins", async () => {
 		),
 	).rejects.toThrow("invalid or reserved");
 
-	const result = await prepareResources(
+	const result = await prepare(
 		{
 			plugins: [
 				{
@@ -211,7 +212,7 @@ test("keeps the _lucid public folder for plugins", async () => {
 
 test("maps a single public file to its exact output filename", async () => {
 	await write("assets/icon.svg", "icon");
-	const result = await prepareResources(
+	const result = await prepare(
 		{
 			sources: {
 				public: [{ input: "./assets/icon.svg", output: "brand/logo.svg" }],
@@ -229,7 +230,7 @@ test("checks normalized destinations for mapped public files", async () => {
 		"brand/../admin/index.html",
 	]) {
 		await expect(
-			prepareResources(
+			prepare(
 				{ sources: { public: [{ input: "./assets/icon.svg", output }] } },
 				root,
 			),

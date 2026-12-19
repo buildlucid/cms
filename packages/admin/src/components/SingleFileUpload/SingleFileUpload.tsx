@@ -188,9 +188,8 @@ export const SingleFileUpload: Component<SingleFileUploadProps> = (props) => {
 				}}
 				onDrop={(e) => {
 					e.preventDefault();
-					if (e.dataTransfer?.files.length) {
-						selectFile(e.dataTransfer.files[0]);
-					}
+					const file = e.dataTransfer?.files[0];
+					if (file) selectFile(file);
 					setDragOver(false);
 				}}
 				onDragLeave={(e) => {

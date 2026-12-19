@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { afterAll, assert, beforeAll, expect, test } from "vitest";
 import { createTranslationStore } from "../../../libs/i18n/index.js";
 import { Permissions } from "../../../libs/permission/definitions.js";
+import type { Permission } from "../../../libs/permission/types.js";
 import { executeAgentTool } from "../../../libs/tools/execute-tool.js";
 import { agentTools } from "../../../libs/tools/lucid-tools.js";
 import type { AgentToolDefinition } from "../../../libs/tools/types.js";
@@ -150,7 +151,7 @@ const callAgent = (
 	userId: number,
 	tool: AgentToolDefinition,
 	input: unknown,
-	permissions: string[] = [Permissions.EmailsRead],
+	permissions: Permission[] = [Permissions.EmailsRead],
 ) => {
 	const runId = randomUUID();
 	return executeAgentTool({
@@ -178,6 +179,7 @@ const callAgent = (
 const findAs = async (userId: number, input: unknown) => {
 	const result = await callAgent(userId, agentTools.emails.find(), input);
 	assert(result.type === "success", JSON.stringify(result));
+	assert("output" in result.data);
 	return findOutputSchema.parse(result.data.output).data;
 };
 
@@ -214,6 +216,7 @@ test("finds emails newest first, by delivery status, and shows system emails to 
 			},
 		});
 		assert(result.type === "success", JSON.stringify(result));
+		assert("output" in result.data);
 		const { data, pagination } = findOutputSchema.parse(result.data.output);
 		return { ids: data.map((email) => email.id), count: pagination.count };
 	};
@@ -241,6 +244,7 @@ test("reads one email with redacted data and its latest delivery attempts, rende
 		emailId: failed,
 	});
 	assert(result.type === "success", JSON.stringify(result));
+	assert("output" in result.data);
 	const email = getOutputSchema.parse(result.data.output).data;
 
 	expect(email).toMatchObject({
@@ -277,6 +281,7 @@ test("resends a stored email after confirmation, but not one outside the resend 
 		Permissions.EmailsSend,
 	]);
 	assert(result.type === "success", JSON.stringify(result));
+	assert("output" in result.data);
 	expect(result.data.output).toMatchObject({
 		job: { jobId: expect.any(String) },
 	});

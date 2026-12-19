@@ -83,7 +83,7 @@ test("field schemas accept only compatible input and output types", () => {
 	type TextSchema = NonNullable<
 		NonNullable<FieldOptions<"text">["validation"]>["schema"]
 	>;
-	expectTypeOf(z.number().min(2)).toMatchTypeOf<NumberSchema>();
-	expectTypeOf(z.string()).not.toMatchTypeOf<NumberSchema>();
-	expectTypeOf(z.string().transform(Number)).not.toMatchTypeOf<TextSchema>();
+	expectTypeOf(z.number().min(2)).toExtend<NumberSchema>();
+	expectTypeOf(z.string()).not.toExtend<NumberSchema>();
+	expectTypeOf(z.string().transform(Number)).not.toExtend<TextSchema>();
 });

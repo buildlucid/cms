@@ -658,6 +658,7 @@ test("fetches current labels and media details while preserving pinned document 
 					documentId: document.id,
 					versionId,
 					fields: [{ key: "title", type: "text", value: title }],
+					previous: null,
 				})
 			).error,
 		).toBeUndefined();
@@ -899,6 +900,7 @@ const callReferenceTool = async (
 		mode: "chat",
 		checkpoint: {
 			version: 1,
+			mode: "chat",
 			confirmationMode: "automatic",
 			messages: [],
 			nudges: 0,

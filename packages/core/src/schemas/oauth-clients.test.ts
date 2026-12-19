@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { oauthClientSchemas } from "./oauth-clients";
+import { oauthClientSchemas } from "./oauth-clients.js";
 
 const client = {
 	name: "OAuth application",

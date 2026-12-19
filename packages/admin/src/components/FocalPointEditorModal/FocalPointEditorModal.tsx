@@ -244,7 +244,10 @@ const FocalPointEditorModal: Component<{
 						max={100}
 						step={1}
 						value={[Math.round(draft().x * 100)]}
-						onChange={([x]) => setDraft((point) => ({ ...point, x: x / 100 }))}
+						onChange={([x]) => {
+							if (x === undefined) return;
+							setDraft((point) => ({ ...point, x: x / 100 }));
+						}}
 					/>
 					<Slider
 						id="focal-point-y"
@@ -254,7 +257,10 @@ const FocalPointEditorModal: Component<{
 						max={100}
 						step={1}
 						value={[Math.round(draft().y * 100)]}
-						onChange={([y]) => setDraft((point) => ({ ...point, y: y / 100 }))}
+						onChange={([y]) => {
+							if (y === undefined) return;
+							setDraft((point) => ({ ...point, y: y / 100 }));
+						}}
 					/>
 				</div>
 			</Modal.Body>

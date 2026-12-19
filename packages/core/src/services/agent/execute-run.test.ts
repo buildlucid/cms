@@ -37,6 +37,7 @@ import { getJobDefinitionRuntime } from "../../libs/jobs/registry.js";
 import logger from "../../libs/logger/index.js";
 import { aiAccessFeatureSchema } from "../../libs/lucid-remote/schema/connection.js";
 import type { AnyNotificationDefinition } from "../../libs/notifications/types.js";
+import type { Permission } from "../../libs/permission/types.js";
 import {
 	AgentConversationsRepository,
 	AgentInputsRepository,
@@ -49,7 +50,10 @@ import {
 } from "../../libs/repositories/index.js";
 import defineAgentTool from "../../libs/tools/define-agent-tool.js";
 import { agentTools } from "../../libs/tools/lucid-tools.js";
-import type { AgentToolHandler } from "../../libs/tools/types.js";
+import type {
+	AgentToolHandler,
+	AgentToolResult,
+} from "../../libs/tools/types.js";
 import type { LucidHonoGeneric } from "../../types/hono.js";
 import type {
 	AgentConfirmationMode,
@@ -127,8 +131,8 @@ const testConfig = getTestConfig();
 let context: ServiceContext;
 let userId: number;
 let connectionId: number;
-let livePermissions: string[] = [];
-const writeHandler = vi.fn(async () => ({
+let livePermissions: Permission[] = [];
+const writeHandler = vi.fn(async (..._args: unknown[]) => ({
 	error: undefined,
 	data: { output: { done: true }, summary: "Completed the document action." },
 }));
@@ -157,7 +161,7 @@ const restrictedWriteTool = defineAgentTool({
 		return result.data;
 	},
 });
-const readHandler = vi.fn(async () => ({
+const readHandler = vi.fn(async (..._args: unknown[]) => ({
 	error: undefined,
 	data: { output: { done: true }, summary: "Completed the document action." },
 }));
@@ -174,11 +178,17 @@ const readTool = defineAgentTool({
 		return result.data;
 	},
 });
+type ParallelInput = { id: string; payload?: string };
+type ParallelOutcome =
+	| { error: undefined; data: AgentToolResult<ParallelInput> }
+	| {
+			error: ConstructorParameters<typeof LucidError>[0];
+			data: undefined;
+	  };
 const parallelHandler = vi.fn<
-	AgentToolHandler<
-		{ id: string; payload?: string },
-		{ id: string; payload?: string }
-	>
+	(
+		args: Parameters<AgentToolHandler<ParallelInput, ParallelInput>>[0],
+	) => Promise<ParallelOutcome>
 >(async ({ input }) => ({
 	error: undefined,
 	data: { output: input, summary: `Read result ${input.id}.` },
@@ -203,7 +213,7 @@ const parallelTool = defineAgentTool({
 		return result.data;
 	},
 });
-const prepareSelection = vi.fn(async () => ({
+const prepareSelection = vi.fn(async (..._args: unknown[]) => ({
 	error: undefined,
 	data: {
 		interaction: {
@@ -228,8 +238,8 @@ const selectionOptions = {
 		data: z.object({ ids: z.array(z.number()) }),
 		response: ({ data }: { data: { ids: number[] } }) =>
 			z.object({ id: z.number().refine((id) => data.ids.includes(id)) }),
-		prepare: async (args) => {
-			const result = await prepareSelection(args);
+		prepare: async (...args: unknown[]) => {
+			const result = await prepareSelection(...args);
 			if (result.error) throw new LucidError(result.error);
 			return result.data;
 		},
@@ -347,7 +357,7 @@ const skippableTool = defineAgentTool({
 		return result.data;
 	},
 });
-const screenHandler = vi.fn(async () => ({
+const screenHandler = vi.fn(async (..._args: unknown[]) => ({
 	error: undefined,
 	data: { output: { done: true }, summary: "Changed the open document." },
 }));
@@ -531,8 +541,9 @@ const prepare = async (props?: {
 			? {
 					routine: {
 						id: props.routineId,
-						name: "Routine",
+						label: "Routine",
 						instructions: props.text ?? "Hello",
+						trigger: "manual",
 					},
 				}
 			: { text: props?.text ?? "Hello" }),
@@ -3254,7 +3265,7 @@ describe("agent runner", () => {
 		vi.spyOn(
 			AgentMessagesRepository.prototype,
 			"selectRunVersion",
-		).mockImplementation(async function (runId) {
+		).mockImplementation(async function (this: AgentMessagesRepository, runId) {
 			const result = await read.call(this, runId);
 			if (++polls === 3) controller.abort();
 			return result;

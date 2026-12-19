@@ -15,11 +15,17 @@ const accessConfig = (collection: CollectionDefinition): AccessConfig => ({
 		enabled: false,
 		chatTitles: false,
 		altGeneration: false,
+		contentTranslation: false,
 		mediaGeneration: {
 			image: { enabled: false, models: {} },
 			audio: { enabled: false, models: {} },
 		},
 		customGeneration: false,
+		context: [],
+		memory: {
+			personal: { enabled: false, limit: 30 },
+			shared: { enabled: false, limit: 50 },
+		},
 		agents: [],
 	},
 	mcp: { enabled: false, tools: [], skills: [] },

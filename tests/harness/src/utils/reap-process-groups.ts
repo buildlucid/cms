@@ -14,7 +14,8 @@ process.on("message", (message) => {
 	}
 });
 
-process.once("disconnect", async () => {
-	await Promise.all([...groups].map((group) => endProcessGroup(group)));
-	process.exit(0);
+process.once("disconnect", () => {
+	void Promise.all([...groups].map((group) => endProcessGroup(group))).then(
+		() => process.exit(0),
+	);
 });

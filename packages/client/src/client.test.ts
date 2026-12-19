@@ -59,6 +59,7 @@ describe("@lucidcms/client", () => {
 						value: "/about",
 						operator: "starts-with",
 					},
+					// @ts-expect-error -- the page registry only declares some filters
 					section_title: "Hero, intro",
 					parent: null,
 					author: {
@@ -236,6 +237,7 @@ describe("@lucidcms/client", () => {
 			include: ["meta"],
 			sort: [
 				{ key: "updatedAt", direction: "asc" },
+				// @ts-expect-error -- the page registry only declares fields.page_title
 				{ key: "fields.pageTitle", direction: "desc" },
 			],
 			page: 1,
@@ -293,6 +295,7 @@ describe("@lucidcms/client", () => {
 
 		await client.documents.getMultiple({
 			collectionKey: "page",
+			// @ts-expect-error -- the page registry only declares the path field filter
 			filter: [{ fields: { title: "Home" } }, { id: [] }],
 		});
 

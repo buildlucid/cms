@@ -336,6 +336,7 @@ export const PreviewCanvas: Component<{
 	onSettled(() => {
 		if (!canvasRef) return;
 		const observer = new ResizeObserver(([entry]) => {
+			if (!entry) return;
 			setCanvasWidth(entry.contentRect.width);
 		});
 		observer.observe(canvasRef);

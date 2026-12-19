@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { afterAll, assert, beforeAll, expect, test } from "vitest";
 import { createTranslationStore } from "../../../libs/i18n/index.js";
 import { Permissions } from "../../../libs/permission/definitions.js";
+import type { Permission } from "../../../libs/permission/types.js";
 import { executeAgentTool } from "../../../libs/tools/execute-tool.js";
 import { agentTools } from "../../../libs/tools/lucid-tools.js";
 import createServiceContext from "../../../utils/services/create-service-context.js";
@@ -43,7 +44,7 @@ afterAll(() => fixture.destroy());
 
 const callAgent = (
 	input: unknown,
-	permissions: string[] = [Permissions.SettingsRead],
+	permissions: Permission[] = [Permissions.SettingsRead],
 ) => {
 	const runId = randomUUID();
 	return executeAgentTool({
@@ -78,6 +79,7 @@ test("reads only the parts asked for, totaling the chart over the given range", 
 		},
 	});
 	assert(result.type === "success", JSON.stringify(result));
+	assert("output" in result.data);
 	const usage = outputSchema.parse(result.data.output);
 	expect(usage.credits).toBeNull();
 	expect(usage.sessions).toEqual({

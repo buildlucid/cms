@@ -1,4 +1,4 @@
-import { Dynamic, type JSX } from "@solidjs/web";
+import { dynamic, type JSX } from "@solidjs/web";
 import type { IconTypes } from "solid-icons";
 import {
 	TbOutlineBolt,
@@ -80,11 +80,15 @@ export interface MaintenanceTileProps {
  */
 const MaintenanceTile: Component<MaintenanceTileProps> = (props) => {
 	// ----------------------------------------
+	// Memos
+	const Icon = dynamic(() => icons[props.icon]);
+
+	// ----------------------------------------
 	// Render
 	return (
 		<article class="flex flex-col min-w-0 rounded-lg border border-line bg-card p-4">
 			<RowIcon>
-				<Dynamic component={icons[props.icon]} class="size-4" />
+				<Icon class="size-4" />
 			</RowIcon>
 			<h4 class="mt-4 text-sm font-medium">{props.title}</h4>
 			<p class="mt-1 grow text-sm text-muted">{props.description}</p>

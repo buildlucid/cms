@@ -131,7 +131,7 @@ const customFieldSchema = z.object({
 		.object({
 			schema: z
 				.custom<StandardSchemaV1>(isStandardSchema, {
-					message:
+					error:
 						"Provide a Standard Schema, such as one from Zod, Valibot or ArkType",
 				})
 				.optional(),

@@ -1,4 +1,4 @@
-import { Dynamic, type JSX } from "@solidjs/web";
+import { dynamic, type JSX } from "@solidjs/web";
 import { createMemo, createUniqueId, Show } from "solid-js";
 import Checkbox from "@/components/Checkbox/Checkbox";
 import type { TableSelection } from "@/hooks/useTableSelection/useTableSelection";
@@ -23,17 +23,13 @@ const MediaGridHeader = <Item extends { id: number }>(props: {
 		() => props.items.filter(props.selection.isSelected).length,
 	);
 	const checked = () => count() === props.items.length;
+	const Heading = dynamic(() => props.heading ?? "h2");
 
 	// ----------------------------------------
 	// Render
 	return (
 		<div class="mb-3 flex min-h-7 items-center justify-between gap-3">
-			<Dynamic
-				component={props.heading ?? "h2"}
-				class="text-sm font-medium text-title"
-			>
-				{props.title}
-			</Dynamic>
+			<Heading class="text-sm font-medium text-title">{props.title}</Heading>
 			<Show when={props.items.length > 0}>
 				<Checkbox
 					id={id}

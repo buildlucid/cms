@@ -63,7 +63,7 @@ export const adminExtensionsPlugin = (options: {
 
 			registry = await generateRegistry(admin, async (reference, label) => {
 				const id = await resolve(reference, label);
-				const file = id.split("?", 1)[0];
+				const file = id.split("?", 1)[0] ?? id;
 
 				if (path.isAbsolute(file)) {
 					componentDirectories.add(normalizePath(path.dirname(file)));

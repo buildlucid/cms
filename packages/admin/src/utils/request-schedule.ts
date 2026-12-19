@@ -32,6 +32,10 @@ export const getScheduledAt = (params: {
 	const [hour, minute] = params.time.split(":").map(Number);
 	if (
 		!year ||
+		month === undefined ||
+		day === undefined ||
+		hour === undefined ||
+		minute === undefined ||
 		month < 1 ||
 		month > 12 ||
 		day < 1 ||

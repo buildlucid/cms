@@ -5,13 +5,14 @@ import defineAgent from "../agent/define-agent.js";
 import { copy } from "../i18n/copy.js";
 import { aiAccessFeatureSchema } from "../lucid-remote/schema/connection.js";
 import { getAgentPermission } from "../permission/agent-permissions.js";
+import type { Permission } from "../permission/types.js";
 import { agentTools } from "../tools/lucid-tools.js";
 import agentFormatter from "./agent.js";
 
 const testConfig = getTestConfig();
 afterAll(testConfig.destroy);
 
-const authUser = (permissions: string[]): LucidAuth => ({
+const authUser = (permissions: Permission[]): LucidAuth => ({
 	id: 1,
 	username: "editor",
 	email: "editor@test.local",
@@ -46,7 +47,7 @@ test("agent details expose suggestions to users, tools to managers and nothing t
 			agents: [agent],
 		},
 	};
-	const format = (permissions: string[]) =>
+	const format = (permissions: Permission[]) =>
 		agentFormatter.formatDefinitions({
 			config,
 			aiAccess: aiAccessFeatureSchema.options,

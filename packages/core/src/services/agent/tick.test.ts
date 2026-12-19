@@ -208,7 +208,7 @@ describe("the agent tick's next work", () => {
 			.values({
 				id: randomUUID(),
 				routine_id: routine.data.id,
-				event: "documents.afterUpsert",
+				event: "documents:updated",
 				subject_type: "document",
 				subject_id: 1,
 				subject_key: "page:1",
@@ -282,7 +282,7 @@ describe("the agent tick's check", () => {
 			.values({
 				id: randomUUID(),
 				routine_id: routine.data.id,
-				event: "documents.afterUpsert",
+				event: "documents:updated",
 				subject_type: "document",
 				subject_id: 1,
 				subject_key: "page:1",

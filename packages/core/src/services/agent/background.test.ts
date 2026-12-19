@@ -175,7 +175,7 @@ test("a title queue failure leaves the first message and provisional title intac
 	if (created.error) return;
 
 	const queue = vi.spyOn(jobQueue, "enqueueJob").mockResolvedValue({
-		error: { message: "Title queue unavailable" },
+		error: { message: copy.literal("Title queue unavailable") },
 		data: undefined,
 	});
 	try {

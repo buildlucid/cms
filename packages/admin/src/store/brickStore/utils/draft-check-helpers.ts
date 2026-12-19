@@ -35,13 +35,12 @@ const mergeNormalizedDraftCheckFields = (
 				field.key === normalizedField.key &&
 				(field.groupRef ?? null) === (normalizedField.groupRef ?? null),
 		);
+		const existingField = fields[existingIndex];
 
-		if (existingIndex === -1) {
+		if (!existingField) {
 			fields.push(normalizedField);
 			return;
 		}
-
-		const existingField = fields[existingIndex];
 
 		if (
 			existingField.type === "repeater" &&
@@ -56,12 +55,12 @@ const mergeNormalizedDraftCheckFields = (
 					(group) => group.ref === nextGroup.ref,
 				);
 
-				if (existingGroupIndex === -1) {
+				const existingGroup = mergedGroups[existingGroupIndex];
+
+				if (!existingGroup) {
 					mergedGroups.push(nextGroup);
 					return;
 				}
-
-				const existingGroup = mergedGroups[existingGroupIndex];
 				const mergedGroupFields = [...existingGroup.fields];
 
 				mergeNormalizedDraftCheckFields(mergedGroupFields, nextGroup.fields);

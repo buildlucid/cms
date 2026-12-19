@@ -485,7 +485,7 @@ test("the field tree leaves out validation schemas but keeps values shaped like 
 		fields: [
 			field.json("settings", {
 				default: { validation: { schema: "v2" } },
-				validation: { schema: z.json() },
+				validation: { schema: z.record(z.string(), z.unknown()) },
 			}),
 		],
 	});

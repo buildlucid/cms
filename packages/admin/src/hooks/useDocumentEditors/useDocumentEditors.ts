@@ -104,7 +104,11 @@ export const useDocumentEditors = (props: {
 		};
 		const beat = async () => {
 			await heartbeat();
-			if (!stopped) timer = setTimeout(beat, heartbeatMs);
+			if (!stopped) {
+				timer = setTimeout(() => {
+					void beat();
+				}, heartbeatMs);
+			}
 		};
 		const release = () => {
 			void api.documents.deleteEditorReq(current).catch(() => undefined);

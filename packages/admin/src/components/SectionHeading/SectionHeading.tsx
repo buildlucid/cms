@@ -1,4 +1,4 @@
-import { Dynamic, type JSX } from "@solidjs/web";
+import { dynamic, type JSX } from "@solidjs/web";
 import classnames from "classnames";
 import { type Component, Show } from "solid-js";
 
@@ -31,6 +31,10 @@ export interface SectionHeadingProps {
  */
 const SectionHeading: Component<SectionHeadingProps> = (props) => {
 	// ----------------------------------------
+	// Memos
+	const Heading = dynamic(() => `h${props.level ?? 2}`);
+
+	// ----------------------------------------
 	// Render
 	return (
 		<div
@@ -42,8 +46,7 @@ const SectionHeading: Component<SectionHeadingProps> = (props) => {
 			)}
 		>
 			<div class="flex min-w-0 flex-1 flex-col">
-				<Dynamic
-					component={`h${props.level ?? 2}`}
+				<Heading
 					class={
 						(props.level ?? 2) === 2
 							? "text-sm font-medium"
@@ -51,7 +54,7 @@ const SectionHeading: Component<SectionHeadingProps> = (props) => {
 					}
 				>
 					{props.title}
-				</Dynamic>
+				</Heading>
 				<Show when={props.description}>
 					<p class="mt-1 max-w-2xl text-sm text-muted">{props.description}</p>
 				</Show>

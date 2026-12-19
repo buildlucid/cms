@@ -152,7 +152,7 @@ test("groups requests into sessions and links chats only for their owner", async
 	await storeImage(undefined, "1");
 
 	const owned = await getSessions(context, {
-		query: {},
+		query: { page: 1, perPage: 20 },
 		viewerId: ownerId,
 	});
 	expect(owned.data?.count).toBe(3);
@@ -182,7 +182,11 @@ test("groups requests into sessions and links chats only for their owner", async
 	);
 
 	const found = await getSessions(context, {
-		query: { filter: { requestId: { value: imageRequestId, operator: "=" } } },
+		query: {
+			filter: { requestId: { value: imageRequestId, operator: "=" } },
+			page: 1,
+			perPage: 20,
+		},
 		viewerId: ownerId,
 	});
 	expect(found.data?.count).toBe(1);
@@ -200,7 +204,7 @@ test("groups requests into sessions and links chats only for their owner", async
 	const records = await getSessionRecords(context, {
 		type: "agent",
 		id: conversation.data.id,
-		query: {},
+		query: { page: 1, perPage: 20 },
 	});
 	expect(records.data?.count).toBe(2);
 	expect(records.data?.data).toEqual(

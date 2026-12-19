@@ -19,7 +19,7 @@ test("copies only explicitly public values from resolved config", () => {
 				serialNumbers: "remove",
 				dateTaken: "remove",
 				people: "keep",
-			},
+			} as const,
 			storageAdapters: [],
 		},
 		secret: "private-server-value",

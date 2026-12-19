@@ -1,4 +1,5 @@
 import { SqliteAdapter } from "@lucidcms/sqlite";
+import type { Kysely } from "kysely";
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
 import type {
 	DocumentEnvironmentStatusFilter,
@@ -10,6 +11,9 @@ import DocumentsRepository from "./documents.js";
 describe("related document repository filters", async () => {
 	const db = new SqliteAdapter({ database: ":memory:" });
 	const connection = await db.connect();
+	const rawClient = connection.client as unknown as Kysely<
+		Record<string, Record<string, unknown>>
+	>;
 	const database = createLucidDatabase({
 		client: connection.client,
 		adapter: db,
@@ -52,18 +56,18 @@ describe("related document repository filters", async () => {
 			.addColumn("_last_name", "text")
 			.execute();
 
-		await connection.client
+		await rawClient
 			.insertInto("lucid_document__articles")
 			.values([{ id: 1 }, { id: 2 }])
 			.execute();
-		await connection.client
+		await rawClient
 			.insertInto("lucid_document__articles__ver")
 			.values([
 				{ id: 101, document_id: 1 },
 				{ id: 102, document_id: 2 },
 			])
 			.execute();
-		await connection.client
+		await rawClient
 			.insertInto("lucid_document__articles__fld__rel__author")
 			.values([
 				{
@@ -86,7 +90,7 @@ describe("related document repository filters", async () => {
 				},
 			])
 			.execute();
-		await connection.client
+		await rawClient
 			.insertInto("lucid_document__people")
 			.values([
 				{ id: 10, is_deleted: 0 },
@@ -94,7 +98,7 @@ describe("related document repository filters", async () => {
 				{ id: 12, is_deleted: 0 },
 			])
 			.execute();
-		await connection.client
+		await rawClient
 			.insertInto("lucid_document__people__ver")
 			.values([
 				{ id: 201, document_id: 10, type: "latest" },
@@ -102,7 +106,7 @@ describe("related document repository filters", async () => {
 				{ id: 203, document_id: 12, type: "latest" },
 			])
 			.execute();
-		await connection.client
+		await rawClient
 			.insertInto("lucid_document__people__fld")
 			.values([
 				{
@@ -259,6 +263,9 @@ describe("related document repository filters", async () => {
 describe("document environment status filters", async () => {
 	const db = new SqliteAdapter({ database: ":memory:" });
 	const connection = await db.connect();
+	const rawClient = connection.client as unknown as Kysely<
+		Record<string, Record<string, unknown>>
+	>;
 	const database = createLucidDatabase({
 		client: connection.client,
 		adapter: db,
@@ -280,11 +287,11 @@ describe("document environment status filters", async () => {
 			.addColumn("content_id", "text", (column) => column.notNull())
 			.execute();
 
-		await connection.client
+		await rawClient
 			.insertInto(documentTable)
 			.values([{ id: 1 }, { id: 2 }, { id: 3 }])
 			.execute();
-		await connection.client
+		await rawClient
 			.insertInto(versionTable)
 			.values([
 				{ id: 101, document_id: 1, type: "latest", content_id: "one" },
@@ -366,6 +373,9 @@ describe("document environment status filters", async () => {
 describe("document environment status counts", async () => {
 	const db = new SqliteAdapter({ database: ":memory:" });
 	const connection = await db.connect();
+	const rawClient = connection.client as unknown as Kysely<
+		Record<string, Record<string, unknown>>
+	>;
 	const database = createLucidDatabase({
 		client: connection.client,
 		adapter: db,
@@ -389,7 +399,7 @@ describe("document environment status counts", async () => {
 			.addColumn("content_id", "text", (column) => column.notNull())
 			.execute();
 
-		await connection.client
+		await rawClient
 			.insertInto(documentTable)
 			.values([
 				{ id: 1, is_deleted: 0, create_request_id: null },
@@ -399,7 +409,7 @@ describe("document environment status counts", async () => {
 				{ id: 5, is_deleted: 0, create_request_id: 1 },
 			])
 			.execute();
-		await connection.client
+		await rawClient
 			.insertInto(versionTable)
 			.values([
 				{ id: 101, document_id: 1, type: "latest", content_id: "one" },

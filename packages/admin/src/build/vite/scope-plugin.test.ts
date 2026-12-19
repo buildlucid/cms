@@ -18,7 +18,7 @@ const compiler: Plugin = {
 test("only compiles included modules in the client environment", async () => {
 	const server = await createServer({
 		configFile: false,
-		envFile: false,
+		envDir: false,
 		logLevel: "silent",
 		plugins: [
 			modules,

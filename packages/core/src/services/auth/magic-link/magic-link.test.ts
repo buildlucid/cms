@@ -1,3 +1,4 @@
+import { sql } from "kysely";
 import { afterAll, beforeAll, beforeEach, expect, test, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
@@ -79,7 +80,7 @@ const sendAndRead = async (email: string) => {
 const ageMagicLinks = (userId: number) =>
 	context.db.kysely
 		.updateTable("lucid_user_tokens")
-		.set({ created_at: "2000-01-01 00:00:00" })
+		.set({ created_at: sql<never>`${"2000-01-01 00:00:00"}` })
 		.where("user_id", "=", userId)
 		.where("token_type", "=", constants.userTokens.magicLink)
 		.execute();
@@ -211,7 +212,10 @@ test("without password login, invitations are accepted without a password", asyn
 			...context,
 			config: {
 				...context.config,
-				auth: { ...context.config.auth, password: { enabled: false } },
+				auth: {
+					...context.config.auth,
+					password: { ...context.config.auth.password, enabled: false },
+				},
 			},
 		},
 		{ token: invitation.data.token },

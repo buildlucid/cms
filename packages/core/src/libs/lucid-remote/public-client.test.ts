@@ -8,7 +8,10 @@ afterEach(() => {
 
 describe("Lucid Remote public client", () => {
 	test("posts JSON without origin, authorization, retries, or response parsing", async () => {
-		const fetchMock = vi.fn(async () => new Response(null, { status: 202 }));
+		const fetchMock = vi.fn(
+			async (_url: string | URL | Request, _init?: RequestInit) =>
+				new Response(null, { status: 202 }),
+		);
 		vi.stubGlobal("fetch", fetchMock);
 		const client = getLucidRemotePublicClient({
 			[LUCID_REMOTE_API_OVERRIDE_ENV]: "http://127.0.0.1:43111",

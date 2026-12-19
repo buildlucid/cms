@@ -104,7 +104,7 @@ const resultSchema = z.object({
 	result: z.object({
 		isError: z.boolean().optional(),
 		structuredContent: z.record(z.string(), z.unknown()).optional(),
-		content: z.array(z.object({ type: z.string() }).passthrough()),
+		content: z.array(z.object({ type: z.string() }).loose()),
 	}),
 });
 
@@ -195,7 +195,7 @@ test("MCP advertises usable schemas for the enabled read-only tools", async () =
 				tools: z.array(
 					z.object({
 						name: z.string(),
-						inputSchema: z.object({ type: z.literal("object") }).passthrough(),
+						inputSchema: z.object({ type: z.literal("object") }).loose(),
 						annotations: z.object({ readOnlyHint: z.literal(true) }),
 					}),
 				),
@@ -366,6 +366,7 @@ test("agent content tools share the read services but enforce collection permiss
 			superAdmin: false,
 			permissions: [getCollectionPermission(pages.key, "read")],
 		},
+		actor: { type: "user" as const, userId: 1 },
 		signal: AbortSignal.timeout(5000),
 		operationId: "test:read",
 		run: {

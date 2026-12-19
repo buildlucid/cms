@@ -51,14 +51,14 @@ test("the more specific match wins tied overrides, then the last registration", 
 	expect(findSlotConflicts(entries)).toEqual([]);
 	expect(findSlotConflicts(slots)).toEqual([]);
 	const tied = [
-		{ ...entries[1], key: "one" },
-		{ ...entries[1], key: "two" },
+		{ ...entries[1]!, key: "one" },
+		{ ...entries[1]!, key: "two" },
 	] satisfies AdminSlot[];
 	expect(resolveSlots(tied, { field: "slug" })[0]?.key).toBe("two");
 	expect(findSlotConflicts(tied)).toEqual([
 		{ previous: "one", winner: "two", group: "field.cell" },
 	]);
-	const broadOverride = [entries[0], { ...entries[1], order: -1 }];
+	const broadOverride = [entries[0]!, { ...entries[1]!, order: -1 }];
 	expect(
 		resolveSlots(broadOverride, { collection: "page", field: "slug" })[0]?.key,
 	).toBe("first");

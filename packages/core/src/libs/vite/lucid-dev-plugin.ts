@@ -81,7 +81,7 @@ const lucidDevPlugin = (
 				});
 			});
 
-			server.middlewares.use(async (request, response, next) => {
+			server.middlewares.use((request, response, next) => {
 				if (
 					request.method === "POST" &&
 					request.url?.startsWith(constants.tasks.path) &&
@@ -89,18 +89,20 @@ const lucidDevPlugin = (
 				) {
 					return next();
 				}
-				if (await ready) return next();
+				void ready.then((migrated) => {
+					if (migrated) return next();
 
-				response.statusCode = 503;
-				response.setHeader("Content-Type", "text/plain; charset=utf-8");
-				response.end(
-					"Lucid's migrations did not complete. Check the terminal, then save a file to retry.",
-				);
+					response.statusCode = 503;
+					response.setHeader("Content-Type", "text/plain; charset=utf-8");
+					response.end(
+						"Lucid's migrations did not complete. Check the terminal, then save a file to retry.",
+					);
+				});
 			});
 
 			let listening: Promise<ViteDevServer | void> | undefined;
 
-			httpServer.once("listening", async () => {
+			const migrateOnListen = async () => {
 				startLoggerBuffering();
 				await listening;
 				if (startup.signal.aborted) return;
@@ -128,6 +130,9 @@ const lucidDevPlugin = (
 					}
 					resolve(props.deployedDatabase && !signal.aborted);
 				}
+			};
+			httpServer.once("listening", () => {
+				void migrateOnListen();
 			});
 
 			return () => {

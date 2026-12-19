@@ -44,12 +44,23 @@ const createRoleWith = async (permissions: Permission[]) => {
 	roleCount += 1;
 	const role = await context.db.kysely
 		.insertInto("lucid_roles")
-		.values({ name: `Role ${roleCount}` })
+		.values({
+			name: `Role ${roleCount}`,
+			description: null,
+			key: null,
+			locked: 0,
+		})
 		.returning("id")
 		.executeTakeFirstOrThrow();
 	await context.db.kysely
 		.insertInto("lucid_role_permissions")
-		.values(permissions.map((permission) => ({ role_id: role.id, permission })))
+		.values(
+			permissions.map((permission) => ({
+				role_id: role.id,
+				permission,
+				core: 0,
+			})),
+		)
 		.execute();
 	return role.id;
 };

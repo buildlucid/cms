@@ -79,7 +79,7 @@ describe("builder ownership", () => {
 		expect(collection.getData.publishing.environments[0]?.requires).toEqual([
 			"review",
 		]);
-		collection.config.bricks?.fixed?.[0].insertFields([
+		collection.config.bricks?.fixed?.[0]?.insertFields([
 			field.text("original_only"),
 		]);
 		collection.config.publishing?.environments?.[0]?.requires?.push(

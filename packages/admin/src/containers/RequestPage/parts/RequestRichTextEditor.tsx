@@ -54,7 +54,7 @@ export const RequestRichTextEditor: Component<{
 	// ----------------------------------------
 	// Functions
 	const searchMentions = async (query: string) => {
-		const users = await queryClient.fetchQuery({
+		const users = await queryClient.query({
 			queryKey: [
 				...queryKeys.requests.mentionableUsers(),
 				props.request.id,

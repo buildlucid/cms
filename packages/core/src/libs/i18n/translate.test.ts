@@ -161,8 +161,14 @@ test("global translate reads the running project's translations once set, in Eng
 		createTranslationStore({
 			defaultLocale: "fr",
 			bundles: {
-				en: { server: { "plugin.tests.failed": "Failed with {{status}}" } },
-				fr: { server: { "plugin.tests.failed": "Échec {{status}}" } },
+				en: {
+					admin: {},
+					server: { "plugin.tests.failed": "Failed with {{status}}" },
+				},
+				fr: {
+					admin: {},
+					server: { "plugin.tests.failed": "Échec {{status}}" },
+				},
 			},
 		}),
 	);

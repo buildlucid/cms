@@ -87,7 +87,7 @@ describe("field scopes", () => {
 
 		expect(title?.value).toBe("Hello");
 		store.set((state) => {
-			state.bricks[0].fields[0].translations = { en: "Edited" };
+			state.bricks[0]!.fields[0]!.translations = { en: "Edited" };
 		});
 		flush();
 		expect(title?.value).toBe("Edited");

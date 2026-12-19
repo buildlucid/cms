@@ -8,7 +8,7 @@ export const redirectPathSchema = z
 	.trim()
 	.startsWith("/")
 	.refine((path) => !path.startsWith("//"), {
-		message: "Expected a path on this site, not a full address.",
+		error: "Expected a path on this site, not a full address.",
 	});
 
 const redirectResponseSchema = z

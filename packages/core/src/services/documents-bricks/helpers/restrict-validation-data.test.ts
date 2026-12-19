@@ -1,4 +1,5 @@
 import { describe, expect, test } from "vitest";
+import type { RichTextValidationData } from "../../../libs/collection/custom-fields/fields/rich-text/types.js";
 import defineCollection from "../../../libs/collection/define-collection.js";
 import field from "../../../libs/collection/definitions/fields/field.js";
 import getContentAccess from "../../../libs/collection/field-access/get-content-access.js";
@@ -6,6 +7,7 @@ import { Permissions } from "../../../libs/permission/definitions.js";
 import type { LucidUser } from "../../../types/hono.js";
 import type { ServiceContext } from "../../../utils/services/types.js";
 import { recursiveFieldValidate } from "../checks/check-validate-bricks-fields.js";
+import type { ValidationData } from "./fetch-validation-data.js";
 import restrictValidationData from "./restrict-validation-data.js";
 
 const collection = defineCollection({
@@ -34,7 +36,7 @@ const validationData = {
 	],
 	email: [{ id: 4, type: "external" }],
 	user: [{ id: 5 }],
-};
+} as ValidationData;
 
 const editor = (permissions: string[]): LucidUser => ({
 	id: 1,
@@ -92,7 +94,16 @@ describe("restrictValidationData", () => {
 	test("rich text links need the same read access, including targets it could keep while missing", async () => {
 		const richText = {
 			documents: [{ id: 2, collection_key: "settings" }],
-			media: [{ id: 3, created_by: 2 }],
+			media: [
+				{
+					id: 3,
+					created_by: 2,
+					file_extension: "png",
+					width: null,
+					height: null,
+					type: "image",
+				},
+			],
 			users: [],
 			collections: {},
 			embeddedBricks: {},
@@ -100,7 +111,7 @@ describe("restrictValidationData", () => {
 			retainedReferences: {
 				media: new Map([["lucid_media", new Set([9])]]),
 			},
-		};
+		} satisfies RichTextValidationData;
 
 		const result = await restrictValidationData(context, {
 			validationData: { "rich-text": richText },

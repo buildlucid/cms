@@ -5,10 +5,11 @@ import createToolkit from "../../../libs/toolkit/create-toolkit.js";
 import createServiceContext from "../../../utils/services/create-service-context.js";
 import type { ServiceContext } from "../../../utils/services/types.js";
 import getTestConfig from "../../../utils/test-helpers/get-test-config.js";
+import type permanentlyDeleteMedia from "../helpers/permanently-delete-media.js";
 import { hardDeleteSingleMediaJob } from "./hard-delete-single.js";
 
 const mocks = vi.hoisted(() => ({
-	permanentlyDeleteMedia: vi.fn(async () => ({
+	permanentlyDeleteMedia: vi.fn<typeof permanentlyDeleteMedia>(async () => ({
 		error: undefined,
 		data: undefined,
 	})),
@@ -49,7 +50,7 @@ const insertMedia = async (binnedAt: Date | null) => {
 			storage_adapter_key: "test",
 			public: false,
 			is_deleted: binnedAt !== null,
-			deleted_at: binnedAt?.toISOString() ?? null,
+			deleted_at: binnedAt?.toISOString(),
 		})
 		.returning("id")
 		.executeTakeFirstOrThrow();

@@ -88,7 +88,9 @@ const placeCaret = (
 			range = document.createRange();
 			range.setStart(position.offsetNode, position.offset);
 		}
+		// oxlint-disable-next-line typescript/no-deprecated -- browsers without caretPositionFromPoint only offer the older caretRangeFromPoint
 	} else if (point && typeof document.caretRangeFromPoint === "function") {
+		// oxlint-disable-next-line typescript/no-deprecated -- browsers without caretPositionFromPoint only offer the older caretRangeFromPoint
 		const caret = document.caretRangeFromPoint(point.x, point.y);
 		if (caret && element.contains(caret.startContainer)) range = caret;
 	}
@@ -201,6 +203,7 @@ export const createInlineEditing = (options: InlineEditingOptions) => {
 			const onPaste = (event: ClipboardEvent) => {
 				event.preventDefault();
 				const text = event.clipboardData?.getData("text/plain") ?? "";
+				// oxlint-disable-next-line typescript/no-deprecated -- execCommand is the only way to insert pasted text while keeping the browser's undo history
 				document.execCommand(
 					"insertText",
 					false,

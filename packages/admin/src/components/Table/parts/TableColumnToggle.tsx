@@ -1,4 +1,4 @@
-import { Dynamic, type JSX } from "@solidjs/web";
+import { dynamic, type JSX } from "@solidjs/web";
 import { TbOutlineColumns3 } from "solid-icons/tb";
 import { type Component, For, Show } from "solid-js";
 import Menu from "@/components/Menu/Menu";
@@ -50,26 +50,28 @@ const TableColumnToggle: Component<TableColumnToggleProps> = (props) => {
 						)}
 					</Show>
 					<For keyed={false} each={hasColumns() ? props.columns : []}>
-						{(column) => (
-							<Menu.CheckboxItem
-								icon={
-									column().icon && (
-										<Dynamic
-											component={column().icon}
-											size={15}
-											class="shrink-0 text-icon"
-											aria-hidden="true"
-										/>
-									)
-								}
-								disabled={props.onlyVisible === column().index}
-								checked={column().include}
-								onChange={() => props.onToggle(column().index)}
-								textValue={column().label}
-							>
-								{column().label}
-							</Menu.CheckboxItem>
-						)}
+						{(column) => {
+							const Icon = dynamic(() => column().icon);
+							return (
+								<Menu.CheckboxItem
+									icon={
+										column().icon && (
+											<Icon
+												size={15}
+												class="shrink-0 text-icon"
+												aria-hidden="true"
+											/>
+										)
+									}
+									disabled={props.onlyVisible === column().index}
+									checked={column().include}
+									onChange={() => props.onToggle(column().index)}
+									textValue={column().label}
+								>
+									{column().label}
+								</Menu.CheckboxItem>
+							);
+						}}
 					</For>
 				</Menu.Content>
 			</Menu.Root>

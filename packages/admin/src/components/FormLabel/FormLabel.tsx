@@ -1,4 +1,4 @@
-import { Dynamic, type JSX } from "@solidjs/web";
+import { dynamic, type JSX } from "@solidjs/web";
 import classnames from "classnames";
 import { type Component, children, Show } from "solid-js";
 import { FieldLabelMarkers } from "@/components/FieldLabelMarkers/FieldLabelMarkers";
@@ -37,6 +37,7 @@ export const FormLabel: Component<LabelProps> = (props) => {
 		const value = label();
 		return typeof value === "string" ? value : undefined;
 	};
+	const Label = dynamic(() => (props.group ? "span" : "label"));
 
 	// ----------------------------------
 	// Render
@@ -67,8 +68,7 @@ export const FormLabel: Component<LabelProps> = (props) => {
 							/>
 						</Show>
 						{props.startSlot}
-						<Dynamic
-							component={props.group ? "span" : "label"}
+						<Label
 							id={props.group ? `${props.id}-label` : undefined}
 							for={props.group ? undefined : props.id}
 							class={classnames("min-w-0 transition-colors wrap-anywhere", {
@@ -84,7 +84,7 @@ export const FormLabel: Component<LabelProps> = (props) => {
 							<Show when={props.group && props.required}>
 								<span class="sr-only"> {T()("fields.required")}</span>
 							</Show>
-						</Dynamic>
+						</Label>
 					</Show>
 				</div>
 				<Show when={rightSlot() || props.description || props.tooltip}>

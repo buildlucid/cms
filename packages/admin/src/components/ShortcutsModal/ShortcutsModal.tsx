@@ -1,4 +1,4 @@
-import { createHotkey, formatForDisplay } from "@tanstack/solid-hotkeys";
+import { createFormatForDisplay, createHotkey } from "@tanstack/solid-hotkeys";
 import { type Component, createSignal, For } from "solid-js";
 import Kbd from "@/components/Kbd/Kbd";
 import Modal from "@/components/Modal/Modal";
@@ -22,6 +22,10 @@ export const openShortcutsModal = () => setOpen(true);
 
 /** Lists every keyboard shortcut by group, opened with `?` from anywhere in the admin. */
 const ShortcutsModal: Component = () => {
+	// ----------------------------------------
+	// State & Hooks
+	const formatForDisplay = createFormatForDisplay();
+
 	// ----------------------------------------
 	// Functions
 	const groupShortcuts = (group: ShortcutGroup) =>

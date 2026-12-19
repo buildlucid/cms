@@ -51,10 +51,10 @@ export const inputSchema = z
 			clearableKeys.some((key) => input[key] !== undefined) ||
 			input.fileName !== undefined ||
 			(input.clear?.length ?? 0) > 0,
-		{ message: "Include at least one change." },
+		{ error: "Include at least one change." },
 	)
 	.refine((input) => !input.clear?.some((key) => input[key] !== undefined), {
-		message: "Don't set and clear the same field.",
+		error: "Don't set and clear the same field.",
 	});
 
 export const outputSchema = z.object({

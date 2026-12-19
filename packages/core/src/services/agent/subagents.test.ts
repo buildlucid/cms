@@ -740,7 +740,7 @@ test("sub-agent chats stay out of chat lists and open for whoever can open their
 
 	const listed = await getConversations(context, {
 		userId,
-		query: { perPage: 100 },
+		query: { page: 1, perPage: 100 },
 	});
 	const ids = listed.data?.data.map((conversation) => conversation.id);
 	expect(ids).toContain(parent.conversationId);

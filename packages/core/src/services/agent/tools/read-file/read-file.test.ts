@@ -9,6 +9,7 @@ import {
 	vi,
 } from "vitest";
 import defineAgent from "../../../../libs/agent/define-agent.js";
+import type { AgentDefinition } from "../../../../libs/agent/types.js";
 import { createTranslationStore } from "../../../../libs/i18n/index.js";
 import { aiAccessFeatureSchema } from "../../../../libs/lucid-remote/schema/connection.js";
 import { Permissions } from "../../../../libs/permission/definitions.js";
@@ -133,7 +134,7 @@ const mockFile = (bytes: Uint8Array | ReadableStream<Uint8Array>) => {
 		error: undefined,
 		data: {
 			body,
-			contentLength: null,
+			contentLength: undefined,
 			contentType: "text/plain",
 			fileName: "notes.txt",
 		},
@@ -167,6 +168,7 @@ test.each([
 		mockFile(new TextEncoder().encode(text));
 		const result = await read(mediaId, execution);
 		assert(result.type === "success", JSON.stringify(result));
+		assert("output" in result.data);
 		expect(outputSchema.parse(result.data.output)).toMatchObject({
 			mediaId,
 			mimeType,
@@ -189,6 +191,7 @@ test("extracts HTML structure, links, alt text and table rows without scripts, s
 	);
 	const result = await read(mediaId, execution);
 	assert(result.type === "success", JSON.stringify(result));
+	assert("output" in result.data);
 	const output = outputSchema.parse(result.data.output);
 	expect(output.contentType).toBe("extracted-text");
 	expect(output.passages[0]?.text).toContain("Policy & terms");
@@ -313,6 +316,7 @@ test("reads UTF-16 text marked with a byte order mark", async () => {
 	mockFile(new Uint8Array([0xff, 0xfe, 65, 0, 44, 0, 66, 0]));
 	const result = await read(mediaId, execution);
 	assert(result.type === "success", JSON.stringify(result));
+	assert("output" in result.data);
 	expect(outputSchema.parse(result.data.output).passages[0]?.text).toBe("A,B");
 });
 
@@ -346,7 +350,7 @@ test("cancellation closes a pending storage stream", async () => {
 });
 
 test("advertises a default file reader and allows opting out", () => {
-	const setup = (definition: typeof agent) =>
+	const setup = (definition: AgentDefinition) =>
 		resolveRunSetup(context, {
 			agent: definition,
 			aiAccess: aiAccessFeatureSchema.options,

@@ -7,7 +7,11 @@ import planCollectionMigrations from "../../../libs/collection/plan-collection-m
 import { createTranslationStore } from "../../../libs/i18n/index.js";
 import { getCollectionPermission } from "../../../libs/permission/collection-permissions.js";
 import { Permissions } from "../../../libs/permission/definitions.js";
-import { ExternalScopes } from "../../../libs/permission/external-scopes.js";
+import {
+	type ExternalScope,
+	ExternalScopes,
+} from "../../../libs/permission/external-scopes.js";
+import type { Permission } from "../../../libs/permission/types.js";
 import createToolkit from "../../../libs/toolkit/create-toolkit.js";
 import {
 	executeAgentTool,
@@ -103,7 +107,7 @@ const insertUser = async (
 		invitation_accepted?: boolean;
 		is_deleted?: boolean;
 	},
-	permissions: string[] = [],
+	permissions: Permission[] = [],
 ) => {
 	const user = await context.db.kysely
 		.insertInto("lucid_users")
@@ -145,7 +149,7 @@ const callAgent = (
 	input: unknown,
 	options: {
 		tool?: AgentToolDefinition;
-		permissions?: string[];
+		permissions?: Permission[];
 	} = {},
 ) => {
 	const runId = randomUUID();
@@ -178,6 +182,7 @@ const findAs = async (
 ) => {
 	const result = await callAgent(userId, input, options);
 	assert(result.type === "success", JSON.stringify(result));
+	assert("output" in result.data);
 	return outputSchema.parse(result.data.output).data;
 };
 
@@ -320,7 +325,7 @@ test("canReview lists people who can approve a request in reach, leaving out its
 test("MCP finds people with users:list and needs requests:read for canReview", async () => {
 	const requestId = await createRequest();
 	const call = (
-		scopes: string[],
+		scopes: ExternalScope[],
 		input: unknown,
 		principal: { type: "user"; userId: number } | { type: "system" } = {
 			type: "user",
@@ -362,6 +367,7 @@ test("MCP finds people with users:list and needs requests:read for canReview", a
 		{ type: "system" },
 	);
 	assert(asSystem.type === "success", JSON.stringify(asSystem));
+	assert("output" in asSystem.data);
 	expect(asSystem.data.output).toMatchObject({ data: [{ id: grace }] });
 	expect(asSystem.data.output).not.toHaveProperty("data.0.status");
 	expect(await call([ExternalScopes.UsersList], canReview)).toMatchObject({

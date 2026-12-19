@@ -270,6 +270,14 @@ const ImageCropEditorModal: Component<{
 
 		await cropperImage.$ready();
 		const [a, b, c, d] = cropperImage.$getTransform();
+		if (
+			a === undefined ||
+			b === undefined ||
+			c === undefined ||
+			d === undefined
+		) {
+			return undefined;
+		}
 		const displayScale = Math.sqrt(Math.abs(a * d - b * c));
 		if (!Number.isFinite(displayScale) || displayScale <= 0) return undefined;
 
@@ -605,7 +613,10 @@ const ImageCropEditorModal: Component<{
 							max={180}
 							step={1}
 							disabled={!isReady()}
-							onChange={([degrees]) => setRotation(degrees)}
+							onChange={([degrees]) => {
+								if (degrees === undefined) return;
+								setRotation(degrees);
+							}}
 						/>
 						<Slider
 							id="image-crop-skew-x"
@@ -616,7 +627,10 @@ const ImageCropEditorModal: Component<{
 							min={-SKEW_LIMIT_DEGREES}
 							max={SKEW_LIMIT_DEGREES}
 							disabled={!isReady()}
-							onChange={([degrees]) => setSkew("x", degrees)}
+							onChange={([degrees]) => {
+								if (degrees === undefined) return;
+								setSkew("x", degrees);
+							}}
 						/>
 						<Slider
 							id="image-crop-skew-y"
@@ -627,7 +641,10 @@ const ImageCropEditorModal: Component<{
 							min={-SKEW_LIMIT_DEGREES}
 							max={SKEW_LIMIT_DEGREES}
 							disabled={!isReady()}
-							onChange={([degrees]) => setSkew("y", degrees)}
+							onChange={([degrees]) => {
+								if (degrees === undefined) return;
+								setSkew("y", degrees);
+							}}
 						/>
 					</div>
 				</div>

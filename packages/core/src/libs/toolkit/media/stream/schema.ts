@@ -8,7 +8,7 @@ export const inputSchema = z.object({
 			end: z.number().int().nonnegative().optional(),
 		})
 		.refine((range) => range.end === undefined || range.end >= range.start, {
-			message: "Range end must be greater than or equal to its start.",
+			error: "Range end must be greater than or equal to its start.",
 			path: ["end"],
 		})
 		.optional(),

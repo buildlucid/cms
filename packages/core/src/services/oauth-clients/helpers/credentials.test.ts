@@ -1,13 +1,13 @@
 import { describe, expect, test } from "vitest";
-import testingConstants from "../../../constants/testing-constants";
-import type { ServiceContext } from "../../../utils/services/types";
+import testingConstants from "../../../constants/testing-constants.js";
+import type { ServiceContext } from "../../../utils/services/types.js";
 import {
 	createOAuthClientId,
 	createOAuthClientSecret,
 	oauthClientIdPrefix,
 	oauthClientSecretPrefix,
 	verifyOAuthClientSecret,
-} from "./credentials";
+} from "./credentials.js";
 
 const contextWith = (encryption: string) =>
 	({ config: { secrets: { encryption } } }) as unknown as ServiceContext;

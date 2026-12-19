@@ -1,4 +1,4 @@
-import { Dynamic, type JSX } from "@solidjs/web";
+import { dynamic, type JSX } from "@solidjs/web";
 import classnames from "classnames";
 import { type Component, Show } from "solid-js";
 
@@ -38,10 +38,13 @@ export interface HomeCardItemProps {
  */
 const HomeCardItem: Component<HomeCardItemProps> = (props) => {
 	// ----------------------------------------
+	// Memos
+	const Item = dynamic(() => (props.href ? "a" : "button"));
+
+	// ----------------------------------------
 	// Render
 	return (
-		<Dynamic
-			component={props.href ? "a" : "button"}
+		<Item
 			data-home-card-item
 			href={props.href}
 			type={props.href ? undefined : "button"}
@@ -73,7 +76,7 @@ const HomeCardItem: Component<HomeCardItemProps> = (props) => {
 					</span>
 				)}
 			</Show>
-		</Dynamic>
+		</Item>
 	);
 };
 

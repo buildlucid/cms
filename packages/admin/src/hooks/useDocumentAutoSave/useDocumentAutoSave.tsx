@@ -157,7 +157,7 @@ export function useDocumentAutoSave(props: {
 		);
 	};
 
-	const rawDebouncedDraftSync = debounce(async () => {
+	const syncDraft = async () => {
 		clearDebounceProgress();
 
 		const collectionKey = props.collection()?.key;
@@ -200,6 +200,9 @@ export function useDocumentAutoSave(props: {
 				},
 			});
 		}
+	};
+	const rawDebouncedDraftSync = debounce(() => {
+		void syncDraft();
 	}, AUTO_SAVE_DEBOUNCE_MS);
 
 	const debouncedAutoSave = Object.assign(

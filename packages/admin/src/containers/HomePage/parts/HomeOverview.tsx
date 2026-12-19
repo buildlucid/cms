@@ -1,4 +1,4 @@
-import { Dynamic } from "@solidjs/web";
+import { dynamic } from "@solidjs/web";
 import type { HomeWidgetPreference } from "@types";
 import classnames from "classnames";
 import {
@@ -95,9 +95,12 @@ const HomeOverview: Component<{
 		change((widgets) => {
 			const from = widgets.findIndex((widget) => widget.key === key);
 			const to = widgets.findIndex((widget) => widget.key === targetKey);
-			if (from === -1 || to === -1) return widgets;
+			const fromWidget = widgets[from];
+			const toWidget = widgets[to];
+			if (!fromWidget || !toWidget) return widgets;
 			const next = [...widgets];
-			[next[from], next[to]] = [next[to], next[from]];
+			next[from] = toWidget;
+			next[to] = fromWidget;
 			return next;
 		});
 	};
@@ -186,57 +189,57 @@ const HomeOverview: Component<{
 							<For each={shownKeys()}>
 								{(key) => (
 									<Show when={items().get(key)}>
-										{(item) => (
-											<div
-												data-dragkey={dragKey}
-												data-dragref={key}
-												class={classnames(
-													"@container/widget flex min-w-0 flex-col gap-1.5",
-													spans[item().size],
-													{
-														"select-none cursor-grab active:cursor-grabbing":
-															props.editing,
-														"opacity-50": dragDrop.getDragging()?.ref === key,
-													},
-												)}
-												onPointerDown={(event) =>
-													props.editing &&
-													dragDrop.onPointerDown(event, {
-														ref: key,
-														key: dragKey,
-													})
-												}
-											>
-												<Show when={props.editing}>
-													<HomeWidgetControls
-														reorder={dragDrop.getReorderProps(key)}
-														label={item().widget.label()}
-														size={item().size}
-														sizes={item().widget.sizes}
-														dropTarget={
-															dragDrop.getDraggingTarget()?.ref === key &&
-															dragDrop.getDragging()?.ref !== key
-														}
-														onResize={(size) => update(key, { size })}
-														onHide={() => {
-															update(key, { hidden: true });
-															widgetMenu?.focus({ preventScroll: true });
-														}}
-													/>
-												</Show>
+										{(item) => {
+											const Widget = dynamic(() => item().widget.component);
+											return (
 												<div
-													class={classnames("@container grow", {
-														"pointer-events-none opacity-70": props.editing,
-													})}
-													inert={props.editing}
+													data-dragkey={dragKey}
+													data-dragref={key}
+													class={classnames(
+														"@container/widget flex min-w-0 flex-col gap-1.5",
+														spans[item().size],
+														{
+															"select-none cursor-grab active:cursor-grabbing":
+																props.editing,
+															"opacity-50": dragDrop.getDragging()?.ref === key,
+														},
+													)}
+													onPointerDown={(event) =>
+														props.editing &&
+														dragDrop.onPointerDown(event, {
+															ref: key,
+															key: dragKey,
+														})
+													}
 												>
-													<Dynamic
-														component={item().widget.component}
-														size={item().size}
-													/>
+													<Show when={props.editing}>
+														<HomeWidgetControls
+															reorder={dragDrop.getReorderProps(key)}
+															label={item().widget.label()}
+															size={item().size}
+															sizes={item().widget.sizes}
+															dropTarget={
+																dragDrop.getDraggingTarget()?.ref === key &&
+																dragDrop.getDragging()?.ref !== key
+															}
+															onResize={(size) => update(key, { size })}
+															onHide={() => {
+																update(key, { hidden: true });
+																widgetMenu?.focus({ preventScroll: true });
+															}}
+														/>
+													</Show>
+													<div
+														class={classnames("@container grow", {
+															"pointer-events-none opacity-70": props.editing,
+														})}
+														inert={props.editing}
+													>
+														<Widget size={item().size} />
+													</div>
 												</div>
-											</div>
-										)}
+											);
+										}}
 									</Show>
 								)}
 							</For>

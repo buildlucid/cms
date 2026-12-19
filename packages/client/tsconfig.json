@@ -20,12 +20,5 @@
 		"rootDir": "./src",
 		"outDir": "./dist"
 	},
-	"exclude": [
-		"./coverage",
-		"./dist",
-		"./node_modules",
-		"./smoke",
-		"./.turbo",
-		"**/*.test.ts"
-	]
+	"exclude": ["./coverage", "./dist", "./node_modules", "./smoke", "./.turbo"]
 }

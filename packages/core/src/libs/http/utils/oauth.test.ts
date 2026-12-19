@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { parseOAuthClientCredentials, uniqueOAuthParameters } from "./oauth";
+import { parseOAuthClientCredentials, uniqueOAuthParameters } from "./oauth.js";
 
 describe("OAuth HTTP utilities", () => {
 	test("accepts a public client ID from the request body", () => {

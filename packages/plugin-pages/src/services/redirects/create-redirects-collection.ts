@@ -13,10 +13,10 @@ const sourcePathSchema = z
 	.trim()
 	.min(1, "Enter the old website path.")
 	.refine((value) => value.startsWith("/"), {
-		message: "The old website path must begin with a slash.",
+		error: "The old website path must begin with a slash.",
 	})
 	.refine((value) => !value.includes("?") && !value.includes("#"), {
-		message: "Enter the path only, without a query string.",
+		error: "Enter the path only, without a query string.",
 	});
 
 const targetUrlSchema = z

@@ -1,4 +1,4 @@
-import { formatForDisplay } from "@tanstack/solid-hotkeys";
+import { createFormatForDisplay } from "@tanstack/solid-hotkeys";
 import {
 	TbOutlineArrowsDiagonal,
 	TbOutlineDots,
@@ -27,6 +27,10 @@ const AgentPanelActions: Component<{
 	onPin?: () => void;
 	onClose: () => void;
 }> = (props) => {
+	// ----------------------------------------
+	// State & Hooks
+	const formatForDisplay = createFormatForDisplay();
+
 	// ----------------------------------------
 	// Queries
 	const recent = api.agent.useGetConversations({

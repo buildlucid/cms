@@ -21,10 +21,10 @@ vi.mock(
 
 describe("getDocumentLabels", () => {
 	const tables = {
-		document: "lucid_document_pages",
-		version: "lucid_document_versions_pages",
-		documentFields: "lucid_document_fields_pages",
-	} as CollectionTableNames;
+		document: "lucid_document__pages",
+		version: "lucid_document__pages__ver",
+		documentFields: "lucid_document__pages__fld",
+	} satisfies CollectionTableNames;
 
 	beforeEach(() => {
 		vi.clearAllMocks();

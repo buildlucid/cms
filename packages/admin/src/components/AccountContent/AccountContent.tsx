@@ -628,7 +628,9 @@ export const AccountContent: Component = () => {
 				}}
 				emailChange={{
 					isLoading: cancelEmailChange.action.isPending,
-					onCancel: () => cancelEmailChange.action.mutate({}),
+					onCancel: () => {
+						cancelEmailChange.action.mutate({});
+					},
 				}}
 			/>
 			<Show when={passwordAuthEnabled() && userHasPassword()}>

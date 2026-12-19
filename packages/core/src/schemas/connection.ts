@@ -57,7 +57,7 @@ export const controllerSchemas = {
 					error: z.string().optional(),
 					error_description: z.string().optional(),
 				})
-				.passthrough(),
+				.loose(),
 			formatted: undefined,
 		},
 		params: undefined,

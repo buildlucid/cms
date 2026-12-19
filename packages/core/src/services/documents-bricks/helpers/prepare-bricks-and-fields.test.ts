@@ -89,7 +89,7 @@ describe("testing prepareBricksAndFields", () => {
 		});
 
 		expect(preparedFields).toHaveLength(1);
-		expect(preparedFields?.[0].key).toBe("simpleHeading");
+		expect(preparedFields?.[0]?.key).toBe("simpleHeading");
 		expect(
 			preparedFields?.find((f) => f.key === "nonExistentField"),
 		).toBeUndefined();
@@ -300,7 +300,6 @@ describe("testing prepareBricksAndFields", () => {
 		const result = analyzeEmbeddedBrickGraph({
 			fields: [
 				{
-					key: "body",
 					type: "rich-text",
 					value: richText("card-a").value,
 				},

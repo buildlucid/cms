@@ -1,4 +1,4 @@
-import { Dynamic, type JSX } from "@solidjs/web";
+import { dynamic, type JSX } from "@solidjs/web";
 import {
 	type Component,
 	createContext,
@@ -59,7 +59,10 @@ export const lazyPage = <Props extends object>(
 		// Render
 		return (
 			<Show when={loaded()} fallback={fallback?.()}>
-				{(component) => <Dynamic component={component()} {...props} />}
+				{(component) => {
+					const Page = dynamic(() => component());
+					return <Page {...props} />;
+				}}
 			</Show>
 		);
 	};

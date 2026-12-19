@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { normalizeEmailRecipients } from "./recipients";
+import { normalizeEmailRecipients } from "./recipients.js";
 
 describe("normalizeEmailRecipients", () => {
 	test("accepts one recipient or a list, as bare or named addresses", () => {

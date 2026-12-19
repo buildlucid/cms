@@ -133,7 +133,7 @@ class RangeCustomField extends CustomField<"range"> {
 			.refine(
 				(values) => values.length === 0 || values.length === expectedLength,
 				{
-					message: `Expected ${expectedLength} range value${expectedLength === 1 ? "" : "s"}`,
+					error: `Expected ${expectedLength} range value${expectedLength === 1 ? "" : "s"}`,
 				},
 			)
 			.refine(
@@ -143,7 +143,7 @@ class RangeCustomField extends CustomField<"range"> {
 						return Math.abs(steps - Math.round(steps)) < 1e-9;
 					}),
 				{
-					message: `Range values must align to a step of ${this.config.step}`,
+					error: `Range values must align to a step of ${this.config.step}`,
 				},
 			);
 

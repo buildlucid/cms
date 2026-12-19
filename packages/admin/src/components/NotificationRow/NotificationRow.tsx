@@ -1,4 +1,4 @@
-import { Dynamic } from "@solidjs/web";
+import { dynamic } from "@solidjs/web";
 import type { Notification } from "@types";
 import classnames from "classnames";
 import {
@@ -44,6 +44,7 @@ const NotificationRow: Component<NotificationRowProps> = (props) => {
 			? T()("notifications.mark.read")
 			: T()("notifications.mark.unread"),
 	);
+	const Trigger = dynamic(() => (props.notification.href ? "a" : "button"));
 
 	// ----------------------------------------
 	// Functions
@@ -59,8 +60,7 @@ const NotificationRow: Component<NotificationRowProps> = (props) => {
 			class="@container/notification group relative flex flex-wrap items-center"
 			data-notification-row
 		>
-			<Dynamic
-				component={props.notification.href ? "a" : "button"}
+			<Trigger
 				href={props.notification.href ?? undefined}
 				target={external() ? "_blank" : undefined}
 				rel={external() ? "noopener noreferrer" : undefined}
@@ -107,7 +107,7 @@ const NotificationRow: Component<NotificationRowProps> = (props) => {
 						</span>
 					</Show>
 				</span>
-			</Dynamic>
+			</Trigger>
 			<div
 				class={classnames(
 					"ms-auto flex shrink-0 items-center gap-0.5 pointer-coarse:@max-xs/notification:pe-1 pointer-fine:absolute pointer-fine:end-2 pointer-fine:top-1/2 pointer-fine:-translate-y-1/2 pointer-fine:rounded-md pointer-fine:p-0.5 pointer-fine:shadow-raised pointer-fine:opacity-0 pointer-fine:transition-opacity pointer-fine:group-hover:opacity-100 pointer-fine:focus-within:opacity-100",

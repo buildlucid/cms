@@ -28,7 +28,7 @@ export const agentBuilderFocusSchema = z
 		}),
 	})
 	.refine((focus) => focus.brick !== undefined || focus.field !== undefined, {
-		message: "Give a brick or field",
+		error: "Give a brick or field",
 	}) satisfies z.ZodType<AgentBuilderFocus>;
 
 /** A document's content as the builder holds it. */

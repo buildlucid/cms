@@ -1,4 +1,5 @@
 import { describe, expect, test } from "vitest";
+import type { FieldTypes } from "../custom-fields/types.js";
 import defineBrick from "../define-brick.js";
 import defineCollection from "../define-collection.js";
 import field from "../definitions/fields/field.js";
@@ -20,7 +21,11 @@ const collection = defineCollection({
 		field.richText("notes", { permissions: hidden }),
 		field.checkbox("promoted", { permissions: hidden }),
 		field.text("code", {
-			ui: { condition: { all: [{ field: "promoted", value: true }] } },
+			ui: {
+				condition: {
+					all: [{ field: "promoted", operator: "equals", value: true }],
+				},
+			},
 		}),
 	],
 });
@@ -29,6 +34,8 @@ const access = getContentAccess(collection, {
 	permissions: [],
 });
 
+type ContentNode = { key: string; type: FieldTypes; value?: unknown };
+
 const embedding = (ref: string) => ({
 	type: "doc",
 	content: [{ type: "lucidEmbeddedBrick", attrs: { ref } }],
@@ -36,11 +43,12 @@ const embedding = (ref: string) => ({
 
 describe("embedded bricks under hidden rich text", () => {
 	test("are left out of document responses", () => {
+		const fields: ContentNode[] = [
+			{ key: "body", type: "rich-text", value: embedding("shown") },
+			{ key: "notes", type: "rich-text", value: embedding("private") },
+		];
 		const filtered = filterReadableContent(access, {
-			fields: [
-				{ key: "body", type: "rich-text", value: embedding("shown") },
-				{ key: "notes", type: "rich-text", value: embedding("private") },
-			],
+			fields,
 			bricks: ["shown", "private"].map((ref) => ({
 				ref,
 				key: "quote",

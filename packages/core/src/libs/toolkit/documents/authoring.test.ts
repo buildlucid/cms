@@ -700,14 +700,15 @@ describe("document authoring toolkit", () => {
 		assert(original.data);
 		const [hero] = original.data.data.bricks.builder;
 		const links = original.data.data.fields.links;
-		assert(hero && Array.isArray(links) && isPlainObject(links[0]));
+		const [firstLink] = Array.isArray(links) ? links : [];
+		assert(hero && isPlainObject(firstLink));
 
 		const updated = await toolkit.documents.updateSingle({
 			...target,
 			actor,
 			data: {
 				fields: {
-					links: [{ ref: String(links[0].ref), fields: { label: "Changed" } }],
+					links: [{ ref: String(firstLink.ref), fields: { label: "Changed" } }],
 				},
 				bricks: {
 					builder: [
@@ -725,8 +726,11 @@ describe("document authoring toolkit", () => {
 		assert(after.data);
 		expect(after.data.data.fields.links).toEqual([
 			{
-				ref: links[0].ref,
-				fields: { label: "Changed", children: links[0].fields.children },
+				ref: firstLink.ref,
+				fields: {
+					label: "Changed",
+					children: (firstLink.fields as Record<string, unknown>).children,
+				},
 			},
 		]);
 		expect(after.data.data.bricks.builder).toEqual([

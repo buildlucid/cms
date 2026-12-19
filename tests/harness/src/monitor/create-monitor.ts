@@ -114,7 +114,9 @@ const createMonitor = (options: {
 			})
 			.catch(() => undefined);
 	}, POLL_MS);
-	const statusTimer = setInterval(writeStatus, STATUS_MS);
+	const statusTimer = setInterval(() => {
+		void writeStatus();
+	}, STATUS_MS);
 	pollTimer.unref();
 	statusTimer.unref();
 	void writeStatus();

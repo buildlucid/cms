@@ -1,4 +1,4 @@
-import { Dynamic } from "@solidjs/web";
+import { dynamic } from "@solidjs/web";
 import classNames from "classnames";
 import { TbOutlineDots, TbOutlineDotsVertical } from "solid-icons/tb";
 import { type Component, createMemo, For, Match, Show, Switch } from "solid-js";
@@ -111,6 +111,9 @@ const ActionMenu: Component<ActionMenuProps> = (props) => {
 	// Memos
 	const visibleActions = createMemo(() => getVisibleActions(props.actions));
 	const size = createMemo(() => props.size ?? "xs");
+	const Icon = dynamic(() =>
+		props.orientation === "vertical" ? TbOutlineDotsVertical : TbOutlineDots,
+	);
 
 	// ----------------------------------------
 	// Functions
@@ -150,15 +153,7 @@ const ActionMenu: Component<ActionMenuProps> = (props) => {
 					<span class="sr-only">
 						{props["aria-label"] ?? T()("common.actions.options.show")}
 					</span>
-					<Dynamic
-						component={
-							props.orientation === "vertical"
-								? TbOutlineDotsVertical
-								: TbOutlineDots
-						}
-						size={size() === "xs" ? 14 : 16}
-						class="pointer-events-none"
-					/>
+					<Icon size={size() === "xs" ? 14 : 16} class="pointer-events-none" />
 				</Menu.Trigger>
 				<Menu.Content>
 					<ActionList actions={visibleActions()} onSelect={handleSelect} />

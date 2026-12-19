@@ -8,7 +8,9 @@ const params = { token: "token", action: "lucid_login" };
 const options = { siteKey: "site", projectId: "project", apiKey: "api-key" };
 
 const respond = (body: Record<string, unknown>, status = 200) => {
-	const fetch = vi.fn(async () => Response.json(body, { status }));
+	const fetch = vi.fn<typeof globalThis.fetch>(async () =>
+		Response.json(body, { status }),
+	);
 	vi.stubGlobal("fetch", fetch);
 	return fetch;
 };

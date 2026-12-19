@@ -85,16 +85,17 @@ export const startCommand = async (
 
 	const exit = new Promise<number>((resolve, reject) => {
 		child.once("error", reject);
-		child.once("close", async (code) => {
-			await end();
-			if (group) {
-				tellReaper({ type: "remove", group });
-			}
-			if (log) {
-				log.end(() => resolve(code ?? 1));
-			} else {
-				resolve(code ?? 1);
-			}
+		child.once("close", (code) => {
+			end().then(() => {
+				if (group) {
+					tellReaper({ type: "remove", group });
+				}
+				if (log) {
+					log.end(() => resolve(code ?? 1));
+				} else {
+					resolve(code ?? 1);
+				}
+			}, reject);
 		});
 	});
 

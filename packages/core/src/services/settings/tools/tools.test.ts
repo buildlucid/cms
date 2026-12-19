@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { afterAll, assert, beforeAll, expect, test } from "vitest";
 import { createTranslationStore } from "../../../libs/i18n/index.js";
 import { Permissions } from "../../../libs/permission/definitions.js";
+import type { Permission } from "../../../libs/permission/types.js";
 import { executeAgentTool } from "../../../libs/tools/execute-tool.js";
 import { agentTools } from "../../../libs/tools/lucid-tools.js";
 import createServiceContext from "../../../utils/services/create-service-context.js";
@@ -63,7 +64,7 @@ afterAll(() => fixture.destroy());
 
 const callAgent = (
 	input: unknown,
-	permissions: string[] = [Permissions.SettingsRead],
+	permissions: Permission[] = [Permissions.SettingsRead],
 ) => {
 	const runId = randomUUID();
 	return executeAgentTool({
@@ -91,6 +92,7 @@ const callAgent = (
 test("reads every section by default and only the sections asked for", async () => {
 	const everything = await callAgent({});
 	assert(everything.type === "success", JSON.stringify(everything));
+	assert("output" in everything.data);
 	const settings = outputSchema.parse(everything.data.output).data;
 	expect(Object.keys(settings).toSorted()).toEqual([
 		"agents",
@@ -114,7 +116,10 @@ test("reads every section by default and only the sections asked for", async () 
 
 	const email = await callAgent({ include: ["email"] });
 	assert(email.type === "success", JSON.stringify(email));
-	expect(Object.keys(email.data.output.data)).toEqual(["email"]);
+	assert("output" in email.data);
+	expect(Object.keys(outputSchema.parse(email.data.output).data)).toEqual([
+		"email",
+	]);
 
 	expect(await callAgent({}, [])).toMatchObject({ type: "forbidden" });
 });

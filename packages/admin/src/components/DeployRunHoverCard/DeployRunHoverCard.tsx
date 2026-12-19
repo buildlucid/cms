@@ -1,5 +1,5 @@
 import { HoverCard } from "@kobalte/core/hover-card";
-import { Dynamic, type JSX } from "@solidjs/web";
+import { dynamic, type JSX } from "@solidjs/web";
 import type { DeployRun, DeployRunSource } from "@types";
 import type { IconTypes } from "solid-icons";
 import {
@@ -45,6 +45,7 @@ const DeployRunHoverCard: Component<{
 	const duration = createMemo(() =>
 		formatDuration(getDeployRunDuration(props.run)),
 	);
+	const SourceIcon = dynamic(() => sourceIcons[props.run.source]);
 
 	// ----------------------------------------
 	// Render
@@ -66,10 +67,7 @@ const DeployRunHoverCard: Component<{
 										bordered: true,
 									})}
 								>
-									<Dynamic
-										component={sourceIcons[props.run.source]}
-										class="h-3/5 w-3/5"
-									/>
+									<SourceIcon class="h-3/5 w-3/5" />
 								</span>
 							}
 						>

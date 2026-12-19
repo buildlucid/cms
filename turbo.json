@@ -31,6 +31,15 @@
 			"dependsOn": ["^build"],
 			"cache": false
 		},
+		"@lucidcms/core#typecheck": {
+			"dependsOn": [
+				"^build",
+				"@lucidcms/sqlite#build",
+				"@lucidcms/postgres#build",
+				"@lucidcms/node#build"
+			],
+			"cache": false
+		},
 		"check": {},
 		"dev": {
 			"cache": false,

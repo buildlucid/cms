@@ -11,7 +11,9 @@ test("respells type arrays and empty schemas without touching data or property n
 		refs: z.array(z.unknown()),
 	});
 
-	expect(toPortableJsonSchema(z.toJSONSchema(schema))).toEqual({
+	expect(
+		toPortableJsonSchema(z.toJSONSchema(schema) as Record<string, unknown>),
+	).toEqual({
 		$schema: "https://json-schema.org/draft/2020-12/schema",
 		type: "object",
 		properties: {

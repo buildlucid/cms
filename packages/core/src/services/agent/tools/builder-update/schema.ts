@@ -12,7 +12,7 @@ export const inputSchema = z
 		}),
 	})
 	.refine((input) => input.fields !== undefined || input.bricks?.length, {
-		message: "Give fields or bricks to change",
+		error: "Give fields or bricks to change",
 	});
 
 export const outputSchema = z.object({

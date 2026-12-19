@@ -221,9 +221,11 @@ export const parseSearchIntoState = (
 
 		const match = param.match(FILTER_PARAM_REGEX);
 		if (!match) continue;
-		const codec = schema.filters?.[match[1]];
+		const filterKey = match[1];
+		if (filterKey === undefined) continue;
+		const codec = schema.filters?.[filterKey];
 		if (!codec) continue;
-		state.filters[match[1]] = createFilterState(
+		state.filters[filterKey] = createFilterState(
 			codec.normalize(codec.parse(raw)),
 			match[2] ?? codec.defaultOperator,
 			match[2] !== undefined,
@@ -406,7 +408,7 @@ export const statesEqual = (
 	for (const key of aFilterKeys) {
 		const left = a.filters[key];
 		const right = b.filters[key];
-		if (!right) return false;
+		if (!left || !right) return false;
 		if (left.operator !== right.operator) return false;
 		if (left.operatorExplicit !== right.operatorExplicit) return false;
 		if (!filterValuesEqual(left.value, right.value)) return false;

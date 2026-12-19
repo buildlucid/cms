@@ -1,4 +1,4 @@
-import { Dynamic } from "@solidjs/web";
+import { dynamic } from "@solidjs/web";
 import type { Agent, AgentScreen } from "@types";
 import type { IconTypes } from "solid-icons";
 import {
@@ -58,13 +58,13 @@ const AgentScreenBadge: Component<{
 				: "agent.screen.hint.document",
 		);
 	});
+	const Icon = dynamic(() => icons[props.screen.type]);
 
 	// ----------------------------------------
 	// Render
 	return (
 		<HelpTip variant={props.variant} label={label()} copy={hint()}>
-			<Dynamic
-				component={icons[props.screen.type]}
+			<Icon
 				size={props.variant === "pill" ? 12 : 14}
 				class="shrink-0"
 				aria-hidden="true"

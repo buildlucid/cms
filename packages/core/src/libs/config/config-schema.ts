@@ -62,7 +62,7 @@ import deriveSecrets from "./derive-secrets.js";
 const HttpExtensionRegisterSchema = z.custom<HttpExtensionRegister>(
 	(data) => typeof data === "function",
 	{
-		message: "Expected an HTTP extension register function",
+		error: "Expected an HTTP extension register function",
 	},
 );
 
@@ -82,7 +82,7 @@ const MediaDeliveryAdapterSchema = z.custom<
 	(data) =>
 		typeof data === "function" || (typeof data === "object" && data !== null),
 	{
-		message: "Expected a MediaDeliveryAdapter function",
+		error: "Expected a MediaDeliveryAdapter function",
 	},
 );
 
@@ -92,42 +92,41 @@ const QueueAdapterSchema = z.custom<
 	(data) =>
 		typeof data === "function" || (typeof data === "object" && data !== null),
 	{
-		message: "Expected a queue adapter factory or instance",
+		error: "Expected a queue adapter factory or instance",
 	},
 );
 
 const JobDefinitionSchema = z.custom<AnyJobDefinition>(isJobDefinition, {
-	message: "Expected a job definition created with defineJob",
+	error: "Expected a job definition created with defineJob",
 });
 
 const TransferDefinitionSchema = z.custom<TransferDefinition>(
 	isTransferDefinition,
 	{
-		message: "Expected a transfer definition created with defineTransfer",
+		error: "Expected a transfer definition created with defineTransfer",
 	},
 );
 
 const NotificationDefinitionSchema = z.custom<AnyNotificationDefinition>(
 	isNotificationDefinition,
 	{
-		message:
-			"Expected a notification definition created with defineNotification",
+		error: "Expected a notification definition created with defineNotification",
 	},
 );
 
 const McpToolDefinitionSchema = z.custom<McpToolDefinition>(
 	(value) => isToolDefinition(value) && value.kind === "mcp",
 	{
-		message: "Expected a tool created with defineTool that has an `mcp` block",
+		error: "Expected a tool created with defineTool that has an `mcp` block",
 	},
 );
 
 const SkillDefinitionSchema = z.custom<SkillDefinition>(isSkillDefinition, {
-	message: "Expected a skill definition created with defineSkill",
+	error: "Expected a skill definition created with defineSkill",
 });
 
 const AgentDefinitionSchema = z.custom<AgentDefinition>(isAgentDefinition, {
-	message: "Expected an agent definition created with defineAgent",
+	error: "Expected an agent definition created with defineAgent",
 });
 
 const AiModelConfigSchema = z
@@ -140,7 +139,7 @@ const AiModelConfigSchema = z
 			!models.default ||
 			!models.available ||
 			models.available.includes(models.default),
-		{ message: "The default model must be one of the available models." },
+		{ error: "The default model must be one of the available models." },
 	);
 
 const enabledShorthand = (value: unknown) =>
@@ -203,7 +202,7 @@ const AiConfigSchema = z.strictObject({
 		.refine(
 			(entries) =>
 				new Set(entries.map((entry) => entry.key)).size === entries.length,
-			{ message: "AI context keys must be unique." },
+			{ error: "AI context keys must be unique." },
 		),
 	memory: z
 		.preprocess(
@@ -241,7 +240,7 @@ const KvAdapterSchema = z.custom<
 	(data) =>
 		typeof data === "function" || (typeof data === "object" && data !== null),
 	{
-		message: "Expected a KvAdapter function",
+		error: "Expected a KvAdapter function",
 	},
 );
 
@@ -249,7 +248,7 @@ const MediaStorageAdapterSchema = z.custom<MediaStorageAdapterConfig>(
 	(data) =>
 		typeof data === "function" || (typeof data === "object" && data !== null),
 	{
-		message: "Expected a MediaStorageAdapter function",
+		error: "Expected a MediaStorageAdapter function",
 	},
 );
 
@@ -270,7 +269,7 @@ const CdnAdapterSchema = z.custom<
 	(data) =>
 		typeof data === "function" || (typeof data === "object" && data !== null),
 	{
-		message: "Expected a CdnAdapter function",
+		error: "Expected a CdnAdapter function",
 	},
 );
 
@@ -280,7 +279,7 @@ const EmailAdapterSchema = z.custom<
 	(data) =>
 		typeof data === "function" || (typeof data === "object" && data !== null),
 	{
-		message: "Expected an EmailAdapter function",
+		error: "Expected an EmailAdapter function",
 	},
 );
 
@@ -290,7 +289,7 @@ const CaptchaAdapterSchema = z.custom<
 	(data) =>
 		typeof data === "function" || (typeof data === "object" && data !== null),
 	{
-		message: "Expected a CaptchaAdapter function",
+		error: "Expected a CaptchaAdapter function",
 	},
 );
 
@@ -429,7 +428,7 @@ const ConfigSchema: z.ZodType<ResolvedLucidConfig> = z.strictObject({
 				enabled: z.boolean(),
 				schema: z
 					.custom<StandardSchemaV1<unknown, string>>(isStandardSchema, {
-						message:
+						error:
 							"Provide a Standard Schema, such as one from Zod, Valibot or ArkType",
 					})
 					.default(defaultPasswordSchema),
@@ -572,12 +571,12 @@ const ConfigSchema: z.ZodType<ResolvedLucidConfig> = z.strictObject({
 	jobs: z.array(JobDefinitionSchema),
 	deploys: z.array(
 		z.custom<DeployDefinition>(isDeployDefinition, {
-			message: "Expected a deploy created with defineDeploy",
+			error: "Expected a deploy created with defineDeploy",
 		}),
 	),
 	redirects: z.array(
 		z.custom<RedirectResolver>((value) => typeof value === "function", {
-			message: "Expected a redirect resolver function",
+			error: "Expected a redirect resolver function",
 		}),
 	),
 	notifications: z.array(NotificationDefinitionSchema),
@@ -588,7 +587,7 @@ const ConfigSchema: z.ZodType<ResolvedLucidConfig> = z.strictObject({
 		.optional(),
 	collections: z.array(
 		z.custom<CollectionDefinition>(isCollectionDefinition, {
-			message: "Expected a collection created with CollectionDefinition",
+			error: "Expected a collection created with CollectionDefinition",
 		}),
 	),
 	admin: adminConfigSchema,

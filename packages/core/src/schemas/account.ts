@@ -84,7 +84,7 @@ export const controllerSchemas = {
 				}),
 			})
 			.refine((data) => data.password === data.passwordConfirmation, {
-				message: translate("server:core.input.ensure.passwords.match"),
+				error: translate("server:core.input.ensure.passwords.match"),
 				path: ["passwordConfirmation"],
 			}),
 		query: {
@@ -505,7 +505,7 @@ export const controllerSchemas = {
 			.refine(
 				(data) => (data.key === undefined) === (data.fileName === undefined),
 				{
-					message: translate(
+					error: translate(
 						"server:core.profile.picture.file.name.key.required",
 					),
 					path: ["fileName"],

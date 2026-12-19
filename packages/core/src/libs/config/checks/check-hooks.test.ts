@@ -20,12 +20,12 @@ const hooks = [
 	defineHook({
 		service: "media",
 		event: "afterCreate",
-		handler: async () => ({ error: undefined, data: undefined }),
+		handler: async () => {},
 	}),
 	defineHook({
 		service: "checkTest",
 		event: "afterSync",
-		handler: async () => ({ error: undefined, data: undefined }),
+		handler: async () => {},
 	}),
 ];
 

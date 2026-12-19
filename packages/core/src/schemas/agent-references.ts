@@ -35,7 +35,7 @@ const agentDocumentFocusSchema = z
 	})
 	.strict()
 	.refine((focus) => focus.brick !== undefined || focus.path.length > 0, {
-		message: "Give a brick or field",
+		error: "Give a brick or field",
 	}) satisfies z.ZodType<AgentDocumentFocus>;
 
 const documentReferenceInputSchema = agentResourceSchema.options[1].extend({

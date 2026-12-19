@@ -1,4 +1,6 @@
 import { expect, test } from "vitest";
+import type z from "zod";
+import type { ResolvedLucidConfig } from "../../types/config.js";
 import { agentRoutines } from "../agent/agent-routines.js";
 import defineAgent from "../agent/define-agent.js";
 import defineRoutine from "../agent/define-routine.js";
@@ -10,6 +12,10 @@ import type { ResolvedAdminCopy } from "../i18n/types.js";
 import { agentTools } from "../tools/lucid-tools.js";
 import checkAgentDefinitions from "./checks/check-agent-definitions.js";
 import ConfigSchema from "./config-schema.js";
+
+const configSchema = ConfigSchema as unknown as z.ZodObject<{
+	[Key in keyof ResolvedLucidConfig]: z.ZodType<ResolvedLucidConfig[Key]>;
+}>;
 
 const routine = defineRoutine({
 	key: "weekly-audit",
@@ -26,13 +32,13 @@ const agent = defineAgent({
 });
 const check = (agents: AgentDefinition[]) => () =>
 	checkAgentDefinitions(
-		ConfigSchema.pick({ ai: true }).parse({
+		configSchema.pick({ ai: true }).parse({
 			ai: { agents },
 		}),
 	);
 
 test("MCP stays off until it is configured, and agents default to Lucid's", () => {
-	const config = ConfigSchema.pick({ ai: true, mcp: true });
+	const config = configSchema.pick({ ai: true, mcp: true });
 	expect(config.parse({})).toMatchObject({
 		ai: { agents: [lucidAgent] },
 		mcp: { enabled: false, tools: [], skills: [] },
@@ -48,7 +54,7 @@ test("MCP stays off until it is configured, and agents default to Lucid's", () =
 });
 
 test("media generation takes a boolean for every type, or settings per type", () => {
-	const schema = ConfigSchema.pick({ ai: true });
+	const schema = configSchema.pick({ ai: true });
 	const media = (mediaGeneration: unknown) =>
 		schema.parse({ ai: { mediaGeneration } }).ai.mediaGeneration;
 
@@ -76,7 +82,7 @@ test("only enabled agents are used, and only while their feature is on", () => {
 	});
 	const resolve = (agentsEnabled = true, enabled = true) =>
 		getAgents(
-			ConfigSchema.pick({ ai: true }).parse({
+			configSchema.pick({ ai: true }).parse({
 				ai: {
 					enabled,
 					agents: agentsEnabled ? [agent, off] : false,
@@ -143,7 +149,7 @@ test("suggestions normalize admin copy and reject empty messages", () => {
 				...suggested,
 				suggestions: [
 					{
-						...suggested.suggestions[0],
+						...suggested.suggestions[0]!,
 						message: copy.literal(" "),
 					},
 				],

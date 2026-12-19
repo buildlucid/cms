@@ -1,4 +1,4 @@
-import { Dynamic } from "@solidjs/web";
+import { dynamic } from "@solidjs/web";
 import type { AgentConfirmationMode } from "@types";
 import {
 	TbOutlineShieldHalf,
@@ -35,6 +35,11 @@ const AgentConfirmationPicker: Component<{
 	// ----------------------------------------
 	// State
 	const descriptionId = createUniqueId();
+
+	// ----------------------------------------
+	// Memos
+	const Icon = dynamic(() => icons[props.value]);
+
 	// ----------------------------------------
 	// Render
 	return (
@@ -50,7 +55,7 @@ const AgentConfirmationPicker: Component<{
 					>
 						<ComposerTriggerLabel
 							collapse
-							icon={<Dynamic component={icons[props.value]} size={16} />}
+							icon={<Icon size={16} />}
 							label={T()(`agent.confirmation.mode.${props.value}`)}
 						/>
 					</Menu.Trigger>

@@ -103,7 +103,11 @@ test("collection responses leave out what the reader can't see, and conditions t
 		fields: [
 			field.checkbox("promoted", { permissions: { read: true } }),
 			field.text("code", {
-				ui: { condition: { all: [{ field: "promoted", value: true }] } },
+				ui: {
+					condition: {
+						all: [{ field: "promoted", operator: "equals", value: true }],
+					},
+				},
 			}),
 		],
 	});

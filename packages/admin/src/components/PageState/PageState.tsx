@@ -1,4 +1,4 @@
-import { Dynamic, type JSX } from "@solidjs/web";
+import { dynamic, type JSX } from "@solidjs/web";
 import classnames from "classnames";
 import { type Component, Show } from "solid-js";
 import HaloIcon from "@/components/HaloIcon/HaloIcon";
@@ -18,6 +18,10 @@ const PageState: Component<PageStateProps & { variant: "empty" | "error" }> = (
 	props,
 ) => {
 	// ----------------------------------------
+	// Memos
+	const Heading = dynamic(() => (props.headingLevel === 1 ? "h1" : "h2"));
+
+	// ----------------------------------------
 	// Render
 	return (
 		<div
@@ -36,12 +40,9 @@ const PageState: Component<PageStateProps & { variant: "empty" | "error" }> = (
 					role={props.variant === "error" ? "alert" : "status"}
 					class="max-w-96 text-pretty wrap-anywhere"
 				>
-					<Dynamic
-						component={props.headingLevel === 1 ? "h1" : "h2"}
-						class="text-base font-semibold text-balance"
-					>
+					<Heading class="text-base font-semibold text-balance">
 						{props.title}
-					</Dynamic>
+					</Heading>
 					<Show when={props.description}>
 						<p class="mt-1 text-sm">{props.description}</p>
 					</Show>

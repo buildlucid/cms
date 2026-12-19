@@ -517,7 +517,7 @@ it("streamed updates do not mutate the saved query data", () => {
 	);
 	flush();
 	expect(saved.parts).toEqual([{ type: "text", text: "Saved" }]);
-	expect(transcript.messages[0].parts).toEqual([
+	expect(transcript.messages[0]!.parts).toEqual([
 		{ type: "text", text: "Saved delta" },
 	]);
 });

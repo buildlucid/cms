@@ -1,4 +1,4 @@
-import { Dynamic, type JSX } from "@solidjs/web";
+import { dynamic, type JSX } from "@solidjs/web";
 import type { Collection, RequestEvent, UserDisplay } from "@types";
 import classNames from "classnames";
 import {
@@ -265,6 +265,7 @@ export const RequestEventEntry: Component<{
 			}
 		},
 	);
+	const EventIcon = dynamic(() => details().icon);
 
 	// ----------------------------------------
 	// Render
@@ -285,7 +286,7 @@ export const RequestEventEntry: Component<{
 					},
 				)}
 			>
-				<Dynamic component={details().icon} size={11} />
+				<EventIcon size={11} />
 			</span>
 			<div class="min-w-0 grow pt-1">
 				<p class="text-sm text-body">

@@ -213,10 +213,10 @@ export const mediaCropInputSchema = z.object({
 	isLight: z.boolean().nullable().optional(),
 	state: mediaCropStateSchema
 		.refine((state) => state.x + state.width <= 1.000001, {
-			message: "Crop width must remain within the source image.",
+			error: "Crop width must remain within the source image.",
 		})
 		.refine((state) => state.y + state.height <= 1.000001, {
-			message: "Crop height must remain within the source image.",
+			error: "Crop height must remain within the source image.",
 		}),
 });
 

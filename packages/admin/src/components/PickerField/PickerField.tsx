@@ -1,4 +1,4 @@
-import { Dynamic, type JSX } from "@solidjs/web";
+import { dynamic, type JSX } from "@solidjs/web";
 import type { ErrorResult, FieldError } from "@types";
 import type { IconTypes } from "solid-icons";
 import { children, Match, type ParentComponent, Show, Switch } from "solid-js";
@@ -48,6 +48,7 @@ const PickerField: ParentComponent<PickerFieldContentProps> = (props) => {
 		access() !== "locked" &&
 		(props.multiple || props.empty) &&
 		(props.canBrowse !== false || !!additionalAction());
+	const Icon = dynamic(() => props.icon);
 
 	// ----------------------------------------
 	// Render
@@ -92,11 +93,7 @@ const PickerField: ParentComponent<PickerFieldContentProps> = (props) => {
 									onClick={props.onSelect}
 									disabled={props.disabled}
 								>
-									<Dynamic
-										component={props.icon}
-										size={15}
-										aria-hidden="true"
-									/>
+									<Icon size={15} aria-hidden="true" />
 									{props.selectLabel}
 								</Button>
 							</Show>

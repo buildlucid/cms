@@ -65,6 +65,7 @@ test("HTTP preflight challenges missing input-dependent scopes before running th
 		c.set("config", context.config);
 		c.set("runtimeContext", {
 			runtime: "test",
+			host: "lucid",
 			compiled: false,
 			buildModule: null,
 			getConnectionInfo: () => ({}),

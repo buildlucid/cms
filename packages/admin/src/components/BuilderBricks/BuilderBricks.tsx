@@ -65,8 +65,8 @@ export const BuilderBricks: Component<BuilderBricksProps> = (props) => {
 	});
 	const brickIndexByRef = createMemo(() => {
 		const map = new Map<string, number>();
-		for (let i = 0; i < brickStore.get.bricks.length; i++) {
-			map.set(brickStore.get.bricks[i].ref, i);
+		for (const [i, brick] of brickStore.get.bricks.entries()) {
+			map.set(brick.ref, i);
 		}
 		return map;
 	});

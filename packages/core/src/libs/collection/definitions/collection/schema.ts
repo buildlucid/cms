@@ -132,7 +132,7 @@ const CollectionConfigSchema = z
 										val,
 									),
 								{
-									message: `Environment key cannot be one of the protected environments: ${constants.collectionBuilder.protectedEnvironments.join(", ")}`,
+									error: `Environment key cannot be one of the protected environments: ${constants.collectionBuilder.protectedEnvironments.join(", ")}`,
 								},
 							),
 							label: adminCopyInputSchema,

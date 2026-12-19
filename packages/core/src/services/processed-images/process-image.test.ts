@@ -117,6 +117,9 @@ describe("processImage", () => {
 			} as never,
 			{
 				key: "media/original.jpg",
+				adapterKey: "test",
+				hdr: null,
+				fileMissing: false,
 				processKey: "media/processed.webp",
 				focalPoint: null,
 				sourceEtag: null,
@@ -176,6 +179,9 @@ describe("processImage", () => {
 			} as never,
 			{
 				key: "media/original.jpg",
+				adapterKey: "test",
+				hdr: null,
+				fileMissing: false,
 				processKey: "media/processed.webp",
 				focalPoint: null,
 				sourceEtag: null,
@@ -234,6 +240,8 @@ describe("processImage", () => {
 			} as never,
 			{
 				key: "media/original.jpg",
+				adapterKey: "test",
+				hdr: null,
 				processKey: "media/processed.webp",
 				focalPoint: null,
 				fileMissing: true,
@@ -278,6 +286,8 @@ describe("processImage", () => {
 			} as never,
 			{
 				key: "media/original.jpg",
+				adapterKey: "test",
+				hdr: null,
 				processKey: "media/processed.webp",
 				focalPoint: null,
 				fileMissing: true,
@@ -333,6 +343,9 @@ describe("processImage", () => {
 			} as never,
 			{
 				key: "media/original.jpg",
+				adapterKey: "test",
+				hdr: null,
+				fileMissing: false,
 				processKey: "media/processed.webp",
 				focalPoint: null,
 				sourceEtag: null,
@@ -411,6 +424,9 @@ describe("processImage", () => {
 				} as never,
 				{
 					key,
+					adapterKey: "test",
+					hdr: null,
+					fileMissing: false,
 					processKey: "media/processed.webp",
 					focalPoint: null,
 					sourceEtag: null,
@@ -497,6 +513,9 @@ describe("processImage", () => {
 			} as never,
 			{
 				key: "media/original.png",
+				adapterKey: "test",
+				hdr: null,
+				fileMissing: false,
 				processKey: "media/processed.webp",
 				focalPoint: null,
 				sourceEtag: null,
@@ -572,6 +591,9 @@ describe("processImage", () => {
 				} as never,
 				{
 					key: "media/original.png",
+					adapterKey: "test",
+					hdr: null,
+					fileMissing: false,
 					processKey: "media/processed.webp",
 					focalPoint: props.focalPoint ?? null,
 					sourceEtag: props.sourceEtag,
@@ -708,6 +730,8 @@ describe("processImage", () => {
 				} as never,
 				{
 					key: "media/original.png",
+					adapterKey: "test",
+					hdr: null,
 					processKey,
 					focalPoint: null,
 					fileMissing: props.fileMissing ?? true,
@@ -743,7 +767,7 @@ describe("processImage", () => {
 			const before = Date.now();
 			const { upload } = await runStored();
 
-			const [{ where }] = mocks.deleteSingle.mock.calls[0];
+			const [{ where }] = mocks.deleteSingle.mock.calls[0]!;
 			const cutoff = where.find(
 				(clause: { key: string }) => clause.key === "created_at",
 			);
@@ -910,6 +934,8 @@ describe("processImage", () => {
 			} as never;
 			const input = {
 				key: "media/original.png",
+				adapterKey: "test",
+				hdr: null,
 				processKey: "media/processed.webp",
 				focalPoint: null,
 				fileMissing: true,

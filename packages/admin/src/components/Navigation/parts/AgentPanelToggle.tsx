@@ -1,4 +1,7 @@
-import { formatForAria, formatForDisplay } from "@tanstack/solid-hotkeys";
+import {
+	createFormatForAria,
+	createFormatForDisplay,
+} from "@tanstack/solid-hotkeys";
 import classNames from "classnames";
 import { TbOutlineSparkles } from "solid-icons/tb";
 import { type Component, createMemo, createUniqueId, Show } from "solid-js";
@@ -16,6 +19,8 @@ export const AgentPanelToggle: Component<{
 	// State & Hooks
 	const session = useAgentSession();
 	const description = createUniqueId();
+	const formatForAria = createFormatForAria();
+	const formatForDisplay = createFormatForDisplay();
 
 	// ----------------------------------------
 	// Memos

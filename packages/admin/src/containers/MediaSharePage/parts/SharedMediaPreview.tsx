@@ -1,4 +1,4 @@
-import { Dynamic } from "@solidjs/web";
+import { dynamic } from "@solidjs/web";
 import type { ShareLinkAccessGranted } from "@types";
 import { TbOutlinePlayerPlay } from "solid-icons/tb";
 import {
@@ -26,6 +26,7 @@ const SharedMediaPreview: Component<{ media: SharedMedia; title: string }> = (
 	const [failed, setFailed] = createSignal<string>();
 	const previewable = () =>
 		props.media.previewable && failed() !== props.media.shareUrl;
+	const Icon = dynamic(() => mediaTypeIcons[props.media.type]);
 
 	// ----------------------------------------
 	// Render
@@ -40,12 +41,7 @@ const SharedMediaPreview: Component<{ media: SharedMedia; title: string }> = (
 			<Switch
 				fallback={
 					<div class="flex flex-col items-center gap-3 p-6 text-center">
-						<Dynamic
-							component={mediaTypeIcons[props.media.type]}
-							size={32}
-							class="text-icon"
-							aria-hidden="true"
-						/>
+						<Icon size={32} class="text-icon" aria-hidden="true" />
 						<Show
 							when={failed() === props.media.shareUrl}
 							fallback={

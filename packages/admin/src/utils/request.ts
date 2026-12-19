@@ -31,7 +31,7 @@ export const getFetchUrl = (url: string, query?: QueryBuilderProps): string => {
 	const serialized = query ? queryBuilder(query) : "";
 	if (!serialized) return url;
 
-	const [pathname, hash] = url.split("#", 2);
+	const [pathname = "", hash] = url.split("#", 2);
 	const [base, search] = pathname.split("?", 2);
 	const params = new URLSearchParams(search);
 	const added = new URLSearchParams(serialized);

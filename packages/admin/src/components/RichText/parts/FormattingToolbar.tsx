@@ -1,5 +1,5 @@
 import type { JSX } from "@solidjs/web";
-import { createHotkey, formatForAria } from "@tanstack/solid-hotkeys";
+import { createFormatForAria, createHotkey } from "@tanstack/solid-hotkeys";
 import type { Editor } from "@tiptap/core";
 import { type Component, onSettled } from "solid-js";
 import T from "@/translations";
@@ -15,6 +15,7 @@ const FormattingToolbar: Component<{
 	// ----------------------------------------
 	// State & Hooks
 	let root!: HTMLDivElement;
+	const formatForAria = createFormatForAria();
 	const shortcut = shortcuts.formattingToolbar.hotkey;
 	const buttons = () =>
 		Array.from(root.querySelectorAll<HTMLButtonElement>("button:enabled"));

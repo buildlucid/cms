@@ -14,6 +14,7 @@ import { aiAccessFeatureSchema } from "../../../../libs/lucid-remote/schema/conn
 import getGeneratedMedia from "../../../../libs/lucid-remote/services/get-generated-media/index.js";
 import runCmsAiRequest from "../../../../libs/lucid-remote/services/run-cms-ai-request/index.js";
 import { Permissions } from "../../../../libs/permission/definitions.js";
+import type { Permission } from "../../../../libs/permission/types.js";
 import { MediaRepository } from "../../../../libs/repositories/index.js";
 import {
 	executeAgentTool,
@@ -32,6 +33,7 @@ import listAdded from "../../references/list-added.js";
 import register from "../../references/register.js";
 import { editImageAgentTool } from "../edit-image/index.js";
 import { generateImageAgentTool } from "./index.js";
+import { outputSchema } from "./schema.js";
 
 vi.mock("../../../media/stream.js", () => ({ default: vi.fn() }));
 vi.mock("../../../media/upload-single.js", () => ({ default: vi.fn() }));
@@ -212,8 +214,11 @@ const executionFor = async (
 		type: "user",
 		userId: 1,
 	},
-	agentKey = agent.key,
-	permissions: string[] = [Permissions.AiGenerateImages, Permissions.MediaRead],
+	agentKey: string = agent.key,
+	permissions: Permission[] = [
+		Permissions.AiGenerateImages,
+		Permissions.MediaRead,
+	],
 ): Promise<AgentToolExecution> => {
 	const chat = await insertConversation(context, { agentKey, userId: null });
 	assert(chat.data, JSON.stringify(chat.error));
@@ -285,7 +290,7 @@ const markAnalyzed = (execution: AgentToolExecution, mediaId: number) =>
 const generate = (
 	execution: AgentToolExecution,
 	input: Record<string, unknown>,
-	tool = generateImageTool,
+	tool: typeof generateImageTool | typeof editImageTool = generateImageTool,
 ) =>
 	executeAgentTool({
 		context,
@@ -351,7 +356,7 @@ test("generates an image for the person and saves it as their personal media, sh
 		file: { fileName: "img_1.webp", mimeType: "image/webp" },
 	});
 
-	const mediaId = result.data.output.media.id;
+	const mediaId = outputSchema.parse(result.data.output).media.id;
 	expect(result.data.output).toMatchObject({
 		media: { fileName: "img_1.webp", personal: true },
 		requestId,
@@ -484,7 +489,7 @@ test("system runs save straight to the library, and agents or people that cannot
 		ownerUserId: null,
 		public: true,
 	});
-	expect(system.data.output.media.personal).toBe(false);
+	expect(outputSchema.parse(system.data.output).media.personal).toBe(false);
 	expect(system.data.output.note).not.toContain("lucid_media_add_to_library");
 
 	generated();
@@ -494,7 +499,7 @@ test("system runs save straight to the library, and agents or people that cannot
 	);
 	assert(personal.type === "success", JSON.stringify(personal));
 	assert("output" in personal.data);
-	expect(personal.data.output.media.personal).toBe(true);
+	expect(outputSchema.parse(personal.data.output).media.personal).toBe(true);
 	expect(personal.data.output.note).not.toContain("lucid_media_add_to_library");
 
 	generated();
@@ -535,7 +540,7 @@ test("library saves media ready for documents, and needs permission to add to th
 		ownerUserId: null,
 		public: true,
 	});
-	expect(saved.data.output.media.personal).toBe(false);
+	expect(outputSchema.parse(saved.data.output).media.personal).toBe(false);
 	expect(saved.data.output.note).toContain("lucid_builder_update");
 	expect(saved.data.output.note).toContain("don't preview or link it again");
 
@@ -729,7 +734,11 @@ test("a failed download fails the call without saving media", async () => {
 	generated();
 	vi.mocked(getGeneratedMedia).mockResolvedValue({
 		data: undefined,
-		error: { type: "basic", status: 401, message: "Unauthorized" },
+		error: {
+			type: "basic",
+			status: 401,
+			message: copy.literal("Unauthorized"),
+		},
 	});
 	const result = await generate(await executionFor(), {
 		prompt: "Anything",
@@ -742,7 +751,7 @@ test("a failed download fails the call without saving media", async () => {
 });
 
 test("the tool needs its permission and the CMS feature, and is off when the agent disables it", () => {
-	const setup = (permissions: string[], imageGeneration = true) =>
+	const setup = (permissions: Permission[], imageGeneration = true) =>
 		resolveRunSetup(
 			{
 				translate: context.translate,

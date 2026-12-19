@@ -4,6 +4,7 @@ import defineAgent from "../../../libs/agent/define-agent.js";
 import { createTranslationStore } from "../../../libs/i18n/index.js";
 import { Permissions } from "../../../libs/permission/definitions.js";
 import { ExternalScopes } from "../../../libs/permission/external-scopes.js";
+import type { Permission } from "../../../libs/permission/types.js";
 import {
 	executeAgentTool,
 	executeMcpTool,
@@ -90,6 +91,7 @@ const insertMedia = async (
 			uid: randomUUID(),
 			storage_adapter_key: "test",
 			origin: "human",
+			public: false,
 			type: values.type ?? "image",
 			mime_type: document ? "application/pdf" : "image/png",
 			file_extension: document ? "pdf" : "png",
@@ -104,7 +106,7 @@ const insertMedia = async (
 
 const startRun = async (
 	userId: number | null,
-	permissions: string[] = [Permissions.MediaRead, Permissions.MediaUpdate],
+	permissions: Permission[] = [Permissions.MediaRead, Permissions.MediaUpdate],
 ) => {
 	const conversation = await insertConversation(context, {
 		agentKey: agent.key,
@@ -201,6 +203,7 @@ test("lucid_media_get reads library media over MCP and the run owner's personal 
 	const run = await startRun(owner);
 	const read = await run.call(agentTools.media.get(), { mediaId: personal });
 	assert(read.type === "success", JSON.stringify(read));
+	assert("output" in read.data);
 	expect(getOutputSchema.parse(read.data.output).data).toMatchObject({
 		id: personal,
 		personal: true,
@@ -223,6 +226,7 @@ test("lucid_media_update changes one locale, records the run and links the media
 		summary: "Un guide",
 	});
 	assert(updated.type === "success", JSON.stringify(updated));
+	assert("output" in updated.data);
 	expect(updateOutputSchema.parse(updated.data.output)).toMatchObject({
 		media: { title: "Guide", description: "Un guide" },
 		meta: { contentLocale: "fr" },
@@ -234,6 +238,7 @@ test("lucid_media_update changes one locale, records the run and links the media
 		summary: "Un guide pratique",
 	});
 	assert(summarized.type === "success", JSON.stringify(summarized));
+	assert("output" in summarized.data);
 	expect(updateOutputSchema.parse(summarized.data.output).media).toMatchObject({
 		title: "Guide",
 		description: "Un guide pratique",
@@ -311,6 +316,7 @@ test("lucid_media_update only clears the fields it lists, and clearing one the t
 			...input,
 		});
 		assert(result.type === "success", JSON.stringify(result));
+		assert("output" in result.data);
 		return updateOutputSchema.parse(result.data.output).media;
 	};
 
@@ -341,6 +347,7 @@ test("lucid_media_add_to_library with only a title keeps the audio's description
 			uid: randomUUID(),
 			storage_adapter_key: "test",
 			origin: "ai_generated",
+			public: false,
 			type: "audio",
 			mime_type: "audio/mpeg",
 			file_extension: "mp3",
@@ -443,6 +450,7 @@ test("lucid_media_select offers personal media only to user runs, then checks an
 		response: { mediaIds: [personal, library] },
 	});
 	assert(picked.type === "success", JSON.stringify(picked));
+	assert("output" in picked.data);
 	expect(
 		selectOutputSchema.parse(picked.data.output).data.map((media) => media.id),
 	).toEqual([personal, library]);

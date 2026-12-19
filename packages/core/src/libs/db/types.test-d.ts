@@ -1,7 +1,7 @@
 import type { Kysely } from "kysely";
 import type { LucidDb } from "../../exports/types.js";
 
-declare module "../../exports/types.js" {
+declare module "./types.js" {
 	interface LucidDb {
 		plugin_type_contract_notes: { id: number; message: string };
 	}

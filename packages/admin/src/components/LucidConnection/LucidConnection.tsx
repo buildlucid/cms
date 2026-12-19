@@ -207,7 +207,9 @@ const LucidConnection: Component = () => {
 										type: "button",
 										label: T()("connection.reconnect.action"),
 										icon: "link",
-										onClick: () => connect.action.mutate({}),
+										onClick: () => {
+											connect.action.mutate({});
+										},
 										permission: canManage() && isConnected(),
 										loading: connect.action.isPending,
 										sortOrder: 30,

@@ -35,7 +35,7 @@ export const aiModelConfigSchema = z
 			!config.default ||
 			!config.available ||
 			config.available.includes(config.default.modelId),
-		{ message: "The default model must be one of the available models." },
+		{ error: "The default model must be one of the available models." },
 	) satisfies z.ZodType<AiModelConfig<AiModelSelection>>;
 
 export const aiModelCatalogSchema = z.object({

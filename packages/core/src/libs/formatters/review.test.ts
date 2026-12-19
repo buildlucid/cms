@@ -22,7 +22,13 @@ test("review overview splits each environment's counts into in sync, out of sync
 				},
 			},
 		],
-		requests: { publish: counts, create: counts },
+		requests: {
+			publish: counts,
+			create: counts,
+			update: counts,
+			unpublish: counts,
+			delete: counts,
+		},
 	});
 
 	expect(overview.collections).toEqual([

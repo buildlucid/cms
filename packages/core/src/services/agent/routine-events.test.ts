@@ -5,7 +5,7 @@ import { matchesContentEvent } from "../../libs/events/content-events.js";
 import { createTranslationStore } from "../../libs/i18n/index.js";
 import { Permissions } from "../../libs/permission/definitions.js";
 import { AgentMessagesRepository } from "../../libs/repositories/index.js";
-import type { MediaType } from "../../types/response.js";
+import type { ContentEvent, MediaType } from "../../types/response.js";
 import createServiceContext from "../../utils/services/create-service-context.js";
 import type { ServiceContext } from "../../utils/services/types.js";
 import getTestConfig from "../../utils/test-helpers/get-test-config.js";
@@ -81,6 +81,7 @@ const insertMedia = async (type: MediaType) => {
 			uid: randomUUID(),
 			storage_adapter_key: "test",
 			origin: "human",
+			public: false,
 			type,
 			mime_type: type === "image" ? "image/png" : "audio/mpeg",
 			file_extension: type === "image" ? "png" : "mp3",
@@ -103,7 +104,7 @@ test("routine events match every filter they set, and missing filters match ever
 	const trigger = {
 		event: "requests:approved",
 		filter: { collections: ["page"], requestTypes: ["publish"] },
-	} as const;
+	} satisfies ContentEvent;
 
 	expect(
 		matchesContentEvent(trigger, "requests:approved", {

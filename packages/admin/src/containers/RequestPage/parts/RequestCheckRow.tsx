@@ -1,4 +1,4 @@
-import { Dynamic, type JSX } from "@solidjs/web";
+import { dynamic, type JSX } from "@solidjs/web";
 import classNames from "classnames";
 import {
 	TbOutlineAlertCircle,
@@ -31,6 +31,10 @@ export const RequestCheckRow: Component<{
 	control?: JSX.Element;
 }> = (props) => {
 	// ----------------------------------------
+	// Memos
+	const ToneIcon = dynamic(() => checkIcons[props.tone]);
+
+	// ----------------------------------------
 	// Render
 	return (
 		<li class="flex items-start gap-3 px-4 py-3">
@@ -48,35 +52,39 @@ export const RequestCheckRow: Component<{
 					},
 				)}
 			>
-				<Dynamic component={checkIcons[props.tone]} size={10} />
+				<ToneIcon size={10} />
 			</span>
 			<div class="min-w-0 grow">
 				<p class="wrap-anywhere text-sm font-medium text-subtitle">
 					<Show when={props.href} fallback={props.title}>
-						{(href) => (
-							<a
-								href={href()}
-								onClick={(event) => {
-									if (!href().startsWith("#") || isModifiedClick(event)) return;
-									document
-										.getElementById(href().slice(1))
-										?.focus({ preventScroll: true });
-								}}
-								class="inline-flex min-h-6 max-w-full items-center gap-1.5 rounded-sm text-subtitle underline-offset-2 hover:text-title hover:underline focus-ring"
-							>
-								<span class="min-w-0">{props.title}</span>
-								<Dynamic
-									component={
-										href().startsWith("#")
-											? TbOutlineArrowDown
-											: TbOutlineArrowUpRight
-									}
-									class="shrink-0 text-icon"
-									size={14}
-									aria-hidden="true"
-								/>
-							</a>
-						)}
+						{(href) => {
+							const LinkIcon = dynamic(() =>
+								href().startsWith("#")
+									? TbOutlineArrowDown
+									: TbOutlineArrowUpRight,
+							);
+							return (
+								<a
+									href={href()}
+									onClick={(event) => {
+										if (!href().startsWith("#") || isModifiedClick(event)) {
+											return;
+										}
+										document
+											.getElementById(href().slice(1))
+											?.focus({ preventScroll: true });
+									}}
+									class="inline-flex min-h-6 max-w-full items-center gap-1.5 rounded-sm text-subtitle underline-offset-2 hover:text-title hover:underline focus-ring"
+								>
+									<span class="min-w-0">{props.title}</span>
+									<LinkIcon
+										class="shrink-0 text-icon"
+										size={14}
+										aria-hidden="true"
+									/>
+								</a>
+							);
+						}}
 					</Show>
 				</p>
 				<Show when={props.description}>

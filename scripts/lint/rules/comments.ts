@@ -4,6 +4,7 @@ import {
 	defineRule,
 	type ESTree,
 } from "@oxlint/plugins";
+import { separatorPattern } from "../section-separator.ts";
 
 type Node = ESTree.Node;
 type Locals = Map<string, Node>;
@@ -23,7 +24,6 @@ const directivePatterns = [
 const lintDisablePattern = /^\s*(?:oxlint|eslint)-disable/;
 const reasonPattern = / -- \S/;
 const urlPattern = /https?:\/\//;
-const separatorPattern = /^\s*-{3,}(?:\s+(?<label>\S.*?))?\s*$/;
 const labelWordLimit = 4;
 
 const memberTypes = new Set([
@@ -283,7 +283,10 @@ export default defineRule({
 			});
 		};
 
-		const continuesGroup = (previous: Comment, next: Comment | undefined) =>
+		const continuesGroup = (
+			previous: Comment,
+			next: Comment | undefined,
+		): next is Comment =>
 			next !== undefined &&
 			next.type === "Line" &&
 			isOwnLine(previous) &&
@@ -299,7 +302,7 @@ export default defineRule({
 
 			let index = 0;
 			while (index < comments.length) {
-				const comment = comments.at(index);
+				const comment = comments[index];
 				if (comment === undefined) break;
 				index++;
 
@@ -326,11 +329,10 @@ export default defineRule({
 				}
 
 				if (isSeparator(comment)) {
-					const label = comments.at(index);
+					const label = comments[index];
 					if (
 						!separatorPattern.exec(comment.value)?.groups?.label &&
 						continuesGroup(comment, label) &&
-						label !== undefined &&
 						isLabel(label.value.trim())
 					) {
 						index++;
@@ -340,9 +342,11 @@ export default defineRule({
 
 				let last = comment;
 				let hasUrl = urlPattern.test(comment.value);
-				while (continuesGroup(last, comments[index])) {
-					const next = comments.at(index);
-					if (next === undefined) break;
+				for (
+					let next = comments[index];
+					continuesGroup(last, next);
+					next = comments[index]
+				) {
 					hasUrl ||= urlPattern.test(next.value);
 					last = next;
 					index++;

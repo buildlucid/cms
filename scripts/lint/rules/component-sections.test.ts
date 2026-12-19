@@ -56,5 +56,17 @@ return <span>{label()}</span>;
 }`,
 			errors: [{ messageId: "missingRender" }],
 		},
+		{
+			code: `const Badge = (props) => {
+	// Render
+	return <span>{props.label}</span>;
+};`,
+			output: `const Badge = (props) => {
+	// ----------------------------------------
+// Render
+	return <span>{props.label}</span>;
+};`,
+			errors: [{ messageId: "missingRender" }],
+		},
 	],
 });

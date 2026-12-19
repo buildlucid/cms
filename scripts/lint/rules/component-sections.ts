@@ -1,4 +1,10 @@
-import { type Context, defineRule, type ESTree } from "@oxlint/plugins";
+import {
+	type Comment,
+	type Context,
+	defineRule,
+	type ESTree,
+} from "@oxlint/plugins";
+import { separatorPattern } from "../section-separator.ts";
 
 type Node = ESTree.Node;
 type Fn = ESTree.ArrowFunctionExpression | ESTree.Function;
@@ -41,9 +47,9 @@ export default defineRule({
 		fixable: "code",
 		messages: {
 			expressionBody:
-				"Give components a block body with section comments, ending in a `// Render` section before the returned JSX.",
+				"Give components a block body that returns its JSX under a `// ----------------------------------------` line and a `// Render` line. `npm run lint:fix` does this.",
 			missingRender:
-				"Add a `// Render` section comment above the returned JSX.",
+				"Add a `// ----------------------------------------` line and a `// Render` line above the returned JSX. `npm run lint:fix` does this.",
 		},
 		schema: [],
 	},
@@ -74,19 +80,36 @@ export default defineRule({
 			);
 			if (!returned) return;
 
-			const hasRender = sourceCode
-				.getCommentsInside(body)
-				.some(
-					(comment) =>
-						comment.type === "Line" && comment.value.trim() === "Render",
+			const comments = sourceCode.getCommentsInside(body);
+			const lineOf = (comment: Comment) =>
+				sourceCode.getLocFromIndex(comment.start).line;
+			const isBareRender = (comment: Comment) =>
+				comment.type === "Line" && comment.value.trim() === "Render";
+			const hasRender = comments.some((comment, index) => {
+				if (comment.type !== "Line") return false;
+				const label = separatorPattern.exec(comment.value)?.groups?.label;
+				if (label !== undefined) return label === "Render";
+				const previous = comments[index - 1];
+				return (
+					isBareRender(comment) &&
+					previous?.type === "Line" &&
+					separatorPattern.test(previous.value) &&
+					lineOf(previous) + 1 === lineOf(comment)
 				);
+			});
 			if (hasRender) return;
 
+			const bareRender = comments.find(isBareRender);
 			context.report({
 				node: returned,
 				messageId: "missingRender",
 				fix: (fixer) =>
-					fixer.insertTextBefore(returned, `${separator}\n// Render\n`),
+					bareRender
+						? fixer.insertTextBeforeRange(
+								[bareRender.start, bareRender.end],
+								`${separator}\n`,
+							)
+						: fixer.insertTextBefore(returned, `${separator}\n// Render\n`),
 			});
 		};
 

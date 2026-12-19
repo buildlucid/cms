@@ -9,7 +9,7 @@
 	},
 	"scripts": {
 		"harness": "node harness/src/cli/index.ts",
-		"check": "tsc --noEmit"
+		"typecheck": "tsc --noEmit"
 	},
 	"dependencies": {
 		"@lucidcms/cloudflare": "*",

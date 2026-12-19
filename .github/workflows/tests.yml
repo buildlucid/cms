@@ -27,3 +27,24 @@ jobs:
 
       - name: Run tests
         run: npm test
+
+  check:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Use Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Build and typecheck
+        run: npm run typecheck
+
+      - name: Check formatting, lint and packages
+        run: npm run check

@@ -1,5 +1,4 @@
 import { LucidError } from "@lucidcms/core";
-import { contentCacheTags } from "@lucidcms/core/extension";
 import type {
 	CollectionDocumentKey,
 	ContentDocument,
@@ -36,15 +35,6 @@ const createDocumentFunction = (config: SiteConfig) =>
 		): Promise<ContentDocument<Key, true> | null> => {
 			const version = config.getVersion(collectionKey, options.version);
 			if (version === null) return null;
-			render.tagCache(
-				...contentCacheTags.read(
-					config.collections,
-					collectionKey,
-					version,
-					options,
-				),
-			);
-
 			const key: CollectionDocumentKey = collectionKey;
 			const response = await render.state.toolkit.documents.getSingle({
 				collectionKey: key,

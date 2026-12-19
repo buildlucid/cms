@@ -1,32 +1,21 @@
 import { STORED_RENDER_TIMEOUT_MS } from "../constants.js";
-import type { StoredPage } from "./read-stored-page.js";
+import type { RenderedPage } from "./render-stored-page.js";
+
+type Render = (
+	signal: AbortSignal,
+	stopSharing: () => void,
+) => Promise<RenderedPage>;
 
 const inFlight = new Map<
 	string,
-	{ startedAt: number; page: Promise<StoredPage> }
+	{
+		startedAt: number;
+		page: Promise<RenderedPage>;
+		privateRender: Promise<null>;
+	}
 >();
 
-/**
- * Shares one render per cache key across requests. Aborts and rejects it after
- * `STORED_RENDER_TIMEOUT_MS`.
- */
-const coalesceRenders = (
-	key: string,
-	render: (signal: AbortSignal) => Promise<StoredPage>,
-): Promise<StoredPage> => {
-	const existing = inFlight.get(key);
-	if (existing && Date.now() - existing.startedAt < STORED_RENDER_TIMEOUT_MS) {
-		return existing.page;
-	}
-
-	// oxlint-disable-next-line lucid/comments -- timers may never fire on Workers
-	// Workers may stop a disconnected request before its timer fires.
-	for (const [runningKey, running] of inFlight) {
-		if (Date.now() - running.startedAt >= STORED_RENDER_TIMEOUT_MS) {
-			inFlight.delete(runningKey);
-		}
-	}
-
+const renderWithTimeout = (render: Render, stopSharing: () => void) => {
 	const controller = new AbortController();
 	const timer = setTimeout(() => {
 		controller.abort(
@@ -43,13 +32,45 @@ const coalesceRenders = (
 		);
 	});
 
-	const page = Promise.race([render(controller.signal), timedOut]).finally(
-		() => {
-			clearTimeout(timer);
-			if (inFlight.get(key) === entry) inFlight.delete(key);
-		},
-	);
-	const entry = { startedAt: Date.now(), page };
+	return Promise.race([
+		render(controller.signal, stopSharing),
+		timedOut,
+	]).finally(() => {
+		clearTimeout(timer);
+	});
+};
+
+/** Share a public render until it finishes or a service opts out. Waiters then render for themselves. */
+const coalesceRenders = (
+	key: string,
+	render: Render,
+): Promise<RenderedPage> => {
+	const existing = inFlight.get(key);
+	if (existing && Date.now() - existing.startedAt < STORED_RENDER_TIMEOUT_MS) {
+		return Promise.race([existing.page, existing.privateRender]).then(
+			(page) => page ?? renderWithTimeout(render, () => {}),
+		);
+	}
+
+	// oxlint-disable-next-line lucid/comments -- timers may never fire on Workers
+	// Workers may stop a disconnected request before its timer fires.
+	for (const [runningKey, running] of inFlight) {
+		if (Date.now() - running.startedAt >= STORED_RENDER_TIMEOUT_MS) {
+			inFlight.delete(runningKey);
+		}
+	}
+
+	const privateRender = Promise.withResolvers<null>();
+	const page = renderWithTimeout(render, () =>
+		privateRender.resolve(null),
+	).finally(() => {
+		if (inFlight.get(key) === entry) inFlight.delete(key);
+	});
+	const entry = {
+		startedAt: Date.now(),
+		page,
+		privateRender: privateRender.promise,
+	};
 	inFlight.set(key, entry);
 	return page;
 };

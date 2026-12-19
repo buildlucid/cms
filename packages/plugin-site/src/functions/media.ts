@@ -1,5 +1,4 @@
 import { LucidError } from "@lucidcms/core";
-import { contentCacheTags } from "@lucidcms/core/extension";
 import type { LocalizedMedia } from "@lucidcms/core/types";
 import { type RenderInfo, withRender } from "@lucidkiln/core";
 import type { SiteConfig } from "../site/create-site-config.js";
@@ -21,8 +20,6 @@ const createMediaFunction = (config: SiteConfig) =>
 			id: number,
 			options: MediaReadOptions = {},
 		): Promise<LocalizedMedia | null> => {
-			render.tagCache(contentCacheTags.media);
-
 			const response = await render.state.toolkit.media.getSingle({
 				id,
 				libraryOnly: true,

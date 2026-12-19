@@ -3,6 +3,7 @@ import readCacheTagTokens from "./read-cache-tag-tokens.js";
 
 export type StoredPage = {
 	body: string;
+	expiresAt: number;
 	contentType: string;
 	tokens: Record<string, string>;
 };
@@ -12,7 +13,7 @@ const readStoredPage = async (
 	key: string,
 ): Promise<StoredPage | null> => {
 	const page = await context.kv.get<StoredPage>(context, { key, hash: true });
-	if (!page) return null;
+	if (!page?.expiresAt || page.expiresAt <= Date.now()) return null;
 
 	const tags = Object.keys(page.tokens);
 	if (tags.length === 0) return page;

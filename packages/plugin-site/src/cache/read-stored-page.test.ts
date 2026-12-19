@@ -1,165 +1,101 @@
-import type { ServiceContext, Toolkit } from "@lucidcms/core/types";
+import {
+	contentCacheTags,
+	invalidateCacheTags,
+} from "@lucidcms/core/extension";
+import type { ServiceContext } from "@lucidcms/core/types";
 import { describe, expect, test, vi } from "vitest";
 import { STORE_CACHE_TAG } from "../constants.js";
 import readStoredPage from "./read-stored-page.js";
 import trackContentReads from "./track-content-reads.js";
 
-const tokens: Record<string, string> = {};
-
-vi.mock(import("@lucidcms/core/extension"), async (importOriginal) => ({
-	...(await importOriginal()),
-	getCacheTagTokens: async (_context, tags) =>
-		Object.fromEntries(tags.map((tag) => [tag, tokens[tag] ?? "0"])),
-}));
-
-const store = new Map<string, unknown>();
-const request = () =>
-	({
-		config: {
-			collections: [
-				{
-					key: "page",
-					config: {
-						publishing: {
-							environments: [{ key: "production" }, { key: "staging" }],
-						},
-					},
+const fixture = () => {
+	const store = new Map<string, unknown>();
+	const request = () =>
+		({
+			kv: {
+				get: async (_context: unknown, { key }: { key: string }) =>
+					store.get(key) ?? null,
+				getMany: async (
+					_context: unknown,
+					{ keys }: { keys: { key: string }[] },
+				) => keys.map(({ key }) => ({ key, value: store.get(key) ?? null })),
+				setMany: async (
+					_context: unknown,
+					{ items }: { items: { key: string; value: unknown }[] },
+				) => {
+					for (const { key, value } of items) store.set(key, value);
 				},
-			],
-		},
-		kv: {
-			get: async (_context: unknown, { key }: { key: string }) =>
-				store.get(key) ?? null,
-		},
-	}) as unknown as ServiceContext;
-
-const toolkit = {
-	documents: {
-		getSingle: vi.fn(async () => ({ error: undefined, data: {} })),
-		getMultiple: vi.fn(async () => ({ error: undefined, data: {} })),
-	},
-	media: {
-		getSingle: vi.fn(async () => ({ error: undefined, data: {} })),
-	},
-} as unknown as Toolkit;
-
-describe("stored pages", () => {
-	test("stay current until a version of a collection the page read changes", async () => {
-		const tracked = await trackContentReads(toolkit, request());
-		await tracked.toolkit.documents.getSingle({
-			collectionKey: "page",
-			version: "latest",
-		});
-		await tracked.toolkit.documents.getMultiple({
-			collectionKey: "page",
-			version: "latest",
-		});
-		await tracked.toolkit.documents.getMultiple({
-			collectionKey: "blog",
-			version: "latest",
-		});
-
-		const page = {
+			},
+		}) as unknown as ServiceContext;
+	const save = (tokens: Record<string, string> | null) => {
+		if (!tokens) throw new Error("Expected a cacheable page");
+		store.set("home", {
 			body: "<h1>Home</h1>",
 			contentType: "text/html; charset=utf-8",
-			tokens: await tracked.tokens(),
-		};
-		expect(page.tokens).toEqual({
-			[STORE_CACHE_TAG]: "0",
-			"content-documents:page:latest": "0",
-			"content-documents-every-version:page": "0",
-			"content-documents:blog:latest": "0",
-			"content-documents-every-version:blog": "0",
+			tokens,
+			expiresAt: Date.now() + 60000,
 		});
-		store.set("home", page);
+	};
+	return {
+		request,
+		save,
+		read: () => readStoredPage(request(), "home"),
+		invalidate: (...tags: string[]) => invalidateCacheTags(request(), tags),
+	};
+};
 
-		tokens["content-documents:menu:latest"] = "1";
-		await expect(readStoredPage(request(), "home")).resolves.toEqual(page);
-
-		tokens["content-documents:blog:latest"] = "1";
-		await expect(readStoredPage(request(), "home")).resolves.toBeNull();
-	});
-
-	test("go stale when the version they read changes, but not when another version does", async () => {
-		const tracked = await trackContentReads(toolkit, request());
-		await tracked.toolkit.documents.getSingle({
-			collectionKey: "page",
-			version: "production",
-		});
-		const page = {
-			body: "<h1>About</h1>",
-			contentType: "text/html; charset=utf-8",
-			tokens: await tracked.tokens(),
-		};
-		store.set("about", page);
-
-		tokens["content-documents:page:latest"] = "1";
-		await expect(readStoredPage(request(), "about")).resolves.toEqual(page);
-
-		tokens["content-documents:page:production"] = "1";
-		await expect(readStoredPage(request(), "about")).resolves.toBeNull();
-	});
-
-	test("go stale when every version changes, such as a delete", async () => {
-		const tracked = await trackContentReads(toolkit, request());
-		await tracked.toolkit.documents.getSingle({
-			collectionKey: "page",
-			version: "staging",
-		});
-		store.set("staging", {
-			body: "<h1>Staging</h1>",
-			contentType: "text/html; charset=utf-8",
-			tokens: await tracked.tokens(),
-		});
-
-		tokens["content-documents-every-version:page"] = "1";
-		await expect(readStoredPage(request(), "staging")).resolves.toBeNull();
-	});
-
-	test("pages that read one media item go stale when any media changes, such as its video's poster", async () => {
-		const tracked = await trackContentReads(toolkit, request());
-		await tracked.toolkit.media.getSingle({ id: 7 });
-		store.set("video", {
-			body: "<video></video>",
-			contentType: "text/html; charset=utf-8",
-			tokens: await tracked.tokens(),
-		});
-
-		tokens["content-media"] = "2";
-		await expect(readStoredPage(request(), "video")).resolves.toBeNull();
-	});
-
-	test("tracks reads through a transaction on the supplied toolkit", async () => {
-		const dispose = vi.fn(async () => {});
-		const tracked = await trackContentReads(
-			{
-				...toolkit,
-				startTransaction: async () => ({
-					...toolkit,
-					commit: async () => {},
-					rollback: dispose,
-					[Symbol.asyncDispose]: dispose,
-				}),
-			},
-			request(),
+describe("stored pages", () => {
+	test.each([
+		contentCacheTags.version("page", "production"),
+		contentCacheTags.everyVersion("page"),
+		contentCacheTags.media,
+		"catalog:prices",
+	])("go stale when the page's %s dependency changes", async (tag) => {
+		const { request, save, read, invalidate } = fixture();
+		const tracked = await trackContentReads(request(), "kv", vi.fn());
+		await tracked.cache.tag(
+			contentCacheTags.version("page", "production"),
+			contentCacheTags.everyVersion("page"),
+			contentCacheTags.media,
+			"catalog:prices",
 		);
-		{
-			await using tx = await tracked.toolkit.startTransaction();
-			await tx.media.getSingle({ id: 7 });
-		}
-		expect(dispose).toHaveBeenCalledOnce();
-		expect(await tracked.tokens()).toHaveProperty("content-media");
+		save(await tracked.getTokens());
+		await invalidate(contentCacheTags.version("page", "latest"));
+		expect(await read()).not.toBeNull();
+		await invalidate(tag);
+		expect(await read()).toBeNull();
+	});
+
+	test("keep the original token when content changes between two reads", async () => {
+		const { request, save, read, invalidate } = fixture();
+		const tracked = await trackContentReads(request(), "kv", vi.fn());
+		await tracked.cache.tag("catalog:prices");
+		await invalidate("catalog:prices");
+		await tracked.cache.tag("catalog:prices");
+		save(await tracked.getTokens());
+		expect(await read()).toBeNull();
 	});
 
 	test("go stale when the site cache is cleared, even without content reads", async () => {
-		const tracked = await trackContentReads(toolkit, request());
-		store.set("robots", {
-			body: "User-agent: *",
-			contentType: "text/plain; charset=utf-8",
-			tokens: await tracked.tokens(),
-		});
+		const { request, save, read, invalidate } = fixture();
+		const tracked = await trackContentReads(request(), "kv", vi.fn());
+		save(await tracked.getTokens());
+		expect(await read()).not.toBeNull();
+		await invalidate(STORE_CACHE_TAG);
+		expect(await read()).toBeNull();
+	});
 
-		tokens[STORE_CACHE_TAG] = "1";
-		await expect(readStoredPage(request(), "robots")).resolves.toBeNull();
+	test("cannot be cached if a service handles a failed token lookup", async () => {
+		const context = fixture().request();
+		const onNoStore = vi.fn();
+		const tracked = await trackContentReads(context, "kv", onNoStore);
+		vi.spyOn(context.kv, "getMany").mockRejectedValue(
+			new Error("KV unavailable"),
+		);
+		await expect(tracked.cache.tag("catalog")).rejects.toThrow(
+			"KV unavailable",
+		);
+		expect(await tracked.getTokens()).toBeNull();
+		expect(onNoStore).toHaveBeenCalledOnce();
 	});
 });

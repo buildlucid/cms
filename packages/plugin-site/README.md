@@ -4,6 +4,21 @@
 
 > **Experimental:** this package is new and may have breaking changes in any release, including minor ones. Check the changelog before you upgrade.
 
+## Caching public pages
+
+Site renders each request by default. With a KV adapter, use `isr` to reuse a public page until its documents or media change.
+
+```twig
+{% export mode = "isr" %}
+{% export cacheControl = "public, s-maxage=60" %}
+```
+
+For SSR, wrap a section in `{% cache "menu" %}…{% endcache %}`. Site tracks document and media reads inside it, including reads by plugins.
+
+In a Site function, use `await tagCache("prices")` before reading custom data or `noStore()` to skip caching. Personalized SSR pages also need a private `cacheControl` policy.
+
+On Cloudflare, enable `cloudflare({ cache: true })` to serve eligible pages from [Workers Cache](../runtime-cloudflare/README.md#media-caching).
+
 ## Site assets
 
 Use `{{ vite("styles/site.css", "scripts/site.ts") }}` in a Kiln template to load CSS and scripts. Write each path relative to the site directory. Lucid serves these files in development and builds them with hashed names for both `lucidcms build` and `lucidcms site:build`.

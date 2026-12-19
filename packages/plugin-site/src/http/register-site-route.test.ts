@@ -1,14 +1,26 @@
+import { invalidateCacheTags } from "@lucidcms/core/extension";
+import { defineToolkit } from "@lucidcms/core/toolkit";
 import type {
 	HttpExtension,
 	HttpExtensionPhase,
 	LucidHonoGeneric,
 	ResolvedLucidConfig,
+	SharedCache,
+	ToolkitDefinition,
 } from "@lucidcms/core/types";
+import { type RenderInfo, withRender } from "@lucidkiln/core";
 import { Hono } from "hono";
 import { beforeEach, describe, expect, test, vi } from "vitest";
-import { PLUGIN_KEY } from "../constants.js";
+import { PLUGIN_KEY, STORE_CACHE_TAG } from "../constants.js";
+import defineSiteFunction from "../functions/define-site-function.js";
 import site from "../plugin.js";
-import type { SitePluginOptions } from "../types.js";
+import type { SitePluginOptions, SiteState } from "../types.js";
+
+declare module "@lucidcms/core/types" {
+	interface ToolkitServices {
+		catalog: { price: () => Promise<number> };
+	}
+}
 
 type ReadPreview = typeof import("../preview/read-preview.js").default;
 
@@ -19,6 +31,14 @@ beforeEach(() => {
 	readPreview.mockReset();
 	readPreview.mockResolvedValue({ preview: null });
 });
+
+const sharedCache: SharedCache = {
+	headers: (_context, { ttlSeconds, tags }) => ({
+		"Cloudflare-CDN-Cache-Control": `public, max-age=${ttlSeconds}`,
+		"Cache-Tag": tags.join(","),
+	}),
+	purge: vi.fn(),
+};
 
 const templates: Record<string, string> = {
 	"pages/about.kiln": "Site about",
@@ -60,9 +80,17 @@ const createKv = () => {
 				values.set(params.key, params.value);
 			},
 		),
+		setMany: vi.fn(
+			async (
+				_context: unknown,
+				{ items }: { items: { key: string; value: unknown }[] },
+			) => {
+				for (const { key, value } of items) values.set(key, value);
+			},
+		),
 		getMany: vi.fn(
 			async (_context: unknown, params: { keys: Array<{ key: string }> }) =>
-				params.keys.map(({ key }) => ({ key, value: null })),
+				params.keys.map(({ key }) => ({ key, value: values.get(key) ?? null })),
 		),
 	};
 };
@@ -71,7 +99,11 @@ const createApp = async (
 	pages = templates,
 	options: {
 		site?: SitePluginOptions;
+		toolkit?: ToolkitDefinition;
 		kv?: ReturnType<typeof createKv>;
+		sharedCache?: SharedCache;
+		compiled?: boolean;
+		siteUrl?: ResolvedLucidConfig["siteUrl"];
 	} = {},
 ) => {
 	const draft = {
@@ -82,11 +114,15 @@ const createApp = async (
 	site(options.site).configure?.(draft as never);
 	const config = {
 		url: "https://example.com",
-		http: { security: {} },
-		localization: { locales: [{ code: "en" }], defaultLocale: "en" },
+		http: { security: {}, extensions: draft.http.extensions },
+		siteUrl: options.siteUrl,
+		localization: {
+			locales: (options.site?.locales ?? ["en"]).map((code) => ({ code })),
+			defaultLocale: "en",
+		},
 		translations: { locales: [] },
 		collections: [],
-		plugins: [],
+		plugins: options.toolkit ? [{ key: "test", toolkit: options.toolkit }] : [],
 		hooks: [],
 	} as unknown as ResolvedLucidConfig;
 
@@ -95,7 +131,8 @@ const createApp = async (
 		c.set("config", config);
 		c.set("kv", (options.kv ?? { key: "passthrough" }) as never);
 		c.set("runtimeContext", {
-			compiled: true,
+			compiled: options.compiled ?? true,
+			sharedCache: options.sharedCache,
 			getConnectionInfo: () => ({ address: null }),
 			pluginModules: {
 				[PLUGIN_KEY]: {
@@ -199,6 +236,424 @@ describe("registerSiteRoute", () => {
 		expect(await location("/moved?form=contact")).toBe("/new?tab=2");
 	});
 
+	test("revalidates a page even if the KV adapter keeps it for longer", async () => {
+		const kv = createKv();
+		const app = await createApp(
+			{
+				"pages/listing.kiln": `{% export mode = "isr" %}{% export revalidate = 10 %}Listing`,
+			},
+			{ kv },
+		);
+		vi.useFakeTimers();
+		try {
+			await app.request("/listing");
+			vi.advanceTimersByTime(9999);
+			await app.request("/listing");
+			expect(kv.set).toHaveBeenCalledOnce();
+			vi.advanceTimersByTime(1);
+			await app.request("/listing");
+			expect(kv.set).toHaveBeenCalledTimes(2);
+		} finally {
+			vi.useRealTimers();
+		}
+	});
+
+	test("a plugin read invalidates its fragment and enclosing copies, including a copy made from a hit", async () => {
+		let price = 0;
+		let count = 0;
+		const catalog = defineToolkit({
+			key: "catalog",
+			create: ({ context }) => ({
+				price: async () => {
+					await context.cache?.tag("catalog:prices");
+					return ++price;
+				},
+			}),
+		});
+		const app = await createApp(
+			{
+				"pages/[id].kiln":
+					'{% cache ["card", route.params.id] %}{% cache "price" %}{{ price() }}{% endcache %}{% endcache %}/{% cache "count" %}{{ count() }}{% endcache %}',
+				"pages/update.kiln": "{{ update() }}",
+			},
+			{
+				kv: createKv(),
+				toolkit: catalog,
+				site: {
+					kiln: {
+						functions: {
+							price: defineSiteFunction(({ toolkit }) =>
+								toolkit.catalog?.price(),
+							),
+							count: defineSiteFunction(async ({ render }) => {
+								await render.state.context.cache?.tag("catalog:stock");
+								return ++count;
+							}),
+							update: defineSiteFunction(async ({ render }) => {
+								await invalidateCacheTags(render.state.context, [
+									"catalog:prices",
+								]);
+								return "updated";
+							}),
+						},
+					},
+				},
+			},
+		);
+		const read = async (path: string) => (await app.request(path)).text();
+		expect(await read("/one")).toBe("1/1");
+		expect(await read("/two")).toBe("1/1");
+		expect(await read("/update")).toBe("updated");
+		expect(await read("/two")).toBe("2/1");
+		expect(await read("/one")).toBe("2/1");
+	});
+
+	test.each(["service", "site", "kiln"])(
+		"doesn't save stale fragments when a %s tag changes during a read",
+		async (source) => {
+			const kv = createKv();
+			const change = async (state: SiteState) => {
+				await invalidateCacheTags(state.context, ["catalog:prices"]);
+				return "£5";
+			};
+			const price =
+				source === "site"
+					? defineSiteFunction(async ({ render, tagCache }) => {
+							await tagCache("catalog:prices");
+							return change(render.state);
+						})
+					: withRender(async (render: RenderInfo<SiteState>) => {
+							if (source === "kiln") render.tagCache("catalog:prices");
+							else await render.state.context.cache?.tag("catalog:prices");
+							return change(render.state);
+						});
+			const app = await createApp(
+				{
+					"pages/prices.kiln":
+						'{% cache "outer" %}{% cache "price" %}{{ price() }}{% endcache %}{% endcache %}',
+				},
+				{ kv, site: { kiln: { functions: { price } } } },
+			);
+			expect(await (await app.request("/prices")).text()).toBe("£5");
+			expect(kv.set).not.toHaveBeenCalled();
+		},
+	);
+
+	test.each([
+		{ mode: "ssr", source: "site" },
+		{ mode: "isr", source: "site" },
+		{ mode: "ssr", source: "kiln" },
+		{ mode: "isr", source: "kiln" },
+	] as const)(
+		"serves the $mode result without caching it when a $source tag lookup fails",
+		async ({ mode, source }) => {
+			const kv = createKv();
+			let lookupFinished = false;
+			const price =
+				source === "site"
+					? defineSiteFunction(async ({ tagCache }) => {
+							await tagCache("catalog:prices");
+							expect(lookupFinished).toBe(true);
+							return "£5";
+						})
+					: withRender((render: RenderInfo<SiteState>) => {
+							render.tagCache("catalog:prices");
+							return "£5";
+						});
+			const app = await createApp(
+				{
+					"pages/prices.kiln": '{% cache "price" %}{{ price() }}{% endcache %}',
+				},
+				{ kv, site: { mode, kiln: { functions: { price } } } },
+			);
+			kv.getMany.mockImplementation(async (_context, { keys }) => {
+				if (keys.some(({ key }) => key.includes("catalog:prices"))) {
+					await new Promise((resolve) => setTimeout(resolve, 0));
+					lookupFinished = true;
+					throw new Error("KV unavailable");
+				}
+				return [];
+			});
+			const response = await app.request("/prices");
+			expect(await response.text()).toBe("£5");
+			if (mode === "isr") {
+				expect(response.headers.get("cache-control")).toBe("private, no-store");
+			}
+			expect(kv.set).not.toHaveBeenCalled();
+		},
+	);
+
+	test("a rejected preview read keeps its fallback and enclosing sections private while a sibling stays cached", async () => {
+		let attempts = 0;
+		let menu = 0;
+		const preview = defineSiteFunction(async ({ toolkit }) => {
+			const result = await toolkit.documents.getSingle({
+				collectionKey: "pages",
+				version: "latest",
+				preview: "",
+			});
+			return result.error?.status === 400 ? ++attempts : "unexpected";
+		});
+		const app = await createApp(
+			{
+				"pages/notice.kiln":
+					'{% cache "outer" %}{% cache "notice" %}{{ preview() }}{% endcache %}/{% cache "menu" %}{{ menu() }}{% endcache %}{% endcache %}',
+			},
+			{
+				kv: createKv(),
+				site: { kiln: { functions: { preview, menu: () => ++menu } } },
+			},
+		);
+		const read = async () => (await app.request("/notice")).text();
+		expect(await read()).toBe("1/1");
+		expect(await read()).toBe("2/1");
+	});
+
+	test("waits for a synchronous Kiln tag before storing the ISR page", async () => {
+		const kv = createKv();
+		const price = withRender((render: RenderInfo<SiteState>) => {
+			render.tagCache("catalog:prices");
+			return "£5";
+		});
+		const app = await createApp(
+			{ "pages/prices.kiln": "{{ price() }}" },
+			{ kv, site: { mode: "isr", kiln: { functions: { price } } } },
+		);
+		kv.getMany.mockImplementation(async (_context, { keys }) => {
+			await new Promise((resolve) => setTimeout(resolve, 0));
+			return keys.map(({ key }) => ({ key, value: "original" }));
+		});
+		expect(await (await app.request("/prices")).text()).toBe("£5");
+		expect(kv.set.mock.calls[0]?.[1].value).toMatchObject({
+			tokens: { "catalog:prices": "original" },
+		});
+	});
+
+	test("collects custom page dependencies without reading KV on shared renders", async () => {
+		const kv = createKv();
+		const price = defineSiteFunction(async ({ render }) => {
+			await render.state.context.cache?.tag("catalog:prices");
+			return "£5";
+		});
+		const app = await createApp(
+			{ "pages/prices.kiln": "{{ price() }}" },
+			{
+				kv,
+				sharedCache,
+				site: {
+					mode: "isr",
+					cacheControl: "public, s-maxage=60",
+					kiln: { functions: { price } },
+				},
+			},
+		);
+		const response = await app.request("/prices");
+		expect(await response.text()).toBe("£5");
+		expect(response.headers.get("cache-tag")).toBe(
+			`${STORE_CACHE_TAG},catalog:prices`,
+		);
+		expect(kv.getMany).not.toHaveBeenCalled();
+	});
+
+	test.each([
+		{ shared: true, native: true },
+		{ shared: false, native: true },
+		{ shared: true, native: false },
+		{ shared: false, native: false },
+	])(
+		"keeps ISR pages and island props private (shared $shared, native noStore $native)",
+		async ({ shared, native }) => {
+			const kv = createKv();
+			const account = native
+				? withRender((render: RenderInfo<SiteState>) => {
+						render.noStore();
+						return "Account";
+					})
+				: defineSiteFunction(({ noStore }) => {
+						noStore();
+						return "Account";
+					});
+			const app = await createApp(
+				{
+					"pages/account.kiln":
+						'{% cache "account" %}{{ account() }}{% endcache %}{% island "islands/cart" %}Loading{% endisland %}',
+					"islands/cart.kiln": "Cart",
+				},
+				{
+					kv,
+					sharedCache: shared ? sharedCache : undefined,
+					site: {
+						mode: "isr",
+						cacheControl: "public, s-maxage=60",
+						kiln: { functions: { account } },
+					},
+				},
+			);
+			const response = await app.request("/account");
+			expect(await response.text()).toBe("AccountCart");
+			expect(response.headers.get("cache-control")).toBe("private, no-store");
+			expect(response.headers.has("cache-tag")).toBe(false);
+			expect(response.headers.has("cloudflare-cdn-cache-control")).toBe(false);
+			expect(kv.set).not.toHaveBeenCalled();
+			expect(kv.setMany).not.toHaveBeenCalled();
+		},
+	);
+
+	test("does not restore a public policy when a private render ends in a 404", async () => {
+		const account = defineSiteFunction(({ render }) => {
+			render.state.context.cache?.noStore();
+			return "";
+		});
+		const app = await createApp(
+			{
+				"pages/account.kiln": "{{ account() }}{{ notFound() }}",
+				"pages/_404.kiln": "Missing",
+			},
+			{
+				kv: createKv(),
+				sharedCache,
+				site: {
+					mode: "isr",
+					cacheControl: "public, s-maxage=60",
+					kiln: { functions: { account } },
+				},
+			},
+		);
+		const response = await app.request("/account");
+		expect(response.status).toBe(404);
+		expect(response.headers.get("cache-control")).toBe("private, no-store");
+	});
+
+	test("caches a public ISR page once, keeping deferred islands in KV and bounding the TTL", async () => {
+		const kv = createKv();
+		const app = await createApp(
+			{
+				"pages/listing.kiln": `{% export mode = "isr" %}{% export revalidate = 10 %}{% export cacheControl = "public, s-maxage=120" %}Listing{% island "islands/cart" %}Loading{% endisland %}`,
+				"islands/cart.kiln": "Cart",
+			},
+			{ kv, sharedCache },
+		);
+		vi.useFakeTimers();
+		try {
+			const response = await app.request("/listing");
+			expect(response.status).toBe(200);
+			expect(await response.text()).toContain("Listing");
+			expect(response.headers.get("cloudflare-cdn-cache-control")).toBe(
+				"public, max-age=10",
+			);
+			expect(response.headers.get("cache-tag")).toBe(STORE_CACHE_TAG);
+			expect(kv.get).not.toHaveBeenCalled();
+			expect(kv.getMany).not.toHaveBeenCalled();
+			expect(kv.set).not.toHaveBeenCalled();
+			expect(kv.setMany).toHaveBeenCalledWith(
+				expect.anything(),
+				expect.objectContaining({
+					items: [
+						expect.objectContaining({
+							key: expect.stringContaining(":island:"),
+						}),
+					],
+					ttlSeconds: 10,
+				}),
+			);
+		} finally {
+			vi.useRealTimers();
+		}
+	});
+
+	test("shares the path's KV page across tracking links without seeding Workers Cache", async () => {
+		const kv = createKv();
+		const app = await createApp(
+			{ "pages/listing.kiln": "Listing" },
+			{
+				kv,
+				sharedCache,
+				site: { mode: "isr", cacheControl: "public, s-maxage=60" },
+			},
+		);
+
+		for (const query of ["utm_source=one", "gclid=two"]) {
+			const response = await app.request(`/listing?${query}`);
+			expect(await response.text()).toBe("Listing");
+			expect(response.headers.has("cache-tag")).toBe(false);
+		}
+		expect(kv.set).toHaveBeenCalledOnce();
+		const canonical = await app.request("/listing");
+		expect(canonical.headers.get("cache-tag")).toBe(STORE_CACHE_TAG);
+	});
+
+	test("only opts a public ISR page into a shared cache on a compiled site", async () => {
+		const pages = {
+			"pages/listing.kiln": `{% export mode = "isr" %}Listing`,
+			"pages/search.kiln": "Search",
+			"pages/missing.kiln": `{% export mode = "isr" %}{{ notFound() }}`,
+			"pages/private.kiln": `{% export mode = "isr" %}{% export cacheControl = "private, no-store" %}Private`,
+		};
+		const options = {
+			kv: createKv(),
+			site: { cacheControl: "public, s-maxage=60" },
+			sharedCache,
+		};
+		const app = await createApp(pages, options);
+		const shared = async (path: string, headers?: Record<string, string>) =>
+			(await app.request(path, { headers })).headers.get(
+				"cloudflare-cdn-cache-control",
+			);
+		expect(await shared("/listing")).toBe("public, max-age=60");
+		expect(await shared("/search")).toBeNull();
+		expect(await shared("/missing")).toBeNull();
+		expect(await shared("/private")).toBeNull();
+		expect(
+			await shared("/listing", { authorization: "Bearer test" }),
+		).toBeNull();
+		expect(await shared("/listing", { cookie: "name=test" })).toBeNull();
+
+		const dev = await createApp(pages, { ...options, compiled: false });
+		expect(
+			(await dev.request("/listing")).headers.has(
+				"cloudflare-cdn-cache-control",
+			),
+		).toBe(false);
+	});
+
+	test("allows path locales and skips locales based on a domain, a header or a cookie", async () => {
+		const cached = async (
+			locale?: SitePluginOptions["locale"],
+			siteUrl?: ResolvedLucidConfig["siteUrl"],
+		) => {
+			const app = await createApp(
+				{ "pages/[...slug].kiln": "{{ locale }}" },
+				{
+					site: {
+						mode: "isr",
+						locales: ["en", "fr"],
+						locale,
+						cacheControl: "public, s-maxage=30",
+					},
+					kv: createKv(),
+					sharedCache,
+					siteUrl,
+				},
+			);
+			const response = await app.request("/fr/accueil");
+			expect(response.status).toBe(200);
+			return response.headers.has("cache-tag");
+		};
+		expect(
+			await cached(({ path }) => (path.startsWith("/fr") ? "fr" : "en")),
+		).toBe(true);
+		expect(await cached(({ cookie }) => cookie("locale") ?? "en")).toBe(false);
+		expect(await cached(({ header }) => header("X-Locale") ?? "en")).toBe(
+			false,
+		);
+		expect(
+			await cached(({ url }) => (url?.host === "example.fr" ? "fr" : "en")),
+		).toBe(false);
+		expect(await cached(undefined, { en: "/", fr: "https://example.fr" })).toBe(
+			false,
+		);
+	});
+
 	test("renders a preview of an ISR page for its request, without storing it or letting caches keep it", async () => {
 		const kv = createKv();
 		const app = await createApp(
@@ -206,13 +661,13 @@ describe("registerSiteRoute", () => {
 				...templates,
 				"pages/listing.kiln": `{% export mode = "isr" %}{{ isPreview() ? "Preview" : "Published" }}`,
 			},
-			{ site: { cacheControl: "public, s-maxage=60" }, kv },
+			{ site: { cacheControl: "public, s-maxage=60" }, kv, sharedCache },
 		);
 
 		const published = await app.request("/listing");
 		expect(await published.text()).toBe("Published");
 		expect(published.headers.get("cache-control")).toBe("public, s-maxage=60");
-		expect(kv.set).toHaveBeenCalledOnce();
+		expect(published.headers.get("cache-tag")).toBe(STORE_CACHE_TAG);
 		vi.clearAllMocks();
 
 		readPreview.mockImplementationOnce(async ({ hono }) => {
@@ -236,6 +691,7 @@ describe("registerSiteRoute", () => {
 		});
 		const preview = await app.request(`/listing?preview=${"a".repeat(43)}`);
 		expect(preview.status).toBe(200);
+		expect(preview.headers.has("cache-tag")).toBe(false);
 		expect(await preview.text()).toMatch(/^Preview/);
 		expect(preview.headers.get("cache-control")).toBe("private, no-store");
 		expect(preview.headers.get("x-robots-tag")).toBe("noindex, nofollow");

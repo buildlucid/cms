@@ -5,12 +5,13 @@ import {
 	type KilnCallable,
 	type KilnFunctions,
 	type Loader,
+	type RenderInfo,
+	withRender,
 } from "@lucidkiln/core";
+import bindRenderCache from "../cache/bind-render-cache.js";
 import propTypes from "../content/prop-types.js";
 import bindSiteFunction from "../functions/bind-site-function.js";
-import createReadFunctions, {
-	type SiteReadFunctions,
-} from "../functions/create-read-functions.js";
+import createReadFunctions from "../functions/create-read-functions.js";
 import editable from "../functions/editable.js";
 import footer from "../functions/footer.js";
 import head from "../functions/head.js";
@@ -36,14 +37,6 @@ import mergeKilnEntries, { type KilnEntryKind } from "./merge-kiln-entries.js";
 type Callables = Record<string, KilnCallable<SiteState>>;
 type SiteEntries = Omit<SiteExtension, "name">;
 
-const bindSiteFunctions = (callables: Callables, reads: SiteReadFunctions) =>
-	Object.fromEntries(
-		Object.entries(callables).map(([name, callable]) => {
-			const source = getSiteFunctionSource(callable);
-			return [name, source ? bindSiteFunction(source, reads) : callable];
-		}),
-	);
-
 const createSiteKiln = (props: {
 	loader: Loader;
 	config: SiteConfig;
@@ -55,6 +48,20 @@ const createSiteKiln = (props: {
 	cacheNamespace?: string;
 }) => {
 	const reads = createReadFunctions(props.config);
+	const fragments = props.cache !== undefined;
+	const bind = (callables: Callables): Callables => {
+		const entries = { ...callables };
+		for (const [name, callable] of Object.entries(callables)) {
+			if (typeof callable === "function") continue;
+			const source = getSiteFunctionSource(callable);
+			const call = source ? bindSiteFunction(source, reads) : callable.call;
+			entries[name] = withRender(
+				(render: RenderInfo<SiteState>, ...args: never) =>
+					call(bindRenderCache(render, fragments), ...args),
+			);
+		}
+		return entries;
+	};
 	const functions = {
 		...reads,
 		richText,
@@ -100,18 +107,9 @@ const createSiteKiln = (props: {
 		globals: merge("global", (source) => source.globals, {
 			locale: props.config.defaultLocale,
 		}),
-		functions: bindSiteFunctions(
-			merge("function", (source) => source.functions, functions),
-			reads,
-		),
-		filters: bindSiteFunctions(
-			merge("filter", (source) => source.filters),
-			reads,
-		),
-		tests: bindSiteFunctions(
-			merge("test", (source) => source.tests),
-			reads,
-		),
+		functions: bind(merge("function", (source) => source.functions, functions)),
+		filters: bind(merge("filter", (source) => source.filters)),
+		tests: bind(merge("test", (source) => source.tests)),
 		types: {
 			...propTypes,
 			...merge("type", (source) => source.types, propTypes),

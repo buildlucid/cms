@@ -1,9 +1,9 @@
 {
 	"plugin.site.maintenance.title": "Site pages",
-	"plugin.site.maintenance.description": "Clear stored pages and fragments so they render afresh on their next request. CDN caches keep their copies until they expire",
+	"plugin.site.maintenance.description": "Clear stored pages and fragments, including pages in Workers Cache",
 	"plugin.site.maintenance.action": "Clear pages",
 	"plugin.site.maintenance.modal.title": "Clear stored pages",
-	"plugin.site.maintenance.modal.description": "Stored ISR pages and fragments will render afresh on their next request, so the site may be slower for a moment. CDN caches keep their copies until they expire.",
+	"plugin.site.maintenance.modal.description": "Pages and fragments will render again, so the site may be slower for a moment. Shared caches may serve copies until a purge completes or the pages expire.",
 	"plugin.site.maintenance.toast.title": "Stored pages cleared",
 	"plugin.site.maintenance.toast.message": "Pages and fragments will render afresh on their next request."
 }

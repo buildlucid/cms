@@ -1,5 +1,4 @@
 import { LucidError } from "@lucidcms/core";
-import { contentCacheTags } from "@lucidcms/core/extension";
 import type {
 	CollectionDocumentKey,
 	ContentDocument,
@@ -42,15 +41,6 @@ const createDocumentListFunction = (config: SiteConfig) =>
 					},
 				};
 			}
-			render.tagCache(
-				...contentCacheTags.read(
-					config.collections,
-					collectionKey,
-					version,
-					options,
-				),
-			);
-
 			const input = {
 				collectionKey,
 				version,

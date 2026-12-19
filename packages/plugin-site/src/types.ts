@@ -226,9 +226,9 @@ export type SiteLocaleContext = {
 
 /** Render state available to custom functions through `withRender`. */
 export type SiteState = {
-	/** Document reads are tracked for page cache invalidation. */
+	/** ISR and cached sections track document and media reads, including reads inside plugins. */
 	toolkit: Toolkit;
-	/** The request's service context, which the fragment store reads KV with; read content through `toolkit`. */
+	/** Await `context.cache?.tag(...tags)` before reading custom data for ISR or a cached section. */
 	context: ServiceContext;
 	/** Decoded request path, without a trailing slash. */
 	path: string;
@@ -239,15 +239,15 @@ export type SiteState = {
 	/** Returns the collection's site version, or null if excluded. */
 	version: (collectionKey: string) => string | null;
 	/**
-	 * The page's query string, without Lucid's preview parameters. Null where the page's output is
-	 * shared between visitors: ISR pages, static sites, and the sitemap. Islands have their page's.
+	 * The page's query string without Lucid's preview parameters. Islands inherit it from the page.
+	 * Null in cached sections, on ISR pages, in static builds and in the sitemap.
 	 */
 	query: URLSearchParams | null;
 };
 
 /** What a `defineSiteFunction` function receives before its template arguments. */
 export type SiteFunctionContext = {
-	/** Document reads are tracked for page cache invalidation. */
+	/** ISR and cached sections track document and media reads, including reads inside plugins. */
 	toolkit: Toolkit;
 	/** The preview token, or null, matching the toolkit's `preview` input. */
 	preview: string | null;
@@ -258,12 +258,20 @@ export type SiteFunctionContext = {
 	/** The content locale this render reads. */
 	locale: string;
 	/**
-	 * The page's query string, such as `query?.get("status")`. Null where the output is shared
-	 * between visitors: ISR pages, static sites and cached sections. SSR pages and islands have it.
+	 * Read the page's query string with `query?.get("status")`.
+	 * Null in cached sections, on ISR pages, in static builds and in the sitemap.
 	 */
 	query: URLSearchParams | null;
-	/** Tags the cached section this call runs in, for reads the built-in functions don't make. */
-	tagCache: (...tags: string[]) => void;
+	/**
+	 * Await before reading custom data. If the tag lookup fails, rendering continues without caching the result.
+	 * Site tracks document and media reads automatically.
+	 */
+	tagCache: (...tags: string[]) => Promise<void>;
+	/**
+	 * Skips caching the current section and its parents, or the entire page during ISR.
+	 * Streamed SSR pages keep their configured `cacheControl`.
+	 */
+	noStore: () => void;
 	/**
 	 * HTML tags for browser files the function's markup needs. Put them in the markup it returns,
 	 * so they are cached with it: pages rendered in one go move each into `<head>` once, and
@@ -324,10 +332,16 @@ export type SitePluginOptions = {
 	/**
 	 * Chooses a render's locale, such as by path prefix or cookie. Called only when locales share a domain;
 	 * a domain with one locale renders it directly. When omitted, each domain renders its first locale.
-	 * Static builds need every site URL on one domain.
+	 * Static builds need every site URL on one domain. Use `path` alone to keep public ISR
+	 * pages eligible for Workers Cache. Reading `url`, headers or cookies keeps them in KV.
 	 */
 	locale?: (context: SiteLocaleContext) => string;
-	/** Default `Cache-Control` for SSR and ISR pages, overridable per page, and for 404 pages; prefer `s-maxage` over browser caching that cannot be purged. Previews always send `no-store` and are marked only by the `preview` query parameter, so caches must keep the query string in their key. */
+	/**
+	 * Default `Cache-Control` for SSR and ISR pages and 404s. Pages can export their own.
+	 * With Cloudflare's `cache: true` and KV, `"public, s-maxage=60"` lets Workers Cache keep
+	 * public ISR pages for up to a minute. Set this only for pages shared by all visitors.
+	 * Previews always send `no-store`. Keep the query string in any other CDN's cache key.
+	 */
 	cacheControl?: string;
 	/**
 	 * Which form of an HTML page's URL is canonical, defaulting to `never`: `/about/` redirects to `/about` with a 301, or the other way round with `always`.

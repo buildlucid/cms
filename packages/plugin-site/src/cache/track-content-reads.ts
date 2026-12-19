@@ -1,75 +1,44 @@
-import { contentCacheTags } from "@lucidcms/core/extension";
-import type { ServiceContext, Toolkit } from "@lucidcms/core/types";
+import type { CacheDependencies, ServiceContext } from "@lucidcms/core/types";
 import { STORE_CACHE_TAG } from "../constants.js";
 import readCacheTagTokens from "./read-cache-tag-tokens.js";
 
-/** Captures tokens before content reads so concurrent changes invalidate stored pages; the request's memo keeps the first token each tag resolved to. */
-const trackContentReads = async (toolkit: Toolkit, context: ServiceContext) => {
-	const tracked = new Set<string>();
+/** Collects purge tags for shared pages or captures KV tokens before the first read of each dependency. */
+const trackContentReads = async (
+	context: ServiceContext,
+	store: "kv" | "shared",
+	onNoStore: () => void,
+) => {
+	const tags = new Set<string>();
+	let cacheable = true;
 
-	const track = async (...tags: string[]) => {
-		for (const tag of tags) tracked.add(tag);
-		await readCacheTagTokens(context, tags);
+	const cache: CacheDependencies = {
+		tag: async (...keys) => {
+			if (!cacheable) return;
+			for (const key of keys) tags.add(key);
+			if (store === "shared") return;
+			try {
+				await readCacheTagTokens(context, keys);
+			} catch (error) {
+				cache.noStore();
+				throw error;
+			}
+		},
+		noStore: () => {
+			if (!cacheable) return;
+			cacheable = false;
+			onNoStore();
+		},
 	};
-	// oxlint-disable-next-line lucid/comments -- ordering keeps cache clears effective
-	// Read before the render, so a clear while it runs still makes the page stale.
-	await track(STORE_CACHE_TAG);
-
-	const trackToolkit = <T extends Toolkit>(source: T): T => {
-		const documents: Toolkit["documents"] = {
-			...source.documents,
-			getSingle: async (input) => {
-				await track(
-					...contentCacheTags.read(
-						context.config.collections,
-						input.collectionKey,
-						input.version,
-						input,
-					),
-				);
-				return source.documents.getSingle(input);
-			},
-			getMultiple: async (input) => {
-				await track(
-					...contentCacheTags.read(
-						context.config.collections,
-						input.collectionKey,
-						input.version,
-						input,
-					),
-				);
-				return source.documents.getMultiple(input);
-			},
-		};
-		const media: Toolkit["media"] = {
-			...source.media,
-			getSingle: async (input) => {
-				await track(contentCacheTags.media);
-				return source.media.getSingle(input);
-			},
-			getMultiple: async (input) => {
-				await track(contentCacheTags.media);
-				return source.media.getMultiple(input);
-			},
-			resolveUrl: async (input) => {
-				await track(contentCacheTags.media);
-				return source.media.resolveUrl(input);
-			},
-		};
-
-		return {
-			...source,
-			documents,
-			media,
-			startTransaction: async () =>
-				trackToolkit(await source.startTransaction()),
-		};
-	};
+	await cache.tag(STORE_CACHE_TAG);
 
 	return {
-		toolkit: trackToolkit(toolkit),
-		/** The tokens of every tag the page read, as they were before its first read of each. */
-		tokens: () => readCacheTagTokens(context, [...tracked]),
+		cache,
+		tags,
+		getTokens: async () => {
+			if (!cacheable) return null;
+			if (store === "shared") return {};
+			return readCacheTagTokens(context, [...tags]).catch(() => null);
+		},
 	};
 };
 

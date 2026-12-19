@@ -1,5 +1,4 @@
 import { LucidError } from "@lucidcms/core";
-import { contentCacheTags } from "@lucidcms/core/extension";
 import type { Toolkit } from "@lucidcms/core/types";
 import { type RenderInfo, withRender } from "@lucidkiln/core";
 import type { SiteState } from "../types.js";
@@ -15,8 +14,6 @@ const mediaUrl = withRender(
 		media: { id: number } | number,
 		options: MediaUrlOptions = {},
 	): Promise<string | null> => {
-		render.tagCache(contentCacheTags.media);
-
 		const response = await render.state.toolkit.media.resolveUrl({
 			id: typeof media === "number" ? media : media.id,
 			preset: options.preset,

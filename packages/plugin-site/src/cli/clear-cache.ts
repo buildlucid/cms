@@ -23,7 +23,7 @@ const clearCache = async (
 	}
 
 	logger.info(
-		"Stored pages and fragments will render afresh on their next request. CDN caches keep their copies until they expire.",
+		"Cleared stored pages and fragments. Shared caches may still serve copies until a purge completes or the pages expire.",
 	);
 };
 

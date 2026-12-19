@@ -14,7 +14,7 @@ const routes = () => [
 		],
 		docs: {
 			description:
-				"Clear stored ISR pages and fragments, so they render afresh on their next request. CDN caches keep their copies until they expire.",
+				"Clear stored ISR pages and fragments and request a purge of shared pages in Workers Cache.",
 			tags: ["site-plugin"],
 			summary: "Clear Stored Pages",
 			responses: openApi.responses(),

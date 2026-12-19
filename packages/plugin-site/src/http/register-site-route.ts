@@ -4,21 +4,12 @@ import type {
 	ServiceContext,
 } from "@lucidcms/core/types";
 import { findRoute } from "rou3";
-import coalesceRenders from "../cache/coalesce-renders.js";
-import readStoredPage from "../cache/read-stored-page.js";
-import renderStoredPage from "../cache/render-stored-page.js";
-import {
-	HTML_CONTENT_TYPE,
-	ISLANDS_URL,
-	PLUGIN_KEY,
-	storeKeys,
-} from "../constants.js";
+import { HTML_CONTENT_TYPE, ISLANDS_URL, PLUGIN_KEY } from "../constants.js";
 import { SiteNotFoundError } from "../errors.js";
 import createSiteMarkup from "../preview/create-site-markup.js";
 import { pageMarkup } from "../preview/page-markup.js";
 import readPreview from "../preview/read-preview.js";
 import getContentType from "../router/get-content-type.js";
-import getRouteParams from "../router/get-route-params.js";
 import type { Site } from "../site/create-site-loader.js";
 import readSiteModule from "../site/read-site-module.js";
 import type shareSiteLoader from "../site/share-site-loader.js";
@@ -31,6 +22,7 @@ import findCanonicalPath from "./find-canonical-path.js";
 import readPageQuery from "./read-page-query.js";
 import readRequestLocale from "./read-request-locale.js";
 import renderIsland from "./render-island.js";
+import renderIsrPage from "./render-isr-page.js";
 import renderPage from "./render-page.js";
 import respondToRenderError from "./respond-to-render-error.js";
 
@@ -140,7 +132,11 @@ const registerSiteRoute =
 				if ("response" in previewResult) return previewResult.response;
 				const { preview } = previewResult;
 
-				const { locale, vary } = readRequestLocale(hono, site, path);
+				const { locale, vary, localeByPath } = readRequestLocale(
+					hono,
+					site,
+					path,
+				);
 				if (vary.length > 0) {
 					hono.header("Vary", vary.join(", "), { append: true });
 				}
@@ -160,7 +156,7 @@ const registerSiteRoute =
 					...createSiteMarkup(preview),
 					footerWritten: false,
 				});
-				const cacheable = !preview && !development;
+				let cacheable = !preview && !development;
 
 				try {
 					if (!match) throw new SiteNotFoundError();
@@ -168,25 +164,16 @@ const registerSiteRoute =
 					const cacheControl = cacheable ? match.data.cacheControl : undefined;
 
 					if (!preview && match.data.mode === "isr" && canStorePages(context)) {
-						const key = storeKeys.page(site.cacheNamespace, locale, path);
-						let stored = await readStoredPage(context, key);
-						if (!stored) {
-							const rendering = coalesceRenders(key, (signal) =>
-								renderStoredPage({
-									context,
-									site,
-									page: match.data,
-									params: getRouteParams(match),
-									state,
-									signal,
-								}),
-							);
-							hono.get("ctx")?.waitUntil(rendering.catch(() => {}));
-							stored = await rendering;
-						}
-						return hono.body(stored.body, 200, {
-							"content-type": stored.contentType,
-							...(cacheControl ? { "cache-control": cacheControl } : {}),
+						return await renderIsrPage({
+							hono,
+							site,
+							match,
+							state,
+							cacheControl,
+							allowSharedCache: localeByPath && !search,
+							onNoStore: () => {
+								cacheable = false;
+							},
 						});
 					}
 
@@ -199,6 +186,7 @@ const registerSiteRoute =
 						development,
 					});
 				} catch (error) {
+					if (!cacheable) hono.header("cache-control", "private, no-store");
 					const response = await respondToRenderError({
 						hono,
 						site,

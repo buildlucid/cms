@@ -237,7 +237,28 @@ const kiln = createSiteKiln({
 
 const siteState = (state: Partial<SiteState> = {}): SiteState => ({
 	toolkit,
-	context: {} as ServiceContext,
+	context: {
+		kv: { getMany: async () => [] },
+		createToolkit: ({ cache }: ServiceContext) => ({
+			...toolkit,
+			documents: {
+				getMultiple: async (
+					input: Parameters<Toolkit["documents"]["getMultiple"]>[0],
+				) => {
+					await cache?.tag(`list:${input.collectionKey}:${input.version}`);
+					return getMultiple(input);
+				},
+			},
+			media: {
+				getSingle: async (
+					input: Parameters<Toolkit["media"]["getSingle"]>[0],
+				) => {
+					await cache?.tag("test:media");
+					return media.getSingle(input);
+				},
+			},
+		}),
+	} as unknown as ServiceContext,
 	path: "/",
 	locale: "en",
 	preview: null,
@@ -325,7 +346,7 @@ describe("site template functions", () => {
 		await expect(render("island.kiln", "/en")).resolves.toBe("Cat:2:banner");
 	});
 
-	test("media() tags its section with every media change, as media includes crops and posters", async () => {
+	test("media() forwards the toolkit's tag to the cached section", async () => {
 		const set = vi.fn();
 		await createSiteKiln({
 			config: siteConfig,
@@ -344,7 +365,7 @@ describe("site template functions", () => {
 			},
 		);
 		expect(set).toHaveBeenCalledWith(
-			expect.objectContaining({ tags: ["content-media"] }),
+			expect.objectContaining({ tags: ["test:media"] }),
 		);
 	});
 
@@ -438,7 +459,7 @@ describe("site template functions", () => {
 		]);
 	});
 
-	test("document() and documentList() tag the cached section they run in with their collection and version", async () => {
+	test("documentList() forwards tags only for collections the site reads", async () => {
 		const set = vi.fn();
 		const cached = createSiteKiln({
 			config: siteConfig,
@@ -459,12 +480,7 @@ describe("site template functions", () => {
 			},
 		);
 		expect(set).toHaveBeenCalledWith(
-			expect.objectContaining({
-				tags: [
-					"content-documents-every-version:page",
-					"content-documents:page:latest",
-				],
-			}),
+			expect.objectContaining({ tags: ["list:page:latest"] }),
 		);
 	});
 
@@ -504,12 +520,7 @@ describe("site kiln options", () => {
 			site.render("count.kiln", {}, renderOptions({ ...state, preview: null })),
 		).resolves.toBe("1!:null");
 		expect(set).toHaveBeenCalledWith(
-			expect.objectContaining({
-				tags: [
-					"content-documents-every-version:page",
-					"content-documents:page:latest",
-				],
-			}),
+			expect.objectContaining({ tags: ["list:page:latest"] }),
 		);
 		await expect(
 			site.render("count.kiln", {}, renderOptions(state)),
@@ -517,8 +528,10 @@ describe("site kiln options", () => {
 	});
 
 	test("query() and site functions read the page's query string, but not inside cached sections", async () => {
-		const status = defineSiteFunction(
-			({ query }) => query?.get("status") ?? "none",
+		const status = defineSiteFunction(({ query, render }) =>
+			[query, render.state.query]
+				.map((params) => params?.get("status") ?? "none")
+				.join("/"),
 		);
 		const site = createSiteKiln({
 			config: siteConfig,
@@ -534,9 +547,9 @@ describe("site kiln options", () => {
 			site.render("status.kiln", {}, renderOptions(siteState({ query })));
 
 		await expect(read(new URLSearchParams("status=sent"))).resolves.toBe(
-			"sent|sent|none|none",
+			"sent|sent/sent|none|none/none",
 		);
-		await expect(read(null)).resolves.toBe("none|none|none|none");
+		await expect(read(null)).resolves.toBe("none|none/none|none|none/none");
 	});
 
 	test("site functions add browser files beside their markup, which whole pages move into the head once", async () => {

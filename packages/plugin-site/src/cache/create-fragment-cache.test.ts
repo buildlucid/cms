@@ -129,6 +129,22 @@ describe("createFragmentCache", () => {
 		expect(getCacheTagTokens).toHaveBeenCalledTimes(1);
 	});
 
+	test("expires a fragment even if KV still has it", async () => {
+		vi.useFakeTimers();
+		try {
+			const state = request();
+			const key = "flash";
+			await cache.get({ key, state });
+			await cache.set({ key, value: "Sale", seconds: 10, tags: [], state });
+			vi.advanceTimersByTime(9999);
+			expect(await cache.get({ key, state: request() })).toBe("Sale");
+			vi.advanceTimersByTime(1);
+			expect(await cache.get({ key, state: request() })).toBeNull();
+		} finally {
+			vi.useRealTimers();
+		}
+	});
+
 	test("bounds how long a section stays stored, keeping a shorter `for`", async () => {
 		await save("hero", "<h1></h1>", []);
 		const state = request();

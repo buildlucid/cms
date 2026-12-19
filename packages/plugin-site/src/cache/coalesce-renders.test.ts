@@ -2,7 +2,12 @@ import { describe, expect, test, vi } from "vitest";
 import { STORED_RENDER_TIMEOUT_MS } from "../constants.js";
 import coalesceRenders from "./coalesce-renders.js";
 
-const page = { body: "<h1>Home</h1>", contentType: "text/html", tokens: {} };
+const page = {
+	body: "<h1>Home</h1>",
+	contentType: "text/html",
+	tokens: {},
+	expiresAt: Date.now() + 60000,
+};
 
 describe("coalesceRenders", () => {
 	test("renders a page once while requests for it overlap, then again afterwards", async () => {
@@ -26,6 +31,24 @@ describe("coalesceRenders", () => {
 
 		void coalesceRenders("home", render);
 		expect(render).toHaveBeenCalledTimes(3);
+	});
+
+	test("releases waiters to render independently when a service calls noStore", async () => {
+		const pending = Promise.withResolvers<typeof page>();
+		const ready = Promise.withResolvers<() => void>();
+		const first = coalesceRenders("account", (_signal, stopSharing) => {
+			ready.resolve(stopSharing);
+			return pending.promise;
+		});
+		const other = coalesceRenders("account", async () => ({
+			...page,
+			body: "second visitor",
+		}));
+		const stopSharing = await ready.promise;
+		stopSharing();
+		expect((await other).body).toBe("second visitor");
+		pending.resolve({ ...page, body: "first visitor" });
+		expect((await first).body).toBe("first visitor");
 	});
 
 	test("lets every waiting request see a failed render, then tries again", async () => {

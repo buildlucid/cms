@@ -7,8 +7,6 @@ import listSiteDomains, { type SiteDomain } from "./list-site-domains.js";
 
 /** What the site reads from Lucid's config: its locales and each collection's version. */
 export type SiteConfig = {
-	/** The CMS's collections, whose field configs preview targets follow. */
-	collections: ResolvedLucidConfig["collections"];
 	/** The content locales the site renders. */
 	locales: ReadonlySet<string>;
 	defaultLocale: string;
@@ -102,12 +100,11 @@ const createSiteConfig = (
 	};
 
 	return {
-		collections: config.collections,
 		locales,
 		defaultLocale,
 		domains,
 		resolveLocale: (context) => {
-			const host = context.url?.host;
+			const host = domains.length > 1 ? context.url?.host : undefined;
 			const domain =
 				domains.find(
 					(item) => host !== undefined && item.hosts.includes(host),

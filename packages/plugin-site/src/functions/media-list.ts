@@ -1,5 +1,4 @@
 import { LucidError } from "@lucidcms/core";
-import { contentCacheTags } from "@lucidcms/core/extension";
 import type {
 	ContentList,
 	LocalizedMedia,
@@ -31,8 +30,6 @@ const createMediaListFunction = (config: SiteConfig) =>
 			render: RenderInfo<SiteState>,
 			options: MediaListOptions = {},
 		): Promise<ContentList<LocalizedMedia<MediaListItem>>> => {
-			render.tagCache(contentCacheTags.media);
-
 			const response = await render.state.toolkit.media.getMultiple({
 				libraryOnly: true,
 				filter: options.filter,

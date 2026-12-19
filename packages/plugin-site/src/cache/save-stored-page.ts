@@ -4,23 +4,26 @@ import { storeKeys } from "../constants.js";
 import type { StoredPage } from "./read-stored-page.js";
 import storeLifetime from "./store-lifetime.js";
 
-/** Stores a rendered page with its island entries, which live as long as the page does. */
+/** Always store deferred islands. Omit the page key when the runtime stores the page itself. */
 const saveStoredPage = async (props: {
 	context: ServiceContext;
-	key: string;
-	page: StoredPage;
+	key: string | undefined;
+	page: Omit<StoredPage, "expiresAt">;
 	islands: IslandManifest;
 	revalidate: number | undefined;
 }) => {
 	const { context } = props;
-	const ttlSeconds = storeLifetime(props.revalidate);
+	const { ttlSeconds, expiresAt } = storeLifetime(props.revalidate);
+	const page = { ...props.page, expiresAt };
 	await Promise.all([
-		context.kv.set<StoredPage>(context, {
-			key: props.key,
-			value: props.page,
-			hash: true,
-			ttlSeconds,
-		}),
+		props.key
+			? context.kv.set<StoredPage>(context, {
+					key: props.key,
+					value: page,
+					hash: true,
+					ttlSeconds,
+				})
+			: undefined,
 		Object.keys(props.islands).length > 0
 			? context.kv.setMany(context, {
 					items: Object.entries(props.islands).map(([id, entry]) => ({
@@ -32,6 +35,7 @@ const saveStoredPage = async (props: {
 				})
 			: undefined,
 	]);
+	return page;
 };
 
 export default saveStoredPage;

@@ -1,6 +1,5 @@
-import type { ServiceContext } from "@lucidcms/core/types";
 import { deferIslands } from "@lucidkiln/core";
-import { HTML_CONTENT_TYPE, ISLANDS_URL, storeKeys } from "../constants.js";
+import { HTML_CONTENT_TYPE, ISLANDS_URL } from "../constants.js";
 import type { Site } from "../site/create-site-loader.js";
 import renderOptions from "../site/render-options.js";
 import type { SitePage, SiteState } from "../types.js";
@@ -8,49 +7,62 @@ import type { StoredPage } from "./read-stored-page.js";
 import saveStoredPage from "./save-stored-page.js";
 import trackContentReads from "./track-content-reads.js";
 
+export type RenderedPage =
+	| (StoredPage & { shared?: { tags: string[]; renderStartedAt: number } })
+	| { noStore: true; body: string; contentType: string };
+
 const renderStoredPage = async (props: {
-	context: ServiceContext;
 	site: Site;
 	page: SitePage;
+	key: string | undefined;
 	params: Record<string, string>;
 	state: SiteState;
-	/** Stops the render, which isn't tied to any one request as they all wait on it. */
 	signal: AbortSignal;
-}): Promise<StoredPage> => {
-	const tracked = await trackContentReads(props.state.toolkit, props.context);
-	const islands = deferIslands({ url: ISLANDS_URL, query: true });
-
-	const rendered = await props.site.freshKiln.render(
-		props.page.template,
-		{ route: { path: props.state.path, params: props.params } },
-		{
-			...renderOptions({ ...props.state, toolkit: tracked.toolkit }),
-			islands,
-			signal: props.signal,
-		},
+	onNoStore: () => void;
+}): Promise<RenderedPage> => {
+	const renderStartedAt = Date.now();
+	const { state, site, signal } = props;
+	const tracked = await trackContentReads(
+		state.context,
+		props.key ? "kv" : "shared",
+		props.onNoStore,
 	);
-	const stored: StoredPage = {
-		body:
-			props.page.contentType === HTML_CONTENT_TYPE
-				? props.site.finishPage(rendered)
-				: rendered,
-		contentType: props.page.contentType,
-		tokens: await tracked.tokens(),
-	};
-	if (props.signal.aborted) return stored;
+	const context = { ...state.context, cache: tracked.cache };
+	const options = renderOptions({
+		...state,
+		context,
+		toolkit: context.createToolkit(context),
+	});
+	const islands = deferIslands({ url: ISLANDS_URL, query: true });
+	const data = { route: { path: state.path, params: props.params } };
+	const { template, contentType } = props.page;
 
-	await saveStoredPage({
-		context: props.context,
-		key: storeKeys.page(
-			props.site.cacheNamespace,
-			props.state.locale,
-			props.state.path,
-		),
-		page: stored,
+	let rendered = await site.freshKiln.render(template, data, {
+		...options,
+		islands,
+		signal,
+	});
+	const tokens = await tracked.getTokens();
+	if (!tokens && Object.keys(islands.manifest).length) {
+		rendered = await site.freshKiln.render(template, data, {
+			...options,
+			signal,
+		});
+	}
+	signal.throwIfAborted();
+	const body =
+		contentType === HTML_CONTENT_TYPE ? site.finishPage(rendered) : rendered;
+	if (!tokens) return { noStore: true, body, contentType };
+
+	const page = await saveStoredPage({
+		context: state.context,
+		key: props.key,
+		page: { body, contentType, tokens },
 		islands: islands.manifest,
 		revalidate: props.page.revalidate,
 	});
-	return stored;
+	if (props.key) return page;
+	return { ...page, shared: { tags: [...tracked.tags], renderStartedAt } };
 };
 
 export default renderStoredPage;

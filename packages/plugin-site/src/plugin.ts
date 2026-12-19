@@ -1,7 +1,12 @@
 import { definePlugin, LucidError } from "@lucidcms/core";
 import type { LucidPluginDefinition } from "@lucidcms/core/types";
 import clearPageCacheConfig from "./admin/components/ClearPageCache/config.js";
-import { CLIENT_SCRIPT_PATH, PACKAGE_INFO, PLUGIN_KEY } from "./constants.js";
+import {
+	CLIENT_SCRIPT_PATH,
+	PACKAGE_INFO,
+	PLUGIN_KEY,
+	STORE_CACHE_TAG,
+} from "./constants.js";
 import hookEvents from "./hook-events/index.js";
 import sitemapEntriesHandler from "./hooks/sitemap-entries-handler.js";
 import registerSiteRoute from "./http/register-site-route.js";
@@ -53,6 +58,7 @@ const plugin = (given: SitePluginOptions = {}): LucidPluginDefinition => {
 				{
 					key: `${PLUGIN_KEY}:pages`,
 					phase: "fallback",
+					cacheTag: options.mode === "static" ? undefined : STORE_CACHE_TAG,
 					register: registerSiteRoute(options, siteLoader, "pages"),
 				},
 			);

@@ -1,4 +1,4 @@
-import { type RenderInfo, withRender } from "@lucidkiln/core";
+import type { RenderInfo } from "@lucidkiln/core";
 import type { SiteFunctionContext, SiteState } from "../types.js";
 import { assetLink, assetScript } from "../ui/page-assets.js";
 import type { SiteReadFunctions } from "./create-read-functions.js";
@@ -10,11 +10,9 @@ const assets: SiteFunctionContext["assets"] = {
 };
 
 /** Gives a site function this Kiln's built-in reads, bound to the calling render. */
-const bindSiteFunction = (
-	source: SiteFunctionSource,
-	reads: SiteReadFunctions,
-) =>
-	withRender((render: RenderInfo<SiteState>, ...args: unknown[]) =>
+const bindSiteFunction =
+	(source: SiteFunctionSource, reads: SiteReadFunctions) =>
+	(render: RenderInfo<SiteState>, ...args: unknown[]) =>
 		source(
 			{
 				toolkit: render.state.toolkit,
@@ -26,7 +24,8 @@ const bindSiteFunction = (
 					render.cached || !render.state.query
 						? null
 						: new URLSearchParams(render.state.query),
-				tagCache: (...tags) => render.tagCache(...tags),
+				tagCache: async (...tags) => render.tagCache(...tags),
+				noStore: render.noStore,
 				assets,
 				functions: {
 					document: (collection, options) =>
@@ -44,7 +43,6 @@ const bindSiteFunction = (
 				render,
 			},
 			...args,
-		),
-	);
+		);
 
 export default bindSiteFunction;

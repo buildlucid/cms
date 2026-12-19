@@ -1,4 +1,3 @@
-import { contentCacheTags } from "@lucidcms/core/extension";
 import type { CollectionDocumentKey } from "@lucidcms/core/types";
 import { type RenderInfo, withRender } from "@lucidkiln/core";
 import listDocumentPaths from "../content/list-document-paths.js";
@@ -18,9 +17,6 @@ const createDocumentPathsFunction = (config: SiteConfig) =>
 		): Promise<string[]> => {
 			const version = config.getVersion(collectionKey);
 			if (version === null) return [];
-			render.tagCache(
-				...contentCacheTags.read(config.collections, collectionKey, version),
-			);
 			const domain = config.domains.find((item) =>
 				item.locales.includes(render.state.locale),
 			);

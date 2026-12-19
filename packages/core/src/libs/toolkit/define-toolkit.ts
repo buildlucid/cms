@@ -11,6 +11,11 @@ type ToolkitServiceKey = Extract<keyof ToolkitServices, string>;
  * Export the service type and merge it into `ToolkitServices` from the plugin's
  * public entry point so consumers receive the same type everywhere.
  * The factory must return its service synchronously. Service methods can be async.
+ * Pages and fragments track document and media reads through `core`, including toolkits and
+ * transactions created from the supplied `context`. For other data sources, await
+ * `context.cache?.tag(...tags)` before reading and use `invalidateCacheTags` on writes.
+ * Call `context.cache?.noStore()` to skip caching the current page or fragment.
+ * For personalized SSR pages, also set a private HTTP cache policy.
  *
  * @example
  * ```ts

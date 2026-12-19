@@ -58,6 +58,14 @@ export type CreateServiceContextOptions = {
 	};
 };
 
+/** Dependencies of the page or fragment currently being rendered. */
+export type CacheDependencies = {
+	/** Await before reading data so a change during the read still invalidates the cached output. */
+	tag: (...tags: string[]) => Promise<void>;
+	/** Skips caching the tracked page or fragment. A streamed SSR response keeps its own Cache-Control header. */
+	noStore: () => void;
+};
+
 /** Database, adapters and request information passed to custom services, hooks and jobs. Use the supplied context for work in the current transaction. */
 export type ServiceContext = {
 	/** @internal */
@@ -68,6 +76,8 @@ export type ServiceContext = {
 	runtimeContext?: AdapterRuntimeContext;
 	queue: QueueAdapterInstance;
 	kv: KvAdapterInstance;
+	/** Available while a page or fragment cache is collecting dependencies. */
+	cache?: CacheDependencies;
 	/** Every configured storage adapter, empty when media storage is off. Each file is read through the adapter that stored it. */
 	mediaStorage: ResolvedMediaStorageAdapter[];
 	/** The delivery adapter, combined with the delivery storage adapters give for their own files. */

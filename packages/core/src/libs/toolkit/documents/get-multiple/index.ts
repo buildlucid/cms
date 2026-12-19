@@ -9,6 +9,7 @@ import type {
 	ServiceResponse,
 } from "../../../../utils/services/types.js";
 import { runToolkitService, toPagination } from "../../utils.js";
+import protectPreview from "../helpers/protect-preview.js";
 import { inputSchema } from "./schema.js";
 import type {
 	ToolkitDocumentsGetMultipleInput,
@@ -26,8 +27,9 @@ const createGetMultiple =
 		input: ToolkitDocumentsGetMultipleInput<TCollectionKey, TLocale>,
 	): ServiceResponse<
 		ToolkitDocumentsGetMultipleResult<TCollectionKey, TLocale>
-	> =>
-		runToolkitService({
+	> => {
+		protectPreview(context, input);
+		return runToolkitService({
 			schema: inputSchema,
 			input,
 			handler: async (data) => {
@@ -62,5 +64,6 @@ const createGetMultiple =
 				defaultMessage: "Lucid toolkit could not fetch multiple documents.",
 			},
 		});
+	};
 
 export default createGetMultiple;

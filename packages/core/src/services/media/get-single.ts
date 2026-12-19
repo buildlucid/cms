@@ -1,5 +1,6 @@
 import formatter, { mediaFormatter } from "../../libs/formatters/index.js";
 import { copy } from "../../libs/i18n/index.js";
+import contentCacheTags from "../../libs/kv/content-cache-tags.js";
 import { MediaRepository } from "../../libs/repositories/index.js";
 import type { Media } from "../../types/response.js";
 import { getBaseUrl } from "../../utils/helpers/index.js";
@@ -30,6 +31,7 @@ const getSingle = async <TMedia = Media>(
 		public?: boolean;
 	},
 ): ServiceResponse<TMedia> => {
+	await context.cache?.tag(contentCacheTags.media);
 	const localeRes = await checkContentLocale(context, data);
 	if (localeRes.error) return localeRes;
 

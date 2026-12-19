@@ -9,6 +9,7 @@ import type {
 	ServiceResponse,
 } from "../../../../utils/services/types.js";
 import { runToolkitService } from "../../utils.js";
+import protectPreview from "../helpers/protect-preview.js";
 import { inputSchema } from "./schema.js";
 import type { ToolkitDocumentsGetSingleInput } from "./types.js";
 
@@ -24,8 +25,9 @@ const createGetSingle =
 	): ServiceResponse<ContentDocument<
 		TCollectionKey,
 		IsLocalized<TLocale>
-	> | null> =>
-		runToolkitService({
+	> | null> => {
+		protectPreview(context, input);
+		return runToolkitService({
 			schema: inputSchema,
 			input,
 			handler: async (
@@ -61,5 +63,6 @@ const createGetSingle =
 				defaultMessage: "Lucid toolkit could not fetch a document.",
 			},
 		});
+	};
 
 export default createGetSingle;

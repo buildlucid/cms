@@ -1,9 +1,5 @@
-import {
-	createToolkit,
-	defineToolkit,
-	runToolkitService,
-} from "@lucidcms/core/toolkit";
-import type { ToolkitContext } from "@lucidcms/core/types";
+import { defineToolkit, runToolkitService } from "@lucidcms/core/toolkit";
+import type { CoreToolkit, ToolkitContext } from "@lucidcms/core/types";
 import { formReadInputSchema, formSubmitInputSchema } from "../schema/forms.js";
 import getForm from "../services/forms/get-form.js";
 import type { FormsPluginOptionsInternal } from "../services/parse-plugin-options.js";
@@ -16,24 +12,22 @@ import type { FormReadInput, FormSubmitInput } from "../types.js";
  */
 const createFormsToolkit = (
 	context: ToolkitContext,
+	core: CoreToolkit,
 	options: FormsPluginOptionsInternal,
 	publicOnly = false,
 ) => ({
 	/**
 	 * Reads a form by its key, as websites draw and send it: its fields, where it posts and what a
 	 * captcha widget needs, in the locale and version asked for. Leaves out recipients and other
-	 * settings, so it is safe to send to a browser. Returns null when no form has the key. Pass the
-	 * site's `documents` so its page cache tracks the read.
+	 * settings, so it is safe to send to a browser. Returns null when no form has the key.
+	 * Site and Astro caches track forms read from the builder collection.
 	 *
 	 * @example
 	 * ```ts
 	 * const form = await toolkit.forms.getSingle({ key: "contact", locale: "fr" });
 	 * ```
 	 */
-	getSingle: (
-		input: FormReadInput,
-		documents = createToolkit(context).documents,
-	) =>
+	getSingle: (input: FormReadInput, documents = core.documents) =>
 		runToolkitService({
 			schema: formReadInputSchema,
 			input,
@@ -80,7 +74,7 @@ declare module "@lucidcms/core/types" {
 const formsToolkit = (options: FormsPluginOptionsInternal) =>
 	defineToolkit({
 		key: "forms",
-		create: ({ context }) => createFormsToolkit(context, options),
+		create: ({ context, core }) => createFormsToolkit(context, core, options),
 	});
 
 export { createFormsToolkit };

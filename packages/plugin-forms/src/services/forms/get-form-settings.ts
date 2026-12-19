@@ -40,7 +40,7 @@ const getFormSettings: ServiceFn<
 			input: FormReadInput;
 			/** Refuse versions websites aren't given, as the public routes do. */
 			publicOnly: boolean;
-			/** Reads a builder form's document, such as a site's, whose page cache then tracks it. */
+			/** Reads the builder form in the caller's context. */
 			documents: Toolkit["documents"];
 		},
 	],

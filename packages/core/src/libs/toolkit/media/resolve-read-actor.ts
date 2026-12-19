@@ -16,6 +16,7 @@ const resolveReadActor = async (
 ): ServiceResponse<MediaActor> => {
 	if (data.libraryOnly) return { error: undefined, data: { type: "content" } };
 
+	if (data.actor.type === "user") context.cache?.noStore();
 	const userRes = await resolveActorUser(context, { actor: data.actor });
 	if (userRes.error) return userRes;
 

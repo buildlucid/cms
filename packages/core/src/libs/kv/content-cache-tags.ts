@@ -17,13 +17,18 @@ const contentCacheTags = {
 	 * Uses version tags for configured versions. Unconfigured versions use global tags because
 	 * reference changes do not rotate their tags. `meta` depends on all versions and authors, and
 	 * `updatedAt`/`updatedBy` filters and sorts depend on writes to any version. Accepts toolkit
-	 * inputs or raw query parameter names.
+	 * inputs, formatted service queries or raw query parameter names.
 	 */
 	read: (
 		collections: readonly CollectionDefinition[],
 		collectionKey: string,
 		version: string,
-		query?: { include?: readonly string[]; sort?: unknown; filter?: unknown },
+		query?: {
+			include?: readonly string[];
+			sort?: unknown;
+			filter?: unknown;
+			filterOr?: unknown;
+		},
 	): string[] => {
 		const configured =
 			version === "latest" ||
@@ -45,7 +50,11 @@ const contentCacheTags = {
 				cacheKeys.http.tags.contentUsers,
 			];
 		}
-		if (sharedColumns.test(JSON.stringify([query?.sort, query?.filter]))) {
+		if (
+			sharedColumns.test(
+				JSON.stringify([query?.sort, query?.filter, query?.filterOr]),
+			)
+		) {
 			return [cacheKeys.http.tags.contentDocumentsCollection(collectionKey)];
 		}
 

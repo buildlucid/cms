@@ -12,6 +12,7 @@ import resolveRelatedDocuments from "../helpers/resolve-related-documents.js";
 import getMultipleWithRefs, {
 	type ContentDocumentsGetMultipleWithRefsInput,
 } from "./get-multiple-with-refs.js";
+import trackRead from "./track-read.js";
 import type { ContentReadOptions } from "./types.js";
 
 /** Reads Content API documents with resolved references and a total count, leaving collection and locale typing to callers. */
@@ -28,6 +29,7 @@ const getMultiple = async <TDocument = ContentDocument<string, boolean>>(
 	documents: TDocument[];
 	count: number;
 }> => {
+	await trackRead(context, data);
 	const depth = data.depth ?? constants.query.depth.default;
 	const localeRes = await checkContentLocale(context, data);
 	if (localeRes.error) return localeRes;

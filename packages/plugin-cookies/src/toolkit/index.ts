@@ -1,9 +1,5 @@
-import {
-	createToolkit,
-	defineToolkit,
-	runToolkitService,
-} from "@lucidcms/core/toolkit";
-import type { ToolkitContext } from "@lucidcms/core/types";
+import { defineToolkit, runToolkitService } from "@lucidcms/core/toolkit";
+import type { CoreToolkit, ToolkitContext } from "@lucidcms/core/types";
 import { settingsInputSchema } from "../schema/settings.js";
 import getSettings from "../services/get-settings.js";
 import type { ResolvedCookieOptions } from "../services/parse-plugin-options.js";
@@ -11,22 +7,20 @@ import type { CookieSettingsInput } from "../types.js";
 
 const createCookiesToolkit = (
 	context: ToolkitContext,
+	core: CoreToolkit,
 	options: ResolvedCookieOptions,
 ) => ({
 	/**
 	 * Returns the policy a site can show and what it needs to record a decision, in the locale
-	 * and version asked for. Null until editors save the settings. Pass the site's `documents`
-	 * so its page cache tracks the read.
+	 * and version asked for. Null until editors save the settings. Site and Astro caches
+	 * track the settings document.
 	 *
 	 * @example
 	 * ```ts
 	 * const settings = await toolkit.cookies.getSettings({ locale: "fr" });
 	 * ```
 	 */
-	getSettings: (
-		input: CookieSettingsInput = {},
-		documents = createToolkit(context).documents,
-	) =>
+	getSettings: (input: CookieSettingsInput = {}, documents = core.documents) =>
 		runToolkitService({
 			schema: settingsInputSchema,
 			input,
@@ -54,7 +48,7 @@ declare module "@lucidcms/core/types" {
 const cookiesToolkit = (options: ResolvedCookieOptions) =>
 	defineToolkit({
 		key: "cookies",
-		create: ({ context }) => createCookiesToolkit(context, options),
+		create: ({ context, core }) => createCookiesToolkit(context, core, options),
 	});
 
 export default cookiesToolkit;

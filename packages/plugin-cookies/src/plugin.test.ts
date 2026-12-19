@@ -9,7 +9,7 @@ import {
 } from "@lucidcms/core/runtime";
 import { node } from "@lucidcms/node";
 import { sqlite } from "@lucidcms/sqlite";
-import { assert, expect, test } from "vitest";
+import { assert, expect, test, vi } from "vitest";
 import {
 	EXPORT_PATH,
 	RECORDS_PATH,
@@ -241,7 +241,16 @@ test("reads any version on the server, and only the ones websites are given over
 				),
 			});
 
-		const latest = await toolkit.cookies?.getSettings({ version: "latest" });
+		const tag = vi.fn(async () => {});
+		const page = await invocation.getToolkit(undefined, {
+			tag,
+			noStore: vi.fn(),
+		});
+		const latest = await page.cookies?.getSettings({ version: "latest" });
+		expect(tag).toHaveBeenCalledWith(
+			`content-documents:${SETTINGS_COLLECTION_KEY}:latest`,
+			`content-documents-every-version:${SETTINGS_COLLECTION_KEY}`,
+		);
 		expect(latest?.data?.policy.bannerTitle).toBe("Draft notice");
 		expect(latest?.data?.recording).toBeNull();
 		expect((await read("latest")).status).toBe(400);

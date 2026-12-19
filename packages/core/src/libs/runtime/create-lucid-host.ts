@@ -6,6 +6,7 @@ import {
 	transactionOwner,
 } from "../../utils/services/transactions/owner.js";
 import type {
+	CacheDependencies,
 	CreateServiceContextOptions,
 	ServiceContext,
 } from "../../utils/services/types.js";
@@ -80,9 +81,10 @@ export type LucidInvocation = {
 	getServiceContext(
 		request?: CreateServiceContextOptions["request"],
 	): Promise<ServiceContext>;
-	/** Returns a public toolkit backed by this invocation. */
+	/** Returns the invocation's toolkit, optionally collecting cache tags on content reads. */
 	getToolkit(
 		request?: CreateServiceContextOptions["request"],
+		cache?: CacheDependencies,
 	): Promise<Toolkit>;
 	/** Handles an HTTP request using this invocation's database connection. */
 	handle(options: {
@@ -384,8 +386,10 @@ const createLucidHost = async (
 
 			const invocation: LucidInvocation = {
 				getServiceContext,
-				getToolkit: async (request) =>
-					createToolkit(await getServiceContext(request)),
+				getToolkit: async (request, cache) => {
+					const context = await getServiceContext(request);
+					return createToolkit({ ...context, cache });
+				},
 				handle: async (handleOptions): Promise<Response> => {
 					if (invocationDestroyPromise) {
 						throw new LucidError({

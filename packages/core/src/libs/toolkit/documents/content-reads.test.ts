@@ -1,5 +1,13 @@
 import { randomUUID } from "node:crypto";
-import { afterAll, assert, beforeAll, describe, expect, test } from "vitest";
+import {
+	afterAll,
+	assert,
+	beforeAll,
+	describe,
+	expect,
+	test,
+	vi,
+} from "vitest";
 import getContentDocument from "../../../services/documents/content/get-single.js";
 import publish from "../../../services/documents/publish.js";
 import syncCollections from "../../../services/sync/sync-collections.js";
@@ -14,6 +22,36 @@ import planCollectionMigrations from "../../collection/plan-collection-migration
 import { getTableNames } from "../../collection/schema/runtime/runtime-schema-selectors.js";
 import { createTranslationStore } from "../../i18n/index.js";
 import createToolkit from "../create-toolkit.js";
+import defineToolkit from "../define-toolkit.js";
+import type { CoreToolkit, ToolkitContext } from "../types.js";
+
+const createLookup = (core: CoreToolkit, context: ToolkitContext) => ({
+	find: (preview: string | null) =>
+		core.documents.getSingle({
+			collectionKey: "pages",
+			version: "latest",
+			filter: { fields: { slug: "/missing" } },
+			preview,
+		}),
+	list: (preview?: string) =>
+		context.createToolkit(context).documents.getMultiple({
+			collectionKey: "labels",
+			version: "production",
+			filter: [{ updatedBy: 1 }, { id: 2 }],
+			preview,
+		}),
+});
+
+const lookup = defineToolkit({
+	key: "lookup",
+	create: ({ core, context }) => createLookup(core, context),
+});
+
+declare module "../types.js" {
+	interface ToolkitServices {
+		lookup: ReturnType<typeof createLookup>;
+	}
+}
 
 const settings = defineCollection({
 	key: "settings",
@@ -197,6 +235,53 @@ describe("content document reads", () => {
 		pageId = page.data.id;
 	});
 	afterAll(() => fixture.destroy());
+
+	test("tracks plugin reads on the original core and fresh toolkits inside transactions", async () => {
+		const cache = { tag: vi.fn(async () => {}), noStore: vi.fn() };
+		const tracked = createToolkit({
+			...context,
+			cache,
+			config: {
+				...context.config,
+				plugins: [{ key: "lookup", toolkit: lookup, configure: () => {} }],
+			},
+		});
+		const missing = await tracked.lookup?.find(null);
+		expect(missing?.data).toBeNull();
+		expect(cache.tag).toHaveBeenCalledWith(
+			"content-documents:pages:latest",
+			"content-documents-every-version:pages",
+		);
+
+		await using tx = await tracked.startTransaction();
+		expect((await tx.lookup?.list())?.error).toBeUndefined();
+		expect(cache.tag).toHaveBeenCalledWith("content-documents:labels");
+		expect(cache.noStore).not.toHaveBeenCalled();
+
+		await tx.lookup?.list("preview-token");
+		expect(cache.noStore).toHaveBeenCalled();
+		cache.noStore.mockClear();
+		await tx.lookup?.find("preview-token");
+		expect(cache.noStore).toHaveBeenCalled();
+	});
+
+	test("keeps a preview fallback private even when validation rejects the read", async () => {
+		const cache = { tag: vi.fn(async () => {}), noStore: vi.fn() };
+		const { documents } = createToolkit({ ...context, cache });
+		const input = {
+			collectionKey: "pages",
+			version: "latest",
+			preview: "",
+		} as const;
+		expect((await documents.getSingle(input)).error?.status).toBe(400);
+		expect(cache.noStore).toHaveBeenCalled();
+		cache.noStore.mockClear();
+		expect(
+			(await documents.getMultiple({ ...input, preview: "token", depth: -1 }))
+				.error?.status,
+		).toBe(400);
+		expect(cache.noStore).toHaveBeenCalled();
+	});
 
 	const linkTo = (collectionKey: string, documentId: number) => ({
 		type: "doc",

@@ -9,7 +9,7 @@ import {
 } from "@lucidcms/core/runtime";
 import { node } from "@lucidcms/node";
 import { sqlite } from "@lucidcms/sqlite";
-import { assert, expect, test } from "vitest";
+import { assert, expect, test, vi } from "vitest";
 import {
 	FORMS_COLLECTION_KEY,
 	routes,
@@ -103,10 +103,19 @@ test("lets a site on latest draw and send an unpublished form, which the public 
 		expect((await read("")).status).toBe(404);
 		expect((await read("?version=latest")).status).toBe(400);
 
-		const drawn = await toolkit.forms?.getSingle({
+		const tag = vi.fn(async () => {});
+		const page = await invocation.getToolkit(undefined, {
+			tag,
+			noStore: vi.fn(),
+		});
+		const drawn = await page.forms?.getSingle({
 			key: "draft",
 			version: "latest",
 		});
+		expect(tag).toHaveBeenCalledWith(
+			`content-documents:${FORMS_COLLECTION_KEY}:latest`,
+			`content-documents-every-version:${FORMS_COLLECTION_KEY}`,
+		);
 		assert(drawn?.data, JSON.stringify(drawn?.error));
 		const action = new URL(drawn.data.action);
 		const unsigned = new URL(action);

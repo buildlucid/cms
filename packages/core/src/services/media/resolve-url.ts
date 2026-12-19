@@ -2,6 +2,7 @@ import type { MediaResolveUrlOptions } from "@lucidcms/types";
 import formatter from "../../libs/formatters/index.js";
 import { toDeliveryFile } from "../../libs/formatters/media.js";
 import { copy } from "../../libs/i18n/index.js";
+import contentCacheTags from "../../libs/kv/content-cache-tags.js";
 import { MediaRepository } from "../../libs/repositories/index.js";
 import type { MediaUrl } from "../../types/response.js";
 import { getBaseUrl } from "../../utils/helpers/index.js";
@@ -25,6 +26,7 @@ const resolveUrl: ServiceFn<
 	],
 	MediaUrl
 > = async (context, data) => {
+	await context.cache?.tag(contentCacheTags.media);
 	const baseUrl = getBaseUrl(context);
 
 	const Media = new MediaRepository(context.db);

@@ -12,6 +12,7 @@ import resolveRelatedDocuments from "../helpers/resolve-related-documents.js";
 import getSingleWithRefs, {
 	type ContentDocumentsGetSingleWithRefsInput,
 } from "./get-single-with-refs.js";
+import trackRead from "./track-read.js";
 import type { ContentReadOptions } from "./types.js";
 
 /** Reads one Content API document with resolved references, leaving collection and locale typing to callers. */
@@ -25,6 +26,7 @@ const getSingle = async <TDocument = ContentDocument<string, boolean>>(
 			query: ContentReadSingleQueryParams;
 		},
 ): ServiceResponse<TDocument> => {
+	await trackRead(context, data);
 	const depth = data.depth ?? constants.query.depth.default;
 	const localeRes = await checkContentLocale(context, data);
 	if (localeRes.error) return localeRes;

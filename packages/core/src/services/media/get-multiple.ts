@@ -1,4 +1,5 @@
 import formatter, { mediaFormatter } from "../../libs/formatters/index.js";
+import contentCacheTags from "../../libs/kv/content-cache-tags.js";
 import { MediaRepository } from "../../libs/repositories/index.js";
 import type { GetMultipleQueryParams } from "../../schemas/media.js";
 import type { MediaListItem } from "../../types/response.js";
@@ -32,6 +33,7 @@ const getMultiple = async <TMedia = MediaListItem>(
 	data: TMedia[];
 	count: number;
 }> => {
+	await context.cache?.tag(contentCacheTags.media);
 	const localeRes = await checkContentLocale(context, data);
 	if (localeRes.error) return localeRes;
 

@@ -99,6 +99,26 @@ const insertMedia = (ownerUserId: number | null = null) =>
 		.returning("id")
 		.executeTakeFirstOrThrow();
 
+test("tracks media reads and keeps user-specific access checks private", async () => {
+	const cache = { tag: vi.fn(async () => {}), noStore: vi.fn() };
+	const { media } = createToolkit({ ...context, cache });
+	const { id } = await insertMedia();
+	await media.getSingle({ id });
+	await media.getMultiple();
+	await media.resolveUrl({ id });
+	expect(cache.tag.mock.calls).toEqual([
+		["content-media"],
+		["content-media"],
+		["content-media"],
+	]);
+	expect(cache.noStore).not.toHaveBeenCalled();
+	await media.getSingle({
+		id,
+		actor: { type: "user", userId: await insertUser(false) },
+	});
+	expect(cache.noStore).toHaveBeenCalledOnce();
+});
+
 test("media writes check a user actor's permissions and record their agent run", async () => {
 	const media = await insertMedia();
 	const runId = randomUUID();

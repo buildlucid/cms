@@ -826,6 +826,7 @@ export type * from "../types/response.js";
 export type { FieldInputSchema, RouteSchema } from "../types/schema.js";
 export type { JsonValue } from "../utils/helpers/is-json-object.js";
 export type {
+	CacheDependencies,
 	CreateServiceContextOptions,
 	ServiceContext,
 	ServiceFn,

@@ -53,14 +53,17 @@ const formsRoutes = (options: FormsPluginOptionsInternal) => {
 				tags: ["forms-plugin"],
 				summary: "Get Form",
 			},
-			handler: async ({ hono, context, input }) => {
-				const form = await createFormsToolkit(context, options, true).getSingle(
-					{
-						key: input.params.key,
-						locale: input.query.locale,
-						version: input.query.version,
-					},
-				);
+			handler: async ({ hono, context, toolkit, input }) => {
+				const form = await createFormsToolkit(
+					context,
+					toolkit,
+					options,
+					true,
+				).getSingle({
+					key: input.params.key,
+					locale: input.query.locale,
+					version: input.query.version,
+				});
 				if (form.error) throw new LucidError(form.error);
 				if (form.data === null) {
 					throw new LucidError({
@@ -109,14 +112,17 @@ const formsRoutes = (options: FormsPluginOptionsInternal) => {
 						);
 					},
 				});
-				const sent = await createFormsToolkit(context, options, !signed).submit(
-					{
-						key,
-						locale,
-						version,
-						...submission,
-					},
-				);
+				const sent = await createFormsToolkit(
+					context,
+					toolkit,
+					options,
+					!signed,
+				).submit({
+					key,
+					locale,
+					version,
+					...submission,
+				});
 
 				if (wantsJson(hono)) {
 					if (sent.error) throw new LucidError(sent.error);

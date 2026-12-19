@@ -147,6 +147,7 @@ const devCommand = async (options?: {
 				try {
 					const { plugins = [] } = createViteConfig({
 						configPath: api.project.configPath,
+						command: "serve",
 						mode: "development",
 						remote: options?.remote,
 					});
@@ -199,6 +200,7 @@ const devCommand = async (options?: {
 		const elapsed = cliLogger.startTimer();
 		const inlineConfig = createViteConfig({
 			configPath: getConfigPath(process.cwd()),
+			command: "serve",
 			mode: "development",
 			remote: options?.remote,
 			tunnel: options?.tunnel,

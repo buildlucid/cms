@@ -50,6 +50,7 @@ const pluginCommand =
 						await assertNoHost(loaded.projectRoot);
 						return createViteConfig({
 							configPath: loaded.configPath,
+							command: "build",
 							mode: "production",
 							logLevel: "warn",
 							prepare: false,

@@ -81,6 +81,7 @@ const previewCommand = async () => {
 		server = await preview(
 			createViteConfig({
 				previewProject,
+				command: "preview",
 				mode: "production",
 				logLevel: "warn",
 				prepare: false,

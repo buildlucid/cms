@@ -46,6 +46,7 @@ const buildProject = async (
 	const builder = await createBuilder(
 		createViteConfig({
 			...source,
+			command: "build",
 			mode: "production",
 			logLevel: silent ? "silent" : "warn",
 			preview,

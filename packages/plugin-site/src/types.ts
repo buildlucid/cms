@@ -11,6 +11,7 @@ import type {
 } from "@lucidcms/core/types";
 import type { RichTextJson } from "@lucidcms/richtext";
 import type { KilnOptions, RenderAware, RenderInfo } from "@lucidkiln/core";
+import type { UserConfig } from "vite";
 import type { DocumentListOptions } from "./functions/document-list.js";
 import type { DocumentReadOptions } from "./functions/document.js";
 import type editable from "./functions/editable.js";
@@ -302,8 +303,17 @@ export type SiteFunctionContext = {
 	render: RenderInfo<SiteState>;
 };
 
+/** Settings accepted in the site directory's optional `vite.config.ts`. Use `satisfies SiteViteConfig` to check them. */
+export type SiteViteConfig = Pick<
+	UserConfig,
+	"plugins" | "define" | "assetsInclude"
+> & {
+	resolve?: Pick<NonNullable<UserConfig["resolve"]>, "alias">;
+	css?: Pick<NonNullable<UserConfig["css"]>, "preprocessorOptions">;
+};
+
 export type SitePluginOptions = {
-	/** The site's folder relative to the project root, defaulting to `site`. Builds bundle its templates, so production reads no files. */
+	/** The site's folder relative to the project root, defaulting to `site`. Put an optional `vite.config.ts` here to configure site assets. */
 	directory?: string;
 	/** Defaults to the shared final environment, or latest when all collections lack environments; excludes collections missing it and uses latest for those without environments. */
 	environment?: string;

@@ -1,4 +1,9 @@
-import type { InlineConfig, PluginOption, ViteDevServer } from "vite";
+import type {
+	ConfigEnv,
+	InlineConfig,
+	PluginOption,
+	ViteDevServer,
+} from "vite";
 import type { LoadConfigResult } from "../config/load-config-file.js";
 import type { PrepareTranslationsResult } from "../i18n/prepare-translations.js";
 import type {
@@ -29,6 +34,8 @@ export type LucidViteOptions = {
 	preview?: boolean;
 	/** Vite mode for project env loading, such as `production` builds, defaulting to `production` when `NODE_ENV` is `production`, otherwise `development`. */
 	mode?: string;
+	/** Standalone Vite command. Omit for task servers and framework hosts. */
+	command?: ConfigEnv["command"] | "preview";
 	/** Whether to generate types, run plugin CLI `prepare` hooks and check compatibility during config resolution, defaulting to `true` and disabled for command task servers and build previews. */
 	prepare?: boolean;
 	/** Whether to compile the admin in this Vite app. Hosts building it separately and task servers can skip it. */

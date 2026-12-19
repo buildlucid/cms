@@ -25,7 +25,7 @@ import withConfigLoader from "./utils/with-config-loader.js";
 export type LoadConfigResult = {
 	configPath: string;
 	resources: PreparedResources;
-	/** Local source modules imported by the config when dependency collection is enabled. */
+	/** Local config imports and plugin files that restart development on change. */
 	configDependencies: string[];
 	projectRoot: string;
 	runtimeContext: AdapterRuntimeContext;

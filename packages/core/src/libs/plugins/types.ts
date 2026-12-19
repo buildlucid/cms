@@ -1,4 +1,4 @@
-import type { InlineConfig, PluginOption } from "vite";
+import type { ConfigEnv, InlineConfig, PluginOption } from "vite";
 import type { LucidConfig, ResolvedLucidConfig } from "../../types/config.js";
 import type { ServiceContext } from "../../utils/services/types.js";
 import type { HookEventsDefinition } from "../hooks/types.js";
@@ -104,6 +104,8 @@ export type LucidPluginCliPrepareCommand = "dev" | "build" | "typegen";
 export type LucidPluginVite = {
 	/** Vite plugins for the project's Vite config. */
 	plugins?: PluginOption[];
+	/** Absolute paths that restart `lucidcms dev` when added, edited or removed. */
+	configDependencies?: string[];
 	/** Server module, including virtual modules supplied by `plugins`, whose exports reach `runtimeContext.pluginModules[key]` after the client builds so they can include its output. */
 	module?: string;
 };
@@ -120,6 +122,8 @@ export type LucidPluginCliHooks = {
 	vite?: (props: {
 		config: ResolvedLucidConfig;
 		projectRoot: string;
+		/** Passed to Vite's loadConfigFromFile for standalone development, builds and previews. Absent for task servers and framework hosts. */
+		configEnv?: ConfigEnv;
 		/** The runtime adapter's key, such as `node` or `cloudflare`. */
 		runtime: string;
 		/** Public directory and `sources.public` files, with `path` naming each file on disk and `name` its public path. */

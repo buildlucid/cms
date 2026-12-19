@@ -1,11 +1,13 @@
 import path from "node:path";
 import type { LucidPluginCliFactory } from "@lucidcms/core/types";
+import type { PluginOption } from "vite";
 import type { SitePluginOptionsInternal } from "../types.js";
 import clearCache from "./clear-cache.js";
 import listPublicFiles from "./list-public-files.js";
 import buildSite from "./static/build-site.js";
 import resolveIntegrations from "./ui/resolve-integrations.js";
 import uiVitePlugins from "./ui/ui-vite-plugins.js";
+import loadSiteViteConfig from "./vite/load-site-vite-config.js";
 import { SITE_MODULE_ID } from "./vite/site-module-plugin.js";
 import siteVitePlugins from "./vite/site-vite-plugins.js";
 import writeKilnManifest from "./write-kiln-manifest.js";
@@ -24,24 +26,33 @@ const siteCli: LucidPluginCliFactory<SitePluginOptionsInternal> = (options) => {
 					options,
 					ui,
 				}),
-			vite: async (props) => ({
-				plugins: [
-					...siteVitePlugins({
-						root: root(props.projectRoot),
-						ui,
-						runtime: props.runtime,
-						publicFiles: listPublicFiles(props.publicFiles, props.projectRoot),
-					}),
-					...(ui
-						? await uiVitePlugins({
-								root: root(props.projectRoot),
-								projectRoot: props.projectRoot,
-								integrations: ui,
-							})
-						: []),
-				],
-				module: SITE_MODULE_ID,
-			}),
+			vite: async (props) => {
+				const siteRoot = root(props.projectRoot);
+				const plugins: PluginOption[] = siteVitePlugins({
+					root: siteRoot,
+					ui,
+					runtime: props.runtime,
+					publicFiles: listPublicFiles(props.publicFiles, props.projectRoot),
+				});
+				if (ui) {
+					plugins.push(
+						...(await uiVitePlugins({
+							root: siteRoot,
+							projectRoot: props.projectRoot,
+							integrations: ui,
+						})),
+					);
+				}
+				const vite =
+					props.configEnv &&
+					(await loadSiteViteConfig(siteRoot, props.configEnv));
+				if (vite) plugins.push(...vite.plugins);
+				return {
+					plugins,
+					configDependencies: vite?.configDependencies,
+					module: SITE_MODULE_ID,
+				};
+			},
 		},
 		commands: [
 			{

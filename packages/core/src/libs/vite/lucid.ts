@@ -97,7 +97,7 @@ export const createLucidPlugins = async (
 	options?: LucidViteOptions,
 ): Promise<PluginOption[]> => {
 	const clis = await loadPluginClis(project.config, project.projectRoot);
-	const pluginVite = await loadPluginVite({ project, clis });
+	const pluginVite = await loadPluginVite({ project, clis, options });
 
 	const token = randomUUID();
 

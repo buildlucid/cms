@@ -25,4 +25,5 @@ export type {
 	SiteState,
 	SiteStaticFile,
 	SiteTranslationKey,
+	SiteViteConfig,
 } from "./types.js";

@@ -12,12 +12,12 @@ export type ProjectSource =
 	| { configPath: string }
 	| { previewProject: LoadedProject };
 
-/** Creates a standalone Vite app without loading `vite.config.*`. */
+/** Creates a standalone Vite app without loading the project's root `vite.config.*`. */
 const createViteConfig = (
 	options: ProjectSource &
 		Pick<
 			LucidViteOptions,
-			"remote" | "tunnel" | "prepare" | "preview" | "admin"
+			"remote" | "tunnel" | "prepare" | "preview" | "admin" | "command"
 		> & {
 			mode: string;
 			/** The level of Vite's own messages. */

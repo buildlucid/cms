@@ -1,16 +1,21 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import type { LucidBuild } from "@lucidcms/core/types";
 import { env as workerEnv } from "cloudflare:workers";
-import createWorkerHost from "./services/create-worker-host.js";
+import { getCacheTags } from "./services/cache-tags.js";
+import createWorkerHost, {
+	type WorkerHostOptions,
+} from "./services/create-worker-host.js";
+import { supportsWorkersCache } from "./services/workers-cache.js";
 import type { CloudflareHostedLucid, CloudflarePlatform } from "./types.js";
 
 /** Runs Lucid in a framework's Worker, forwarding the current platform to its host. */
 export const createHostedLucid = (
 	build: LucidBuild,
-	options?: { cache?: boolean; remote?: boolean },
+	options?: WorkerHostOptions,
 ): CloudflareHostedLucid => {
 	const cache = !build.dev && options?.cache === true;
-	const host = createWorkerHost(build, { cache, remote: options?.remote });
+	const host = createWorkerHost(build, { ...options, cache });
+	const hostTag = build.host.meta.host;
 	const platforms = new AsyncLocalStorage<CloudflarePlatform>();
 
 	const resolvePlatform = (platform?: CloudflarePlatform): CloudflarePlatform =>
@@ -18,6 +23,19 @@ export const createHostedLucid = (
 
 	return {
 		cache,
+		...(cache &&
+			options.hostPageCache &&
+			hostTag && {
+				pageCache: {
+					tags: (dependencies: string[]) =>
+						supportsWorkersCache()
+							? getCacheTags([hostTag, ...dependencies])
+							: undefined,
+					disable: () => {
+						resolvePlatform().skipPageCache = true;
+					},
+				},
+			}),
 		handle: (request) => {
 			const platform = resolvePlatform();
 			platform.forwarded = true;

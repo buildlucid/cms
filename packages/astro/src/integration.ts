@@ -45,9 +45,11 @@ const lucidCms = (options: LucidAstroOptions = {}): AstroIntegration => {
 
 				const { findLucidViteApi, lucid } = await import("@lucidcms/core/vite");
 				let admin: ReturnType<typeof buildProjectAdmin> | undefined;
+				const autoInvalidate = options.cache?.autoInvalidate;
 				const plugins = await lucid({
 					configPath: options.configPath,
 					host: constants.hostKey,
+					hostPageCache: autoInvalidate,
 					mode: command === "build" ? "production" : "development",
 					admin: command === "dev",
 					adminDocument: async () => (await getAdmin()).html,
@@ -57,6 +59,18 @@ const lucidCms = (options: LucidAstroOptions = {}): AstroIntegration => {
 					workerEntry: "@astrojs/cloudflare/entrypoints/server",
 				});
 				const api = findLucidViteApi(plugins);
+				if (
+					autoInvalidate &&
+					(api.project.adapter.key !== "cloudflare" ||
+						config.cache?.provider?.entrypoint !==
+							"@astrojs/cloudflare/cache/provider")
+				) {
+					const { LucidError } = await import("@lucidcms/core/runtime");
+					throw new LucidError({
+						message:
+							"Lucid's cache.autoInvalidate needs the Cloudflare runtime and cache: { provider: cacheCloudflare() } in astro.config. Import cacheCloudflare from @astrojs/cloudflare/cache.",
+					});
+				}
 				ready = api.ready;
 
 				const getAdmin = () => (admin ??= buildProjectAdmin(api.project));

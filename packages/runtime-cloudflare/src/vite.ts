@@ -183,10 +183,20 @@ ${schedulerExport}${serviceExports}`;
 	},
 	hosted: {
 		module: "@lucidcms/cloudflare/hosted",
-		options: ({ adapter, configPath }) => ({
-			cache: adapter.getOptions()?.cache === true,
-			remote: getRemoteTaskServer(configPath) !== undefined,
-		}),
+		options: ({ adapter, configPath }, { hostPageCache }) => {
+			const cache = adapter.getOptions()?.cache === true;
+			if (hostPageCache && !cache) {
+				throw new LucidError({
+					message:
+						"Automatic page invalidation needs Workers Cache. Set runtime: cloudflare({ cache: true }) in lucid.config.ts.",
+				});
+			}
+			return {
+				cache,
+				remote: getRemoteTaskServer(configPath) !== undefined,
+				hostPageCache: hostPageCache === true,
+			};
+		},
 		/** Serves `withLucid`'s Worker entry, which wraps the host's Worker with Lucid's plugin handlers and exports Lucid's Durable Objects and private task and scheduler entries, and caches built assets through `_headers`. */
 		plugins: (project, { workerEntry }) => {
 			const remote = getRemoteTaskServer(project.configPath);

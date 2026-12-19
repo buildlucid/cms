@@ -1,3 +1,4 @@
+import { exceedsCacheTagLimits } from "./cache-tags.js";
 import {
 	getSharedCacheMark,
 	SHARED_CACHE_MARK_HEADER,
@@ -18,7 +19,7 @@ const forbidsSharing = (headers: Headers) =>
 const keepOutOfSharedCache = (
 	request: Request,
 	response: Response,
-	source: "lucid" | "host" = "lucid",
+	source: "lucid" | "host" | "disabled" = "lucid",
 ): Response => {
 	if (request.method !== "GET" && request.method !== "HEAD") return response;
 	if (response.status === 101) return response;
@@ -26,13 +27,18 @@ const keepOutOfSharedCache = (
 	const approved =
 		source === "host"
 			? response.headers.has(CDN_CACHE_CONTROL)
-			: response.headers.get(SHARED_CACHE_MARK_HEADER) === getSharedCacheMark();
+			: source === "lucid" &&
+				response.headers.get(SHARED_CACHE_MARK_HEADER) === getSharedCacheMark();
+	const tags = source === "host" && response.headers.get("Cache-Tag");
+	const overflow = tags && exceedsCacheTagLimits(tags);
 	const shareable =
 		approved &&
+		!overflow &&
 		!forbidsSharing(response.headers) &&
 		!new URL(request.url).searchParams.has("preview");
 	const update = (headers: Headers) => {
 		headers.delete(SHARED_CACHE_MARK_HEADER);
+		if (overflow || source === "disabled") headers.delete("Cache-Tag");
 		if (!shareable) headers.set(CDN_CACHE_CONTROL, "no-store");
 	};
 

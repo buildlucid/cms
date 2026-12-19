@@ -4,6 +4,7 @@ import protectResponse from "./protect-response.js";
 const host = "https://example.com";
 const context = (path: string, cookie?: string) => ({
 	url: new URL(path, host),
+	locals: {},
 	cache: { enabled: true, set: vi.fn() },
 	cookies: {
 		*headers() {

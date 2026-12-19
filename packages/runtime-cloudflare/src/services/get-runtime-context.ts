@@ -11,6 +11,7 @@ const getRuntimeContext = (params: {
 	compiled: boolean;
 	/** Defaults to `lucid`, Lucid's own server. */
 	host?: string;
+	hostPageCache?: boolean;
 	pluginModules?: Record<string, unknown>;
 	/** Workers Cache, which only the Worker passes, as `cloudflare:workers` doesn't load in Node. */
 	sharedCache?: SharedCache;
@@ -21,6 +22,7 @@ const getRuntimeContext = (params: {
 		runtime: ADAPTER_KEY,
 		package: PACKAGE_INFO,
 		host: params.host ?? "lucid",
+		...(params.hostPageCache && { hostPageCache: true }),
 		compiled: params.compiled,
 		getConnectionInfo: getCloudflareConnInfo,
 		fetchPublic: (url, init) => fetch(url, { ...init, redirect: "manual" }),

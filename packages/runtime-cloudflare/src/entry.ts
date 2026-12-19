@@ -121,7 +121,11 @@ export const createHostedWorker = <
 			return keepOutOfSharedCache(
 				request,
 				response,
-				platform.forwarded ? "lucid" : "host",
+				platform.forwarded
+					? "lucid"
+					: platform.skipPageCache
+						? "disabled"
+						: "host",
 			);
 		},
 	};

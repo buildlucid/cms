@@ -150,7 +150,9 @@ export const createLucidPlugins = async (
 					lucidHostedPlugin({
 						project,
 						module: integration.hosted.module,
-						options: integration.hosted.options?.(project),
+						options: integration.hosted.options?.(project, {
+							hostPageCache: options.hostPageCache,
+						}),
 					}),
 					integration.hosted.plugins(project, {
 						serverEntry: options.serverEntry,

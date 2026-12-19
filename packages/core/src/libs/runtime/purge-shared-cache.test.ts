@@ -183,3 +183,26 @@ test("purges pages with media after commit, leaving content tags out of the medi
 	expect(purge).toHaveBeenLastCalledWith(site, { tags: ["pages"] });
 	expect(cdnPurge).toHaveBeenCalledOnce();
 });
+
+test("a framework host can invalidate cached pages without an HTTP extension", async () => {
+	purge.mockClear();
+	const hosted: ServiceContext = {
+		...context,
+		runtimeContext: {
+			...context.runtimeContext!,
+			host: "astro",
+			hostPageCache: true,
+		},
+	};
+	await using tx = await startTransaction(hosted);
+	await invalidateHttpCacheTags(tx.context, [
+		"content-documents:blog:production",
+	]);
+	expect(purge).not.toHaveBeenCalled();
+	await tx.commit();
+	expect(purge).toHaveBeenCalledExactlyOnceWith(hosted, {
+		tags: ["content-documents:blog:production"],
+	});
+	await clearKv(hosted);
+	expect(purge).toHaveBeenLastCalledWith(hosted, { tags: ["astro"] });
+});

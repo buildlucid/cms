@@ -9,6 +9,7 @@ import {
 	invalidateNamespace,
 	invalidateNamespaces,
 } from "./namespaces.js";
+import pageCacheTags from "./page-cache-tags.js";
 
 const HTTP_NAMESPACE_PREFIX = "http-cache:";
 
@@ -52,7 +53,7 @@ export const invalidateHttpCacheTags = async (
 	await invalidateBatch(context, tags);
 	if (
 		context.runtimeContext?.sharedCache &&
-		context.config.http.extensions.some((extension) => extension.cacheTag)
+		pageCacheTags(context).length > 0
 	) {
 		await purgeSharedCache(context, tags, { runtimeOnly: true });
 	}

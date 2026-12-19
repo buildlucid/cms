@@ -6,24 +6,19 @@ import * as workers from "cloudflare:workers";
 import { CACHE_BINDING } from "../constants.js";
 import isRecord from "../utils/is-record.js";
 import {
+	ALL_LUCID_TAG,
+	getCacheTags,
+	toCacheTag,
+	validTag,
+} from "./cache-tags.js";
+import {
 	getSharedCacheMark,
 	SHARED_CACHE_MARK_HEADER,
 } from "./shared-cache-mark.js";
 
 const REPEAT_PURGE_MS = 10_000;
-// https://developers.cloudflare.com/workers/cache/configuration/#cache-tag
-const MAX_RESPONSE_TAGS = 1000;
-const MAX_TAG_LENGTH = 1024;
-const MAX_TAG_HEADER_LENGTH = 64 * 1024;
 // https://developers.cloudflare.com/cache/how-to/purge-cache/#availability-and-limits
 const MAX_PURGE_TAGS = 100;
-const ALL_LUCID_TAG = "lucid:all";
-
-/** Keeps Lucid's tags apart from any the Worker's own responses use. Cloudflare compares tags case-insensitively. */
-const toCacheTag = (tag: string) => `lucid:${tag}`;
-
-const validTag = (tag: string) =>
-	tag.length <= MAX_TAG_LENGTH && /^[!-~]+$/.test(tag) && !tag.includes(",");
 
 const purgeTags = async (tags: string[]) => {
 	if (!workers.cache?.purge) return;
@@ -92,21 +87,18 @@ export const supportsWorkersCache = () =>
  */
 const workersCache: SharedCache = {
 	headers: (_context, policy): Record<string, string> => {
-		const tags = [ALL_LUCID_TAG, ...policy.tags.map(toCacheTag)];
-		const header = tags.join(",");
+		const tags = getCacheTags(policy.tags);
 		if (
 			(policy.renderStartedAt !== undefined &&
 				Date.now() - policy.renderStartedAt >= REPEAT_PURGE_MS) ||
-			tags.length > MAX_RESPONSE_TAGS ||
-			header.length > MAX_TAG_HEADER_LENGTH ||
-			!tags.every(validTag)
+			!tags
 		) {
 			return { "Cloudflare-CDN-Cache-Control": "no-store" };
 		}
 
 		return {
 			"Cloudflare-CDN-Cache-Control": `public, max-age=${policy.ttlSeconds}`,
-			"Cache-Tag": header,
+			"Cache-Tag": tags.join(","),
 			[SHARED_CACHE_MARK_HEADER]: getSharedCacheMark(),
 		};
 	},

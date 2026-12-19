@@ -17,6 +17,8 @@ export type LucidViteOptions = {
 	configPath?: string;
 	/** Hosting framework, such as `astro`, that owns server plugins, settings, build order and Lucid routing including development `/__lucid/tasks/`, with Lucid serving the admin only during development. */
 	host?: string;
+	/** Purge the host's cached pages when their content changes. */
+	hostPageCache?: boolean;
 	/** Built admin HTML for hosts that build it themselves, read during the server build. */
 	adminDocument?: () => string | undefined | Promise<string | undefined>;
 	/** Host server build input identified by environment and input name, which runtimes can wrap with background work such as Lucid's job scheduler. */
@@ -128,6 +130,7 @@ export type RuntimeViteIntegration<
 		/** Runtime settings to embed in the host's server bundle. Never include secrets. */
 		options?: (
 			project: LucidViteProject<Adapter>,
+			options: Pick<LucidViteOptions, "hostPageCache">,
 		) => Record<string, boolean | number | string>;
 		/** Plugins that add Lucid's background work, such as its job scheduler, around the host's server. */
 		plugins: (

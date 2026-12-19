@@ -96,6 +96,13 @@ export type HostedLucid = {
 	): Promise<Response>;
 	/** Creates an invocation the caller destroys, such as one per framework request for the toolkit. */
 	createInvocation(): Promise<LucidInvocation>;
+	/** Available when the host opts in to automatic page invalidation. */
+	pageCache?: {
+		/** Returns the runtime's cache tags, or undefined when the dependencies can't be purged. */
+		tags: (dependencies: string[]) => string[] | undefined;
+		/** Keep the current response out of the runtime cache even if the framework adds headers later. */
+		disable: () => void;
+	};
 	/** Destroys the hosts this instance created. */
 	destroy(): Promise<void>;
 };
@@ -188,6 +195,8 @@ export type AdapterRuntimeContext = {
 	package?: PackageInfo;
 	/** The server handling requests, `lucid` for Lucid's server or a framework key such as `astro`. */
 	host: string;
+	/** Purge the host's pages on content changes and KV clears. */
+	hostPageCache?: boolean;
 	/** True when running from built/compiled bundle, false when running from source in development */
 	compiled: boolean;
 	/** The function to get the connection information from the Hono context */

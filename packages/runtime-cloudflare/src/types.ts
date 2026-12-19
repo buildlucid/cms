@@ -23,6 +23,8 @@ export type CloudflarePlatform = {
 	ctx?: CloudflareExecutionContext;
 	/** The host forwarded this request to Lucid, so only Lucid may approve its response for caching. */
 	forwarded?: boolean;
+	/** A partial render must stay uncached even if the framework adds a public cache policy. */
+	skipPageCache?: boolean;
 };
 
 /** Lucid inside a host's Worker, which also runs the Worker's own events with the event's bindings. */

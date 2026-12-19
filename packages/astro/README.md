@@ -24,11 +24,11 @@ On Cloudflare, wrap the Worker in `cloudflare.config.ts` with `withLucid`. After
 
 ## Caching
 
-On Cloudflare, set `runtime: cloudflare({ cache: true })` in `lucid.config.ts` for [public media](../runtime-cloudflare/README.md#media-caching). No Astro cache provider is needed for media.
+On Cloudflare, set `runtime: cloudflare({ cache: true })` in `lucid.config.ts` to cache [public media](../runtime-cloudflare/README.md#media-caching).
 
-For website pages, configure [Astro route caching](https://docs.astro.build/en/guides/caching/#cloudflare) separately. Set a short lifetime on explicitly public pages. Astro controls when those pages expire. Publishing in Lucid does not purge Astro pages.
+To invalidate public pages when their documents or media change, configure [Astro route caching](https://docs.astro.build/en/guides/caching/#cloudflare) and use `lucidCms({ cache: { autoInvalidate: true } })` in your Astro config.
 
-Lucid opts its own endpoints, previews, private responses and responses that set cookies out of Astro cache rules. Keep the full query string in cache keys so a request containing `?preview=` reaches Lucid. Avoid caching pages that depend on a visitor's cookies or account, since a hit can skip the server entirely.
+Only set `maxAge` on pages that every visitor can see.
 
 ## Toolkit
 

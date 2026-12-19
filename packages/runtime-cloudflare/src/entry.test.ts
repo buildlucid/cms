@@ -408,3 +408,69 @@ test("remote host commands refuse a local task binding before running any task",
 		expect.objectContaining({ forward: expect.any(Function) }),
 	);
 });
+
+test("a render opt-out wins over late cache headers on that request alone", async () => {
+	const build = createBuild();
+	build.host.meta.host = "astro";
+	const lucid = createHostedLucid(build, { cache: true, hostPageCache: true });
+	const worker = createHostedWorker(lucid, {
+		fetch(request) {
+			if (new URL(request.url).pathname === "/partial") {
+				lucid.pageCache?.disable();
+			}
+			return new Response("page", {
+				headers: {
+					"Cloudflare-CDN-Cache-Control": "public, max-age=600",
+					"Cache-Tag": "astro-path:/blog",
+				},
+			});
+		},
+	});
+	const [partial, complete] = await Promise.all(
+		["partial", "complete"].map((path) =>
+			worker.fetch(
+				new Request(`https://example.com/${path}`),
+				{},
+				{ waitUntil: vi.fn() },
+			),
+		),
+	);
+	expect(partial?.headers.get("Cloudflare-CDN-Cache-Control")).toBe("no-store");
+	expect(partial?.headers.has("Cache-Tag")).toBe(false);
+	expect(complete?.headers.get("Cloudflare-CDN-Cache-Control")).toBe(
+		"public, max-age=600",
+	);
+});
+
+test("deployed pages and remote commands agree on the host to purge", async () => {
+	const options = { cache: true, hostPageCache: true };
+	const build = createBuild();
+	build.host.meta.host = "astro";
+	const lucid = createHostedLucid(build, options);
+	expect(lucid.pageCache?.tags(["content-media"])).toEqual([
+		"lucid:all",
+		"lucid:astro",
+		"lucid:content-media",
+	]);
+
+	const dev = createHostedLucid(
+		{
+			...build,
+			dev: { taskServer: true, token: "test", handleTask: vi.fn() },
+		},
+		options,
+	);
+	expect(dev.pageCache).toBeUndefined();
+	for (const target of [lucid, dev]) {
+		vi.mocked(createLucidHost).mockResolvedValueOnce({} as never);
+		await target.withPlatform({ env: { LUCID_WORKERS_CACHE: {} } }, () =>
+			target.handle(new Request("https://example.com/api/health")),
+		);
+		expect(
+			vi.mocked(createLucidHost).mock.lastCall?.[0].runtimeContext,
+		).toMatchObject({
+			host: "astro",
+			hostPageCache: true,
+		});
+	}
+});

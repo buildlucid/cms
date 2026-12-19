@@ -292,7 +292,7 @@ export default defineConfig({
 
 Use this option to enable caching. Enabling it directly in `cloudflare.config.ts` can expose responses without a cache policy to [Cloudflare's default lifetimes](https://developers.cloudflare.com/workers/cache/configuration/). Caching only runs once deployed. Each deploy starts with an empty cache unless you set `cache.crossVersionCache`. Content Workers do not support this option.
 
-- **Astro** controls caching on its own pages through its [cache provider](../astro/README.md#caching). Enabling Lucid's cache alone keeps those pages uncached.
+- **Astro** controls caching on its own pages. Enable [automatic invalidation](../astro/README.md#caching) to purge public pages when their Lucid content changes. Enabling Workers Cache alone keeps those pages uncached.
 - **Site** can opt public ISR pages into Workers Cache with [a shared lifetime](../plugin-site/README.md#caching-public-pages). Other pages keep their existing rendering and KV behaviour.
 
 Lucid purges changed content after commit. Writes from queue consumers, scheduler alarms, agent runs and remote commands reach the default Worker through its private `lucidPurgeCache` RPC method. Local commands using deployed resources reach it through the `LUCID_WORKERS_CACHE` service binding. Only bind trusted Workers to this entrypoint.

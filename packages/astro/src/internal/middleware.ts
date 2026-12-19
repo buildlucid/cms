@@ -1,5 +1,7 @@
 import { withResponseCleanup } from "@lucidcms/core/runtime";
 import { defineMiddleware } from "astro/middleware";
+import lucid from "lucid:hosted";
+import cachePage from "./cache-page.js";
 import protectResponse from "./protect-response.js";
 import {
 	destroyRequestInvocation,
@@ -17,12 +19,13 @@ type CloudflareLocals = {
  */
 export const onRequest = defineMiddleware(async (context, next) => {
 	try {
-		const response = protectResponse(context, await next());
-
-		const contentType = response.headers.get("content-type") ?? "";
-		const page =
-			contentType.startsWith("text/html") &&
-			!response.headers.has("content-encoding");
+		const started = lucid.pageCache ? Date.now() : 0;
+		let response = protectResponse(context, await next());
+		const html = response.headers.get("content-type")?.startsWith("text/html");
+		if (html && context.cache.enabled && lucid.pageCache) {
+			response = await cachePage(context, response, lucid.pageCache, started);
+		}
+		const page = html && !response.headers.has("content-encoding");
 		if (!page && !hasRequestInvocation(context.locals)) return response;
 
 		const { cfContext } = context.locals as CloudflareLocals;
@@ -40,6 +43,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
 			},
 		);
 	} catch (error) {
+		lucid.pageCache?.disable();
 		if (context.cache.enabled) context.cache.set(false);
 		// oxlint-disable-next-line lucid/comments -- Astro may still render an error page
 		// Astro may still render an error page for this request, so the invocation isn't marked finished.

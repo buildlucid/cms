@@ -23,14 +23,17 @@ import workersCache, {
 } from "./workers-cache.js";
 import workersScheduler from "./workers-scheduler.js";
 
+export type WorkerHostOptions = {
+	cache?: boolean;
+	remote?: boolean;
+	hostPageCache?: boolean;
+};
+
 /**
  * Shares a project's host across Worker events in this isolate, keeping bindings scoped to each
  * invocation. Writes wake the job scheduler when the Worker binds it.
  */
-const createWorkerHost = (
-	build: LucidBuild,
-	options?: { cache?: boolean; remote?: boolean },
-) => {
+const createWorkerHost = (build: LucidBuild, options?: WorkerHostOptions) => {
 	const cache = createHostCache();
 	const extensions = [
 		platformContextExtension,
@@ -52,6 +55,7 @@ const createWorkerHost = (
 						compiled: build.dev === undefined,
 						host: build.host.meta.host,
 						pluginModules: build.pluginModules,
+						hostPageCache: options?.hostPageCache,
 						sharedCache:
 							options?.cache && supportsWorkersCache()
 								? workersCache

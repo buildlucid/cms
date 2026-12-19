@@ -1,24 +1,28 @@
 import type { APIContext } from "astro";
 import constants from "../constants.js";
+import { getPageReads } from "./request-invocation.js";
 
-type CacheContext = {
+export type CacheContext = {
 	url: URL;
+	locals: object;
 	cache: Pick<APIContext["cache"], "enabled" | "set">;
 	cookies: Pick<APIContext["cookies"], "headers">;
 };
 
 /** Let Lucid control its routes and keep Astro route rules from making private responses public. */
 const protectResponse = (
-	{ url, cache, cookies }: CacheContext,
+	{ url, cache, cookies, locals }: CacheContext,
 	response: Response,
 ) => {
-	const preview = url.searchParams.has("preview");
+	const noStore =
+		url.searchParams.has("preview") || getPageReads(locals)?.noStore;
 	const sensitive =
-		preview ||
+		noStore ||
 		response.headers.has("Set-Cookie") ||
 		!cookies.headers().next().done ||
-		/\b(?:private|no-store)\b/i.test(
-			response.headers.get("Cache-Control") ?? "",
+		["Cache-Control", "CDN-Cache-Control", "Cloudflare-CDN-Cache-Control"].some(
+			(name) =>
+				/\b(?:private|no-store)\b/i.test(response.headers.get(name) ?? ""),
 		);
 
 	if (
@@ -31,9 +35,14 @@ const protectResponse = (
 		cache.set(false);
 	}
 
-	if (!sensitive || response.status === 101) return response;
+	return sensitive ? stripCacheHeaders(response, noStore) : response;
+};
+
+/** Removes any explicit CDN policy that could still allow storage after Astro opts out. */
+export const stripCacheHeaders = (response: Response, noStore = false) => {
+	if (response.status === 101) return response;
 	if (
-		!preview &&
+		!noStore &&
 		!response.headers.has("Cache-Tag") &&
 		!response.headers.has("CDN-Cache-Control") &&
 		!response.headers.has("Cloudflare-CDN-Cache-Control")
@@ -41,7 +50,7 @@ const protectResponse = (
 		return response;
 	}
 	const headers = new Headers(response.headers);
-	if (preview) headers.set("Cache-Control", "private, no-store");
+	if (noStore) headers.set("Cache-Control", "private, no-store");
 	headers.delete("Cache-Tag");
 	for (const name of ["CDN-Cache-Control", "Cloudflare-CDN-Cache-Control"]) {
 		if (headers.has(name)) headers.set(name, "no-store");

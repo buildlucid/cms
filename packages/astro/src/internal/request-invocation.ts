@@ -11,6 +11,7 @@ const invocationSymbol = Symbol.for("@lucidcms/astro:invocation");
 type InvocationLocals = {
 	[invocationSymbol]?: {
 		invocation: Promise<LucidInvocation>;
+		page?: { tags: Set<string>; noStore: boolean };
 		/** Astro rewrites can replace the request while retaining the same locals. */
 		toolkits: WeakMap<Request, Promise<Toolkit>>;
 	};
@@ -28,7 +29,7 @@ const dropped =
 /** Shares an invocation on Astro's locals and a toolkit between components reading the same request. */
 export const getRequestToolkit = (
 	{ locals, request }: LucidAstroContext,
-	host: Pick<HostedLucid, "createInvocation">,
+	host: Pick<HostedLucid, "createInvocation" | "pageCache">,
 ) => {
 	if (finished.has(locals)) {
 		return Promise.reject(
@@ -43,7 +44,11 @@ export const getRequestToolkit = (
 	let state = target[invocationSymbol];
 	if (!state) {
 		const invocation = host.createInvocation();
-		state = { invocation, toolkits: new WeakMap() };
+		state = {
+			invocation,
+			toolkits: new WeakMap(),
+			page: host.pageCache ? { tags: new Set(), noStore: false } : undefined,
+		};
 		Object.defineProperty(target, invocationSymbol, {
 			value: state,
 			configurable: true,
@@ -56,14 +61,32 @@ export const getRequestToolkit = (
 		});
 	}
 
-	const { invocation, toolkits } = state;
+	const { invocation, toolkits, page } = state;
 	const existing = toolkits.get(request);
 	if (existing) return existing;
 
-	const toolkit = invocation.then((current) => current.getToolkit(request));
+	const toolkit = invocation.then((current) => {
+		if (!page) return current.getToolkit(request);
+		return current.getToolkit(request, {
+			tag: async (...tags) => {
+				for (const tag of tags) page.tags.add(tag);
+			},
+			noStore: () => {
+				if (page.noStore) return;
+				page.noStore = true;
+				host.pageCache?.disable();
+			},
+		});
+	});
 	toolkits.set(request, toolkit);
 	toolkit.catch(() => toolkits.delete(request));
 	return toolkit;
+};
+
+/** Returns the content dependencies read so far, including reads before a rewrite. */
+export const getPageReads = (locals: object) => {
+	const target: InvocationLocals = locals;
+	return target[invocationSymbol]?.page;
 };
 
 /** Returns whether the current Astro request created an invocation. */

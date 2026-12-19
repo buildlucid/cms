@@ -62,3 +62,21 @@ test("leaves responses to other methods alone, as Workers Cache only keeps GET a
 
 	expect(response.headers.has(HEADER)).toBe(false);
 });
+
+test("does not cache a page if the framework's tags take it over the limit", () => {
+	const response = keepOutOfSharedCache(
+		new Request("https://example.com/"),
+		new Response("page", {
+			headers: {
+				[HEADER]: "public, max-age=60",
+				"Cache-Tag": [
+					"lucid:all",
+					...Array.from({ length: 1000 }, (_, i) => `post-${i}`),
+				].join(","),
+			},
+		}),
+		"host",
+	);
+	expect(response.headers.get(HEADER)).toBe("no-store");
+	expect(response.headers.has("Cache-Tag")).toBe(false);
+});

@@ -1,9 +1,6 @@
 import { createFactory } from "hono/factory";
 import constants from "../../../../constants/constants.js";
-import {
-	controllerSchemas,
-	type MediaAudioGenerateBody,
-} from "../../../../schemas/ai.js";
+import { controllerSchemas } from "../../../../schemas/ai.js";
 import { aiServices } from "../../../../services/index.js";
 import { LucidError } from "../../../../utils/errors/index.js";
 import handleServiceResult from "../../../../utils/services/handle-service-result.js";
@@ -42,7 +39,7 @@ const mediaAudioGenerateController = factory.createHandlers(
 	permissions([Permissions.AiGenerateAudio]),
 	validate("json", controllerSchemas.mediaAudioGenerate.body),
 	async (c) => {
-		const body = c.req.valid("json") as MediaAudioGenerateBody;
+		const body = c.req.valid("json");
 		const context = createServiceContext(c);
 
 		const generateRes = await handleServiceResult(

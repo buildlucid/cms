@@ -216,8 +216,9 @@ const streamSingleController = factory.createHandlers(
 					error: response.error,
 				}),
 			);
-			if (streamFallbackMedia.error)
+			if (streamFallbackMedia.error) {
 				throw new LucidError(streamFallbackMedia.error);
+			}
 
 			return c.redirect(streamFallbackMedia.data.redirectUrl, 302);
 		}

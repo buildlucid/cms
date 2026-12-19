@@ -166,8 +166,9 @@ const useEditor = (config: {
 	createEffect(
 		() => ({ instance: editor(), attributes: attributes() }),
 		({ instance, attributes }) => {
-			if (!instance || instance.options.editorProps.attributes === attributes)
+			if (!instance || instance.options.editorProps.attributes === attributes) {
 				return;
+			}
 			instance.setOptions({
 				editorProps: { ...instance.options.editorProps, attributes },
 			});

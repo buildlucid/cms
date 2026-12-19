@@ -381,8 +381,9 @@ const TableRoot = <TRow extends { id: TableRowId }>(
 					if (
 						!target.matches(":focus-visible") ||
 						!target.closest("th:not(.table-actions),td:not(.table-actions)")
-					)
+					) {
 						return;
+					}
 					target.scrollIntoView({ inline: "nearest", block: "nearest" });
 				}}
 				onScroll={() => {

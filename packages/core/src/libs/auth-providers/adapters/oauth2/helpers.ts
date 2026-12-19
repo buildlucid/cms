@@ -206,7 +206,7 @@ export const mapProviderUserInfo = async (
 	) => AuthProviderUserInfo | Promise<AuthProviderUserInfo>,
 ): ServiceResponse<AuthProviderUserInfo> => {
 	try {
-		if (!mapper) return await mapStandardUserInfo(rawUserInfo);
+		if (!mapper) return mapStandardUserInfo(rawUserInfo);
 
 		return { error: undefined, data: await mapper(rawUserInfo) };
 	} catch (cause) {

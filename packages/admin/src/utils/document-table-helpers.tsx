@@ -177,6 +177,7 @@ export const documentListingRefIncludes = (
 				fieldResources.has(resource);
 			return includes;
 		},
+		// oxlint-disable-next-line typescript/consistent-type-assertions -- every key is filled by the reduce
 		{} as Record<DocumentListingRefInclude, boolean>,
 	);
 };

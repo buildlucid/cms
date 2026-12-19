@@ -62,8 +62,9 @@ const beforeDeleteHandler =
 				excludeDocumentIds: [...data.ids, ...projectedDocumentIds],
 				duplicateMessage: copy("server:plugin.pages.path.duplicate.on.delete"),
 			});
-			if (checkPathUniquenessRes.error)
+			if (checkPathUniquenessRes.error) {
 				throw new LucidError(checkPathUniquenessRes.error);
+			}
 
 			const updateRes = await updateRouteFields(context, {
 				toolkit,

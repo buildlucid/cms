@@ -14,10 +14,11 @@ export const mediaGenerationValue = (
 ): string | Record<string, string> | undefined => {
 	if (!translations) return undefined;
 	const assigned = translations.filter((row) => row.localeCode !== null);
-	if (assigned.length === 0)
+	if (assigned.length === 0) {
 		return (
 			translations.find((row) => row.localeCode === null)?.value ?? undefined
 		);
+	}
 	return Object.fromEntries(
 		assigned.flatMap((row) =>
 			row.value === null ? [] : [[row.localeCode, row.value]],

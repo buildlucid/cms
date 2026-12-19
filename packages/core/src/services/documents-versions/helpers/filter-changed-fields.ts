@@ -43,8 +43,9 @@ const fieldValuesChanged = (
 
 	if (original.type !== transformed.type) return true;
 	if (!valuesEqual(original.value, transformed.value)) return true;
-	if (!valuesEqual(original.translations, transformed.translations))
+	if (!valuesEqual(original.translations, transformed.translations)) {
 		return true;
+	}
 
 	return false;
 };

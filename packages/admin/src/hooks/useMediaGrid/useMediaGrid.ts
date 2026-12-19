@@ -34,8 +34,9 @@ const INTERACTIVE =
 /** Keep the grid in place while a presentation-only copy tracks the pointer. */
 const createPreview = (element: HTMLElement) => {
 	const preview = element.cloneNode(true);
-	if (!(preview instanceof HTMLElement))
+	if (!(preview instanceof HTMLElement)) {
 		throw new Error("Missing drag preview");
+	}
 	const bounds = element.getBoundingClientRect();
 	preview.inert = true;
 	preview.dataset.dragging = "";
@@ -138,8 +139,9 @@ export const useMediaGrid = (options: MediaGridOptions) => {
 				preview.remove();
 				card.style.visibility = "";
 				setOverFolder(undefined);
-				if (commit && target && !options.disabled())
+				if (commit && target && !options.disabled()) {
 					options.move?.onDrop({ ...item, target });
+				}
 			},
 		};
 	};
@@ -165,8 +167,9 @@ export const useMediaGrid = (options: MediaGridOptions) => {
 			!(grid instanceof HTMLElement) ||
 			!(source instanceof Element) ||
 			options.disabled()
-		)
+		) {
 			return;
+		}
 		const checkbox = source.closest("[data-media-select]");
 		if (!checkbox && source.closest(INTERACTIVE)) return;
 		const card = source.closest<HTMLElement>(

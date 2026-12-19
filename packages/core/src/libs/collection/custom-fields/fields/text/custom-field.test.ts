@@ -47,7 +47,6 @@ test("successfully validate field - text", async () => {
 			type: "text",
 			value: "Standard text",
 		},
-		// oxlint-disable-next-line typescript/no-non-null-assertion
 		instance: getFieldSetState(TextCollection).fields.get("standard_text")!,
 		validationData: {
 			media: [],
@@ -68,7 +67,6 @@ test("successfully validate field - text", async () => {
 			type: "text",
 			value: "Required text",
 		},
-		// oxlint-disable-next-line typescript/no-non-null-assertion
 		instance: getFieldSetState(TextCollection).fields.get("required_text")!,
 		validationData: {
 			media: [],
@@ -89,9 +87,7 @@ test("successfully validate field - text", async () => {
 			type: "text",
 			value: "Min length text",
 		},
-		instance:
-			// oxlint-disable-next-line typescript/no-non-null-assertion -- This field is registered in the test fixture.
-			getFieldSetState(TextCollection).fields.get("min_length_text")!,
+		instance: getFieldSetState(TextCollection).fields.get("min_length_text")!,
 		validationData: {
 			media: [],
 			user: [],
@@ -113,7 +109,6 @@ test("fail to validate field - text", async () => {
 			type: "text",
 			value: 100,
 		},
-		// oxlint-disable-next-line typescript/no-non-null-assertion
 		instance: getFieldSetState(TextCollection).fields.get("standard_text")!,
 		validationData: {
 			media: [],
@@ -141,9 +136,7 @@ test("fail to validate field - text", async () => {
 				type: "text",
 				value: undefined,
 			},
-			instance:
-				// oxlint-disable-next-line typescript/no-non-null-assertion -- This field is registered in the test fixture.
-				getFieldSetState(TextCollection).fields.get("required_text")!,
+			instance: getFieldSetState(TextCollection).fields.get("required_text")!,
 			validationData: {
 				media: [],
 				user: [],
@@ -160,9 +153,7 @@ test("fail to validate field - text", async () => {
 				type: "text",
 				value: null,
 			},
-			instance:
-				// oxlint-disable-next-line typescript/no-non-null-assertion -- This field is registered in the test fixture.
-				getFieldSetState(TextCollection).fields.get("required_text")!,
+			instance: getFieldSetState(TextCollection).fields.get("required_text")!,
 			validationData: {
 				media: [],
 				user: [],
@@ -179,9 +170,7 @@ test("fail to validate field - text", async () => {
 				type: "text",
 				value: "",
 			},
-			instance:
-				// oxlint-disable-next-line typescript/no-non-null-assertion -- This field is registered in the test fixture.
-				getFieldSetState(TextCollection).fields.get("required_text")!,
+			instance: getFieldSetState(TextCollection).fields.get("required_text")!,
 			validationData: {
 				media: [],
 				user: [],
@@ -224,9 +213,7 @@ test("fail to validate field - text", async () => {
 			type: "text",
 			value: "1",
 		},
-		instance:
-			// oxlint-disable-next-line typescript/no-non-null-assertion -- This field is registered in the test fixture.
-			getFieldSetState(TextCollection).fields.get("min_length_text")!,
+		instance: getFieldSetState(TextCollection).fields.get("min_length_text")!,
 		validationData: {
 			media: [],
 			user: [],

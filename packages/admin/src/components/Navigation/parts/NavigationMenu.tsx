@@ -69,7 +69,9 @@ export const NavigationMenu: Component<NavigationMenuProps> = (props) => {
 		};
 		if (event.currentTarget instanceof HTMLButtonElement) {
 			if (menus.aim.defer(event, event.currentTarget, show)) return;
-		} else menus.aim.reset();
+		} else {
+			menus.aim.reset();
+		}
 		show();
 	};
 	const leave = (event: PointerEvent) => {

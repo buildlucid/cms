@@ -643,7 +643,7 @@ export const PageBuilderHeader: Component<{
 			return;
 		}
 		props.state.autoSave?.debouncedAutoSave.clear();
-		props.actions?.upsertDocumentAction?.();
+		void props.actions?.upsertDocumentAction?.();
 	};
 	//* mirrors the save button, which explains a missing permission and is disabled while there's nothing to save
 	const saveFromShortcut = () => {

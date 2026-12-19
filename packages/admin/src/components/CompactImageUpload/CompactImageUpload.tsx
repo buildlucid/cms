@@ -55,16 +55,19 @@ const CompactImageUpload: Component<
 	const fileName = () =>
 		props.preview?.name ?? props.emptyLabel ?? T()("media.image.compact.empty");
 	const fileStatus = createMemo(() => {
-		if (!isReady())
+		if (!isReady()) {
 			return props.preview?.status === "processing"
 				? T()("media.status.processing.description")
 				: T()("media.status.failed.description");
-		if (state() === "empty")
+		}
+		if (state() === "empty") {
 			return props.state.hasCurrent
 				? T()("media.file.blank.removes.file.help")
 				: T()("media.image.compact.help");
-		if (state() === "current")
+		}
+		if (state() === "current") {
 			return props.details ?? T()("media.image.compact.current");
+		}
 		return [T()("media.image.compact.pending"), props.details]
 			.filter(Boolean)
 			.join(" · ");
@@ -76,8 +79,9 @@ const CompactImageUpload: Component<
 		if (!props.disabled) inputRef?.click();
 	};
 	const selectFile = (file: File) => {
-		if (props.disabled || !fileMatchesAccept(file, props.accept ?? "image/*"))
+		if (props.disabled || !fileMatchesAccept(file, props.accept ?? "image/*")) {
 			return;
+		}
 		props.state.setValue(file);
 		props.state.setRemovedCurrent(false);
 	};

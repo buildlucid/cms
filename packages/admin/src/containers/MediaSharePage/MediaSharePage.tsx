@@ -218,7 +218,7 @@ const MediaSharePage: Component = () => {
 									{
 										onSuccess: () => {
 											setPassword("");
-											shareAccess.refetch();
+											void shareAccess.refetch();
 										},
 									},
 								),

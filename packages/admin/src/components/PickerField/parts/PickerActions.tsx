@@ -26,8 +26,9 @@ const PickerActions: Component<{
 		props.onRemove();
 		if (!group || index < 0) return;
 		queueMicrotask(() => {
-			if (!group.isConnected || document.activeElement !== document.body)
+			if (!group.isConnected || document.activeElement !== document.body) {
 				return;
+			}
 			const remaining = group.querySelectorAll<HTMLElement>(
 				"[data-picker-remove]",
 			);

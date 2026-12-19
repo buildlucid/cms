@@ -1,4 +1,3 @@
-import type { RichTextJson } from "@lucidcms/richtext";
 import { generateText } from "@lucidcms/richtext/server";
 import z from "zod";
 
@@ -10,7 +9,7 @@ export const richTextJsonSchema = z
 	.refine(
 		(value) => {
 			try {
-				generateText(value as RichTextJson);
+				generateText(value);
 				return true;
 			} catch {
 				return false;

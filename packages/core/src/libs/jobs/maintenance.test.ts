@@ -157,8 +157,9 @@ describe("resending lost dispatches", () => {
 		});
 		const lost = await enqueueJob(context, { job, payload: { value: 1 } });
 		const recent = await enqueueJob(context, { job, payload: { value: 2 } });
-		if (lost.error || recent.error)
+		if (lost.error || recent.error) {
 			throw new Error("Failed to enqueue the test jobs");
+		}
 		publish.mockClear();
 
 		const longAgo = new Date(Date.now() - 11 * 60_000).toISOString();

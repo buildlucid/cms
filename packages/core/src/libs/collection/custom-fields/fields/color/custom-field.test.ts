@@ -41,9 +41,7 @@ test("successfully validate field - color", async () => {
 			type: "color",
 			value: "#000000",
 		},
-		instance:
-			// oxlint-disable-next-line typescript/no-non-null-assertion -- This field is registered in the test fixture.
-			getFieldSetState(ColorCollection).fields.get("standard_color")!,
+		instance: getFieldSetState(ColorCollection).fields.get("standard_color")!,
 		validationData: {
 			media: [],
 			user: [],
@@ -63,9 +61,7 @@ test("successfully validate field - color", async () => {
 			type: "color",
 			value: "#000000",
 		},
-		instance:
-			// oxlint-disable-next-line typescript/no-non-null-assertion -- This field is registered in the test fixture.
-			getFieldSetState(ColorCollection).fields.get("required_color")!,
+		instance: getFieldSetState(ColorCollection).fields.get("required_color")!,
 		validationData: {
 			media: [],
 			user: [],
@@ -87,9 +83,7 @@ test("fail to validate field - color", async () => {
 			type: "color",
 			value: 0,
 		},
-		instance:
-			// oxlint-disable-next-line typescript/no-non-null-assertion -- This field is registered in the test fixture.
-			getFieldSetState(ColorCollection).fields.get("standard_color")!,
+		instance: getFieldSetState(ColorCollection).fields.get("standard_color")!,
 		validationData: {
 			media: [],
 			user: [],
@@ -115,9 +109,7 @@ test("fail to validate field - color", async () => {
 			type: "color",
 			value: "",
 		},
-		instance:
-			// oxlint-disable-next-line typescript/no-non-null-assertion -- This field is registered in the test fixture.
-			getFieldSetState(ColorCollection).fields.get("required_color")!,
+		instance: getFieldSetState(ColorCollection).fields.get("required_color")!,
 		validationData: {
 			media: [],
 			user: [],
@@ -143,9 +135,7 @@ test("fail to validate field - color", async () => {
 			type: "color",
 			value: null,
 		},
-		instance:
-			// oxlint-disable-next-line typescript/no-non-null-assertion -- This field is registered in the test fixture.
-			getFieldSetState(ColorCollection).fields.get("required_color")!,
+		instance: getFieldSetState(ColorCollection).fields.get("required_color")!,
 		validationData: {
 			media: [],
 			user: [],
@@ -171,9 +161,7 @@ test("fail to validate field - color", async () => {
 			type: "color",
 			value: undefined,
 		},
-		instance:
-			// oxlint-disable-next-line typescript/no-non-null-assertion -- This field is registered in the test fixture.
-			getFieldSetState(ColorCollection).fields.get("required_color")!,
+		instance: getFieldSetState(ColorCollection).fields.get("required_color")!,
 		validationData: {
 			media: [],
 			user: [],

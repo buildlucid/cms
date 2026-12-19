@@ -644,20 +644,22 @@ export const getCapabilityRegistry = (
 		registered: { has(key: string): boolean },
 		group: string,
 	) => {
-		if (registered.has(key))
+		if (registered.has(key)) {
 			throw new LucidError({
 				message: translate("server:core.config.access.key.conflict", {
 					data: { group, key },
 				}),
 			});
+		}
 	};
 	for (const group of config.access) {
-		if (groupKeys.has(group.key))
+		if (groupKeys.has(group.key)) {
 			throw new LucidError({
 				message: translate("server:core.config.access.group.duplicate", {
 					data: { group: group.key },
 				}),
 			});
+		}
 		groupKeys.add(group.key);
 		for (const [key, details] of Object.entries(group.permissions ?? {})) {
 			checkKey(key, permissions, group.key);
@@ -680,7 +682,7 @@ export const getCapabilityRegistry = (
 				scope.userPermission === null
 					? undefined
 					: permissions.get(scope.userPermission);
-			if (scope.userPermission !== null && !permission)
+			if (scope.userPermission !== null && !permission) {
 				throw new LucidError({
 					message: translate(
 						"server:core.config.access.scope.permission.unknown",
@@ -689,13 +691,15 @@ export const getCapabilityRegistry = (
 						},
 					),
 				});
+			}
 			const label = normalizeCopy(scope.label) ?? permission?.label;
-			if (label === undefined)
+			if (label === undefined) {
 				throw new LucidError({
 					message: translate("server:core.config.access.scope.label.required", {
 						data: { scope: key },
 					}),
 				});
+			}
 			capabilities.push({
 				key,
 				core: false,

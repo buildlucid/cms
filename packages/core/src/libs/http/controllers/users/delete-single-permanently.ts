@@ -50,8 +50,9 @@ const deleteSinglePermanentlyController = factory.createHandlers(
 				},
 			},
 		);
-		if (deleteSinglePermanently.error)
+		if (deleteSinglePermanently.error) {
 			throw new LucidError(deleteSinglePermanently.error);
+		}
 
 		c.status(204);
 		return c.body(null);

@@ -261,8 +261,9 @@ export const persistLucidRemoteConnectionState = (
 	if (state.status !== undefined) data.status = state.status;
 	if (state.display !== undefined) data.display = state.display;
 	if (state.lastAttempt !== undefined) data.last_attempt_at = state.lastAttempt;
-	if (state.lastVerified !== undefined)
+	if (state.lastVerified !== undefined) {
 		data.last_verified_at = state.lastVerified;
+	}
 	if (state.errorKey !== undefined) data.error_key = state.errorKey;
 
 	const Connections = new LucidRemoteConnectionsRepository(context.db);
@@ -291,8 +292,9 @@ export const persistConnectionGrantState = (
 	if (state.status !== undefined) data.status = state.status;
 	if (state.display !== undefined) data.display = state.display;
 	if (state.lastAttempt !== undefined) data.last_attempt_at = state.lastAttempt;
-	if (state.lastVerified !== undefined)
+	if (state.lastVerified !== undefined) {
 		data.last_verified_at = state.lastVerified;
+	}
 	if (state.errorKey !== undefined) data.error_key = state.errorKey;
 
 	const Connections = new LucidRemoteConnectionsRepository(context.db);

@@ -11,8 +11,9 @@ const getCredits: ServiceFn<[], AiCredits> = async (context) => {
 	const credits = await getRemoteCredits(context, {
 		accessToken: token.data.accessToken,
 	});
-	if (credits.error)
+	if (credits.error) {
 		await handleRemoteError(context, credits.error, token.data.grantEncrypted);
+	}
 
 	return credits;
 };

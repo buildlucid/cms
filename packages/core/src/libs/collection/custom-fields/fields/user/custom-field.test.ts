@@ -48,7 +48,6 @@ test("successfully validate field - user", async () => {
 			type: "user",
 			value: [1],
 		},
-		// oxlint-disable-next-line typescript/no-non-null-assertion
 		instance: getFieldSetState(UserCollection).fields.get("standard_user")!,
 		validationData: {
 			media: [],
@@ -77,7 +76,6 @@ test("successfully validate field - user", async () => {
 			type: "user",
 			value: [1],
 		},
-		// oxlint-disable-next-line typescript/no-non-null-assertion
 		instance: getFieldSetState(UserCollection).fields.get("required_user")!,
 		validationData: {
 			media: [],
@@ -109,9 +107,7 @@ test("fail to validate field - user", async () => {
 				type: "user",
 				value: [1],
 			},
-			instance:
-				// oxlint-disable-next-line typescript/no-non-null-assertion -- This field is registered in the test fixture.
-				getFieldSetState(UserCollection).fields.get("required_user")!,
+			instance: getFieldSetState(UserCollection).fields.get("required_user")!,
 			validationData: {
 				media: [],
 				user: [],
@@ -128,9 +124,7 @@ test("fail to validate field - user", async () => {
 				type: "user",
 				value: [],
 			},
-			instance:
-				// oxlint-disable-next-line typescript/no-non-null-assertion -- This field is registered in the test fixture.
-				getFieldSetState(UserCollection).fields.get("required_user")!,
+			instance: getFieldSetState(UserCollection).fields.get("required_user")!,
 			validationData: {
 				media: [],
 				user: [],
@@ -168,7 +162,6 @@ test("user field validates multiple item counts and indexed errors", async () =>
 			type: "user",
 			value: [1],
 		},
-		// oxlint-disable-next-line typescript/no-non-null-assertion
 		instance: getFieldSetState(UserCollection).fields.get("multi_user")!,
 		validationData: {
 			media: [],
@@ -186,7 +179,6 @@ test("user field validates multiple item counts and indexed errors", async () =>
 			type: "user",
 			value: [1, 2, 3, 4],
 		},
-		// oxlint-disable-next-line typescript/no-non-null-assertion
 		instance: getFieldSetState(UserCollection).fields.get("multi_user")!,
 		validationData: {
 			media: [],
@@ -204,7 +196,6 @@ test("user field validates multiple item counts and indexed errors", async () =>
 			type: "user",
 			value: [1, 99, 100],
 		},
-		// oxlint-disable-next-line typescript/no-non-null-assertion
 		instance: getFieldSetState(UserCollection).fields.get("multi_user")!,
 		validationData: {
 			media: [],

@@ -354,11 +354,8 @@ const constructBrickTable = (
 			fieldPath: params.fieldPath,
 		});
 
-		let tableName: LucidBrickTableName;
-		if (params.brickKeyTableNameMap.has(mapKey)) {
-			// oxlint-disable-next-line typescript/no-non-null-assertion
-			tableName = params.brickKeyTableNameMap.get(mapKey)!;
-		} else {
+		let tableName = params.brickKeyTableNameMap.get(mapKey);
+		if (tableName === undefined) {
 			const brickTableNameRes = buildTableName<LucidBrickTableName>(
 				params.type,
 				{
@@ -399,11 +396,8 @@ const constructBrickTable = (
 		fieldPath: params.fieldPath,
 	});
 
-	let tableName: LucidBrickTableName;
-	if (params.brickKeyTableNameMap.has(mapKey)) {
-		// oxlint-disable-next-line typescript/no-non-null-assertion
-		tableName = params.brickKeyTableNameMap.get(mapKey)!;
-	} else {
+	let tableName = params.brickKeyTableNameMap.get(mapKey);
+	if (tableName === undefined) {
 		const brickTableNameRes = buildTableName<LucidBrickTableName>(
 			params.type,
 			{

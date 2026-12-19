@@ -22,8 +22,9 @@ const createProviderRegistry = () => {
 		const previousProviders =
 			previous && new Map<string, unknown>(getProviders(previous));
 		for (const [slot, adapter] of getProviders(config)) {
-			if (adapter === undefined || previousProviders?.get(slot) === adapter)
+			if (adapter === undefined || previousProviders?.get(slot) === adapter) {
 				continue;
+			}
 			const owner = owners.get(slot);
 			if (owner && owner !== plugin) {
 				throw new LucidError({

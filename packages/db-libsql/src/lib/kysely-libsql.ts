@@ -3,6 +3,7 @@ import {
 	type Config,
 	createClient,
 	type InValue,
+	type Transaction,
 } from "@libsql/client/web";
 import {
 	type CompiledQuery,
@@ -17,7 +18,6 @@ import {
 	SqliteAdapter,
 	SqliteIntrospector,
 	SqliteQueryCompiler,
-	type Transaction,
 	type TransactionSettings,
 } from "kysely";
 
@@ -61,7 +61,7 @@ export class LibsqlDialect implements Dialect {
 	createDriver(): Driver {
 		return new LibsqlDriver(this.client, this.#closeClient);
 	}
-	// oxlint-disable-next-line typescript/no-explicit-any
+	// oxlint-disable-next-line typescript/no-explicit-any -- matches the signature of Kysely's Dialect interface
 	createIntrospector(db: Kysely<any>): DatabaseIntrospector {
 		return new SqliteIntrospector(db);
 	}
@@ -118,7 +118,6 @@ class LibsqlDriver implements Driver {
 
 class LibsqlConnection implements DatabaseConnection {
 	client: Client;
-	// @ts-expect-error
 	#transaction?: Transaction;
 
 	constructor(client: Client) {
@@ -161,7 +160,7 @@ class LibsqlConnection implements DatabaseConnection {
 		this.#transaction = undefined;
 	}
 
-	// oxlint-disable-next-line require-yield
+	// oxlint-disable-next-line require-yield -- streaming isn't supported, so it only throws
 	async *streamQuery<R>(
 		_compiledQuery: CompiledQuery,
 		_chunkSize: number,

@@ -24,6 +24,7 @@ type SelectExpression<O> = AliasableExpression<O> & {
 const withCachedNode = <O extends object>(
 	node: SelectQueryNode,
 ): SelectExpression<O> =>
+	// oxlint-disable-next-line typescript/consistent-type-assertions -- the node stands in for the query builder members the callers don't use
 	({
 		isSelectQueryBuilder: true,
 		toOperationNode: () => node,

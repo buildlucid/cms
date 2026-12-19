@@ -249,7 +249,7 @@ const fetchRemoteAttachment = async (
 								return;
 							}
 
-							fetchRemoteAttachment(redirectUrlRes.data, redirects + 1, {
+							void fetchRemoteAttachment(redirectUrlRes.data, redirects + 1, {
 								maxBytes,
 								timeoutMs,
 							}).then((redirectRes) => {

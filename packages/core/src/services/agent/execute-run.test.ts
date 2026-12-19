@@ -542,7 +542,7 @@ const prepare = async (props?: {
 				}
 			: { text: props?.text ?? "Hello" }),
 	});
-	if (run.error) throw run.error;
+	if (run.error) throw new LucidError(run.error);
 	return {
 		runId: run.data.runId,
 		conversationId: conversation.data.id,
@@ -592,7 +592,7 @@ const resultsOf = async (conversationId: string) => {
 		userId,
 		limit: 20,
 	});
-	if (messages.error) throw messages.error;
+	if (messages.error) throw new LucidError(messages.error);
 	return messages.data.flatMap((message) =>
 		message.parts.filter((part) => part.type === "run-result"),
 	);
@@ -607,7 +607,7 @@ const prepareRoutine = async () => {
 		events: [],
 		enabled: false,
 	});
-	if (routine.error) throw routine.error;
+	if (routine.error) throw new LucidError(routine.error);
 	return prepare({ routineId: routine.data.id });
 };
 const interactionId = async (conversationId: string) => {
@@ -1447,7 +1447,7 @@ describe("agent runner", () => {
 						? {}
 						: { [tool.key]: { requiresConfirmation: override } },
 			});
-			if (routine.error) throw routine.error;
+			if (routine.error) throw new LucidError(routine.error);
 			expect(
 				(await getRoutine(context, { id: routine.data.id, userId })).data
 					?.toolSettings,
@@ -1496,7 +1496,7 @@ describe("agent runner", () => {
 			enabled: false,
 			toolSettings: { [writeTool.key]: { requiresConfirmation: true } },
 		});
-		if (routine.error) throw routine.error;
+		if (routine.error) throw new LucidError(routine.error);
 		const prepared = await prepare({ routineId: routine.data.id });
 		callTool({ id: "snapshot", name: writeTool.key, input: {} });
 		expect(await executeRun(context, { runId: prepared.runId })).toMatchObject({
@@ -1540,7 +1540,7 @@ describe("agent runner", () => {
 			text: "Try again",
 			runId: randomUUID(),
 		});
-		if (followup.error) throw followup.error;
+		if (followup.error) throw new LucidError(followup.error);
 		expect((await selectRun(followup.data.runId))?.checkpoint).toMatchObject({
 			confirmationMode: "tool-defaults",
 			routineTools: {},
@@ -1564,7 +1564,7 @@ describe("agent runner", () => {
 			enabled: false,
 			toolSettings: { [selectionTool.key]: { requiresConfirmation: false } },
 		});
-		if (routine.error) throw routine.error;
+		if (routine.error) throw new LucidError(routine.error);
 		const prepared = await prepare({ routineId: routine.data.id });
 		callTool({ id: "interactive-policy", name: selectionTool.key, input: {} });
 		expect(await executeRun(context, { runId: prepared.runId })).toMatchObject({
@@ -1642,7 +1642,7 @@ describe("agent runner", () => {
 			text: "Continue",
 			runId: randomUUID(),
 		});
-		if (next.error) throw next.error;
+		if (next.error) throw new LucidError(next.error);
 		expect(
 			(await selectRun(next.data.runId))?.checkpoint?.confirmationMode,
 		).toBe("automatic");
@@ -2176,7 +2176,7 @@ describe("agent runner", () => {
 					events: [],
 					enabled: false,
 				});
-				if (routine.error) throw routine.error;
+				if (routine.error) throw new LucidError(routine.error);
 				routineId = routine.data.id;
 			}
 			const prepared = await prepare({
@@ -4434,7 +4434,7 @@ describe("runs acting as the system", () => {
 			text: "Audit",
 			runId: randomUUID(),
 		});
-		if (run.error) throw run.error;
+		if (run.error) throw new LucidError(run.error);
 		return { runId: run.data.runId, conversationId: conversation.data.id };
 	};
 
@@ -5282,7 +5282,7 @@ describe("interactive tools", () => {
 			events: [],
 			enabled: false,
 		});
-		if (routine.error) throw routine.error;
+		if (routine.error) throw new LucidError(routine.error);
 		const prepared = await prepare({
 			routineId: routine.data.id,
 			confirmationMode: "automatic",

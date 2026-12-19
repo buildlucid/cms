@@ -48,7 +48,6 @@ test("successfully validate field - textarea", async () => {
 			value: "Standard textarea",
 		},
 		instance:
-			// oxlint-disable-next-line typescript/no-non-null-assertion -- This field is registered in the test fixture.
 			getFieldSetState(TextareaCollection).fields.get("standard_textarea")!,
 		validationData: {
 			media: [],
@@ -70,7 +69,6 @@ test("successfully validate field - textarea", async () => {
 			value: "Required textarea",
 		},
 		instance:
-			// oxlint-disable-next-line typescript/no-non-null-assertion -- This field is registered in the test fixture.
 			getFieldSetState(TextareaCollection).fields.get("required_textarea")!,
 		validationData: {
 			media: [],
@@ -91,7 +89,6 @@ test("successfully validate field - textarea", async () => {
 			type: "textarea",
 			value: "Min length textarea",
 		},
-		// oxlint-disable-next-line typescript/no-non-null-assertion
 		instance: getFieldSetState(TextareaCollection).fields.get(
 			"min_length_textarea",
 		)!,
@@ -117,7 +114,6 @@ test("fail to validate field - textarea", async () => {
 			value: 100,
 		},
 		instance:
-			// oxlint-disable-next-line typescript/no-non-null-assertion -- This field is registered in the test fixture.
 			getFieldSetState(TextareaCollection).fields.get("standard_textarea")!,
 		validationData: {
 			media: [],
@@ -145,7 +141,6 @@ test("fail to validate field - textarea", async () => {
 			value: undefined,
 		},
 		instance:
-			// oxlint-disable-next-line typescript/no-non-null-assertion -- This field is registered in the test fixture.
 			getFieldSetState(TextareaCollection).fields.get("required_textarea")!,
 		validationData: {
 			media: [],
@@ -172,7 +167,6 @@ test("fail to validate field - textarea", async () => {
 			type: "textarea",
 			value: "1",
 		},
-		// oxlint-disable-next-line typescript/no-non-null-assertion
 		instance: getFieldSetState(TextareaCollection).fields.get(
 			"min_length_textarea",
 		)!,

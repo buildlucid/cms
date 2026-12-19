@@ -466,23 +466,20 @@ const hasErrorsOnOtherLocale = (props: {
 const objectifyFields = (
 	fields: InternalDocumentField[],
 ): Record<string, DocumentField> => {
-	return fields.reduce(
-		(acc, field) => {
-			if (!field) return acc;
+	return fields.reduce<Record<string, DocumentField>>((acc, field) => {
+		if (!field) return acc;
 
-			acc[field.key] = {
-				...field,
-				groups: field.groups?.map((g) => {
-					return {
-						...g,
-						fields: objectifyFields(g.fields || []),
-					};
-				}),
-			} satisfies DocumentField;
-			return acc;
-		},
-		{} as Record<string, DocumentField>,
-	);
+		acc[field.key] = {
+			...field,
+			groups: field.groups?.map((g) => {
+				return {
+					...g,
+					fields: objectifyFields(g.fields || []),
+				};
+			}),
+		} satisfies DocumentField;
+		return acc;
+	}, {});
 };
 
 /** Fixed bricks occur once per key. Movable bricks keep their ref across saves, versions and reorders. */

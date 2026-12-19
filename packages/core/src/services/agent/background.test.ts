@@ -28,6 +28,7 @@ import {
 	NotificationRecipientsRepository,
 	NotificationsRepository,
 } from "../../libs/repositories/index.js";
+import LucidError from "../../utils/errors/lucid-error.js";
 import createServiceContext from "../../utils/services/create-service-context.js";
 import type { ServiceContext } from "../../utils/services/types.js";
 import getTestConfig from "../../utils/test-helpers/get-test-config.js";
@@ -371,11 +372,11 @@ describe("routine chat reuse", () => {
 			vi.useRealTimers();
 		});
 		const first = await runRoutine(context, { id: routine.id, userId });
-		if (first.error) throw first.error;
+		if (first.error) throw new LucidError(first.error);
 		await finishOccurrence(first.data.runId, first.data.conversationId);
 		vi.setSystemTime(Date.now() + 1000);
 		const second = await runRoutine(context, { id: routine.id, userId });
-		if (second.error) throw second.error;
+		if (second.error) throw new LucidError(second.error);
 		expect(second.data.conversationId).not.toBe(first.data.conversationId);
 		await finishOccurrence(second.data.runId, second.data.conversationId);
 		const switched = await updateRoutine(context, {
@@ -385,7 +386,7 @@ describe("routine chat reuse", () => {
 		});
 		expect(switched.data?.conversationId).toBe(second.data.conversationId);
 		const third = await runRoutine(context, { id: routine.id, userId });
-		if (third.error) throw third.error;
+		if (third.error) throw new LucidError(third.error);
 		expect(third.data.conversationId).toBe(second.data.conversationId);
 		const run = (await routineRuns(routine.id)).find(
 			(run) => run.id === third.data.runId,
@@ -415,7 +416,7 @@ describe("routine chat reuse", () => {
 				await finishOccurrence(previous.runId, previous.conversationId);
 			}
 			const run = await runRoutine(context, { id: routine.id, userId });
-			if (run.error) throw run.error;
+			if (run.error) throw new LucidError(run.error);
 			previous = run.data;
 			const message = await Messages.selectSingle({
 				select: ["parts", "position", "conversation_id"],
@@ -459,7 +460,7 @@ describe("routine chat reuse", () => {
 	test("continues from the saved compaction in a reused chat", async () => {
 		const routine = await createTestRoutine("reuse");
 		const first = await runRoutine(context, { id: routine.id, userId });
-		if (first.error) throw first.error;
+		if (first.error) throw new LucidError(first.error);
 		await finishOccurrence(first.data.runId, first.data.conversationId);
 		await Compactions.createSingle({
 			data: {
@@ -491,13 +492,13 @@ describe("routine chat reuse", () => {
 		const routine = await createTestRoutine("reuse");
 		expect(routine.conversationId).toBeNull();
 		const first = await runRoutine(context, { id: routine.id, userId });
-		if (first.error) throw first.error;
+		if (first.error) throw new LucidError(first.error);
 		await finishOccurrence(first.data.runId, first.data.conversationId);
 		await Conversations.deleteSingle({
 			where: [{ key: "id", operator: "=", value: first.data.conversationId }],
 		});
 		const second = await runRoutine(context, { id: routine.id, userId });
-		if (second.error) throw second.error;
+		if (second.error) throw new LucidError(second.error);
 		expect(second.data.conversationId).not.toBe(first.data.conversationId);
 		expect(
 			(
@@ -512,7 +513,7 @@ describe("routine chat reuse", () => {
 	test("refuses an active target chat without creating another chat, and carries on in a paused one", async () => {
 		const routine = await createTestRoutine("reuse");
 		const first = await runRoutine(context, { id: routine.id, userId });
-		if (first.error) throw first.error;
+		if (first.error) throw new LucidError(first.error);
 		await finishOccurrence(first.data.runId, first.data.conversationId);
 		const manual = await startRun(context, {
 			conversationId: first.data.conversationId,
@@ -520,7 +521,7 @@ describe("routine chat reuse", () => {
 			text: "Follow up",
 			runId: randomUUID(),
 		});
-		if (manual.error) throw manual.error;
+		if (manual.error) throw new LucidError(manual.error);
 		expect(
 			(await runRoutine(context, { id: routine.id, userId })).error?.status,
 		).toBe(409);
@@ -617,7 +618,7 @@ describe("code routines", () => {
 			userId: null,
 			routineId: stored.id,
 		});
-		if (chat.error) throw chat.error;
+		if (chat.error) throw new LucidError(chat.error);
 		const config = {
 			...context.config,
 			ai: {
@@ -729,7 +730,7 @@ describe("code routines", () => {
 		});
 
 		const run = await runRoutine(french, { id, userId });
-		if (run.error) throw run.error;
+		if (run.error) throw new LucidError(run.error);
 		const request = await Messages.selectSingle({
 			select: ["parts"],
 			where: [{ key: "id", operator: "=", value: run.data.runId }],

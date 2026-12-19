@@ -75,7 +75,6 @@ test("localeCode is correctly included or omitted based on translation support",
 			},
 		},
 		instance:
-			// oxlint-disable-next-line typescript/no-non-null-assertion -- This field is registered in the test fixture.
 			getFieldSetState(TranslatedCollection).fields.get("translatable_field")!,
 		validationData,
 		meta: {
@@ -99,7 +98,6 @@ test("localeCode is correctly included or omitted based on translation support",
 			value: 123, //* causes fail
 		},
 		instance:
-			// oxlint-disable-next-line typescript/no-non-null-assertion -- This field is registered in the test fixture.
 			getFieldSetState(TranslatedCollection).fields.get("translatable_field")!,
 		validationData,
 		meta: {
@@ -123,7 +121,6 @@ test("localeCode is correctly included or omitted based on translation support",
 			value: 123, //* causes fail
 		},
 		instance:
-			// oxlint-disable-next-line typescript/no-non-null-assertion -- This field is registered in the test fixture.
 			getFieldSetState(TranslatedCollection).fields.get("translatable_field")!,
 		validationData,
 		meta: {
@@ -146,7 +143,6 @@ test("localeCode is correctly included or omitted based on translation support",
 			type: "text",
 			value: 123, //* causes fail
 		},
-		// oxlint-disable-next-line typescript/no-non-null-assertion
 		instance: getFieldSetState(NonTranslatedCollection).fields.get(
 			"text_field",
 		)!,
@@ -171,7 +167,6 @@ test("localeCode is correctly included or omitted based on translation support",
 			type: "text",
 			value: 123, //* causes fail
 		},
-		// oxlint-disable-next-line typescript/no-non-null-assertion
 		instance: getFieldSetState(TranslatedCollection).fields.get(
 			"non_translatable_field",
 		)!,
@@ -200,7 +195,6 @@ test("rejects translation keys outside the collection locale subset", () => {
 			},
 		},
 		instance:
-			// oxlint-disable-next-line typescript/no-non-null-assertion -- the fixture always registers this field
 			getFieldSetState(TranslatedCollection).fields.get("translatable_field")!,
 		validationData: { media: [], user: [], relation: [] },
 		meta: {
@@ -236,7 +230,6 @@ test("required localized fields validate every configured locale", async () => {
 				en: "English title",
 			},
 		},
-		// oxlint-disable-next-line typescript/no-non-null-assertion
 		instance: getFieldSetState(TranslatedCollection).fields.get(
 			"required_translatable_field",
 		)!,
@@ -261,7 +254,6 @@ test("required localized fields validate every configured locale", async () => {
 			type: "text",
 			value: "English title",
 		},
-		// oxlint-disable-next-line typescript/no-non-null-assertion
 		instance: getFieldSetState(TranslatedCollection).fields.get(
 			"required_translatable_field",
 		)!,

@@ -170,13 +170,15 @@ const getBrickTreeRows = (props: {
 		//* check if the collection key doesnt match
 		if (schema.key.collection !== props.collectionKey) return false;
 		//* match the brick key if provided
-		if (props.brickKey !== undefined && schema.key.brick !== props.brickKey)
+		if (props.brickKey !== undefined && schema.key.brick !== props.brickKey) {
 			return false;
+		}
 		//* check if this schema belongs to a tree-table storage mode
 		if (!isTreeTableType(schema.type)) return false;
 		//* for document fields without a brick key
-		if (props.brickKey === undefined && schema.key.brick !== undefined)
+		if (props.brickKey === undefined && schema.key.brick !== undefined) {
 			return false;
+		}
 		//* check if the tree field path exists
 		const treePath = schema.key.fieldPath;
 		if (!treePath || treePath.length === 0) return false;

@@ -31,15 +31,17 @@ test("collection field responses expose validation metadata and preserve server 
 	});
 	const repeater = response.fields[0];
 	expect(repeater?.type).toBe("repeater");
-	if (repeater?.type !== "repeater")
+	if (repeater?.type !== "repeater") {
 		throw new Error("Expected the items repeater");
+	}
 	const title = repeater.fields[0];
 	expect(title?.type).toBe("text");
 	if (title?.type !== "text") throw new Error("Expected the title text field");
 	expect(title.validation).toEqual({ required: true });
 	const source = collection.fields.get("title");
-	if (source?.config.type !== "text")
+	if (source?.config.type !== "text") {
 		throw new Error("Expected the configured text field");
+	}
 	expect(source.config.validation?.schema).toBe(schema);
 });
 

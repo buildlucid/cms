@@ -496,8 +496,9 @@ export const MediaList: Component<{
 					error={isError()}
 					onRetry={() => {
 						if (media.isLoadingError) void media.refetch();
-						if (isLibraryView() && props.folders.isLoadingError)
+						if (isLibraryView() && props.folders.isLoadingError) {
 							void props.folders.refetch();
+						}
 					}}
 					empty={mediaCount() === 0 && !isSettling()}
 					queryState={listing.queryState}

@@ -99,8 +99,9 @@ export const sendRequest = async <Data = unknown>(
 			if (token) headers["Lucid-CSRF-Token"] = token;
 		}
 
-		if (params.captchaToken)
+		if (params.captchaToken) {
 			headers["Lucid-Captcha-Token"] = params.captchaToken;
+		}
 
 		if (
 			typeof body === "string" &&

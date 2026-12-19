@@ -154,7 +154,9 @@ const devCommand = async (options?: {
 						remote: options?.remote,
 					});
 					// Observe plugin rejections until Vite reads the plugins.
-					void Promise.allSettled(plugins);
+					void Promise.allSettled(
+						plugins.filter((plugin) => plugin instanceof Promise),
+					);
 					created.config.inlineConfig.plugins = [...plugins, cliPlugin];
 					restarting = restart(forceOptimize);
 					await restarting;

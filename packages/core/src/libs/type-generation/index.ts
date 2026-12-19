@@ -121,9 +121,9 @@ const generateTypes = async (props: {
 	const lucidDir = await ensureLucidDirectoryExists();
 	const configRelativePath = relative(lucidDir, props.configPath);
 
-	const contributions = (
-		await Promise.all([
-			generateAccessTypes(props.access),
+	const contributions = [
+		generateAccessTypes(props.access),
+		...(await Promise.all([
 			generateEnvTypes({
 				schema: props.envSchema,
 				exported: props.envExported ?? false,
@@ -134,8 +134,8 @@ const generateTypes = async (props: {
 				files: props.translationFiles,
 			}),
 			generateEmailTemplateTypes(props.emailTemplates ?? {}),
-		])
-	).filter((result): result is TypeGenerationContribution => Boolean(result));
+		])),
+	].filter((result): result is TypeGenerationContribution => Boolean(result));
 
 	const collectionTypes = generateCollectionTypes({
 		collections: props.collections,

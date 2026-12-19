@@ -30,7 +30,7 @@ export const useTargetUpdates = (props: {
 			setPending(targets);
 			return;
 		}
-		mutate(targets);
+		void mutate(targets);
 	};
 
 	return {
@@ -48,7 +48,7 @@ export const useTargetUpdates = (props: {
 			save(selected().filter((key) => key !== target)),
 		confirm: () => {
 			const targets = pending();
-			if (targets) mutate(targets);
+			if (targets) void mutate(targets);
 		},
 		cancel: () => setPending(undefined),
 	};

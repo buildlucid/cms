@@ -108,10 +108,7 @@ describe("media upload sessions", () => {
 			data: { key: "video.mp4" },
 		});
 		requests.getSession.mockReset();
-		vi.stubGlobal(
-			"XMLHttpRequest",
-			MockXMLHttpRequest as unknown as typeof XMLHttpRequest,
-		);
+		vi.stubGlobal("XMLHttpRequest", MockXMLHttpRequest);
 	});
 
 	afterEach(() => {

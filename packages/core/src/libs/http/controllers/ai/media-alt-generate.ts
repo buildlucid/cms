@@ -1,8 +1,5 @@
 import { createFactory } from "hono/factory";
-import {
-	controllerSchemas,
-	type MediaAltBody,
-} from "../../../../schemas/ai.js";
+import { controllerSchemas } from "../../../../schemas/ai.js";
 import { aiServices } from "../../../../services/index.js";
 import { LucidError } from "../../../../utils/errors/index.js";
 import handleServiceResult from "../../../../utils/services/handle-service-result.js";
@@ -38,7 +35,7 @@ const mediaAltGenerateController = factory.createHandlers(
 	permissions([Permissions.AiGenerateAltText]),
 	validate("json", controllerSchemas.mediaAlt.body),
 	async (c) => {
-		const body = c.req.valid("json") as MediaAltBody;
+		const body = c.req.valid("json");
 		const context = createServiceContext(c);
 
 		const generateRes = await handleServiceResult(

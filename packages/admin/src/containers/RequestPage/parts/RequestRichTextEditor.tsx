@@ -101,8 +101,9 @@ export const RequestRichTextEditor: Component<{
 		return () => {
 			cancelAnimationFrame(frame);
 			requestAnimationFrame(() => {
-				if (document.activeElement === document.body)
+				if (document.activeElement === document.body) {
 					props.returnFocus()?.focus();
+				}
 			});
 		};
 	});
@@ -127,8 +128,9 @@ export const RequestRichTextEditor: Component<{
 				if (
 					event.key === "Escape" &&
 					event.currentTarget.contains(event.target)
-				)
+				) {
 					props.onEscape?.();
+				}
 			}}
 			onFocusIn={(event) => {
 				//* Tabbing back to a long draft can leave the caret below the mobile navigation.
@@ -151,8 +153,9 @@ export const RequestRichTextEditor: Component<{
 					next instanceof Element &&
 					(event.currentTarget.contains(next) ||
 						next.closest('[role="dialog"]'))
-				)
+				) {
 					return;
+				}
 				props.onFocusLeave?.();
 			}}
 		>

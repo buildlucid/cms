@@ -65,8 +65,9 @@ export const handleSiteErrors = (error: ErrorResponse) => {
 				alert.textContent === error.message &&
 				alert.getClientRects().length &&
 				!alert.closest('[aria-hidden="true"], [data-closed]')
-			)
+			) {
 				return;
+			}
 		}
 		spawnToast({
 			title: error.name,

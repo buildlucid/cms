@@ -74,8 +74,9 @@ const ListSearch: Component<{
 				inModal() &&
 				(!input?.closest('[role="dialog"]') ||
 					input.closest("[aria-hidden=true]"))
-			)
+			) {
 				return;
+			}
 			if (props.advanced) props.onOpenFilters();
 			else input?.select();
 		},

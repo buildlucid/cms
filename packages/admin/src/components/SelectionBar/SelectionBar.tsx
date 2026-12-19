@@ -83,18 +83,21 @@ const SelectionBar: Component<{
 			props.loading ||
 			event.defaultPrevented ||
 			event.isComposing
-		)
+		) {
 			return;
+		}
 		if (
 			!(event.target instanceof Element) ||
 			event.target.closest(ESCAPE_TARGETS)
-		)
+		) {
 			return;
+		}
 		if (
 			event.target !== document.body &&
 			!event.target.closest("[data-page-layout-root]")
-		)
+		) {
 			return;
+		}
 		event.preventDefault();
 		clear();
 	};
@@ -127,8 +130,9 @@ const SelectionBar: Component<{
 						"[data-popper-positioner], [role=dialog], [role=alertdialog]",
 					) &&
 					!bar?.contains(event.relatedTarget)
-				)
+				) {
 					origin = event.relatedTarget;
+				}
 			}}
 			class="fixed bottom-[calc(var(--spacing-mobile-nav)+--spacing(2))] md:bottom-5.5 inset-s-0 md:inset-s-navigation inset-e-agent-panel md:me-4 flex justify-center items-center z-36 pointer-events-none px-4"
 		>

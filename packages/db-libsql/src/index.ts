@@ -38,7 +38,7 @@ export class LibsqlAdapter extends DatabaseAdapter {
 		maxQueryParameters: 32_766,
 		maxIdentifierBytes: null,
 	};
-	readonly package = {
+	override readonly package = {
 		name: packageJson.name,
 		version: packageJson.version,
 	};

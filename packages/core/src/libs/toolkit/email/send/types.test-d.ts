@@ -17,16 +17,16 @@ const base = {
 	actor: { type: "system" as const },
 };
 
-email.send({ ...base, template: "invoice", data: { total: 10 } });
+void email.send({ ...base, template: "invoice", data: { total: 10 } });
 // @ts-expect-error `invoice` needs its own data.
-email.send({ ...base, template: "invoice", data: { name: "Ada" } });
+void email.send({ ...base, template: "invoice", data: { name: "Ada" } });
 
 const welcome: ToolkitEmailSendInput = {
 	...base,
 	template: "welcome",
 	data: { name: "Ada" },
 };
-email.send(welcome);
+void email.send(welcome);
 export const mismatched: ToolkitEmailSendInput = {
 	...base,
 	template: "invoice",
@@ -34,7 +34,7 @@ export const mismatched: ToolkitEmailSendInput = {
 	data: { name: "Ada" },
 };
 
-email.send({
+void email.send({
 	...base,
 	template: "welcome",
 	// @ts-expect-error Safe markup doesn't survive email storage.

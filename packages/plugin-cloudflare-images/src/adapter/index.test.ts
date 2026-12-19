@@ -12,7 +12,7 @@ import cloudflareImagesDeliveryAdapter from "./index.js";
 
 type MockBindingOptions = {
 	info?: ImageInfoResponse;
-	infoError?: unknown;
+	infoError?: Error;
 	contentType?: string;
 	response?: Response;
 };
@@ -406,7 +406,9 @@ describe("cloudflareImagesDeliveryAdapter", () => {
 		[9529, "plugin.cloudflare.images.errors.cloudflare.transient"],
 		[9999, "plugin.cloudflare.images.errors.unknown"],
 	] as const)("maps Cloudflare error %s", async (code, key) => {
-		const mock = createMockBinding({ infoError: { code } });
+		const mock = createMockBinding({
+			infoError: Object.assign(new Error("Image info failed"), { code }),
+		});
 		const result = await processImage({ binding: mock.binding });
 
 		expectErrorKey(result, key);

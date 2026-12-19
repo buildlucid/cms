@@ -77,8 +77,9 @@ beforeAll(async () => {
 			userId,
 		});
 		assert(chat.data, JSON.stringify(chat.error));
-		if (other) otherConversationId = chat.data.id;
-		else {
+		if (other) {
+			otherConversationId = chat.data.id;
+		} else {
 			conversationId = chat.data.id;
 		}
 	}

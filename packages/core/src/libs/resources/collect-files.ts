@@ -34,8 +34,9 @@ export const collectResourceFiles = async (
 			error instanceof Error &&
 			"code" in error &&
 			error.code === "ENOENT"
-		)
+		) {
 			return [];
+		}
 		throw new LucidError({
 			message: `Resource source "${source}" could not be read.`,
 			data: { error },
@@ -65,8 +66,9 @@ export const collectResourceFiles = async (
 					(excludedDirectories.has(child.name) ||
 						child.name.startsWith(".") ||
 						(child.isFile() && !isResourceModule(child.name)))
-				)
+				) {
 					continue;
+				}
 				await visit(path.join(entry, child.name), child);
 			}
 		} else if (info.isFile() && (!options.modules || isResourceModule(entry))) {

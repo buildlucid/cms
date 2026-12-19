@@ -83,8 +83,9 @@ class LinkCustomField extends CustomField<"link"> {
 		} satisfies FieldResponse<"link">["value"];
 	}
 	override normalizeInputValue(value: unknown) {
-		if (!value || typeof value !== "object" || Array.isArray(value))
+		if (!value || typeof value !== "object" || Array.isArray(value)) {
 			return value;
+		}
 
 		const obj = value as Record<string, unknown>;
 

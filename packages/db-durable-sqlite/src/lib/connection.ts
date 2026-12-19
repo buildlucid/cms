@@ -39,6 +39,7 @@ export default class DurableSqliteConnection implements DatabaseConnection {
 		using result = await target.query(sql, parameters.map(bindParameter));
 		const { rows, numAffectedRows, insertId }: QueryResult<unknown> = result;
 		// Kysely infers the row shape from the query. The RPC response only knows SQLite values.
+		// oxlint-disable-next-line typescript/consistent-type-assertions -- the row shape comes from the query, not the RPC response
 		return { rows, numAffectedRows, insertId } as QueryResult<R>;
 	}
 

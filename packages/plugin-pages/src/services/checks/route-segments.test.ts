@@ -37,7 +37,7 @@ describe("route segments", () => {
 			mode: "multiple",
 			details,
 		});
-		registerFields(documentation as never, config);
+		registerFields(documentation, config);
 
 		expect(() =>
 			checkRouteSegments({
@@ -103,7 +103,7 @@ describe("route segments", () => {
 			mode: "multiple",
 			details,
 		});
-		registerFields(documentation as never, config);
+		registerFields(documentation, config);
 
 		expect(() =>
 			checkRouteSegments({

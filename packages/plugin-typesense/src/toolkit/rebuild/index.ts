@@ -37,7 +37,7 @@ const rebuild: ServiceFn<
 			const index = dependencies.options.indexes.find(
 				(index) => index.key === data.index,
 			);
-			if (!index)
+			if (!index) {
 				return {
 					error: {
 						status: 404,
@@ -45,6 +45,7 @@ const rebuild: ServiceFn<
 					},
 					data: undefined,
 				};
+			}
 
 			const Indexes = new IndexesRepository(context.db);
 			const ensured = await Indexes.ensure(index.key);
@@ -65,7 +66,7 @@ const rebuild: ServiceFn<
 					until: new Date(Date.now() + LEASE_MS).toISOString(),
 				});
 				if (claimed.error) return claimed;
-				if (!claimed.data)
+				if (!claimed.data) {
 					return {
 						error: {
 							status: 409,
@@ -73,6 +74,7 @@ const rebuild: ServiceFn<
 						},
 						data: undefined,
 					};
+				}
 
 				const begun =
 					claimed.data.building_collection && claimed.data.rebuild_id

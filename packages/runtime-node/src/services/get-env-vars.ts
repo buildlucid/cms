@@ -46,7 +46,7 @@ const getEnvVars = async ({
 		);
 	}
 
-	return process.env as EnvironmentVariables;
+	return process.env;
 };
 
 export default getEnvVars;

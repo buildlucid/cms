@@ -109,8 +109,9 @@ test("compiles project and installed plugin themes together and watches their so
 				rolldownOptions: { input: path.join(root, "main.js") },
 			},
 		});
-		if (Array.isArray(result) || !("output" in result))
+		if (Array.isArray(result) || !("output" in result)) {
 			throw new Error("Expected one CSS build");
+		}
 		const css = result.output
 			.flatMap((entry) =>
 				entry.type === "asset" && entry.fileName.endsWith(".css")
@@ -127,8 +128,9 @@ test("compiles project and installed plugin themes together and watches their so
 			"outline-width: 7px",
 			"var(--lucid-card)",
 			'[data-theme="dark"]',
-		])
+		]) {
 			expect(css).toContain(expected);
+		}
 		expect(css).not.toContain("padding: 137px");
 		//* the admin's fonts once each: Geist's five script files, then Inter's five weights, each in a
 		//* Latin file and one for every other character

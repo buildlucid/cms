@@ -75,7 +75,7 @@ const [localesConfig, setLocalesConfig] = createStore<InterfaceLocaleConfig[]>([
 	fallbackLocaleConfig,
 ]);
 
-i18next.init({
+void i18next.init({
 	lng: getLocale(),
 	debug: false,
 	resources: {
@@ -110,7 +110,7 @@ const { getDirection, T } = runWithOwner(null, () =>
 
 		const T = createMemo(() => {
 			getTranslationVersion();
-			i18next.changeLanguage(getLocale());
+			void i18next.changeLanguage(getLocale());
 			syncDocumentLocale(getLocale(), getDirection());
 
 			return i18next.t.bind(i18next) as (
@@ -146,7 +146,7 @@ const syncTranslations = (
 	setLocaleSignal(payload.locale);
 	setHasResolvedLocale(true);
 	syncDocumentLocale(payload.locale, payload.direction);
-	i18next.changeLanguage(payload.locale);
+	void i18next.changeLanguage(payload.locale);
 	setTranslationVersion((version) => version + 1);
 
 	if (options?.persist) {

@@ -1,6 +1,7 @@
 {
 	"compilerOptions": {
 		"strict": true,
+		"noImplicitOverride": true,
 		"target": "ESNext",
 		"module": "ESNext",
 		"moduleResolution": "bundler",
@@ -11,6 +12,7 @@
 		"types": ["vite/client"],
 		"noEmit": true,
 		"isolatedModules": true,
+		"verbatimModuleSyntax": true,
 		"resolveJsonModule": true,
 		"skipLibCheck": true,
 		"paths": {
@@ -34,5 +36,7 @@
 			"@lucidcms/admin/utils": ["./src/exports/utils.ts"]
 		}
 	},
+	"include": ["**/*"],
+	"files": ["./src/index.tsx"],
 	"exclude": ["./dist", "./node_modules", "./.turbo"]
 }

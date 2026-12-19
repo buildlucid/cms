@@ -97,8 +97,9 @@ const exportMedia: ServiceFn<[TransferExportProps], MediaEntry[]> = async (
 		let folder: string[] = [];
 		if (media.folder_id !== null) {
 			const cached = folders.get(media.folder_id);
-			if (cached) folder = cached;
-			else {
+			if (cached) {
+				folder = cached;
+			} else {
 				const pathRes = await getFolderPath(context, {
 					folderId: media.folder_id,
 				});

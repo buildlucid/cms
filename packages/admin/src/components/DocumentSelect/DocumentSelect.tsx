@@ -36,8 +36,9 @@ export const DocumentSelect: Component<DocumentSelectProps> = (props) => {
 			props.disabled ||
 			props.canBrowse === false ||
 			!props.collectionKeys.length
-		)
+		) {
 			return;
+		}
 
 		const sourceCollectionKey = pageBuilderState.documentState?.collectionKey();
 		const sourceDocumentId = pageBuilderState.documentState?.documentId();

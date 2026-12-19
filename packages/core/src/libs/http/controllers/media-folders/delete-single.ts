@@ -49,8 +49,9 @@ const deleteSingleController = factory.createHandlers(
 				},
 			},
 		);
-		if (deleteSingleMediaFolder.error)
+		if (deleteSingleMediaFolder.error) {
 			throw new LucidError(deleteSingleMediaFolder.error);
+		}
 
 		c.status(204);
 		return c.body(null);

@@ -11,8 +11,9 @@ const lookup: RunnerToolInputHandler<typeof runnerTools.lookup> = async (
 	const tools = [];
 	for (const name of new Set(input.names)) {
 		const tool = setup.deferred.get(name);
-		if (!tool)
+		if (!tool) {
 			return toolFailure(context.translate("server:agent.tool.unavailable"));
+		}
 		tools.push(tool);
 	}
 	const output = { tools };
@@ -21,8 +22,9 @@ const lookup: RunnerToolInputHandler<typeof runnerTools.lookup> = async (
 	if (
 		tools.length > 1 &&
 		JSON.stringify(output).length > contextLimits.messageChars
-	)
+	) {
 		return toolFailure(context.translate("server:agent.tool.lookup.too.large"));
+	}
 
 	return toolResult({
 		output,

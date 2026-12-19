@@ -93,8 +93,9 @@ const UpsertShareLinkDrawer: Component<UpsertShareLinkPanelProps> = (props) => {
 	// ---------------------------------
 	// Memos
 	const mode = createMemo(() => {
-		if (props.linkId === undefined || props.linkId() === undefined)
+		if (props.linkId === undefined || props.linkId() === undefined) {
 			return "create";
+		}
 		return "update";
 	});
 	const isLoading = createMemo(() => {
@@ -106,13 +107,15 @@ const UpsertShareLinkDrawer: Component<UpsertShareLinkPanelProps> = (props) => {
 		return shareLink.isError;
 	});
 	const panelTitle = createMemo(() => {
-		if (mode() === "create")
+		if (mode() === "create") {
 			return T()("panels.media.share.links.create.title");
+		}
 		return T()("panels.media.share.links.update.title");
 	});
 	const panelDescription = createMemo(() => {
-		if (mode() === "create")
+		if (mode() === "create") {
 			return T()("panels.media.share.links.create.description");
+		}
 	});
 	const panelSubmit = createMemo(() => {
 		if (mode() === "create") return T()("common.create");

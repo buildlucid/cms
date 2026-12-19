@@ -99,12 +99,12 @@ class LucidError extends Error {
 			let current = result;
 			for (const key of issuePath(item)) {
 				if (typeof key === "number") {
-					// @ts-expect-error
+					// @ts-expect-error -- walks a nested result with dynamic keys
 					current = current.children || (current.children = []);
-					// @ts-expect-error
+					// @ts-expect-error -- walks a nested result with dynamic keys
 					current = current[key] || (current[key] = {});
 				} else {
-					// @ts-expect-error
+					// @ts-expect-error -- walks a nested result with dynamic keys
 					current = current[key] || (current[key] = {});
 				}
 			}

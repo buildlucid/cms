@@ -35,7 +35,7 @@ export class SqliteAdapter extends DatabaseAdapter {
 		maxQueryParameters: 32_766,
 		maxIdentifierBytes: null,
 	};
-	readonly package = {
+	override readonly package = {
 		name: packageJson.name,
 		version: packageJson.version,
 	};
@@ -113,7 +113,7 @@ export class SqliteAdapter extends DatabaseAdapter {
 	}
 
 	/** Lists the on-disk file that the development server must keep private. */
-	async localFiles(env: EnvironmentVariables = {}): Promise<string[]> {
+	override async localFiles(env: EnvironmentVariables = {}): Promise<string[]> {
 		const options =
 			typeof this.#options === "function"
 				? await this.#options(env)

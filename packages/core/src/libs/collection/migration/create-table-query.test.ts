@@ -15,7 +15,7 @@ describe("createTableQuery", async () => {
 	afterAll(() => connection.destroy());
 
 	test("creates generated indexes after creating the table", async () => {
-		// @ts-expect-error
+		// @ts-expect-error -- partial context is enough for this test
 		const context = {
 			db: createLucidDatabase({ client: connection.client, adapter: db }),
 			config: {
@@ -82,7 +82,7 @@ describe("createTableQuery", async () => {
 			.addColumn("id", "integer")
 			.execute();
 
-		// @ts-expect-error
+		// @ts-expect-error -- partial context is enough for this test
 		const context = {
 			db: createLucidDatabase({ client: connection.client, adapter: db }),
 			config: {

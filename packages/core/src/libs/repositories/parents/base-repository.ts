@@ -140,7 +140,7 @@ abstract class BaseRepository<
 		).safeParseAsync(response.data);
 		if (validationResult.success) {
 			return {
-				data: response.data as NonNullable<QueryData>,
+				data: response.data,
 				error: undefined,
 			};
 		}

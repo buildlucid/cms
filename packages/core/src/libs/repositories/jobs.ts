@@ -43,7 +43,7 @@ export default class JobsRepository extends StaticRepository<"lucid_jobs"> {
 		return this.validateResponse(exec, {
 			...props.validation,
 			mode: "single",
-			select: props.select as string[],
+			select: props.select,
 		});
 	}
 	async selectMultipleFilteredFixed<
@@ -88,7 +88,7 @@ export default class JobsRepository extends StaticRepository<"lucid_jobs"> {
 		return this.validateResponse(exec, {
 			...props.validation,
 			mode: "multiple-count",
-			select: props.select as string[],
+			select: props.select,
 		});
 	}
 	/** Returns the latest job created for each supplied schedule. */

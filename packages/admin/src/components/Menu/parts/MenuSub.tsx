@@ -53,8 +53,9 @@ const MenuSub: Component<MenuSubProps> = (props) => {
 						props.disabled ||
 						event.pointerType !== "mouse" ||
 						event.defaultPrevented
-					)
+					) {
 						return;
+					}
 					//* Open on focus without queuing a delayed hover that could undo ArrowLeft.
 					event.preventDefault();
 					event.currentTarget.focus({ preventScroll: true });

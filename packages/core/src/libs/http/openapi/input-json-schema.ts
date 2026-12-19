@@ -37,7 +37,7 @@ const inputJsonSchema = (value: StandardSchemaV1): OpenAPIV3_1.SchemaObject => {
 	try {
 		const root = jsonSchemaRoot(toJsonSchema(value, "input"));
 		//* Standard JSON Schema targets draft 2020-12, which OpenAPI 3.1 schemas follow
-		return isPlainObject(root) ? (root as OpenAPIV3_1.SchemaObject) : {};
+		return isPlainObject(root) ? root : {};
 	} catch {
 		return {};
 	}

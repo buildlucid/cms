@@ -38,6 +38,7 @@ export class TransactionScope {
 	private child?: TransactionScope;
 	private state: "open" | "closing" | Outcome = "open";
 	/** Set on the root once the transaction is in an unknown state, such as after a savepoint that couldn't roll back. */
+	// oxlint-disable-next-line no-unused-private-class-members -- read and set through this.root
 	private failed = false;
 
 	constructor(

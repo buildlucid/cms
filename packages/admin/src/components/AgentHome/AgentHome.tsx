@@ -160,8 +160,9 @@ const AgentHome: Component<{
 			});
 		};
 
-		if (inPanel) openChat();
-		else {
+		if (inPanel) {
+			openChat();
+		} else {
 			startViewTransition(openChat, {
 				ready: "[data-agent-chat] .agent-composer-morph",
 			});

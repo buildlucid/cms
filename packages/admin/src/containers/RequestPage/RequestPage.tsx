@@ -339,8 +339,9 @@ const RequestPage: Component = () => {
 									loading={completing()}
 									error={complete.errors()?.message}
 									onConfirm={() => {
-										if (!completing())
+										if (!completing()) {
 											complete.action.mutate({ id: data().id });
+										}
 									}}
 								/>
 								<Modal.Confirm

@@ -7,8 +7,9 @@ test("honors the final simulation setting before sending to Resend", async () =>
 	const fetch = vi.fn();
 	vi.stubGlobal("fetch", fetch);
 	const defaults = plugin({ apiKey: "test-key" }).defaults;
-	if (typeof defaults !== "function")
+	if (typeof defaults !== "function") {
 		throw new Error("Missing plugin defaults");
+	}
 	const adapter = defaults({ email: { simulate: false } } as never).email
 		?.adapter;
 	if (!adapter || adapter instanceof Promise || typeof adapter === "function") {

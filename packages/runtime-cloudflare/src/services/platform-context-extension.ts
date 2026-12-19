@@ -6,7 +6,7 @@ const getExecutionContext = (
 	context: LucidHonoContext,
 ): CloudflareExecutionContext | null => {
 	try {
-		return context.executionCtx as CloudflareExecutionContext;
+		return context.executionCtx;
 	} catch {
 		return null;
 	}

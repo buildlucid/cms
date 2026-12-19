@@ -40,10 +40,11 @@ const createReconcileJob = (options: ResolvedOptions, sync: SyncJob) =>
 		})),
 		handler: async ({ context, input, execution, toolkit }) => {
 			const index = options.indexes.find((index) => index.key === input.index);
-			if (!index)
+			if (!index) {
 				throw new LucidError({
 					message: copy("server:plugin.typesense.index.missing"),
 				});
+			}
 
 			const result = await syncIndex(context, {
 				options,

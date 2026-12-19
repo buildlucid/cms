@@ -90,8 +90,9 @@ const hasClearedFilterDefaults = (
 	Object.entries(schema.filters ?? {}).some(([key, codec]) => {
 		const defaultValue = codec.normalize(codec.defaultValue);
 		const current = state.filters[key];
-		if (!codec.isEmpty(defaultValue) && codec.isEmpty(current?.value))
+		if (!codec.isEmpty(defaultValue) && codec.isEmpty(current?.value)) {
 			return true;
+		}
 		return (
 			codec.defaultOperator !== undefined &&
 			current?.operator !== codec.defaultOperator &&
@@ -340,10 +341,12 @@ export const stateToStorageSearch = (
 
 	const defaultPage = schema.pagination?.defaultPage ?? DEFAULT_PAGE;
 	const defaultPerPage = schema.pagination?.defaultPerPage ?? DEFAULT_PER_PAGE;
-	if (state.pagination.page !== defaultPage)
+	if (state.pagination.page !== defaultPage) {
 		params.set("page", String(state.pagination.page));
-	if (state.pagination.perPage !== defaultPerPage)
+	}
+	if (state.pagination.perPage !== defaultPerPage) {
 		params.set("perPage", String(state.pagination.perPage));
+	}
 
 	return params.toString();
 };
@@ -417,8 +420,9 @@ export const statesEqual = (
 		if (left.operatorExplicit !== right.operatorExplicit) return false;
 		if (!filterValuesEqual(left.value, right.value)) return false;
 	}
-	if (!orFilterGroupsEqual(a.orFilterGroups ?? [], b.orFilterGroups ?? []))
+	if (!orFilterGroupsEqual(a.orFilterGroups ?? [], b.orFilterGroups ?? [])) {
 		return false;
+	}
 
 	const aSortKeys = Object.keys(a.sorts);
 	const bSortKeys = Object.keys(b.sorts);
@@ -577,8 +581,9 @@ export const filtersAreDefault = (
 	schema: QueryStateSchema,
 ): boolean => {
 	const defaults = defaultQueryState(schema);
-	if (!orFilterGroupsEqual(state.orFilterGroups, defaults.orFilterGroups))
+	if (!orFilterGroupsEqual(state.orFilterGroups, defaults.orFilterGroups)) {
 		return false;
+	}
 
 	for (const [key, filter] of Object.entries(state.filters)) {
 		const codec = codecForKey(schema, key, filter.value);

@@ -27,22 +27,18 @@ export default {
 		extractEmbeddedBrickRefs(value as RichTextJson | null),
 	//* tools read and write HTML, which models write more reliably than editor JSON
 	formatToolValue: (value: unknown) =>
-		isPlainObject(value) ? generateSourceHtml(value as RichTextJson) : value,
+		isPlainObject(value) ? generateSourceHtml(value) : value,
 	parseToolValue: (value: unknown) =>
 		typeof value === "string" ? parseSourceHtml(value) : value,
 	mapRefs: (value: unknown, map: FieldRefMapper) =>
-		isPlainObject(value)
-			? mapRichTextReferences(value as RichTextJson, map)
-			: value,
+		isPlainObject(value) ? mapRichTextReferences(value, map) : value,
 	removeEmbeddedBrickRefs: (value: unknown, refs: ReadonlySet<string>) =>
-		isPlainObject(value)
-			? removeRichTextEmbeddedBricks(value as RichTextJson, refs)
-			: value,
+		isPlainObject(value) ? removeRichTextEmbeddedBricks(value, refs) : value,
 	//* translated as source HTML so marks, links and embedded content keep their attributes
 	translation: {
 		read: (value) =>
-			isPlainObject(value) && generateText(value as RichTextJson).trim() !== ""
-				? { format: "html", text: generateSourceHtml(value as RichTextJson) }
+			isPlainObject(value) && generateText(value).trim() !== ""
+				? { format: "html", text: generateSourceHtml(value) }
 				: null,
 		write: (text) => parseSourceHtml(text),
 	} satisfies FieldTranslation,

@@ -74,7 +74,7 @@ const buildInput = (
 		body: schema?.body ? getValidatedValue(hono, "json") : undefined,
 		params: schema?.params ? getValidatedValue(hono, "param") : undefined,
 		query: schema?.query ? getValidatedValue(hono, "query") : undefined,
-	} as LucidRouteInput<typeof route.schema>;
+	};
 };
 
 const buildContentAccessHandlers = (

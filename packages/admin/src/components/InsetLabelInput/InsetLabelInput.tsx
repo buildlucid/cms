@@ -54,8 +54,9 @@ export const InsetLabelInput: Component<{
 	// ----------------------------------------
 	// Effects
 	onSettled(() => {
-		if (props.autofocus && window.matchMedia("(pointer: fine)").matches)
+		if (props.autofocus && window.matchMedia("(pointer: fine)").matches) {
 			input?.focus();
+		}
 	});
 
 	// ----------------------------------------

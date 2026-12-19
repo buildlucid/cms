@@ -22,15 +22,17 @@ export const encodeValue = (
 
 	if (node.kind === "ValueNode") {
 		const valueNode = node as ValueNode;
-		return {
+		const encoded: ValueNode = {
 			...valueNode,
 			value: codec.encode(valueNode.value, context),
-		} as ValueNode;
+		};
+		return encoded;
 	}
 
 	if (node.kind === "PrimitiveValueListNode") {
 		const values = (node as OperationNode & { values: readonly unknown[] })
 			.values;
+		// oxlint-disable-next-line typescript/consistent-type-assertions -- the node is narrowed only by its kind string
 		return {
 			...node,
 			values: values.map((value) => codec.encode(value, context)),
@@ -39,10 +41,11 @@ export const encodeValue = (
 
 	if (node.kind === "ValueListNode") {
 		const list = node as ValueListNode;
-		return {
+		const encoded: ValueListNode = {
 			...list,
 			values: list.values.map((value) => encodeValue(value, target, adapter)),
-		} as ValueListNode;
+		};
+		return encoded;
 	}
 
 	return node;
@@ -55,8 +58,9 @@ export const encodeInsertValues = (
 	adapter: DatabaseAdapter,
 	registry: TableRegistry,
 ): InsertQueryNode => {
-	if (!table || node.values?.kind !== "ValuesNode" || !node.columns)
+	if (!table || node.values?.kind !== "ValuesNode" || !node.columns) {
 		return node;
+	}
 
 	const definition = registry.resolve(table);
 	const targets = node.columns.map((column): CodecTarget | undefined => {
@@ -68,34 +72,33 @@ export const encodeInsertValues = (
 	});
 	const values = node.values as ValuesNode;
 
-	return {
-		...node,
-		values: {
-			...values,
-			values: values.values.map((row) => {
-				if (row.kind === "PrimitiveValueListNode") {
-					return {
-						...row,
-						values: row.values.map((value, index) => {
-							const target = targets[index];
-							return target?.codec.encodes
-								? target.codec.encode(value, {
-										adapter,
-										columnType: target.columnType,
-									})
-								: value;
-						}),
-					};
-				}
-
+	const encoded: ValuesNode = {
+		...values,
+		values: values.values.map((row) => {
+			if (row.kind === "PrimitiveValueListNode") {
 				return {
 					...row,
 					values: row.values.map((value, index) => {
 						const target = targets[index];
-						return target ? encodeValue(value, target, adapter) : value;
+						return target?.codec.encodes
+							? target.codec.encode(value, {
+									adapter,
+									columnType: target.columnType,
+								})
+							: value;
 					}),
 				};
-			}),
-		} as ValuesNode,
+			}
+
+			return {
+				...row,
+				values: row.values.map((value, index) => {
+					const target = targets[index];
+					return target ? encodeValue(value, target, adapter) : value;
+				}),
+			};
+		}),
 	};
+
+	return { ...node, values: encoded };
 };

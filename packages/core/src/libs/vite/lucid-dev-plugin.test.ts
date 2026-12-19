@@ -80,7 +80,7 @@ const createPlugin = (options?: { deployedDatabase?: boolean }) => {
 			await plugin.closeServer.call({} as never, { reason: "close" });
 		},
 		setUp: async (server: ViteDevServer) => {
-			const finish = await configureServer.call({} as never, server);
+			const finish = configureServer.call({} as never, server);
 			if (finish) await finish();
 		},
 	};

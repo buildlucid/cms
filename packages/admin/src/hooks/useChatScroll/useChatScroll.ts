@@ -122,13 +122,18 @@ export const useChatScroll = (options: UseChatScrollOptions) => {
 		const distance = distanceFromEnd(element);
 		const up = top < lastTop;
 		//* Clearing a draft can clamp scrollTop upwards even while the reader is at the end.
-		if (distance <= 1) setFollowing(true);
-		else if (up && reading()) setFollowing(false);
-		else if (distance <= endThreshold) setFollowing(true);
-		else if (up && performance.now() - changedAt < clampWindow) {
+		if (distance <= 1) {
+			setFollowing(true);
+		} else if (up && reading()) {
+			setFollowing(false);
+		} else if (distance <= endThreshold) {
+			setFollowing(true);
+		} else if (up && performance.now() - changedAt < clampWindow) {
 			//* content that shrank and grew back within a frame clamps the position without resizing, so return to the end
 			if (following()) element.scrollTop = element.scrollHeight;
-		} else if (up) setFollowing(false);
+		} else if (up) {
+			setFollowing(false);
+		}
 		lastTop = element.scrollTop;
 	};
 	/**

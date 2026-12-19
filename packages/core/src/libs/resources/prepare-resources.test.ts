@@ -30,19 +30,21 @@ afterEach(async () => {
 });
 
 test("collects nested modules without importing them and ignores tests, declarations and unsupported extensions", async () => {
-	for (const extension of ["ts", "mts", "js", "mjs"])
+	for (const extension of ["ts", "mts", "js", "mjs"]) {
 		await write(
 			`database/seeds/nested/${extension}.${extension}`,
 			'throw new Error("Command only");',
 		);
+	}
 	for (const file of [
 		"bad.test.ts",
 		"bad.spec.mjs",
 		"bad.d.ts",
 		"__tests__/bad.ts",
 		"bad.cjs",
-	])
+	]) {
 		await write(`database/seeds/${file}`, "");
+	}
 	await write("database/migrations/1751400000000-example.ts", "");
 	const result = await prepareResources({}, root);
 	expect(result.files.seeds.map((file) => file.name)).toEqual([
@@ -161,13 +163,14 @@ test("rejects public outputs that overwrite Lucid assets or escape the output di
 		"/absolute",
 		"brand/../../outside",
 		"brand/../mcp",
-	])
+	]) {
 		await expect(
 			prepareResources(
 				{ sources: { public: [{ input: "./assets", output }] } },
 				root,
 			),
 		).rejects.toThrow("invalid or reserved");
+	}
 });
 
 test("keeps the _lucid public folder for plugins", async () => {

@@ -60,8 +60,9 @@ const restoreRevisionController = factory.createHandlers(
 				},
 			},
 		);
-		if (restoreRevisionRes.error)
+		if (restoreRevisionRes.error) {
 			throw new LucidError(restoreRevisionRes.error);
+		}
 
 		c.status(200);
 		return c.json(formatApiResponse(c, { data: restoreRevisionRes.data }));

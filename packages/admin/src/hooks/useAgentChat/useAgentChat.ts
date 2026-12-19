@@ -320,6 +320,8 @@ export const useAgentChat = (
 								void refreshConversation(id);
 								void refreshReferences(id);
 								break;
+							default:
+								break;
 						}
 
 						//* attachments and references widgets mean new links; snapshots repeat them, so each count refreshes once

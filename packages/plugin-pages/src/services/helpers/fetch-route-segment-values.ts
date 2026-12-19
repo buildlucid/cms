@@ -45,24 +45,21 @@ const fetchRouteSegmentValues: ServiceFn<
 
 	const results = await Promise.all(
 		Array.from(targetsByCollection, async ([collectionKey, targets]) => {
-			const [documentTableRes, versionTableRes, fieldsTableRes] =
-				await Promise.all([
-					buildTableName<LucidDocumentTableName>(
-						"document",
-						{ collection: collectionKey },
-						context.config.db.limits.maxIdentifierBytes,
-					),
-					buildTableName<LucidVersionTableName>(
-						"versions",
-						{ collection: collectionKey },
-						context.config.db.limits.maxIdentifierBytes,
-					),
-					buildTableName<LucidBrickTableName>(
-						"document-fields",
-						{ collection: collectionKey },
-						context.config.db.limits.maxIdentifierBytes,
-					),
-				]);
+			const documentTableRes = buildTableName<LucidDocumentTableName>(
+				"document",
+				{ collection: collectionKey },
+				context.config.db.limits.maxIdentifierBytes,
+			);
+			const versionTableRes = buildTableName<LucidVersionTableName>(
+				"versions",
+				{ collection: collectionKey },
+				context.config.db.limits.maxIdentifierBytes,
+			);
+			const fieldsTableRes = buildTableName<LucidBrickTableName>(
+				"document-fields",
+				{ collection: collectionKey },
+				context.config.db.limits.maxIdentifierBytes,
+			);
 			if (documentTableRes.error) return documentTableRes;
 			if (versionTableRes.error) return versionTableRes;
 			if (fieldsTableRes.error) return fieldsTableRes;

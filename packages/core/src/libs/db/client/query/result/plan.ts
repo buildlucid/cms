@@ -82,10 +82,12 @@ const getSources = (
 	ctePlans: CtePlans,
 ): Map<string, Source> => {
 	const sources = new Map<string, Source>();
-	for (const from of node.from?.froms ?? [])
+	for (const from of node.from?.froms ?? []) {
 		addSource(sources, from, registry, ctePlans);
-	for (const join of node.joins ?? [])
+	}
+	for (const join of node.joins ?? []) {
 		addSource(sources, join.table, registry, ctePlans);
+	}
 	return sources;
 };
 
@@ -206,8 +208,9 @@ const addSelection = (
 	if (directTag) return;
 
 	if (selection.kind === "SelectAllNode") {
-		for (const source of sources.values())
+		for (const source of sources.values()) {
 			mergeAllColumns(plan, source, registry);
+		}
 		return;
 	}
 
@@ -309,13 +312,7 @@ const createSelectResultPlan = (
 	const sources = getSources(node, registry, ctePlans);
 	let plan: ResultPlan = {};
 	for (const selection of node.selections ?? []) {
-		addSelection(
-			plan as Record<string, ResultPlanEntry>,
-			selection.selection,
-			sources,
-			registry,
-			ctePlans,
-		);
+		addSelection(plan, selection.selection, sources, registry, ctePlans);
 	}
 
 	for (const setOperation of node.setOperations ?? []) {
@@ -365,11 +362,7 @@ export const createResultPlan = (
 	inheritedCtePlans: CtePlans = new Map(),
 ): ResultPlan => {
 	if (node.kind === "SelectQueryNode") {
-		return createSelectResultPlan(
-			node as SelectQueryLike,
-			registry,
-			inheritedCtePlans,
-		);
+		return createSelectResultPlan(node, registry, inheritedCtePlans);
 	}
 
 	if (

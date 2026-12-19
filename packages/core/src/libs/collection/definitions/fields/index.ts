@@ -316,10 +316,12 @@ class FieldSet {
 			}
 
 			// add repeaters/structural containers to their lookups
-			if (field.type === "repeater")
+			if (field.type === "repeater") {
 				repeaterMap.set(field.key, config as FieldConfig<"repeater">);
-			if (nestStructural && isStructuralFieldType(field.type))
+			}
+			if (nestStructural && isStructuralFieldType(field.type)) {
 				structuralMap.set(field.key, config as StructuralFieldConfig);
+			}
 
 			if (nestStructural && field.structuralParent) {
 				const structural = structuralMap.get(field.structuralParent);
@@ -333,10 +335,11 @@ class FieldSet {
 
 			if (field.treeParent) {
 				const repeater = repeaterMap.get(field.treeParent);
-				if (repeater)
+				if (repeater) {
 					repeater.fields.push(
 						config as Exclude<FieldConfig<FieldTypes>, TabFieldConfig>,
 					);
+				}
 				continue;
 			}
 

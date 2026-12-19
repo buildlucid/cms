@@ -63,12 +63,13 @@ const mediaStream: ServiceFn<
 		range: props.range,
 		signal: props.signal,
 	});
-	if (mediaRes.error)
+	if (mediaRes.error) {
 		await handleRemoteError(
 			context,
 			mediaRes.error,
 			accessTokenRes.data.grantEncrypted,
 		);
+	}
 
 	return mediaRes;
 };

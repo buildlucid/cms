@@ -18,6 +18,7 @@ const BuilderSplitHandle: Component<{ split: UseBuilderSplit }> = (props) => {
 	return (
 		<div
 			role="separator"
+			// oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- a focusable separator is a widget
 			tabindex={0}
 			aria-orientation="vertical"
 			aria-label={T()("builder.split.resize")}

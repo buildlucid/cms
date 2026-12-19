@@ -88,8 +88,9 @@ class CodeCustomField extends CustomField<"code"> {
 		if (typeof value === "string" && value.trim() === "") return null;
 		if (value && typeof value === "object" && !Array.isArray(value)) {
 			const code = value as Partial<CodeValue>;
-			if (typeof code.value === "string" && code.value.trim() === "")
+			if (typeof code.value === "string" && code.value.trim() === "") {
 				return null;
+			}
 		}
 		return value;
 	}

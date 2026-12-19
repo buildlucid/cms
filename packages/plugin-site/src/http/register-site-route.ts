@@ -149,8 +149,9 @@ const registerSiteRoute =
 
 				const { locale, vary } = readRequestLocale(hono, site, path);
 				// Caches must keep a copy per value of whatever chose the locale.
-				if (vary.length > 0)
+				if (vary.length > 0) {
 					hono.header("Vary", vary.join(", "), { append: true });
+				}
 				// Only pages rendered for each request read it: stored and static pages are shared, and previews match them.
 				const perRequest =
 					options.mode !== "static" &&

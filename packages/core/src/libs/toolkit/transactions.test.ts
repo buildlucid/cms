@@ -151,8 +151,9 @@ test("a plugin factory failure releases the transaction", async () => {
 					toolkit: defineToolkit({
 						key: "broken",
 						create: ({ context }) => {
-							if (context.db.isTransaction)
+							if (context.db.isTransaction) {
 								throw new Error("Cannot bind plugin");
+							}
 							return {};
 						},
 					}),

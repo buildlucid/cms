@@ -40,7 +40,7 @@ export default class OptionsRepository extends StaticRepository<"lucid_options">
 				props.returnAll !== true &&
 					props.returning !== undefined &&
 					props.returning.length > 0,
-				// @ts-expect-error
+				// @ts-expect-error -- Kysely can't type a dynamic returning list
 				(qb) => qb.returning(props.returning),
 			)
 			.$if(props.returnAll ?? false, (qb) => qb.returningAll());

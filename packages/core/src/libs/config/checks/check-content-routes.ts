@@ -9,10 +9,11 @@ const checkContentRoutes = (config: ResolvedLucidConfig) => {
 	for (const route of config.http.routes) {
 		const routePath = getRoutePath(route);
 		const identity = getRouteKey({ method: route.method, path: routePath });
-		if (identities.has(identity))
+		if (identities.has(identity)) {
 			throw new Error(
 				`Route "${route.method.toUpperCase()} ${routePath}" is already registered.`,
 			);
+		}
 		identities.add(identity);
 		if (!isContentRouteDefinition(route)) continue;
 		if (route.access.type !== "scoped") continue;

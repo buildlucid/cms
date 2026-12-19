@@ -35,7 +35,9 @@ const getTablePriority = (
 		const tableTypeRes = inferTableType(table.name);
 		if (tableTypeRes.error) return tableTypeRes;
 		tableType = tableTypeRes.data;
-	} else tableType = (table as CollectionSchemaTable).type;
+	} else {
+		tableType = (table as CollectionSchemaTable).type;
+	}
 
 	let basePriority: number;
 	if (isCustomFieldTableType(tableType)) {

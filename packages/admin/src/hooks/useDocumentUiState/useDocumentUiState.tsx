@@ -163,8 +163,9 @@ export function useDocumentUiState(props: {
 
 	/** Proposals follow their request's edit access, which also covers people requesting a document. */
 	const hasUpdateAccess = createMemo(() => {
-		if (props.version() === "proposal")
+		if (props.version() === "proposal") {
 			return props.proposalEditable?.() === true;
+		}
 
 		return latestAccess() !== null;
 	});

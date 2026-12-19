@@ -76,9 +76,14 @@ const getModelTools = (
 			inputSchema: input.schema,
 		};
 		definitions.push(definition);
-		if (required.has(tool.key)) requiredCount++;
-		else if (!preferred.has(tool.key) && deferredTokens <= discoveryThreshold)
+		if (required.has(tool.key)) {
+			requiredCount++;
+		} else if (
+			!preferred.has(tool.key) &&
+			deferredTokens <= discoveryThreshold
+		) {
 			deferredTokens += input.tokens + estimateTokens(definition.description);
+		}
 	}
 
 	//* Reserve lookup and execute before choosing which task tools fit. If even those
@@ -88,8 +93,9 @@ const getModelTools = (
 	if (
 		slots < 0 ||
 		(definitions.length <= limit && deferredTokens <= discoveryThreshold)
-	)
+	) {
 		return { definitions, deferred };
+	}
 
 	const direct = definitions.filter((tool) => {
 		if (required.has(tool.name)) return true;

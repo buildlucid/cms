@@ -189,6 +189,7 @@ const buildFormattedQuery = async <T extends ZodType>(
 
 	const parsedQuery = validateResult.data as Record<string, unknown>;
 
+	// oxlint-disable-next-line typescript/consistent-type-assertions -- the schema is generic, so the parsed query can't be proven to match it
 	return {
 		...parsedQuery,
 		...(formattedQueryObject.filterOr !== undefined

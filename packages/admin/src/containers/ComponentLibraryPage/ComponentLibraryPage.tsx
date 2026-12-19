@@ -380,7 +380,7 @@ const ComponentLibraryPage: Component = () => {
 	>();
 	const [multipleValues, setMultipleValues] = createSignal<
 		SelectMultipleOption[]
-	>([multipleOptions[0] as SelectMultipleOption]);
+	>([multipleOptions[0]]);
 	const [listValues, setListValues] = createSignal<SelectMultipleOption[]>([]);
 	const [checkboxes, setCheckboxes] = createSignal<Record<string, boolean>>({});
 	const [fieldValue, setFieldValue] = createSignal("#6633ee");

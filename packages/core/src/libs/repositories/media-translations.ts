@@ -72,7 +72,7 @@ export default class MediaTranslationsRepository extends StaticRepository<"lucid
 		return this.validateResponse(exec, {
 			...props.validation,
 			mode: "single",
-			select: props.returning as string[],
+			select: props.returning,
 			selectAll: props.returnAll,
 		});
 	}

@@ -47,8 +47,9 @@ const getAll: ServiceFn<
 							context,
 							c.key,
 						);
-						if (documentTableSchema.error || !documentTableSchema.data)
+						if (documentTableSchema.error || !documentTableSchema.data) {
 							return null;
+						}
 
 						return documentTableSchema.data.name;
 					}),

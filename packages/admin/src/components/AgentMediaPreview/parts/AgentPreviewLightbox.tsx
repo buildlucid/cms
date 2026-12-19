@@ -34,8 +34,9 @@ const AgentPreviewLightbox: Component<{
 			event.metaKey ||
 			event.altKey ||
 			props.items.length <= 1
-		)
+		) {
 			return;
+		}
 		//* players and inputs, such as seek sliders, use arrow keys themselves
 		const target = event.target;
 		if (

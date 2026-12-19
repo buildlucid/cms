@@ -44,13 +44,11 @@ const revokeRefreshTokensController = factory.createHandlers(
 		);
 		if (revokeAllRes.error) throw new LucidError(revokeAllRes.error);
 
-		const [refreshRes, accessRes, csrfRes] = await Promise.all([
-			authServices.refreshToken.clearToken(c, {
-				revokeReason: constants.refreshTokenRevokeReasons.accountRevokeAll,
-			}),
-			authServices.accessToken.clearToken(c),
-			authServices.csrf.clearToken(c),
-		]);
+		const refreshRes = await authServices.refreshToken.clearToken(c, {
+			revokeReason: constants.refreshTokenRevokeReasons.accountRevokeAll,
+		});
+		const accessRes = authServices.accessToken.clearToken(c);
+		const csrfRes = authServices.csrf.clearToken(c);
 		if (refreshRes.error) throw new LucidError(refreshRes.error);
 		if (accessRes.error) throw new LucidError(accessRes.error);
 		if (csrfRes.error) throw new LucidError(csrfRes.error);

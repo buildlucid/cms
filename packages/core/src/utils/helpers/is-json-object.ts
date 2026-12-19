@@ -33,8 +33,9 @@ export const isJsonObject = (
 			current === null ||
 			typeof current === "string" ||
 			typeof current === "boolean"
-		)
+		) {
 			return true;
+		}
 		if (typeof current === "number") return Number.isFinite(current);
 		if (typeof current !== "object") return false;
 		if (ancestors.has(current)) return false;

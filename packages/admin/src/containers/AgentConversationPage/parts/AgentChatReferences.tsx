@@ -93,8 +93,9 @@ const AgentChatReferences: Component<{
 		if (!removed) return;
 		const { index } = removed;
 		removed = undefined;
-		if (document.activeElement !== document.body || !section?.isConnected)
+		if (document.activeElement !== document.body || !section?.isConnected) {
 			return;
+		}
 		if (
 			trigger instanceof HTMLElement &&
 			trigger.isConnected &&

@@ -16,8 +16,9 @@ export const useReorderDrag = () => {
 		if (!(event.target instanceof Element)) return;
 		const grip = event.target.closest("[data-reorder-handle]");
 		//* On a widget the whole card can move, except for its other buttons.
-		if (!grip && event.target.closest("button, a, input, select, textarea"))
+		if (!grip && event.target.closest("button, a, input, select, textarea")) {
 			return;
+		}
 
 		press(
 			event,

@@ -26,8 +26,9 @@ const SelectSearchInput: Component<{ search: SelectSearch }> = (props) => {
 			event.key !== "Escape" &&
 			event.key !== "ArrowDown" &&
 			event.key !== "ArrowUp"
-		)
+		) {
 			event.stopPropagation();
+		}
 	};
 	const clear = () => {
 		update.clear();

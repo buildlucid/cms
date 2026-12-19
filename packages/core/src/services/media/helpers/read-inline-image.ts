@@ -56,8 +56,9 @@ const readInlineImage: ServiceFn<
 	const processor = context.mediaDelivery.processImage;
 	if (processor) {
 		for (const quality of QUALITIES) {
-			if (signal.aborted)
+			if (signal.aborted) {
 				return { error: undefined, data: { type: "aborted" } };
+			}
 
 			const streamed = await storage.data.stream(context, { key: source.key });
 			if (streamed.error) return streamed;

@@ -34,10 +34,12 @@ const normalizeBinding = <
 	if (!value) return undefined;
 
 	if (value === true) {
+		// oxlint-disable-next-line typescript/consistent-type-assertions -- the binding is only partly known for a generic options type
 		return { binding: defaultBinding } as NormalizedBinding<T>;
 	}
 
 	if (typeof value === "string") {
+		// oxlint-disable-next-line typescript/consistent-type-assertions -- the binding is only partly known for a generic options type
 		return { binding: value } as NormalizedBinding<T>;
 	}
 
@@ -77,7 +79,9 @@ export const normalizeCloudflareBindings = (
 const toObjectBinding = <T extends { binding?: string }>(
 	value: BindingOption<T>,
 ): T => {
+	// oxlint-disable-next-line typescript/consistent-type-assertions -- the binding is only partly known for a generic options type
 	if (value === true) return {} as T;
+	// oxlint-disable-next-line typescript/consistent-type-assertions -- the binding is only partly known for a generic options type
 	if (typeof value === "string") return { binding: value } as T;
 	return value;
 };

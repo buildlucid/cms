@@ -44,7 +44,7 @@ const getStatus: ServiceFn<
 		},
 		handler: async (data) => {
 			const index = options.indexes.find((index) => index.key === data.index);
-			if (!index)
+			if (!index) {
 				return {
 					error: {
 						status: 404,
@@ -52,6 +52,7 @@ const getStatus: ServiceFn<
 					},
 					data: undefined,
 				};
+			}
 
 			const Indexes = new IndexesRepository(context.db);
 			const ensured = await Indexes.ensure(index.key);

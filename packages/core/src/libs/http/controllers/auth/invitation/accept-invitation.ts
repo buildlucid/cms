@@ -109,8 +109,9 @@ const acceptInvitationController = factory.createHandlers(
 					},
 				},
 			);
-			if (userLoginTrackRes.error)
+			if (userLoginTrackRes.error) {
 				throw new LucidError(userLoginTrackRes.error);
+			}
 		}
 
 		c.status(200);

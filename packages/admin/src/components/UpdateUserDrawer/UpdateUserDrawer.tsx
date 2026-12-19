@@ -147,13 +147,12 @@ const UpdateUserDrawer: Component<{
 	);
 	const linkedProvidersByKey = createMemo(() => {
 		const authProviders = user.data?.data.authProviders ?? [];
-		return authProviders.reduce(
-			(acc, provider) => {
-				acc[provider.providerKey] = provider;
-				return acc;
-			},
-			{} as Record<string, NonNullable<User["authProviders"]>[number]>,
-		);
+		return authProviders.reduce<
+			Record<string, NonNullable<User["authProviders"]>[number]>
+		>((acc, provider) => {
+			acc[provider.providerKey] = provider;
+			return acc;
+		}, {});
 	});
 	const updateData = createMemo(() => {
 		return helpers.updateData(

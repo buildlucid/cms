@@ -51,8 +51,9 @@ export const boundUploadBody = (
 	return source.pipeThrough(
 		new TransformStream<Uint8Array, Uint8Array>({
 			transform(chunk, controller) {
-				if (!(chunk instanceof Uint8Array))
+				if (!(chunk instanceof Uint8Array)) {
 					throw new TypeError("Upload streams must contain bytes.");
+				}
 				bytes += chunk.byteLength;
 				if (bytes > file.size) {
 					throw new LucidError({

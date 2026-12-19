@@ -9,7 +9,7 @@ import type { QueryHook } from "@/types/utils";
 import getLoginRedirectUrl from "@/utils/login-route";
 import request, { type RequestParams } from "@/utils/request";
 
-// oxlint-disable-next-line typescript/no-empty-object-type
+// oxlint-disable-next-line typescript/no-empty-object-type -- this endpoint takes no query parameters
 interface QueryParams {}
 
 export const getAuthenticatedUserReq = (

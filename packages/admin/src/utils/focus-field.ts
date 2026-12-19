@@ -24,8 +24,9 @@ export const initialField = (
 			element.closest(
 				"[inert], [hidden], [aria-hidden=true], [data-drawer-header], [data-modal-header]",
 			)
-		)
+		) {
 			return false;
+		}
 		const rect = element.getBoundingClientRect();
 		return (
 			rect.width > 1 &&

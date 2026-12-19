@@ -261,8 +261,9 @@ test.describe("the media library", () => {
 			if (
 				["POST", "PATCH"].includes(request.method()) &&
 				/^\/api\/v1\/media(?:\/\d+)?$/.test(path)
-			)
+			) {
 				saves.push(path);
+			}
 		});
 		const saved = page.waitForResponse(
 			(response) =>
@@ -332,8 +333,9 @@ test.describe("the media library", () => {
 		await save.click();
 		await expect(edit).toBeHidden();
 		const media = await getMedia(admin, id);
-		if (media.type !== "image" || !media.darkVariant)
+		if (media.type !== "image" || !media.darkVariant) {
 			throw new Error("Missing variant");
+		}
 		const preview = cardOf(page, title).getByRole("img", { name: title });
 		await expect(preview).toHaveAttribute(
 			"src",

@@ -61,8 +61,9 @@ const createCorsMiddleware = (config: ResolvedLucidConfig) => {
 					?.split(",")
 					.map((header) => header.trim())
 					.filter((header) => /^mcp-param-[a-z0-9._-]+$/i.test(header)) ?? [];
-			if (parameterHeaders.length > 0)
+			if (parameterHeaders.length > 0) {
 				return policy([...allowedHeaders, ...parameterHeaders])(c, next);
+			}
 		}
 		return standard(c, next);
 	});

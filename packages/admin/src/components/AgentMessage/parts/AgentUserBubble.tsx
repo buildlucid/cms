@@ -55,11 +55,13 @@ const AgentUserBubble: Component<{
 						!expandable() ||
 						expanded() ||
 						!(event.target instanceof HTMLElement)
-					)
+					) {
 						return;
+					}
 					const bottom = event.currentTarget.getBoundingClientRect().bottom;
-					if (event.target.getBoundingClientRect().bottom > bottom - 40)
+					if (event.target.getBoundingClientRect().bottom > bottom - 40) {
 						setExpanded(true);
+					}
 				}}
 				class={classnames("overflow-hidden", { "opacity-60": props.pending })}
 				style={

@@ -46,31 +46,36 @@ const mergeConfig = (
 				? config.media.deliveryAdapter
 				: defaultConfig.media?.deliveryAdapter;
 	}
-	if (merged.email)
+	if (merged.email) {
 		merged.email.adapter =
 			config.email?.adapter !== undefined
 				? config.email.adapter
 				: defaultConfig.email?.adapter;
-	if (merged.captcha)
+	}
+	if (merged.captcha) {
 		merged.captcha.adapter =
 			config.captcha?.adapter !== undefined
 				? config.captcha.adapter
 				: defaultConfig.captcha?.adapter;
-	if (merged.cdn)
+	}
+	if (merged.cdn) {
 		merged.cdn.adapter =
 			config.cdn?.adapter !== undefined
 				? config.cdn.adapter
 				: defaultConfig.cdn?.adapter;
-	if (merged.kv)
+	}
+	if (merged.kv) {
 		merged.kv.adapter =
 			config.kv?.adapter !== undefined
 				? config.kv.adapter
 				: defaultConfig.kv?.adapter;
-	if (merged.queue)
+	}
+	if (merged.queue) {
 		merged.queue.adapter =
 			config.queue?.adapter !== undefined
 				? config.queue.adapter
 				: defaultConfig.queue?.adapter;
+	}
 	return merged;
 };
 

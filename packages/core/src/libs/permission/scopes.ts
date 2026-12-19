@@ -41,8 +41,9 @@ export const getExternalScopeGroups = (
 					(options.principalType !== undefined &&
 						external.principalTypes !== undefined &&
 						!external.principalTypes.includes(options.principalType))
-				)
+				) {
 					return [];
+				}
 				return [
 					{
 						key: external.scope,

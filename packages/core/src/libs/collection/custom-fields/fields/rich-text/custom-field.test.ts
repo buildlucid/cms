@@ -54,7 +54,6 @@ test("successfully validate field - rich text", async () => {
 			},
 		},
 		instance:
-			// oxlint-disable-next-line typescript/no-non-null-assertion -- This field is registered in the test fixture.
 			getFieldSetState(RichTextCollection).fields.get("standard_rich_text")!,
 		validationData: {
 			media: [],
@@ -84,7 +83,6 @@ test("successfully validate field - rich text", async () => {
 			},
 		},
 		instance:
-			// oxlint-disable-next-line typescript/no-non-null-assertion -- This field is registered in the test fixture.
 			getFieldSetState(RichTextCollection).fields.get("required_rich_text")!,
 		validationData: {
 			media: [],
@@ -114,7 +112,6 @@ test("successfully validate field - rich text", async () => {
 				},
 			},
 			instance:
-				// oxlint-disable-next-line typescript/no-non-null-assertion -- test collection always registers this field
 				getFieldSetState(RichTextCollection).fields.get("required_rich_text")!,
 			validationData: {
 				media: [],
@@ -139,7 +136,6 @@ test("successfully validate field - rich text", async () => {
 				content: [{ type: "paragraph" }],
 			},
 		},
-		// oxlint-disable-next-line typescript/no-non-null-assertion
 		instance: getFieldSetState(RichTextCollection).fields.get(
 			"min_length_rich_text",
 		)!,
@@ -165,7 +161,6 @@ test("fail to validate field - rich text", async () => {
 			value: 100,
 		},
 		instance:
-			// oxlint-disable-next-line typescript/no-non-null-assertion -- This field is registered in the test fixture.
 			getFieldSetState(RichTextCollection).fields.get("standard_rich_text")!,
 		validationData: {
 			media: [],
@@ -197,7 +192,6 @@ test("fail to validate field - rich text", async () => {
 				},
 			},
 			instance:
-				// oxlint-disable-next-line typescript/no-non-null-assertion -- This field is registered in the test fixture.
 				getFieldSetState(RichTextCollection).fields.get("required_rich_text")!,
 			validationData: {
 				media: [],
@@ -229,7 +223,6 @@ test("fail to validate field - rich text", async () => {
 				},
 			},
 			instance:
-				// oxlint-disable-next-line typescript/no-non-null-assertion -- This field is registered in the test fixture.
 				getFieldSetState(RichTextCollection).fields.get("required_rich_text")!,
 			validationData: {
 				media: [],
@@ -248,7 +241,6 @@ test("fail to validate field - rich text", async () => {
 				value: undefined,
 			},
 			instance:
-				// oxlint-disable-next-line typescript/no-non-null-assertion -- This field is registered in the test fixture.
 				getFieldSetState(RichTextCollection).fields.get("required_rich_text")!,
 			validationData: {
 				media: [],
@@ -267,7 +259,6 @@ test("fail to validate field - rich text", async () => {
 				value: null,
 			},
 			instance:
-				// oxlint-disable-next-line typescript/no-non-null-assertion -- This field is registered in the test fixture.
 				getFieldSetState(RichTextCollection).fields.get("required_rich_text")!,
 			validationData: {
 				media: [],
@@ -321,7 +312,6 @@ test("fail to validate field - rich text", async () => {
 				content: [{ type: "paragraph" }],
 			},
 		},
-		// oxlint-disable-next-line typescript/no-non-null-assertion
 		instance: getFieldSetState(RichTextCollection).fields.get(
 			"min_length_rich_text",
 		)!,

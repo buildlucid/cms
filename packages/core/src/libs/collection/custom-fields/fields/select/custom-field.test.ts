@@ -67,9 +67,7 @@ test("successfully validate field - select", async () => {
 			type: "select",
 			value: "option-1",
 		},
-		instance:
-			// oxlint-disable-next-line typescript/no-non-null-assertion -- This field is registered in the test fixture.
-			getFieldSetState(SelectCollection).fields.get("standard_select")!,
+		instance: getFieldSetState(SelectCollection).fields.get("standard_select")!,
 		validationData: {
 			media: [],
 			user: [],
@@ -89,9 +87,7 @@ test("successfully validate field - select", async () => {
 			type: "select",
 			value: "",
 		},
-		instance:
-			// oxlint-disable-next-line typescript/no-non-null-assertion -- This field is registered in the test fixture.
-			getFieldSetState(SelectCollection).fields.get("standard_select")!,
+		instance: getFieldSetState(SelectCollection).fields.get("standard_select")!,
 		validationData: {
 			media: [],
 			user: [],
@@ -111,9 +107,7 @@ test("successfully validate field - select", async () => {
 			type: "select",
 			value: "option-1",
 		},
-		instance:
-			// oxlint-disable-next-line typescript/no-non-null-assertion -- This field is registered in the test fixture.
-			getFieldSetState(SelectCollection).fields.get("required_select")!,
+		instance: getFieldSetState(SelectCollection).fields.get("required_select")!,
 		validationData: {
 			media: [],
 			user: [],
@@ -137,7 +131,6 @@ test("fail to validate field - select", async () => {
 				value: "option-10",
 			},
 			instance:
-				// oxlint-disable-next-line typescript/no-non-null-assertion -- This field is registered in the test fixture.
 				getFieldSetState(SelectCollection).fields.get("standard_select")!,
 			validationData: {
 				media: [],
@@ -156,7 +149,6 @@ test("fail to validate field - select", async () => {
 				value: 1,
 			},
 			instance:
-				// oxlint-disable-next-line typescript/no-non-null-assertion -- This field is registered in the test fixture.
 				getFieldSetState(SelectCollection).fields.get("standard_select")!,
 			validationData: {
 				media: [],
@@ -195,9 +187,7 @@ test("fail to validate field - select", async () => {
 			type: "select",
 			value: undefined,
 		},
-		instance:
-			// oxlint-disable-next-line typescript/no-non-null-assertion -- This field is registered in the test fixture.
-			getFieldSetState(SelectCollection).fields.get("required_select")!,
+		instance: getFieldSetState(SelectCollection).fields.get("required_select")!,
 		validationData: {
 			media: [],
 			user: [],

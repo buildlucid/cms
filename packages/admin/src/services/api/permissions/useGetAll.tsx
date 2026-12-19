@@ -6,7 +6,7 @@ import type { QueryHook } from "@/types/utils";
 import request from "@/utils/request";
 import serviceHelpers from "@/utils/service-helpers";
 
-// oxlint-disable-next-line typescript/no-empty-object-type
+// oxlint-disable-next-line typescript/no-empty-object-type -- this endpoint takes no query parameters
 interface QueryParams {}
 
 const useGetAll = (params: QueryHook<QueryParams>) => {

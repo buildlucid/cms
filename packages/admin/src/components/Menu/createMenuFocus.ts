@@ -16,13 +16,18 @@ export const createMenuFocus = (onTab: (event: KeyboardEvent) => void) => {
 		panel.addEventListener(
 			"pointermove",
 			(event) => {
-				if (event.pointerType !== "mouse" || !(event.target instanceof Element))
+				if (
+					event.pointerType !== "mouse" ||
+					!(event.target instanceof Element)
+				) {
 					return;
+				}
 				const row = event.target.closest<HTMLElement>("[data-menu-row]");
 				if (!row) return;
 				const focus = () => {
-					if (!row.hasAttribute("data-disabled"))
+					if (!row.hasAttribute("data-disabled")) {
 						row.focus({ preventScroll: true });
+					}
 				};
 				if (aim.defer(event, row, focus)) event.preventDefault();
 			},

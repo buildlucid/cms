@@ -322,6 +322,6 @@ type NetAddrInfo = {
 			 */
 			addressType: AddressType;
 	  }
-	// oxlint-disable-next-line typescript/no-empty-object-type
+	// oxlint-disable-next-line typescript/no-empty-object-type -- runtimes without a network address give an empty object
 	| {}
 );

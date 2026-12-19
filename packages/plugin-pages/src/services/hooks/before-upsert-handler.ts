@@ -70,8 +70,9 @@ const beforeUpsertHandler =
 				),
 			},
 		});
-		if (checkFieldsExistRes.error)
+		if (checkFieldsExistRes.error) {
 			throw new LucidError(checkFieldsExistRes.error);
+		}
 		const { slug, parentPage, path } = checkFieldsExistRes.data;
 
 		const checkParentIsPageOfSelfRes = checkParentIsPageOfSelf({
@@ -81,8 +82,9 @@ const beforeUpsertHandler =
 				parentPage: parentPage,
 			},
 		});
-		if (checkParentIsPageOfSelfRes.error)
+		if (checkParentIsPageOfSelfRes.error) {
 			throw new LucidError(checkParentIsPageOfSelfRes.error);
+		}
 
 		const checkRootSlugWithParentRes = checkRootSlugWithParent({
 			localized: localization.enabled,
@@ -92,8 +94,9 @@ const beforeUpsertHandler =
 				parentPage: parentPage,
 			},
 		});
-		if (checkRootSlugWithParentRes.error)
+		if (checkRootSlugWithParentRes.error) {
 			throw new LucidError(checkRootSlugWithParentRes.error);
+		}
 
 		// ----------------------------------------------------------------
 		// Build, validate and set path
@@ -112,8 +115,9 @@ const beforeUpsertHandler =
 				},
 				tables: meta.collectionTableNames,
 			});
-			if (circularParentsRes.error)
+			if (circularParentsRes.error) {
 				throw new LucidError(circularParentsRes.error);
+			}
 		}
 
 		for (let attempt = 0; ; attempt++) {
@@ -159,8 +163,9 @@ const beforeUpsertHandler =
 				collectionInstance: meta.collection,
 				parentPathField: candidatePathField,
 			});
-			if (descendantPathsRes.error)
+			if (descendantPathsRes.error) {
 				throw new LucidError(descendantPathsRes.error);
+			}
 			projectedPaths.push(...descendantPathsRes.data);
 
 			const checkPathUniquenessRes = await checkPathUniqueness(context, {

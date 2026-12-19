@@ -26,7 +26,7 @@ abstract class DynamicRepository<
 	) {
 		let query = this.db
 			.selectFrom(dynamicConfig.tableName)
-			// @ts-expect-error
+			// @ts-expect-error -- Kysely can't type dynamic columns
 			.select(props.select);
 
 		query = queryBuilder.select(query, props.where);
@@ -62,7 +62,7 @@ abstract class DynamicRepository<
 	) {
 		let query = this.db
 			.selectFrom(dynamicConfig.tableName)
-			// @ts-expect-error
+			// @ts-expect-error -- Kysely can't type dynamic columns
 			.select(props.select);
 
 		if (props.where) {
@@ -71,7 +71,7 @@ abstract class DynamicRepository<
 
 		if (props.orderBy) {
 			for (const order of props.orderBy) {
-				query = query.orderBy(order.column as string, order.direction);
+				query = query.orderBy(order.column, order.direction);
 			}
 		}
 
@@ -122,12 +122,12 @@ abstract class DynamicRepository<
 			props.returning &&
 			props.returning.length > 0
 		) {
-			// @ts-expect-error
+			// @ts-expect-error -- Kysely can't type a dynamic returning list
 			query = query.returning(props.returning);
 		}
 
 		if (props.returnAll) {
-			// @ts-expect-error
+			// @ts-expect-error -- Kysely can't type a dynamic returning list
 			query = query.returningAll();
 		}
 
@@ -166,16 +166,16 @@ abstract class DynamicRepository<
 	) {
 		let query = this.db
 			.updateTable(dynamicConfig.tableName)
-			// @ts-expect-error
+			// @ts-expect-error -- Kysely can't type dynamic columns
 			.set(this.asUpdateData(props.data))
 			.$if(
 				props.returnAll !== true &&
 					props.returning !== undefined &&
 					props.returning.length > 0,
-				// @ts-expect-error
+				// @ts-expect-error -- Kysely can't type a dynamic returning list
 				(qb) => qb.returning(props.returning),
 			)
-			// @ts-expect-error
+			// @ts-expect-error -- Kysely can't type a dynamic returning list
 			.$if(props.returnAll ?? false, (qb) => qb.returningAll());
 
 		query = queryBuilder.update(query, props.where);
@@ -212,16 +212,16 @@ abstract class DynamicRepository<
 	) {
 		let query = this.db
 			.updateTable(dynamicConfig.tableName)
-			// @ts-expect-error
+			// @ts-expect-error -- Kysely can't type dynamic columns
 			.set(props.data.map((data) => this.asUpdateData(data)))
 			.$if(
 				props.returnAll !== true &&
 					props.returning !== undefined &&
 					props.returning.length > 0,
-				// @ts-expect-error
+				// @ts-expect-error -- Kysely can't type a dynamic returning list
 				(qb) => qb.returning(props.returning),
 			)
-			// @ts-expect-error
+			// @ts-expect-error -- Kysely can't type a dynamic returning list
 			.$if(props.returnAll ?? false, (qb) => qb.returningAll());
 
 		query = queryBuilder.update(query, props.where);
@@ -265,16 +265,16 @@ abstract class DynamicRepository<
 			props.returning !== undefined &&
 			props.returning.length > 0
 		) {
-			// @ts-expect-error
+			// @ts-expect-error -- Kysely can't type a dynamic returning list
 			query = query.returning(props.returning);
 		}
 
 		if (props.returnAll) {
-			// @ts-expect-error
+			// @ts-expect-error -- Kysely can't type a dynamic returning list
 			query = query.returningAll();
 		}
 
-		// @ts-expect-error
+		// @ts-expect-error -- query builder types vary per table
 		query = queryBuilder.delete(query, props.where);
 
 		const exec = await this.executeQuery(
@@ -313,16 +313,16 @@ abstract class DynamicRepository<
 			props.returning !== undefined &&
 			props.returning.length > 0
 		) {
-			// @ts-expect-error
+			// @ts-expect-error -- Kysely can't type a dynamic returning list
 			query = query.returning(props.returning);
 		}
 
 		if (props.returnAll) {
-			// @ts-expect-error
+			// @ts-expect-error -- Kysely can't type a dynamic returning list
 			query = query.returningAll();
 		}
 
-		// @ts-expect-error
+		// @ts-expect-error -- query builder types vary per table
 		query = queryBuilder.delete(query, props.where);
 
 		const exec = await this.executeQuery(

@@ -13,7 +13,7 @@ const mapFilterValue = (
 		return value.map((item) => format(item)) as FilterValue;
 	}
 
-	return format(value) as FilterValue;
+	return format(value);
 };
 
 /** Checks the actual generated column type before applying numeric coercion. */

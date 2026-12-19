@@ -93,7 +93,7 @@ const lucidDatabase = createLucidDatabase({
 });
 
 const makeConfig = (): ResolvedLucidConfig =>
-	// @ts-expect-error
+	// @ts-expect-error -- partial object is enough for this test
 	({
 		db: adapter,
 		tables: [],
@@ -108,7 +108,7 @@ const makeConfig = (): ResolvedLucidConfig =>
 	}) as ResolvedLucidConfig;
 
 const makeContext = (): ServiceContext =>
-	// @ts-expect-error
+	// @ts-expect-error -- partial object is enough for this test
 	({
 		db: lucidDatabase,
 		config: makeConfig(),

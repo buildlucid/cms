@@ -38,9 +38,11 @@ const TableSelectAction = <TRow extends { id: TableRowId }>(props: {
 			setPending(undefined);
 		} catch (cause) {
 			const failure = validateSetError(cause);
-			if (action.confirm) setError(failure.message);
-			else if (!(cause instanceof LucidError && cause.toasted))
+			if (action.confirm) {
+				setError(failure.message);
+			} else if (!(cause instanceof LucidError && cause.toasted)) {
 				handleSiteErrors(failure);
+			}
 		} finally {
 			setRunning(false);
 		}

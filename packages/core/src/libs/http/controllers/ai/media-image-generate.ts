@@ -1,9 +1,6 @@
 import { createFactory } from "hono/factory";
 import constants from "../../../../constants/constants.js";
-import {
-	controllerSchemas,
-	type MediaImageGenerateBody,
-} from "../../../../schemas/ai.js";
+import { controllerSchemas } from "../../../../schemas/ai.js";
 import { aiServices } from "../../../../services/index.js";
 import { LucidError } from "../../../../utils/errors/index.js";
 import handleServiceResult from "../../../../utils/services/handle-service-result.js";
@@ -42,7 +39,7 @@ const mediaImageGenerateController = factory.createHandlers(
 	permissions([Permissions.AiGenerateImages]),
 	validate("json", controllerSchemas.mediaImageGenerate.body),
 	async (c) => {
-		const body = c.req.valid("json") as MediaImageGenerateBody;
+		const body = c.req.valid("json");
 		const context = createServiceContext(c);
 
 		const generateRes = await handleServiceResult(

@@ -333,8 +333,9 @@ test.each(["lucid.config.js", "lucid.config.ts"])(
 				plugins: [plugin(), solid()],
 				build: { write: false, minify: false },
 			});
-			if (Array.isArray(result) || !("output" in result))
+			if (Array.isArray(result) || !("output" in result)) {
 				throw new Error("Expected one application build");
+			}
 			const code = result.output
 				.map((entry) =>
 					entry.type === "chunk" ? entry.code : String(entry.source),

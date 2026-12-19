@@ -171,6 +171,7 @@ const createDefineTool = (core: boolean) => {
 			key: base.key,
 			...(agent && {
 				agent: defineAgentTool(
+					// oxlint-disable-next-line typescript/consistent-type-assertions -- the readOnly branches can't be matched to the generic tool options
 					{
 						...base,
 						...agent,

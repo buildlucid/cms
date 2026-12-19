@@ -165,8 +165,9 @@ export const createShifts = (targetWindow: Window, onChange: () => void) => {
 		for (const element of [...shifts.keys()]) {
 			const animation = shiftTo(element, { x: 0, y: 0 });
 			if (!animation) continue;
-			if (animation.playState === "finished") release(element, animation);
-			else {
+			if (animation.playState === "finished") {
+				release(element, animation);
+			} else {
 				animation.addEventListener(
 					"finish",
 					() => release(element, animation),

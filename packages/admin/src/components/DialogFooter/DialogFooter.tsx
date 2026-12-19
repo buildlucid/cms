@@ -38,16 +38,18 @@ const DialogFooter: Component<
 				!panel.contains(field) ||
 				footer.contains(field) ||
 				footer.style.position !== "sticky"
-			)
+			) {
 				return;
+			}
 			const rect = field.getBoundingClientRect();
 			const bottom = footer.getBoundingClientRect().top - 8;
 			//* A scrollable table can be taller than the viewport. Keep its visible rows still.
 			if (
 				rect.top < bottom &&
 				rect.height > bottom - panel.getBoundingClientRect().top
-			)
+			) {
 				return;
+			}
 			if (rect.bottom > bottom) {
 				field.scrollIntoView({
 					block: "nearest",

@@ -64,8 +64,9 @@ const getEmbeddedBrickAccess = (
 		if (next === previous) return;
 
 		result.set(ref, next);
-		if (brick)
+		if (brick) {
 			visit(brick.fields ?? [], brickAccess?.fields ?? new Map(), next);
+		}
 	};
 
 	visit(content.fields, access.fields, "editable");

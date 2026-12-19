@@ -94,12 +94,10 @@ const verifyToken = async (
 				revokeReason: constants.refreshTokenRevokeReasons.reuseDetected,
 			});
 
-			const [refreshRes, accessRes] = await Promise.all([
-				clearRefreshToken(c, {
-					revokeReason: constants.refreshTokenRevokeReasons.reuseDetected,
-				}),
-				clearAccessToken(c),
-			]);
+			const refreshRes = await clearRefreshToken(c, {
+				revokeReason: constants.refreshTokenRevokeReasons.reuseDetected,
+			});
+			const accessRes = clearAccessToken(c);
 			if (refreshRes.error) return refreshRes;
 			if (accessRes.error) return accessRes;
 
@@ -146,12 +144,10 @@ const verifyToken = async (
 			const setupRes = await needsTwoFactorSetup(context, { userId });
 			if (setupRes.error) return setupRes;
 			if (setupRes.data) {
-				const [refreshRes, accessRes] = await Promise.all([
-					clearRefreshToken(c, {
-						revokeReason: constants.refreshTokenRevokeReasons.twoFactorRequired,
-					}),
-					clearAccessToken(c),
-				]);
+				const refreshRes = await clearRefreshToken(c, {
+					revokeReason: constants.refreshTokenRevokeReasons.twoFactorRequired,
+				});
+				const accessRes = clearAccessToken(c);
 				if (refreshRes.error) return refreshRes;
 				if (accessRes.error) return accessRes;
 
@@ -181,10 +177,8 @@ const verifyToken = async (
 			},
 		};
 	} catch (_err) {
-		const [refreshRes, accessRes] = await Promise.all([
-			clearRefreshToken(c),
-			clearAccessToken(c),
-		]);
+		const refreshRes = await clearRefreshToken(c);
+		const accessRes = clearAccessToken(c);
 		if (refreshRes.error) return refreshRes;
 		if (accessRes.error) return accessRes;
 

@@ -6,8 +6,9 @@ import { getOrCreateTelemetryId } from "./identity.js";
 import type { ReportTelemetryOptions, TelemetryEnvelope } from "./types.js";
 
 const normalizeDuration = (durationMs: number | undefined) => {
-	if (durationMs === undefined || !Number.isFinite(durationMs))
+	if (durationMs === undefined || !Number.isFinite(durationMs)) {
 		return undefined;
+	}
 	return Math.min(Math.max(Math.round(durationMs), 0), 86_400_000);
 };
 

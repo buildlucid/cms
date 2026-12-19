@@ -53,6 +53,8 @@ export const DraftStatus: Component<{ draft: UseDocumentAutoSave }> = (
 				return T()("common.unsaved");
 			case "enabled":
 				return T()("builder.auto.save.enabled");
+			case undefined:
+				return undefined;
 		}
 	};
 

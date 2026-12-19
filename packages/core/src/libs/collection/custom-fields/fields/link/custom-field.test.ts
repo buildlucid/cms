@@ -52,7 +52,6 @@ test("successfully validate field - link", async () => {
 				label: "Link 1",
 			},
 		},
-		// oxlint-disable-next-line typescript/no-non-null-assertion
 		instance: getFieldSetState(LinkCollection).fields.get("standard_link")!,
 		validationData: {
 			media: [],
@@ -77,7 +76,6 @@ test("successfully validate field - link", async () => {
 				label: "Link 1",
 			},
 		},
-		// oxlint-disable-next-line typescript/no-non-null-assertion
 		instance: getFieldSetState(LinkCollection).fields.get("required_link")!,
 		validationData: {
 			media: [],
@@ -108,7 +106,6 @@ test("successfully validate field - link", async () => {
 				},
 			},
 		},
-		// oxlint-disable-next-line typescript/no-non-null-assertion
 		instance: getFieldSetState(LinkCollection).fields.get(
 			"required_localized_link",
 		)!,
@@ -138,7 +135,6 @@ test("fail to validate field - link", async () => {
 				label: "Link 1",
 			},
 		},
-		// oxlint-disable-next-line typescript/no-non-null-assertion
 		instance: getFieldSetState(LinkCollection).fields.get("standard_link")!,
 		validationData: {
 			media: [],
@@ -171,7 +167,6 @@ test("fail to validate field - link", async () => {
 				label: "Link 1",
 			},
 		},
-		// oxlint-disable-next-line typescript/no-non-null-assertion
 		instance: getFieldSetState(LinkCollection).fields.get("standard_link")!,
 		validationData: {
 			media: [],
@@ -206,7 +201,6 @@ test("fail to validate field - link", async () => {
 				label: false, // invalid
 			},
 		},
-		// oxlint-disable-next-line typescript/no-non-null-assertion
 		instance: getFieldSetState(LinkCollection).fields.get("standard_link")!,
 		validationData: {
 			media: [],
@@ -235,7 +229,6 @@ test("fail to validate field - link", async () => {
 			type: "link",
 			value: undefined,
 		},
-		// oxlint-disable-next-line typescript/no-non-null-assertion
 		instance: getFieldSetState(LinkCollection).fields.get("required_link")!,
 		validationData: {
 			media: [],
@@ -265,7 +258,6 @@ test("fail to validate field - link", async () => {
 				label: "  ",
 			},
 		},
-		// oxlint-disable-next-line typescript/no-non-null-assertion
 		instance: getFieldSetState(LinkCollection).fields.get("required_link")!,
 		validationData: {
 			media: [],
@@ -297,7 +289,6 @@ test("fail to validate field - link", async () => {
 				},
 			},
 		},
-		// oxlint-disable-next-line typescript/no-non-null-assertion
 		instance: getFieldSetState(LinkCollection).fields.get(
 			"required_localized_link",
 		)!,

@@ -59,9 +59,11 @@ const fromDocumentInput = (
 		);
 		if (!definition) continue;
 		const fields = fieldValues(definition.contentFieldTree, brick.fields ?? []);
-		if (brick.type === "fixed") data.bricks.fixed[brick.key] = fields;
-		else
+		if (brick.type === "fixed") {
+			data.bricks.fixed[brick.key] = fields;
+		} else {
 			data.bricks[brick.type].push({ ref: brick.ref, key: brick.key, fields });
+		}
 	}
 
 	return mergeDocumentData(context, data);

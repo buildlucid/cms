@@ -51,8 +51,9 @@ test.each([true, false])(
 				},
 			},
 		});
-		if (Array.isArray(result) || !("output" in result))
+		if (Array.isArray(result) || !("output" in result)) {
 			throw new Error("Expected one build");
+		}
 		const code = result.output
 			.flatMap((entry) => (entry.type === "chunk" ? [entry.code] : []))
 			.join("\n");

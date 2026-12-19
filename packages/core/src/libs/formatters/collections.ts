@@ -265,6 +265,7 @@ const formatField = (
 		{ ...owner, field: field.key },
 		field.permissions,
 	);
+	// oxlint-disable-next-line typescript/consistent-type-assertions -- the spread of a field union can't be matched to one collection field
 	const formattedField = {
 		...config,
 		...(permissions && { permissions }),

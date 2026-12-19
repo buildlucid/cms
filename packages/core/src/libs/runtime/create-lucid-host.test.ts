@@ -7,10 +7,8 @@ import { describe, expect, test, vi } from "vitest";
 import z from "zod";
 import testingConstants from "../../constants/testing-constants.js";
 import { integrationServices, syncServices } from "../../services/index.js";
-import type { ResolvedLucidConfig } from "../../types/config.js";
 import { startTransaction } from "../../utils/services/transactions/index.js";
 import type { AgentRunnerInstance } from "../agent/types.js";
-import type DatabaseAdapter from "../db/adapter-base.js";
 import { defineTable } from "../db/client/table/definition.js";
 import type { DatabaseConnection } from "../db/types.js";
 import createHttpServiceContext from "../http/utils/create-service-context.js";
@@ -68,7 +66,7 @@ const createFixture = () => {
 	});
 	const adapter = new SqliteAdapter({ database: ":memory:" });
 	adapter.adapter = "test";
-	adapter.connect = connect as DatabaseAdapter["connect"];
+	adapter.connect = connect;
 	adapter.dropAllTables = vi.fn();
 	adapter.inferSchema = vi.fn();
 	const pluginInit = vi.fn(async () => ({
@@ -767,7 +765,7 @@ describe("createLucidHost database ownership", () => {
 			databaseScope: "runtime",
 		});
 
-		expect((host.config as ResolvedLucidConfig).db).toBe(fixture.adapter);
+		expect(host.config.db).toBe(fixture.adapter);
 		expect(host.config.tables).toEqual([pluginMetadataTable]);
 		expect("client" in host.config.db).toBe(false);
 		await host.destroy();

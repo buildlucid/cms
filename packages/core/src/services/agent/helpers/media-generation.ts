@@ -20,8 +20,9 @@ export const mediaGenerationForTool = (key: string) => {
 	if (key === generateImageToolKey || key === editImageToolKey) {
 		return mediaGenerations["media.image.generate"];
 	}
-	if (key === generateAudioToolKey)
+	if (key === generateAudioToolKey) {
 		return mediaGenerations["media.audio.generate"];
+	}
 };
 
 /** Only a confirmed uncharged provider failure can offer another paid attempt. */

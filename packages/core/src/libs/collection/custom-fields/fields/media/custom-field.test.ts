@@ -86,9 +86,7 @@ test("successfully validate field - media", async () => {
 			type: "media",
 			value: [1],
 		},
-		instance:
-			// oxlint-disable-next-line typescript/no-non-null-assertion -- This field is registered in the test fixture.
-			getFieldSetState(MediaCollection).fields.get("standard_media")!,
+		instance: getFieldSetState(MediaCollection).fields.get("standard_media")!,
 		validationData: {
 			media: [
 				{
@@ -116,9 +114,7 @@ test("successfully validate field - media", async () => {
 			type: "media",
 			value: [1],
 		},
-		instance:
-			// oxlint-disable-next-line typescript/no-non-null-assertion -- This field is registered in the test fixture.
-			getFieldSetState(MediaCollection).fields.get("required_media")!,
+		instance: getFieldSetState(MediaCollection).fields.get("required_media")!,
 		validationData: {
 			media: [
 				{
@@ -146,9 +142,7 @@ test("successfully validate field - media", async () => {
 			type: "media",
 			value: [1],
 		},
-		instance:
-			// oxlint-disable-next-line typescript/no-non-null-assertion -- This field is registered in the test fixture.
-			getFieldSetState(MediaCollection).fields.get("min_width_media")!,
+		instance: getFieldSetState(MediaCollection).fields.get("min_width_media")!,
 		validationData: {
 			media: [
 				{
@@ -176,9 +170,7 @@ test("successfully validate field - media", async () => {
 			type: "media",
 			value: [1],
 		},
-		instance:
-			// oxlint-disable-next-line typescript/no-non-null-assertion -- This field is registered in the test fixture.
-			getFieldSetState(MediaCollection).fields.get("max_width_media")!,
+		instance: getFieldSetState(MediaCollection).fields.get("max_width_media")!,
 		validationData: {
 			media: [
 				{
@@ -206,9 +198,7 @@ test("successfully validate field - media", async () => {
 			type: "media",
 			value: [1],
 		},
-		instance:
-			// oxlint-disable-next-line typescript/no-non-null-assertion -- This field is registered in the test fixture.
-			getFieldSetState(MediaCollection).fields.get("min_height_media")!,
+		instance: getFieldSetState(MediaCollection).fields.get("min_height_media")!,
 		validationData: {
 			media: [
 				{
@@ -236,9 +226,7 @@ test("successfully validate field - media", async () => {
 			type: "media",
 			value: [1],
 		},
-		instance:
-			// oxlint-disable-next-line typescript/no-non-null-assertion -- This field is registered in the test fixture.
-			getFieldSetState(MediaCollection).fields.get("max_height_media")!,
+		instance: getFieldSetState(MediaCollection).fields.get("max_height_media")!,
 		validationData: {
 			media: [
 				{
@@ -266,7 +254,6 @@ test("successfully validate field - media", async () => {
 			type: "media",
 			value: [1],
 		},
-		// oxlint-disable-next-line typescript/no-non-null-assertion
 		instance: getFieldSetState(MediaCollection).fields.get("type_media")!,
 		validationData: {
 			media: [
@@ -295,9 +282,7 @@ test("successfully validate field - media", async () => {
 			type: "media",
 			value: [1],
 		},
-		instance:
-			// oxlint-disable-next-line typescript/no-non-null-assertion -- This field is registered in the test fixture.
-			getFieldSetState(MediaCollection).fields.get("extension_media")!,
+		instance: getFieldSetState(MediaCollection).fields.get("extension_media")!,
 		validationData: {
 			media: [
 				{
@@ -327,9 +312,7 @@ test("fail to validate field - media", async () => {
 			type: "media",
 			value: [1],
 		},
-		instance:
-			// oxlint-disable-next-line typescript/no-non-null-assertion -- This field is registered in the test fixture.
-			getFieldSetState(MediaCollection).fields.get("required_media")!,
+		instance: getFieldSetState(MediaCollection).fields.get("required_media")!,
 		validationData: {
 			media: [],
 			user: [],
@@ -358,9 +341,7 @@ test("fail to validate field - media", async () => {
 			type: "media",
 			value: [],
 		},
-		instance:
-			// oxlint-disable-next-line typescript/no-non-null-assertion -- This field is registered in the test fixture.
-			getFieldSetState(MediaCollection).fields.get("required_media")!,
+		instance: getFieldSetState(MediaCollection).fields.get("required_media")!,
 		validationData: {
 			media: [],
 			user: [],
@@ -386,9 +367,7 @@ test("fail to validate field - media", async () => {
 			type: "media",
 			value: [1],
 		},
-		instance:
-			// oxlint-disable-next-line typescript/no-non-null-assertion -- This field is registered in the test fixture.
-			getFieldSetState(MediaCollection).fields.get("min_width_media")!,
+		instance: getFieldSetState(MediaCollection).fields.get("min_width_media")!,
 		validationData: {
 			media: [
 				{
@@ -427,9 +406,7 @@ test("fail to validate field - media", async () => {
 			type: "media",
 			value: [1],
 		},
-		instance:
-			// oxlint-disable-next-line typescript/no-non-null-assertion -- This field is registered in the test fixture.
-			getFieldSetState(MediaCollection).fields.get("max_width_media")!,
+		instance: getFieldSetState(MediaCollection).fields.get("max_width_media")!,
 		validationData: {
 			media: [
 				{
@@ -468,9 +445,7 @@ test("fail to validate field - media", async () => {
 			type: "media",
 			value: [1],
 		},
-		instance:
-			// oxlint-disable-next-line typescript/no-non-null-assertion -- This field is registered in the test fixture.
-			getFieldSetState(MediaCollection).fields.get("min_height_media")!,
+		instance: getFieldSetState(MediaCollection).fields.get("min_height_media")!,
 		validationData: {
 			media: [
 				{
@@ -509,9 +484,7 @@ test("fail to validate field - media", async () => {
 			type: "media",
 			value: [1],
 		},
-		instance:
-			// oxlint-disable-next-line typescript/no-non-null-assertion -- This field is registered in the test fixture.
-			getFieldSetState(MediaCollection).fields.get("max_height_media")!,
+		instance: getFieldSetState(MediaCollection).fields.get("max_height_media")!,
 		validationData: {
 			media: [
 				{
@@ -550,7 +523,6 @@ test("fail to validate field - media", async () => {
 			type: "media",
 			value: [1],
 		},
-		// oxlint-disable-next-line typescript/no-non-null-assertion
 		instance: getFieldSetState(MediaCollection).fields.get("type_media")!,
 		validationData: {
 			media: [
@@ -590,9 +562,7 @@ test("fail to validate field - media", async () => {
 			type: "media",
 			value: [1],
 		},
-		instance:
-			// oxlint-disable-next-line typescript/no-non-null-assertion -- This field is registered in the test fixture.
-			getFieldSetState(MediaCollection).fields.get("extension_media")!,
+		instance: getFieldSetState(MediaCollection).fields.get("extension_media")!,
 		validationData: {
 			media: [
 				{
@@ -632,7 +602,6 @@ test("media field validates multiple item counts and indexed errors", async () =
 			type: "media",
 			value: [1],
 		},
-		// oxlint-disable-next-line typescript/no-non-null-assertion
 		instance: getFieldSetState(MediaCollection).fields.get("multi_media")!,
 		validationData: {
 			media: [
@@ -658,7 +627,6 @@ test("media field validates multiple item counts and indexed errors", async () =
 			type: "media",
 			value: [1, 2, 3, 4],
 		},
-		// oxlint-disable-next-line typescript/no-non-null-assertion
 		instance: getFieldSetState(MediaCollection).fields.get("multi_media")!,
 		validationData: {
 			media: [
@@ -705,7 +673,6 @@ test("media field validates multiple item counts and indexed errors", async () =
 			type: "media",
 			value: [1, 99, 100],
 		},
-		// oxlint-disable-next-line typescript/no-non-null-assertion
 		instance: getFieldSetState(MediaCollection).fields.get("multi_media")!,
 		validationData: {
 			media: [

@@ -58,8 +58,9 @@ export const createOwnedImage: ServiceFn<
 		focalPoint: image.focalPoint ?? undefined,
 		crop: image.crop ?? undefined,
 	});
-	if (result.error)
+	if (result.error) {
 		return { error: ownedImageError(result.error), data: undefined };
+	}
 	return {
 		error: undefined,
 		data:

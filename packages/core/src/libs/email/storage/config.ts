@@ -286,6 +286,7 @@ const normalizeEmailStorageRule = (
 
 	return {
 		error: undefined,
+		// oxlint-disable-next-line typescript/consistent-type-assertions -- the optional spreads can't be matched to one rule of the union
 		data: {
 			...(encryptRule ? { encrypt: true } : {}),
 			...(redactRule ? { redact: true } : {}),

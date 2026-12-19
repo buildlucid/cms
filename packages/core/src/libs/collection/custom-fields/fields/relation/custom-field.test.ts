@@ -62,9 +62,7 @@ test("successfully validate field - relation", async () => {
 			type: "relation",
 			value: [{ id: 1, collectionKey: "page" }],
 		},
-		instance:
-			// oxlint-disable-next-line typescript/no-non-null-assertion -- This field is registered in the test fixture.
-			getFieldSetState(DocumentCollection).fields.get("standard_doc")!,
+		instance: getFieldSetState(DocumentCollection).fields.get("standard_doc")!,
 		validationData: {
 			media: [],
 			user: [],
@@ -89,9 +87,7 @@ test("successfully validate field - relation", async () => {
 			type: "relation",
 			value: [{ id: 1, collectionKey: "page" }],
 		},
-		instance:
-			// oxlint-disable-next-line typescript/no-non-null-assertion -- This field is registered in the test fixture.
-			getFieldSetState(DocumentCollection).fields.get("required_doc")!,
+		instance: getFieldSetState(DocumentCollection).fields.get("required_doc")!,
 		validationData: {
 			media: [],
 			user: [],
@@ -118,9 +114,7 @@ test("fail to validate field - relation", async () => {
 			type: "relation",
 			value: [{ id: 1, collectionKey: "page" }],
 		},
-		instance:
-			// oxlint-disable-next-line typescript/no-non-null-assertion -- This field is registered in the test fixture.
-			getFieldSetState(DocumentCollection).fields.get("required_doc")!,
+		instance: getFieldSetState(DocumentCollection).fields.get("required_doc")!,
 		validationData: {
 			media: [],
 			user: [],
@@ -147,9 +141,7 @@ test("fail to validate field - relation", async () => {
 			type: "relation",
 			value: [],
 		},
-		instance:
-			// oxlint-disable-next-line typescript/no-non-null-assertion -- This field is registered in the test fixture.
-			getFieldSetState(DocumentCollection).fields.get("required_doc")!,
+		instance: getFieldSetState(DocumentCollection).fields.get("required_doc")!,
 		validationData: {
 			media: [],
 			user: [],
@@ -176,7 +168,6 @@ test("fail to validate field - relation", async () => {
 			value: [{ id: 1, collectionKey: "page" }],
 		},
 		instance:
-			// oxlint-disable-next-line typescript/no-non-null-assertion -- This field is registered in the test fixture.
 			getFieldSetState(DocumentCollection).fields.get("wrong_collection")!,
 		validationData: {
 			media: [],
@@ -210,7 +201,6 @@ test("relation field validates multiple item counts and indexed errors", async (
 			type: "relation",
 			value: [{ id: 1, collectionKey: "page" }],
 		},
-		// oxlint-disable-next-line typescript/no-non-null-assertion
 		instance: getFieldSetState(DocumentCollection).fields.get("multi_doc")!,
 		validationData: {
 			media: [],
@@ -233,7 +223,6 @@ test("relation field validates multiple item counts and indexed errors", async (
 				{ id: 4, collectionKey: "page" },
 			],
 		},
-		// oxlint-disable-next-line typescript/no-non-null-assertion
 		instance: getFieldSetState(DocumentCollection).fields.get("multi_doc")!,
 		validationData: {
 			media: [],
@@ -260,7 +249,6 @@ test("relation field validates multiple item counts and indexed errors", async (
 				{ id: 100, collectionKey: "blog" },
 			],
 		},
-		// oxlint-disable-next-line typescript/no-non-null-assertion
 		instance: getFieldSetState(DocumentCollection).fields.get("multi_doc")!,
 		validationData: {
 			media: [],
@@ -321,7 +309,6 @@ test("relation field validates multiple target collections", async () => {
 				{ id: 2, collectionKey: "blog" },
 			],
 		},
-		// oxlint-disable-next-line typescript/no-non-null-assertion
 		instance: getFieldSetState(DocumentCollection).fields.get(
 			"multi_collection_doc",
 		)!,
@@ -344,7 +331,6 @@ test("relation field validates multiple target collections", async () => {
 			type: "relation",
 			value: [{ id: 1, collectionKey: "author" }],
 		},
-		// oxlint-disable-next-line typescript/no-non-null-assertion
 		instance: getFieldSetState(DocumentCollection).fields.get(
 			"multi_collection_doc",
 		)!,

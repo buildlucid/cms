@@ -1,16 +1,12 @@
 /* @refresh reload */
-// @ts-expect-error
 import "./index.css";
-// @ts-expect-error
 import "virtual:lucid-admin-assets";
 import { render } from "@solidjs/web";
-// @ts-expect-error
 import "@/store/themeStore/themeStore";
 import App from "./App";
 
 const root = document.getElementById("root");
 
-// @ts-expect-error
 if (import.meta.env.DEV && !(root instanceof HTMLElement)) {
 	throw new Error(
 		'Root element not found. The admin\'s HTML document must include an element with the id "root".',

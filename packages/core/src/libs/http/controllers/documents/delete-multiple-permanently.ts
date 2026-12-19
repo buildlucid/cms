@@ -54,8 +54,9 @@ const deleteMultiplePermanentlyController = factory.createHandlers(
 				},
 			},
 		);
-		if (deleteMultiplePermanently.error)
+		if (deleteMultiplePermanently.error) {
 			throw new LucidError(deleteMultiplePermanently.error);
+		}
 
 		c.status(204);
 		return c.body(null);

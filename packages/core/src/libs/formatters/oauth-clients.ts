@@ -37,7 +37,7 @@ const formatSingle = (props: {
 	}),
 	enabled: formatter.formatBoolean(props.client.enabled),
 	createdBy: props.client.created_by,
-	createdAt: formatter.formatDate(props.client.created_at) as string,
+	createdAt: formatter.formatDate(props.client.created_at),
 	updatedAt: formatter.formatDate(props.client.updated_at),
 });
 

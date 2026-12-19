@@ -52,7 +52,7 @@ class CheckboxCustomField extends CustomField<"checkbox"> {
 			ai: this.props?.ai,
 		} satisfies FieldConfig<"checkbox">;
 	}
-	get errors() {
+	override get errors() {
 		return deepMerge(super.errors, {
 			required: {
 				condition: (value: unknown) =>

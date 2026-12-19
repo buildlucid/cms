@@ -117,12 +117,15 @@ const syncCollections: ServiceFn<[], undefined> = async (context) => {
 					],
 				}),
 		]);
-	if (typeof createMultipleRes !== "boolean" && createMultipleRes.error)
+	if (typeof createMultipleRes !== "boolean" && createMultipleRes.error) {
 		return createMultipleRes;
-	if (typeof updateDeletedRes !== "boolean" && updateDeletedRes.error)
+	}
+	if (typeof updateDeletedRes !== "boolean" && updateDeletedRes.error) {
 		return updateDeletedRes;
-	if (typeof updateRestoredRes !== "boolean" && updateRestoredRes.error)
+	}
+	if (typeof updateRestoredRes !== "boolean" && updateRestoredRes.error) {
 		return updateRestoredRes;
+	}
 
 	for (const collection of [...collectionsToDelete, ...unDeletedCollections]) {
 		const notified = await notifyCollection(context, {

@@ -308,8 +308,9 @@ const CreateUpdateMediaDrawer: Component<CreateUpdateMediaPanelProps> = (
 	});
 	const ownedMeta = createMemo(() => {
 		const file = OwnedFile.getCropFile() ?? OwnedFile.getFile();
-		if (file)
+		if (file) {
 			return { fileSize: file.size, extension: file.name.split(".").pop() };
+		}
 		const image = existingImage();
 		if (!image || OwnedFile.getRemovedCurrent()) return null;
 		return OwnedFile.getCropRemoved()
@@ -605,11 +606,13 @@ const CreateUpdateMediaDrawer: Component<CreateUpdateMediaPanelProps> = (
 
 		let resChanged = changed;
 		if (MediaFile.getFile()) resChanged = true;
-		if (MediaFile.getCropFile() || MediaFile.getCropRemoved())
+		if (MediaFile.getCropFile() || MediaFile.getCropRemoved()) {
 			resChanged = true;
+		}
 		if (OwnedFile.getFile()) resChanged = true;
-		if (OwnedFile.getCropFile() || OwnedFile.getCropRemoved())
+		if (OwnedFile.getCropFile() || OwnedFile.getCropRemoved()) {
 			resChanged = true;
+		}
 
 		return {
 			changed: resChanged,
@@ -724,8 +727,9 @@ const CreateUpdateMediaDrawer: Component<CreateUpdateMediaPanelProps> = (
 	} | null> {
 		ownedUpload.reset();
 		const image = existingImage();
-		if (OwnedFile.getRemovedCurrent())
+		if (OwnedFile.getRemovedCurrent()) {
 			return { ownedImage: image ? null : undefined };
+		}
 		const file = OwnedFile.getFile();
 		if (!image && !file) return {};
 		const crop = await OwnedFile.getPendingCrop();
@@ -894,8 +898,9 @@ const CreateUpdateMediaDrawer: Component<CreateUpdateMediaPanelProps> = (
 				mode !== "update" ||
 				fetching ||
 				untrack(hydratedMediaId) === id
-			)
+			) {
 				return;
+			}
 			untrack(() => {
 				const mediaData = media.data?.data;
 				if (!mediaData) return;
@@ -944,8 +949,9 @@ const CreateUpdateMediaDrawer: Component<CreateUpdateMediaPanelProps> = (
 				status: state.status,
 				sources: state.sources,
 			});
-			if (state.ownedStatus)
+			if (state.ownedStatus) {
 				OwnedFile.updateCurrentFile({ status: state.ownedStatus });
+			}
 		},
 		{ defer: true },
 	);

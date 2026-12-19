@@ -10,13 +10,15 @@ const scrollParent = (source: HTMLElement) => {
 		parent;
 		parent = parent.parentElement
 	) {
-		if (parent.matches("[data-drawer-content], [data-modal-content]"))
+		if (parent.matches("[data-drawer-content], [data-modal-content]")) {
 			return parent;
+		}
 		if (
 			parent.scrollHeight > parent.clientHeight &&
 			["auto", "scroll"].includes(getComputedStyle(parent).overflowY)
-		)
+		) {
 			return parent;
+		}
 	}
 	return document.scrollingElement ?? document.documentElement;
 };

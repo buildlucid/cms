@@ -126,8 +126,9 @@ const AgentChatTimeline: Component<{
 				)
 			: undefined;
 		if (!list || !dash) return;
-		if (dash.offsetTop < list.scrollTop) list.scrollTop = dash.offsetTop;
-		else if (
+		if (dash.offsetTop < list.scrollTop) {
+			list.scrollTop = dash.offsetTop;
+		} else if (
 			dash.offsetTop + dash.offsetHeight >
 			list.scrollTop + list.clientHeight
 		) {

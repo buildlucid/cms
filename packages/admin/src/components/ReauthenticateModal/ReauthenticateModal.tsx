@@ -120,6 +120,8 @@ const ReauthenticateModal: Component = () => {
 			case "passkey":
 				reauthenticate.action.mutate({ passkey: true });
 				break;
+			case undefined:
+				break;
 		}
 	};
 	const logInAgain = () => {

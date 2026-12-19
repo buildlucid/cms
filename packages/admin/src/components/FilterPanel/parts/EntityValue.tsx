@@ -146,8 +146,9 @@ export const EntityValue: Component<{
 		const user = activeUserRef();
 		if (user) return helpers.formatUserName(user, "name") || `#${parts.id}`;
 		const media = activeMediaRef();
-		if (media)
+		if (media) {
 			return mediaDisplayTitle(media, contentLocale()) || `#${parts.id}`;
+		}
 		return `#${parts.id}`;
 	});
 	const selectCopy = createMemo(() => {

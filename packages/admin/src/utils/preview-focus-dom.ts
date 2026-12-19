@@ -72,8 +72,9 @@ export const focusAfterStructureAddition = (ref: string) => {
 			active !== previous &&
 			active !== document.body &&
 			!active.hasAttribute("data-structure-add")
-		)
+		) {
 			return;
+		}
 		const row = document.querySelector<HTMLElement>(
 			`[data-dragref="${CSS.escape(ref)}"]`,
 		);

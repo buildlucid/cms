@@ -188,9 +188,9 @@ export function defineTable(
 				typeof definition === "function" ? definition(adapter) : definition;
 			const columns: Record<string, ResolvedTableColumn> = {};
 
-			for (const [columnName, column] of Object.entries(input.columns) as Array<
-				[string, TableColumnDefinition | undefined]
-			>) {
+			for (const [columnName, column] of Object.entries<
+				TableColumnDefinition | undefined
+			>(input.columns)) {
 				if (!column) continue;
 				const dataType = resolveDataType(adapter, column);
 				columns[columnName] = {

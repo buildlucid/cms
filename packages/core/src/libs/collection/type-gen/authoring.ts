@@ -67,20 +67,23 @@ export const generateAuthoringTypes = (
 	const operations: string[] = [];
 	const tuple = (path: string[]) => `[${path.join(", ")}]`;
 	const visit = (shape: DocumentShape, path: string[]) => {
-		if (path.length > 0)
+		if (path.length > 0) {
 			operations.push(
 				`{ op: "set"; path: ${tuple(path)}; value: ${render(shape, false)} }`,
 			);
+		}
 		switch (shape.kind) {
 			case "object":
-				for (const [key, child] of shape.children)
+				for (const [key, child] of shape.children) {
 					visit(child, [...path, stringLiteral(key)]);
+				}
 				break;
 			case "value":
-				if (shape.relation)
+				if (shape.relation) {
 					operations.push(
 						`{ op: "connect" | "disconnect"; path: ${tuple(path)}; values: ${valueType(shape)} }`,
 					);
+				}
 				break;
 			case "items":
 			case "bricks": {

@@ -17,6 +17,7 @@ import type {
 	AgentToolDefinition,
 	AgentToolExecution,
 } from "../../libs/tools/types.js";
+import LucidError from "../../utils/errors/lucid-error.js";
 import createServiceContext from "../../utils/services/create-service-context.js";
 import type { ServiceContext } from "../../utils/services/types.js";
 import getTestConfig from "../../utils/test-helpers/get-test-config.js";
@@ -165,7 +166,7 @@ const startParent = async () => {
 		agentKey: lead.key,
 		userId,
 	});
-	if (conversation.error) throw conversation.error;
+	if (conversation.error) throw new LucidError(conversation.error);
 
 	const run = await startRun(context, {
 		conversationId: conversation.data.id,
@@ -173,14 +174,14 @@ const startParent = async () => {
 		runId: randomUUID(),
 		text: "Improve the site.",
 	});
-	if (run.error) throw run.error;
+	if (run.error) throw new LucidError(run.error);
 
 	return { conversationId: conversation.data.id, runId: run.data.runId };
 };
 const subagentsOf = async (conversationId: string) => {
 	const Conversations = new AgentConversationsRepository(context.db);
 	const subagents = await Conversations.selectSubagents(conversationId);
-	if (subagents.error) throw subagents.error;
+	if (subagents.error) throw new LucidError(subagents.error);
 	return subagents.data;
 };
 /** The chat's first sub-agent, with its latest run, which each test starts one of. */
@@ -495,7 +496,7 @@ test("a steer sent while a sub-agent writes its reply is answered before it fini
 			text: "Only check the blog.",
 			delivery: { kind: "steer", targetRunId: subagent.runId },
 		});
-		if (sent.error) throw sent.error;
+		if (sent.error) throw new LucidError(sent.error);
 		await input.emit({ type: "text-delta", text: "Found three pages." });
 		return { error: undefined, data: { usage, connectionId } };
 	});
@@ -722,7 +723,7 @@ test("a stale stop for a finished run leaves the chat's sub-agents working", asy
 		runId: randomUUID(),
 		text: "Now improve the blog.",
 	});
-	if (next.error) throw next.error;
+	if (next.error) throw new LucidError(next.error);
 	callTools(startSubagent);
 	reply("Started.");
 	await executeRun(context, { runId: next.data.runId });

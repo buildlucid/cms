@@ -72,8 +72,9 @@ beforeAll(async () => {
 			bundles: { en: { admin: {}, server: {} } },
 		}),
 	});
-	if (postgresUrl) await adapter.migrateCoreToLatest(database);
-	else {
+	if (postgresUrl) {
+		await adapter.migrateCoreToLatest(database);
+	} else {
 		await fixture.migrate();
 	}
 	assert(!(await syncCollections(context)).error);

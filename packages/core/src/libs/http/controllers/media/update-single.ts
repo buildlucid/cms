@@ -37,8 +37,9 @@ const updateSingleController = factory.createHandlers(
 	async (c) => {
 		const { id } = c.req.valid("param");
 		const body = c.req.valid("json");
-		if (body.ownedImage && !("id" in body.ownedImage))
+		if (body.ownedImage && !("id" in body.ownedImage)) {
 			permissionCheck(c, Permissions.MediaCreate);
+		}
 		const context = createServiceContext(c);
 
 		const updateMedia = await handleServiceResult(

@@ -69,8 +69,9 @@ const DetailsList: Component<DetailsListProps> = (props) => {
 	const columns = () => props.layout === "columns";
 	const compact = () => props.padding === "sm";
 	const rowLayout = () => {
-		if (!columns())
+		if (!columns()) {
 			return "@min-[14rem]/details:grid-cols-[fit-content(45%)_minmax(0,1fr)] @min-[14rem]/details:items-center";
+		}
 		return compact()
 			? "@min-[14rem]/details:grid-cols-[clamp(5.75rem,34%,16rem)_minmax(0,1fr)]"
 			: "@min-[22rem]/details:grid-cols-[clamp(6rem,32%,16rem)_minmax(0,1fr)] @md/details:gap-x-5";

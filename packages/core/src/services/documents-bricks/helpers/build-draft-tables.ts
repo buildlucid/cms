@@ -49,6 +49,7 @@ const buildDraftTables = (params: {
 		if (!tableRows) continue;
 
 		for (const row of table.data) {
+			// oxlint-disable-next-line typescript/consistent-type-assertions -- the table data rows are partial until written
 			tableRows.push({
 				...row,
 				id: row.brick_id_ref ?? row.parent_id_ref ?? ++relationRowId,

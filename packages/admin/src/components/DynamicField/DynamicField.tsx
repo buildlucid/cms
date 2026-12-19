@@ -143,10 +143,10 @@ export const DynamicField: Component<DynamicFieldProps> = (props) => {
 	const fieldErrors = createMemo(() => {
 		//* repeaters dont incldue a localeCode
 		//* if the field or collection doesnt support localization
+		const config = fieldConfig();
 		if (
-			props.fieldConfig.type === "repeater" ||
-			// @ts-expect-error
-			fieldConfig()?.localized !== true ||
+			config.type === "repeater" ||
+			!("localized" in config && config.localized === true) ||
 			brickStore.get.collectionLocalized !== true
 		) {
 			return props.fieldErrors.filter((f) => f.key === props.fieldConfig.key);
@@ -162,8 +162,8 @@ export const DynamicField: Component<DynamicFieldProps> = (props) => {
 	const isLocalized = createMemo(() => {
 		return (
 			hasMultipleLocales() &&
-			// @ts-expect-error
-			props.fieldConfig?.localized &&
+			"localized" in props.fieldConfig &&
+			props.fieldConfig.localized === true &&
 			brickStore.get.collectionLocalized
 		);
 	});

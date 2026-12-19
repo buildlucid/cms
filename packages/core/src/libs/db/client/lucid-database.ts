@@ -77,8 +77,9 @@ export default class LucidDatabase {
 
 	/** Decodes one row using only codecs registered for the specified table. */
 	decodeTableRow<Row>(tableName: string, row: Row): Row {
-		if (row === null || typeof row !== "object" || Array.isArray(row))
+		if (row === null || typeof row !== "object" || Array.isArray(row)) {
 			return row;
+		}
 		const table = this.tables.resolve(tableName);
 		if (!table) return row;
 		const decoded = { ...(row as Record<string, unknown>) };

@@ -59,6 +59,7 @@ const executeBatch = async <Item, Output>(
 					);
 				}
 				size = Math.max(1, Math.floor((length * limit) / count));
+				// oxlint-disable-next-line typescript/only-throw-error -- a private signal caught by the batch loop
 				throw resize;
 			},
 			async transformResult({ result }) {

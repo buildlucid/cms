@@ -32,12 +32,14 @@ describe("builder ownership", () => {
 			defaultMessage: "Title",
 		});
 		expect(snapshot).not.toHaveProperty("validate");
-		if (snapshot?.config.type !== "text" || !snapshot.config.ui)
+		if (snapshot?.config.type !== "text" || !snapshot.config.ui) {
 			throw new Error("Expected text UI options");
+		}
 		snapshot.config.ui.width = 12;
 		const treeField = builder.fieldTree[0];
-		if (treeField?.type !== "text" || !treeField.ui)
+		if (treeField?.type !== "text" || !treeField.ui) {
 			throw new Error("Expected text UI options");
+		}
 		treeField.ui.width = 12;
 		expect(builder.fields.get("title")?.config.ui).toMatchObject({ width: 6 });
 		expect(builder.fieldTree[0]?.ui).toMatchObject({ width: 6 });
@@ -90,8 +92,9 @@ describe("builder ownership", () => {
 			"review",
 		]);
 		const data = clone.getData;
-		if (data.details.labels.singular.type !== "lucid.copy")
+		if (data.details.labels.singular.type !== "lucid.copy") {
 			throw new Error("Expected copy descriptor");
+		}
 		data.details.labels.singular.defaultMessage = "Changed snapshot";
 		expect(clone.getData.details.labels.singular).toMatchObject({
 			defaultMessage: "Hero",

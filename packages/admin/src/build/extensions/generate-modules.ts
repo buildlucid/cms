@@ -119,8 +119,9 @@ export const generateAssets = async (
 				);
 			} else {
 				const id = await resolve(reference, kind);
-				if (kind === "stylesheets") stylesheets.push(id);
-				else {
+				if (kind === "stylesheets") {
+					stylesheets.push(id);
+				} else {
 					imports.push(`import ${JSON.stringify(id)};`);
 				}
 			}

@@ -127,8 +127,9 @@ const refreshFile: ServiceFn<
 				where: [{ key: "id", operator: "=", value: media.parent_media_id }],
 			});
 			if (parent.error) return parent;
-			if (parent.data?.parent_media_id != null)
+			if (parent.data?.parent_media_id != null) {
 				ids.push(parent.data.parent_media_id);
+			}
 		}
 	}
 	const changed = await notifyChange(context, {

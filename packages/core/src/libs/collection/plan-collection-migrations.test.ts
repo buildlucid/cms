@@ -28,7 +28,7 @@ describe("planCollectionMigrations", async () => {
 			fields: [field.text("title")],
 		});
 
-		// @ts-expect-error
+		// @ts-expect-error -- partial context is enough for this test
 		const context = {
 			db: createLucidDatabase({
 				client: connection.client,

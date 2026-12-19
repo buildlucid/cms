@@ -169,8 +169,9 @@ const MediaAltGenerationModalContent: Component<{
 			props.isLoading ||
 			props.isApplying ||
 			props.selectedLocales.length === 0
-		)
+		) {
 			return;
+		}
 
 		const trimmedInstructions = instructions().trim();
 		void props.callbacks.onGenerate({
@@ -477,8 +478,9 @@ const MediaAltGenerationModal: Component = () => {
 	function draftOutput(
 		output: Map<string | null, string>,
 	): AiGeneratedContent<string> {
-		if (output.has(null))
+		if (output.has(null)) {
 			return { kind: "value", value: output.get(null) ?? "" };
+		}
 		return { kind: "translations", translations: Object.fromEntries(output) };
 	}
 	function buildCurrentAltDraft(target: MediaAltGenerationTarget) {
@@ -491,8 +493,9 @@ const MediaAltGenerationModal: Component = () => {
 		const locales = target.locales().length
 			? target.locales().map((locale) => locale.code)
 			: [null];
-		for (const locale of locales)
+		for (const locale of locales) {
 			if (!output.has(locale)) output.set(locale, "");
+		}
 		return output;
 	}
 	function buildGeneratedAlt(
@@ -503,8 +506,9 @@ const MediaAltGenerationModal: Component = () => {
 		const rows = new Map(
 			(target.media().alt ?? []).map((row) => [row.localeCode, row.value]),
 		);
-		for (const locale of targetLocaleCodes)
+		for (const locale of targetLocaleCodes) {
 			rows.set(locale, output.get(locale) ?? null);
+		}
 		return [...rows].map(([localeCode, value]) => ({ localeCode, value }));
 	}
 

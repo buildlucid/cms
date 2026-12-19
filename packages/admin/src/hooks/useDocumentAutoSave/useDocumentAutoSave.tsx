@@ -46,8 +46,9 @@ export function useDocumentAutoSave(props: {
 	//* can have changed, or the editor switched to another version, since then.
 	const status = createMemo(() => {
 		const document = props.document();
-		if (!document || !props.hasDraftSyncPermission() || props.isSaving())
+		if (!document || !props.hasDraftSyncPermission() || props.isSaving()) {
 			return;
+		}
 		const current = (
 			request:
 				| { collectionKey: string; documentId: number; versionId: number }
@@ -72,16 +73,18 @@ export function useDocumentAutoSave(props: {
 					? "invalid"
 					: "checkFailed";
 			}
-			if (check.status === "success" && !props.autoSaveActive())
+			if (check.status === "success" && !props.autoSaveActive()) {
 				return "validated";
+			}
 		}
 		if (dirty) {
 			if (
 				props.autoSaveActive() &&
 				current(save.variables) &&
 				save.status === "error"
-			)
+			) {
 				return "failed";
+			}
 			return "unsaved";
 		}
 		if (!props.autoSaveActive()) return;

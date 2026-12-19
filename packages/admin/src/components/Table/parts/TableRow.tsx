@@ -30,8 +30,9 @@ const isRowClick = (event: MouseEvent) => {
 		target.closest(
 			"a, button, input, select, textarea, [role=button], [contenteditable=true]",
 		)
-	)
+	) {
 		return false;
+	}
 	//* Selecting text to copy it should not open the record.
 	const selection = window.getSelection();
 	return (
@@ -101,9 +102,11 @@ const TableRow: Component<TableRowProps> = (props) => {
 			event.ctrlKey ||
 			event.shiftKey ||
 			(!props.href && rowAction()?.target === "_blank")
-		)
+		) {
 			window.open(link, "_blank", "noopener,noreferrer");
-		else navigate(link);
+		} else {
+			navigate(link);
+		}
 		props.onOpen?.();
 	};
 	const onClickHandler = (event: MouseEvent) => {

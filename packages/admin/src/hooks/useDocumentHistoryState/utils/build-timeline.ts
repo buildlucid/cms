@@ -93,8 +93,9 @@ export const buildTimeline = (props: {
 
 			if (version === null) {
 				if (latestItem) {
-					if (!latestItem.environmentVersions)
+					if (!latestItem.environmentVersions) {
 						latestItem.environmentVersions = [];
+					}
 					latestItem.environmentVersions.push({
 						type: "environment",
 						id: -1 * (1000 + unpublishedEnvCounter++),
@@ -150,8 +151,9 @@ export const buildTimeline = (props: {
 	}
 
 	for (const item of allItems) {
-		if (!item.environmentVersions || item.environmentVersions.length === 0)
+		if (!item.environmentVersions || item.environmentVersions.length === 0) {
 			continue;
+		}
 
 		const decorated = item.environmentVersions.map((v, idx) => ({ v, idx }));
 		decorated.sort((a, b) => {

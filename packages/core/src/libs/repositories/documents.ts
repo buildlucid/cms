@@ -122,7 +122,7 @@ export default class DocumentsRepository extends DynamicRepository<LucidDocument
 		return this.validateResponse(exec, {
 			...props.validation,
 			mode: "single",
-			select: props.returning as string[],
+			select: props.returning,
 			selectAll: props.returnAll,
 			schema: this.mergeSchema(dynamicConfig.schema),
 		});
@@ -179,7 +179,7 @@ export default class DocumentsRepository extends DynamicRepository<LucidDocument
 		return this.validateResponse(exec, {
 			...props.validation,
 			mode: "multiple",
-			select: props.returning as string[],
+			select: props.returning,
 			selectAll: props.returnAll,
 			schema: this.mergeSchema(dynamicConfig.schema),
 		});
@@ -218,7 +218,7 @@ export default class DocumentsRepository extends DynamicRepository<LucidDocument
 						.jsonArrayFrom(
 							eb
 								.selectFrom(props.tables.versions)
-								// @ts-expect-error
+								// @ts-expect-error -- Kysely can't type dynamic columns
 								.select([
 									`${props.tables.versions}.id`,
 									`${props.tables.versions}.type`,
@@ -231,18 +231,18 @@ export default class DocumentsRepository extends DynamicRepository<LucidDocument
 									`${props.tables.versions}.updated_by`,
 								])
 								.whereRef(
-									// @ts-expect-error
+									// @ts-expect-error -- Kysely can't type a dynamic table name
 									`${props.tables.versions}.document_id`,
 									"=",
 									`${dynamicConfig.tableName}.id`,
 								)
 								.where((eb) =>
-									// @ts-expect-error
+									// @ts-expect-error -- Kysely can't type a dynamic table name
 									eb(`${props.tables.versions}.type`, "!=", "revision"),
 								)
 								.where((eb) =>
 									eb(
-										// @ts-expect-error
+										// @ts-expect-error -- Kysely can't type a dynamic table name
 										`${props.tables.versions}.type`,
 										"not in",
 										[
@@ -261,15 +261,15 @@ export default class DocumentsRepository extends DynamicRepository<LucidDocument
 					.leftJoin(props.tables.versions, (join) =>
 						join
 							.onRef(
-								// @ts-expect-error
+								// @ts-expect-error -- Kysely can't type a dynamic table name
 								`${props.tables.versions}.document_id`,
 								"=",
 								`${dynamicConfig.tableName}.id`,
 							)
-							// @ts-expect-error
+							// @ts-expect-error -- Kysely can't type a dynamic table name
 							.on(`${props.tables.versions}.type`, "=", props.version),
 					)
-					// @ts-expect-error
+					// @ts-expect-error -- Kysely can't type dynamic columns
 					.select([
 						`${props.tables.versions}.id as version_id`,
 						`${props.tables.versions}.type as version_type`,
@@ -286,7 +286,7 @@ export default class DocumentsRepository extends DynamicRepository<LucidDocument
 					.leftJoin(props.tables.versions, (join) =>
 						join
 							.onRef(
-								// @ts-expect-error
+								// @ts-expect-error -- Kysely can't type a dynamic table name
 								`${props.tables.versions}.document_id`,
 								"=",
 								`${dynamicConfig.tableName}.id`,
@@ -297,7 +297,7 @@ export default class DocumentsRepository extends DynamicRepository<LucidDocument
 								props.versionId as number,
 							),
 					)
-					// @ts-expect-error
+					// @ts-expect-error -- Kysely can't type dynamic columns
 					.select([
 						`${props.tables.versions}.id as version_id`,
 						`${props.tables.versions}.type as version_type`,
@@ -363,7 +363,7 @@ export default class DocumentsRepository extends DynamicRepository<LucidDocument
 				.selectFrom(dynamicConfig.tableName)
 				.leftJoin(
 					props.tables.versions,
-					// @ts-expect-error
+					// @ts-expect-error -- Kysely can't type a dynamic table name
 					`${props.tables.versions}.document_id`,
 					`${dynamicConfig.tableName}.id`,
 				)
@@ -385,7 +385,7 @@ export default class DocumentsRepository extends DynamicRepository<LucidDocument
 							.jsonArrayFrom(
 								eb
 									.selectFrom(props.tables.versions)
-									// @ts-expect-error
+									// @ts-expect-error -- Kysely can't type dynamic columns
 									.select(() => [
 										`${props.tables.versions}.id`,
 										`${props.tables.versions}.type`,
@@ -398,18 +398,18 @@ export default class DocumentsRepository extends DynamicRepository<LucidDocument
 										`${props.tables.versions}.updated_by`,
 									])
 									.whereRef(
-										// @ts-expect-error
+										// @ts-expect-error -- Kysely can't type a dynamic table name
 										`${props.tables.versions}.document_id`,
 										"=",
 										`${dynamicConfig.tableName}.id`,
 									)
 									.where((eb) =>
-										// @ts-expect-error
+										// @ts-expect-error -- Kysely can't type a dynamic table name
 										eb(`${props.tables.versions}.type`, "!=", "revision"),
 									)
 									.where((eb) =>
 										eb(
-											// @ts-expect-error
+											// @ts-expect-error -- Kysely can't type a dynamic table name
 											`${props.tables.versions}.type`,
 											"not in",
 											[
@@ -434,7 +434,7 @@ export default class DocumentsRepository extends DynamicRepository<LucidDocument
 								.where(
 									`${props.tables.versions}.document_id`,
 									"=",
-									// @ts-expect-error
+									// @ts-expect-error -- Kysely can't type a dynamic table name
 									sql.ref(`${dynamicConfig.tableName}.id`),
 								)
 								.where(`${props.tables.versions}.type`, "=", props.version)
@@ -465,7 +465,7 @@ export default class DocumentsRepository extends DynamicRepository<LucidDocument
 									.where(
 										`${props.tables.versions}.document_id`,
 										"=",
-										// @ts-expect-error
+										// @ts-expect-error -- Kysely can't type a dynamic table name
 										sql.ref(`${dynamicConfig.tableName}.id`),
 									)
 									.where(`${props.tables.versions}.type`, "=", props.version)
@@ -483,7 +483,7 @@ export default class DocumentsRepository extends DynamicRepository<LucidDocument
 							.as(schema.name),
 					),
 				])
-				// @ts-expect-error
+				// @ts-expect-error -- Kysely can't type dynamic columns
 				.select([
 					`${props.tables.versions}.id as version_id`,
 					`${props.tables.versions}.type as version_type`,
@@ -545,7 +545,7 @@ export default class DocumentsRepository extends DynamicRepository<LucidDocument
 								.as("workflow_assignees"),
 						]),
 				)
-				// @ts-expect-error
+				// @ts-expect-error -- Kysely can't type a dynamic table name
 				.where(`${props.tables.versions}.type`, "=", props.version)
 				.where((eb) =>
 					props.pending
@@ -568,7 +568,7 @@ export default class DocumentsRepository extends DynamicRepository<LucidDocument
 				.selectFrom(dynamicConfig.tableName)
 				.leftJoin(
 					props.tables.versions,
-					// @ts-expect-error
+					// @ts-expect-error -- Kysely can't type a dynamic table name
 					`${props.tables.versions}.document_id`,
 					`${dynamicConfig.tableName}.id`,
 				)
@@ -599,7 +599,7 @@ export default class DocumentsRepository extends DynamicRepository<LucidDocument
 								);
 					}),
 				)
-				// @ts-expect-error
+				// @ts-expect-error -- Kysely can't type a dynamic table name
 				.where(`${props.tables.versions}.type`, "=", props.version)
 				.where((eb) =>
 					props.pending
@@ -799,7 +799,7 @@ export default class DocumentsRepository extends DynamicRepository<LucidDocument
 				.selectFrom(dynamicConfig.tableName)
 				.leftJoin(
 					props.tables.versions,
-					// @ts-expect-error
+					// @ts-expect-error -- Kysely can't type a dynamic table name
 					`${props.tables.versions}.document_id`,
 					`${dynamicConfig.tableName}.id`,
 				)
@@ -821,7 +821,7 @@ export default class DocumentsRepository extends DynamicRepository<LucidDocument
 							.jsonArrayFrom(
 								eb
 									.selectFrom(props.tables.versions)
-									// @ts-expect-error
+									// @ts-expect-error -- Kysely can't type dynamic columns
 									.select(() => [
 										`${props.tables.versions}.id`,
 										`${props.tables.versions}.type`,
@@ -834,18 +834,18 @@ export default class DocumentsRepository extends DynamicRepository<LucidDocument
 										`${props.tables.versions}.updated_by`,
 									])
 									.whereRef(
-										// @ts-expect-error
+										// @ts-expect-error -- Kysely can't type a dynamic table name
 										`${props.tables.versions}.document_id`,
 										"=",
 										`${dynamicConfig.tableName}.id`,
 									)
 									.where((eb) =>
-										// @ts-expect-error
+										// @ts-expect-error -- Kysely can't type a dynamic table name
 										eb(`${props.tables.versions}.type`, "!=", "revision"),
 									)
 									.where((eb) =>
 										eb(
-											// @ts-expect-error
+											// @ts-expect-error -- Kysely can't type a dynamic table name
 											`${props.tables.versions}.type`,
 											"not in",
 											[
@@ -859,13 +859,13 @@ export default class DocumentsRepository extends DynamicRepository<LucidDocument
 							)
 							.as("versions"),
 				])
-				// @ts-expect-error
+				// @ts-expect-error -- Kysely can't type dynamic columns
 				.select([
 					`${props.tables.versions}.id as version_id`,
 					`${props.tables.versions}.type as version_type`,
 					`${props.tables.versions}.content_id as version_content_id`,
 				])
-				// @ts-expect-error
+				// @ts-expect-error -- Kysely can't type a dynamic table name
 				.where(`${props.tables.versions}.type`, "=", props.version)
 				.$if(props.pending === false, (qb) =>
 					qb.where(`${dynamicConfig.tableName}.create_request_id`, "is", null),

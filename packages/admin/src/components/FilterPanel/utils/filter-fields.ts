@@ -13,8 +13,9 @@ export const formatFilterLabel = (
 			if (isAcronym) return word;
 
 			const lower = word.toLocaleLowerCase();
-			if (position === "inline" || index > 0 || lower.length === 0)
+			if (position === "inline" || index > 0 || lower.length === 0) {
 				return lower;
+			}
 			return `${lower[0]?.toLocaleUpperCase() ?? ""}${lower.slice(1)}`;
 		})
 		.join(" ");

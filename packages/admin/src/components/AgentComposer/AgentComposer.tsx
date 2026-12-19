@@ -323,8 +323,9 @@ const AgentComposer: Component<AgentComposerProps> = (props) => {
 		if (props.autofocus && window.matchMedia("(pointer: fine)").matches) {
 			const frame = requestAnimationFrame(() => {
 				//* Respect a control already in use, such as the Home view tabs.
-				if (document.activeElement === document.body)
+				if (document.activeElement === document.body) {
 					instance.commands.focus("end");
+				}
 			});
 			return () => cancelAnimationFrame(frame);
 		}

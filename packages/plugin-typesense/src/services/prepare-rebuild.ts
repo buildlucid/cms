@@ -18,14 +18,16 @@ const prepareRebuild: ServiceFn<
 	],
 	undefined
 > = async (context, data) => {
-	if (data.state.rebuild_prepared === data.state.rebuild_id)
+	if (data.state.rebuild_prepared === data.state.rebuild_id) {
 		return { error: undefined, data: undefined };
+	}
 	const { client } = data.options;
 	try {
 		await client.collections(data.state.building_collection).retrieve();
 	} catch (error) {
-		if (!(error instanceof Errors.ObjectNotFound))
+		if (!(error instanceof Errors.ObjectNotFound)) {
 			return { error: providerError(error), data: undefined };
+		}
 		try {
 			await client.collections().create({
 				...data.index.schema,

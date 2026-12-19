@@ -8,8 +8,9 @@ export const previewMedia = (media: Media | ProfilePicture) => {
 		"darkVariant" in media &&
 		media.darkVariant?.status === "ready" &&
 		themeStore.resolved() === "dark"
-	)
+	) {
 		return media.darkVariant;
+	}
 	return media;
 };
 

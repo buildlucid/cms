@@ -8,8 +8,9 @@ const checkEditToken: ServiceFn<
 	[{ collectionKey: string; id: number; ifUnchanged?: DocumentEditToken }],
 	undefined
 > = async (context, input) => {
-	if (input.ifUnchanged === undefined)
+	if (input.ifUnchanged === undefined) {
 		return { error: undefined, data: undefined };
+	}
 
 	const content = await readDocumentContent(context, {
 		...input,

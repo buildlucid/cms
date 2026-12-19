@@ -97,7 +97,7 @@ describe("normalizeEmailAttachments", () => {
 				url: "https://example.com/file.pdf",
 				filename: "file.pdf",
 				disposition: "inline",
-			} as never,
+			},
 		]);
 
 		expect(res.error?.type).toBe("validation");
@@ -111,7 +111,7 @@ describe("normalizeEmailAttachments", () => {
 				filename: "file.pdf",
 				disposition: "attachment",
 				contentId: "file-id",
-			} as never,
+			},
 		]);
 
 		expect(res.error?.type).toBe("validation");

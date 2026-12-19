@@ -61,7 +61,9 @@ type CopyHelper = DefineCopy & {
  * Parses a prefixed translation key into the scope used by the translation
  * store and the unprefixed key stored in translation files.
  */
-export const parseCopyKey = (key: string) => {
+export const parseCopyKey = (
+	key: string,
+): { scope: TranslationScope; key: string } => {
 	const separatorIndex = key.indexOf(":");
 	const scope = key.slice(0, separatorIndex);
 	const translationKey = key.slice(separatorIndex + 1);
@@ -77,7 +79,7 @@ export const parseCopyKey = (key: string) => {
 	}
 
 	return {
-		scope: scope as TranslationScope,
+		scope,
 		key: translationKey,
 	};
 };

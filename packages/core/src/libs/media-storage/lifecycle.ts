@@ -31,7 +31,7 @@ export const getInitializedMediaStorageAdapters = async (
 		}
 	} catch (error) {
 		await Promise.allSettled(
-			initialized.map((adapter) => adapter.lifecycle?.destroy?.(context)),
+			initialized.map(async (adapter) => adapter.lifecycle?.destroy?.(context)),
 		);
 		throw error;
 	}
@@ -56,6 +56,6 @@ export const destroyMediaStorageAdapters = async (
 		runtimeContext: options.runtimeContext,
 	});
 	await Promise.all(
-		adapters.map((adapter) => adapter.lifecycle?.destroy?.(context)),
+		adapters.map(async (adapter) => adapter.lifecycle?.destroy?.(context)),
 	);
 };

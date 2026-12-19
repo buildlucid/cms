@@ -87,11 +87,12 @@ const pluginOptions = (options: PluginOptions): ResolvedOptions => {
 	if (
 		!Number.isInteger(reconcileIntervalSeconds) ||
 		reconcileIntervalSeconds < 60
-	)
+	) {
 		throw new LucidError({
 			scope: PLUGIN_KEY,
 			message: translations["plugin.typesense.config.reconcile.interval"],
 		});
+	}
 	const keys = new Set<string>();
 	const aliases = new Set<string>();
 	for (const index of options.indexes) {
@@ -109,11 +110,12 @@ const pluginOptions = (options: PluginOptions): ResolvedOptions => {
 		}
 		keys.add(index.key);
 		aliases.add(index.alias);
-		if (index.sources.length === 0)
+		if (index.sources.length === 0) {
 			throw new LucidError({
 				scope: PLUGIN_KEY,
 				message: translations["plugin.typesense.config.sources.empty"],
 			});
+		}
 		if (index.schema.fields.some((field) => field.name.startsWith("_lucid_"))) {
 			throw new LucidError({
 				scope: PLUGIN_KEY,
@@ -122,25 +124,28 @@ const pluginOptions = (options: PluginOptions): ResolvedOptions => {
 		}
 		const sourceKeys = new Set<string>();
 		for (const source of index.sources) {
-			if (!source.key || sourceKeys.has(source.key))
+			if (!source.key || sourceKeys.has(source.key)) {
 				throw new LucidError({
 					scope: PLUGIN_KEY,
 					message: translations["plugin.typesense.config.source.key"],
 				});
+			}
 			sourceKeys.add(source.key);
-			if (source.locales?.length === 0)
+			if (source.locales?.length === 0) {
 				throw new LucidError({
 					scope: PLUGIN_KEY,
 					message: translations["plugin.typesense.config.locales.empty"],
 				});
+			}
 			if (
 				source.locales &&
 				new Set(source.locales).size !== source.locales.length
-			)
+			) {
 				throw new LucidError({
 					scope: PLUGIN_KEY,
 					message: translations["plugin.typesense.config.locales.duplicate"],
 				});
+			}
 		}
 	}
 	return {

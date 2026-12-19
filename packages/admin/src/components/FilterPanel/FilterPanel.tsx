@@ -159,8 +159,9 @@ const FilterPanel: Component<FilterPanelProps> = (props) => {
 		const result: OrFilterCondition[] = [];
 		for (const [key, state] of props.queryState.filterStates()) {
 			if (!fieldsByKey().has(key)) continue;
-			if (state.operator === undefined && isFilterValueEmpty(state.value))
+			if (state.operator === undefined && isFilterValueEmpty(state.value)) {
 				continue;
+			}
 			result.push({
 				key,
 				value: state.value,
@@ -459,8 +460,9 @@ const FilterPanel: Component<FilterPanelProps> = (props) => {
 					return;
 				}
 				if (groupRemoved && gi > groupIndex) nextGi -= 1;
-				if (!groupRemoved && gi === groupIndex && ci > conditionIndex)
+				if (!groupRemoved && gi === groupIndex && ci > conditionIndex) {
 					nextCi -= 1;
+				}
 				if (nextGi !== gi || nextCi !== ci) {
 					identityMap.set(`or:${gi}:${ci}`, `or:${nextGi}:${nextCi}`);
 				}

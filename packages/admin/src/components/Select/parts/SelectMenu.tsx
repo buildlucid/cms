@@ -33,8 +33,9 @@ const SelectMenu: Component<{
 					event.key !== "Tab" &&
 					event.key !== "ArrowUp" &&
 					event.key !== "ArrowDown"
-				)
+				) {
 					return;
+				}
 				const input = search();
 				if (!input) return;
 				const inOptions =

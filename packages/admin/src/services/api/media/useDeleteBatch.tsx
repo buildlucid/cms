@@ -33,12 +33,14 @@ const useDeleteBatch = (props: UseDeleteBatchProps) => {
 		getSuccessToast: (_, { body }) => {
 			const folders = body.folderIds.length;
 			const files = body.mediaIds.length;
-			if (!folders)
+			if (!folders) {
 				return { title: T()("toasts.media.deleted.title", { count: files }) };
-			if (!files)
+			}
+			if (!files) {
 				return {
 					title: T()("toasts.media.folders.deleted.title", { count: folders }),
 				};
+			}
 			return { title: T()("toasts.media.batch.deleted.title") };
 		},
 		invalidates: [

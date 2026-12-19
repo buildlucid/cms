@@ -24,7 +24,7 @@ describe("coalesceRenders", () => {
 		await expect(second).resolves.toBe(page);
 		await expect(other).resolves.toBe(page);
 
-		coalesceRenders("home", render);
+		void coalesceRenders("home", render);
 		expect(render).toHaveBeenCalledTimes(3);
 	});
 
@@ -58,7 +58,7 @@ describe("coalesceRenders", () => {
 			await failed;
 			expect(signals[0]?.aborted).toBe(true);
 
-			coalesceRenders("slow", render);
+			void coalesceRenders("slow", render);
 			expect(render).toHaveBeenCalledTimes(2);
 		} finally {
 			vi.useRealTimers();
@@ -70,10 +70,10 @@ describe("coalesceRenders", () => {
 		try {
 			const render = vi.fn(() => new Promise<typeof page>(() => {}));
 
-			coalesceRenders("stranded", render);
+			void coalesceRenders("stranded", render);
 			// The clock moves on but its timer never runs, as when Workers stop the request that started it.
 			vi.setSystemTime(Date.now() + STORED_RENDER_TIMEOUT_MS);
-			coalesceRenders("stranded", render);
+			void coalesceRenders("stranded", render);
 
 			expect(render).toHaveBeenCalledTimes(2);
 		} finally {

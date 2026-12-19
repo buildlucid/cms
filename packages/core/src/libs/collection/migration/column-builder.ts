@@ -107,7 +107,7 @@ export const modifyColumn = <
 
 	//* change default if needed
 	if (operation.changes.default !== undefined) {
-		// @ts-expect-error
+		// @ts-expect-error -- Kysely can't type the dynamic column default
 		alteredQuery = alteredQuery.alterColumn(operation.column.name, (col) => {
 			if (
 				operation.changes.default?.to === undefined ||

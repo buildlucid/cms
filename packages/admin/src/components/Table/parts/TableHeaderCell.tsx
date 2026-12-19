@@ -105,11 +105,12 @@ const TableHeaderCell: Component<TableHeaderCellProps> = (props) => {
 								},
 							)}
 							onClick={() => {
-								if (props.column)
+								if (props.column) {
 									props.queryState?.setSort(
 										props.column,
 										nextSortDirection(sort()),
 									);
+								}
 							}}
 						>
 							<span class="flex items-center gap-2">{label()}</span>

@@ -116,10 +116,12 @@ const RichTextVariableSelectDrawer: Component<{
 		return options;
 	});
 	const stepDescription = createMemo(() => {
-		if (step() === "field")
+		if (step() === "field") {
 			return T()("editor.rich.text.variable.select.field");
-		if (sourceOptions().length > 1)
+		}
+		if (sourceOptions().length > 1) {
 			return T()("editor.rich.text.variable.select.description");
+		}
 		return source() === "user"
 			? T()("editor.rich.text.variable.select.user")
 			: T()("editor.rich.text.variable.select.document");

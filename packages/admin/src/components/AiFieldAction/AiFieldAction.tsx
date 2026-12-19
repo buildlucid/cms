@@ -75,8 +75,9 @@ const AiFieldAction: Component<{
 								event.key !== "Enter" ||
 								!(event.metaKey || event.ctrlKey) ||
 								event.isComposing
-							)
+							) {
 								return;
+							}
 							event.preventDefault();
 							event.stopPropagation();
 							focused = event.currentTarget;
@@ -86,12 +87,13 @@ const AiFieldAction: Component<{
 							focused = event.detail === 0 ? event.currentTarget : undefined;
 							event.preventDefault();
 							event.stopPropagation();
-							if (!props.loading)
+							if (!props.loading) {
 								props.onGenerate(
 									event.metaKey ||
 										event.ctrlKey ||
 										props.quickActionActive === true,
 								);
+							}
 						}}
 					>
 						<span

@@ -65,8 +65,9 @@ const DocumentDynamicCell: Component<{
 	});
 	const referenceIds = createMemo(() => {
 		const value = fieldValue();
-		if (Array.isArray(value))
+		if (Array.isArray(value)) {
 			return value.filter((id): id is number => typeof id === "number");
+		}
 		return typeof value === "number" ? [value] : [];
 	});
 	const users = createMemo(() =>

@@ -125,7 +125,7 @@ const executeTransformHooks = async <
 			continue;
 		}
 
-		finishDraft(draft);
+		void finishDraft(draft);
 		currentData = result.data as TransformHookData<S, E>;
 	}
 

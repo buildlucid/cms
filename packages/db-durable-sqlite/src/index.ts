@@ -43,7 +43,7 @@ export class DurableSqliteAdapter extends DatabaseAdapter {
 		maxQueryParameters: MAX_QUERY_PARAMETERS,
 		maxIdentifierBytes: null,
 	};
-	readonly package = {
+	override readonly package = {
 		name: packageJson.name,
 		version: packageJson.version,
 	};

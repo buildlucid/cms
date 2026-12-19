@@ -278,16 +278,18 @@ export default function Integrations(props: {
 			const headers = new Headers({ Accept: "application/json" });
 			if (auth() === "oauth") {
 				const current = tokens();
-				if (!current)
+				if (!current) {
 					throw new Error(
 						"Complete the OAuth flow or switch to an integration key.",
 					);
+				}
 				headers.set("Authorization", `Bearer ${current.access_token}`);
 			} else {
-				if (!apiKey().trim())
+				if (!apiKey().trim()) {
 					throw new Error(
 						"Paste an integration key before sending the request.",
 					);
+				}
 				headers.set("Authorization", `ApiKey ${apiKey().trim()}`);
 			}
 

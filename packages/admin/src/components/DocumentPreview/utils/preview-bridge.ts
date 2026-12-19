@@ -375,8 +375,9 @@ export const createPreviewBridge = (options?: {
 			//* each page starts without edit mode
 			if (editing) postToRuntime({ type: "editMode", editing });
 			if (dragged) postToRuntime({ type: "dragged", ...dragged });
-			if (highlighted)
+			if (highlighted) {
 				postToRuntime({ type: "highlight", target: highlighted });
+			}
 			highlighted = null;
 			//* pages that loaded before the latest revision are brought up to date
 			if (

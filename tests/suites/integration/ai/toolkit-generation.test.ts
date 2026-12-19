@@ -47,7 +47,7 @@ const generate = async (
 			`harness_generate answered ${called.status}: ${JSON.stringify(called.body)}`,
 		);
 	}
-	return generated as Generated;
+	return generated;
 };
 
 /** Lists usage records for a session. */

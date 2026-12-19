@@ -50,7 +50,7 @@ class SelectCustomField extends CustomField<"select"> {
 			ai: this.props?.ai,
 		} satisfies FieldConfig<"select">;
 	}
-	get errors() {
+	override get errors() {
 		return deepMerge(super.errors, {
 			required: {
 				message: copy("server:core.fields.select.validation.required"),

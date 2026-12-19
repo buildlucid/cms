@@ -33,8 +33,8 @@ const defaultValuesEqual = (
 		!Array.isArray(newDefault) &&
 		!Array.isArray(existingDefault)
 	) {
-		const newKeys = Object.keys(newDefault as object).sort();
-		const existingKeys = Object.keys(existingDefault as object).sort();
+		const newKeys = Object.keys(newDefault).sort();
+		const existingKeys = Object.keys(existingDefault).sort();
 
 		if (newKeys.length !== existingKeys.length) return false;
 		if (!newKeys.every((key, i) => key === existingKeys[i])) return false;

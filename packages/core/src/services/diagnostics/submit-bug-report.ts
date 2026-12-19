@@ -49,8 +49,9 @@ const submitBugReport: ServiceFn<
 		accessToken: token.data.accessToken,
 		report: { ...data, message, lucidVersion: packageJson.version },
 	});
-	if (result.error)
+	if (result.error) {
 		await handleRemoteError(context, result.error, token.data.grantEncrypted);
+	}
 
 	return result;
 };

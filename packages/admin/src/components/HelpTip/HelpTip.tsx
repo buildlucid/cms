@@ -27,14 +27,16 @@ const HelpTip: Component<HelpTipProps> = (props) => {
 	// Memos
 	const field = () => !props.variant || props.variant === "field";
 	const triggerClass = () => {
-		if (props.variant === "icon")
+		if (props.variant === "icon") {
 			return getButtonClasses({
 				variant: "ghost",
 				size: "xs",
 				shape: "square",
 			});
-		if (props.variant === "pill")
+		}
+		if (props.variant === "pill") {
 			return "inline-flex min-h-7 max-w-full min-w-0 items-center gap-1.5 rounded-full border border-border bg-input px-2.5 py-0.5 text-xs text-subtitle transition-colors hover:bg-card-hover focus-ring data-expanded:bg-card-hover pointer-coarse:min-h-8";
+		}
 		return "-my-0.5 flex size-6 shrink-0 items-center justify-center rounded-md text-icon transition-colors focus-ring hover:bg-card-hover hover:text-title data-expanded:bg-card-hover data-expanded:text-title pointer-coarse:-my-1.5 pointer-coarse:size-8";
 	};
 

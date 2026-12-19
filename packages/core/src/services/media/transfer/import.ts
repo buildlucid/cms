@@ -221,8 +221,9 @@ const readFile: ServiceFn<
 			data: undefined,
 		};
 	}
-	if (props.dryRun || source?.type === "upload")
+	if (props.dryRun || source?.type === "upload") {
 		return { error: undefined, data: source ?? null };
+	}
 
 	// Keep the exported name even when the reader supplies a different one.
 	let file: MediaUploadFile;

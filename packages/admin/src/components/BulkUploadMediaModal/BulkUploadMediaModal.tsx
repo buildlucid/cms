@@ -89,10 +89,12 @@ const BulkUploadMediaModal: Component<BulkUploadMediaModalProps> = (props) => {
 		const completed = successCount();
 		const failed = errorCount();
 		if (!total) return;
-		if (failed)
+		if (failed) {
 			return T()("media.upload.bulk.summary", { total, completed, failed });
-		if (isProcessing() || completed)
+		}
+		if (isProcessing() || completed) {
 			return T()("media.upload.bulk.progress", { total, completed });
+		}
 		return T()("media.files.count", { count: total });
 	});
 	const primaryLabel = createMemo(() => {

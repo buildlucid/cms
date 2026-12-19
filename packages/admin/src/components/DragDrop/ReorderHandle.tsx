@@ -101,8 +101,9 @@ const ReorderHandle: Component<ReorderHandleProps> = (props) => {
 						class="floating-panel z-70 flex min-w-36 flex-col p-1"
 						onCloseAutoFocus={(event) => {
 							event.preventDefault();
-							if (document.activeElement === document.body)
+							if (document.activeElement === document.body) {
 								trigger?.focus({ preventScroll: true });
+							}
 						}}
 					>
 						<button

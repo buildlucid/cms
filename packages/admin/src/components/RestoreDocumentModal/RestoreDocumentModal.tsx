@@ -39,8 +39,9 @@ const RestoreDocumentModal: Component<RestoreDocumentProps> = (props) => {
 			onConfirm={() => {
 				const id = props.id();
 				if (!id) return console.error("No id provided");
-				if (!props.collection?.key)
+				if (!props.collection?.key) {
 					return console.error("No collection key provided");
+				}
 				restoreDocuments.action.mutate({
 					collectionKey: props.collection?.key,
 					body: {

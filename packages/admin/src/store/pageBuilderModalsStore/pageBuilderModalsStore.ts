@@ -35,6 +35,7 @@ function open<K extends ModalType>(
 		onCallback: (result: ModalRegistry[K]["result"]) => void;
 	},
 ): void {
+	// oxlint-disable-next-line typescript/consistent-type-assertions -- type and data are correlated through K, which AnyModalState can't express
 	const next = {
 		type,
 		data: config.data,

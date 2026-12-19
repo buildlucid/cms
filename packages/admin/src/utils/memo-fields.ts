@@ -5,6 +5,7 @@ export const memoFields = <T extends object>(
 	source: Accessor<T>,
 	own: Partial<T> = {},
 ): T => {
+	// oxlint-disable-next-line typescript/consistent-type-assertions -- own is partial, and the remaining fields are defined below
 	const fields = { ...own } as T;
 	for (const key of Object.keys(untrack(source))) {
 		if (key in own) continue;

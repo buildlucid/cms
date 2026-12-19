@@ -353,4 +353,4 @@ const startConsumer = async () => {
 	}
 };
 
-startConsumer();
+void startConsumer();

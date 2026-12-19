@@ -115,7 +115,7 @@ export const createFieldState = (options: {
 }): FieldState => {
 	const { config } = options;
 
-	//* type, config and value come from the same config, which TypeScript can't correlate across the union
+	// oxlint-disable-next-line typescript/consistent-type-assertions -- type, config and value come from one config, which TypeScript can't correlate across the union
 	return {
 		key: config.key,
 		type: config.type,

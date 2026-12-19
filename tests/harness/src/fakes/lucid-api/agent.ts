@@ -347,6 +347,8 @@ const createAgent = (state: FakeState) => {
 					settle("complete", answerFrames);
 					return;
 				}
+				case undefined:
+					break;
 			}
 
 			for (const call of calls) {

@@ -14,15 +14,17 @@ const getMediaType = (mimeType?: string | null): MediaType => {
 		mt === "application/json" ||
 		mt.startsWith("application/vnd") ||
 		mt.startsWith("text/")
-	)
+	) {
 		return "document";
+	}
 	if (
 		mt.includes("zip") ||
 		mt.includes("tar") ||
 		mt.includes("gzip") ||
 		mt.includes("diskimage")
-	)
+	) {
 		return "archive";
+	}
 	return "unknown";
 };
 

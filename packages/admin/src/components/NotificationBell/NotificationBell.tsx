@@ -127,10 +127,12 @@ const NotificationBell: Component<{
 								loading={loading()}
 								error={error()}
 								onRetry={() => {
-									if (props.summary.isLoadingError)
+									if (props.summary.isLoadingError) {
 										void props.summary.refetch();
-									if (notifications.isLoadingError)
+									}
+									if (notifications.isLoadingError) {
 										void notifications.refetch();
+									}
 								}}
 								surface="popover"
 								onArchive={(id) => {

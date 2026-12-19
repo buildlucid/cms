@@ -4,8 +4,9 @@ import type { Settings } from "@types";
 export const getStorageMeter = (
 	storage: NonNullable<Settings["media"]>["storage"] | undefined,
 ) => {
-	if (storage?.used == null || storage.total == null || storage.total <= 0)
+	if (storage?.used == null || storage.total == null || storage.total <= 0) {
 		return;
+	}
 	const { used, total } = storage;
 	const percent = Math.max(0, Math.min(100, Math.floor((used / total) * 100)));
 	return {

@@ -68,8 +68,9 @@ const RenameAgentConversationModal: Component<{
 			openedId = id;
 			openingId += 1;
 			setOriginalTitle(undefined);
-			if (id) setTitle(props.conversation()?.title ?? "");
-			else {
+			if (id) {
+				setTitle(props.conversation()?.title ?? "");
+			} else {
 				update.reset();
 				generate.reset();
 			}

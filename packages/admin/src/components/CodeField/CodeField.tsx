@@ -1,4 +1,4 @@
-import type { FieldError, FieldValue, InternalDocumentField } from "@types";
+import type { FieldError, InternalDocumentField } from "@types";
 import {
 	type Component,
 	createEffect,
@@ -74,7 +74,7 @@ export const CodeField: Component<CodeFieldProps> = (props) => {
 			key: props.state.fieldConfig.key,
 			ref: props.state.groupRef,
 			repeaterKey: props.state.repeaterKey,
-			value: value as FieldValue,
+			value,
 			contentLocale: fieldRenderState.contentLocale(),
 		});
 	};

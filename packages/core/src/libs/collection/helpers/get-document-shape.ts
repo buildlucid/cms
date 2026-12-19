@@ -79,7 +79,9 @@ export const getDocumentShape = (
 				);
 				if (contentChildren.output === "inline") {
 					for (const [key, value] of nested.children) children.set(key, value);
-				} else children.set(field.key, nested);
+				} else {
+					children.set(field.key, nested);
+				}
 				continue;
 			}
 

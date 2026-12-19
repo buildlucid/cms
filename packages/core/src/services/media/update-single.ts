@@ -518,8 +518,9 @@ const updateSingle: ServiceFn<
 			userId: data.userId,
 			agentRunId: data.agentRunId,
 		});
-		if (updated.error)
+		if (updated.error) {
 			return { error: ownedImageError(updated.error), data: undefined };
+		}
 	}
 
 	if (posterId !== undefined || darkVariantId !== undefined) {
@@ -610,8 +611,9 @@ const updateSingle: ServiceFn<
 	if (hookRes.error) return hookRes;
 
 	// The parent syncs visibility and notifies changes for every attachment once both files are saved.
-	if (data.parentId !== undefined)
+	if (data.parentId !== undefined) {
 		return { error: undefined, data: mediaUpdateRes.data.id };
+	}
 
 	const changed = await notifyChange(context, {
 		ids: [data.id],

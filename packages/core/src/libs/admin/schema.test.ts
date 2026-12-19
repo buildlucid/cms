@@ -145,10 +145,11 @@ describe("document list slots", () => {
 				column: { label: "Summary" },
 				order: -Infinity,
 			},
-		])
+		]) {
 			expect(adminConfigSchema.safeParse({ slots: [slot] }).success).toBe(
 				false,
 			);
+		}
 	});
 });
 
@@ -159,11 +160,12 @@ describe("document preview slots", () => {
 			slot: "document.previewToolbar",
 			component: "./Inspect.tsx",
 		};
-		for (const position of [undefined, { before: "edit" }, { after: "open" }])
+		for (const position of [undefined, { before: "edit" }, { after: "open" }]) {
 			expect(
 				adminConfigSchema.safeParse({ slots: [{ ...toolbarItem, position }] })
 					.success,
 			).toBe(true);
+		}
 		for (const slot of [
 			{ ...toolbarItem, position: { before: "inspect" } },
 			{ ...toolbarItem, position: { before: "edit", after: "open" } },
@@ -173,10 +175,11 @@ describe("document preview slots", () => {
 				component: "./Builder.tsx",
 				position: { before: "edit" },
 			},
-		])
+		]) {
 			expect(adminConfigSchema.safeParse({ slots: [slot] }).success).toBe(
 				false,
 			);
+		}
 	});
 });
 

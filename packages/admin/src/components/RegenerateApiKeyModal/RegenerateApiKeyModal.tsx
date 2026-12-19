@@ -21,8 +21,9 @@ const RegenerateApiKeyModal: Component<RegenerateApiKeyProps> = (props) => {
 	const regenerateApiKey = props.services.useRegenerateApiKey({
 		onSuccess: (data) => {
 			props.state.setOpen(false);
-			if (props.callbacks?.onSuccess)
+			if (props.callbacks?.onSuccess) {
 				props.callbacks.onSuccess(data.data.apiKey);
+			}
 		},
 	});
 

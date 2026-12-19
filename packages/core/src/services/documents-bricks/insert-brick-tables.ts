@@ -46,7 +46,9 @@ const insertBrickTables: ServiceFn<
 			) {
 				// try primary mapping first
 				const mappedId = idMapping[row.parent_id_ref];
-				if (mappedId) row.parent_id = mappedId;
+				if (mappedId) {
+					row.parent_id = mappedId;
+				}
 				// fall back to parent_id mapping if available
 				else if (
 					"parent_id" in row &&

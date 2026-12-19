@@ -123,12 +123,13 @@ export const prepareResources = async (
 			}
 
 			const directory = directories[kind] ?? defaultDirectories[kind];
-			if (directory !== false)
+			if (directory !== false) {
 				await addSource(
 					path.resolve(projectRoot, directory),
 					directories[kind] === undefined,
 					false,
 				);
+			}
 		}),
 	);
 

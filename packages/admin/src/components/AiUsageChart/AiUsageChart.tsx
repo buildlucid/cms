@@ -37,8 +37,9 @@ export const AiUsageChart: Component = () => {
 	// ----------------------------------
 	// Queries
 	const dateError = createMemo(() => {
-		if (!startDate() || !endDate())
+		if (!startDate() || !endDate()) {
 			return T()("ai.usage.charts.dates.required");
+		}
 		if (startDate() > endDate()) return T()("ai.usage.charts.dates.invalid");
 	});
 	const usageChart = api.ai.useGetUsageChart({

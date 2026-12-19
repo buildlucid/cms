@@ -37,10 +37,12 @@ const PasskeySettings: Component<PasskeySettingsProps> = (props) => {
 	// Memos
 	const keepLastReason = createMemo(() => {
 		if (props.passkeys.length !== 1) return undefined;
-		if (props.keepLast === "login")
+		if (props.keepLast === "login") {
 			return T()("account.passkeys.keep.last.login");
-		if (props.keepLast === "two-factor")
+		}
+		if (props.keepLast === "two-factor") {
 			return T()("account.passkeys.keep.last");
+		}
 		return undefined;
 	});
 	const atLimit = createMemo(

@@ -44,7 +44,6 @@ test("successfully validate field - datetime", async () => {
 			value: "2024-06-15T14:14:21.704Z",
 		},
 		instance:
-			// oxlint-disable-next-line typescript/no-non-null-assertion -- This field is registered in the test fixture.
 			getFieldSetState(DateTimeCollection).fields.get("standard_datetime")!,
 		validationData: {
 			media: [],
@@ -66,7 +65,6 @@ test("successfully validate field - datetime", async () => {
 			value: 1676103221704,
 		},
 		instance:
-			// oxlint-disable-next-line typescript/no-non-null-assertion -- This field is registered in the test fixture.
 			getFieldSetState(DateTimeCollection).fields.get("standard_datetime")!,
 		validationData: {
 			media: [],
@@ -88,7 +86,6 @@ test("successfully validate field - datetime", async () => {
 			value: new Date("2024-06-15T14:14:21.704Z"),
 		},
 		instance:
-			// oxlint-disable-next-line typescript/no-non-null-assertion -- This field is registered in the test fixture.
 			getFieldSetState(DateTimeCollection).fields.get("standard_datetime")!,
 		validationData: {
 			media: [],
@@ -110,7 +107,6 @@ test("successfully validate field - datetime", async () => {
 			value: "",
 		},
 		instance:
-			// oxlint-disable-next-line typescript/no-non-null-assertion -- This field is registered in the test fixture.
 			getFieldSetState(DateTimeCollection).fields.get("standard_datetime")!,
 		validationData: {
 			media: [],
@@ -132,7 +128,6 @@ test("successfully validate field - datetime", async () => {
 			value: "2024-06-15T14:14:21.704Z",
 		},
 		instance:
-			// oxlint-disable-next-line typescript/no-non-null-assertion -- This field is registered in the test fixture.
 			getFieldSetState(DateTimeCollection).fields.get("required_datetime")!,
 		validationData: {
 			media: [],
@@ -156,7 +151,6 @@ test("fail to validate field - datetime", async () => {
 			value: true,
 		},
 		instance:
-			// oxlint-disable-next-line typescript/no-non-null-assertion -- This field is registered in the test fixture.
 			getFieldSetState(DateTimeCollection).fields.get("standard_datetime")!,
 		validationData: {
 			media: [],
@@ -184,7 +178,6 @@ test("fail to validate field - datetime", async () => {
 			value: "string",
 		},
 		instance:
-			// oxlint-disable-next-line typescript/no-non-null-assertion -- This field is registered in the test fixture.
 			getFieldSetState(DateTimeCollection).fields.get("standard_datetime")!,
 		validationData: {
 			media: [],
@@ -212,7 +205,6 @@ test("fail to validate field - datetime", async () => {
 			value: "20024-06-15T14:14:21.704",
 		},
 		instance:
-			// oxlint-disable-next-line typescript/no-non-null-assertion -- This field is registered in the test fixture.
 			getFieldSetState(DateTimeCollection).fields.get("standard_datetime")!,
 		validationData: {
 			media: [],
@@ -240,7 +232,6 @@ test("fail to validate field - datetime", async () => {
 			value: "",
 		},
 		instance:
-			// oxlint-disable-next-line typescript/no-non-null-assertion -- This field is registered in the test fixture.
 			getFieldSetState(DateTimeCollection).fields.get("required_datetime")!,
 		validationData: {
 			media: [],
@@ -309,7 +300,7 @@ test("datetime input normalization converts empty values to null", () => {
 });
 
 test("datetime schema omits an empty default", () => {
-	// @ts-expect-error
+	// @ts-expect-error -- partial adapter is enough for this test
 	const db = {
 		getDataType: () => "timestamp",
 	} as DatabaseAdapter;
@@ -328,7 +319,7 @@ test("datetime schema omits an empty default", () => {
 });
 
 test("datetime schema preserves an explicitly configured default", () => {
-	// @ts-expect-error
+	// @ts-expect-error -- partial adapter is enough for this test
 	const db = {
 		getDataType: () => "timestamp",
 	} as DatabaseAdapter;

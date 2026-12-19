@@ -83,8 +83,9 @@ const Preview: Component<{ email: Email; close: () => void }> = (props) => {
 
 		for (const element of preview.querySelectorAll<HTMLElement>(
 			"a, area, button, input, select, textarea, summary, [controls], [tabindex], [contenteditable]",
-		))
+		)) {
 			element.tabIndex = -1;
+		}
 		preview.addEventListener("keydown", (event) => {
 			if (event.key === "Escape") props.close();
 		});

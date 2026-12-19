@@ -201,8 +201,9 @@ const syncIndex: ServiceFn<
 						.collections(obsolete.data.collection_name)
 						.delete();
 				} catch (error) {
-					if (!(error instanceof Errors.ObjectNotFound))
+					if (!(error instanceof Errors.ObjectNotFound)) {
 						return { error: providerError(error), data: undefined };
+					}
 				}
 				const removed = await Generations.remove(obsolete.data.collection_name);
 				if (removed.error) return removed;

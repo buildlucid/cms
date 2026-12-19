@@ -11,8 +11,9 @@ export const applyMetadataHeaders = (
 ) => {
 	if (meta.mimeType) headers.set("Content-Type", meta.mimeType);
 	if (meta.extension) headers.set(METADATA_EXTENSION_HEADER, meta.extension);
-	if (meta.size !== undefined)
+	if (meta.size !== undefined) {
 		headers.set(METADATA_SIZE_HEADER, `${meta.size}`);
+	}
 };
 
 export const parseStoredSize = (value: string | null) => {

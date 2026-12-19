@@ -4,7 +4,7 @@ import {
 	ssr,
 	ssrHydrationKey,
 } from "@solidjs/web";
-import { type Component, createMemo, type Element, lazy } from "solid-js";
+import { type Component, createMemo, lazy } from "solid-js";
 import { describe, expect, test } from "vitest";
 import renderer from "./server.js";
 
@@ -17,7 +17,7 @@ const Greeting: Component = () => {
 		ssrHydrationKey(),
 		scope(() => solidEscape(name())),
 	);
-	return html as unknown as Element;
+	return html;
 };
 
 const render = async (hydrate: boolean) => {
@@ -33,10 +33,7 @@ const render = async (hydrate: boolean) => {
 /** A hydrated component that loads its markup through `lazy()`, which Solid only server-renders with an asset manifest. */
 const LazyGreeting = lazy(async () => ({
 	default: (() =>
-		ssr(
-			["<p", ">Lazy hello</p>"],
-			ssrHydrationKey(),
-		) as unknown as Element) satisfies Component,
+		ssr(["<p", ">Lazy hello</p>"], ssrHydrationKey())) satisfies Component,
 }));
 
 describe("Solid renderer", () => {

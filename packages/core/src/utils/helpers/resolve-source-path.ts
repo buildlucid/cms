@@ -12,16 +12,18 @@ export const pathExists = async (targetPath: string) => {
 		await fs.access(targetPath);
 		return true;
 	} catch (error) {
-		if (error instanceof Error && "code" in error && error.code === "ENOENT")
+		if (error instanceof Error && "code" in error && error.code === "ENOENT") {
 			return false;
+		}
 		throw error;
 	}
 };
 
 const isExportMap = (value: unknown): value is PathConditions => {
 	if (typeof value === "string") return true;
-	if (Array.isArray(value))
+	if (Array.isArray(value)) {
 		return value.every((entry) => !Array.isArray(entry) && isExportMap(entry));
+	}
 	return (
 		isPlainObject(value) &&
 		Object.values(value).every((entry) => entry === null || isExportMap(entry))
@@ -49,14 +51,16 @@ export const resolveSourcePath = async (
 		if (!isPlainObject(json)) throw new Error("Invalid package.json");
 		const parts = source.split("/");
 		const subpath = parts.slice(source.startsWith("@") ? 2 : 1).join("/");
-		if (!isExportMap(json.exports))
+		if (!isExportMap(json.exports)) {
 			throw new Error("Package has no valid exports map");
+		}
 		const [target] = resolveExports(json.exports, subpath, ["node", "import"]);
 		if (!target) throw new Error(`Package does not export "${subpath}"`);
 		const resolved = path.resolve(path.dirname(packageFile), target);
 		const relative = path.relative(path.dirname(packageFile), resolved);
-		if (relative.startsWith("..") || path.isAbsolute(relative))
+		if (relative.startsWith("..") || path.isAbsolute(relative)) {
 			throw new Error("Package export escapes its package");
+		}
 		return resolved;
 	} catch (error) {
 		throw new LucidError({

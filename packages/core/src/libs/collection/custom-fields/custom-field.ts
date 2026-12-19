@@ -161,8 +161,9 @@ abstract class CustomField<T extends FieldTypes> {
 			typeof value === "boolean" ||
 			Array.isArray(value) ||
 			isPlainObject(value)
-		)
+		) {
 			return value;
+		}
 		if (value instanceof Date) return value.toISOString();
 
 		throw new TypeError(

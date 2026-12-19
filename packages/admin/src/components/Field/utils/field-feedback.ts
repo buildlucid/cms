@@ -38,8 +38,9 @@ export const fieldFeedback = (
 export const editorAttributes = (aria: JSX.AriaAttributes) => {
 	const attributes: Record<string, string> = { "aria-multiline": "true" };
 	for (const [name, value] of Object.entries(aria)) {
-		if (name.startsWith("aria-") && value != null)
+		if (name.startsWith("aria-") && value != null) {
 			attributes[name] = String(value);
+		}
 	}
 	return attributes;
 };

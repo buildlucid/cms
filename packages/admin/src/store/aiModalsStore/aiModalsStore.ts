@@ -30,6 +30,7 @@ function open<K extends ModalType>(
 	},
 ): void {
 	set((state) => {
+		// oxlint-disable-next-line typescript/consistent-type-assertions -- type and data are correlated through K, which AnyModalState can't express
 		state.current = {
 			type,
 			data: config.data,

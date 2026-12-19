@@ -41,7 +41,7 @@ const servedRoutes = (
 ) => {
 	const app = { get: vi.fn() };
 	for (const extension of extensions) {
-		extension.register(
+		void extension.register(
 			app as never,
 			{
 				url: "https://cms.example.com",

@@ -46,8 +46,9 @@ export const applyStreamingHeaders = (
 			),
 		);
 	}
-	if (opts.contentLength !== undefined)
+	if (opts.contentLength !== undefined) {
 		c.header("Content-Length", String(opts.contentLength));
+	}
 	if (opts.contentType) c.header("Content-Type", opts.contentType);
 	if (opts.etag) c.header("ETag", formatETag(opts.etag));
 };

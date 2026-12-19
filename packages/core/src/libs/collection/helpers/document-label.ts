@@ -28,8 +28,9 @@ const isSupportedLabelField = (
 	if (!fieldKey) return false;
 	const field = getFieldSetState(collection).fields.get(fieldKey);
 	if (!field) return false;
-	if (field.treeParent !== null || field.structuralParent !== null)
+	if (field.treeParent !== null || field.structuralParent !== null) {
 		return false;
+	}
 
 	return fieldConfigs[field.type].capabilities.canBeLabel;
 };

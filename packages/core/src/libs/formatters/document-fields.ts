@@ -135,7 +135,7 @@ const getTreeTableChildFieldConfig = (
 	if (!isTreeTableFieldType(field.type)) return null;
 	if (!("fields" in field)) return null;
 	if (!Array.isArray(field.fields)) return null;
-	return field.fields as FieldConfig<FieldTypes>[];
+	return field.fields;
 };
 
 /**
@@ -412,23 +412,20 @@ const buildTreeGroups = (
 const objectifyFields = (
 	fields: InternalDocumentField[],
 ): Record<string, DocumentField> => {
-	return fields.reduce(
-		(acc, field) => {
-			if (!field) return acc;
+	return fields.reduce<Record<string, DocumentField>>((acc, field) => {
+		if (!field) return acc;
 
-			acc[field.key] = {
-				...field,
-				groups: field.groups?.map((g) => {
-					return {
-						...g,
-						fields: objectifyFields(g.fields || []),
-					};
-				}),
-			} satisfies DocumentField;
-			return acc;
-		},
-		{} as Record<string, DocumentField>,
-	);
+		acc[field.key] = {
+			...field,
+			groups: field.groups?.map((g) => {
+				return {
+					...g,
+					fields: objectifyFields(g.fields || []),
+				};
+			}),
+		} satisfies DocumentField;
+		return acc;
+	}, {});
 };
 
 /** A repeater item's content, which keeps its ref for preview reads to mark it with. */
@@ -519,12 +516,12 @@ const flattenFields = (
 	itemRefs = false,
 ): DocumentFieldValueMap => {
 	if (!contentFieldTree) {
-		return fields.reduce((acc, field) => {
+		return fields.reduce<DocumentFieldValueMap>((acc, field) => {
 			if (!field) return acc;
 
 			acc[field.key] = flattenFieldValue(field, itemRefs);
 			return acc;
-		}, {} as DocumentFieldValueMap);
+		}, {});
 	}
 
 	const fieldMap = new Map(

@@ -62,8 +62,9 @@ const setOwnedImage: ServiceFn<
 	const dark = data.type === "image";
 	const field = dark ? "darkVariantId" : "posterId";
 	const id = data[field];
-	if (id === undefined || id === data.currentId)
+	if (id === undefined || id === data.currentId) {
 		return { error: undefined, data: undefined };
+	}
 
 	const Media = new MediaRepository(context.db);
 	if (id !== null) {
@@ -111,7 +112,7 @@ const setOwnedImage: ServiceFn<
 				resourceOwnerId: image.data.created_by ?? undefined,
 				requiredPermissions: [Permissions.MediaDelete],
 			})
-		)
+		) {
 			return {
 				error: {
 					type: "basic",
@@ -120,6 +121,7 @@ const setOwnedImage: ServiceFn<
 				},
 				data: undefined,
 			};
+		}
 		if (image.data.type !== "image" || image.data.owned_image.length > 0) {
 			return {
 				error: {

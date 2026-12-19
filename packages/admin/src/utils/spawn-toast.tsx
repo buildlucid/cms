@@ -28,10 +28,11 @@ const spawnToast = (props: ToastOptions) => {
 	if (key && openToasts.has(key)) return;
 	if (key) openToasts.add(key);
 	const id = toaster.show((toast) => {
-		if (key)
+		if (key) {
 			onCleanup(() => {
 				openToasts.delete(key);
 			});
+		}
 		return <CustomToast {...props} toastId={toast.toastId} />;
 	});
 	return () => toaster.dismiss(id);

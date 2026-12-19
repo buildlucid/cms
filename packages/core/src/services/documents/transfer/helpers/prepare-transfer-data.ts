@@ -159,7 +159,9 @@ const prepareTransferData = (props: {
 				if (!hasContent(value)) continue;
 				if (shape.localized) {
 					if (!leftOut.locales.includes(key)) leftOut.locales.push(key);
-				} else leftOut.unknown.push(childPath);
+				} else {
+					leftOut.unknown.push(childPath);
+				}
 				continue;
 			}
 

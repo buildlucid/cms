@@ -70,8 +70,8 @@ export const createUserPreferencesStore = (
 	const updatePreferences = (
 		update: (preferenceState: UserPreferenceState) => void,
 	) => {
-		const next = untrack(
-			() => structuredClone(snapshot(state)) as StoredUserPreferences,
+		const next = untrack(() =>
+			structuredClone<StoredUserPreferences>(snapshot(state)),
 		);
 		update(next);
 		commit(next);

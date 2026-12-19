@@ -152,8 +152,11 @@ const patchDocumentData = (
 					: [];
 				if (operation.op === "connect") {
 					for (const value of operation.values) {
-						if (!values.some((existing) => isDeepStrictEqual(value, existing)))
+						if (
+							!values.some((existing) => isDeepStrictEqual(value, existing))
+						) {
 							values.push(value);
+						}
 					}
 					target.set(values);
 				} else {

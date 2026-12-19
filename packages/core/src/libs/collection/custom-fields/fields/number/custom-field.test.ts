@@ -47,9 +47,7 @@ test("successfully validate field - number", async () => {
 			type: "number",
 			value: 1,
 		},
-		instance:
-			// oxlint-disable-next-line typescript/no-non-null-assertion -- This field is registered in the test fixture.
-			getFieldSetState(NumberCollection).fields.get("standard_number")!,
+		instance: getFieldSetState(NumberCollection).fields.get("standard_number")!,
 		validationData: {
 			media: [],
 			user: [],
@@ -69,9 +67,7 @@ test("successfully validate field - number", async () => {
 			type: "number",
 			value: 1,
 		},
-		instance:
-			// oxlint-disable-next-line typescript/no-non-null-assertion -- This field is registered in the test fixture.
-			getFieldSetState(NumberCollection).fields.get("required_number")!,
+		instance: getFieldSetState(NumberCollection).fields.get("required_number")!,
 		validationData: {
 			media: [],
 			user: [],
@@ -91,7 +87,6 @@ test("successfully validate field - number", async () => {
 			type: "number",
 			value: 5,
 		},
-		// oxlint-disable-next-line typescript/no-non-null-assertion
 		instance: getFieldSetState(NumberCollection).fields.get("min_number")!,
 		validationData: {
 			media: [],
@@ -114,9 +109,7 @@ test("fail to validate field - number", async () => {
 			type: "number",
 			value: "1",
 		},
-		instance:
-			// oxlint-disable-next-line typescript/no-non-null-assertion -- This field is registered in the test fixture.
-			getFieldSetState(NumberCollection).fields.get("standard_number")!,
+		instance: getFieldSetState(NumberCollection).fields.get("standard_number")!,
 		validationData: {
 			media: [],
 			user: [],
@@ -142,9 +135,7 @@ test("fail to validate field - number", async () => {
 			type: "number",
 			value: undefined,
 		},
-		instance:
-			// oxlint-disable-next-line typescript/no-non-null-assertion -- This field is registered in the test fixture.
-			getFieldSetState(NumberCollection).fields.get("required_number")!,
+		instance: getFieldSetState(NumberCollection).fields.get("required_number")!,
 		validationData: {
 			media: [],
 			user: [],
@@ -170,7 +161,6 @@ test("fail to validate field - number", async () => {
 			type: "number",
 			value: 1,
 		},
-		// oxlint-disable-next-line typescript/no-non-null-assertion
 		instance: getFieldSetState(NumberCollection).fields.get("min_number")!,
 		validationData: {
 			media: [],

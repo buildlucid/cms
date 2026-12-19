@@ -38,8 +38,9 @@ describe("public request", () => {
 					typeof data !== "object" ||
 					!("id" in data) ||
 					typeof data.id !== "number"
-				)
+				) {
 					throw new Error("Invalid response");
+				}
 				return data.id;
 			},
 		});

@@ -156,11 +156,11 @@ export default class DocumentVersionsRepository extends DynamicRepository<LucidV
 						join.onRef(
 							`${tables.document}.id`,
 							"=",
-							// @ts-expect-error
+							// @ts-expect-error -- Kysely can't type a dynamic table name
 							`${tables.version}.document_id`,
 						),
 					)
-					// @ts-expect-error
+					// @ts-expect-error -- Kysely can't type dynamic columns
 					.select([
 						`${tables.version}.id`,
 						`${tables.version}.collection_key`,
@@ -194,9 +194,9 @@ export default class DocumentVersionsRepository extends DynamicRepository<LucidV
 							)
 							.as(this.documentFieldsUnionAlias),
 					])
-					// @ts-expect-error
+					// @ts-expect-error -- Kysely can't type a dynamic table name
 					.where(`${tables.version}.type`, "=", targetVersionType)
-					// @ts-expect-error
+					// @ts-expect-error -- Kysely can't type a dynamic table name
 					.where(`${tables.version}.document_id`, "in", ids)
 					.where(
 						`${tables.document}.is_deleted`,
@@ -257,8 +257,9 @@ export default class DocumentVersionsRepository extends DynamicRepository<LucidV
 				}
 
 				const { [this.documentFieldsUnionAlias]: documentFields, ...rest } =
-					row as BrickQueryResponse & Record<string, unknown>;
+					row;
 
+				// oxlint-disable-next-line typescript/consistent-type-assertions -- UNION rows are re-keyed by a table name only known at runtime
 				return {
 					...rest,
 					[targetFieldsTable]: documentFields,
@@ -300,11 +301,11 @@ export default class DocumentVersionsRepository extends DynamicRepository<LucidV
 					join.onRef(
 						`${props.tables.document}.id`,
 						"=",
-						// @ts-expect-error
+						// @ts-expect-error -- Kysely can't type a dynamic table name
 						`${dynamicConfig.tableName}.document_id`,
 					),
 				)
-				// @ts-expect-error
+				// @ts-expect-error -- Kysely can't type dynamic columns
 				.select([
 					`${dynamicConfig.tableName}.id`,
 					`${dynamicConfig.tableName}.type`,
@@ -320,15 +321,15 @@ export default class DocumentVersionsRepository extends DynamicRepository<LucidV
 					`${props.tables.document}.updated_by as document_updated_by`,
 					`${props.tables.document}.updated_at as document_updated_at`,
 				])
-				// @ts-expect-error
+				// @ts-expect-error -- Kysely can't type a dynamic table name
 				.where(`${dynamicConfig.tableName}.document_id`, "=", props.documentId)
 				.where(({ and, eb, exists, or }) =>
 					or([
-						// @ts-expect-error
+						// @ts-expect-error -- Kysely can't type a dynamic table name
 						eb(`${dynamicConfig.tableName}.type`, "=", "revision"),
 						and([
 							eb(
-								// @ts-expect-error
+								// @ts-expect-error -- Kysely can't type a dynamic table name
 								`${dynamicConfig.tableName}.type`,
 								"=",
 								constants.collectionBuilder.publishing.snapshotVersionType,
@@ -387,7 +388,7 @@ export default class DocumentVersionsRepository extends DynamicRepository<LucidV
 					join.onRef(
 						`${props.tables.document}.id`,
 						"=",
-						// @ts-expect-error
+						// @ts-expect-error -- Kysely can't type a dynamic table name
 						`${dynamicConfig.tableName}.document_id`,
 					),
 				)
@@ -396,15 +397,15 @@ export default class DocumentVersionsRepository extends DynamicRepository<LucidV
 						"count",
 					),
 				)
-				// @ts-expect-error
+				// @ts-expect-error -- Kysely can't type a dynamic table name
 				.where(`${dynamicConfig.tableName}.document_id`, "=", props.documentId)
 				.where(({ and, eb, exists, or }) =>
 					or([
-						// @ts-expect-error
+						// @ts-expect-error -- Kysely can't type a dynamic table name
 						eb(`${dynamicConfig.tableName}.type`, "=", "revision"),
 						and([
 							eb(
-								// @ts-expect-error
+								// @ts-expect-error -- Kysely can't type a dynamic table name
 								`${dynamicConfig.tableName}.type`,
 								"=",
 								constants.collectionBuilder.publishing.snapshotVersionType,

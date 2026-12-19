@@ -517,7 +517,7 @@ describe("preview focus coordination", () => {
 		};
 
 		await new Promise<void>((resolve) => {
-			createRoot(async (dispose) => {
+			void createRoot(async (dispose) => {
 				const focus = createFocus();
 				await focus.requestTarget(brickTarget);
 				expect(brick.dataset.previewFocusOpen).toBe("true");

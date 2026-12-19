@@ -34,8 +34,9 @@ const ScheduleDetailsDrawer: Component<ScheduleDetailsPanelProps> = (props) => {
 	const schedule = () => schedules.data?.data[0];
 	const loadError = () => {
 		if (schedules.isError) return T()("errors.generic.message");
-		if (schedules.isSuccess && !schedule())
+		if (schedules.isSuccess && !schedule()) {
 			return T()("jobs.schedules.unavailable");
+		}
 	};
 
 	// ----------------------------------

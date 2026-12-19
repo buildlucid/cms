@@ -204,8 +204,7 @@ const createApp = async (props: {
 				scope: constants.logScopes.http,
 			});
 
-			// @ts-expect-error
-			if (err?.statusCode === 429) {
+			if ("statusCode" in err && err.statusCode === 429) {
 				const resetSeconds = c.res.headers.get("Retry-After") ?? 0;
 				c.status(429);
 				return c.json({

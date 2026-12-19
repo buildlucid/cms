@@ -252,13 +252,14 @@ const useSingleFileUpload = (data: UseSingleFileUploadProps) => {
 	);
 	const getPreview = createMemo<SingleFileUploadProps["preview"]>(() => {
 		const file = getCropFile() ?? getFile();
-		if (file)
+		if (file) {
 			return {
 				name: file.name,
 				url: createFilePreviewUrl(file),
 				type: helpers.getMediaType(file.type),
 				status: "ready",
 			};
+		}
 		if (getRemovedCurrent()) return;
 		const currentFile = getCurrentFile();
 		if (!currentFile || !getCropRemoved() || !currentFile.originalUrl) {

@@ -75,14 +75,14 @@ const generateCacheKey = (
 	}
 
 	if (includeHeaders.length > 0) {
-		cacheObject.headers = {};
+		const headers: Record<string, string> = {};
 		for (const headerName of includeHeaders) {
 			const headerValue = c.req.header(headerName);
 			if (headerValue) {
-				// @ts-expect-error
-				cacheObject.headers[headerName] = headerValue;
+				headers[headerName] = headerValue;
 			}
 		}
+		cacheObject.headers = headers;
 	}
 
 	if (options.keyContext) {

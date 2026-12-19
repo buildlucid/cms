@@ -19,8 +19,12 @@ const ToastRegion: Component = () => {
 			if (active !== document.body && !list.contains(active)) return;
 			const next = list.querySelector<HTMLElement>("[data-toast][data-opened]");
 			const target = next ?? previous;
-			if (target?.isConnected && !target.closest("[inert],[aria-hidden=true]"))
+			if (
+				target?.isConnected &&
+				!target.closest("[inert],[aria-hidden=true]")
+			) {
 				target.focus({ preventScroll: true });
+			}
 		});
 	};
 
@@ -40,12 +44,14 @@ const ToastRegion: Component = () => {
 					if (
 						event.relatedTarget instanceof HTMLElement &&
 						!list.contains(event.relatedTarget)
-					)
+					) {
 						previous = event.relatedTarget;
-					if (event.target === list)
+					}
+					if (event.target === list) {
 						list
 							.querySelector<HTMLElement>("[data-toast][data-opened]")
 							?.focus({ preventScroll: true });
+					}
 				}}
 				onKeyDown={(event) => {
 					if (event.key !== "Escape") return;
@@ -53,8 +59,12 @@ const ToastRegion: Component = () => {
 					restoreFocus(event.currentTarget);
 				}}
 				onClick={(event) => {
-					if (event.target instanceof Element && event.target.closest("button"))
+					if (
+						event.target instanceof Element &&
+						event.target.closest("button")
+					) {
 						restoreFocus(event.currentTarget);
+					}
 				}}
 			/>
 		</Toast.Region>

@@ -36,8 +36,9 @@ const canFocus = (target: HTMLElement) =>
 const focusFallback = (target: HTMLElement) => {
 	if (!canFocus(target)) return;
 	target.focus({ preventScroll: true });
-	if (target.matches(":focus-visible"))
+	if (target.matches(":focus-visible")) {
 		target.scrollIntoView({ block: "nearest", inline: "nearest" });
+	}
 };
 
 /** The list can finish refetching after focus returns. Removing a focused node doesn't always fire blur. */
@@ -48,8 +49,9 @@ const watchOpener = (opener: HTMLElement, fallback: HTMLElement) => {
 		if (opener.isConnected && document.activeElement === opener) return;
 		observer.disconnect();
 		opener.removeEventListener("blur", onBlur);
-		if (!opener.isConnected && document.activeElement === document.body)
+		if (!opener.isConnected && document.activeElement === document.body) {
 			focusFallback(fallback);
+		}
 	};
 	const onBlur = () => queueMicrotask(check);
 	const observer = new MutationObserver(check);
@@ -145,9 +147,11 @@ export const useDialogFocus = (props: {
 		}
 		if (!canFocus(target)) return;
 		target.focus({ preventScroll: true });
-		if (picker?.contains(target))
+		if (picker?.contains(target)) {
 			target.scrollIntoView({ block: "nearest", inline: "nearest" });
-		else if (fallback && target !== fallback) watchOpener(target, fallback);
+		} else if (fallback && target !== fallback) {
+			watchOpener(target, fallback);
+		}
 	};
 
 	return { onOpenAutoFocus, onCloseAutoFocus };

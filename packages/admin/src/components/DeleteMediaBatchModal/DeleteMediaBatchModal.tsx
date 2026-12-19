@@ -33,16 +33,19 @@ const DeleteMediaBatchModal: Component<DeleteMediaBatchProps> = (props) => {
 	// ----------------------------------------
 	// Memos
 	const description = createMemo(() => {
-		if (props.folderName !== undefined)
+		if (props.folderName !== undefined) {
 			return T()("modals.common.delete.media.folder.description", {
 				name: props.folderName,
 			});
+		}
 		const files = props.ids.length;
 		const folders = props.folderIds.length;
-		if (folders === 0)
+		if (folders === 0) {
 			return T()("modals.common.delete.media.files", { count: files });
-		if (files === 0)
+		}
+		if (files === 0) {
 			return T()("modals.common.delete.media.folders", { count: folders });
+		}
 		return T()("modals.common.delete.media.batch.description", {
 			files: T()("media.files.count", { count: files }),
 			folders: T()("media.folders.count", { count: folders }),

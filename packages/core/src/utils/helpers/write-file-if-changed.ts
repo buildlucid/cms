@@ -14,8 +14,9 @@ const writeFileIfChanged = async (
 			!(error instanceof Error) ||
 			!("code" in error) ||
 			error.code !== "ENOENT"
-		)
+		) {
 			throw error;
+		}
 	}
 
 	await writeFile(filePath, next);

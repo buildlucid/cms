@@ -129,9 +129,7 @@ class RichTextCustomField extends CustomField<"rich-text"> {
 		value: unknown,
 		context: CustomFieldContentFormatContext,
 	) {
-		return isPlainObject(value)
-			? hydrateRichTextValue(value as RichTextJson, context)
-			: value;
+		return isPlainObject(value) ? hydrateRichTextValue(value, context) : value;
 	}
 	override normalizeInputValue(value: unknown) {
 		if (!value || typeof value !== "object" || Array.isArray(value)) {
@@ -149,7 +147,7 @@ class RichTextCustomField extends CustomField<"rich-text"> {
 		if (!value || typeof value !== "object" || Array.isArray(value)) return {};
 
 		const input: FieldRelationValidationInput = {};
-		for (const reference of extractRichTextReferences(value as RichTextJson)) {
+		for (const reference of extractRichTextReferences(value)) {
 			if (
 				reference.type === "rich-text-media" &&
 				isReferenceId(reference.mediaId)
@@ -269,8 +267,9 @@ class RichTextCustomField extends CustomField<"rich-text"> {
 						refData.retainedReferences?.media
 							?.get("lucid_media")
 							?.has(reference.mediaId)
-					)
+					) {
 						continue;
+					}
 					addError(`media:${reference.mediaId}`, {
 						message: copy("server:core.fields.media.validation.not.found", {
 							data: { id: reference.mediaId },

@@ -56,8 +56,9 @@ describe("dark mode images", () => {
 		});
 		expect(attached.status).toBe(204);
 		const before = await getMedia(admin, id);
-		if (before.type !== "image" || !before.darkVariant)
+		if (before.type !== "image" || !before.darkVariant) {
 			throw new Error("Missing dark variant");
+		}
 		const dark = before.darkVariant;
 		const replacement = { id: dark.id, ...(await upload()) };
 		const update = (key: string) =>
@@ -118,8 +119,9 @@ describe("dark mode images", () => {
 		});
 		expect(created.status).toBe(201);
 		const item = created.body.data;
-		if (item.type !== "video" || !item.poster)
+		if (item.type !== "video" || !item.poster) {
 			throw new Error("Missing poster");
+		}
 		const other = await uploadMedia(admin, { title: "Other", file });
 		const update = (id: number) =>
 			admin.request({
@@ -178,8 +180,9 @@ describe("dark mode images", () => {
 		});
 		expect(created.status).toBe(201);
 		const image = created.body.data;
-		if (image.type !== "image" || !image.darkVariant)
+		if (image.type !== "image" || !image.darkVariant) {
 			throw new Error("Missing dark mode image");
+		}
 		expect(image.sourceType).toBe("original");
 		expect(image.darkVariant).toMatchObject({
 			id: dark,
@@ -219,8 +222,9 @@ describe("dark mode images", () => {
 		});
 		expect((await fetchCdn(lucid.session(), url)).ok).toBe(true);
 		await admin.request({ method: "DELETE", path: `${path}/permanent` });
-		for (const src of [original.url, url])
+		for (const src of [original.url, url]) {
 			expect((await fetchCdn(admin, src)).status).toBe(404);
+		}
 	});
 
 	test("rejects nesting and images in use without losing the current variant", async ({

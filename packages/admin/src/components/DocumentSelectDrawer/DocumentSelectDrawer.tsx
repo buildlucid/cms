@@ -579,8 +579,9 @@ export const DocumentSelectContent: Component<DocumentSelectContentProps> = (
 							error={documents.isLoadingError || collectionIsError()}
 							onRetry={() => {
 								if (documents.isLoadingError) void documents.refetch();
-								if (collectionIsError())
+								if (collectionIsError()) {
 									void activeCollectionQuery()?.refetch();
+								}
 							}}
 							empty={
 								!collectionIsLoading() && documents.data?.data.length === 0
@@ -684,10 +685,12 @@ export const DocumentSelectContent: Component<DocumentSelectContentProps> = (
 							}
 							isError={collectionIsError() || singleDocument.isLoadingError}
 							onRetry={() => {
-								if (singleDocument.isLoadingError)
+								if (singleDocument.isLoadingError) {
 									void singleDocument.refetch();
-								if (collectionIsError())
+								}
+								if (collectionIsError()) {
 									void activeCollectionQuery()?.refetch();
+								}
 							}}
 							isExcluded={singleDocumentExcluded()}
 							selected={

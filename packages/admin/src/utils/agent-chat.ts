@@ -294,8 +294,9 @@ export const placeCompactions = (
 		const next = messages.find(
 			(message) => (message.createdAt ?? "") > (compaction.createdAt ?? ""),
 		);
-		if (next) before.add(next.id);
-		else {
+		if (next) {
+			before.add(next.id);
+		} else {
 			trailing = true;
 		}
 	}

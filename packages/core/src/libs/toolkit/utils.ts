@@ -85,15 +85,14 @@ const normalizeToolkitDocumentFilters = (
 		.map((filterGroup) => flattenFilters(filterGroup))
 		.filter((filterGroup) => filterGroup.length > 0);
 
-	return filterOr.length > 0
-		? { filterOr: filterOr as ServiceDocumentFilterOr }
-		: {};
+	return filterOr.length > 0 ? { filterOr: filterOr } : {};
 };
 
 /** Flattens nested document filters so toolkit calls match the internal service query shape. */
 export const normalizeDocumentQuery = <T extends DocumentQuery>(
 	query?: T,
 ): Omit<T, "filter"> & NormalizedDocumentFilters => {
+	// oxlint-disable-next-line typescript/consistent-type-assertions -- an omitted query is treated as an empty one
 	const normalizedQuery = query ?? ({} as T);
 	const { filter, ...restQuery } = normalizedQuery;
 
@@ -114,6 +113,7 @@ export const normalizePaginatedDocumentQuery = <
 	page: number;
 	perPage: number;
 } => {
+	// oxlint-disable-next-line typescript/consistent-type-assertions -- an omitted query is treated as an empty one
 	const normalizedQuery = query ?? ({} as T);
 	const { filter, page, perPage, ...restQuery } = normalizedQuery;
 

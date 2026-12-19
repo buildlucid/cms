@@ -23,7 +23,7 @@ const normalizeDraftCheckField = (
 				normalizeDraftCheckField(groupField),
 			),
 		})),
-	} as InternalDocumentField;
+	};
 };
 
 /** Merges normalized check fields while preserving untouched repeater groups. */
@@ -80,7 +80,7 @@ const mergeNormalizedDraftCheckFields = (
 				...existingField,
 				...normalizedField,
 				groups: mergedGroups,
-			} as InternalDocumentField;
+			};
 
 			return;
 		}
@@ -88,7 +88,7 @@ const mergeNormalizedDraftCheckFields = (
 		fields[existingIndex] = {
 			...existingField,
 			...normalizedField,
-		} as InternalDocumentField;
+		};
 	});
 };
 

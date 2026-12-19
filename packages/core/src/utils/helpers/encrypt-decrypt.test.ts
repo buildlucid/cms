@@ -18,7 +18,7 @@ describe("authenticated secret encryption", () => {
 
 		for (const index of [1, 2, 3]) {
 			const tampered = [...parts];
-			const part = tampered[index] as string;
+			const part = tampered[index];
 			tampered[index] = `${part.startsWith("A") ? "B" : "A"}${part.slice(1)}`;
 
 			expect(() => decrypt(tampered.join("."), testingConstants.key)).toThrow();

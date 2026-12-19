@@ -59,7 +59,6 @@ test("successfully validate field - code", async () => {
 				value: "const a: number = 1;",
 			},
 		},
-		// oxlint-disable-next-line typescript/no-non-null-assertion
 		instance: getFieldSetState(CodeCollection).fields.get("standard_code")!,
 		validationData,
 		meta: validationMeta,
@@ -73,7 +72,6 @@ test("successfully validate field - code", async () => {
 			type: "code",
 			value: "",
 		},
-		// oxlint-disable-next-line typescript/no-non-null-assertion
 		instance: getFieldSetState(CodeCollection).fields.get("standard_code")!,
 		validationData,
 		meta: validationMeta,
@@ -90,7 +88,6 @@ test("successfully validate field - code", async () => {
 				value: "hello world",
 			},
 		},
-		// oxlint-disable-next-line typescript/no-non-null-assertion
 		instance: getFieldSetState(CodeCollection).fields.get("required_code")!,
 		validationData,
 		meta: validationMeta,
@@ -107,9 +104,7 @@ test("successfully validate field - code", async () => {
 				value: "console.log(1);",
 			},
 		},
-		instance:
-			// oxlint-disable-next-line typescript/no-non-null-assertion -- This field is registered in the test fixture.
-			getFieldSetState(CodeCollection).fields.get("restricted_code")!,
+		instance: getFieldSetState(CodeCollection).fields.get("restricted_code")!,
 		validationData,
 		meta: validationMeta,
 	});
@@ -124,7 +119,6 @@ test("fail to validate field - code", async () => {
 			type: "code",
 			value: "invalid code value",
 		},
-		// oxlint-disable-next-line typescript/no-non-null-assertion
 		instance: getFieldSetState(CodeCollection).fields.get("standard_code")!,
 		validationData,
 		meta: validationMeta,
@@ -146,7 +140,6 @@ test("fail to validate field - code", async () => {
 				language: "typescript",
 			},
 		},
-		// oxlint-disable-next-line typescript/no-non-null-assertion
 		instance: getFieldSetState(CodeCollection).fields.get("standard_code")!,
 		validationData,
 		meta: validationMeta,
@@ -168,7 +161,6 @@ test("fail to validate field - code", async () => {
 			type: "code",
 			value: undefined,
 		},
-		// oxlint-disable-next-line typescript/no-non-null-assertion
 		instance: getFieldSetState(CodeCollection).fields.get("required_code")!,
 		validationData,
 		meta: validationMeta,
@@ -191,7 +183,6 @@ test("fail to validate field - code", async () => {
 				value: "   ",
 			},
 		},
-		// oxlint-disable-next-line typescript/no-non-null-assertion
 		instance: getFieldSetState(CodeCollection).fields.get("required_code")!,
 		validationData,
 		meta: validationMeta,
@@ -214,9 +205,7 @@ test("fail to validate field - code", async () => {
 				value: "body { color: red; }",
 			},
 		},
-		instance:
-			// oxlint-disable-next-line typescript/no-non-null-assertion -- This field is registered in the test fixture.
-			getFieldSetState(CodeCollection).fields.get("restricted_code")!,
+		instance: getFieldSetState(CodeCollection).fields.get("restricted_code")!,
 		validationData,
 		meta: validationMeta,
 	});

@@ -52,7 +52,6 @@ test("successfully validate field - json", async () => {
 				key: "value",
 			},
 		},
-		// oxlint-disable-next-line typescript/no-non-null-assertion
 		instance: getFieldSetState(JsonCollection).fields.get("standard_json")!,
 		validationData: {
 			media: [],
@@ -72,7 +71,6 @@ test("successfully validate field - json", async () => {
 			type: "json",
 			value: "",
 		},
-		// oxlint-disable-next-line typescript/no-non-null-assertion
 		instance: getFieldSetState(JsonCollection).fields.get("standard_json")!,
 		validationData: {
 			media: [],
@@ -95,7 +93,6 @@ test("successfully validate field - json", async () => {
 				key: "value",
 			},
 		},
-		// oxlint-disable-next-line typescript/no-non-null-assertion
 		instance: getFieldSetState(JsonCollection).fields.get("required_json")!,
 		validationData: {
 			media: [],
@@ -119,7 +116,6 @@ test("successfully validate field - json", async () => {
 				value: "value",
 			},
 		},
-		// oxlint-disable-next-line typescript/no-non-null-assertion
 		instance: getFieldSetState(JsonCollection).fields.get("zod_json")!,
 		validationData: {
 			media: [],
@@ -142,7 +138,6 @@ test("fail to validate field - json", async () => {
 			type: "json",
 			value: "invalid json",
 		},
-		// oxlint-disable-next-line typescript/no-non-null-assertion
 		instance: getFieldSetState(JsonCollection).fields.get("standard_json")!,
 		validationData: {
 			media: [],
@@ -169,7 +164,6 @@ test("fail to validate field - json", async () => {
 			type: "json",
 			value: undefined,
 		},
-		// oxlint-disable-next-line typescript/no-non-null-assertion
 		instance: getFieldSetState(JsonCollection).fields.get("required_json")!,
 		validationData: {
 			media: [],
@@ -199,7 +193,6 @@ test("fail to validate field - json", async () => {
 				value: true, // not a string
 			},
 		},
-		// oxlint-disable-next-line typescript/no-non-null-assertion
 		instance: getFieldSetState(JsonCollection).fields.get("zod_json")!,
 		validationData: {
 			media: [],

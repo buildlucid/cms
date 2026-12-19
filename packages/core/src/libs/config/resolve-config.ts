@@ -42,10 +42,11 @@ const resolveConfig = async (
 	const registerProviders = createProviderRegistry();
 
 	for (const plugin of configRes.plugins) {
-		if (pluginKeys.has(plugin.key))
+		if (pluginKeys.has(plugin.key)) {
 			throw new LucidError({
 				message: `Plugin "${plugin.key}" is registered more than once.`,
 			});
+		}
 		pluginKeys.add(plugin.key);
 		const values =
 			typeof plugin.defaults === "function"

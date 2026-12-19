@@ -4,7 +4,7 @@ import T, { translateAdminCopy } from "@/translations";
 import safeDeepEqual from "@/utils/safe-deep-equal";
 import { getTranslation } from "./translation-helpers";
 
-// oxlint-disable-next-line typescript/no-explicit-any
+// oxlint-disable-next-line typescript/no-explicit-any -- the merge and diff helpers take objects of any shape
 type GenericObject = Record<string, any>;
 
 const deepMerge = (obj1: GenericObject, obj2: GenericObject): GenericObject => {
@@ -47,7 +47,7 @@ const deepDiff = <T extends GenericObject>(obj1: T, obj2: T): Partial<T> => {
 				) {
 					const diff = deepDiff(obj1[key], obj2[key]);
 					if (Object.keys(diff).length > 0) {
-						// @ts-expect-error
+						// @ts-expect-error -- diff is a partial of the object type
 						result[key] = diff;
 					}
 				} else if (!safeDeepEqual(obj1[key], obj2[key])) {
@@ -82,8 +82,7 @@ const updateData = <T extends GenericObject>(obj1: T, obj2: T) => {
 // ---------------------------------------------
 // Resolve signals and return the value
 const resolveValue = <T>(value: Accessor<T> | T): T =>
-	// oxlint-disable-next-line typescript/no-explicit-any
-	typeof value === "function" ? (value as any)() : value;
+	typeof value === "function" ? (value as Accessor<T>)() : value;
 
 // ---------------------------------------------
 // Bytes to human readable format, in steps of 1024. `decimal` steps in 1000s instead, the units
@@ -144,15 +143,17 @@ const getMediaType = (mimeType?: string): Media["type"] => {
 		normalizedMimeType === "application/json" ||
 		normalizedMimeType.startsWith("application/vnd") ||
 		normalizedMimeType.startsWith("text/")
-	)
+	) {
 		return "document";
+	}
 	if (
 		normalizedMimeType.includes("zip") ||
 		normalizedMimeType.includes("tar") ||
 		normalizedMimeType.includes("gzip") ||
 		normalizedMimeType.includes("diskimage")
-	)
+	) {
 		return "archive";
+	}
 
 	return "unknown";
 };
@@ -279,8 +280,9 @@ const getLocaleValue = (props: {
 	value: ResolvedAdminCopy | string | undefined | null;
 	fallback?: string;
 }) => {
-	if (props.value === undefined || props.value === null)
+	if (props.value === undefined || props.value === null) {
 		return props.fallback ?? "";
+	}
 	if (typeof props.value === "string") return props.value;
 	if (props.value.type === "lucid.literal") {
 		return translateAdminCopy(props.value, { defaultMessage: props.fallback });

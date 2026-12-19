@@ -198,8 +198,6 @@ export const handlePreviewMessage = <TMessages>(
 	message: PreviewMessage<NoInfer<TMessages>>,
 	handlers: PreviewMessageHandlers<TMessages>,
 ) => {
-	const handler = handlers[message.type] as (
-		message: PreviewMessage<TMessages>,
-	) => void;
+	const handler = handlers[message.type];
 	handler(message);
 };

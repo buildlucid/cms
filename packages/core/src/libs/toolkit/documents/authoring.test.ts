@@ -1013,8 +1013,9 @@ describe("document authoring toolkit", () => {
 				service: "documents",
 				event: "afterDelete",
 				handler: async ({ data }) => {
-					if (data.ids.includes(firstId))
+					if (data.ids.includes(firstId)) {
 						throw new Error("Unexpected deletion hook failure.");
+					}
 
 					return;
 				},
@@ -1068,8 +1069,9 @@ describe("document authoring toolkit", () => {
 					service: "documents",
 					event: "afterUpsert",
 					handler: async () => {
-						if (failure === "unexpected")
+						if (failure === "unexpected") {
 							throw new Error("Unexpected hook failure.");
+						}
 
 						throw new LucidError({
 							status: 400,

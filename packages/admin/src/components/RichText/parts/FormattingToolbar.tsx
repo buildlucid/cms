@@ -41,11 +41,13 @@ const FormattingToolbar: Component<{
 			event.metaKey ||
 			event.altKey ||
 			event.shiftKey
-		)
+		) {
 			return;
+		}
 		const target = event.target;
-		if (!(target instanceof HTMLButtonElement) || !root.contains(target))
+		if (!(target instanceof HTMLButtonElement) || !root.contains(target)) {
 			return;
+		}
 		if (event.key === "Escape") {
 			event.preventDefault();
 			event.stopPropagation();

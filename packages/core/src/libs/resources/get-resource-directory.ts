@@ -21,9 +21,10 @@ export const getResourceDirectory = async (kind: ResourceKind) => {
 		processConfigOptions: { mode: "build" },
 	});
 	const directory = config.directories[kind];
-	if (directory === false)
+	if (directory === false) {
 		throw new LucidError({
 			message: `Cannot create ${kind}: its directory is disabled. Set directories.${kind} first.`,
 		});
+	}
 	return path.resolve(projectRoot, directory);
 };

@@ -83,19 +83,20 @@ const plugin: LucidPlugin<PluginOptions> = (input) => {
 										(enabled) => enabled.code === locale,
 									),
 							)
-						)
+						) {
 							throw new LucidError({
 								scope: PLUGIN_KEY,
 								message: translate.english(
 									copy("server:plugin.typesense.config.locales"),
 								),
 							});
+						}
 						continue;
 					}
 					const collection = config.collections.find(
 						(collection) => collection.key === source.collection,
 					);
-					if (!collection)
+					if (!collection) {
 						throw new LucidError({
 							scope: PLUGIN_KEY,
 							message: translate.english(
@@ -103,6 +104,7 @@ const plugin: LucidPlugin<PluginOptions> = (input) => {
 							),
 							data: { collection: source.collection },
 						});
+					}
 					if (
 						source.version !== "latest" &&
 						!collection.getData.publishing.environments.some(

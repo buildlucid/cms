@@ -146,9 +146,11 @@ const AgentMarkdown: Component<{
 		if (!blocks.length) return;
 		const observer = new ResizeObserver((entries) => {
 			for (const { target } of entries) {
-				if (target.scrollWidth > target.clientWidth)
+				if (target.scrollWidth > target.clientWidth) {
 					target.setAttribute("tabindex", "0");
-				else target.removeAttribute("tabindex");
+				} else {
+					target.removeAttribute("tabindex");
+				}
 			}
 		});
 		for (const block of blocks) observer.observe(block);

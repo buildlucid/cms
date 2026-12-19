@@ -7,6 +7,6 @@ import type { DatabaseDriver } from "./types.ts";
  */
 const defineDriver = <State extends JsonObject>(
 	driver: DatabaseDriver<State>,
-): DatabaseDriver => driver as unknown as DatabaseDriver;
+): DatabaseDriver => driver;
 
 export default defineDriver;

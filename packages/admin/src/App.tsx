@@ -48,8 +48,9 @@ const App: Component = () => {
 						error instanceof LucidError &&
 						error.errorRes.status >= 400 &&
 						error.errorRes.status < 500
-					)
+					) {
 						return false;
+					}
 					return !(
 						error instanceof DOMException && error.name === "AbortError"
 					);

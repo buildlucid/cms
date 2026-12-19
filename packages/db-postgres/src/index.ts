@@ -37,7 +37,7 @@ export class PostgresAdapter extends DatabaseAdapter {
 		maxQueryParameters: 65_533,
 		maxIdentifierBytes: 63,
 	};
-	readonly package = {
+	override readonly package = {
 		name: packageJson.name,
 		version: packageJson.version,
 	};
@@ -189,7 +189,7 @@ export class PostgresAdapter extends DatabaseAdapter {
 	}
 
 	/** Leaves JSON serialization to postgres.js. */
-	formatInsertValue<T>(type: ColumnDataType, value: unknown): T {
+	override formatInsertValue<T>(type: ColumnDataType, value: unknown): T {
 		if (type === "json" || type === "jsonb") return value as T;
 		return super.formatInsertValue<T>(type, value);
 	}

@@ -52,7 +52,7 @@ test("slug validation returns specific English zod messages", () => {
 		},
 	});
 
-	registerFields(collection as never, createConfig());
+	registerFields(collection, createConfig());
 
 	const slugField = collection.flatFields.find((field) => field.key === "slug");
 	const schema = (
@@ -116,7 +116,7 @@ test("registers fields in an existing named tab with configured widths", () => {
 	});
 
 	registerFields(
-		collection as never,
+		collection,
 		createConfig({ placement: { at: "end", tab: "content" } }),
 	);
 	const contentTab = collection.fieldTree[0] as FieldConfig<"tab">;
@@ -149,10 +149,7 @@ test("registers fields after a root field", () => {
 		fields: [field.text("title"), field.textarea("description")],
 	});
 
-	registerFields(
-		collection as never,
-		createConfig({ placement: { after: "title" } }),
-	);
+	registerFields(collection, createConfig({ placement: { after: "title" } }));
 
 	expect(collection.fieldTree.map((field) => field.key)).toEqual([
 		"title",
@@ -182,7 +179,7 @@ test("inherits the placement anchor tab", () => {
 	});
 
 	registerFields(
-		collection as never,
+		collection,
 		createConfig({ placement: { before: "description" } }),
 	);
 	const contentTab = collection.fieldTree[0] as FieldConfig<"tab">;
@@ -210,10 +207,7 @@ test("registers fields at the start of the collection root", () => {
 		fields: [field.text("title")],
 	});
 
-	registerFields(
-		collection as never,
-		createConfig({ placement: { at: "start" } }),
-	);
+	registerFields(collection, createConfig({ placement: { at: "start" } }));
 
 	expect(collection.fieldTree.map((field) => field.key)).toEqual([
 		"path",
@@ -281,7 +275,7 @@ test("registers route segment relations with responsive widths", () => {
 	});
 
 	registerFields(
-		collection as never,
+		collection,
 		createConfig({
 			key: "docs",
 

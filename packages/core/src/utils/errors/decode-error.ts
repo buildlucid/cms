@@ -36,8 +36,7 @@ const decodeError = (error: Error): PublicErrorData => {
 		};
 	}
 
-	// @ts-expect-error
-	if (error?.statusCode === 429) {
+	if ("statusCode" in error && error.statusCode === 429) {
 		return {
 			code: "rate_limit",
 			name: translate("server:core.rate.limit.error.name"),

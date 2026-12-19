@@ -2,9 +2,8 @@ import { copy, defineRoute, LucidError } from "@lucidcms/core";
 import {
 	buildDownloadContentDisposition,
 	handleServiceResult,
-	toWebReadable,
+	streamBody,
 } from "@lucidcms/core/extension";
-import { stream } from "hono/streaming";
 import { STORAGE_DOWNLOAD_ROUTE, STORAGE_UPLOAD_ROUTE } from "../constants.js";
 import { controllerSchemas } from "../schema/storage.js";
 import storageDownload from "../services/storage-download.js";
@@ -67,8 +66,7 @@ const routes = (pluginOptions: PluginOptions) => [
 				hono.header("Content-Type", downloadData.contentType);
 			}
 
-			const body = toWebReadable(downloadData.body);
-			return stream(hono, (honoStream) => honoStream.pipe(body));
+			return streamBody(hono, downloadData.body);
 		},
 	}),
 	defineRoute({

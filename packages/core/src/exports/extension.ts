@@ -19,6 +19,7 @@ export { default as UnknownCommitError } from "../libs/db/unknown-commit-error.j
 export { EMAIL_PRIORITY_HEADERS } from "../libs/email/constants.js";
 export { default as formatDocumentRoute } from "../libs/formatters/document-route.js";
 export { default as addContentSecurityPolicySources } from "../libs/http/utils/add-content-security-policy-sources.js";
+export { streamBody } from "../libs/http/utils/streaming.js";
 export {
 	formatTranslation,
 	hydrateAdminCopyDefaults,

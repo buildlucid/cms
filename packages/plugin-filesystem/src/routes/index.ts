@@ -1,10 +1,9 @@
 import { copy, defineRoute, LucidError } from "@lucidcms/core";
-import { handleServiceResult } from "@lucidcms/core/extension";
 import {
 	buildDownloadContentDisposition,
-	toWebReadable,
+	handleServiceResult,
+	streamBody,
 } from "@lucidcms/core/extension";
-import { stream } from "hono/streaming";
 import { DOWNLOAD_ROUTE, UPLOAD_ROUTE } from "../constants.js";
 import { controllerSchemas } from "../schema/fs.js";
 import { downloadSingle, uploadSingle } from "../services/index.js";
@@ -58,15 +57,7 @@ const routes = () => [
 				hono.header("Content-Type", downloadMedia.data.contentType);
 			}
 
-			const body = toWebReadable(downloadMedia.data.body);
-			// oxlint-disable-next-line lucid/comments -- Hono leaves the HEAD body stream open
-			// Hono drops a HEAD response's body without canceling it, so the file is closed here.
-			if (hono.req.method === "HEAD") {
-				body.cancel().catch(() => {});
-				return hono.body(null);
-			}
-
-			return stream(hono, (honoStream) => honoStream.pipe(body));
+			return streamBody(hono, downloadMedia.data.body);
 		},
 	}),
 	defineRoute({

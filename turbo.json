@@ -24,6 +24,7 @@
 			"outputs": ["../core/templates/**"]
 		},
 		"@lucidcms/core#build": {
+			"cache": false,
 			"dependsOn": ["^build", "@lucidcms/email-templates#build"],
 			"outputs": []
 		},

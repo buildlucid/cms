@@ -147,7 +147,11 @@ export const createLucidPlugins = async (
 		...pluginVite.flatMap(({ plugins }) => plugins ?? []),
 		...(host && integration.hosted
 			? [
-					lucidHostedPlugin({ project, module: integration.hosted.module }),
+					lucidHostedPlugin({
+						project,
+						module: integration.hosted.module,
+						options: integration.hosted.options?.(project),
+					}),
 					integration.hosted.plugins(project, {
 						serverEntry: options.serverEntry,
 						workerEntry: options.workerEntry,

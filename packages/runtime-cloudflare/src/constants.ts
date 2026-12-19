@@ -32,6 +32,8 @@ export const SCHEDULER_SERVICE_EXPORT = "LucidSchedulerService";
 export const TASK_SERVICE_EXPORT = "LucidTaskService";
 /** The service binding through which a command's task server runs tasks in the deployed Worker under `--remote`. */
 export const TASKS_BINDING = "LUCID_TASKS";
+/** The service binding for writes under `--remote` to purge the deployed Worker's cache. */
+export const CACHE_BINDING = "LUCID_WORKERS_CACHE";
 /** Latest Cloudflare compatibility date validated against this runtime. */
 export const DEFAULT_COMPATIBILITY_DATE = "2026-12-08";
 /** The compatibility date from which a request's signal aborts when its client disconnects. Earlier dates need `enable_request_signal`. */

@@ -6,10 +6,12 @@ import createTaskService from "./services/create-task-service.js";
 import createWorkerHost from "./services/create-worker-host.js";
 import ensureScheduler from "./services/ensure-scheduler.js";
 import keepOutOfSharedCache from "./services/keep-out-of-shared-cache.js";
+import { lucidPurgeCache } from "./services/workers-cache.js";
 import wrapWorkerHandlers from "./services/wrap-worker-handlers.js";
 import type {
 	CloudflareExecutionContext,
 	CloudflareHostedLucid,
+	CloudflarePlatform,
 	CloudflareWorkerHandler,
 	QueueBatch,
 } from "./types.js";
@@ -17,7 +19,7 @@ import getQueueRoute from "./utils/get-queue-route.js";
 
 /** Settings the generated Worker entry passes from the runtime's options. */
 type WorkerOptions = {
-	/** Serves public media from Workers Cache, which the Worker's config turns on, and keeps other responses out of it. */
+	/** Serves approved public responses from Workers Cache. */
 	cache?: boolean;
 };
 
@@ -49,6 +51,7 @@ export const createWorker = (
 	return {
 		worker: {
 			...wrapWorkerHandlers(handlers, host.createInvocation),
+			...(options.cache && { lucidPurgeCache }),
 			fetch: async (
 				request: Request,
 				env: EnvironmentVariables,
@@ -88,6 +91,7 @@ export const createHostedWorker = <
 	return {
 		...hostWorker,
 		...lucidHandlers,
+		...(lucid.cache && { lucidPurgeCache }),
 		...(lucidQueue &&
 			hostWorker.queue && {
 				queue: (
@@ -101,7 +105,7 @@ export const createHostedWorker = <
 					return hostWorker.queue?.(batch, env, ctx);
 				},
 			}),
-		fetch: (
+		fetch: async (
 			request: Request,
 			env: EnvironmentVariables,
 			ctx: CloudflareExecutionContext,
@@ -109,8 +113,15 @@ export const createHostedWorker = <
 			const { dev } = lucid.build;
 			if (!dev || !isDevTaskRequest(request, dev)) ensureScheduler(env, ctx);
 
-			return lucid.withPlatform({ env, ctx }, () =>
+			const platform: CloudflarePlatform = { env, ctx };
+			const response = await lucid.withPlatform(platform, () =>
 				hostWorker.fetch(request, env, ctx),
+			);
+			if (!lucid.cache && !platform.forwarded) return response;
+			return keepOutOfSharedCache(
+				request,
+				response,
+				platform.forwarded ? "lucid" : "host",
 			);
 		},
 	};

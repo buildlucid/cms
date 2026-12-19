@@ -64,13 +64,13 @@ Set `jurisdiction` to store and process the data only inside that jurisdiction. 
 
 ## Migrations
 
-Run `lucidcms migrate` for the local database. For the deployed database, deploy the primary Worker, then run `lucidcms migrate --remote` in a standalone project. The command runs in the deployed Worker, with the code you deployed. `lucidcms dev --remote` connects to the deployed database too, but only warns about its pending migrations.
+Run `lucidcms migrate` for the local database. For the deployed database, deploy the primary Worker, then run `lucidcms migrate --remote` in the standalone or Astro project. The command runs in the deployed Worker, with the code you deployed. `lucidcms dev --remote` connects to the deployed database too, but only warns about its pending migrations.
 
 Each migration commits in its own transaction with its history row, as a whole run can outlast the 25 second transaction limit. If one fails, the migrations before it stay applied and the next `lucidcms migrate` continues from the failed one.
 
 Code on your machine, such as `lucidcms dev --remote` and plugin commands, reaches the deployed database through the private `LucidSqliteService` entrypoint, which grants full database access. Only bind trusted Workers to it.
 
-Astro projects don't support `--remote`. For the remote command only, override `LUCID_DB` in `cloudflare.config.ts` with `bindings.worker()` from `cf/config`. Set `worker` to the deployed Worker's name, `exportName` to `"LucidSqliteService"` and `dev` to `{ remote: true }`. Keep the Durable Object namespace binding for local development and deployment.
+With Astro, leave `LUCID_DB` to `withLucid`. It connects to the deployed service for `--remote` commands and keeps the local Durable Object for `astro dev`.
 
 ## Transactions
 

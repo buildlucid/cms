@@ -1,5 +1,6 @@
 import z from "zod";
 import cliLogger from "../../cli/logger.js";
+import clearKv from "../../kv/clear.js";
 import createTaskServiceContext from "./create-task-service-context.js";
 import defineRuntimeTask from "./define-runtime-task.js";
 
@@ -16,7 +17,7 @@ const migrateResetTask = defineRuntimeTask({
 
 		cliLogger.info("Clearing KV cache...");
 		const serviceContext = createTaskServiceContext(context, database);
-		await serviceContext.kv.clear(serviceContext);
+		await clearKv(serviceContext);
 		return { status: "complete" } as const;
 	},
 });

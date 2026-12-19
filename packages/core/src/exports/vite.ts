@@ -1,5 +1,6 @@
 export { default as findLucidViteApi } from "../libs/vite/find-lucid-vite-api.js";
 export { default as isTaskServer } from "../libs/vite/is-task-server.js";
+export { getRemoteTaskServer } from "../libs/vite/remote-task-server.js";
 export { default as listResolvedPaths } from "../libs/vite/list-resolved-paths.js";
 export { default as loadLucidProject } from "../libs/vite/load-project.js";
 export { default as lucid } from "../libs/vite/lucid.js";

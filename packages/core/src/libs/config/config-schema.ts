@@ -70,6 +70,7 @@ const HttpExtensionSchema = z.strictObject({
 	key: z.string().trim().min(1),
 	phase: z.enum(["beforeMiddleware", "afterRoutes", "afterSetup", "fallback"]),
 	register: HttpExtensionRegisterSchema,
+	cacheTag: z.string().trim().min(1).optional(),
 }) satisfies z.ZodType<HttpExtension>;
 
 const LucidRouteDefinitionSchema = routeSchema;

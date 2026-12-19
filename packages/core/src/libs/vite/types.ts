@@ -123,8 +123,12 @@ export type RuntimeViteIntegration<
 	) => PluginOption[] | Promise<PluginOption[]>;
 	/** Support for running inside a framework's server, declared with `defineConfig({ host })`. */
 	hosted?: {
-		/** Module exporting `createHostedLucid(build)`, which returns the runtime's `HostedLucid`. */
+		/** Module exporting `createHostedLucid(build, options)`, which returns the runtime's `HostedLucid`. */
 		module: string;
+		/** Runtime settings to embed in the host's server bundle. Never include secrets. */
+		options?: (
+			project: LucidViteProject<Adapter>,
+		) => Record<string, boolean | number | string>;
 		/** Plugins that add Lucid's background work, such as its job scheduler, around the host's server. */
 		plugins: (
 			project: LucidViteProject<Adapter>,

@@ -6,22 +6,31 @@ import {
 const CDN_CACHE_CONTROL = "Cloudflare-CDN-Cache-Control";
 
 const forbidsSharing = (headers: Headers) =>
-	/\b(?:private|no-store)\b/i.test(headers.get("Cache-Control") ?? "");
+	headers.has("Set-Cookie") ||
+	["Cache-Control", "CDN-Cache-Control"].some((name) =>
+		/\b(?:private|no-store)\b/i.test(headers.get(name) ?? ""),
+	);
 
 /**
  * Removes the internal cache mark from GET and HEAD responses. Sends no-store to Workers Cache
- * unless the mark is valid and Cache-Control permits sharing.
+ * unless Lucid marked its response or the host explicitly opted its own route in.
  */
 const keepOutOfSharedCache = (
 	request: Request,
 	response: Response,
+	source: "lucid" | "host" = "lucid",
 ): Response => {
 	if (request.method !== "GET" && request.method !== "HEAD") return response;
 	if (response.status === 101) return response;
 
+	const approved =
+		source === "host"
+			? response.headers.has(CDN_CACHE_CONTROL)
+			: response.headers.get(SHARED_CACHE_MARK_HEADER) === getSharedCacheMark();
 	const shareable =
-		response.headers.get(SHARED_CACHE_MARK_HEADER) === getSharedCacheMark() &&
-		!forbidsSharing(response.headers);
+		approved &&
+		!forbidsSharing(response.headers) &&
+		!new URL(request.url).searchParams.has("preview");
 	const update = (headers: Headers) => {
 		headers.delete(SHARED_CACHE_MARK_HEADER);
 		if (!shareable) headers.set(CDN_CACHE_CONTROL, "no-store");

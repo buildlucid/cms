@@ -551,6 +551,28 @@ test("turns on Workers Cache with the cache option, keeping the Worker's other c
 	expect(createWorkerConfig(base)).not.toHaveProperty("cache");
 });
 
+test("connects local writes to the deployed cache only under --remote with caching enabled", () => {
+	const base = {
+		name: "my-site",
+		compatibilityDate: DEFAULT_COMPATIBILITY_DATE,
+		entrypoint: "virtual:lucid/cloudflare-worker",
+		role: "primary",
+		secrets: [],
+	} satisfies Parameters<typeof createWorkerConfig>[0];
+	const options = { cache: true };
+
+	expect(
+		createWorkerConfig({ ...base, options, remote: true }).env
+			?.LUCID_WORKERS_CACHE,
+	).toEqual({ type: "worker", worker: "my-site", dev: { remote: true } });
+	expect(createWorkerConfig({ ...base, remote: true }).env).not.toHaveProperty(
+		"LUCID_WORKERS_CACHE",
+	);
+	expect(createWorkerConfig({ ...base, options }).env).not.toHaveProperty(
+		"LUCID_WORKERS_CACHE",
+	);
+});
+
 test("rejects the cache option on content role Workers", () => {
 	expect(() =>
 		createWorkerConfig({

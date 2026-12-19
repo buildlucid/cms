@@ -1,4 +1,5 @@
 import z from "zod";
+import clearKv from "../../kv/clear.js";
 import createTaskServiceContext from "./create-task-service-context.js";
 import defineRuntimeTask from "./define-runtime-task.js";
 
@@ -10,7 +11,7 @@ const kvClearTask = defineRuntimeTask({
 			context,
 			await context.connect(),
 		);
-		await serviceContext.kv.clear(serviceContext);
+		await clearKv(serviceContext);
 		return { adapter: serviceContext.kv.key };
 	},
 });

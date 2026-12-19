@@ -1,5 +1,9 @@
-import { afterCommit } from "../../utils/services/transactions/index.js";
+import {
+	afterCommit,
+	batchAfterCommit,
+} from "../../utils/services/transactions/index.js";
 import type { ServiceContext } from "../../utils/services/types.js";
+import purgeSharedCache from "../runtime/purge-shared-cache.js";
 import {
 	getNamespaceTokens,
 	invalidateNamespace,
@@ -34,11 +38,22 @@ export const invalidateHttpCacheTag = (context: ServiceContext, tag: string) =>
 		invalidateNamespace(context, toHttpNamespace(tag)),
 	);
 
-/** Rotate multiple cache tags after commit. */
-export const invalidateHttpCacheTags = (
+const invalidateBatch = batchAfterCommit<string[]>(async (context, changes) => {
+	const tags = [...new Set(changes.flat())];
+	await invalidateNamespaces(context, tags.map(toHttpNamespace));
+});
+
+/** Rotate content tokens and purge tagged responses together after commit. */
+export const invalidateHttpCacheTags = async (
 	context: ServiceContext,
 	tags: string[],
-) =>
-	afterCommit(context, (context) =>
-		invalidateNamespaces(context, tags.map(toHttpNamespace)),
-	);
+) => {
+	if (tags.length === 0) return;
+	await invalidateBatch(context, tags);
+	if (
+		context.runtimeContext?.sharedCache &&
+		context.config.http.extensions.some((extension) => extension.cacheTag)
+	) {
+		await purgeSharedCache(context, tags, { runtimeOnly: true });
+	}
+};

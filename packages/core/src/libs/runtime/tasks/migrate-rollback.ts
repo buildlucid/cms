@@ -2,6 +2,7 @@ import z from "zod";
 import constants from "../../../constants/constants.js";
 import { LucidError } from "../../../utils/errors/index.js";
 import cliLogger from "../../cli/logger.js";
+import clearKv from "../../kv/clear.js";
 import logger from "../../logger/index.js";
 import createTaskServiceContext from "./create-task-service-context.js";
 import defineRuntimeTask from "./define-runtime-task.js";
@@ -99,7 +100,7 @@ const migrateRollbackTask = defineRuntimeTask({
 		}
 
 		cliLogger.info("Clearing KV cache...");
-		await serviceContext.kv.clear(serviceContext);
+		await clearKv(serviceContext);
 
 		return { status: "complete" } as const;
 	},

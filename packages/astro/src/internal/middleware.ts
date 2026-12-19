@@ -1,5 +1,6 @@
 import { withResponseCleanup } from "@lucidcms/core/runtime";
 import { defineMiddleware } from "astro/middleware";
+import protectResponse from "./protect-response.js";
 import {
 	destroyRequestInvocation,
 	finishRequestInvocation,
@@ -16,7 +17,7 @@ type CloudflareLocals = {
  */
 export const onRequest = defineMiddleware(async (context, next) => {
 	try {
-		const response = await next();
+		const response = protectResponse(context, await next());
 
 		const contentType = response.headers.get("content-type") ?? "";
 		const page =
@@ -39,6 +40,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
 			},
 		);
 	} catch (error) {
+		if (context.cache.enabled) context.cache.set(false);
 		// oxlint-disable-next-line lucid/comments -- Astro may still render an error page
 		// Astro may still render an error page for this request, so the invocation isn't marked finished.
 		await destroyRequestInvocation(context.locals);

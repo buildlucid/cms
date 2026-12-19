@@ -21,13 +21,19 @@ const resolveTags = (pending: PendingPurge) => {
 	return [...tags];
 };
 
-type Purge = { tags: string[]; options?: { coveredBy: string; limit: number } };
+type PurgeOptions =
+	| { coveredBy: string; limit: number }
+	| { runtimeOnly: true };
+type Purge = { tags: string[]; options?: PurgeOptions };
 
 const purgeBatch = batchAfterCommit<Purge>(async (committed, changes) => {
 	const sharedCaches = getSharedCaches(committed);
+	const runtimeTags = new Set<string>();
 	const pending: PendingPurge = { tags: new Set(), covered: new Map() };
 	for (const { tags, options } of changes) {
-		if (options) {
+		if (options && "runtimeOnly" in options) {
+			for (const added of tags) runtimeTags.add(added);
+		} else if (options) {
 			const covered = pending.covered.get(options.coveredBy) ?? {
 				limit: options.limit,
 				tags: new Set<string>(),
@@ -38,9 +44,14 @@ const purgeBatch = batchAfterCommit<Purge>(async (committed, changes) => {
 			for (const added of tags) pending.tags.add(added);
 		}
 	}
-	const purged = resolveTags(pending);
+	const shared = resolveTags(pending);
 	await Promise.all(
 		sharedCaches.map(async (sharedCache) => {
+			const purged =
+				sharedCache === committed.runtimeContext?.sharedCache
+					? [...new Set([...shared, ...runtimeTags])]
+					: shared;
+			if (!purged.length) return;
 			try {
 				await sharedCache.purge(committed, { tags: purged });
 			} catch (error) {

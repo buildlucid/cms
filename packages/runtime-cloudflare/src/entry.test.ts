@@ -11,9 +11,18 @@ import {
 	createWorker,
 	LucidSchedulerService,
 } from "./entry.js";
+import { createHostedLucid } from "./hosted.js";
+import {
+	getSharedCacheMark,
+	SHARED_CACHE_MARK_HEADER,
+} from "./services/shared-cache-mark.js";
+import workersCache from "./services/workers-cache.js";
 import workersScheduler from "./services/workers-scheduler.js";
 
+const cache = vi.hoisted((): { purge?: () => void } => ({ purge: vi.fn() }));
 vi.mock("cloudflare:workers", () => ({
+	env: {},
+	cache,
 	DurableObject: class {},
 	WorkerEntrypoint: class {
 		constructor(
@@ -289,4 +298,113 @@ test("keeps the host Worker's own queues on its own queue handler", async () => 
 		expect.objectContaining({ event: lucidBatch }),
 	);
 	expect(handled).toEqual([hostBatch]);
+});
+
+test("a preview without a purge API leaves ISR on KV", async () => {
+	const { worker } = createWorker(createBuild(), {}, { cache: true });
+	vi.mocked(createLucidHost).mockResolvedValueOnce({} as never);
+	const purge = cache.purge;
+	delete cache.purge;
+	try {
+		const response = await worker.fetch(
+			new Request("https://example.com/listing"),
+			{},
+			{ waitUntil: vi.fn() },
+		);
+		expect(response.headers.get("Cloudflare-CDN-Cache-Control")).toBe(
+			"no-store",
+		);
+		expect(
+			vi.mocked(createLucidHost).mock.lastCall?.[0].runtimeContext.sharedCache,
+		).toBeUndefined();
+	} finally {
+		cache.purge = purge;
+	}
+});
+
+test("the framework owns its page policy and only Lucid can mark forwarded media as public", async () => {
+	const policy = "Cloudflare-CDN-Cache-Control";
+	const lifetime = "public, max-age=60";
+	const lucid = createHostedLucid(createBuild(), { cache: true });
+	vi.mocked(createLucidHost).mockResolvedValueOnce({} as never);
+	vi.mocked(handleHostRequest)
+		.mockResolvedValueOnce(
+			new Response("media", {
+				headers: {
+					[policy]: lifetime,
+					[SHARED_CACHE_MARK_HEADER]: getSharedCacheMark(),
+				},
+			}),
+		)
+		.mockResolvedValueOnce(
+			new Response("account", { headers: { [policy]: lifetime } }),
+		);
+
+	const worker = createHostedWorker(lucid, {
+		fetch(request: Request) {
+			const { pathname } = new URL(request.url);
+			if (pathname === "/page") {
+				return new Response("page", { headers: { [policy]: lifetime } });
+			}
+			if (pathname === "/other") return new Response("other");
+			return lucid.handle(request);
+		},
+	});
+	const fetchHeaders = async (path: string) =>
+		(
+			await worker.fetch(
+				new Request(`https://cms.example.com${path}`),
+				{},
+				{ waitUntil: vi.fn() },
+			)
+		).headers;
+	const media = await fetchHeaders("/cdn/image");
+	expect(media.has(SHARED_CACHE_MARK_HEADER)).toBe(false);
+	expect(media.get(policy)).toBe(lifetime);
+	expect(
+		vi.mocked(createLucidHost).mock.lastCall?.[0].runtimeContext.sharedCache,
+	).toBe(workersCache);
+	expect(worker.lucidPurgeCache).toBeTypeOf("function");
+	expect((await fetchHeaders("/api/account")).get(policy)).toBe("no-store");
+	expect((await fetchHeaders("/other")).get(policy)).toBe("no-store");
+	expect((await fetchHeaders("/page")).get(policy)).toBe(lifetime);
+	expect((await fetchHeaders("/page?preview=")).get(policy)).toBe("no-store");
+});
+
+test("remote host commands refuse a local task binding before running any task", async () => {
+	const handleTask = vi.fn(async () => new Response("ran"));
+	const local = createHostedLucid(
+		{
+			...createBuild(),
+			dev: { taskServer: true, token: "token", handleTask },
+		},
+		{ remote: true },
+	);
+	const deployed = createHostedLucid(createBuild());
+	const request = () =>
+		new Request("https://example.com/__lucid/tasks/plugin", {
+			method: "POST",
+			headers: { "x-lucid-task-token": "token" },
+		});
+	const command = (target: typeof local) => {
+		const env = {
+			LUCID_TASKS: {
+				fetch: (probe: Request) => {
+					expect(["GET", "HEAD"]).not.toContain(probe.method);
+					return target.handleTask(probe, { env: {} });
+				},
+			},
+		};
+		return local.withPlatform({ env }, () => local.handle(request()));
+	};
+	const rejected = await command(local);
+	expect(rejected.status).toBe(503);
+	expect(await rejected.text()).toContain("remoteBindings");
+	expect(handleTask).not.toHaveBeenCalled();
+
+	const accepted = await command(deployed);
+	expect(await accepted.text()).toBe("ran");
+	expect(handleTask).toHaveBeenCalledWith(
+		expect.objectContaining({ forward: expect.any(Function) }),
+	);
 });

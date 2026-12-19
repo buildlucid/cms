@@ -1,7 +1,7 @@
 import type { WorkerConfig } from "@cloudflare/config";
 import { LucidError } from "@lucidcms/core/runtime";
-import { loadLucidProject } from "@lucidcms/core/vite";
-import constants from "../constants.js";
+import { getRemoteTaskServer, loadLucidProject } from "@lucidcms/core/vite";
+import constants, { TASKS_BINDING } from "../constants.js";
 import isCloudflareAdapter from "../utils/is-cloudflare-adapter.js";
 import createWorkerConfig from "./create-worker-config.js";
 import getWorkerSecrets from "./get-worker-secrets.js";
@@ -21,13 +21,6 @@ const resolveLucidWorker = async (
 		});
 	}
 
-	if (adapter.getOptions()?.cache) {
-		throw new LucidError({
-			message:
-				"The Cloudflare runtime's `cache` option isn't supported with a framework host yet.",
-		});
-	}
-
 	if (
 		worker.entrypoint !== undefined &&
 		typeof worker.entrypoint !== "string"
@@ -41,7 +34,20 @@ const resolveLucidWorker = async (
 	const entrypoint = worker.entrypoint
 		? `${constants.HOSTED_WORKER_ENTRY}?${new URLSearchParams({ entry: worker.entrypoint })}`
 		: constants.HOSTED_WORKER_ENTRY;
-	const deploy = process.env.NODE_ENV === "production";
+	const command = getRemoteTaskServer(project.configPath);
+	const remote = command !== undefined;
+	if (remote && project.config.role === "content") {
+		throw new LucidError({
+			message:
+				"Run --remote commands from the primary Worker project. The content Worker has no task service.",
+		});
+	}
+	if (remote && worker.env && TASKS_BINDING in worker.env) {
+		throw new LucidError({
+			message: `Remove "${TASKS_BINDING}" from ${constants.CONFIG_FILE}. Lucid binds the deployed task service for --remote.`,
+		});
+	}
+	const deploy = !remote && process.env.NODE_ENV === "production";
 	const lucid = createWorkerConfig({
 		name: worker.name,
 		compatibilityDate: worker.compatibilityDate,
@@ -55,7 +61,10 @@ const resolveLucidWorker = async (
 		secrets: getWorkerSecrets(project, { deploy }),
 		worker,
 		deploy,
+		remote,
+		taskServer: remote,
 	});
+	command?.confirm();
 	return mergeWorkerConfig(worker, lucid);
 };
 

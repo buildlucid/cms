@@ -2,6 +2,7 @@ import http from "node:http";
 import path from "node:path";
 import { createServer } from "vite";
 import constants from "../../../constants/constants.js";
+import { LucidError } from "../../../utils/errors/index.js";
 import getConfigPath from "../../config/get-config-path.js";
 import createTaskClient, {
 	type RuntimeTaskClient,
@@ -9,6 +10,8 @@ import createTaskClient, {
 import findHostCli from "../../vite/find-host-cli.js";
 import findLucidViteApi from "../../vite/find-lucid-vite-api.js";
 import type { LoadedProject } from "../../vite/lucid.js";
+import { remoteTaskServer } from "../../vite/remote-task-server.js";
+import type { HostCliIntegration } from "../../vite/types.js";
 import cliSpinner from "../spinner.js";
 import createViteConfig from "./create-vite-config.js";
 import createViteLogger from "./create-vite-logger.js";
@@ -28,12 +31,12 @@ export type TaskServer = {
 	close: () => Promise<void>;
 };
 
-/**
- * Starts a Vite task server with runtime bindings and isolated cache. Disables watching, HMR
- * sockets and client optimization; restores `NODE_ENV` on close.
- */
-const startTaskServer = async (
-	options?: TaskServerOptions & { previewProject?: LoadedProject },
+type StartOptions = TaskServerOptions & { previewProject?: LoadedProject };
+
+const createTaskServer = async (
+	configPath: string,
+	hostCli: HostCliIntegration | undefined,
+	options?: StartOptions,
 ): Promise<TaskServer> => {
 	const nodeEnv = process.env.NODE_ENV;
 	const restoreNodeEnv = () => {
@@ -42,14 +45,8 @@ const startTaskServer = async (
 	};
 
 	const previewProject = options?.previewProject;
-	const configPath =
-		previewProject?.project.configPath ?? getConfigPath(process.cwd());
 	const mode = previewProject ? "production" : "development";
 
-	if (!previewProject) cliSpinner.start("Loading project");
-	const hostCli = previewProject
-		? undefined
-		: await findHostCli(path.dirname(configPath));
 	const config = hostCli
 		? {
 				...(await hostCli.viteConfig({ configPath, remote: options?.remote })),
@@ -84,7 +81,17 @@ const startTaskServer = async (
 					},
 				},
 				configResolved: (resolved) => {
-					cliSpinner.start(findLucidViteApi(resolved.plugins).startMessage);
+					const api = findLucidViteApi(resolved.plugins);
+					if (
+						hostCli &&
+						options?.remote &&
+						!remoteTaskServer.getStore()?.connected
+					) {
+						throw new LucidError({
+							message: `The "${api.project.adapter.key}" runtime didn't configure --remote for ${hostCli.name}. Check that it supports remote commands and the host uses its Lucid integration.`,
+						});
+					}
+					cliSpinner.start(api.startMessage);
 				},
 			},
 		],
@@ -131,6 +138,23 @@ const startTaskServer = async (
 		await close();
 		throw error;
 	}
+};
+
+/**
+ * Starts a Vite task server with runtime bindings and isolated cache. Disables watching, HMR
+ * sockets and client optimization; restores `NODE_ENV` on close.
+ */
+const startTaskServer = async (options?: StartOptions) => {
+	const configPath =
+		options?.previewProject?.project.configPath ?? getConfigPath(process.cwd());
+	if (!options?.previewProject) cliSpinner.start("Loading project");
+	const host = options?.previewProject
+		? undefined
+		: await findHostCli(path.dirname(configPath));
+	const start = () => createTaskServer(configPath, host, options);
+	if (!host || !options?.remote) return start();
+
+	return remoteTaskServer.run({ configPath, connected: false }, start);
 };
 
 export default startTaskServer;

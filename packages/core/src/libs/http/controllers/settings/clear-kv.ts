@@ -1,4 +1,5 @@
 import { createFactory } from "hono/factory";
+import clearKv from "../../../kv/clear.js";
 import { Permissions } from "../../../permission/definitions.js";
 import authenticate from "../../middleware/authenticate.js";
 import permissions from "../../middleware/permissions.js";
@@ -21,7 +22,7 @@ const clearKvController = factory.createHandlers(
 	permissions([Permissions.CacheClear]),
 	async (c) => {
 		const context = createServiceContext(c);
-		await context.kv.clear(context);
+		await clearKv(context);
 
 		c.status(204);
 		return c.body(null);

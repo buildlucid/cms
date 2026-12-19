@@ -139,6 +139,8 @@ export type PublicFetch = (
 
 /** How long a shared cache may keep a response, and the tags that purge it sooner. */
 export type SharedCachePolicy = {
+	/** Start of the original render in milliseconds since the epoch, including when requests share it. */
+	renderStartedAt?: number;
 	ttlSeconds: number;
 	tags: string[];
 };

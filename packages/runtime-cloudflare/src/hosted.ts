@@ -5,17 +5,23 @@ import createWorkerHost from "./services/create-worker-host.js";
 import type { CloudflareHostedLucid, CloudflarePlatform } from "./types.js";
 
 /** Runs Lucid in a framework's Worker, forwarding the current platform to its host. */
-export const createHostedLucid = (build: LucidBuild): CloudflareHostedLucid => {
-	const host = createWorkerHost(build);
+export const createHostedLucid = (
+	build: LucidBuild,
+	options?: { cache?: boolean; remote?: boolean },
+): CloudflareHostedLucid => {
+	const cache = !build.dev && options?.cache === true;
+	const host = createWorkerHost(build, { cache, remote: options?.remote });
 	const platforms = new AsyncLocalStorage<CloudflarePlatform>();
 
-	const resolvePlatform = (platform?: CloudflarePlatform) =>
+	const resolvePlatform = (platform?: CloudflarePlatform): CloudflarePlatform =>
 		platform ?? platforms.getStore() ?? { env: workerEnv };
 
 	return {
+		cache,
 		handle: (request) => {
-			const { env, ctx } = resolvePlatform();
-			return host.handle(request, env, ctx);
+			const platform = resolvePlatform();
+			platform.forwarded = true;
+			return host.handle(request, platform.env, platform.ctx);
 		},
 		createInvocation: (platform) => {
 			const { env, ctx } = resolvePlatform(platform);

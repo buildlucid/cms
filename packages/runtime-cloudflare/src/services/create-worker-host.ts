@@ -3,10 +3,11 @@ import {
 	createLucidHost,
 	handleHostRequest,
 	handleRemoteTask,
+	isDevTaskRequest,
 	runRemoteTask,
 } from "@lucidcms/core/runtime";
 import type { EnvironmentVariables, LucidBuild } from "@lucidcms/core/types";
-import { SCHEDULER_BINDING } from "../constants.js";
+import { CACHE_BINDING, SCHEDULER_BINDING } from "../constants.js";
 import type { CloudflareExecutionContext } from "../types.js";
 import getSchedulerService from "../utils/get-scheduler-service.js";
 import getTaskService from "../utils/get-task-service.js";
@@ -16,14 +17,20 @@ import durableObjectAgentRunner from "./durable-object-agent-runner.js";
 import ensureScheduler from "./ensure-scheduler.js";
 import getRuntimeContext from "./get-runtime-context.js";
 import platformContextExtension from "./platform-context-extension.js";
-import workersCache from "./workers-cache.js";
+import workersCache, {
+	remoteWorkersCache,
+	supportsWorkersCache,
+} from "./workers-cache.js";
 import workersScheduler from "./workers-scheduler.js";
 
 /**
  * Shares a project's host across Worker events in this isolate, keeping bindings scoped to each
  * invocation. Writes wake the job scheduler when the Worker binds it.
  */
-const createWorkerHost = (build: LucidBuild, options?: { cache?: boolean }) => {
+const createWorkerHost = (
+	build: LucidBuild,
+	options?: { cache?: boolean; remote?: boolean },
+) => {
 	const cache = createHostCache();
 	const extensions = [
 		platformContextExtension,
@@ -45,7 +52,12 @@ const createWorkerHost = (build: LucidBuild, options?: { cache?: boolean }) => {
 						compiled: build.dev === undefined,
 						host: build.host.meta.host,
 						pluginModules: build.pluginModules,
-						sharedCache: options?.cache ? workersCache : undefined,
+						sharedCache:
+							options?.cache && supportsWorkersCache()
+								? workersCache
+								: build.dev && CACHE_BINDING in env
+									? remoteWorkersCache
+									: undefined,
 						scheduler:
 							getSchedulerService(env) ||
 							(SCHEDULER_BINDING in env && !build.dev?.taskServer)
@@ -67,6 +79,21 @@ const createWorkerHost = (build: LucidBuild, options?: { cache?: boolean }) => {
 		) => {
 			if (build.dev) {
 				const service = build.dev.taskServer ? getTaskService(env) : undefined;
+				if (options?.remote && isDevTaskRequest(request, build.dev)) {
+					// https://developers.cloudflare.com/workers/cache/cache-keys/#what-goes-into-the-cache-key
+					const probe = await service?.fetch(
+						new Request("https://lucid", { method: "OPTIONS" }),
+					);
+					if (probe?.status !== 204) {
+						return Response.json(
+							{
+								message:
+									"Couldn't reach the deployed task service. Enable remoteBindings in the Cloudflare adapter and deploy the primary Worker before running --remote.",
+							},
+							{ status: 503 },
+						);
+					}
+				}
 				const task = await build.dev.handleTask({
 					request,
 					getHost: () => getHost(env, ctx),
@@ -91,14 +118,20 @@ const createWorkerHost = (build: LucidBuild, options?: { cache?: boolean }) => {
 			request: Request,
 			env: EnvironmentVariables,
 			ctx?: CloudflareExecutionContext,
-		) =>
-			handleRemoteTask({
+		) => {
+			if (request.method === "OPTIONS") {
+				return Promise.resolve(
+					new Response(null, { status: build.dev ? 503 : 204 }),
+				);
+			}
+			return handleRemoteTask({
 				request,
 				getHost: () => getHost(env, ctx),
 				env,
 				resources: build.resources,
 				waitUntil: ctx && ((promise) => ctx.waitUntil(promise)),
-			}),
+			});
+		},
 		createInvocation: async (
 			env: EnvironmentVariables,
 			ctx?: CloudflareExecutionContext,

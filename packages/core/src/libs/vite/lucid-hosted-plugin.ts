@@ -11,6 +11,7 @@ const lucidHostedPlugin = (
 	props: Pick<LucidPluginProps, "project"> & {
 		/** The runtime's hosted module, which exports `createHostedLucid`. */
 		module: string;
+		options?: Record<string, boolean | number | string>;
 	},
 ): Plugin => ({
 	name: "lucid:hosted",
@@ -31,7 +32,7 @@ const lucidHostedPlugin = (
 import { registerHostedLucid } from "@lucidcms/core/runtime";
 import { createHostedLucid } from ${JSON.stringify(props.module)};
 
-export default registerHostedLucid(${JSON.stringify(key)}, createHostedLucid(build));
+export default registerHostedLucid(${JSON.stringify(key)}, createHostedLucid(build, ${JSON.stringify(props.options)}));
 `;
 		},
 	},

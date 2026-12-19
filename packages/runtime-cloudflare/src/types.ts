@@ -21,10 +21,14 @@ export type CloudflareExecutionContext = {
 export type CloudflarePlatform = {
 	env: EnvironmentVariables;
 	ctx?: CloudflareExecutionContext;
+	/** The host forwarded this request to Lucid, so only Lucid may approve its response for caching. */
+	forwarded?: boolean;
 };
 
 /** Lucid inside a host's Worker, which also runs the Worker's own events with the event's bindings. */
 export type CloudflareHostedLucid = Omit<HostedLucid, "createInvocation"> & {
+	/** Whether Lucid enabled Workers Cache in this deployment. */
+	cache: boolean;
 	/** Creates an invocation for a Worker event, or for the host's current request when no event is given. */
 	createInvocation(platform?: CloudflarePlatform): Promise<LucidInvocation>;
 	/** Runs a task the host Worker's private task service received, in that Worker event. */
@@ -152,8 +156,8 @@ export type CloudflareRuntimeOptions = {
 	 */
 	bindings?: CloudflareBindingsOptions;
 	/**
-	 * Enables Workers Cache for public media and purges entries when media changes.
-	 * Supported on primary Lucid Workers without a framework host.
+	 * Enables Workers Cache for public media and eligible Site pages on the primary Worker.
+	 * Framework hosts such as Astro control caching for their own pages.
 	 */
 	cache?: boolean;
 	/**

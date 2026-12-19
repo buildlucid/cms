@@ -1,5 +1,6 @@
 import z from "zod";
 import cliLogger from "../../cli/logger.js";
+import clearKv from "../../kv/clear.js";
 import createTaskServiceContext from "./create-task-service-context.js";
 import defineRuntimeTask from "./define-runtime-task.js";
 import runSyncTasks from "./run-sync-tasks.js";
@@ -16,7 +17,7 @@ const syncTask = defineRuntimeTask({
 		if (!synced) return { synced };
 
 		cliLogger.info("Clearing KV cache...");
-		await serviceContext.kv.clear(serviceContext);
+		await clearKv(serviceContext);
 		return { synced };
 	},
 });

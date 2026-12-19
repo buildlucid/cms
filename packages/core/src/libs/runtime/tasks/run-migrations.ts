@@ -5,6 +5,7 @@ import applyCollectionMigrations from "../../collection/apply-collection-migrati
 import assessMigrationPlans from "../../collection/migration/assess-migration-plan.js";
 import planCollectionMigrations from "../../collection/plan-collection-migrations.js";
 import type { DatabaseConnection } from "../../db/types.js";
+import clearKv from "../../kv/clear.js";
 import {
 	type MigrationApprovalAction,
 	requiresPostMigrationApproval,
@@ -235,7 +236,7 @@ const runMigrations = async (props: {
 	}
 
 	cliLogger.info("Clearing KV cache...", { silent: quiet });
-	await context.kv.clear(context);
+	await clearKv(context);
 
 	return { status: "complete", migrated: true };
 };

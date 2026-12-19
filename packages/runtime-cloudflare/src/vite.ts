@@ -4,7 +4,11 @@ import { fileURLToPath } from "node:url";
 import { cloudflare } from "@cloudflare/vite-plugin";
 import { buildModuleId, hostedModuleId } from "@lucidcms/core/build";
 import { LucidError } from "@lucidcms/core/runtime";
-import { isTaskServer, type RuntimeViteIntegration } from "@lucidcms/core/vite";
+import {
+	getRemoteTaskServer,
+	isTaskServer,
+	type RuntimeViteIntegration,
+} from "@lucidcms/core/vite";
 import { normalizePath } from "vite";
 import constants, {
 	AGENT_RUN_EXPORT,
@@ -179,8 +183,13 @@ ${schedulerExport}${serviceExports}`;
 	},
 	hosted: {
 		module: "@lucidcms/cloudflare/hosted",
+		options: ({ adapter, configPath }) => ({
+			cache: adapter.getOptions()?.cache === true,
+			remote: getRemoteTaskServer(configPath) !== undefined,
+		}),
 		/** Serves `withLucid`'s Worker entry, which wraps the host's Worker with Lucid's plugin handlers and exports Lucid's Durable Objects and private task and scheduler entries, and caches built assets through `_headers`. */
 		plugins: (project, { workerEntry }) => {
+			const remote = getRemoteTaskServer(project.configPath);
 			if (!existsSync(path.join(project.projectRoot, constants.CONFIG_FILE))) {
 				throw new LucidError({
 					message: `The host's Cloudflare adapter reads the Worker from \`${constants.CONFIG_FILE}\`. Add one that wraps its Worker in \`withLucid\` from @lucidcms/cloudflare/config.`,
@@ -230,11 +239,13 @@ ${schedulerExport}${serviceExports}`;
 								});
 							}
 
+							const schedulerExport = remote
+								? ""
+								: `export const ${SCHEDULER_EXPORT} = createHostedScheduler(lucid);\n`;
 							const primaryExports =
 								project.config.role === "content"
 									? ""
-									: `export const ${SCHEDULER_EXPORT} = createHostedScheduler(lucid);
-export const ${TASK_SERVICE_EXPORT} = createHostedTaskService(lucid);
+									: `${schedulerExport}export const ${TASK_SERVICE_EXPORT} = createHostedTaskService(lucid);
 export { ${SCHEDULER_SERVICE_EXPORT} } from "@lucidcms/cloudflare/entry";\n`;
 							return `import lucid from "${hostedModuleId}";
 import hostWorker from ${JSON.stringify(entry)};

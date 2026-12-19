@@ -5,6 +5,7 @@ import type { LucidRole } from "@lucidcms/core/types";
 import constants, {
 	AGENT_RUNS_BINDING,
 	AGENT_RUN_EXPORT,
+	CACHE_BINDING,
 	REQUEST_SIGNAL_DEFAULT_DATE,
 	SCHEDULER_BINDING,
 	SCHEDULER_EXPORT,
@@ -194,6 +195,14 @@ const createWorkerConfig = (props: {
 	}
 
 	if (props.role !== "content") {
+		if (props.remote && props.options?.cache) {
+			if (CACHE_BINDING in workerEnv || CACHE_BINDING in env) {
+				throw new LucidError({
+					message: `\`${CACHE_BINDING}\` is reserved for Lucid's remote cache purges. Rename the binding or secret that uses it.`,
+				});
+			}
+			addBinding(CACHE_BINDING, { type: "worker", worker: props.name, ...dev });
+		}
 		if (props.remote && props.taskServer) {
 			addBinding(TASKS_BINDING, {
 				type: "worker",

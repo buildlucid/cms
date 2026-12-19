@@ -4,6 +4,7 @@ import { startTransaction } from "../../../utils/services/transactions/index.js"
 import cliLogger from "../../cli/logger.js";
 import assessMigrationPlans from "../../collection/migration/assess-migration-plan.js";
 import planCollectionMigrations from "../../collection/plan-collection-migrations.js";
+import clearKv from "../../kv/clear.js";
 import collectSeeds from "../../seed/collect-seeds.js";
 import createToolkit from "../../toolkit/create-toolkit.js";
 import createTaskServiceContext from "./create-task-service-context.js";
@@ -99,7 +100,7 @@ const seedTask = defineRuntimeTask({
 			}
 		} finally {
 			cliLogger.info("Clearing KV cache...");
-			await serviceContext.kv.clear(serviceContext);
+			await clearKv(serviceContext);
 		}
 
 		return { seeded: selected.length };

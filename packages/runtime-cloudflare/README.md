@@ -47,7 +47,7 @@ The `cloudflare` function accepts a single parameter, `options`, which is either
 | `server`        | `{ port?: number; hostname?: string }`                                         | Listen options for `lucidcms dev` and `lucidcms preview`. A deployed Worker ignores them                                                                                                                                              |
 | `persistState`  | `boolean` or `{ path: string }`                                                | Where standalone commands, dev and preview store local binding data. Defaults to `.cloudflare/state`. Set to `false` to discard state on exit                                                                                         |
 | `bindings`      | `object`                                                                       | Explicit Cloudflare bindings to generate or override. Passing `true` for a binding uses Lucid's default binding name                                                                                                                  |
-| `cache`         | `boolean`                                                                      | Serves public media from [Workers Cache](https://developers.cloudflare.com/workers/cache/). See [Media Caching](#media-caching)                                                                                                       |
+| `cache`         | `boolean`                                                                      | Serves public media and eligible Site pages from [Workers Cache](#media-caching)                                                                                                                                                      |
 | `primaryWorker` | `string`                                                                       | The primary Worker's name, for a content Worker. Its deployed writes, and its writes under `--remote`, then wake the primary Worker's [job scheduler](#job-scheduler). A primary Worker ignores it                                    |
 | `worker`        | `{ name?: string; compatibilityDate?: string; compatibilityFlags?: string[] }` | The Worker's name, compatibility date and flags. The name defaults to the package name and the compatibility date to Lucid's tested `2026-12-08`. With a `cloudflare.config.ts`, its own name and compatibility date are used instead |
 
@@ -150,7 +150,7 @@ lucidcms migrate --remote
 
 Plugin commands work with local files, so they always run locally. With `--remote`, they and `lucidcms dev` connect to the deployed resources behind Lucid's bindings, such as KV, R2 and a Durable SQLite database. `lucidcms dev --remote` only warns about the deployed database's pending migrations. A KV namespace without an ID is reached through the deployed Worker, so deploy first.
 
-In Astro projects, commands use the same Vite config, Cloudflare adapter options (including `persistState`) and bindings as `astro dev`. Astro doesn't support `--remote`. Set `dev: { remote: true }` on supported bindings in `cloudflare.config.ts`, and give a KV binding its namespace ID too. [Durable SQLite](../db-durable-sqlite/README.md#migrations) requires a Worker service binding for remote commands.
+In Astro projects, commands use the same Vite config, Cloudflare adapter options (including `persistState`) and bindings as `astro dev`. Use `withLucid` on the primary Worker to run `lucidcms migrate --remote` and other commands as above. Lucid connects the deployed bindings for that command only. Leave the Astro Cloudflare adapter's `remoteBindings` enabled (the default). Lucid checks that its private task service reaches a deployment before running a remote command. Keep using `astro dev` for local development.
 
 ## Astro
 
@@ -281,7 +281,7 @@ export default defineConfig({
 
 ### Media Caching
 
-Set `cache: true` to serve public media from Cloudflare's [Workers Cache](https://developers.cloudflare.com/workers/cache/) without running the Worker. Lucid turns it on for the Worker and caches public files, originals and processed images, for five minutes. Any media change purges them, and each deploy starts with an empty cache unless `cloudflare.config.ts` sets `cache.crossVersionCache`. Every other Lucid response, including private and binned media, stays out of the cache. Turn caching on with this option rather than in `cloudflare.config.ts`, which wouldn't keep Lucid's other responses out.
+Set `cache: true` on the primary Worker, standalone or with Astro. Lucid enables [Workers Cache](https://developers.cloudflare.com/workers/cache/) and marks eligible public files and images for five minutes. Hits skip the Worker. Private and binned media, admin routes and API responses stay out of the cache.
 
 ```typescript
 export default defineConfig({
@@ -290,7 +290,14 @@ export default defineConfig({
 });
 ```
 
-Caching only runs once deployed. It isn't supported on content Workers or with a framework host such as Astro yet. A purge Cloudflare refuses twice, such as when rate limited, or one from an agent run's Durable Object, which can't reach the Worker's cache, leaves files cached until they expire.
+Use this option to enable caching. Enabling it directly in `cloudflare.config.ts` can expose responses without a cache policy to [Cloudflare's default lifetimes](https://developers.cloudflare.com/workers/cache/configuration/). Caching only runs once deployed. Each deploy starts with an empty cache unless you set `cache.crossVersionCache`. Content Workers do not support this option.
+
+- **Astro** controls caching on its own pages through its [cache provider](../astro/README.md#caching). Enabling Lucid's cache alone keeps those pages uncached.
+- **Site** can opt public ISR pages into Workers Cache with [a shared lifetime](../plugin-site/README.md#caching-public-pages). Other pages keep their existing rendering and KV behaviour.
+
+Lucid purges changed content after commit. Writes from queue consumers, scheduler alarms, agent runs and remote commands reach the default Worker through its private `lucidPurgeCache` RPC method. Local commands using deployed resources reach it through the `LUCID_WORKERS_CACHE` service binding. Only bind trusted Workers to this entrypoint.
+
+Lucid repeats the purge after ten seconds to catch in-flight responses. Site renders that take ten seconds or more cannot populate Workers Cache. Local previews without the purge API use KV for ISR. [Cloudflare's purge limits](https://developers.cloudflare.com/workers/cache/purge/#rate-limits) apply. If both attempts fail, a previously public file or page can remain available until its cache lifetime ends, even after you make it private.
 
 ## Sending Emails
 

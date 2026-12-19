@@ -29,6 +29,8 @@ export type HttpExtension = {
 	/** Key used to identify the extension, such as `@lucidcms/seo:robots`. */
 	key: string;
 	phase: HttpExtensionPhase;
+	/** Tag carried by all cached pages from this extension. Enables content invalidation and purges these pages when KV is cleared. */
+	cacheTag?: string;
 	/** Add middleware or routes at the selected phase. */
 	register: HttpExtensionRegister;
 };

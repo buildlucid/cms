@@ -1,6 +1,11 @@
 declare module "cloudflare:workers" {
 	export const env: Record<string, unknown>;
 
+	/** The loopback service binding for the default Worker entrypoint. */
+	export const exports: {
+		default: { lucidPurgeCache(tags: string[]): Promise<void> };
+	};
+
 	/** The Worker's Workers Cache, limited to what Lucid uses. Missing from workerd builds without it. */
 	export const cache:
 		| {

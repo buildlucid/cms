@@ -6,7 +6,10 @@ import {
 } from "../../utils/services/transactions/index.js";
 import type { ServiceContext } from "../../utils/services/types.js";
 import getTestConfig from "../../utils/test-helpers/get-test-config.js";
+import { applyRuntimeCache } from "../http/utils/apply-shared-cache.js";
 import { copy, createTranslationStore } from "../i18n/index.js";
+import clearKv from "../kv/clear.js";
+import { invalidateHttpCacheTags } from "../kv/http-cache.js";
 import logger from "../logger/index.js";
 import purgeSharedCache from "./purge-shared-cache.js";
 import type { AdapterRuntimeContext, SharedCache } from "./types.js";
@@ -113,4 +116,70 @@ test("a failed savepoint contributes no tags to a later purge", async () => {
 	expect(purge).toHaveBeenCalledExactlyOnceWith(context, {
 		tags: ["kept", "parent"],
 	});
+});
+
+test("an extension needs a registered cache tag before it can cache a response", () => {
+	const warning = vi.spyOn(logger, "warn").mockImplementation(() => {});
+	const header = vi.fn();
+	try {
+		applyRuntimeCache({ header, set: vi.fn() } as never, context, {
+			ttlSeconds: 60,
+			tags: ["unregistered"],
+		});
+		expect(header).not.toHaveBeenCalled();
+		expect(warning).toHaveBeenCalledWith(
+			expect.objectContaining({
+				message: expect.stringContaining("cacheTag"),
+			}),
+		);
+	} finally {
+		warning.mockRestore();
+	}
+});
+
+test("purges pages with media after commit, leaving content tags out of the media CDN", async () => {
+	purge.mockClear();
+	const cdnPurge = vi.fn<SharedCache["purge"]>();
+	const site: ServiceContext = {
+		...context,
+		cdn: {
+			type: "cdn-adapter",
+			key: "media",
+			url: "https://cdn.example.com",
+			cache: { headers: () => ({}), purge: cdnPurge },
+		},
+		config: {
+			...context.config,
+			http: {
+				...context.config.http,
+				extensions: [
+					{
+						key: "pages",
+						phase: "fallback",
+						cacheTag: "pages",
+						register: vi.fn(),
+					},
+				],
+			},
+		},
+	};
+	await invalidateHttpCacheTags(context, ["no-pages"]);
+	await using parent = await startTransaction(site);
+	{
+		await using discarded = await startTransaction(parent.context);
+		await invalidateHttpCacheTags(discarded.context, ["rolled-back"]);
+	}
+	await invalidateHttpCacheTags(parent.context, ["posts", "authors"]);
+	await purgeSharedCache(parent.context, ["media-7"]);
+	await invalidateHttpCacheTags(parent.context, ["authors"]);
+	expect(purge).not.toHaveBeenCalled();
+	await parent.commit();
+
+	expect(purge).toHaveBeenCalledExactlyOnceWith(site, {
+		tags: ["media-7", "posts", "authors"],
+	});
+	expect(cdnPurge).toHaveBeenCalledExactlyOnceWith(site, { tags: ["media-7"] });
+	await clearKv(site);
+	expect(purge).toHaveBeenLastCalledWith(site, { tags: ["pages"] });
+	expect(cdnPurge).toHaveBeenCalledOnce();
 });

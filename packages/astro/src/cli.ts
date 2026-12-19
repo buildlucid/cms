@@ -9,14 +9,7 @@ const astroCli: HostCliIntegration = {
 		build: "astro build",
 		preview: "astro preview",
 	},
-	viteConfig: async ({ configPath, remote }) => {
-		if (remote) {
-			const { LucidError } = await import("@lucidcms/core/runtime");
-			throw new LucidError({
-				message:
-					"`--remote` isn't supported in Astro projects, where Astro's adapter connects the runtime's bindings. Configure remote bindings through it instead.",
-			});
-		}
+	viteConfig: async ({ configPath }) => {
 		const { getViteConfig } = await import("astro/config");
 		return getViteConfig(
 			{},

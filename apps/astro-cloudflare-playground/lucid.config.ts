@@ -17,7 +17,7 @@ export const env = z.object({
 
 export default defineConfig({
 	env: env,
-	runtime: cloudflare,
+	runtime: cloudflare({ cache: true }),
 	db: durableSqlite,
 	config: (env) => ({
 		url: "http://localhost:4321",

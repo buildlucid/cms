@@ -294,7 +294,7 @@ const updateSingle: ServiceFn<
 		};
 	}
 
-	const activeCrop = mediaRes.data.crop?.[0];
+	const activeCrop = mediaRes.data.crop[0];
 
 	const shouldClearProcessed =
 		mediaRes.data.type === "image" &&

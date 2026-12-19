@@ -54,7 +54,7 @@ export const RepeaterField: Component<RepeaterFieldProps> = (props) => {
 	// Memos
 	const fieldConfig = createMemo(() => props.fieldConfig);
 	const description = createMemo(() =>
-		helpers.getLocaleValue({ value: fieldConfig().details?.description }),
+		helpers.getLocaleValue({ value: fieldConfig().details.description }),
 	);
 	const groups = createMemo(() => props.fieldData?.groups || []);
 	const groupRefs = createMemo(() => groups().map((group) => group.ref));
@@ -143,7 +143,7 @@ export const RepeaterField: Component<RepeaterFieldProps> = (props) => {
 					<FieldGroupLabel
 						id={fieldId()}
 						label={helpers.getLocaleValue({
-							value: fieldConfig().details?.label,
+							value: fieldConfig().details.label,
 							fallback: fieldConfig().key,
 						})}
 						description={description()}

@@ -11,7 +11,7 @@ const readTemplates = async (root: string): Promise<Record<string, string>> => {
 
 	return Object.fromEntries(
 		await Promise.all(
-			names.map(async (name) => [
+			names.map(async (name): Promise<[string, string]> => [
 				name,
 				await readFile(path.join(root, name), "utf8"),
 			]),

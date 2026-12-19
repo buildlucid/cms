@@ -74,7 +74,7 @@ export const createRichTextNodeViewExtensions = (options?: RichTextOptions) => {
 		LucidMedia.extend({
 			addNodeView() {
 				return ({ node, editor, getPos }) => {
-					const mediaId = node.attrs.mediaId;
+					const mediaId: unknown = node.attrs.mediaId;
 					const reference =
 						typeof mediaId === "number"
 							? untrack(() => options?.references?.media?.(mediaId))
@@ -100,10 +100,12 @@ export const createRichTextNodeViewExtensions = (options?: RichTextOptions) => {
 							remove={() => removeNode(editor, getPos, node.nodeSize)}
 							selectMedia={options?.callbacks?.selectMedia}
 							errors={() =>
-								options?.validation?.getReferenceErrors?.({
-									type: "rich-text-media",
-									mediaId,
-								}) ?? []
+								typeof mediaId === "number"
+									? (options?.validation?.getReferenceErrors?.({
+											type: "rich-text-media",
+											mediaId,
+										}) ?? [])
+									: []
 							}
 						/>
 					));
@@ -114,7 +116,7 @@ export const createRichTextNodeViewExtensions = (options?: RichTextOptions) => {
 			addNodeView() {
 				return ({ node, editor, getPos }) => {
 					const [currentNode, setCurrentNode] = createSignal(node);
-					const attrs = () => currentNode().attrs;
+					const attrs = (): Record<string, unknown> => currentNode().attrs;
 					const reference = () => {
 						const { collectionKey, documentId } = attrs();
 						return typeof collectionKey === "string" &&
@@ -174,7 +176,7 @@ export const createRichTextNodeViewExtensions = (options?: RichTextOptions) => {
 			addNodeView() {
 				return ({ node, editor, getPos }) => {
 					const [currentNode, setCurrentNode] = createSignal(node);
-					const attrs = () => currentNode().attrs;
+					const attrs = (): Record<string, unknown> => currentNode().attrs;
 					const reference = () => {
 						const { source, collectionKey, documentId, userId } = attrs();
 						if (
@@ -267,7 +269,7 @@ export const createRichTextNodeViewExtensions = (options?: RichTextOptions) => {
 		LucidEmbeddedBrick.extend({
 			addNodeView() {
 				return ({ node, editor, getPos }) => {
-					const refValue = node.attrs.ref;
+					const refValue: unknown = node.attrs.ref;
 					const brick = () =>
 						typeof refValue === "string"
 							? options?.references?.embeddedBrick?.(refValue)

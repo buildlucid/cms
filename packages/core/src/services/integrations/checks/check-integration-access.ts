@@ -40,7 +40,7 @@ const checkIntegrationAccess: ServiceFn<
 			id: integrationRes.data.id,
 			key: integrationRes.data.key,
 			user_id: integrationRes.data.user_id,
-			scopes: (integrationRes.data.scopes ?? []).map((entry) => entry.scope),
+			scopes: integrationRes.data.scopes.map((entry) => entry.scope),
 		},
 	};
 };

@@ -141,7 +141,7 @@ const getDocumentRefs: ServiceFn<
 	return {
 		error: undefined,
 		data: {
-			rows: documentsRes.data ?? [],
+			rows: documentsRes.data,
 			fieldsSchemaByCollection,
 		},
 	};

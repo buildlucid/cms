@@ -22,7 +22,7 @@ const fetchHits = async (query: string, locale: string) => {
 		headers: { Accept: "application/json" },
 	});
 	if (!response.ok) throw new Error(`Search failed with ${response.status}.`);
-	const body: { data: SearchHit[] } = await response.json();
+	const body = (await response.json()) as { data: SearchHit[] };
 	return body.data;
 };
 

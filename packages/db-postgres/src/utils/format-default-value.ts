@@ -3,7 +3,7 @@ import type { ColumnDataType } from "kysely";
 const formatDefaultValue = (
 	type: ColumnDataType,
 	defaultValue: string | null,
-) => {
+): unknown => {
 	if (defaultValue === null) return null;
 
 	const withoutTypeCast = defaultValue.split("::")[0];

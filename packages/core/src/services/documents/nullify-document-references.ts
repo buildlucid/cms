@@ -179,8 +179,10 @@ const nullifyDocumentReferences: ServiceFn<
 			);
 			if (rowsRes.error) return rowsRes;
 
-			const rows = rowsRes.data ?? [];
-			const versions = affected.get(collectionKey) ?? new Map();
+			const rows = rowsRes.data;
+			const versions =
+				affected.get(collectionKey) ??
+				new Map<number, { documentId: number; versionType: string }>();
 			for (const row of rows) {
 				versions.set(row.document_version_id, {
 					documentId: row.document_id,

@@ -5,9 +5,7 @@ import type { RenderedTemplates } from "../email/types.js";
 import type { TypeGenerationContribution } from "./types.js";
 
 const internalTemplates = new Set<string>(
-	Object.values(constants.email.templates)
-		.filter((template) => !template.external)
-		.map((template) => template.key),
+	Object.values(constants.email.templates).map((template) => template.key),
 );
 
 /** Generates a separate Kiln schema and `EmailTemplates` registry from sendable templates' `props`, keeping internal templates available only for includes and inheritance. */

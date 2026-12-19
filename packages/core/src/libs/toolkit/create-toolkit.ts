@@ -74,7 +74,7 @@ const createToolkit = (context: ToolkitContext): Toolkit => {
 	for (const plugin of context.config.plugins) {
 		if (!plugin.toolkit) continue;
 
-		const service = plugin.toolkit.create({ context, core });
+		const service: unknown = plugin.toolkit.create({ context, core });
 		if (
 			service === null ||
 			(typeof service !== "object" && typeof service !== "function") ||

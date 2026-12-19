@@ -83,8 +83,7 @@ const SystemOperationsPage: Component = () => {
 												)}
 												status={T()("system.maintenance.processed.status", {
 													count:
-														settingsData.data?.data?.media?.processed.total ||
-														0,
+														settingsData.data?.data.media?.processed.total || 0,
 												})}
 												action={
 													<Button
@@ -108,7 +107,7 @@ const SystemOperationsPage: Component = () => {
 												icon="cache"
 												title={T()("system.maintenance.cache.title")}
 												description={T()("system.cache.setting.message")}
-												status={settingsData.data?.data?.system?.kv}
+												status={settingsData.data?.data.system?.kv}
 												action={
 													<Button
 														type="button"

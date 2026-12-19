@@ -299,7 +299,7 @@ export default defineRule({
 
 			let index = 0;
 			while (index < comments.length) {
-				const comment = comments[index];
+				const comment = comments.at(index);
 				if (comment === undefined) break;
 				index++;
 
@@ -326,7 +326,7 @@ export default defineRule({
 				}
 
 				if (isSeparator(comment)) {
-					const label = comments[index];
+					const label = comments.at(index);
 					if (
 						!separatorPattern.exec(comment.value)?.groups?.label &&
 						continuesGroup(comment, label) &&
@@ -341,7 +341,7 @@ export default defineRule({
 				let last = comment;
 				let hasUrl = urlPattern.test(comment.value);
 				while (continuesGroup(last, comments[index])) {
-					const next = comments[index];
+					const next = comments.at(index);
 					if (next === undefined) break;
 					hasUrl ||= urlPattern.test(next.value);
 					last = next;

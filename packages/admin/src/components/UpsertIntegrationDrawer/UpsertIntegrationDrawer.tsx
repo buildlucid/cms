@@ -156,10 +156,10 @@ const UpsertIntegrationDrawer: Component<UpsertIntegrationPanelProps> = (
 		() =>
 			props.state.open && integration.isSuccess
 				? {
-						name: integration.data?.data.name || "",
-						description: integration.data?.data.description || "",
-						enabled: integration.data?.data.enabled || false,
-						scopes: integration.data?.data.scopes || [],
+						name: integration.data.data.name || "",
+						description: integration.data.data.description || "",
+						enabled: integration.data.data.enabled || false,
+						scopes: integration.data.data.scopes,
 					}
 				: undefined,
 		(loaded) => {

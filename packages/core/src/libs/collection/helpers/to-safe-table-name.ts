@@ -11,7 +11,7 @@ const byteLength = (value: string): number => Buffer.byteLength(value, "utf8");
 
 /** Shortens names to the database limit, appending a hash of the full name. */
 const toSafeTableName = (name: string, limit: number | null) => {
-	if (limit === null || limit === undefined || !Number.isFinite(limit)) {
+	if (limit === null || !Number.isFinite(limit)) {
 		return {
 			name,
 			rawName: name,

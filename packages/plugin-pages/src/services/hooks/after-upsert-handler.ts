@@ -2,6 +2,7 @@ import { LucidError } from "@lucidcms/core";
 import type { LucidHookDocuments } from "@lucidcms/core/types";
 import constants from "../../constants.js";
 import type { PluginOptionsInternal } from "../../types/types.js";
+import getStringValue from "../../utils/get-string-value.js";
 import { resolveRouteScope } from "../../utils/route-scope.js";
 import recordPaths from "../record-paths.js";
 import updateRouteFields from "../update-route-fields.js";
@@ -56,8 +57,6 @@ const afterUpsertHandler =
 				if (updateRes.error) throw new LucidError(updateRes.error);
 			}
 
-			const pathValue = (value: unknown) =>
-				typeof value === "string" ? value : null;
 			const recordRes = await recordPaths(context, {
 				collection: pageCollection,
 				scope,
@@ -68,10 +67,10 @@ const afterUpsertHandler =
 						values: currentPathField.translations
 							? new Map(
 									Object.entries(currentPathField.translations).map(
-										([locale, value]) => [locale, pathValue(value)],
+										([locale, value]) => [locale, getStringValue(value)],
 									),
 								)
-							: new Map([[null, pathValue(currentPathField.value)]]),
+							: new Map([[null, getStringValue(currentPathField.value)]]),
 					},
 				],
 			});

@@ -148,7 +148,7 @@ const patchDocumentData = (
 				}
 
 				const values: unknown[] = Array.isArray(target.value)
-					? [...target.value]
+					? target.value.slice()
 					: [];
 				if (operation.op === "connect") {
 					for (const value of operation.values) {

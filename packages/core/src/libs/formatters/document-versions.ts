@@ -33,12 +33,12 @@ const formatSingle = (props: {
 	};
 
 	for (const schema of props.bricksSchema) {
-		const tableName = schema.name as keyof RevisionsQueryResponse;
+		const rows = props.version[schema.name];
 
-		if (tableName in props.version && Array.isArray(props.version[tableName])) {
+		if (rows) {
 			const brickInstances = new Map<string, BrickTypes>();
 
-			for (const row of props.version[tableName]) {
+			for (const row of rows) {
 				brickInstances.set(row.brick_instance_id, row.brick_type);
 			}
 			for (const [_, brickType] of brickInstances.entries()) {
@@ -58,7 +58,7 @@ const formatSingle = (props: {
 		createdBy: props.version.created_by ?? null,
 		createdByRunId: props.version.created_by_run_id ?? null,
 		document: {
-			id: props.version.document_id ?? null,
+			id: props.version.document_id,
 			collectionKey: props.version.collection_key,
 			createdBy: props.version.document_created_by ?? null,
 			createdAt: formatter.formatDate(props.version.document_created_at),

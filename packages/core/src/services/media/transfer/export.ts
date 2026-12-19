@@ -112,9 +112,9 @@ const exportMedia: ServiceFn<[TransferExportProps], MediaEntry[]> = async (
 
 		const text: MediaEntry["text"] = {};
 		for (const field of ["title", ...mediaTextFields[media.type]] as const) {
-			for (const translation of media.translations ?? []) {
+			for (const translation of media.translations) {
 				const value = translation[field];
-				if (value === null || value === undefined) continue;
+				if (value === null) continue;
 
 				text[field] = [
 					...(text[field] ?? []),

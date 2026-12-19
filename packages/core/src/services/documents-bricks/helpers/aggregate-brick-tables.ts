@@ -71,7 +71,7 @@ const aggregateBrickTables = (params: {
 				brick: brick,
 				brickKeyTableNameMap: brickKeyTableNameMap,
 				createTempRelationId,
-				order: brick.order !== undefined ? brick.order : i,
+				order: brick.order,
 				open: brick.open ?? false,
 				tableNameByteLimit: params.tableNameByteLimit,
 			});

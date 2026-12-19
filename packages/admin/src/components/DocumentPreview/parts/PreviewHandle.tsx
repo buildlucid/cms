@@ -98,7 +98,7 @@ export const PreviewHandle: Component<{
 	const onPointerDown = (event: PointerEvent) => {
 		if (event.button !== 0) return;
 		event.preventDefault();
-		grip?.setPointerCapture?.(event.pointerId);
+		grip?.setPointerCapture(event.pointerId);
 		press = { x: event.clientX, y: event.clientY, dragging: false };
 	};
 	const onPointerMove = (event: PointerEvent) => {

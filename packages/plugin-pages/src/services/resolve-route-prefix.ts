@@ -95,7 +95,9 @@ const resolveRoutePrefix: ServiceFn<
 
 	return {
 		error: undefined,
-		data: prefixesRes.data.get(currentSourceKey) ?? new Map(),
+		data:
+			prefixesRes.data.get(currentSourceKey) ??
+			new Map<string | null, string | null>(),
 	};
 };
 

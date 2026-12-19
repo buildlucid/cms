@@ -73,10 +73,10 @@ const UpsertShareLinkDrawer: Component<UpsertShareLinkPanelProps> = (props) => {
 		() =>
 			shareLink.isSuccess
 				? {
-						name: shareLink.data?.data.name || "",
-						description: shareLink.data?.data.description || "",
+						name: shareLink.data.data.name || "",
+						description: shareLink.data.data.description || "",
 						expiresAt: dateHelpers.toDateInputValue(
-							shareLink.data?.data.expiresAt,
+							shareLink.data.data.expiresAt,
 						),
 					}
 				: undefined,

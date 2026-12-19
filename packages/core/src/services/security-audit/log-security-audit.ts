@@ -41,9 +41,9 @@ const logSecurityAudit: ServiceFn<
 			action: data.action,
 			performed_by: data.performedBy,
 			performed_by_roles: sortRoleSnapshot(
-				actorRes?.data.roles?.map((role) => ({
+				actorRes?.data.roles.map((role) => ({
 					id: role.id,
-					name: role.name ?? "",
+					name: role.name,
 				})) ?? [],
 			),
 			performed_by_super_admin: formatter.formatBoolean(

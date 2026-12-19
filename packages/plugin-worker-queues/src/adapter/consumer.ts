@@ -36,10 +36,12 @@ const DEFAULT_MAX_CONCURRENT_JOBS = 5;
 const DEFAULT_BATCH_SIZE = 10;
 const MAX_TIMER_MS = 2_147_483_647;
 
-const options = workerData.options as WorkerQueuesAdapterOptions;
-const runtime = workerData.runtime as {
-	buildModulePath: string;
-	env: EnvironmentVariables | undefined;
+const { options, runtime } = workerData as {
+	options: WorkerQueuesAdapterOptions;
+	runtime: {
+		buildModulePath: string;
+		env: EnvironmentVariables | undefined;
+	};
 };
 
 const MAX_CONCURRENT_JOBS =
@@ -74,9 +76,9 @@ const getConfig = async (): Promise<{
 			process.cwd(),
 			runtime.buildModulePath,
 		);
-		const { default: build }: { default: LucidBuild } = await import(
+		const { default: build } = (await import(
 			pathToFileURL(buildModulePath).href
-		);
+		)) as { default: LucidBuild };
 
 		const resolved = await resolveConfigDefinition({
 			definition: build.host.definition,
@@ -310,12 +312,21 @@ const startConsumer = async () => {
 		};
 		requestPoll = wakeFor;
 
-		parentPort?.on("message", ({ type, availableAt }) => {
-			if (type === "CHECK_NOW") wakeFor(availableAt ?? []);
-			if (type === "SHUTDOWN") {
-				void shutdown({ notifyParent: true });
-			}
-		});
+		parentPort?.on(
+			"message",
+			({
+				type,
+				availableAt,
+			}: {
+				type: string;
+				availableAt?: readonly string[];
+			}) => {
+				if (type === "CHECK_NOW") wakeFor(availableAt ?? []);
+				if (type === "SHUTDOWN") {
+					void shutdown({ notifyParent: true });
+				}
+			},
+		);
 
 		logger.debug({
 			message: "Starting queue polling",

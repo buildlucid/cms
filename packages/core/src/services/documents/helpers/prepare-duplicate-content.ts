@@ -2,23 +2,17 @@ import type {
 	InternalDocumentBrick,
 	InternalDocumentField,
 } from "../../../exports/types.js";
-import registeredFields from "../../../libs/collection/custom-fields/registered-fields.js";
-import { isStorageMode } from "../../../libs/collection/custom-fields/storage/index.js";
 import type { BrickInputSchema } from "../../../schemas/collection-bricks.js";
 import type { FieldInputSchema } from "../../../schemas/collection-fields.js";
 
-/** Converts response fields into input fields and removes layout-only entries. */
+/** Converts response fields into input fields. */
 const prepareFields = (fields: InternalDocumentField[]): FieldInputSchema[] => {
 	const preparedFields: FieldInputSchema[] = [];
 
 	for (const field of fields) {
-		if (isStorageMode(registeredFields[field.type].config.database, "ignore")) {
-			continue;
-		}
-
 		const preparedField: FieldInputSchema = {
 			key: field.key,
-			type: field.type as FieldInputSchema["type"],
+			type: field.type,
 		};
 
 		if (field.value !== undefined) preparedField.value = field.value;

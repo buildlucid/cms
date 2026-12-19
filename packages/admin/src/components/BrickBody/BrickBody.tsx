@@ -68,7 +68,7 @@ export const BrickBody: Component<BrickProps> = (props) => {
 
 	// ----------------------------------
 	// Memos
-	const configFields = createMemo(() => props.configFields || []);
+	const configFields = createMemo(() => props.configFields);
 	const brickAccess = createMemo(() =>
 		resolveFieldAccess(props.brickConfig?.permissions),
 	);

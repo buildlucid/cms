@@ -26,7 +26,7 @@ export default class UserRecoveryCodesRepository extends StaticRepository<"lucid
 
 		return {
 			error: undefined,
-			data: (exec.response.data ?? []).length > 0,
+			data: exec.response.data.length > 0,
 		};
 	}
 }

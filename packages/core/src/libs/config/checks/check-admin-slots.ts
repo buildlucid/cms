@@ -6,7 +6,7 @@ import { isRegisteredPermission } from "../../permission/registry.js";
 
 /** Warns about tied exclusive slots and rejects unknown role permissions. */
 const checkAdminSlots = (config: ResolvedLucidConfig) => {
-	const slots = config.admin.slots ?? [];
+	const slots = config.admin.slots;
 
 	for (const conflict of findSlotConflicts(slots)) {
 		logger.warn({

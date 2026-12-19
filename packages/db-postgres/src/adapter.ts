@@ -87,7 +87,7 @@ export class PostgresAdapter extends DatabaseAdapter {
 			typeof this.#options === "function"
 				? await this.#options(env)
 				: (this.#options ?? getDefaultPostgresConfig(env));
-		if (!config?.url) {
+		if (!config.url) {
 			throw new Error(
 				'PostgresAdapter requires a "url" option. Example: { url: env.DATABASE_URL }',
 			);

@@ -50,8 +50,8 @@ const useRequestSingle = (props: UseRequestSingleProps) => {
 			};
 		},
 		invalidates: [queryKeys.documents.all(), ...requestChangeKeys()],
-		onSuccess: props?.onSuccess,
-		onError: props?.onError,
+		onSuccess: props.onSuccess,
+		onError: props.onError,
 	});
 };
 

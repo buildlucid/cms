@@ -12,7 +12,7 @@ const getCount: ServiceFn<[], number> = async (context) => {
 
 	return {
 		error: undefined,
-		data: formatter.parseCount(processedImageCountRes.data?.count),
+		data: formatter.parseCount(processedImageCountRes.data.count),
 	};
 };
 

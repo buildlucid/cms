@@ -47,12 +47,10 @@ const renderTemplate = async (file: string): Promise<RenderedTemplate> => {
 		includePath: partialsDir,
 		fonts: {},
 	});
-	const errors = result.errors ?? [];
+	const { errors } = result;
 
 	if (errors.length > 0) {
-		throw new Error(
-			errors.map((error) => error.formattedMessage ?? error.message).join("\n"),
-		);
+		throw new Error(errors.map((error) => error.formattedMessage).join("\n"));
 	}
 
 	return {
@@ -62,9 +60,9 @@ const renderTemplate = async (file: string): Promise<RenderedTemplate> => {
 };
 
 const readOutputDirs = async (): Promise<Record<string, string>> => {
-	const { $comment: _, ...dirs }: Record<string, string> = JSON.parse(
+	const { $comment: _, ...dirs } = JSON.parse(
 		await readFile(path.join(packageDir, "outputs.json"), "utf-8"),
-	);
+	) as Record<string, string>;
 	return Object.fromEntries(
 		Object.entries(dirs).map(([name, dir]) => [
 			name,

@@ -3,16 +3,16 @@ export type AuthorizationServerMetadata = {
 	authorization_endpoint: string;
 	token_endpoint: string;
 	revocation_endpoint: string;
-	response_types_supported: string[];
-	grant_types_supported: string[];
-	code_challenge_methods_supported: string[];
+	response_types_supported?: string[];
+	grant_types_supported?: string[];
+	code_challenge_methods_supported?: string[];
 	scopes_supported: string[];
 	authorization_response_iss_parameter_supported?: boolean;
 };
 
 export type ProtectedResourceMetadata = {
 	resource: string;
-	authorization_servers: string[];
+	authorization_servers?: string[];
 	bearer_methods_supported: string[];
 	scopes_supported: string[];
 };

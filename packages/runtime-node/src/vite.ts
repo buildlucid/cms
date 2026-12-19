@@ -9,6 +9,7 @@ import type { RuntimeViteIntegration } from "@lucidcms/core/vite";
 import {
 	type Connect,
 	createFilter,
+	type DevEnvironment,
 	isRunnableDevEnvironment,
 	type Plugin,
 } from "vite";
@@ -152,7 +153,9 @@ const nodeVite: RuntimeViteIntegration<NodeRuntimeAdapter> = {
 					},
 				},
 				configureServer(server) {
-					const environment = server.environments.ssr;
+					const environment = server.environments.ssr as
+						| DevEnvironment
+						| undefined;
 					const loadBuild = async () => {
 						if (!environment || !isRunnableDevEnvironment(environment)) {
 							throw new Error(
@@ -188,9 +191,9 @@ const nodeVite: RuntimeViteIntegration<NodeRuntimeAdapter> = {
 							project.config.build.outDir,
 							`${constants.BUILD_MODULE}.js`,
 						);
-						const imported: { default: LucidBuild } = await import(
-							pathToFileURL(file).href
-						);
+						const imported = (await import(pathToFileURL(file).href)) as {
+							default: LucidBuild;
+						};
 						return imported.default;
 					};
 					const getPreviewHandler = () => getHandler(loadBuild, true);

@@ -1,5 +1,4 @@
 import { useNavigate } from "@solidjs/router";
-import type { Collection } from "@types";
 import { type Component, createMemo, createSignal, Show } from "solid-js";
 import CreateUpdateMediaDrawer from "@/components/CreateUpdateMediaDrawer/CreateUpdateMediaDrawer";
 import DeleteDocumentModal from "@/components/DeleteDocumentModal/DeleteDocumentModal";
@@ -79,8 +78,8 @@ export const PageBuilderModals: Component<{
 	const nestedPanelZIndex = createMemo(() =>
 		pageBuilderModalsStore.get.parent
 			? (() => {
-					const data = pageBuilderModalsStore.get.parent?.data;
-					return data && "zIndex" in data && typeof data.zIndex === "number"
+					const data = pageBuilderModalsStore.get.parent.data;
+					return "zIndex" in data && typeof data.zIndex === "number"
 						? data.zIndex + 4
 						: 44;
 				})()
@@ -269,7 +268,7 @@ export const PageBuilderModals: Component<{
 					open: props.hooks.uiState.getDeleteOpen(),
 					setOpen: props.hooks.uiState.setDeleteOpen,
 				}}
-				collection={props.hooks.state.collectionQuery?.data?.data as Collection}
+				collection={props.hooks.state.collectionQuery.data?.data}
 				onSuccess={() => {
 					navigate(
 						`/admin/collections/${props.hooks.state.collectionQuery.data?.data.key}`,
@@ -282,7 +281,7 @@ export const PageBuilderModals: Component<{
 					open: props.hooks.uiState.getDuplicateOpen(),
 					setOpen: props.hooks.uiState.setDuplicateOpen,
 				}}
-				collection={props.hooks.state.collectionQuery?.data?.data as Collection}
+				collection={props.hooks.state.collectionQuery.data?.data}
 			/>
 			<TranslateModal
 				open={props.hooks.uiState.getTranslateOpen()}

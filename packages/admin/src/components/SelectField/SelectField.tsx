@@ -55,19 +55,17 @@ export const SelectField: Component<SelectFieldProps> = (props) => {
 				groupRef: props.state.groupRef,
 			})}
 			value={fieldValue() ?? undefined}
-			options={
-				props.state.fieldConfig.options.map((o, i) => {
-					return {
-						label: helpers.getLocaleValue({
-							value: o.label,
-							fallback: T()("fields.options.label", {
-								count: i,
-							}),
+			options={props.state.fieldConfig.options.map((o, i) => {
+				return {
+					label: helpers.getLocaleValue({
+						value: o.label,
+						fallback: T()("fields.options.label", {
+							count: i,
 						}),
-						value: o.value,
-					};
-				}) || []
-			}
+					}),
+					value: o.value,
+				};
+			})}
 			onChange={(value) => {
 				brickStore.get.setFieldValue({
 					brickIndex: fieldRenderState.brickIndex(),

@@ -197,7 +197,7 @@ export default class OptionsRepository extends StaticRepository<"lucid_options">
 			async () => {
 				const updateRes = await query.executeTakeFirst();
 				return {
-					count: Number(updateRes.numUpdatedRows ?? 0n),
+					count: Number(updateRes.numUpdatedRows),
 				};
 			},
 			{

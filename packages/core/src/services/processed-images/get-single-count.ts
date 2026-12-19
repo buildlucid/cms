@@ -28,7 +28,7 @@ const getSingleCount: ServiceFn<
 
 	return {
 		error: undefined,
-		data: formatter.parseCount(processedImageCountRes.data?.count),
+		data: formatter.parseCount(processedImageCountRes.data.count),
 	};
 };
 

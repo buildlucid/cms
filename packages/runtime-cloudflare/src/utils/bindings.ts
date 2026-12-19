@@ -121,7 +121,7 @@ export const mergeCloudflareBindings = (
 		}
 	}
 
-	return Object.values(merged).some((value) => value !== undefined)
+	return Object.values<unknown>(merged).some((value) => value !== undefined)
 		? merged
 		: undefined;
 };

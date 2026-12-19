@@ -93,7 +93,10 @@ class ClientComponent extends HTMLElement {
 				.then((module: HydrateModule) =>
 					module.default(
 						this,
-						JSON.parse(this.getAttribute("props") ?? "{}"),
+						JSON.parse(this.getAttribute("props") ?? "{}") as Record<
+							string,
+							unknown
+						>,
 						render ? takeTemplateSlots(this) : slotsOf(this),
 						{ id: this.getAttribute("prefix") ?? "", render },
 					),

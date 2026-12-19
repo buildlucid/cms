@@ -144,12 +144,12 @@ const createRenderMappings = <
 				| "h6";
 			const nodeJson = node.toJSON() as RichTextJson;
 			const childHtml = childrenToHtml(children);
-			const renderer = renderers?.[element] as
+			const renderer = renderers[element] as
 				| RichTextElementRenderer<typeof element>
 				| undefined;
 			return renderWithCallback({
 				renderer,
-				fallback: renderers?.fallback,
+				fallback: renderers.fallback,
 				rendererProps: {
 					element,
 					node: nodeJson,
@@ -226,7 +226,7 @@ const createRenderMappings = <
 	};
 	nodeMapping[richTextNodeNames.embeddedBrick] = ({ node, children }) => {
 		const nodeJson = node.toJSON() as RichTextJson;
-		const ref = node.attrs.ref;
+		const ref: unknown = node.attrs.ref;
 		const brick =
 			(node.attrs.brick as RichTextRenderBrick<TDocument> | null) ??
 			(typeof ref === "string" ? (embeddedBricks.get(ref) ?? null) : null);

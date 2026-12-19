@@ -93,9 +93,9 @@ const translateContent: ServiceFn<
 		code: localization.defaultLocale,
 		label: localeLabel(localization.defaultLocale),
 	};
-	const collectionLabel =
-		context.translate(data.collection.getData.details.labels.plural) ??
-		data.collection.key;
+	const collectionLabel = context.translate(
+		data.collection.getData.details.labels.plural,
+	);
 
 	const changes: Array<TranslationChange & { documentId: number }> = [];
 	const failures: TranslationFailure[] = [];

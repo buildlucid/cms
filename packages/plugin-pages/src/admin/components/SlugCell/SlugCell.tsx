@@ -11,9 +11,7 @@ const SlugCell: SlotComponent<ReturnType<typeof slugCellConfig>> = (props) => {
 		return typeof value === "string" ? value : value?.[props.contentLocale];
 	});
 	const slug = createMemo(() =>
-		props.slot === "field.cell" && typeof props.field.value === "string"
-			? props.field.value
-			: "",
+		typeof props.field.value === "string" ? props.field.value : "",
 	);
 
 	// ----------------------------------

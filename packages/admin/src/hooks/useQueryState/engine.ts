@@ -42,10 +42,7 @@ export const codecForKey = (
 const isFilterState = (
 	value: FilterValue | FilterState,
 ): value is FilterState =>
-	typeof value === "object" &&
-	value !== null &&
-	!Array.isArray(value) &&
-	"value" in value;
+	typeof value === "object" && !Array.isArray(value) && "value" in value;
 
 const hasOwn = (value: object, key: string): boolean =>
 	Object.hasOwn(value, key);
@@ -317,7 +314,7 @@ export const stateToStorageSearch = (
 		if (state.orFilterGroups.length === 0) {
 			params.set(OR_FILTER_CLEAR_PARAM, "");
 		}
-		for (const [groupIndex, group] of (state.orFilterGroups ?? []).entries()) {
+		for (const [groupIndex, group] of state.orFilterGroups.entries()) {
 			for (const condition of group) {
 				const codec = codecForKey(schema, condition.key, condition.value);
 				const serialized = codec.serialize(condition.value);
@@ -378,7 +375,7 @@ export const buildQueryString = (
 		);
 	}
 
-	for (const [groupIndex, group] of (state.orFilterGroups ?? []).entries()) {
+	for (const [groupIndex, group] of state.orFilterGroups.entries()) {
 		for (const condition of group) {
 			appendApiFilter(
 				params,
@@ -413,7 +410,7 @@ export const statesEqual = (
 		if (left.operatorExplicit !== right.operatorExplicit) return false;
 		if (!filterValuesEqual(left.value, right.value)) return false;
 	}
-	if (!orFilterGroupsEqual(a.orFilterGroups ?? [], b.orFilterGroups ?? [])) {
+	if (!orFilterGroupsEqual(a.orFilterGroups, b.orFilterGroups)) {
 		return false;
 	}
 
@@ -438,7 +435,7 @@ export const applyParams = (
 ): QueryStateModel => {
 	const next: QueryStateModel = {
 		filters: { ...state.filters },
-		orFilterGroups: state.orFilterGroups ?? [],
+		orFilterGroups: state.orFilterGroups,
 		sorts: { ...state.sorts },
 		pagination: { ...state.pagination },
 	};
@@ -564,7 +561,7 @@ export const hasFiltersApplied = (
 		const codec = codecForKey(schema, key, filter.value);
 		if (!codec.isEmpty(filter.value)) return true;
 	}
-	if ((state.orFilterGroups ?? []).length > 0) return true;
+	if (state.orFilterGroups.length > 0) return true;
 	return false;
 };
 

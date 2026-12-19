@@ -24,7 +24,7 @@ const parseRichTextHtml = (
 			normalizeInlineStyle(element.getAttribute("style") ?? ""),
 		);
 	}
-	return parser.parse(document.body, options).toJSON();
+	return parser.parse(document.body, options).toJSON() as RichTextJson;
 };
 
 /**

@@ -22,7 +22,7 @@ const useRequestDownload = (props?: { onSuccess?: () => void }) => {
 		mutationFn: requestDownloadReq,
 		onSuccess: (data) => {
 			props?.onSuccess?.();
-			if (data?.data?.url) {
+			if (data.data.url) {
 				window.location.href = data.data.url;
 			}
 		},

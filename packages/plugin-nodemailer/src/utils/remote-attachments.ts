@@ -38,16 +38,12 @@ const createPinnedLookup = (resolvedAddress: ResolvedAddress) =>
 		const resolver =
 			typeof optionsOrCallback === "function" ? optionsOrCallback : callback;
 
-		if (
-			typeof optionsOrCallback === "object" &&
-			optionsOrCallback !== null &&
-			optionsOrCallback.all
-		) {
-			resolver?.(null, [resolvedAddress]);
+		if (typeof optionsOrCallback === "object" && optionsOrCallback.all) {
+			resolver(null, [resolvedAddress]);
 			return;
 		}
 
-		resolver?.(null, resolvedAddress.address, resolvedAddress.family);
+		resolver(null, resolvedAddress.address, resolvedAddress.family);
 	}) as LookupFunction;
 
 const normalizeHostname = (hostname: string) =>
@@ -378,8 +374,6 @@ const fetchRemoteAttachment = async (
 				});
 				request.end();
 			} catch {
-				if (settled) return;
-				settled = true;
 				resolve({
 					error: {
 						type: "plugin",

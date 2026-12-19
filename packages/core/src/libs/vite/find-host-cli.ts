@@ -2,14 +2,17 @@ import { readFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
+import z from "zod";
 import { LucidError } from "../../utils/errors/index.js";
 import type { HostCliIntegration } from "./types.js";
 
-type PackageManifest = {
-	dependencies?: Record<string, string>;
-	devDependencies?: Record<string, string>;
-	lucid?: { host?: unknown };
-};
+const packageManifestSchema = z.object({
+	dependencies: z.record(z.string(), z.string()).optional(),
+	devDependencies: z.record(z.string(), z.string()).optional(),
+	lucid: z.object({ host: z.unknown().optional() }).optional(),
+});
+
+type PackageManifest = z.infer<typeof packageManifestSchema>;
 
 const isHostCliIntegration = (value: unknown): value is HostCliIntegration =>
 	typeof value === "object" &&
@@ -26,7 +29,9 @@ const readManifest = async (
 	file: string,
 ): Promise<PackageManifest | undefined> => {
 	try {
-		return JSON.parse(await readFile(file, "utf8"));
+		return packageManifestSchema.parse(
+			JSON.parse(await readFile(file, "utf8")),
+		);
 	} catch {
 		return undefined;
 	}

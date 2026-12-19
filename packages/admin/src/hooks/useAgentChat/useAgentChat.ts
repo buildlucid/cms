@@ -110,7 +110,7 @@ export const useAgentChat = (
 	});
 	const subagents = useGetSubagents({ id: conversationId });
 	const data = createMemo(() =>
-		conversation.isSuccess ? conversation.data?.data : undefined,
+		conversation.isSuccess ? conversation.data.data : undefined,
 	);
 	const latestRun = createMemo(() => data()?.latestRun);
 	const background = createMemo(
@@ -336,6 +336,7 @@ export const useAgentChat = (
 				await Promise.allSettled([
 					conversationId() === id
 						? messageHistory.refreshLatest(
+								// oxlint-disable-next-line typescript/no-unnecessary-condition -- set in onAccepted while the stream runs
 								connected ? structuredClone(snapshot(messages)) : undefined,
 							)
 						: Promise.resolve(),

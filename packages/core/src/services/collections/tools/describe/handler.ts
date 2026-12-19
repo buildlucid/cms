@@ -76,7 +76,7 @@ const describeCollection: ServiceFn<
 		(environment) => ({
 			kind: "environment",
 			key: environment.key,
-			label: context.translate(environment.label) ?? environment.key,
+			label: context.translate(environment.label),
 			requires: environment.requires,
 		}),
 	);
@@ -156,7 +156,7 @@ const describeCollection: ServiceFn<
 					brickKey,
 					fieldPath: path,
 					value: option.value,
-					label: context.translate(option.label) ?? option.value,
+					label: context.translate(option.label),
 				});
 			}
 			if (Array.isArray(field.fields)) {
@@ -196,7 +196,7 @@ const describeCollection: ServiceFn<
 				kind: "brick",
 				type: brickType,
 				key: brick.key,
-				label: context.translate(brick.details.label) ?? brick.key,
+				label: context.translate(brick.details.label),
 				description: context.translate(brick.details.description) ?? null,
 				...(brickInstructions && { instructions: brickInstructions }),
 				...(brickAccess?.access === "locked" && { readOnly: true as const }),
@@ -220,9 +220,7 @@ const describeCollection: ServiceFn<
 					collection: {
 						key: formatted.key,
 						mode: formatted.mode,
-						label:
-							context.translate(formatted.details.labels.plural) ??
-							formatted.key,
+						label: context.translate(formatted.details.labels.plural),
 						description:
 							context.translate(formatted.details.description ?? undefined) ??
 							null,

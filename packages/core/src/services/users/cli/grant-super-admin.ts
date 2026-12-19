@@ -54,11 +54,10 @@ const grantSuperAdmin: ServiceFn<
 		};
 	}
 
-	const roles =
-		userRes.data.roles?.map((role) => ({
-			id: role.id,
-			name: role.name,
-		})) ?? [];
+	const roles = userRes.data.roles.map((role) => ({
+		id: role.id,
+		name: role.name,
+	}));
 	const [previousValueRes, newValueRes, updateRes] = await Promise.all([
 		serializeRoleValue(context, { roles, superAdmin: false }),
 		serializeRoleValue(context, { roles, superAdmin: true }),

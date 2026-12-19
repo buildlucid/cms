@@ -75,7 +75,7 @@ const sendEmail: JobService<z.infer<typeof input>> = async ({
 		emailRes.data.storage_strategy,
 	);
 	const attachmentsRes = normalizeEmailAttachments(
-		emailRes.data.attachments?.map((attachment) => ({
+		emailRes.data.attachments.map((attachment) => ({
 			type: attachment.type,
 			url: attachment.url,
 			filename: attachment.filename,
@@ -142,7 +142,7 @@ const sendEmail: JobService<z.infer<typeof input>> = async ({
 				where: [{ key: "id", operator: "=", value: emailRes.data.id }],
 				data: {
 					...(newestRes.data && { current_status: "failed" }),
-					attempt_count: (emailRes.data.attempt_count ?? 0) + 1,
+					attempt_count: emailRes.data.attempt_count + 1,
 					last_attempted_at: new Date().toISOString(),
 					updated_at: new Date().toISOString(),
 				},
@@ -192,7 +192,7 @@ const sendEmail: JobService<z.infer<typeof input>> = async ({
 		try {
 			result = await context.email.send(context, {
 				to: recipientsOf("to"),
-				subject: emailRes.data.subject ?? "",
+				subject: emailRes.data.subject,
 				from: {
 					email: emailRes.data.from_address,
 					name: emailRes.data.from_name,
@@ -311,7 +311,7 @@ const sendEmail: JobService<z.infer<typeof input>> = async ({
 			],
 			data: {
 				...(newestRes.data && { current_status: emailStatus }),
-				attempt_count: (emailRes.data.attempt_count ?? 0) + 1,
+				attempt_count: emailRes.data.attempt_count + 1,
 				last_attempted_at: new Date().toISOString(),
 				updated_at: new Date().toISOString(),
 				...(cleanedData !== undefined ? { data: cleanedData } : {}),
@@ -329,7 +329,7 @@ const sendEmail: JobService<z.infer<typeof input>> = async ({
 				delivery_status: result.deliveryStatus,
 				message: result.success
 					? null
-					: (context.translate.english(result.message) ?? null),
+					: context.translate.english(result.message),
 				adapter_data: result.data,
 				external_message_id: result.externalMessageId ?? null,
 				updated_at: new Date().toISOString(),

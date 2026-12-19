@@ -33,9 +33,7 @@ const formatSingle = (integration: IntegrationQueryRes): Integration => {
 		enabled: formatter.formatBoolean(integration.enabled),
 		userId: integration.user_id,
 		expiresAt: formatter.formatDate(integration.expires_at),
-		scopes: (integration.scopes || []).map(
-			(scope) => scope.scope as ExternalScope,
-		),
+		scopes: integration.scopes.map((scope) => scope.scope as ExternalScope),
 		lastUsedAt: formatter.formatDate(integration.last_used_at),
 		lastUsedIp: integration.last_used_ip,
 		lastUsedUserAgent: integration.last_used_user_agent,

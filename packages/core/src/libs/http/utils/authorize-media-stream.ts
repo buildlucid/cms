@@ -45,7 +45,7 @@ const authorizeMediaStream = async (
 	if (file.public) return { file, mediaIds };
 
 	await authenticationCheck(c, { soft: inBin });
-	const auth: LucidAuth | undefined = c.get("auth");
+	const auth = c.get("auth") as LucidAuth | undefined;
 	if (!auth) return null;
 
 	const actor = { type: "user", user: auth } as const;

@@ -70,6 +70,7 @@ const parameters = (props: {
 		for (const [name, property] of Object.entries(json.properties ?? {})) {
 			const { description, example, ...schema }: OpenAPIV3_1.SchemaObject =
 				isPlainObject(property) ? property : {};
+			const exampleValue: unknown = example;
 			routeParameters.push({
 				name,
 				in: location,
@@ -77,7 +78,7 @@ const parameters = (props: {
 					location === "path" ||
 					(Array.isArray(json.required) && json.required.includes(name)),
 				description,
-				example,
+				example: exampleValue,
 				schema: (findSchemaKeywords(schema, referenceKeywords).length > 0
 					? {}
 					: schema) as OpenAPIV3_1.ParameterObject["schema"],

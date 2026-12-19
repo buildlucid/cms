@@ -76,6 +76,15 @@ type Handler<
 	Execution
 >;
 
+type ImplementationResult =
+	| ToolResult<Record<string, unknown>>
+	| AgentToolInteraction<unknown>;
+
+type ImplementationHandler = (
+	// oxlint-disable-next-line typescript/no-explicit-any -- the overloads type each handler's arguments; this signature only joins them
+	args: any,
+) => ImplementationResult | Promise<ImplementationResult>;
+
 /** Builds `defineTool`, with `core` marking the definitions as Lucid's own. */
 const createDefineTool = (core: boolean) => {
 	function defineTool<
@@ -158,8 +167,7 @@ const createDefineTool = (core: boolean) => {
 				>["interaction"];
 			};
 			mcp?: ToolMcpBlock<ToolSchema>;
-			// oxlint-disable-next-line typescript/no-explicit-any -- the overloads type each handler; this signature only joins them
-			handler: (args: any) => any;
+			handler: ImplementationHandler;
 		},
 	) {
 		const { agent, mcp, handler, readOnly, ...base } = options;
@@ -209,6 +217,9 @@ const createDefineTool = (core: boolean) => {
 								...args,
 								execution: { ...args.execution, surface: "mcp" },
 							});
+							if ("interaction" in result) {
+								throw new TypeError("MCP tools can't ask for input.");
+							}
 							return { output: result.output, content: result.content };
 						},
 					},

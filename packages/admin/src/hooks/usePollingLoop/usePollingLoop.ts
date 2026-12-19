@@ -52,7 +52,7 @@ export function usePollingLoop<TItem>(options: PollingLoopOptions<TItem>) {
 
 		try {
 			const result = await options.poll(item, currentAbortController.signal);
-			if (!active || currentAbortController.signal.aborted) return;
+			if (currentAbortController.signal.aborted) return;
 
 			if (result.type === "complete") {
 				stop();

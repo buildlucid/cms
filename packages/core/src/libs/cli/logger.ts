@@ -17,6 +17,9 @@ const symbols = {
 
 type SymbolKey = keyof typeof symbols;
 
+const symbolsByName: Record<string, (typeof symbols)[SymbolKey] | undefined> =
+	symbols;
+
 interface LogConfig {
 	symbol?: SymbolKey | string;
 	indent?: number;
@@ -48,7 +51,7 @@ const printMessage = (parts: string[], config: PrintConfig) => {
 	const indentStr = " ".repeat(indent);
 
 	const resolvedSymbol = symbol
-		? (symbols[symbol as SymbolKey] ?? {
+		? (symbolsByName[symbol] ?? {
 				icon: symbol,
 				color: (s: string) => s,
 			})

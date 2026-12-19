@@ -228,7 +228,7 @@ export const preserveRepeaterGroupOpenState = (
 				...nextGroup,
 				open: currentGroup?.open ?? nextGroup.open,
 				fields: preserveRepeaterGroupOpenState(
-					nextGroup.fields || [],
+					nextGroup.fields,
 					currentGroup?.fields || [],
 				),
 			};

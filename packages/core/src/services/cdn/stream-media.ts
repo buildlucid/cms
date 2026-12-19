@@ -135,7 +135,7 @@ const streamMedia: ServiceFn<
 		processKey: processKey,
 		focalPoint: data.focalPoint,
 		hdr: data.hdr,
-		fileMissing: res.error?.status === 404,
+		fileMissing: res.error.status === 404,
 		sourceEtag: sourceMetaRes.data.etag,
 		ifNoneMatch: data.ifNoneMatch,
 		options: {

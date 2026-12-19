@@ -87,7 +87,7 @@ const Tooltip: Component<TooltipProps> = (props) => {
 			const element = trigger;
 			if (
 				!element ||
-				element.textContent?.trim() ||
+				element.textContent.trim() ||
 				element.hasAttribute("aria-label") ||
 				element.hasAttribute("aria-labelledby")
 			) {

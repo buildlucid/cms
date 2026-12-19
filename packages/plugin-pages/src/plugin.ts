@@ -93,58 +93,56 @@ const plugin: LucidPlugin<PluginOptions> = (plugin) => {
 				});
 			}
 
-			if (draft.hooks && Array.isArray(draft.hooks)) {
-				draft.hooks.push({
-					service: "documents",
-					event: "beforeUpsert",
-					handler: beforeUpsertHandler(options),
-				});
-				draft.hooks.push({
-					service: "documents",
-					event: "afterUpsert",
-					handler: afterUpsertHandler(options),
-				});
-				draft.hooks.push({
-					service: "documents",
-					event: "beforeDelete",
-					handler: beforeDeleteHandler(options),
-				});
-				draft.hooks.push({
-					service: "documents",
-					event: "beforeUnpublish",
-					handler: beforeUnpublishHandler(options),
-				});
-				draft.hooks.push({
-					service: "documents",
-					event: "afterVersionPromote",
-					handler: versionPromoteHandler(options),
-				});
-				draft.hooks.push({
-					service: "documents",
-					event: "afterVersionCapture",
-					handler: versionCaptureHandler(options),
-				});
-				draft.hooks.push({
-					service: "documents",
-					event: "afterRestore",
-					handler: afterRestoreHandler(options),
-				});
-				draft.hooks.push({
-					service: "requests",
-					event: "afterCheck",
-					handler: requestCheckHandler(options),
-				});
-				draft.hooks.push({
-					service: "requests",
-					event: "afterComplete",
-					handler: requestCompletedHandler(options),
-				});
-				draft.hooks.push({
-					service: "requests",
-					event: "afterDocumentRemove",
-					handler: requestDocumentRemovedHandler(options),
-				});
-			}
+			draft.hooks.push({
+				service: "documents",
+				event: "beforeUpsert",
+				handler: beforeUpsertHandler(options),
+			});
+			draft.hooks.push({
+				service: "documents",
+				event: "afterUpsert",
+				handler: afterUpsertHandler(options),
+			});
+			draft.hooks.push({
+				service: "documents",
+				event: "beforeDelete",
+				handler: beforeDeleteHandler(options),
+			});
+			draft.hooks.push({
+				service: "documents",
+				event: "beforeUnpublish",
+				handler: beforeUnpublishHandler(options),
+			});
+			draft.hooks.push({
+				service: "documents",
+				event: "afterVersionPromote",
+				handler: versionPromoteHandler(options),
+			});
+			draft.hooks.push({
+				service: "documents",
+				event: "afterVersionCapture",
+				handler: versionCaptureHandler(options),
+			});
+			draft.hooks.push({
+				service: "documents",
+				event: "afterRestore",
+				handler: afterRestoreHandler(options),
+			});
+			draft.hooks.push({
+				service: "requests",
+				event: "afterCheck",
+				handler: requestCheckHandler(options),
+			});
+			draft.hooks.push({
+				service: "requests",
+				event: "afterComplete",
+				handler: requestCompletedHandler(options),
+			});
+			draft.hooks.push({
+				service: "requests",
+				event: "afterDocumentRemove",
+				handler: requestDocumentRemovedHandler(options),
+			});
 		},
 	});
 };

@@ -1087,7 +1087,7 @@ export default class UsersRepository extends StaticRepository<"lucid_users"> {
 
 		return {
 			error: undefined,
-			data: (exec.response.data ?? []).map((user) => user.id),
+			data: exec.response.data.map((user) => user.id),
 		};
 	}
 	/** Active people holding the permission through any of their roles. Super admins always match. */
@@ -1128,7 +1128,7 @@ export default class UsersRepository extends StaticRepository<"lucid_users"> {
 
 		return {
 			error: undefined,
-			data: (exec.response.data ?? []).map((user) => user.id),
+			data: exec.response.data.map((user) => user.id),
 		};
 	}
 	/** Active people in any of the roles. Super admins always match. */
@@ -1164,7 +1164,7 @@ export default class UsersRepository extends StaticRepository<"lucid_users"> {
 
 		return {
 			error: undefined,
-			data: (exec.response.data ?? []).map((user) => user.id),
+			data: exec.response.data.map((user) => user.id),
 		};
 	}
 	/** Uses the profile-picture foreign-key index. Capture before media deletion nullifies it. */

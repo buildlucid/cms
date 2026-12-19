@@ -116,7 +116,7 @@ const previewCommand = async () => {
 	const shutdown = async () => {
 		if (closing) return;
 		closing = true;
-		await server?.close();
+		await server.close();
 		process.exit(0);
 	};
 

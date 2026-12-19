@@ -15,11 +15,11 @@ const hasAccess = (params: {
 	resourceOwnerId?: number;
 }): boolean => {
 	if (!params.user) return false;
-	if (params.user?.superAdmin) return true;
-	if (params.resourceOwnerId && params.user?.id === params.resourceOwnerId) {
+	if (params.user.superAdmin) return true;
+	if (params.resourceOwnerId && params.user.id === params.resourceOwnerId) {
 		return true;
 	}
-	if (params.user?.permissions === undefined) return false;
+	if (params.user.permissions === undefined) return false;
 
 	const requiredPermissions = params.requiredPermissions ?? [];
 	const optionalPermissions = params.optionalPermissions ?? [];

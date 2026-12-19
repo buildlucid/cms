@@ -1442,7 +1442,7 @@ export default class DocumentsRepository extends DynamicRepository<LucidDocument
 		);
 		if (exec.response.error) return exec.response;
 
-		const [total, environments] = exec.response.data ?? [undefined, []];
+		const [total, environments] = exec.response.data;
 		return {
 			error: undefined,
 			data: {
@@ -1640,7 +1640,7 @@ export default class DocumentsRepository extends DynamicRepository<LucidDocument
 		documentTableName: string,
 		versionTableName?: string,
 	): SelectQueryBuilder<DB, Table, O> {
-		if (!brickFilters || brickFilters.length === 0) {
+		if (brickFilters.length === 0) {
 			return query;
 		}
 

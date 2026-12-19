@@ -43,6 +43,7 @@ export const createTransport = (
 				);
 			}
 
+			// oxlint-disable-next-line typescript/no-unnecessary-condition -- plain JavaScript callers can omit auth
 			if (!options.auth) {
 				return createConfigurationErrorResponse(
 					"`auth` is required to create a Lucid client.",

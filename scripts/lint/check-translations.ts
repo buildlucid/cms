@@ -14,9 +14,9 @@ const files = execFileSync(
 	.filter(Boolean);
 
 const problems = files.flatMap((file) => {
-	const copy: Record<string, string> = JSON.parse(
+	const copy = JSON.parse(
 		readFileSync(path.join(root, file), "utf8"),
-	);
+	) as Record<string, string>;
 	return Object.entries(copy).flatMap(([key, value]) =>
 		findBritishSpellings(`${key} ${value}`).map(
 			({ word, american }) =>

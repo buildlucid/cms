@@ -22,7 +22,7 @@ const updateMultipleRoles: ServiceFn<
 
 	const [roleExistsRes, deleteMultipleRes] = await Promise.all([
 		checkRolesExist(context, {
-			roleIds: data.roleIds || [],
+			roleIds: data.roleIds,
 		}),
 		UserRoles.deleteMultipleByUser({
 			userId: data.userId,

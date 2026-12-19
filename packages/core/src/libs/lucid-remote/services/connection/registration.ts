@@ -44,15 +44,12 @@ export const registerConnectionClient = async (
 	const responseMatchesRequest =
 		result.data.redirect_uris.length === 1 &&
 		result.data.redirect_uris[0] === request.redirect_uris[0] &&
-		result.data.token_endpoint_auth_method ===
-			request.token_endpoint_auth_method &&
 		result.data.grant_types.length === 2 &&
 		result.data.grant_types.includes("authorization_code") &&
 		result.data.grant_types.includes("refresh_token") &&
 		result.data.response_types.length === 1 &&
 		result.data.response_types[0] === "code" &&
-		result.data.client_name === request.client_name &&
-		result.data.application_type === request.application_type;
+		result.data.client_name === request.client_name;
 
 	if (!responseMatchesRequest) {
 		return {

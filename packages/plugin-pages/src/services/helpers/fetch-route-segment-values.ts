@@ -6,11 +6,12 @@ import {
 import type {
 	DocumentVersionType,
 	LucidBrickTableName,
+	LucidDb,
 	LucidDocumentTableName,
 	LucidVersionTableName,
 	ServiceFn,
 } from "@lucidcms/core/types";
-import { expressionBuilder, sql } from "kysely";
+import { sql } from "kysely";
 import type {
 	CollectionConfig,
 	RouteSegmentTarget,
@@ -92,50 +93,45 @@ const fetchRouteSegmentValues: ServiceFn<
 				targetCollectionKey: collectionKey,
 			});
 
-			const eb = expressionBuilder();
-			const localeColumn = sql.ref<string | null>(`${fieldsTable}.locale`);
 			const assignedLocales = requiredLocales.filter(
 				(locale) => locale !== null,
 			);
+			const versions = sql<
+				LucidDb[LucidVersionTableName]
+			>`${sql.table(versionTable)}`;
+			const fields = sql<
+				LucidDb[LucidBrickTableName]
+			>`${sql.table(fieldsTable)}`;
+
 			const query = context.db.kysely
-				.selectFrom(documentTable)
-				.innerJoin(
-					versionTable,
-					// @ts-expect-error Dynamic generated table names are resolved at runtime.
-					`${versionTable}.document_id`,
-					`${documentTable}.id`,
-				)
-				.innerJoin(
-					fieldsTable,
-					// @ts-expect-error Dynamic generated table names are resolved at runtime.
-					`${fieldsTable}.document_version_id`,
-					`${versionTable}.id`,
-				)
-				// @ts-expect-error Dynamic generated table names are resolved at runtime.
-				.select([`${documentTable}.id as document_id`, `${fieldsTable}.locale`])
-				.select(
-					selectedTargets.map((target) =>
+				.selectFrom(context.db.kysely.dynamic.table(documentTable).as("d"))
+				.innerJoin(versions.as("v"), "v.document_id", "d.id")
+				.innerJoin(fields.as("f"), "f.document_version_id", "v.id")
+				.select([
+					"d.id as document_id",
+					"f.locale",
+					...selectedTargets.map((target) =>
 						sql<unknown>`${sql.ref(
-							`${fieldsTable}.${prefixGeneratedColName(target.field)}`,
+							`f.${prefixGeneratedColName(target.field)}`,
 						)}`.as(`segment_${target.index}`),
 					),
-				)
-				.where(`${documentTable}.id`, "in", [
+				])
+				.where("d.id", "in", [
 					...new Set(targets.map((target) => target.documentId)),
 				])
-				.where(`${versionTable}.type`, "=", targetVersionType)
+				.where("v.type", "=", targetVersionType)
 				.where(
-					`${documentTable}.is_deleted`,
+					"d.is_deleted",
 					"=",
 					context.config.db.getDefault("boolean", "false"),
 				)
-				.where(
+				.where((eb) =>
 					assignedLocales.length > 0
 						? eb.or([
-								eb(localeColumn, "is", null),
-								eb(localeColumn, "in", assignedLocales),
+								eb("f.locale", "is", null),
+								eb("f.locale", "in", assignedLocales),
 							])
-						: eb(localeColumn, "is", null),
+						: eb("f.locale", "is", null),
 				);
 
 			const result = await context.db
@@ -148,7 +144,7 @@ const fetchRouteSegmentValues: ServiceFn<
 						error: undefined,
 						data: {
 							collectionKey,
-							rows: result.data as Array<Record<string, unknown>>,
+							rows: result.data,
 						},
 					};
 		}),

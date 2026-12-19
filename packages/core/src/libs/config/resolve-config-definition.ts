@@ -85,13 +85,22 @@ const assertConfigDefinition = (value: unknown): LucidConfigDefinition => {
 	return value;
 };
 
+const isRuntimeAdapter = (value: unknown): value is RuntimeAdapter => {
+	return (
+		typeof value === "object" &&
+		value !== null &&
+		"key" in value &&
+		typeof value.key === "string"
+	);
+};
+
 const resolveRuntimeAdapter = async (
 	runtime: LucidConfigDefinition["runtime"],
 ): Promise<RuntimeAdapter> => {
 	const adapter = typeof runtime === "function" ? runtime() : runtime;
-	const resolved = await adapter;
+	const resolved: unknown = await adapter;
 
-	if (!resolved || typeof resolved !== "object") {
+	if (!isRuntimeAdapter(resolved)) {
 		throw new LucidError({
 			message:
 				"Lucid could not resolve the configured runtime adapter. Pass a runtime adapter instance to `defineConfig({ runtime })`.",

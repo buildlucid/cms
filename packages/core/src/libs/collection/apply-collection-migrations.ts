@@ -54,10 +54,7 @@ const applyCollectionMigrations: ServiceFn<
 > = async (context, plan) => {
 	const batches = plan.collections.map(({ inferredSchema, migrationPlan }) => {
 		const tableNameMap = Object.fromEntries(
-			inferredSchema.tables.map((table) => [
-				table.name,
-				table.rawName ?? table.name,
-			]),
+			inferredSchema.tables.map((table) => [table.name, table.rawName]),
 		);
 
 		return {

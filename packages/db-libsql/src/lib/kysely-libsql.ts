@@ -41,13 +41,9 @@ export class LibsqlDialect implements Dialect {
 
 		if ("client" in this.#config) {
 			this.#client = this.#config.client;
-		} else if (this.#config.url !== undefined) {
+		} else {
 			this.#client = createClient(this.#config);
 			this.#closeClient = true;
-		} else {
-			throw new Error(
-				"Please specify either `client` or `url` in the LibsqlDialect config",
-			);
 		}
 
 		return this.#client;

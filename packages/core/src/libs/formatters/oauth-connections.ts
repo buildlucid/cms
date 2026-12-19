@@ -36,7 +36,7 @@ const formatSingle = (
 	lastUsedAt: formatter.formatDate(connection.last_used_at),
 	lastUsedIp: connection.last_used_ip,
 	lastUsedUserAgent: connection.last_used_user_agent,
-	createdAt: formatter.formatDate(connection.created_at) ?? "",
+	createdAt: formatter.formatDate(connection.created_at),
 	updatedAt: formatter.formatDate(connection.updated_at),
 });
 

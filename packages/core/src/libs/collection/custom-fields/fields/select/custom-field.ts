@@ -78,8 +78,7 @@ class SelectCustomField extends CustomField<"select"> {
 	}
 	formatResponseValue(value?: string | null) {
 		return (value ??
-			this.config.default ??
-			null) satisfies FieldResponse<"select">["value"];
+			this.config.default) satisfies FieldResponse<"select">["value"];
 	}
 	uniqueValidation(value: unknown) {
 		const valueSchema = z.string();
@@ -87,14 +86,12 @@ class SelectCustomField extends CustomField<"select"> {
 		const valueValidate = validateValueSchema(value, valueSchema);
 		if (!valueValidate.valid) return valueValidate;
 
-		if (this.config.options) {
-			const optionValues = this.config.options.map((option) => option.value);
-			if (!optionValues.includes(value as string)) {
-				return {
-					valid: false,
-					message: copy("server:core.fields.select.validation.option.invalid"),
-				};
-			}
+		const optionValues = this.config.options.map((option) => option.value);
+		if (!optionValues.includes(value as string)) {
+			return {
+				valid: false,
+				message: copy("server:core.fields.select.validation.option.invalid"),
+			};
 		}
 
 		return { valid: true };

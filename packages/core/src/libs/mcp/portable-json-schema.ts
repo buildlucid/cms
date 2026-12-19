@@ -30,7 +30,7 @@ export const toPortableJsonSchema = (
 	const portable: Record<string, unknown> = {};
 	for (const [key, value] of Object.entries(schema)) {
 		if (key === "type" && Array.isArray(value)) {
-			portable.anyOf = value.map((type) => ({ type }));
+			portable.anyOf = value.map((type: unknown) => ({ type }));
 		} else if (key === "additionalProperties" && isEmptySchema(value)) {
 			portable[key] = true;
 		} else if (key === "items" && isEmptySchema(value)) {

@@ -104,7 +104,7 @@ const toFilterField = (
 		type: field.type,
 	};
 	if (field.type === "select") {
-		filterField.options = (field.options ?? []).map((option, i) => ({
+		filterField.options = field.options.map((option, i) => ({
 			value: option.value,
 			label:
 				helpers.getLocaleValue({

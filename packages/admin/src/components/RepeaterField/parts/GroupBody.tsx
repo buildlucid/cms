@@ -78,7 +78,7 @@ export const GroupBody: Component<GroupBodyProps> = (props) => {
 		return new Map(groupFields().map((field) => [field.key, field]));
 	});
 	const flattenedConfigChildrenFields = createMemo(() =>
-		flattenStructuralScopeConfigs(configChildrenFields() || []),
+		flattenStructuralScopeConfigs(configChildrenFields()),
 	);
 	const conditionScopes = createMemo<FieldConditionScope[]>(() => [
 		{
@@ -195,7 +195,7 @@ export const GroupBody: Component<GroupBodyProps> = (props) => {
 					<span data-preview-focus-label class="truncate">
 						{titlePreview() ||
 							helpers.getLocaleValue({
-								value: props.fieldConfig.details?.label,
+								value: props.fieldConfig.details.label,
 								fallback: props.fieldConfig.key,
 							})}
 					</span>

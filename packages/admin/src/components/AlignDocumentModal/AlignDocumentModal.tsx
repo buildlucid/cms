@@ -46,7 +46,7 @@ const AlignDocumentModal: Component<{
 	let pausedBeforeOpen = false;
 	let hasPaused = false;
 	let destinationContentId: string | undefined;
-	let destinationVersionId: number | null = null;
+	let destinationVersionId: number | undefined;
 	const [sourceKey, setSourceKey] = createSignal<string>();
 	const [mode, setMode] = createSignal<AlignMode>("now");
 	const [title, setTitle] = createSignal("");
@@ -84,7 +84,7 @@ const AlignDocumentModal: Component<{
 		if (
 			!selected ||
 			!destinationContentId ||
-			destinationVersionId === null ||
+			destinationVersionId === undefined ||
 			props.busy
 		) {
 			return;
@@ -129,7 +129,7 @@ const AlignDocumentModal: Component<{
 						state.autoSavePaused = true;
 					});
 					destinationContentId = props.destinationContentId;
-					destinationVersionId = props.document.versionId;
+					destinationVersionId = props.document.versionId ?? undefined;
 					setSourceKey(props.sources[0]?.key);
 					setMode(modes()[0]?.value ?? "now");
 					setTitle(T()("documents.align.request.default"));
@@ -225,7 +225,7 @@ const AlignDocumentModal: Component<{
 							props.busy ||
 							!source() ||
 							!destinationContentId ||
-							destinationVersionId === null ||
+							destinationVersionId === undefined ||
 							(proposing() && !title().trim())
 						}
 						loading={confirming()}

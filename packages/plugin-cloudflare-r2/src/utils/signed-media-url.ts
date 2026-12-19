@@ -118,7 +118,7 @@ export const validateSignedMediaUrl = (
 	}
 
 	return crypto.timingSafeEqual(
-		Buffer.from(params.token),
-		Buffer.from(expectedToken),
+		new TextEncoder().encode(params.token),
+		new TextEncoder().encode(expectedToken),
 	);
 };

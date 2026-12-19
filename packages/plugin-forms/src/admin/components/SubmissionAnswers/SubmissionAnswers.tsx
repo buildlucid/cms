@@ -70,7 +70,7 @@ const SubmissionAnswers: SlotComponent<
 									})}
 									loading={
 										download.isPending &&
-										download.variables?.mediaId === file.mediaId
+										download.variables.mediaId === file.mediaId
 									}
 									onClick={() => download.mutate(file)}
 								>

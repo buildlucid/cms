@@ -27,7 +27,7 @@ const createFormatters = (language: string) => {
 
 let formatters: ReturnType<typeof createFormatters> | undefined;
 const getFormatters = () => {
-	const language = globalThis.navigator?.language || "en-US";
+	const language = globalThis.navigator.language || "en-US";
 	if (formatters?.language !== language) {
 		formatters = createFormatters(language);
 	}

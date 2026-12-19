@@ -15,7 +15,7 @@ const createBrickSnapshot = (brick: BrickSnapshotSource): BrickSnapshot => ({
 	key: brick.key,
 	order: brick.order,
 	type: brick.type,
-	fields: JSON.parse(JSON.stringify(brick.fields)),
+	fields: JSON.parse(JSON.stringify(brick.fields)) as InternalDocumentField[],
 });
 
 /** Captures every brick in one canonical array for save and dirty-state comparisons. */

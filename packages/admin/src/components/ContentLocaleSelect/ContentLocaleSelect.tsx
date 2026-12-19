@@ -49,12 +49,10 @@ const ContentLocaleSelect: Component<ContentLocaleSelectProps> = (props) => {
 	);
 	const hasMultipleLocales = createMemo(() => locales().length > 1);
 	const options = createMemo(() => {
-		return (
-			locales().map((l) => ({
-				value: l.code,
-				label: `${l.label ? `${l.label} (${l.code})` : l.code}`,
-			})) || []
-		);
+		return locales().map((l) => ({
+			value: l.code,
+			label: `${l.label ? `${l.label} (${l.code})` : l.code}`,
+		}));
 	});
 	const currentLocale = createMemo(() =>
 		locales().find((locale) => locale.code === contentLocale()),

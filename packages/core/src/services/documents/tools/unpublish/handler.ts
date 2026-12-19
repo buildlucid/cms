@@ -122,9 +122,9 @@ const unpublishDocument: ServiceFn<
 			input.request,
 			context.translate("server:core.tools.documents.request.unpublish", {
 				data: {
-					collection:
-						context.translate(collection.getData.details.labels.singular) ??
-						collection.key,
+					collection: context.translate(
+						collection.getData.details.labels.singular,
+					),
 					id: input.documentId,
 					target: input.environment,
 				},

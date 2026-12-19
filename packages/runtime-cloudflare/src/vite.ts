@@ -98,7 +98,7 @@ export { ${SCHEDULER_SERVICE_EXPORT} } from "@lucidcms/cloudflare/entry";\n`;
 		let taskServer = false;
 		const entrySource = () => {
 			const workerOptions = JSON.stringify({
-				cache: deploy && options?.cache === true,
+				cache: deploy && options.cache === true,
 			});
 			return `import build from "${buildModuleId}";
 import { createWorker } from "@lucidcms/cloudflare/entry";
@@ -158,10 +158,10 @@ ${schedulerExport}${serviceExports}`;
 						createWorkerConfig({
 							name: ownsWorker
 								? loaded.worker.name
-								: (options?.worker?.name ?? loaded.worker.name),
+								: (options.worker?.name ?? loaded.worker.name),
 							compatibilityDate: ownsWorker
 								? loaded.worker.compatibilityDate
-								: (options?.worker?.compatibilityDate ??
+								: (options.worker?.compatibilityDate ??
 									DEFAULT_COMPATIBILITY_DATE),
 							entrypoint: workerEntryId,
 							role: project.config.role,

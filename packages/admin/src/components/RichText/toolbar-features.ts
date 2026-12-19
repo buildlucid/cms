@@ -14,9 +14,8 @@ export type RichTextToolbarFeature =
 
 const linksEnabled = (options?: RichTextOptions) =>
 	options?.links?.external !== false ||
-	options?.links?.internal === true ||
-	(Array.isArray(options?.links?.internal) &&
-		options.links.internal.length > 0);
+	options.links.internal === true ||
+	(Array.isArray(options.links.internal) && options.links.internal.length > 0);
 
 /**
  * Resolves which toolbar controls are on. Each defaults to enabled, so a

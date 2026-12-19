@@ -15,7 +15,7 @@ const checkCollectionEnvironmentVersionMap = (config: ResolvedLucidConfig) => {
 	for (const collection of config.collections) {
 		for (const environment of collection.getData.publishing.environments) {
 			for (const [targetCollectionKey, targetVersionType] of Object.entries(
-				environment.collectionVersions ?? {},
+				environment.collectionVersions,
 			)) {
 				const targetCollection = collectionsByKey.get(targetCollectionKey);
 

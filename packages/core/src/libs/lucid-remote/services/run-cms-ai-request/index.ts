@@ -44,16 +44,17 @@ const runCmsAiRequest: ServiceFn<
 	const lookup = requestId
 		? { requestId }
 		: { idempotencyKey: props.requestId };
+	const isAborted = () => props.signal.aborted;
 	const running = () =>
 		response.error?.key === "cms_ai_request_in_progress" ||
 		(response.data !== undefined &&
 			isCmsAiGenerateAcceptedData(response.data.json.data));
 
-	while (running() && !props.signal.aborted) {
+	while (running() && !isAborted()) {
 		await setTimeout(props.pollMs ?? 1_000, undefined, {
 			signal: props.signal,
 		}).catch(() => undefined);
-		if (props.signal.aborted) break;
+		if (isAborted()) break;
 
 		response = await getCmsAiRequest(context, {
 			accessToken: props.accessToken,

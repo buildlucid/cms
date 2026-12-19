@@ -68,7 +68,7 @@ export const isPathCollisionError = (error: {
 	}
 
 	return fields.every(
-		(field) =>
+		(field: unknown) =>
 			typeof field === "object" &&
 			field !== null &&
 			"key" in field &&

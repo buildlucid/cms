@@ -7,7 +7,7 @@ import helpers from "@/utils/helpers";
 
 interface DeleteDocumentPermanentlyProps {
 	id: Accessor<number | undefined>;
-	collection: Collection;
+	collection: Collection | undefined;
 	onSuccess?: (_id: number) => void;
 	state: {
 		open: boolean;
@@ -51,9 +51,11 @@ const DeleteDocumentPermanentlyModal: Component<
 			onConfirm={() => {
 				const id = props.id();
 				if (!id) return console.error("No id provided");
+				const collection = props.collection;
+				if (!collection) return console.error("No collection provided");
 				permaDelete.action.mutate({
 					id,
-					collectionKey: props.collection.key,
+					collectionKey: collection.key,
 				});
 			}}
 			onCancel={() => {

@@ -96,7 +96,7 @@ const createSiteKiln = (props: {
 		cache: props.cache,
 		cacheNamespace: props.cacheNamespace,
 		timeZone: kiln.timeZone,
-		debug: props.data?.kind === "dev",
+		debug: props.data.kind === "dev",
 		globals: merge("global", (source) => source.globals, {
 			locale: props.config.defaultLocale,
 		}),

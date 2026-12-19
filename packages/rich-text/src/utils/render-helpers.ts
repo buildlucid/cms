@@ -41,7 +41,7 @@ export const renderDefaultNode = (props: {
 		case "bulletList":
 			return `<ul>${props.children}</ul>`;
 		case "orderedList": {
-			const start = props.node.attrs?.start;
+			const start: unknown = props.node.attrs?.start;
 			const startAttribute =
 				typeof start === "number" && start !== 1 ? ` start="${start}"` : "";
 			return `<ol${startAttribute}>${props.children}</ol>`;
@@ -49,7 +49,7 @@ export const renderDefaultNode = (props: {
 		case "listItem":
 			return `<li>${props.children}</li>`;
 		case "codeBlock": {
-			const language = props.node.attrs?.language;
+			const language: unknown = props.node.attrs?.language;
 			const languageClass =
 				typeof language === "string" && language
 					? ` class="language-${escapeHTMLAttribute(language)}"`

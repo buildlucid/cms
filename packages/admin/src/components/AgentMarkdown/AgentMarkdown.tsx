@@ -124,7 +124,7 @@ const AgentMarkdown: Component<{
 	createEffect(html, () => {
 		if (!element) return;
 
-		const length = element.textContent?.length ?? 0;
+		const length = element.textContent.length;
 		const now = performance.now();
 		chunks = chunks.filter(
 			(chunk) => now - chunk.at < fadeDuration && chunk.start < length,

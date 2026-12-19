@@ -233,7 +233,7 @@ const sqliteKvAdapter = (options: KvAdapterOptions = {}): KvAdapterInstance => {
 					nextStatements.cleanExpired.run(Date.now());
 				}, CLEANUP_INTERVAL_MS);
 
-				if (cleanupInterval.unref) cleanupInterval.unref();
+				cleanupInterval.unref();
 
 				database = nextDatabase;
 			},

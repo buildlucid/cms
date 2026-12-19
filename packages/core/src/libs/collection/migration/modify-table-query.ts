@@ -19,8 +19,9 @@ const modifyTableQuery: ServiceFn<
 	undefined
 > = async (context, data) => {
 	try {
-		const supportsMultipleAlter =
-			context.config.db.supports("multipleAlterTables") ?? false;
+		const supportsMultipleAlter = context.config.db.supports(
+			"multipleAlterTables",
+		);
 		let altered = false;
 
 		await Promise.all(
@@ -92,7 +93,6 @@ const modifyTableQuery: ServiceFn<
 			switch (operation.type) {
 				case "add":
 					query = addColumn(query, operation, context.config.db);
-					altered = true;
 					logger.debug({
 						message: `Operation of type 'add' ran on column '${operation.column.name}' for table '${data.migration.tableName}'`,
 						scope: constants.logScopes.migrations,
@@ -100,7 +100,6 @@ const modifyTableQuery: ServiceFn<
 					break;
 				case "modify":
 					query = modifyColumn(query, operation, context.config.db);
-					altered = true;
 					logger.debug({
 						message: `Operation of type 'modify' ran on column '${operation.column.name}' for table '${data.migration.tableName}'`,
 						scope: constants.logScopes.migrations,
@@ -108,17 +107,13 @@ const modifyTableQuery: ServiceFn<
 					break;
 				case "remove":
 					query = dropColumn(query, operation);
-					altered = true;
 					logger.debug({
 						message: `Operation of type 'remove' ran on column '${operation.columnName}' for table '${data.migration.tableName}'`,
 						scope: constants.logScopes.migrations,
 					});
 					break;
 			}
-			if (altered) {
-				queries.push(query.execute());
-				altered = false;
-			}
+			queries.push(query.execute());
 		}
 
 		await Promise.all(queries);

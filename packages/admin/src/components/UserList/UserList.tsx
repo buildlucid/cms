@@ -142,12 +142,12 @@ export const UserList: Component<{
 				queryState={listing.queryState}
 				emptyFallback={
 					<EmptyState
-						title={noEntriesCopy()?.title}
-						description={noEntriesCopy()?.description}
+						title={noEntriesCopy().title}
+						description={noEntriesCopy().description}
 						actions={
 							createEntryCallback() ? (
 								<Button size="sm" onClick={createEntryCallback()}>
-									{noEntriesCopy()?.button ?? T()("actions.create.entry")}
+									{noEntriesCopy().button ?? T()("actions.create.entry")}
 								</Button>
 							) : undefined
 						}

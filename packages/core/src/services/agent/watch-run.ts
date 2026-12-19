@@ -39,13 +39,14 @@ const replayLive = async (props: {
 	const { stream, signal } = props;
 	let cursor = props.cursor;
 	let finished = false;
+	const isAborted = () => signal.aborted;
 
-	while (!signal.aborted) {
+	while (!isAborted()) {
 		const entries = stream.read(cursor);
 		if (!entries) return false;
 
 		for (const entry of entries) {
-			if (signal.aborted) break;
+			if (isAborted()) break;
 
 			await props.emit(entry.event, entry.id);
 			cursor = entry.id;

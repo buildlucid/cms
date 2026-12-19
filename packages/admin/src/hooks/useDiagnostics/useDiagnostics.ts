@@ -120,7 +120,7 @@ export const useDiagnostics = (props?: { enabled?: () => boolean }) => {
 				checks.action.mutate({ checks: keys }),
 			running: (key: DiagnosticCheckKey) =>
 				checks.action.isPending &&
-				checks.action.variables?.checks.includes(key) === true,
+				checks.action.variables.checks.includes(key) === true,
 		},
 		report,
 	};

@@ -47,11 +47,7 @@ const isRequiredFieldConfig = (
 ): config is CustomField<FieldTypes>["config"] & {
 	validation: { required?: boolean };
 } => {
-	return (
-		"validation" in config &&
-		typeof config.validation === "object" &&
-		config.validation !== null
-	);
+	return "validation" in config && typeof config.validation === "object";
 };
 
 /**
@@ -781,8 +777,7 @@ export const validateField = (props: {
 			return validationResult.errors.map((error) => ({
 				key: props.field.key,
 				localeCode,
-				message:
-					error.message || copy("server:core.fields.validation.errors.unknown"),
+				message: error.message,
 				itemIndex: error.itemIndex,
 				meta: error.meta,
 			}));

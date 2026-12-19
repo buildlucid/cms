@@ -18,12 +18,12 @@ const hydrateValue = (
 	adminTranslations: AdminTranslationBundle,
 ): unknown => {
 	if (Array.isArray(value)) {
-		let changed = false;
-		const hydratedItems = value.map((item) => {
-			const hydratedItem = hydrateValue(item, adminTranslations);
-			if (hydratedItem !== item) changed = true;
-			return hydratedItem;
-		});
+		const hydratedItems = value.map((item: unknown) =>
+			hydrateValue(item, adminTranslations),
+		);
+		const changed = hydratedItems.some(
+			(hydratedItem, index) => hydratedItem !== value[index],
+		);
 
 		return changed ? hydratedItems : value;
 	}
@@ -43,12 +43,13 @@ const hydrateValue = (
 		};
 	}
 
-	let changed = false;
-	const hydratedEntries = Object.entries(value).map(([key, entryValue]) => {
-		const hydratedEntryValue = hydrateValue(entryValue, adminTranslations);
-		if (hydratedEntryValue !== entryValue) changed = true;
-		return [key, hydratedEntryValue] as const;
-	});
+	const hydratedEntries = Object.entries(value).map(
+		([key, entryValue]) =>
+			[key, hydrateValue(entryValue, adminTranslations)] as const,
+	);
+	const changed = hydratedEntries.some(
+		([key, hydratedEntryValue]) => hydratedEntryValue !== value[key],
+	);
 
 	return changed ? Object.fromEntries(hydratedEntries) : value;
 };

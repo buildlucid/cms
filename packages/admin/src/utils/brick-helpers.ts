@@ -265,14 +265,12 @@ const objectifyFields = (
 	fields: InternalDocumentField[],
 ): Record<string, DocumentField> => {
 	return fields.reduce<Record<string, DocumentField>>((acc, field) => {
-		if (!field) return acc;
-
 		acc[field.key] = {
 			...field,
 			groups: field.groups?.map((g) => {
 				return {
 					...g,
-					fields: objectifyFields(g.fields || []),
+					fields: objectifyFields(g.fields),
 				};
 			}),
 		} satisfies DocumentField;

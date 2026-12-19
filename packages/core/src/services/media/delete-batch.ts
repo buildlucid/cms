@@ -29,14 +29,11 @@ const deleteBatch: ServiceFn<
 	const Media = new MediaRepository(context.db);
 	const MediaFolders = new MediaFoldersRepository(context.db);
 
-	if (
-		(data.mediaIds?.length ?? 0) === 0 &&
-		(data.folderIds?.length ?? 0) === 0
-	) {
+	if (data.mediaIds.length === 0 && data.folderIds.length === 0) {
 		return { error: undefined, data: undefined };
 	}
 
-	if (data.mediaIds && data.mediaIds.length > 0) {
+	if (data.mediaIds.length > 0) {
 		const mediaAccessRes = await checkMediaAccess(context, {
 			ids: data.mediaIds,
 			actor: data.actor,
@@ -45,7 +42,7 @@ const deleteBatch: ServiceFn<
 		if (mediaAccessRes.error) return mediaAccessRes;
 	}
 
-	if (data.folderIds && data.folderIds.length > 0) {
+	if (data.folderIds.length > 0) {
 		const folderAccessResults = await Promise.all(
 			data.folderIds.map((folderId) =>
 				checkFolderAccess(context, {
@@ -63,7 +60,7 @@ const deleteBatch: ServiceFn<
 	}
 
 	let descendantFolderIds: number[] = [];
-	if (data.recursiveMedia && data.folderIds && data.folderIds.length > 0) {
+	if (data.recursiveMedia && data.folderIds.length > 0) {
 		const execFolders = await MediaFolders.getDescendantIds({
 			folderIds: data.folderIds,
 		});
@@ -82,7 +79,7 @@ const deleteBatch: ServiceFn<
 	if (recursiveMediaIds?.error) return recursiveMediaIds;
 
 	const updates = [
-		...(data.mediaIds && data.mediaIds.length > 0
+		...(data.mediaIds.length > 0
 			? [
 					Media.updateMultiple({
 						where: [{ key: "id", operator: "in", value: data.mediaIds }],
@@ -132,7 +129,7 @@ const deleteBatch: ServiceFn<
 		}
 	}
 
-	if (data.folderIds && data.folderIds.length > 0) {
+	if (data.folderIds.length > 0) {
 		const delFoldersRes = await MediaFolders.deleteMultiple({
 			where: [
 				{

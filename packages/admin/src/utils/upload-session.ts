@@ -287,7 +287,6 @@ const uploadMultipart = async (
 					}
 				>();
 	let nextIndex = 0;
-	let needsServerReconcile = false;
 
 	const worker = async () => {
 		while (nextIndex < missingPartNumbers.length) {
@@ -332,7 +331,6 @@ const uploadMultipart = async (
 				/"/g,
 				"",
 			);
-			if (!etag) needsServerReconcile = true;
 			completedBytes += chunk.size;
 			uploaded.set(partNumber, {
 				partNumber,
@@ -362,10 +360,7 @@ const uploadMultipart = async (
 		};
 	}
 
-	if (
-		needsServerReconcile ||
-		Array.from(uploaded.values()).some((part) => part.etag.length === 0)
-	) {
+	if (Array.from(uploaded.values()).some((part) => part.etag.length === 0)) {
 		const reconciled = await getUploadSessionReq(session.sessionId);
 		if (
 			!reconciled.data.canResume ||

@@ -41,6 +41,9 @@ const driveRun: ServiceFn<
 	const { mode } = checkpoint;
 	const deadline = Date.now() + constants.agent.sliceMs;
 
+	const hasFinished = () => checkpoint.finish !== undefined;
+	const isAborted = () => session.signal.aborted;
+
 	const completeRoutineRun = async () => {
 		const skipped = checkpoint.calls
 			.filter((call) => !isToolCallComplete(checkpoint, call.id))
@@ -63,7 +66,7 @@ const driveRun: ServiceFn<
 		}
 		return session.finish("completed");
 	};
-	if (checkpoint.finish) return completeRoutineRun();
+	if (hasFinished()) return completeRoutineRun();
 
 	const access = await checkAgentAccess(context, {
 		userId: run.user_id,
@@ -137,8 +140,8 @@ const driveRun: ServiceFn<
 	let setup = resolve();
 
 	runLoop: while (true) {
-		if (checkpoint.finish) return completeRoutineRun();
-		if (session.signal.aborted || Date.now() > deadline) {
+		if (hasFinished()) return completeRoutineRun();
+		if (isAborted() || Date.now() > deadline) {
 			return session.handOff();
 		}
 
@@ -180,10 +183,7 @@ const driveRun: ServiceFn<
 				);
 			}
 
-			if (
-				checkpoint.model &&
-				setup.definitions.length > checkpoint.model.toolLimit
-			) {
+			if (setup.definitions.length > checkpoint.model.toolLimit) {
 				return session.finish(
 					"failed",
 					context.translate("server:agent.tools.too.many", {
@@ -254,8 +254,8 @@ const driveRun: ServiceFn<
 
 		memoriesFresh = false;
 		while (checkpoint.cursor < checkpoint.calls.length) {
-			if (checkpoint.finish) return completeRoutineRun();
-			if (session.signal.aborted || Date.now() > deadline) {
+			if (hasFinished()) return completeRoutineRun();
+			if (isAborted() || Date.now() > deadline) {
 				return session.handOff();
 			}
 
@@ -298,7 +298,7 @@ const driveRun: ServiceFn<
 			if (step.data === "waiting") return session.finish("waiting");
 		}
 
-		if (checkpoint.finish) return completeRoutineRun();
+		if (hasFinished()) return completeRoutineRun();
 
 		startNextTurn(checkpoint);
 	}

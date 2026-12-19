@@ -74,6 +74,6 @@ export const resolveFieldErrorMessage = (
 			: (message.defaultMessage ?? message.key);
 	return value.replace(
 		/\{\{(\w+)\}\}/g,
-		(_, key) => message.values?.[key]?.toString() ?? "",
+		(_, key: string) => message.values?.[key]?.toString() ?? "",
 	);
 };

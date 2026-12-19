@@ -151,7 +151,7 @@ const InsertControls: Component<{
 								const insertionRange = getReferenceInsertionRange(props.editor);
 								props.options?.callbacks?.selectDocument?.({
 									collectionKeys:
-										props.options?.documentNodeCollectionKeys ?? [],
+										props.options.documentNodeCollectionKeys ?? [],
 									onSelect: (document) =>
 										insertReferenceNode(props.editor, insertionRange, {
 											type: richTextNodeNames.document,

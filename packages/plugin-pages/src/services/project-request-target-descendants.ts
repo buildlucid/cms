@@ -54,7 +54,9 @@ const projectRequestTargetDescendants: ServiceFn<
 			...(localization.enabled
 				? {
 						translations: Object.fromEntries(
-							[...route.values].filter(([locale]) => locale !== null),
+							[...route.values].flatMap(([locale, value]) =>
+								locale === null ? [] : [[locale, value] as const],
+							),
 						),
 					}
 				: { value: route.values.get(null) ?? null }),

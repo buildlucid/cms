@@ -191,7 +191,7 @@ const ViewUserPanelContent: Component<{
 							value: userRoles(),
 							show:
 								props.state.user?.roles !== undefined &&
-								props.state.user?.roles.length > 0,
+								props.state.user.roles.length > 0,
 						},
 						{
 							label: T()("users.status.locked.label"),

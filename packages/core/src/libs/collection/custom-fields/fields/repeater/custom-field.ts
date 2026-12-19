@@ -71,7 +71,7 @@ class RepeaterCustomField extends CustomField<"repeater"> {
 			Array.isArray(value) &&
 			typeof this.config.validation?.maxGroups === "number"
 		) {
-			if (value.length > this.config.validation?.maxGroups) {
+			if (value.length > this.config.validation.maxGroups) {
 				return {
 					valid: false,
 					message: copy(
@@ -91,7 +91,7 @@ class RepeaterCustomField extends CustomField<"repeater"> {
 			Array.isArray(value) &&
 			typeof this.config.validation?.minGroups === "number"
 		) {
-			if (this.config.validation?.minGroups > value.length) {
+			if (this.config.validation.minGroups > value.length) {
 				return {
 					valid: false,
 					message: copy(

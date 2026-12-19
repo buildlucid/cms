@@ -98,7 +98,7 @@ const validateInvitation: ServiceFn<
 		};
 	}
 
-	if (formatter.formatBoolean(userRes.data?.invitation_accepted)) {
+	if (formatter.formatBoolean(userRes.data.invitation_accepted)) {
 		logger.error({
 			message: "Invitation has already been accepted",
 		});

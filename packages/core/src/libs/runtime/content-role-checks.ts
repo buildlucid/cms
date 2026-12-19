@@ -17,7 +17,7 @@ const contentRoleChecks = (
 	] as const;
 
 	for (const [type, adapter] of checked) {
-		if (!adapter?.local) continue;
+		if (!adapter.local) continue;
 
 		logger.warn({
 			dedupeKey: `content-role:${type}:${adapter.key}`,

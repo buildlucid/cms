@@ -6,12 +6,14 @@ import type { PluginOptions, ResolvedOptions } from "../types.js";
 
 /** Validates configuration before Lucid starts accepting writes. */
 const pluginOptions = (options: PluginOptions): ResolvedOptions => {
+	const given: { host?: string; apiKey?: string; clientOptions?: unknown } =
+		options;
 	if (
 		options.client
-			? options.host !== undefined ||
-				options.apiKey !== undefined ||
-				options.clientOptions !== undefined
-			: !options.host?.trim() || !options.apiKey?.trim()
+			? given.host !== undefined ||
+				given.apiKey !== undefined ||
+				given.clientOptions !== undefined
+			: !given.host?.trim() || !given.apiKey?.trim()
 	) {
 		throw new LucidError({
 			scope: PLUGIN_KEY,

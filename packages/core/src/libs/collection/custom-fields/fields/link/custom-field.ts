@@ -107,7 +107,7 @@ class LinkCustomField extends CustomField<"link"> {
 					if (value === undefined || value === null || value === "") {
 						return true;
 					}
-					if (!value || typeof value !== "object" || Array.isArray(value)) {
+					if (typeof value !== "object" || Array.isArray(value)) {
 						return false;
 					}
 

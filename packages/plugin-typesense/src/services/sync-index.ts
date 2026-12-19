@@ -243,6 +243,7 @@ const syncIndex: ServiceFn<
 	if (failure) return { error: failure, data: undefined };
 	if (released.error) return released;
 
+	// oxlint-disable-next-line typescript/no-unnecessary-condition -- set inside run
 	if (!continueWork) {
 		const pending = await Work.next({ indexKey: data.index.key, limit: 1 });
 		if (pending.error) return pending;

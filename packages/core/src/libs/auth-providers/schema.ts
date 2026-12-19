@@ -1,8 +1,21 @@
 import * as z from "zod";
 
+/** Provider identity mapped to Lucid. Use a stable provider user ID, not a display name. */
+export type AuthProviderUserInfo = {
+	userId: string | number;
+	firstName?: string;
+	lastName?: string;
+};
+
 const AuthProviderMappersSchema = z
 	.object({
-		userInfo: z.any().optional(),
+		userInfo: z
+			.custom<
+				(
+					response: unknown,
+				) => AuthProviderUserInfo | Promise<AuthProviderUserInfo>
+			>()
+			.optional(),
 	})
 	.optional();
 

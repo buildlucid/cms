@@ -145,7 +145,7 @@ const AgentRoutineList: Component = () => {
 								overseeing={routine().access === "oversight"}
 								runPending={
 									runRoutine.action.isPending &&
-									runRoutine.action.variables?.id === routine().id
+									runRoutine.action.variables.id === routine().id
 								}
 								onOpen={() => open(routine().id, setEditOpen)}
 								onRuns={() => open(routine().id, setRunsOpen)}

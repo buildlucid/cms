@@ -118,9 +118,8 @@ class RichTextCustomField extends CustomField<"rich-text"> {
 		context?: CustomFieldResponseFormatContext,
 	) {
 		const responseValue = (value ??
-			this.config.default ??
-			null) satisfies FieldResponse<"rich-text">["value"];
-		if (!responseValue || !context) return responseValue;
+			this.config.default) satisfies FieldResponse<"rich-text">["value"];
+		if (!context) return responseValue;
 
 		return hydrateRichTextValue(responseValue, context);
 	}
@@ -153,7 +152,7 @@ class RichTextCustomField extends CustomField<"rich-text"> {
 				isReferenceId(reference.mediaId)
 			) {
 				input[richTextMediaValidationGroup] ??= [];
-				input[richTextMediaValidationGroup]?.push(reference.mediaId);
+				input[richTextMediaValidationGroup].push(reference.mediaId);
 			}
 			if (
 				(reference.type === "rich-text-document" ||
@@ -165,7 +164,7 @@ class RichTextCustomField extends CustomField<"rich-text"> {
 			) {
 				const group = `${richTextDocumentValidationGroupPrefix}${reference.collectionKey}`;
 				input[group] ??= [];
-				input[group]?.push(reference.documentId);
+				input[group].push(reference.documentId);
 			}
 			if (
 				reference.type === "rich-text-variable" &&
@@ -173,7 +172,7 @@ class RichTextCustomField extends CustomField<"rich-text"> {
 				isReferenceId(reference.userId)
 			) {
 				input[richTextUserValidationGroup] ??= [];
-				input[richTextUserValidationGroup]?.push(reference.userId);
+				input[richTextUserValidationGroup].push(reference.userId);
 			}
 		}
 		return input;

@@ -126,7 +126,7 @@ export const createShifts = (targetWindow: Window, onChange: () => void) => {
 		};
 		current?.animation.cancel();
 		const reducedMotion =
-			targetWindow.matchMedia?.("(prefers-reduced-motion: reduce)").matches ===
+			targetWindow.matchMedia("(prefers-reduced-motion: reduce)").matches ===
 			true;
 		const animation = element.animate(
 			[

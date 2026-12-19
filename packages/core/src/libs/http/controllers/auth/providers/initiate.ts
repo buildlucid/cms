@@ -8,6 +8,7 @@ import {
 	getAuthProviderFlowCookieOptions,
 } from "../../../../../services/auth/providers/helpers/flow-security.js";
 import { authServices } from "../../../../../services/index.js";
+import type { LucidAuth } from "../../../../../types/hono.js";
 import { LucidError } from "../../../../../utils/errors/index.js";
 import { getBaseUrl } from "../../../../../utils/helpers/index.js";
 import handleServiceResult from "../../../../../utils/services/handle-service-result.js";
@@ -52,7 +53,7 @@ const providerInitiateController = factory.createHandlers(
 	async (c) => {
 		const { providerKey } = c.req.valid("param");
 		const { invitationToken, redirectPath, actionType } = c.req.valid("json");
-		const auth = c.get("auth");
+		const auth = c.get("auth") as LucidAuth | undefined;
 		const context = createServiceContext(c);
 
 		// oxlint-disable-next-line lucid/comments -- security: linked providers skip two-factor

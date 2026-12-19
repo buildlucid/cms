@@ -1,7 +1,7 @@
 /** Rewrites `$ref` values found in `refs`, leaving property names and literal values alone. */
 const renameRefs = <T>(value: T, refs: Map<string, string>): T => {
 	if (Array.isArray(value)) {
-		return value.map((item) => renameRefs(item, refs)) as T;
+		return value.map((item: unknown) => renameRefs(item, refs)) as T;
 	}
 	if (typeof value !== "object" || value === null) return value;
 

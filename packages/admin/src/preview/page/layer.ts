@@ -28,7 +28,9 @@ export const createLayer = (
 	const style = document.createElement("style");
 	style.textContent = styles;
 	root.append(style);
-	(document.body ?? document.documentElement).append(host);
+	const body = document.body as HTMLElement | null;
+	const mount = body ?? document.documentElement;
+	mount.append(host);
 
 	let frame: number | undefined;
 	let still = 0;
@@ -42,7 +44,7 @@ export const createLayer = (
 		if (frame === undefined) frame = targetWindow.requestAnimationFrame(tick);
 	};
 	const observer = new MutationObserver(schedule);
-	observer.observe(document.body ?? document.documentElement, {
+	observer.observe(mount, {
 		subtree: true,
 		childList: true,
 		attributes: true,
@@ -165,7 +167,7 @@ export const isInView = (targetWindow: Window, element: Element) => {
  */
 export const scrollToElement = (targetWindow: Window, element: Element) => {
 	const reducedMotion =
-		targetWindow.matchMedia?.("(prefers-reduced-motion: reduce)").matches ===
+		targetWindow.matchMedia("(prefers-reduced-motion: reduce)").matches ===
 		true;
 	const rect = element.getBoundingClientRect();
 	const inset = topInset(targetWindow);

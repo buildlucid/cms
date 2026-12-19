@@ -10,7 +10,7 @@ const withoutReactRefresh = (server: ViteDevServer): ViteDevServer => {
 		oxc: { ...oxc, jsx: { ...oxc.jsx, refresh: false } },
 	};
 	return new Proxy(server, {
-		get: (target, key, receiver) =>
+		get: (target, key, receiver): unknown =>
 			key === "config" ? config : Reflect.get(target, key, receiver),
 	});
 };

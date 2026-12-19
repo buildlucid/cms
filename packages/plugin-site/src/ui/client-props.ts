@@ -42,7 +42,9 @@ const toJson = (name: string, value: unknown, path: string): unknown => {
 		value === undefined
 			? "undefined"
 			: typeof value === "object"
-				? (value.constructor?.name ?? "object")
+				? "constructor" in value
+					? value.constructor.name
+					: "object"
 				: typeof value;
 	throw new Error(
 		`Prop "${path}" of "${name}" can't be sent to the browser, because a ${kind} isn't JSON. Pass plain data, or leave out client to render it on the server only.`,

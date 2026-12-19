@@ -55,7 +55,7 @@ const readTransaction = (): OAuthTransaction => {
 	sessionStorage.removeItem(TRANSACTION_KEY);
 	if (!stored) throw new Error("The OAuth transaction is missing or expired.");
 
-	const transaction: OAuthTransaction = JSON.parse(stored);
+	const transaction = JSON.parse(stored) as OAuthTransaction;
 	if (Date.now() - transaction.createdAt > TRANSACTION_LIFETIME_MS) {
 		throw new Error("The OAuth transaction expired before it was completed.");
 	}

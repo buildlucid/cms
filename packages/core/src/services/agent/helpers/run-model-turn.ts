@@ -155,6 +155,7 @@ const runModelTurn: ServiceFn<
 			return { error: undefined, data: { kind: "aborted" } };
 		}
 		if (saveError) return { data: undefined, error: saveError };
+		// oxlint-disable-next-line typescript/no-unnecessary-condition -- set by the event callback during the request
 		if (tooLarge) {
 			return {
 				error: undefined,

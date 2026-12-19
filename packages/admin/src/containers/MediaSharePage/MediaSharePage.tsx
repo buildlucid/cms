@@ -51,7 +51,6 @@ const MediaSharePage: Component = () => {
 				token,
 			},
 		},
-		enabled: () => token() !== undefined,
 	});
 	const authorizeShare = api.share.useAuthorize();
 	const requestDownload = api.share.useRequestDownload();

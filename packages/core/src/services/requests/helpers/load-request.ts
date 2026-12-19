@@ -128,7 +128,7 @@ const loadRequest: ServiceFn<
 	}
 
 	const targetsByDocument = Map.groupBy(
-		targetsRes.data ?? [],
+		targetsRes.data,
 		(target) => target.request_document_id,
 	);
 	const revision = requestRes.data.revision;

@@ -51,13 +51,13 @@ export const CollapsibleField: Component<CollapsibleFieldProps> = (props) => {
 	const fieldConfig = createMemo(() => props.fieldConfig);
 	const label = createMemo(() =>
 		helpers.getLocaleValue({
-			value: fieldConfig().details?.label,
+			value: fieldConfig().details.label,
 			fallback: fieldConfig().key,
 		}),
 	);
 	const summary = createMemo(() =>
 		helpers.getLocaleValue({
-			value: fieldConfig().details?.description,
+			value: fieldConfig().details.description,
 		}),
 	);
 	const structuralFieldKeys = createMemo(() =>

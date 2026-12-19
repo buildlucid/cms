@@ -39,7 +39,7 @@ const checkRouteSegments = (data: {
 		if (
 			!relationConfig ||
 			relation?.treeParent !== null ||
-			relation?.structuralParent !== null ||
+			relation.structuralParent !== null ||
 			relationConfig.multiple === true ||
 			relationConfig.localized === true ||
 			relationConfig.collection.length !== 1 ||

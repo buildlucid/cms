@@ -113,7 +113,7 @@ class EmailCustomField extends CustomField<"email"> {
 		context: CustomFieldContentFormatContext,
 	) {
 		return Array.isArray(value)
-			? value.flatMap((id) => context.email(id) ?? [])
+			? value.flatMap((id: number) => context.email(id) ?? [])
 			: value;
 	}
 	override get relationValueColumn() {

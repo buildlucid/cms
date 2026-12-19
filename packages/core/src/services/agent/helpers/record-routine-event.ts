@@ -128,7 +128,7 @@ const recordRoutineEvent: ServiceFn<
 	}
 
 	const routineIds = listening.flatMap((routine) =>
-		routine.events?.some((trigger) =>
+		routine.events.some((trigger) =>
 			matchesContentEvent(trigger, input.event, facts),
 		)
 			? [routine.id]

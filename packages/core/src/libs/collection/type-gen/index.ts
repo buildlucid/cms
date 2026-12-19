@@ -244,11 +244,9 @@ const renderField = (
 			? "translations"
 			: "value";
 	const fieldTypeGen: ContentFieldTypeGenerationResult =
-		fieldDefinition.contentTypeGen?.({
+		fieldDefinition.contentTypeGen({
 			field: field as never,
-		}) ?? {
-			valueType: "unknown",
-		};
+		});
 
 	return storageModes[fieldDefinition.config.database.mode].contentTypeGen({
 		builder: context.builder,
@@ -362,18 +360,18 @@ const getCollectionBricks = (
 	brickType: "builder" | "fixed" | "embedded";
 }> => {
 	return [
-		...((collection.config.bricks?.builder ?? []).map((brick) => ({
+		...(collection.config.bricks?.builder ?? []).map((brick) => ({
 			brick,
 			brickType: "builder" as const,
-		})) ?? []),
-		...((collection.config.bricks?.fixed ?? []).map((brick) => ({
+		})),
+		...(collection.config.bricks?.fixed ?? []).map((brick) => ({
 			brick,
 			brickType: "fixed" as const,
-		})) ?? []),
-		...((collection.config.bricks?.embedded ?? []).map((brick) => ({
+		})),
+		...(collection.config.bricks?.embedded ?? []).map((brick) => ({
 			brick,
 			brickType: "embedded" as const,
-		})) ?? []),
+		})),
 	];
 };
 

@@ -55,7 +55,7 @@ export const CodeField: Component<CodeFieldProps> = (props) => {
 		});
 	});
 	const languages = createMemo(() => {
-		const configured = props.state.fieldConfig.languages ?? [];
+		const configured = props.state.fieldConfig.languages;
 		return configured.length > 0 ? configured : ["text"];
 	});
 	const language = createMemo(() => {

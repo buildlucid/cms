@@ -56,7 +56,7 @@ const resolveMappedDocumentVersionType = (props: {
 	if (!sourceEnvironment) return props.sourceVersionType;
 
 	const mappedVersionType =
-		sourceEnvironment.collectionVersions?.[props.targetCollectionKey];
+		sourceEnvironment.collectionVersions[props.targetCollectionKey];
 	if (mappedVersionType) return mappedVersionType;
 
 	const targetCollection = findCollection(

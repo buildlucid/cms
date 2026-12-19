@@ -196,13 +196,12 @@ const runToolCall = async (
 	const outcome = await invokeAgentTool(context, {
 		call,
 		tool,
-		execution:
-			interactionAnswered && answer?.action === "submit"
-				? {
-						...execution,
-						answer: { data: pending.widget.data, response: answer.response },
-					}
-				: execution,
+		execution: interactionAnswered
+			? {
+					...execution,
+					answer: { data: pending.widget.data, response: answer.response },
+				}
+			: execution,
 		messageId: checkpoint.messageId,
 		emit: session.emit,
 	});

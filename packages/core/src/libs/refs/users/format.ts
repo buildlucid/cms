@@ -8,11 +8,9 @@ const formatUserRefs = (
 	rows: UserRefData,
 	format: UserRefResolveInput["format"],
 ): Array<NonNullable<UserRef>> =>
-	rows.flatMap((user) => {
-		if (user.id === null || user.id === undefined) return [];
-
-		return [
-			{
+	rows.map(
+		(user) =>
+			({
 				id: user.id,
 				...(format.email ? { email: user.email } : {}),
 				username: user.username,
@@ -27,8 +25,7 @@ const formatUserRefs = (
 						locales: format.locales,
 					},
 				}),
-			} satisfies NonNullable<UserRef>,
-		];
-	});
+			}) satisfies NonNullable<UserRef>,
+	);
 
 export default formatUserRefs;

@@ -45,7 +45,7 @@ const reconcileUsage: ServiceFn<
 
 	let settled = 0;
 
-	for (const row of pending.data ?? []) {
+	for (const row of pending.data) {
 		if (row.lucid_remote_connection_id === null) continue;
 
 		const response = await getAgentRequest(context, {

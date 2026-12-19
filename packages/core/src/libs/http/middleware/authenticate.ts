@@ -71,10 +71,10 @@ const fetchAuthState = async (
 	});
 	if (userRes.error) throw new LucidError(userRes.error);
 
-	const superAdmin = formatter.formatBoolean(userRes.data.super_admin ?? false);
+	const superAdmin = formatter.formatBoolean(userRes.data.super_admin);
 
 	const { permissions } = userPermissionsFormatter.formatMultiple({
-		roles: userRes.data.roles || [],
+		roles: userRes.data.roles,
 	});
 
 	return {
@@ -154,7 +154,6 @@ export const authenticationCheck = async (
 		if (options?.soft !== true) throw new LucidError(accessTokenRes.error);
 		return;
 	}
-	if (!accessTokenRes.data) return;
 
 	try {
 		c.set(

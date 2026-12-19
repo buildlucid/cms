@@ -4,7 +4,7 @@ const isValidPData = (
 	return (
 		data === null ||
 		data === undefined ||
-		(typeof data === "object" && data !== null && !Array.isArray(data))
+		(typeof data === "object" && !Array.isArray(data))
 	);
 };
 

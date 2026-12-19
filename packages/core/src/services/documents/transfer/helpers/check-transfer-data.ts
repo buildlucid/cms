@@ -60,7 +60,7 @@ const checkTransferData: ServiceFn<
 	const payload = toDocumentInput(
 		contentContext,
 		merged.data,
-		current?.data?.stored,
+		current?.data.stored,
 	);
 	if (payload.error) return payload;
 

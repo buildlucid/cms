@@ -18,11 +18,12 @@ const waitForMediaCompletion: ServiceFn<
 	MediaGenerateCompletionResponse
 > = async (context, props) => {
 	let failedPolls = 0;
+	const isAborted = () => props.signal.aborted;
 
-	while (!props.signal.aborted) {
+	while (!isAborted()) {
 		const polled = await mediaCompletion(context, props);
 		if (polled.error) {
-			if (props.signal.aborted) break;
+			if (isAborted()) break;
 
 			const status = polled.error.status ?? 500;
 			failedPolls += 1;

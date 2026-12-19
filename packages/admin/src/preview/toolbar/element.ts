@@ -118,8 +118,8 @@ export const createToolbarElement = (targetWindow: Window): ToolbarElement => {
 	const element = targetWindow.document.createElement(
 		toolbarTagName,
 	) as ToolbarElement;
-	(targetWindow.document.body ?? targetWindow.document.documentElement).append(
-		element,
-	);
+	const body = targetWindow.document.body as HTMLElement | null;
+	const mount = body ?? targetWindow.document.documentElement;
+	mount.append(element);
 	return element;
 };

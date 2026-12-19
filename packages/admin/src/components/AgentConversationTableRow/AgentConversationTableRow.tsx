@@ -55,7 +55,7 @@ const AgentConversationTableRow: Component<{
 		>
 			<Table.Text
 				column="title"
-				text={props.conversation.title?.trim() || T()("common.untitled")}
+				text={props.conversation.title.trim() || T()("common.untitled")}
 				href={`/admin/agent/chats/${props.conversation.id}`}
 				minWidth={320}
 				maxLines={1}

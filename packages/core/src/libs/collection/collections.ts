@@ -34,7 +34,7 @@ const collections: Collections = {
 	async getAll(context, _params) {
 		return {
 			error: undefined,
-			data: context.config.collections ?? [],
+			data: context.config.collections,
 		};
 	},
 	async getSingle(context, params) {

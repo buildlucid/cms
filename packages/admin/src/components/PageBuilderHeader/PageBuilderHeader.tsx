@@ -255,7 +255,7 @@ export const PageBuilderHeader: Component<{
 			props.versionId?.() !== undefined
 		) {
 			options.push({
-				label: `${T()("common.snapshot")} #${props.versionId?.()}`,
+				label: `${T()("common.snapshot")} #${props.versionId()}`,
 				disabled: false,
 				type: "link",
 				hideInDropdown: true,
@@ -263,7 +263,7 @@ export const PageBuilderHeader: Component<{
 					collectionKey: props.state.collectionKey(),
 					documentId: props.state.documentId(),
 					version: "snapshot",
-					versionId: props.versionId?.(),
+					versionId: props.versionId(),
 				}),
 			});
 		}
@@ -339,7 +339,7 @@ export const PageBuilderHeader: Component<{
 			return [];
 		}
 
-		const environments = collection.publishing.environments ?? [];
+		const environments = collection.publishing.environments;
 		const publishReview = collection.publishing.review;
 		const workflow = collection.publishing.workflow;
 		const workflowStage = workflow?.stages.find(
@@ -382,7 +382,7 @@ export const PageBuilderHeader: Component<{
 			const unmetPublishRequirementLabels =
 				latestContentId === undefined
 					? []
-					: (environment.requires ?? [])
+					: environment.requires
 							.filter(
 								(requiredTarget) =>
 									versionContentId(requiredTarget) !== latestContentId,
@@ -415,17 +415,14 @@ export const PageBuilderHeader: Component<{
 						environment: label,
 					}),
 				};
-			} else if (
-				props.state.ui.isSaving?.() ||
-				props.state.ui.isAutoSaving?.()
-			) {
+			} else if (props.state.ui.isSaving() || props.state.ui.isAutoSaving()) {
 				disabledToast = {
 					title: T()("toasts.publish.saving.disabled.title"),
 					message: T()("toasts.publish.saving.disabled.message", {
 						environment: label,
 					}),
 				};
-			} else if (props.state.ui.isPublishing?.()) {
+			} else if (props.state.ui.isPublishing()) {
 				disabledToast = {
 					title: T()("toasts.publish.publishing.disabled.title"),
 					message: T()("toasts.publish.publishing.disabled.message", {
@@ -439,7 +436,7 @@ export const PageBuilderHeader: Component<{
 						environment: label,
 					}),
 				};
-			} else if (props.state.ui.canPublishDocument?.() === false) {
+			} else if (props.state.ui.canPublishDocument() === false) {
 				disabledToast = {
 					title: T()("toasts.publish.error.disabled.title"),
 					message: T()("toasts.publish.error.disabled.message", {
@@ -634,7 +631,7 @@ export const PageBuilderHeader: Component<{
 			return;
 		}
 		props.state.autoSave?.debouncedAutoSave.clear();
-		void props.actions?.upsertDocumentAction?.();
+		void props.actions.upsertDocumentAction?.();
 	};
 	const saveFromShortcut = () => {
 		if (!props.state.ui.hasSavePermission()) {
@@ -845,8 +842,8 @@ export const PageBuilderHeader: Component<{
 					compact="toolbar"
 					locales={documentLocalization.locales()}
 					lockedLocales={lockedLocales()}
-					invalid={props.state.ui.brickTranslationErrors?.()}
-					errorLocales={props.state.ui.errorLocales?.()}
+					invalid={props.state.ui.brickTranslationErrors()}
+					errorLocales={props.state.ui.errorLocales()}
 					translationNotes={translationNotes()}
 					translate={
 						props.state.ui.showTranslateButton() &&
@@ -892,7 +889,7 @@ export const PageBuilderHeader: Component<{
 				}
 				liveUrl={liveDocumentUrl() ?? undefined}
 				duplicate={
-					props.state.ui.showDuplicateButton?.()
+					props.state.ui.showDuplicateButton()
 						? {
 								onDuplicate: () => props.state.ui.setDuplicateOpen(true),
 								permission: props.state.ui.hasDuplicatePermission(),
@@ -930,11 +927,11 @@ export const PageBuilderHeader: Component<{
 						: undefined
 				}
 				onDelete={
-					props.state.ui.showDeleteButton?.()
-						? () => props.state.ui?.setDeleteOpen?.(true)
+					props.state.ui.showDeleteButton()
+						? () => props.state.ui.setDeleteOpen(true)
 						: undefined
 				}
-				deletePermission={props.state.ui.hasDeletePermission?.()}
+				deletePermission={props.state.ui.hasDeletePermission()}
 				unpublish={
 					props.state.ui.unpublishTarget() !== undefined
 						? {
@@ -967,7 +964,7 @@ export const PageBuilderHeader: Component<{
 						variant="secondary"
 						size="sm"
 						aria-disabled={option().disabled === true ? "true" : undefined}
-						loading={props.state.ui.isPublishing?.()}
+						loading={props.state.ui.isPublishing()}
 						onClick={() => openPublishOption(option())}
 					>
 						{T()("documents.publish.update.environment", {
@@ -976,7 +973,7 @@ export const PageBuilderHeader: Component<{
 					</Button>
 				)}
 			</Show>
-			<Show when={props.state.ui.showUpsertButton?.()}>
+			<Show when={props.state.ui.showUpsertButton()}>
 				<PublishTrigger
 					options={publishOptions}
 					onSelect={openPublishOption}
@@ -991,12 +988,12 @@ export const PageBuilderHeader: Component<{
 									? T()("documents.propose.action")
 									: undefined
 					}
-					saveDisabled={props.state.ui.saveDisabled?.()}
-					savePermission={props.state.ui.hasSavePermission?.()}
+					saveDisabled={props.state.ui.saveDisabled()}
+					savePermission={props.state.ui.hasSavePermission()}
 					loading={isBusy()}
 				/>
 			</Show>
-			<Show when={props.state.ui.showRestoreRevisionButton?.()}>
+			<Show when={props.state.ui.showRestoreRevisionButton()}>
 				<Button
 					type="button"
 					variant="secondary"
@@ -1007,7 +1004,7 @@ export const PageBuilderHeader: Component<{
 						props.state.ui.setRestoreRevisionVersionId(versionId);
 						props.state.ui.setRestoreRevisionOpen(true);
 					}}
-					permission={props.state.ui.restorePermission?.()}
+					permission={props.state.ui.restorePermission()}
 				>
 					{T()("documents.revisions.restore.action")}
 				</Button>

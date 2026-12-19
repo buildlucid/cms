@@ -1,3 +1,4 @@
+/* oxlint-disable typescript/no-unsafe-assignment, typescript/no-unsafe-argument, typescript/no-unsafe-call, typescript/no-unsafe-member-access, typescript/no-unsafe-return -- Kysely builders over dynamic table and column names are untypable, which the @ts-expect-error lines below mark */
 import queryBuilder, {
 	type QueryBuilderWhere,
 } from "../../db/query-builder/index.js";

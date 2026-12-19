@@ -70,7 +70,7 @@ const saveTranslatedLatest: ServiceFn<
 			return upsertSingle(context, {
 				collectionKey: data.collection.key,
 				documentId,
-				baseContentId: contentRes.data.version.contentId ?? undefined,
+				baseContentId: contentRes.data.version.contentId,
 				userId: data.user.id,
 				authUser: data.user,
 				agentRunId: data.agentRunId,

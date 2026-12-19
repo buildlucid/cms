@@ -135,7 +135,7 @@ export const DynamicField: Component<DynamicFieldProps> = (props) => {
 
 		return (
 			fieldsByKey()?.get(props.fieldConfig.key) ??
-			props.fields?.find((f) => f.key === props.fieldConfig.key)
+			props.fields.find((f) => f.key === props.fieldConfig.key)
 		);
 	});
 	const fieldErrors = createMemo(() => {

@@ -205,25 +205,20 @@ const formatVersions = (props: {
 	const versions: InternalCollectionDocument["versions"] = {
 		latest: null,
 	};
-	if (props.collection.getData.publishing.environments) {
-		for (const environment of props.collection.getData.publishing
-			.environments) {
-			versions[environment.key] = null;
-		}
+	for (const environment of props.collection.getData.publishing.environments) {
+		versions[environment.key] = null;
 	}
 
-	if (props.document.versions) {
-		for (const version of props.document.versions) {
-			versions[version.type] = {
-				id: version.id,
-				promotedFrom: version.promoted_from,
-				contentId: version.content_id,
-				createdAt: formatter.formatDate(version.created_at),
-				updatedAt: formatter.formatDate(version.updated_at),
-				createdBy: version.created_by,
-				createdByRunId: version.created_by_run_id ?? null,
-			};
-		}
+	for (const version of props.document.versions) {
+		versions[version.type] = {
+			id: version.id,
+			promotedFrom: version.promoted_from,
+			contentId: version.content_id,
+			createdAt: formatter.formatDate(version.created_at),
+			updatedAt: formatter.formatDate(version.updated_at),
+			createdBy: version.created_by,
+			createdByRunId: version.created_by_run_id ?? null,
+		};
 	}
 
 	return versions;

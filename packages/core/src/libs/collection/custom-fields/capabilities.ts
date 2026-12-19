@@ -47,12 +47,15 @@ export const fieldTypeCapabilities = {
 
 export type CapabilityFieldType = keyof typeof fieldTypeCapabilities;
 
+const capabilitiesByType: Record<string, FieldTypeCapabilities | undefined> =
+	fieldTypeCapabilities;
+
 /** Resolves the capability matrix entry for a field type. Unknown types support nothing. */
 export const getFieldTypeCapabilities = (
 	type: string,
 ): FieldTypeCapabilities => {
 	return (
-		fieldTypeCapabilities[type as CapabilityFieldType] ?? {
+		capabilitiesByType[type] ?? {
 			filterable: false,
 			sortable: false,
 			canBeLabel: false,

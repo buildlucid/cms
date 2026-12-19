@@ -38,7 +38,7 @@ const loadActiveUser: ServiceFn<[{ id: number }], LucidUser | null> = async (
 			username: userRes.data.username,
 			superAdmin: formatter.formatBoolean(userRes.data.super_admin),
 			permissions: userPermissionsFormatter.formatMultiple({
-				roles: userRes.data.roles ?? [],
+				roles: userRes.data.roles,
 			}).permissions,
 		},
 	};

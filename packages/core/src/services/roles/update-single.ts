@@ -30,7 +30,7 @@ const updateSingle: ServiceFn<
 	const roleRes = await checkRoleAccess(context, { id: data.id });
 	if (roleRes.error) return roleRes;
 
-	const existingPermissions = (roleRes.data.permissions ?? []).map(
+	const existingPermissions = roleRes.data.permissions.map(
 		(entry) => entry.permission,
 	);
 	const heldRes = checkPermissionsHeld(context, {

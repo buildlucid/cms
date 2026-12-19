@@ -36,7 +36,7 @@ const resolveUserAuthority: ServiceFn<
 		if (!capability) return false;
 		if (capability.userPermission === null || superAdmin) return true;
 		return (
-			permissions?.some(
+			permissions.some(
 				(permission) => permission === capability.userPermission,
 			) === true
 		);

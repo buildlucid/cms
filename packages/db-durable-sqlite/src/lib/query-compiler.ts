@@ -1,4 +1,3 @@
-import { Buffer } from "node:buffer";
 import {
 	BinaryOperationNode,
 	OperatorNode,
@@ -88,7 +87,9 @@ export default class DurableSqliteQueryCompiler extends SqliteQueryCompiler {
 
 const pack = (values: readonly unknown[]) => {
 	const json = JSON.stringify(values);
-	return Buffer.byteLength(json) <= MAX_SQL_STRING_BYTES ? json : undefined;
+	return new TextEncoder().encode(json).byteLength <= MAX_SQL_STRING_BYTES
+		? json
+		: undefined;
 };
 
 const isJsonParameter = (value: unknown) =>

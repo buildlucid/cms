@@ -19,7 +19,7 @@ const mergeValue = (
 	if (Array.isArray(sourceValue)) {
 		const items = sourceValue.map((item) => mergeValue(undefined, item));
 		return options?.combineArrays && Array.isArray(targetValue)
-			? [...targetValue, ...items]
+			? targetValue.concat(items)
 			: items;
 	}
 

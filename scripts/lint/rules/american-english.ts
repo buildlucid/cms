@@ -33,7 +33,7 @@ export default defineRule({
 			Identifier(node) {
 				const parent = node.parent;
 				if (
-					parent?.type === "MemberExpression" &&
+					parent.type === "MemberExpression" &&
 					parent.property === node &&
 					!parent.computed
 				) {
@@ -51,10 +51,10 @@ export default defineRule({
 				const parent = node.parent;
 				if (
 					typeof node.value !== "string" ||
-					parent?.type === "ImportDeclaration" ||
-					parent?.type === "ExportNamedDeclaration" ||
-					parent?.type === "ExportAllDeclaration" ||
-					parent?.type === "ImportExpression"
+					parent.type === "ImportDeclaration" ||
+					parent.type === "ExportNamedDeclaration" ||
+					parent.type === "ExportAllDeclaration" ||
+					parent.type === "ImportExpression"
 				) {
 					return;
 				}

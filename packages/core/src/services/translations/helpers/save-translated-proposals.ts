@@ -63,7 +63,7 @@ const saveTranslatedProposals: ServiceFn<
 			collectionKey: data.collection.key,
 			documentId: proposal.documentId,
 			versionId: proposal.versionId,
-			baseContentId: contentRes.data.version.contentId ?? undefined,
+			baseContentId: contentRes.data.version.contentId,
 			userId: data.user.id,
 			authUser: data.user,
 			agentRunId: data.agentRunId,

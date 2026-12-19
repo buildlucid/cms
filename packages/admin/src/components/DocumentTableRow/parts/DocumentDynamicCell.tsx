@@ -81,7 +81,7 @@ const DocumentDynamicCell: Component<{
 		const value = fieldValue();
 		return Array.isArray(value)
 			? value.filter(
-					(item): item is RelationFieldValue =>
+					(item: unknown): item is RelationFieldValue =>
 						typeof item === "object" &&
 						item !== null &&
 						"id" in item &&

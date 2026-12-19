@@ -117,9 +117,9 @@ const createDocument: ServiceFn<
 		};
 	}
 
-	const collectionLabel =
-		context.translate(collection.getData.details.labels.singular) ??
-		collection.key;
+	const collectionLabel = context.translate(
+		collection.getData.details.labels.singular,
+	);
 	const written = await writeSingle(context, {
 		kind: "create",
 		collectionKey: collection.key,

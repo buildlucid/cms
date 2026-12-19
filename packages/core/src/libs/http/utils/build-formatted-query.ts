@@ -1,4 +1,5 @@
-import z, { type ZodType } from "zod";
+import type z from "zod";
+import type { ZodType } from "zod";
 import constants from "../../../constants/constants.js";
 import type { LucidHonoContext } from "../../../types/hono.js";
 import type {
@@ -154,8 +155,6 @@ const buildFormattedQuery = async <T extends ZodType>(
 		nullableFields?: string[];
 	},
 ): Promise<z.infer<T>> => {
-	const querySchema = schema ?? z.object({});
-
 	const queryParams = c.req.query();
 	const filterParams = c.req.queries();
 
@@ -171,7 +170,7 @@ const buildFormattedQuery = async <T extends ZodType>(
 	};
 
 	const validateResult = await parseFormattedQuery(
-		querySchema,
+		schema,
 		formattedQueryObject,
 	);
 

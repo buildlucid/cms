@@ -38,7 +38,7 @@ const sendExternal: ServiceFn<
 	}
 > = async (context, data) => {
 	const internalTemplate = Object.values(constants.email.templates).find(
-		(template) => template.key === data.template && template.external === false,
+		(template) => template.key === data.template,
 	);
 
 	if (internalTemplate) {

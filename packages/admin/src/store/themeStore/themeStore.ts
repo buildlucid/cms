@@ -122,7 +122,7 @@ export const createThemeController = (options: ThemeControllerOptions = {}) => {
 };
 
 const browserWindow = typeof window === "undefined" ? undefined : window;
-const systemThemeQuery = browserWindow?.matchMedia?.(
+const systemThemeQuery = browserWindow?.matchMedia(
 	"(prefers-color-scheme: dark)",
 );
 

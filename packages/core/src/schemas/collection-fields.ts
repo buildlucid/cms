@@ -25,7 +25,7 @@ export const fieldInputSchema = z.object({
 		z.literal("user"),
 		z.literal("relation"),
 	]),
-	translations: z.record(z.string(), z.any()).optional(),
+	translations: z.record(z.string(), z.unknown()).optional(),
 	translationSources: z
 		.record(z.string(), translationSourceSchema)
 		.optional()
@@ -33,7 +33,7 @@ export const fieldInputSchema = z.object({
 			description:
 				"What each locale's translation was made from. Changed values without a matching source are recorded as a person's",
 		}),
-	value: z.any().optional(),
+	value: z.unknown().optional(),
 
 	get groups() {
 		return z

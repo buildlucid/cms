@@ -1,5 +1,4 @@
 import type { ResolvedLucidConfig } from "../../types/config.js";
-import { LucidError } from "../../utils/errors/index.js";
 import type { AgentRunnerInstance } from "../agent/types.js";
 import {
 	destroyCaptchaAdapter,
@@ -180,13 +179,6 @@ const createLucidAdapters = async (
 	} catch (error) {
 		await destroyInstances();
 		throw error;
-	}
-
-	if (!queue || !kv || !mediaStorage || !mediaDelivery || !email) {
-		await destroyInstances();
-		throw new LucidError({
-			message: "Lucid could not initialize its adapters.",
-		});
 	}
 
 	let destroyPromise: Promise<void> | undefined;

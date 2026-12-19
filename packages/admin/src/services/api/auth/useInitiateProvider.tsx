@@ -29,7 +29,7 @@ const useInitiateProvider = (props?: UseInitiateProviderProps) => {
 	return serviceHelpers.useMutationWrapper<Params, ResponseBody<InitiateAuth>>({
 		mutationFn: initiateProviderReq,
 		onSuccess: (data) => {
-			if (data?.data?.redirectUrl) {
+			if (data.data.redirectUrl) {
 				window.location.href = data.data.redirectUrl;
 			}
 			props?.onSuccess?.(data);

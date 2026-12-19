@@ -19,9 +19,11 @@ export const mediaGenerationValue = (
 			translations.find((row) => row.localeCode === null)?.value ?? undefined
 		);
 	}
-	return Object.fromEntries(
-		assigned.flatMap((row) =>
-			row.value === null ? [] : [[row.localeCode, row.value]],
-		),
-	);
+	const values: Record<string, string> = {};
+	for (const row of assigned) {
+		if (row.localeCode !== null && row.value !== null) {
+			values[row.localeCode] = row.value;
+		}
+	}
+	return values;
 };

@@ -108,7 +108,7 @@ const Pagination: Component<PaginationProps> = (props) => {
 		if (!trigger || !pager?.contains(trigger)) return;
 		queueMicrotask(() => {
 			if (trigger.isConnected && !trigger.matches(":disabled")) return;
-			pager?.querySelector<HTMLElement>('[aria-current="page"]')?.focus();
+			pager.querySelector<HTMLElement>('[aria-current="page"]')?.focus();
 		});
 	};
 

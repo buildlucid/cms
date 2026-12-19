@@ -205,11 +205,12 @@ export const initAdminTranslations = async (locale?: string) => {
 	const request = loadAdminTranslations(preferredLocale ?? undefined, {
 		persist: preferredLocale !== null,
 	});
-	initialLoad = { locale: preferredLocale, request };
+	const load = { locale: preferredLocale, request };
+	initialLoad = load;
 	try {
 		return await request;
 	} finally {
-		if (initialLoad?.request === request) initialLoad = undefined;
+		if (initialLoad === load) initialLoad = undefined;
 	}
 };
 
@@ -235,7 +236,7 @@ export const translateAdminCopy = (
 		const values = { ...(copy.values ?? {}), ...(options?.values ?? {}) };
 		return copy.value.replace(
 			/\{\{(\w+)\}\}/g,
-			(match, key) => values[key]?.toString() ?? match,
+			(match: string, key: string) => values[key]?.toString() ?? match,
 		);
 	}
 

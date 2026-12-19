@@ -182,22 +182,22 @@ export interface LucidEmails {
 	template: string;
 	priority: EmailPriority;
 	headers: JSONColumnType<
-		EmailHeaders,
+		EmailHeaders | null,
 		EmailHeaders | null,
 		EmailHeaders | null
 	>;
 	reply_to: JSONColumnType<
-		EmailAddress[],
+		EmailAddress[] | null,
 		EmailAddress[] | null,
 		EmailAddress[] | null
 	>;
 	data: JSONColumnType<
-		Record<string, unknown>,
+		Record<string, unknown> | null,
 		Record<string, unknown> | null,
 		Record<string, unknown> | null
 	>;
 	storage_strategy: JSONColumnType<
-		EmailStorageConfig,
+		EmailStorageConfig | null,
 		EmailStorageConfig | null,
 		EmailStorageConfig | null
 	>;

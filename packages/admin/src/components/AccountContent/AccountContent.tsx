@@ -154,9 +154,7 @@ export const AccountContent: Component = () => {
 		return authProviders.reduce<
 			Record<string, NonNullable<User["authProviders"]>[number]>
 		>((map, provider) => {
-			if (provider) {
-				map[provider.providerKey] = provider;
-			}
+			map[provider.providerKey] = provider;
 			return map;
 		}, {});
 	});

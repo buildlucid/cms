@@ -20,6 +20,7 @@ const createSpinner = () => {
 	let timer: NodeJS.Timeout | undefined;
 	let drawn = false;
 	let paused = false;
+	const isPaused = () => paused;
 	let atLineStart = true;
 
 	const raw = (text: string) => writes.stdout.call(process.stdout, text);
@@ -117,7 +118,7 @@ const createSpinner = () => {
 			try {
 				return await run();
 			} finally {
-				if (paused) {
+				if (isPaused()) {
 					paused = false;
 					spin();
 				}

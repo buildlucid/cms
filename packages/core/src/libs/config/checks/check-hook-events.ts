@@ -9,7 +9,7 @@ const checkHookEvents = (plugins: readonly LucidPluginDefinition[]) => {
 	const registeredKeys = new Set<string>();
 
 	for (const plugin of plugins) {
-		const definition = plugin.hookEvents;
+		const definition: unknown = plugin.hookEvents;
 		if (definition === undefined) continue;
 
 		if (

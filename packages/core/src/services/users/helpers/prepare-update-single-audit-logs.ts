@@ -124,7 +124,7 @@ const resolveNextRoleSnapshot = async (
 		data: sortRoleSnapshot(
 			rolesRes.data.map((role) => ({
 				id: role.id,
-				name: role.name ?? "",
+				name: role.name,
 			})),
 		),
 	};

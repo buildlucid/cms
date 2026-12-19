@@ -60,7 +60,7 @@ const ResetPasswordPage: Component = () => {
 	createEffect(
 		() =>
 			!token() ||
-			(providers.isSuccess && providers.data?.data.disablePassword === true),
+			(providers.isSuccess && providers.data.data.disablePassword === true),
 		(leave) => {
 			if (leave) navigate("/admin/login");
 		},
@@ -108,7 +108,7 @@ const ResetPasswordPage: Component = () => {
 				when={
 					checkToken.isSuccess &&
 					providers.isSuccess &&
-					providers.data?.data.disablePassword === false
+					providers.data.data.disablePassword === false
 				}
 			>
 				<AuthHeading title={T()("routes.auth.reset.password.title")}>

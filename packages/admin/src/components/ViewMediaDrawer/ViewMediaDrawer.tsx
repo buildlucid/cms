@@ -129,7 +129,7 @@ const ViewMediaDrawer: Component<ViewMediaPanelProps> = (props) => {
 			.sort((a, b) => (a.meta?.order ?? 0) - (b.meta?.order ?? 0))
 			.map((f) => {
 				let label = f.meta?.label ?? f.title;
-				if (f.meta?.level && f.meta?.level > 0) label = `| ${label}`;
+				if (f.meta?.level && f.meta.level > 0) label = `| ${label}`;
 				return { value: f.id, label: label };
 			});
 

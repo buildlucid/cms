@@ -26,7 +26,7 @@ const getFileMetadata = async (props: {
 			: hinted;
 	let extension = mime.getExtension(mimeType || "") || fileNameExtension;
 
-	if (mimeType === undefined || mimeType === null) {
+	if (mimeType === null) {
 		mimeType = mime.getType(fileNameExtension || extension);
 	}
 	if (mimeType === "application/mp4") {
@@ -38,7 +38,7 @@ const getFileMetadata = async (props: {
 		mimeType = "text/csv";
 		extension = "csv";
 	}
-	if (mimeType === undefined || mimeType === null) {
+	if (mimeType === null) {
 		mimeType = fallbackMimeType;
 	}
 	// oxlint-disable-next-line lucid/comments -- the MIME lookup would turn mp3 into mpga

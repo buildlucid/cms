@@ -57,7 +57,7 @@ const MediaPreviewRow: Component<MediaPreviewRowProps> = (props) => {
 	const privateFile = () =>
 		"public" in props.media && props.media.public === false;
 	const preview = createMemo(() => ({
-		status: props.media.status ?? "ready",
+		status: props.media.status,
 		url: previewMedia(props.media).url,
 		type: props.media.type,
 		delivery: previewMedia(props.media).delivery,

@@ -1,7 +1,9 @@
-import { Readable } from "node:stream";
 import { copy, defineRoute, LucidError } from "@lucidcms/core";
-import { handleServiceResult } from "@lucidcms/core/extension";
-import { buildDownloadContentDisposition } from "@lucidcms/core/extension";
+import {
+	buildDownloadContentDisposition,
+	handleServiceResult,
+	toWebReadable,
+} from "@lucidcms/core/extension";
 import { stream } from "hono/streaming";
 import { STORAGE_DOWNLOAD_ROUTE, STORAGE_UPLOAD_ROUTE } from "../constants.js";
 import { controllerSchemas } from "../schema/storage.js";
@@ -48,16 +50,6 @@ const routes = (pluginOptions: PluginOptions) => [
 				},
 			);
 			if (downloadMedia.error) throw new LucidError(downloadMedia.error);
-			if (!downloadMedia.data) {
-				throw new LucidError({
-					type: "basic",
-					status: 500,
-					message: copy(
-						"server:plugin.cloudflare.r2.routes.storage.download.error.message",
-					),
-				});
-			}
-
 			const downloadData = downloadMedia.data;
 
 			hono.header(
@@ -75,17 +67,8 @@ const routes = (pluginOptions: PluginOptions) => [
 				hono.header("Content-Type", downloadData.contentType);
 			}
 
-			return stream(hono, async (honoStream) => {
-				if (downloadData.body instanceof ReadableStream) {
-					await honoStream.pipe(downloadData.body);
-				} else if (downloadData.body instanceof Uint8Array) {
-					await honoStream.write(downloadData.body);
-				} else if (downloadData.body instanceof Readable) {
-					for await (const chunk of downloadData.body) {
-						await honoStream.write(chunk);
-					}
-				}
-			});
+			const body = toWebReadable(downloadData.body);
+			return stream(hono, (honoStream) => honoStream.pipe(body));
 		},
 	}),
 	defineRoute({

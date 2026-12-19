@@ -2,6 +2,7 @@ import { copy } from "@lucidcms/core";
 import type { FieldInputSchema, ServiceResponse } from "@lucidcms/core/types";
 import type { CollectionConfig } from "../types/types.js";
 import buildPath from "../utils/build-path-from-path.js";
+import getStringValue from "../utils/get-string-value.js";
 import normalizePathValue from "../utils/normalize-path-value.js";
 import resolveCollectionPrefix from "../utils/resolve-collection-prefix.js";
 import type { ResolvedPagesCollectionLocalization } from "../utils/resolve-pages-collection-localization.js";
@@ -107,9 +108,9 @@ const constructParentPath = (data: {
 			path.set(
 				locale,
 				buildPath({
-					parentFields: data.parentFields || [],
+					parentFields: data.parentFields,
 					targetLocale: locale,
-					slug: data.fields.slug.translations[locale],
+					slug: getStringValue(data.fields.slug.translations[locale]),
 					prefix: routePrefix,
 				}),
 			);
@@ -151,9 +152,9 @@ const constructParentPath = (data: {
 		path.set(
 			data.localization.defaultLocale,
 			buildPath({
-				parentFields: data.parentFields || [],
+				parentFields: data.parentFields,
 				targetLocale: data.localization.defaultLocale,
-				slug: data.fields.slug.value,
+				slug: getStringValue(data.fields.slug.value),
 				prefix: routePrefix,
 			}),
 		);

@@ -31,7 +31,7 @@ const inferSchema = (
 		if (versionTableRes.error) return versionTableRes;
 		tables.push(versionTableRes.data.schema);
 
-		for (const brick of collection.brickInstances || []) {
+		for (const brick of collection.brickInstances) {
 			const brickFieldsTableRes = createFieldTables({
 				collection: collection,
 				fields: brick.persistedFieldTree,

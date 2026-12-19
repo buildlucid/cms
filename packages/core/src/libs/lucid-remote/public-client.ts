@@ -71,7 +71,8 @@ const createLucidRemotePublicClient = (
 			});
 			if (!response.ok) return null;
 
-			return await response.json();
+			const body: unknown = await response.json();
+			return body;
 		} catch {
 			return null;
 		}

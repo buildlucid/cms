@@ -21,10 +21,7 @@ describe("cdn stream media", () => {
 	});
 
 	it("passes preset rotation and the original's etag to the processor", async () => {
-		const stream = vi.fn().mockResolvedValue({
-			error: undefined,
-			data: undefined,
-		});
+		const stream = vi.fn().mockResolvedValue({ error: { status: 404 } });
 		const getMeta = vi.fn().mockResolvedValue({
 			error: undefined,
 			data: { mimeType: "image/png", etag: "source-etag" },

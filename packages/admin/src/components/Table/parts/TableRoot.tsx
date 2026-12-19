@@ -298,7 +298,7 @@ const TableRoot = <TRow extends { id: TableRowId }>(
 
 		const observer = new ResizeObserver(() => {
 			updateOverflow();
-			if (props.loading || props.rowCount === 0 || !bodyRef) return;
+			if (props.loading || props.rowCount === 0) return;
 
 			const heights = Array.from(
 				bodyRef.rows,

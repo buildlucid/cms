@@ -10,6 +10,7 @@ const createHostCache = () => {
 	let host: LucidHost | undefined;
 	let pending: HostCreation | undefined;
 	let destroyed = false;
+	const isDestroyed = () => destroyed;
 
 	const get = async (
 		create: () => Promise<LucidHost>,
@@ -52,7 +53,7 @@ const createHostCache = () => {
 
 		const deadline = creation.startedAt + 30_000;
 		let pollDelay = 1;
-		while (!destroyed && pending === creation && Date.now() < deadline) {
+		while (!isDestroyed() && pending === creation && Date.now() < deadline) {
 			await new Promise((resolve) => setTimeout(resolve, pollDelay));
 			pollDelay = Math.min(pollDelay * 2, 25);
 		}

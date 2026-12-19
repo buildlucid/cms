@@ -89,7 +89,8 @@ const exportFile: ServiceFn<
 						const target = definitions.get(resource);
 						if (!target) continue;
 
-						const known = identities.get(resource) ?? new Map();
+						const known =
+							identities.get(resource) ?? new Map<string, string | null>();
 						identities.set(resource, known);
 						const unknown = Array.from(new Set(targetIds)).filter(
 							(id) => !known.has(id),

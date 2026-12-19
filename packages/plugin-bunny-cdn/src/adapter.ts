@@ -68,7 +68,7 @@ const bunnyCdnAdapter = (options: PluginOptions): CdnAdapterInstance => ({
 					});
 				});
 			}, REPEAT_PURGE_MS);
-			if (typeof repeat === "object") repeat.unref?.();
+			if (typeof repeat === "object") repeat.unref();
 
 			await purgeTags(options, tags);
 		},

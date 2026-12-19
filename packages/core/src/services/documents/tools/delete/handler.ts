@@ -106,9 +106,9 @@ const deleteDocument: ServiceFn<
 			input.request,
 			context.translate("server:core.tools.documents.request.delete", {
 				data: {
-					collection:
-						context.translate(collection.getData.details.labels.singular) ??
-						collection.key,
+					collection: context.translate(
+						collection.getData.details.labels.singular,
+					),
 					id: input.documentId,
 				},
 			}),

@@ -11,7 +11,7 @@ export const cloneValue = <T>(value: T): T => {
 		return structuredClone(value);
 	} catch (_) {
 		if (Array.isArray(value)) {
-			return value.map((item) => cloneValue(item)) as T;
+			return value.map((item: unknown) => cloneValue(item)) as T;
 		}
 
 		if (isRecord(value)) {

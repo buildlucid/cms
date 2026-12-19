@@ -52,11 +52,7 @@ export const selectDocumentTool = defineTool({
 							documents: result.data.items.map((document) => {
 								const field = document.fields.page_title;
 								const titles =
-									typeof field === "string"
-										? [field]
-										: field && typeof field === "object"
-											? Object.values(field)
-											: [];
+									typeof field === "string" ? [field] : Object.values(field);
 								const title = titles.find(
 									(value): value is string =>
 										typeof value === "string" && value.trim().length > 0,

@@ -1,4 +1,3 @@
-import { copy } from "../../../libs/i18n/index.js";
 import type { LucidErrorData } from "../../../types/errors.js";
 import errorTypeDefaults from "../../errors/error-type-defaults.js";
 
@@ -13,14 +12,8 @@ const mergeServiceError = (
 
 	return {
 		type: error.type ?? defaultError?.type ?? "basic",
-		name:
-			error.name ??
-			defaultError?.name ??
-			copy("server:core.services.errors.unknown.name"),
-		message:
-			error.message ??
-			defaultError?.message ??
-			copy("server:core.services.errors.unknown.message"),
+		name: error.name,
+		message: error.message,
 		status: error.status ?? defaultError?.status ?? 500,
 		code: error.code ?? defaultError?.code ?? undefined,
 		key: error.key ?? defaultError?.key ?? undefined,

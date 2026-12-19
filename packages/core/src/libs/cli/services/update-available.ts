@@ -125,13 +125,17 @@ const updateAvailable = async (props: {
 		? cache.packages
 		: Object.fromEntries(
 				await Promise.all(
-					packages.map(async (item) => [
-						item.name,
-						{
-							installed: item.version,
-							latest: await fetchLatestPackage(item.name),
-						},
-					]),
+					packages.map(
+						async (
+							item,
+						): Promise<[string, UpdateCache["packages"][string]]> => [
+							item.name,
+							{
+								installed: item.version,
+								latest: await fetchLatestPackage(item.name),
+							},
+						],
+					),
 				),
 			);
 	if (!isCacheFresh) {

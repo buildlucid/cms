@@ -14,12 +14,13 @@ import { LucidVariable } from "./variable/index.js";
 
 const flattenRichTextExtensions = (inputExtensions: Extensions): Extensions => {
 	return inputExtensions.flatMap((extension) => {
+		const options: unknown = extension.options;
 		const addExtensions = getExtensionField<AnyConfig["addExtensions"]>(
 			extension,
 			"addExtensions",
 			{
 				name: extension.name,
-				options: extension.options,
+				options,
 				storage: extension.storage,
 			},
 		);

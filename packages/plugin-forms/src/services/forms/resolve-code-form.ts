@@ -24,7 +24,7 @@ const localizeOptional = (value: unknown, locale: FormLocale): unknown =>
 
 const localizeOptions = (value: unknown, locale: FormLocale): unknown =>
 	Array.isArray(value)
-		? value.map((option) =>
+		? value.map((option: unknown) =>
 				isRecord(option)
 					? { ...option, label: localizeOptional(option.label, locale) }
 					: option,

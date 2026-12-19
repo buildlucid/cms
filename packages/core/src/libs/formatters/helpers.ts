@@ -29,7 +29,7 @@ const parseJson = <T>(json: string | null | undefined): T | null => {
 	if (typeof json === "object") return json;
 	if (!json) return null;
 	try {
-		return JSON.parse(json);
+		return JSON.parse(json) as T;
 	} catch (_error) {
 		return null;
 	}

@@ -34,9 +34,9 @@ const SystemDiagnosticsPage: Component = () => {
 
 	// ----------------------------------------
 	// Memos
-	const systemInfo = createMemo(() => settingsData.data?.data?.system);
-	const emailInfo = createMemo(() => settingsData.data?.data?.email);
-	const mcpInfo = createMemo(() => settingsData.data?.data?.mcp);
+	const systemInfo = createMemo(() => settingsData.data?.data.system);
+	const emailInfo = createMemo(() => settingsData.data?.data.email);
+	const mcpInfo = createMemo(() => settingsData.data?.data.mcp);
 	const emailFromValue = createMemo(() => {
 		const from = emailInfo()?.from;
 		return from?.name && from.email
@@ -45,9 +45,9 @@ const SystemDiagnosticsPage: Component = () => {
 	});
 	const emailTemplates = createMemo(() => emailInfo()?.templates ?? []);
 	const mcpTools = createMemo(() => mcpInfo()?.tools ?? []);
-	const agentsInfo = createMemo(() => settingsData.data?.data?.agents);
+	const agentsInfo = createMemo(() => settingsData.data?.data.agents);
 	const databaseSize = createMemo(() => {
-		const storage = state.diagnostics.data?.data?.database.storage;
+		const storage = state.diagnostics.data?.data.database.storage;
 		if (!storage) return undefined;
 
 		const used = helpers.bytesToSize(storage.usedBytes, { decimal: true });

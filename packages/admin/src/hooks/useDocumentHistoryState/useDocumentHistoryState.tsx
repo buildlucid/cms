@@ -47,8 +47,7 @@ export function useDocumentHistoryState() {
 		if (item.type === "latest") return "latest";
 		if (item.type === "revision") return item.id;
 		if (item.type === "snapshot") return item.id;
-		if (item.type === "environment") return item.version;
-		return undefined;
+		return item.version;
 	});
 	const selectedRequestTarget = createMemo(() => {
 		const item = selectedItem();
@@ -255,7 +254,7 @@ export function useDocumentHistoryState() {
 			};
 		}
 
-		if (retentionDays === undefined || !item.createdAt) {
+		if (!item.createdAt) {
 			return {
 				state: "unknown",
 				label: T()("documents.revisions.retention.unknown.title"),

@@ -18,7 +18,7 @@ const deleteMultiplePermanently: ServiceFn<
 	],
 	undefined
 > = async (context, data) => {
-	if (!data.ids || data.ids.length === 0) {
+	if (data.ids.length === 0) {
 		return {
 			error: undefined,
 			data: undefined,

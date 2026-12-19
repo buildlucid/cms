@@ -15,9 +15,6 @@ import type {
 	TableMigration,
 } from "./types.js";
 
-const DISABLE_REMOVE_TABLES = true;
-const PROTECT_NON_REMOVABLE_COLUMNS = true;
-
 const createIndexOperations = (
 	currentIndexes: CollectionSchema["tables"][number]["indexes"],
 	existingIndexes: InferredTable["indexes"],
@@ -242,9 +239,9 @@ const generateMigrationPlan = (props: {
 			);
 			if (columnStillExists) continue;
 
-			const canAutoRemove =
-				!PROTECT_NON_REMOVABLE_COLUMNS ||
-				!column.name.startsWith(constants.db.generatedColumnPrefix);
+			const canAutoRemove = !column.name.startsWith(
+				constants.db.generatedColumnPrefix,
+			);
 			if (!canAutoRemove) continue;
 
 			columnOperations.push({
@@ -275,26 +272,6 @@ const generateMigrationPlan = (props: {
 				columnOperations,
 				indexOperations,
 			});
-		}
-	}
-
-	if (!DISABLE_REMOVE_TABLES) {
-		for (const table of props.schemas.existing) {
-			const tableStillExists = props.schemas.current.tables.some(
-				(t) => t.name === table.name,
-			);
-			if (!tableStillExists) {
-				const tablePrioRes = getTablePriority("db-inferred", table);
-				if (tablePrioRes.error) return tablePrioRes;
-
-				plan.tables.push({
-					type: "remove",
-					tableName: table.name,
-					priority: tablePrioRes.data,
-					columnOperations: [],
-					indexOperations: [],
-				});
-			}
 		}
 	}
 

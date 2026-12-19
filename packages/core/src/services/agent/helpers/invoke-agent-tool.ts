@@ -26,7 +26,8 @@ const invokeAgentTool = async (
 		emit: (event: AgentStreamEvent) => Promise<void>;
 	},
 ): Promise<ToolOutcome> => {
-	if (props.execution.signal.aborted) {
+	const isAborted = () => props.execution.signal.aborted;
+	if (isAborted()) {
 		return toolFailure(context.translate("server:agent.tool.unavailable"));
 	}
 
@@ -43,7 +44,7 @@ const invokeAgentTool = async (
 			},
 		}),
 	});
-	if (props.execution.signal.aborted) {
+	if (isAborted()) {
 		return toolFailure(context.translate("server:agent.tool.unavailable"));
 	}
 

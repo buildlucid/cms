@@ -271,9 +271,20 @@
 		"typescript/no-non-null-assertion": "error",
 		"typescript/no-this-alias": "error",
 		"typescript/no-unnecessary-type-assertion": "error",
+		"typescript/no-unnecessary-condition": [
+			"error",
+			{
+				"allowConstantLoopConditions": "only-allowed-literals"
+			}
+		],
 		"typescript/no-unnecessary-type-constraint": "error",
+		"typescript/no-unsafe-argument": "error",
+		"typescript/no-unsafe-assignment": "error",
+		"typescript/no-unsafe-call": "error",
 		"typescript/no-unsafe-declaration-merging": "error",
 		"typescript/no-unsafe-function-type": "error",
+		"typescript/no-unsafe-member-access": "error",
+		"typescript/no-unsafe-return": "error",
 		"typescript/no-useless-empty-export": "error",
 		"typescript/no-wrapper-object-types": "error",
 		"typescript/only-throw-error": "error",
@@ -323,6 +334,12 @@
 				"no-script-url": "off",
 				"typescript/consistent-type-assertions": "off",
 				"typescript/no-non-null-assertion": "off",
+				"typescript/no-unnecessary-condition": "off",
+				"typescript/no-unsafe-argument": "off",
+				"typescript/no-unsafe-assignment": "off",
+				"typescript/no-unsafe-call": "off",
+				"typescript/no-unsafe-member-access": "off",
+				"typescript/no-unsafe-return": "off",
 				"lucid/american-english": "off",
 				"lucid/component-sections": "off"
 			}

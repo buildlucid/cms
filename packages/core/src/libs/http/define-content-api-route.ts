@@ -8,8 +8,7 @@ import type {
 /** Checks whether a configured custom route targets the content endpoint. */
 export const isContentRouteDefinition = (
 	route: LucidCustomRouteDefinition,
-): route is LucidContentRouteDefinition =>
-	"type" in route && route.type === "content-route";
+): route is LucidContentRouteDefinition => "type" in route;
 
 /**
  * Defines a custom route beneath `/api/v1/content/e` with explicit external access rules. Add it to

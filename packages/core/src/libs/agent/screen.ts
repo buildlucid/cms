@@ -1,8 +1,4 @@
-import type {
-	AgentBuilderChange,
-	AgentBuilderFocus,
-	AgentScreenResponse,
-} from "@lucidcms/types";
+import type { AgentBuilderChange, AgentBuilderFocus } from "@lucidcms/types";
 import z from "zod";
 import {
 	agentScreenSchema,
@@ -98,4 +94,4 @@ export const agentScreenResponseSchema = z.discriminatedUnion("status", [
 		reason: z.enum(["closed", "moved", "locked", "changed", "missing"]),
 		screen: agentScreenSchema.optional(),
 	}),
-]) satisfies z.ZodType<AgentScreenResponse>;
+]);

@@ -4,7 +4,7 @@ import type { ColumnDataType } from "kysely";
 const formatDefaultValue = (
 	type: ColumnDataType,
 	defaultValue: string | null,
-) => {
+): unknown => {
 	if (defaultValue === null) return null;
 
 	if (defaultValue === "''") return "";

@@ -141,7 +141,7 @@ const processConfig = async (
 		],
 	};
 
-	if (!options?.skipValidation) {
+	if (!options.skipValidation) {
 		configRes = ConfigSchema.parse(configRes);
 
 		checkAdminSlots(configRes);

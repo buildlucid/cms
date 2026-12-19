@@ -59,7 +59,9 @@ const fetchPublic: PublicFetch = async (url, init = {}) => {
 				const hasBody = !nullBodyStatuses.has(status);
 				if (!hasBody) response.resume();
 
-				const chunks = response[Symbol.asyncIterator]();
+				const chunks = response[
+					Symbol.asyncIterator
+				]() as AsyncIterator<Uint8Array>;
 				const body = new ReadableStream<Uint8Array>({
 					pull: async (controller) => {
 						const chunk = await chunks.next();

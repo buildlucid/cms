@@ -22,7 +22,7 @@ interface QueryParams {
 
 const useGetMultiple = (params: QueryHook<QueryParams>) => {
 	const queryParams = createMemo(() =>
-		serviceHelpers.getQueryParams<QueryParams>(params?.queryParams || {}),
+		serviceHelpers.getQueryParams<QueryParams>(params.queryParams),
 	);
 	const queryKey = createMemo(() => serviceHelpers.getQueryKey(queryParams()));
 
@@ -38,7 +38,7 @@ const useGetMultiple = (params: QueryHook<QueryParams>) => {
 			}),
 		placeholderData: keepPreviousRows,
 		get enabled() {
-			return params?.enabled ? params.enabled() : true;
+			return params.enabled ? params.enabled() : true;
 		},
 	}));
 };

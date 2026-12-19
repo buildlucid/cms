@@ -137,6 +137,7 @@ const AgentConversationPage: Component = () => {
 			let canceled = false;
 			void (async () => {
 				while (
+					// oxlint-disable-next-line typescript/no-unnecessary-condition -- set by the effect cleanup while a page loads
 					!canceled &&
 					!chat.messages.some((message) => message.id === runId)
 				) {

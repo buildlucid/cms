@@ -68,7 +68,7 @@ const requestDownload: ServiceFn<
 		});
 		if (accessError) return { error: accessError, data: undefined };
 
-		return getDownloadUrl(mediaRes.data.crop?.[0] ?? mediaRes.data);
+		return getDownloadUrl(mediaRes.data.crop[0] ?? mediaRes.data);
 	}
 
 	const mediaRes = await Media.selectSingle({

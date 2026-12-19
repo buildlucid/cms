@@ -14,6 +14,8 @@ export type RuntimeTaskClient = <Name extends RuntimeTaskName>(
 	input: RuntimeTaskInput<Name>,
 ) => Promise<RuntimeTaskResult<Name>>;
 
+const taskResponseSchema = z.object({ result: z.unknown().optional() });
+
 const taskErrorSchema = z.object({
 	message: z.string(),
 	stack: z.string().optional(),
@@ -53,7 +55,7 @@ const createTaskClient =
 			throw restoreTaskError(taskErrorSchema.parse(await response.json()));
 		}
 
-		const body: { result?: unknown } = await response.json();
+		const body = taskResponseSchema.parse(await response.json());
 		return body.result as RuntimeTaskResult<Name>;
 	};
 

@@ -215,10 +215,7 @@ export function useDocumentUiState(props: {
 	);
 
 	const isPublished = createMemo(() => {
-		return (
-			props.document()?.versions?.published?.id !== null &&
-			props.document()?.versions?.published?.id !== undefined
-		);
+		return props.document()?.versions.published?.id !== undefined;
 	});
 
 	const showRevisionNavigation = createMemo(() => {

@@ -12,13 +12,6 @@ interface UserPermissionRolesPropsT {
 const formatMultiple = (props: {
 	roles: UserPermissionRolesPropsT[];
 }): UserPermission => {
-	if (!props.roles) {
-		return {
-			roles: [],
-			permissions: [],
-		};
-	}
-
 	const permissionsSet: Set<Permission> = new Set();
 
 	for (const role of props.roles) {

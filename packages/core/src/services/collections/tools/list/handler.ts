@@ -26,8 +26,7 @@ const listCollections: ServiceFn<
 		.map((collection) => ({
 			key: collection.key,
 			mode: collection.mode,
-			label:
-				context.translate(collection.details.labels.plural) ?? collection.key,
+			label: context.translate(collection.details.labels.plural),
 			description:
 				context.translate(collection.details.description ?? undefined) ?? null,
 			routing: collection.routing,

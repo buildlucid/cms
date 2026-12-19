@@ -89,9 +89,7 @@ const useGetMultiple = (params: QueryHook<QueryParams>) => {
 		placeholderData: keepPreviousRows,
 		enabled:
 			helpers.resolveValue(params.queryParams.location.collectionKey) !==
-				undefined &&
-			helpers.resolveValue(params.queryParams.location.versionType) !==
-				undefined,
+			undefined,
 		...(params.enabled ? { enabled: params.enabled() } : {}),
 		refetchOnWindowFocus: params.refetchOnWindowFocus,
 	}));

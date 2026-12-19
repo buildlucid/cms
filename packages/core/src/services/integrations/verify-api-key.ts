@@ -93,7 +93,7 @@ const verifyApiKey: ServiceFn<
 
 	const scopes = filterExternalScopes(
 		context.config,
-		(integrationRes.data.scopes || []).map((scope) => scope.scope),
+		integrationRes.data.scopes.map((scope) => scope.scope),
 		integrationRes.data.user_id === null ? "system" : "user",
 	);
 	if (integrationRes.data.user_id !== null) {

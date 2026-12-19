@@ -1,6 +1,7 @@
 import type { FieldInputSchema, ServiceResponse } from "@lucidcms/core/types";
 import type { CollectionConfig, ProjectedPath } from "../types/types.js";
 import buildPath from "../utils/build-path-from-slugs.js";
+import getStringValue from "../utils/get-string-value.js";
 import normalizePathValue from "../utils/normalize-path-value.js";
 import resolveCollectionPrefix from "../utils/resolve-collection-prefix.js";
 import type { ResolvedPagesCollectionLocalization } from "../utils/resolve-pages-collection-localization.js";
@@ -31,7 +32,9 @@ const constructChildPath = (data: {
 			}
 
 			for (const locale of data.localization.locales) {
-				const currentPathValue = data.parentPathField?.translations?.[locale];
+				const currentPathValue = getStringValue(
+					data.parentPathField?.translations?.[locale],
+				);
 
 				if (data.parentPathField !== undefined && !currentPathValue) {
 					continue;
@@ -65,7 +68,7 @@ const constructChildPath = (data: {
 					currentDescendant: descendant,
 					descendants: data.descendants,
 					topLevelPath:
-						data.parentPathField?.value ??
+						getStringValue(data.parentPathField?.value) ??
 						routePrefixes?.get(data.localization.defaultLocale) ??
 						resolveCollectionPrefix({
 							collection: data.collection,

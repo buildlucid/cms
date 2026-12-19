@@ -1,4 +1,5 @@
 import { compile, type DomNode } from "html-to-text";
+import isPlainObject from "../../../../utils/helpers/is-plain-object.js";
 import { MAX_FILE_BYTES } from "./constants.js";
 
 const tableRows = (table: DomNode): DomNode[] =>
@@ -25,7 +26,8 @@ const extractHtml = compile({
 	limits: { maxInputLength: MAX_FILE_BYTES },
 	formatters: {
 		imageAlt: (elem, _walk, builder) => {
-			const alt: unknown = elem.attribs?.alt;
+			const attribs: unknown = elem.attribs;
+			const alt = isPlainObject(attribs) ? attribs.alt : undefined;
 			if (typeof alt === "string" && alt.trim()) {
 				builder.addInline(`[Image: ${alt.trim()}]`);
 			}

@@ -112,7 +112,7 @@ const updateSingle: ServiceFn<
 
 	if (data.roleIds !== undefined) {
 		const nextRoleIds = data.roleIds;
-		const currentRoleIds = (userRes.data.roles ?? []).map((role) => role.id);
+		const currentRoleIds = userRes.data.roles.map((role) => role.id);
 		const rolesHeldRes = await checkRolesHeld(context, {
 			auth: data.auth,
 			roleIds: [
@@ -227,11 +227,10 @@ const updateSingle: ServiceFn<
 		currentUser: {
 			email: userRes.data.email,
 			superAdmin: userRes.data.super_admin,
-			roles:
-				userRes.data.roles?.map((role) => ({
-					id: role.id,
-					name: role.name,
-				})) ?? [],
+			roles: userRes.data.roles.map((role) => ({
+				id: role.id,
+				name: role.name,
+			})),
 		},
 		normalizedEmail,
 		passwordChanged: hashedPassword !== undefined,

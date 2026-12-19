@@ -2,7 +2,7 @@ import type { CaptchaForm } from "@lucidcms/types";
 import { createMiddleware } from "hono/factory";
 import constants from "../../../constants/constants.js";
 import { captchaServices } from "../../../services/index.js";
-import type { LucidHonoContext } from "../../../types/hono.js";
+import type { LucidAuth, LucidHonoContext } from "../../../types/hono.js";
 import { LucidError } from "../../../utils/errors/index.js";
 import handleServiceResult from "../../../utils/services/handle-service-result.js";
 import getCaptchaForms from "../../captcha/get-forms.js";
@@ -12,7 +12,8 @@ import createServiceContext from "../utils/create-service-context.js";
 const verifyCaptcha = (form: CaptchaForm) =>
 	createMiddleware(async (c: LucidHonoContext, next) => {
 		const policy = getCaptchaForms(c.get("config").captcha)[form];
-		if (!policy.enabled || c.get("auth")) return await next();
+		const auth = c.get("auth") as LucidAuth | undefined;
+		if (!policy.enabled || auth) return await next();
 
 		const verifyRes = await handleServiceResult(
 			captchaServices.verify(createServiceContext(c), {

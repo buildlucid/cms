@@ -156,7 +156,7 @@ const validateInteractionResponse: ServiceFn<
 
 	if (
 		!interaction ||
-		tool?.interaction?.key !== pending.widget.key ||
+		tool.interaction?.key !== pending.widget.key ||
 		tool.interaction.version !== pending.widget.version
 	) {
 		return {

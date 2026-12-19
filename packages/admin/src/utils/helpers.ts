@@ -4,29 +4,8 @@ import T, { translateAdminCopy } from "@/translations";
 import safeDeepEqual from "@/utils/safe-deep-equal";
 import { getTranslation } from "./translation-helpers";
 
-// oxlint-disable-next-line typescript/no-explicit-any -- the merge and diff helpers take objects of any shape
+// oxlint-disable-next-line typescript/no-explicit-any -- the diff helpers take objects of any shape
 type GenericObject = Record<string, any>;
-
-const deepMerge = (obj1: GenericObject, obj2: GenericObject): GenericObject => {
-	const result: GenericObject = { ...obj1 };
-
-	for (const key in obj2) {
-		if (Object.hasOwn(obj2, key)) {
-			if (
-				typeof obj2[key] === "object" &&
-				obj2[key] !== null &&
-				!Array.isArray(obj2[key]) &&
-				obj1[key]
-			) {
-				result[key] = deepMerge(obj1[key], obj2[key]);
-			} else {
-				result[key] = obj2[key];
-			}
-		}
-	}
-
-	return result;
-};
 
 // ---------------------------------------------
 const deepDiff = <T extends GenericObject>(obj1: T, obj2: T): Partial<T> => {
@@ -276,19 +255,12 @@ const getLocaleValue = (props: {
 		return props.fallback ?? "";
 	}
 	if (typeof props.value === "string") return props.value;
-	if (props.value.type === "lucid.literal") {
-		return translateAdminCopy(props.value, { defaultMessage: props.fallback });
-	}
-	if (props.value.type === "lucid.copy" && props.value.scope === "admin") {
-		return translateAdminCopy(props.value, { defaultMessage: props.fallback });
-	}
-	return props.fallback ?? "";
+	return translateAdminCopy(props.value, { defaultMessage: props.fallback });
 };
 
 // ---------------------------------------------
 // Exports
 const helpers = {
-	deepMerge,
 	deepDiff,
 	updateData,
 	resolveValue,

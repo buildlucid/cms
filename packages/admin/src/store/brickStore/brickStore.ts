@@ -461,7 +461,7 @@ export const createBrickStore = (idPrefix = "") => {
 					state.bricks.push({
 						ref,
 						key: props.brickConfig.key,
-						order: props.order ?? (largestOrder ? largestOrder.order + 1 : 0),
+						order: props.order ?? largestOrder.order + 1,
 						type: "builder",
 						open: props.open ?? false,
 						fields: createBrickFields({
@@ -521,13 +521,13 @@ export const createBrickStore = (idPrefix = "") => {
 		/** Removes a builder brick and its field index so autosave and dirty checks reflect the structural deletion. */
 		removeBrick(brickIndex) {
 			set((state) => {
-				let brickRemoved = false;
-				const removedBrickRef = state.bricks[brickIndex]?.ref;
+				const removedBrick = state.bricks[brickIndex];
+				const removedBrickRef = removedBrick?.ref;
+				const brickRemoved = removedBrick?.type === "builder";
 
 				recordBricks(state, {}, () => {
-					if (state.bricks[brickIndex]?.type !== "builder") return;
+					if (!brickRemoved) return;
 					state.bricks.splice(brickIndex, 1);
-					brickRemoved = true;
 					state.autoSaveCounter += 1;
 					markDocumentChange(state, { content: true, structure: true });
 				});
@@ -752,6 +752,7 @@ export const createBrickStore = (idPrefix = "") => {
 					rebuildBrickFieldIndex(state, params.brickIndex);
 				});
 			});
+			// oxlint-disable-next-line typescript/no-unnecessary-condition -- set inside the store update callback
 			return groupAdded ? groupRef : undefined;
 		},
 		/** Removes a repeater group and rebuilds indexed paths so deleted nested fields cannot be resolved later. */
@@ -1082,8 +1083,8 @@ export const createBrickStore = (idPrefix = "") => {
 				currentBrick.ref = nextBrick.ref;
 			}
 			currentBrick.fields = preserveRepeaterGroupOpenState(
-				nextBrick.fields || [],
-				currentBrick.fields || [],
+				nextBrick.fields,
+				currentBrick.fields,
 			);
 			mergedBricks.push(currentBrick);
 		}
@@ -1200,9 +1201,13 @@ export const createBrickStore = (idPrefix = "") => {
 			if (previous === next) continue;
 
 			const previousFields: InternalDocumentField[] | undefined =
-				previous === undefined ? undefined : JSON.parse(previous);
+				previous === undefined
+					? undefined
+					: (JSON.parse(previous) as InternalDocumentField[]);
 			const nextFields: InternalDocumentField[] | undefined =
-				next === undefined ? undefined : JSON.parse(next);
+				next === undefined
+					? undefined
+					: (JSON.parse(next) as InternalDocumentField[]);
 			if (
 				previousFields &&
 				nextFields &&

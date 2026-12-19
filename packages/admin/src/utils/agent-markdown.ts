@@ -68,5 +68,5 @@ export const markdownPreview = (text: string) => {
 		"text/html",
 	).body;
 	for (const block of body.querySelectorAll(blockTags)) block.append(" ");
-	return (body.textContent ?? "").replace(/\s+/g, " ").trim();
+	return body.textContent.replace(/\s+/g, " ").trim();
 };

@@ -43,7 +43,7 @@ export const TabField: Component<{
 				}),
 				label: (
 					<>
-						{helpers.getLocaleValue({ value: tab.details?.label })}
+						{helpers.getLocaleValue({ value: tab.details.label })}
 						<FieldErrorBadge count={errorCount} compact />
 					</>
 				),

@@ -108,11 +108,7 @@ const EmailTableRow: Component<EmailRowProps> = (props) => {
 			/>
 			<Table.Text
 				column="priority"
-				text={
-					props.email.mailDetails.priority
-						? T()(`email.priority.${props.email.mailDetails.priority}`)
-						: undefined
-				}
+				text={T()(`email.priority.${props.email.mailDetails.priority}`)}
 				minWidth={120}
 			/>
 			<Table.Text

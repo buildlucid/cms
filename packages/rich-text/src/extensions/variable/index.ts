@@ -15,7 +15,7 @@ export const LucidVariable = Node.create({
 				default: null,
 				parseHTML: (element) =>
 					element.getAttribute("data-lucid-variable-source"),
-				renderHTML: (attributes) =>
+				renderHTML: (attributes: Record<string, unknown>) =>
 					attributes.source === "document" || attributes.source === "user"
 						? { "data-lucid-variable-source": attributes.source }
 						: {},

@@ -47,7 +47,8 @@ const resolveMentions: ServiceFn<
 
 	const relabel = (node: RichTextJson): RichTextJson => {
 		if (node.type === richTextNodeNames.mention) {
-			const user = readers.get(node.attrs?.userId);
+			const userId: unknown = node.attrs?.userId;
+			const user = typeof userId === "number" ? readers.get(userId) : undefined;
 			if (!user) return node;
 			const name = [user.firstName, user.lastName].filter(Boolean).join(" ");
 			return {

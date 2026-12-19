@@ -95,7 +95,7 @@ const send: ServiceFn<
 
 	const now = Date.now();
 	const sentAgo = recentRes.data.map(
-		(token) => now - Date.parse(formatter.formatDate(token.created_at) ?? ""),
+		(token) => now - Date.parse(formatter.formatDate(token.created_at)),
 	);
 	const inCooldown = sentAgo.some(
 		(ms) => ms < constants.magicLink.resendCooldownSeconds * 1000,

@@ -10,11 +10,7 @@ export const hasRuntimeConfig = (
 	localized?: boolean;
 	default?: unknown;
 } => {
-	return (
-		typeof config === "object" &&
-		config !== null &&
-		("localized" in config || "default" in config)
-	);
+	return "localized" in config || "default" in config;
 };
 
 /**
@@ -28,9 +24,7 @@ export const hasValidationConfig = (
 		schema?: StandardSchemaV1;
 	};
 } => {
-	return (
-		typeof config === "object" && config !== null && "validation" in config
-	);
+	return "validation" in config;
 };
 
 export const hasSchemaValidation = (

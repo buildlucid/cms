@@ -116,7 +116,7 @@ class MediaCustomField extends CustomField<"media"> {
 		context: CustomFieldContentFormatContext,
 	) {
 		return Array.isArray(value)
-			? value.flatMap((id) => context.media(id) ?? [])
+			? value.flatMap((id: number) => context.media(id) ?? [])
 			: value;
 	}
 	override get relationValueColumn() {

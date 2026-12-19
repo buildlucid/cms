@@ -218,7 +218,7 @@ export const DocumentSelectContent: Component<DocumentSelectContentProps> = (
 		);
 	};
 	const pageBuilderCollections = createMemo(() =>
-		pageBuilderState.documentState?.collections?.(),
+		pageBuilderState.documentState?.collections(),
 	);
 
 	// ----------------------------------------

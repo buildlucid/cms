@@ -45,7 +45,7 @@ const EmbeddedBrickEditDrawer: Component<{
 	);
 	const brick = createMemo(() => brickStore.get.bricks[brickIndex()]);
 	const config = createMemo(() =>
-		props.collection?.embeddedBricks?.find((item) => item.key === brick()?.key),
+		props.collection?.embeddedBricks.find((item) => item.key === brick()?.key),
 	);
 	const editableBrick = createMemo(() =>
 		brickIndex() >= 0 && config() ? brick() : undefined,
@@ -89,7 +89,7 @@ const EmbeddedBrickEditDrawer: Component<{
 		(openBrick) => {
 			if (!openBrick || capturedBrickRef === openBrick.ref) return;
 			if (capturedBrickRef !== undefined) brickStore.edits.endBatch();
-			fieldSnapshot = structuredClone(snapshot(openBrick.fields ?? []));
+			fieldSnapshot = structuredClone(snapshot(openBrick.fields));
 			capturedBrickRef = openBrick.ref;
 			brickStore.set((store) => {
 				store.autoSavePaused = true;

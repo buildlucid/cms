@@ -51,7 +51,7 @@ const UpdateMediaFolderModal: Component<{
 			.filter((f) => f.id !== currentId)
 			.map((f) => {
 				let label = f.meta?.label ?? f.title;
-				if (f.meta?.level && f.meta?.level > 0) label = `| ${label}`;
+				if (f.meta?.level && f.meta.level > 0) label = `| ${label}`;
 				return { value: f.id, label: label };
 			});
 

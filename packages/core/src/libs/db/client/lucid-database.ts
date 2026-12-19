@@ -97,9 +97,11 @@ export default class LucidDatabase {
 
 	/** Decodes a table-row array, accepting either driver-native or serialized JSON. */
 	decodeTableRows<Row>(tableName: string, rows: Row[] | string): Row[] {
-		const decodedRows = codecs.json.decode(rows, { adapter: this.adapter });
+		const decodedRows: unknown = codecs.json.decode(rows, {
+			adapter: this.adapter,
+		});
 		if (!Array.isArray(decodedRows)) return [];
-		return decodedRows.map((row) => this.decodeTableRow(tableName, row));
+		return decodedRows.map((row: Row) => this.decodeTableRow(tableName, row));
 	}
 
 	/** Reuses the table registry and installs Lucid's codecs only on raw clients. */

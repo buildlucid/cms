@@ -48,17 +48,18 @@ const devCommand = async (options?: {
 	let pendingChanges: Promise<void> | undefined;
 	let restarting: Promise<void> | undefined;
 	let closing = false;
+	const isClosing = () => closing;
 	let started = false;
 
 	const requestRestart = (file: string) => {
-		if (closing) return;
+		if (isClosing()) return;
 
 		changedFile = file;
 
 		pendingChanges ??= (async () => {
 			await new Promise((resolve) => setTimeout(resolve, 100));
 
-			while (changedFile && server && !closing) {
+			while (changedFile && server && !isClosing()) {
 				await server.restart();
 			}
 		})()
@@ -75,7 +76,7 @@ const devCommand = async (options?: {
 	};
 
 	const shutdown = async () => {
-		if (closing) process.exit(130);
+		if (isClosing()) process.exit(130);
 		closing = true;
 
 		// oxlint-disable-next-line lucid/comments -- closing the new server cancels the migration prompt
@@ -164,7 +165,7 @@ const devCommand = async (options?: {
 				}
 
 				ownShutdownSignals();
-				if (!started || closing) return;
+				if (!started || isClosing()) return;
 
 				const next = findLucidViteApi(created.config.plugins);
 				if (next === api) {
@@ -178,7 +179,7 @@ const devCommand = async (options?: {
 
 				cliSpinner.start(migrationStep(next));
 				const ready = await next.ready;
-				if (closing) return;
+				if (isClosing()) return;
 				cliSpinner.stop();
 
 				const time = cliLogger.formatMilliseconds(elapsed());
@@ -233,8 +234,8 @@ const devCommand = async (options?: {
 			await Promise.allSettled([pendingChanges, awaited]);
 			api = findLucidViteApi(server.config.plugins);
 			migrated = await api.ready;
-		} while (!closing && (pendingChanges || restarting !== awaited));
-		if (closing) return;
+		} while (!isClosing() && (pendingChanges || restarting !== awaited));
+		if (isClosing()) return;
 		if (!server.httpServer?.listening) {
 			throw new Error("The server stopped listening while it started.");
 		}

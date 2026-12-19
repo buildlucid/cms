@@ -68,7 +68,7 @@ const formatSingle = (props: {
 		response.email = {
 			simulated: props.settings.emailSimulated,
 			templates: props.settings.emailTemplates,
-			from: props.config.email?.from
+			from: props.config.email.from
 				? {
 						...(props.config.email.from.email !== undefined && {
 							email: props.config.email.from.email,

@@ -141,7 +141,7 @@ const createQueryState = (config: CreateQueryStateConfig) => {
 			),
 	);
 	const orFilterGroups: Accessor<OrFilterGroups> = createMemo(() =>
-		(getState().orFilterGroups ?? []).map((group) =>
+		getState().orFilterGroups.map((group) =>
 			group.map((condition) => ({ ...condition })),
 		),
 	);

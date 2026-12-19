@@ -31,7 +31,7 @@ const collectDocumentRefTargets = (props: {
 			addRunId(runIds, document.updated_by_run_id);
 			addUserId(userIds, document.version_created_by);
 			addRunId(runIds, document.version_created_by_run_id);
-			for (const version of document.versions ?? []) {
+			for (const version of document.versions) {
 				addUserId(userIds, version.created_by);
 				addRunId(runIds, version.created_by_run_id);
 			}

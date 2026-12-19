@@ -541,12 +541,12 @@ export const DocumentsList: Component<{
 				queryState={listing.queryState}
 				emptyFallback={
 					<EmptyState
-						title={noEntriesCopy()?.title}
-						description={noEntriesCopy()?.description}
+						title={noEntriesCopy().title}
+						description={noEntriesCopy().description}
 						actions={
 							createEntryCallback() ? (
 								<Button size="sm" onClick={createEntryCallback()}>
-									{noEntriesCopy()?.button ?? T()("actions.create.entry")}
+									{noEntriesCopy().button ?? T()("actions.create.entry")}
 								</Button>
 							) : undefined
 						}
@@ -829,7 +829,7 @@ export const DocumentsList: Component<{
 													collectionPermissions()?.delete,
 												]).all
 											: false,
-										show: props.state.showingDeleted?.() !== false,
+										show: props.state.showingDeleted() !== false,
 										variant: "danger",
 										excludeFromRowClick: true,
 										sortOrder: 80,
@@ -848,7 +848,7 @@ export const DocumentsList: Component<{
 							rowTarget.setTrigger("delete", state);
 						},
 					}}
-					collection={props.state.collection as Collection}
+					collection={props.state.collection}
 				/>
 				<DuplicateDocumentModal
 					id={rowTarget.getTargetId}
@@ -858,7 +858,7 @@ export const DocumentsList: Component<{
 							rowTarget.setTrigger("duplicate", state);
 						},
 					}}
-					collection={props.state.collection as Collection}
+					collection={props.state.collection}
 				/>
 				<TranslateModal
 					open={translateOpen()}
@@ -912,7 +912,7 @@ export const DocumentsList: Component<{
 				<DeleteDocumentPermanentlyModal
 					id={rowTarget.getTargetId}
 					onSuccess={(id) => selection.clear([id])}
-					collection={props.state.collection as Collection}
+					collection={props.state.collection}
 					state={{
 						open: rowTarget.getTriggers().deletePermanently,
 						setOpen: (state: boolean) => {

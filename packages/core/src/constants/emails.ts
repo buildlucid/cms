@@ -22,7 +22,6 @@ const emailConstants = Object.freeze({
 	templates: {
 		resetPassword: {
 			key: "reset-password",
-			external: false,
 			storage: {
 				resetLink: {
 					neverStore: true,
@@ -31,7 +30,6 @@ const emailConstants = Object.freeze({
 		},
 		userInvite: {
 			key: "user-invite",
-			external: false,
 			storage: {
 				inviteLink: {
 					neverStore: true,
@@ -40,7 +38,6 @@ const emailConstants = Object.freeze({
 		},
 		magicLink: {
 			key: "magic-link",
-			external: false,
 			storage: {
 				loginLink: {
 					neverStore: true,
@@ -52,27 +49,22 @@ const emailConstants = Object.freeze({
 		},
 		passwordResetSuccess: {
 			key: "password-reset-success",
-			external: false,
 			storage: null,
 		},
 		emailChanged: {
 			key: "email-changed",
-			external: false,
 			storage: null,
 		},
 		passkeyAdded: {
 			key: "passkey-added",
-			external: false,
 			storage: null,
 		},
 		twoFactorEnabled: {
 			key: "two-factor-enabled",
-			external: false,
 			storage: null,
 		},
 		emailChangeConfirm: {
 			key: "email-change-confirm",
-			external: false,
 			storage: {
 				confirmLink: {
 					neverStore: true,
@@ -81,7 +73,6 @@ const emailConstants = Object.freeze({
 		},
 		emailChangeRevert: {
 			key: "email-change-revert",
-			external: false,
 			storage: {
 				revertLink: {
 					neverStore: true,
@@ -90,12 +81,10 @@ const emailConstants = Object.freeze({
 		},
 		notification: {
 			key: "notification",
-			external: false,
 			storage: null,
 		},
 		test: {
 			key: "test",
-			external: false,
 			storage: null,
 		},
 	},

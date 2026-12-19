@@ -1,4 +1,3 @@
-import constants from "../../constants/constants.js";
 import { copy, normalizeCopy } from "../../libs/i18n/copy.js";
 import { translate } from "../../libs/i18n/translate.js";
 import issueCode from "../../libs/standard-schema/issue-code.js";
@@ -82,7 +81,7 @@ class LucidError extends Error {
 		error.message = defaults.message;
 		error.code = defaults.code;
 
-		super(translate(error.message) ?? constants.errors.message, {
+		super(translate(error.message), {
 			cause: error.cause,
 		});
 		this.name = "LucidError";
@@ -116,7 +115,7 @@ class LucidError extends Error {
 			current.message = copy.literal(item.message);
 		}
 
-		return result ?? undefined;
+		return result;
 	}
 }
 

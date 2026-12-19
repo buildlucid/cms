@@ -43,12 +43,12 @@ export const SectionField: Component<SectionFieldProps> = (props) => {
 	const fieldConfig = createMemo(() => props.fieldConfig);
 	const label = createMemo(() =>
 		helpers.getLocaleValue({
-			value: fieldConfig().details?.label,
+			value: fieldConfig().details.label,
 		}),
 	);
 	const summary = createMemo(() =>
 		helpers.getLocaleValue({
-			value: fieldConfig().details?.description,
+			value: fieldConfig().details.description,
 		}),
 	);
 	const structuralFieldKeys = createMemo(() =>

@@ -259,6 +259,7 @@ export const createPreviewBridge = (options?: {
 		const hadRuntime = page.state === "ready";
 		expectLoad();
 		const scrollState = hadRuntime ? await captureScroll() : null;
+		// oxlint-disable-next-line typescript/no-unnecessary-condition -- frame is cleared by destroy while captureScroll awaits
 		if (!frame) return;
 
 		// oxlint-disable-next-line lucid/comments -- frame.src is stale after in-frame navigation

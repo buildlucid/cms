@@ -136,7 +136,7 @@ const redisKvAdapter = (options: PluginOptions): KvAdapterInstance => {
 
 			for (const item of items) {
 				const { key, value, ...itemOptions } = item;
-				const kvOptions = { ...(options ?? {}), ...itemOptions };
+				const kvOptions = { ...options, ...itemOptions };
 				const resolvedKey = resolveRedisKey(key, kvOptions);
 				const serialized = serializeKvValue(value);
 				const ttl = getRedisExpirationTtl(kvOptions);

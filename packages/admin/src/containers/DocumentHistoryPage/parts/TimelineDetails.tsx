@@ -85,7 +85,7 @@ const TimelineDetails: Component<{
 	const selectedDocument = props.state.selectedVersionDocument;
 	const brickCount = (type: "builder" | "fixed" | "embedded") =>
 		selectedDocument()?.bricks?.filter((brick) => brick.type === type).length ??
-		props.item.bricks?.[type]?.length ??
+		props.item.bricks?.[type].length ??
 		0;
 	const fieldCount = createMemo(() => selectedDocument()?.fields?.length ?? 0);
 	const requests = createMemo(() => requestsQuery.data?.data ?? []);

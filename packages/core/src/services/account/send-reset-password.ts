@@ -87,7 +87,7 @@ const sendResetPassword: ServiceFn<
 
 	const now = Date.now();
 	const sentAgo = recentRes.data.map(
-		(token) => now - Date.parse(formatter.formatDate(token.created_at) ?? ""),
+		(token) => now - Date.parse(formatter.formatDate(token.created_at)),
 	);
 	const inCooldown = sentAgo.some(
 		(ms) => ms < constants.passwordReset.resendCooldownSeconds * 1000,

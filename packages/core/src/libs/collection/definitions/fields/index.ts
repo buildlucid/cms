@@ -278,7 +278,9 @@ class FieldSet {
 							validation: { ...field.config.validation, schema: undefined },
 						}
 					: field.config;
-			const config = JSON.parse(JSON.stringify(source));
+			const config = JSON.parse(
+				JSON.stringify(source),
+			) as FieldConfig<FieldTypes>;
 
 			if (field.type === "tab") {
 				const tab = config as FieldConfig<"tab">;

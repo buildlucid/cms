@@ -253,7 +253,7 @@ const MediaAltGenerationModalContent: Component<{
 													props.callbacks.onToggleLocale(locale.code)
 												}
 											>
-												{locale.label ?? locale.code}
+												{locale.label}
 											</Pill>
 										);
 									}}
@@ -480,7 +480,11 @@ const MediaAltGenerationModal: Component = () => {
 		if (output.has(null)) {
 			return { kind: "value", value: output.get(null) ?? "" };
 		}
-		return { kind: "translations", translations: Object.fromEntries(output) };
+		const translations: Record<string, string> = {};
+		for (const [locale, value] of output) {
+			if (locale !== null) translations[locale] = value;
+		}
+		return { kind: "translations", translations };
 	}
 	function buildCurrentAltDraft(target: MediaAltGenerationTarget) {
 		const output = new Map(

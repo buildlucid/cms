@@ -13,10 +13,10 @@ const buildErrorUrl = (
 		const url = new URL(baseUrl);
 
 		if (err.name) {
-			url.searchParams.set("errorName", translator(err.name) ?? "");
+			url.searchParams.set("errorName", translator(err.name));
 		}
 		if (err.message) {
-			url.searchParams.set("errorMessage", translator(err.message) ?? "");
+			url.searchParams.set("errorMessage", translator(err.message));
 		}
 
 		return url.toString();

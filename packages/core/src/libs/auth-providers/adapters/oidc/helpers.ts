@@ -248,10 +248,7 @@ const verifyWithKeys = async (
 	clientId: string,
 	header: ReturnType<typeof Jwt.decode>["header"],
 ): ServiceResponse<VerifiedIdToken> => {
-	if (
-		!allowedAlgorithms.some((algorithm) => algorithm === header.alg) ||
-		!header.alg
-	) {
+	if (!allowedAlgorithms.some((algorithm) => algorithm === header.alg)) {
 		return {
 			error: {
 				type: "basic",

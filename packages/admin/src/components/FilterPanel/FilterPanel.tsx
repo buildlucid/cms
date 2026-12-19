@@ -730,12 +730,9 @@ const FilterPanel: Component<FilterPanelProps> = (props) => {
 	const addTargetForRow = (row: RowModel): number | "new" => {
 		if (row.ref.source === "top") return 0;
 		if (row.ref.source === "or") return row.ref.groupIndex;
-		if (row.ref.source === "draft") {
-			const draftId = row.ref.draftId;
-			const draft = drafts().find((draft) => draft.draftId === draftId);
-			return draft?.target ?? 0;
-		}
-		return 0;
+		const draftId = row.ref.draftId;
+		const draft = drafts().find((draft) => draft.draftId === draftId);
+		return draft?.target ?? 0;
 	};
 
 	const handleAddRow = (row: RowModel, index: number) => {

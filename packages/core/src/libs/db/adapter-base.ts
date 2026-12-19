@@ -364,7 +364,6 @@ export default abstract class DatabaseAdapter {
 		if (error) {
 			const errorData =
 				typeof error === "object" &&
-				error !== null &&
 				"errors" in error &&
 				typeof error.errors === "object" &&
 				error.errors !== null

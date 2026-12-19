@@ -257,7 +257,7 @@ const createApp = async (props: {
 	registerCustomRoutes(app, props.config.http.routes);
 	await register("afterRoutes");
 
-	if (props.config.http.docs?.enabled) {
+	if (props.config.http.docs.enabled) {
 		app.get(
 			`${constants.paths.api}/openapi`,
 			createDocumentHandler(app, props.config),

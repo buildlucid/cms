@@ -50,7 +50,7 @@ const buildMigrations: ServiceFn<
 					}
 				}
 
-				if (result?.error) return result;
+				if (result.error) return result;
 			}
 		}
 

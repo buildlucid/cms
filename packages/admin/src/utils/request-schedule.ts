@@ -2,14 +2,8 @@ export const getDefaultTimezone = () =>
 	Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
 
 export const getSupportedTimezones = () => {
-	const intl = Intl as typeof Intl & {
-		supportedValuesOf?: (_key: "timeZone") => string[];
-	};
-
 	try {
-		return (
-			intl.supportedValuesOf?.("timeZone") ?? [getDefaultTimezone(), "UTC"]
-		);
+		return Intl.supportedValuesOf("timeZone");
 	} catch {
 		return [getDefaultTimezone(), "UTC"];
 	}

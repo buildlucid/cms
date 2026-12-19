@@ -520,7 +520,7 @@ export default class RequestsRepository extends StaticRepository<"lucid_requests
 
 		return {
 			error: undefined,
-			data: (exec.response.data ?? []).map((request) => request.id),
+			data: exec.response.data.map((request) => request.id),
 		};
 	}
 	/** Moves open requests to a new revision so any approval no longer applies. */
@@ -592,7 +592,7 @@ export default class RequestsRepository extends StaticRepository<"lucid_requests
 		});
 		if (exec.response.error) return exec.response;
 
-		return { error: undefined, data: exec.response.data ?? [] };
+		return { error: undefined, data: exec.response.data };
 	}
 	/** Finds the request that owns a proposal or snapshot, with what is needed to check access. */
 	async selectVersionOwner(props: {

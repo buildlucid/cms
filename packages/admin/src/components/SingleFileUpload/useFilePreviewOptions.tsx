@@ -13,13 +13,13 @@ import FocalPointEditorModal from "@/components/FocalPointEditorModal/FocalPoint
 import T from "@/translations";
 import type { SingleFileUploadProps } from "./SingleFileUpload";
 
-/** Shares the HDR preference across previews while the media drawer is open. */
+/** Shares the HDR preference across previews while the media drawer is open. Previews elsewhere read `null`. */
 export const HdrPreviewContext = createContext<{
 	supported: Accessor<boolean>;
 	show: Accessor<boolean>;
 	canToggle: Accessor<boolean>;
 	toggle: () => void;
-}>();
+} | null>(null);
 
 type PreviewOptions = Pick<
 	SingleFileUploadProps,

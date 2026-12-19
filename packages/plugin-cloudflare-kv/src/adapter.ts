@@ -97,7 +97,7 @@ const cloudflareKvAdapter = (options: PluginOptions): KvAdapterInstance => {
 				items.map((item) => {
 					const { key, value, ...perItemOptions } = item;
 					const itemOptions = {
-						...(kvOptions ?? {}),
+						...kvOptions,
 						...perItemOptions,
 					};
 					const resolvedKey = resolveCloudflareKey(key, itemOptions);

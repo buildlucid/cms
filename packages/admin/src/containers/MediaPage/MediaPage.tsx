@@ -382,7 +382,7 @@ const MediaPage: Component = () => {
 				</div>
 			</Show>
 			<PageLayout.Root>
-				<Show when={settings.data?.data?.media?.enabled === false}>
+				<Show when={settings.data?.data.media?.enabled === false}>
 					<Alert variant="warning" appearance="bar">
 						{T()("media.storage.adapter.missing.message")}
 					</Alert>

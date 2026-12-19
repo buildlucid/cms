@@ -23,6 +23,7 @@ const parseAvailableEnv = (
 
 	const parsed: Record<string, unknown> = { ...env };
 	for (const [key, field] of Object.entries(schema.shape)) {
+		if (!(field instanceof z.ZodType)) continue;
 		const result = field.safeParse(env?.[key]);
 		if (result.success) parsed[key] = result.data;
 	}

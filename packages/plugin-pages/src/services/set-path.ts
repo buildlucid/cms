@@ -10,7 +10,9 @@ const setPath = (data: {
 }): Awaited<ServiceResponse<undefined>> => {
 	if (data.localization.enabled) {
 		data.fields.path.translations = Object.fromEntries(
-			[...data.path].filter(([locale]) => locale !== null),
+			[...data.path].flatMap(([locale, value]) =>
+				locale === null ? [] : [[locale, value] as const],
+			),
 		);
 	} else {
 		data.fields.path.value = data.path.get(data.localization.storageLocale);

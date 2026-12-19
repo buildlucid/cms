@@ -164,9 +164,7 @@ export const documentListingRefIncludes = (
 	fields: CollectionLeafFieldConfig[],
 ): Record<DocumentListingRefInclude, boolean> => {
 	const fieldResources = new Set(
-		fields.flatMap((field) =>
-			"resource" in field && field.resource ? [field.resource] : [],
-		),
+		fields.flatMap((field) => ("resource" in field ? [field.resource] : [])),
 	);
 
 	return documentListingRefResources.reduce(
@@ -504,7 +502,7 @@ export const formatDocumentFieldValue = (props: {
 		}
 
 		case "link": {
-			if (typeof rawValue !== "object" || rawValue === null) {
+			if (typeof rawValue !== "object") {
 				return String(rawValue);
 			}
 

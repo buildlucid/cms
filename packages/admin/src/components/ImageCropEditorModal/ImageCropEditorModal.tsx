@@ -430,31 +430,33 @@ const ImageCropEditorModal: Component<{
 		(url) => {
 			if (!url || !stageRef) return;
 
-			let disposed = false;
+			const stage = stageRef;
+			const controller = new AbortController();
+			const isAborted = () => controller.signal.aborted;
 			setIsReady(false);
 
 			void (async () => {
 				const { default: CropperClass } = await import("cropperjs");
-				if (disposed || !stageRef) return;
+				if (isAborted()) return;
 
 				destroyCropper();
 				const image = new Image();
 				image.src = url;
 				image.alt = sourceName();
 				cropper = new CropperClass(image, {
-					container: stageRef,
+					container: stage,
 					template: CROPPER_TEMPLATE,
 				});
 
 				const cropperImage = cropper.getCropperImage();
 				const loadedImage = await cropperImage?.$ready();
-				if (disposed) return;
+				if (isAborted()) return;
 
 				if (loadedImage?.naturalWidth && loadedImage.naturalHeight) {
 					setNaturalRatio(loadedImage.naturalWidth / loadedImage.naturalHeight);
 				}
 				await waitForAnimationFrame();
-				if (disposed) return;
+				if (isAborted()) return;
 
 				const existingCrop = props.source?.crop;
 				if (existingCrop) {
@@ -465,13 +467,13 @@ const ImageCropEditorModal: Component<{
 					flush();
 					setSkew("y", existingCrop.skewY);
 					await waitForAnimationFrame();
-					if (disposed) return;
+					if (isAborted()) return;
 				}
 
 				applyInitialViewportTransform();
 				if (existingCrop) {
 					await waitForAnimationFrame();
-					if (disposed) return;
+					if (isAborted()) return;
 					const selection = cropper.getCropperSelection();
 					const imageRect = cropperImage
 						? getCanvasLocalRect(cropperImage)
@@ -491,7 +493,7 @@ const ImageCropEditorModal: Component<{
 			})();
 
 			return () => {
-				disposed = true;
+				controller.abort();
 				destroyCropper();
 				setIsReady(false);
 			};

@@ -47,7 +47,9 @@ const MenuSub: Component<MenuSubProps> = (props) => {
 				textValue={mounted() ? props.label : undefined}
 				data-menu-row
 				data-menu-sub-trigger
-				onPointerMove={(event) => {
+				onPointerMove={(
+					event: PointerEvent & { currentTarget: HTMLElement },
+				) => {
 					if (
 						props.disabled ||
 						event.pointerType !== "mouse" ||

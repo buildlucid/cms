@@ -70,7 +70,7 @@ export const DocumentSelect: Component<DocumentSelectProps> = (props) => {
 		() => contentLocaleStore.get.contentLocale || "",
 	);
 	const pageBuilderCollections = createMemo(() =>
-		pageBuilderState.documentState?.collections?.(),
+		pageBuilderState.documentState?.collections(),
 	);
 
 	// ----------------------------------------

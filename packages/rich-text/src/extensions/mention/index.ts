@@ -25,7 +25,7 @@ export const LucidMention = Node.create({
 			},
 			label: {
 				default: null,
-				parseHTML: (element) => element.textContent?.replace(/^@/, "") || null,
+				parseHTML: (element) => element.textContent.replace(/^@/, "") || null,
 				renderHTML: () => ({}),
 			},
 		};

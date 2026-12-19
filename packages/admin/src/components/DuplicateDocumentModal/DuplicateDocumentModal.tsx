@@ -19,7 +19,7 @@ import { getDocumentRoute, getRequestRoute } from "@/utils/route-helpers";
 
 interface DuplicateDocumentProps {
 	id: Accessor<number | undefined> | number | undefined;
-	collection: Collection;
+	collection: Collection | undefined;
 	state: {
 		open: boolean;
 		setOpen: (_open: boolean) => void;
@@ -56,16 +56,18 @@ const DuplicateDocumentModal: Component<DuplicateDocumentProps> = (props) => {
 	const duplicateDocument = api.documents.useDuplicateSingle({
 		onSuccess: (response) => {
 			props.state.setOpen(false);
+			const collection = props.collection;
+			if (!collection) return;
 			const { id, requestId } = response.data;
 			navigate(
 				requestId === null
 					? getDocumentRoute("edit", {
-							collectionKey: props.collection.key,
+							collectionKey: collection.key,
 							documentId: id,
 						})
 					: getRequestRoute({
 							requestId,
-							content: { collectionKey: props.collection.key, documentId: id },
+							content: { collectionKey: collection.key, documentId: id },
 						}),
 			);
 		},
@@ -119,10 +121,12 @@ const DuplicateDocumentModal: Component<DuplicateDocumentProps> = (props) => {
 			onConfirm={() => {
 				const id = sourceId();
 				if (!id) return console.error("No id provided");
+				const collection = props.collection;
+				if (!collection) return console.error("No collection provided");
 
 				duplicateDocument.action.mutate({
 					id,
-					collectionKey: props.collection.key,
+					collectionKey: collection.key,
 					body: requesting() ? { request: { title: title().trim() } } : {},
 				});
 			}}

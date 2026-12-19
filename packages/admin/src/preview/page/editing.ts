@@ -775,7 +775,7 @@ export const installPreviewEditing = (options: PreviewEditingOptions) => {
 				isEdited(target) &&
 				element instanceof HTMLElement &&
 				inline.start(element, { ...props, point: request?.point ?? null });
-			if (!started || !element) {
+			if (!started) {
 				options.sendInlineEnd(target, true);
 				return;
 			}

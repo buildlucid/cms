@@ -179,7 +179,7 @@ const useSingleFileUpload = (data: UseSingleFileUploadProps) => {
 
 		return {
 			url,
-			name: currentFile.name ?? "image",
+			name: currentFile.name,
 			mimeType: currentFile.mimeType,
 			provenance: { origin: getOrigin() },
 			crop: getCropRemoved() ? undefined : getCropState(),

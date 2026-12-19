@@ -67,8 +67,7 @@ class ColorCustomField extends CustomField<"color"> {
 	}
 	formatResponseValue(value?: string | null) {
 		return (value ??
-			this.config.default ??
-			null) satisfies FieldResponse<"color">["value"];
+			this.config.default) satisfies FieldResponse<"color">["value"];
 	}
 	override normalizeInputValue(value: unknown) {
 		return typeof value === "string" ? value.trim() : value;

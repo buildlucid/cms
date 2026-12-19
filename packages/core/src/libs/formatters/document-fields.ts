@@ -1,3 +1,4 @@
+import type { DataFieldType } from "@lucidcms/types";
 import type {
 	DocumentField,
 	DocumentFieldPlainValue,
@@ -258,6 +259,14 @@ const buildFieldTree = (
 	const fieldsRes: InternalDocumentField[] = [];
 
 	for (const config of meta.fieldConfig) {
+		if (
+			config.type === "tab" ||
+			config.type === "section" ||
+			config.type === "collapsible"
+		) {
+			continue;
+		}
+
 		const treeTableChildFields = getTreeTableChildFieldConfig(config);
 		if (treeTableChildFields) {
 			fieldsRes.push({
@@ -329,7 +338,7 @@ const buildField = (
 		refs?: Refs | null;
 	},
 	meta: FieldFormatMeta & {
-		fieldConfig: FieldConfig<FieldTypes>;
+		fieldConfig: FieldConfig<DataFieldType>;
 		groupRef?: string;
 	},
 ): InternalDocumentField | null => {
@@ -342,7 +351,6 @@ const buildField = (
 
 	if (
 		!isTreeTableFieldType(meta.fieldConfig.type) &&
-		meta.fieldConfig.type !== "tab" &&
 		cfInstance.localizedEnabled === true &&
 		meta.localization.enabled
 	) {
@@ -481,14 +489,12 @@ const objectifyFields = (
 	fields: InternalDocumentField[],
 ): Record<string, DocumentField> => {
 	return fields.reduce<Record<string, DocumentField>>((acc, field) => {
-		if (!field) return acc;
-
 		acc[field.key] = {
 			...field,
 			groups: field.groups?.map((g) => {
 				return {
 					...g,
-					fields: objectifyFields(g.fields || []),
+					fields: objectifyFields(g.fields),
 				};
 			}),
 		} satisfies DocumentField;
@@ -508,11 +514,7 @@ const flattenFieldValue = (
 ): DocumentFieldPlainValue => {
 	if (field.groups) {
 		return field.groups.map((group) =>
-			toItem(
-				group,
-				flattenFields(group.fields || [], undefined, itemRefs),
-				itemRefs,
-			),
+			toItem(group, flattenFields(group.fields, undefined, itemRefs), itemRefs),
 		);
 	}
 
@@ -557,7 +559,7 @@ const collectContentFieldValues = (
 			target[config.key] = field.groups.map((group) =>
 				toItem(
 					group,
-					flattenFields(group.fields || [], childConfigs, itemRefs),
+					flattenFields(group.fields, childConfigs, itemRefs),
 					itemRefs,
 				),
 			);
@@ -579,16 +581,12 @@ const flattenFields = (
 ): DocumentFieldValueMap => {
 	if (!contentFieldTree) {
 		return fields.reduce<DocumentFieldValueMap>((acc, field) => {
-			if (!field) return acc;
-
 			acc[field.key] = flattenFieldValue(field, itemRefs);
 			return acc;
 		}, {});
 	}
 
-	const fieldMap = new Map(
-		fields.filter((field) => !!field).map((field) => [field.key, field]),
-	);
+	const fieldMap = new Map(fields.map((field) => [field.key, field]));
 	const result: DocumentFieldValueMap = {};
 	collectContentFieldValues(result, fieldMap, contentFieldTree, itemRefs);
 	return result;

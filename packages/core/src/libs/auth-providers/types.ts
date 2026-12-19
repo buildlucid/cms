@@ -2,17 +2,13 @@ import type z from "zod";
 import type { ServiceContext } from "../../utils/services/types.js";
 import type {
 	AuthProviderConfigSchema,
+	AuthProviderUserInfo,
 	AuthProviderSchema,
 	OAuth2ConfigSchema,
 	OidcConfigSchema,
 } from "./schema.js";
 
-/** Provider identity mapped to Lucid. Use a stable provider user ID, not a display name. */
-export type AuthProviderUserInfo = {
-	userId: string | number;
-	firstName?: string;
-	lastName?: string;
-};
+export type { AuthProviderUserInfo };
 
 type AuthProviderMapper<TUserInfoResponse> = {
 	mappers?: {

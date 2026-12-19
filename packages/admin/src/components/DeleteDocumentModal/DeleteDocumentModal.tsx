@@ -22,7 +22,7 @@ type DeleteMode = "now" | "request";
 
 interface DeleteDocumentProps {
 	id: Accessor<number | undefined> | number | undefined;
-	collection: Collection;
+	collection: Collection | undefined;
 	onSuccess?: (_id: number) => void;
 	state: {
 		open: boolean;
@@ -46,14 +46,14 @@ const DeleteDocumentModal: Component<DeleteDocumentProps> = (props) => {
 			}) || T()("common.collection"),
 	);
 	const modes = createMemo(() => {
-		const permissions = props.collection?.permissions;
-		if (!permissions) return [];
-
+		const collection = props.collection;
+		if (!collection) return [];
+		const permissions = collection.permissions;
 		const canDelete =
-			props.collection.publishing.review?.delete !== true &&
+			collection.publishing.review?.delete !== true &&
 			userStore.get.hasPermission([permissions.delete]).all;
 		const canRequest =
-			props.collection.mode === "multiple" &&
+			collection.mode === "multiple" &&
 			userStore.get.hasPermission([
 				permissions.delete,
 				permissions.deleteRequest,
@@ -105,20 +105,22 @@ const DeleteDocumentModal: Component<DeleteDocumentProps> = (props) => {
 	const confirm = () => {
 		const id = documentId();
 		if (!id) return console.error("No id provided");
+		const collection = props.collection;
+		if (!collection) return console.error("No collection provided");
 
 		if (mode() === "request") {
 			request.action.mutate({
 				body: {
 					type: "delete",
 					title: title().trim(),
-					documents: [{ collectionKey: props.collection.key, documentId: id }],
+					documents: [{ collectionKey: collection.key, documentId: id }],
 				},
 			});
 			return;
 		}
 		deleteDocument.action.mutate({
 			id,
-			collectionKey: props.collection.key,
+			collectionKey: collection.key,
 		});
 	};
 

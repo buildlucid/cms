@@ -15,9 +15,6 @@ const checkLocales = (
 	if (localesConfig.locales.length === 0) {
 		throw new Error(translate("server:core.config.locales.empty"));
 	}
-	if (localesConfig.defaultLocale === undefined) {
-		throw new Error(translate("server:core.config.default.locale.undefined"));
-	}
 
 	const defaultLocale = localesConfig.locales.find(
 		(l) => l.code === localesConfig.defaultLocale,

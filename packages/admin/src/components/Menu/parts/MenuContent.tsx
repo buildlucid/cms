@@ -86,7 +86,7 @@ const MenuPanel: Component<MenuContentProps> = (props) => {
 	return (
 		<MenuContext value={{ dividers, onEscape, onTab, focusTrigger }}>
 			<KobalteMenu.Content
-				ref={(element) => {
+				ref={(element: HTMLElement) => {
 					keepMenuFocus(element);
 					panel = element;
 					onReopen.observe(element, { attributeFilter: ["data-expanded"] });

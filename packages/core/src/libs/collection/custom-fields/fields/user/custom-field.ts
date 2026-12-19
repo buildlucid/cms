@@ -116,7 +116,7 @@ class UserCustomField extends CustomField<"user"> {
 		context: CustomFieldContentFormatContext,
 	) {
 		return Array.isArray(value)
-			? value.flatMap((id) => context.user(id) ?? [])
+			? value.flatMap((id: number) => context.user(id) ?? [])
 			: value;
 	}
 	override get relationValueColumn() {

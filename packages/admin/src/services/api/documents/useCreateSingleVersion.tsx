@@ -64,9 +64,9 @@ const useCreateSingleVersion = (props: UseCreateSingleVersionProps) => {
 			};
 		},
 		invalidates: [queryKeys.documents.all(), queryKeys.requests.all()],
-		onMutate: props?.onMutate,
-		onSuccess: props?.onSuccess,
-		onError: props?.onError,
+		onMutate: props.onMutate,
+		onSuccess: props.onSuccess,
+		onError: props.onError,
 	});
 };
 

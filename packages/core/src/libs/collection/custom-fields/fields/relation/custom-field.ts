@@ -52,25 +52,25 @@ class RelationCustomField extends CustomField<"relation"> {
 			collection: normalizeRelationCollections(this.props.collection),
 			details: {
 				label:
-					this.props?.details?.label ??
+					this.props.details?.label ??
 					copy(`admin:fields.${this.type}.${this.key}.label`, {
 						defaultMessage: keyToTitle(this.key),
 					}),
-				description: this.props?.details?.description,
+				description: this.props.details?.description,
 			},
-			localized: this.props?.localized ?? false,
-			default: this.props?.default ?? [],
-			index: this.props?.index,
-			multiple: this.props?.multiple,
-			permissions: this.props?.permissions,
+			localized: this.props.localized ?? false,
+			default: this.props.default ?? [],
+			index: this.props.index,
+			multiple: this.props.multiple,
+			permissions: this.props.permissions,
 			ui: {
-				hidden: this.props?.ui?.hidden,
-				disabled: this.props?.ui?.disabled,
-				condition: this.props?.ui?.condition,
-				width: this.props?.ui?.width,
+				hidden: this.props.ui?.hidden,
+				disabled: this.props.ui?.disabled,
+				condition: this.props.ui?.condition,
+				width: this.props.ui?.width,
 			},
-			validation: this.props?.validation,
-			ai: this.props?.ai,
+			validation: this.props.validation,
+			ai: this.props.ai,
 		} satisfies FieldConfig<"relation">;
 	}
 	override normalizeInputValue(value: unknown) {

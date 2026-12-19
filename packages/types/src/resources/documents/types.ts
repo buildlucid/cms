@@ -28,6 +28,12 @@ export type FieldType =
 	| "textarea"
 	| "user";
 
+/** Field types that hold document data: every type except tabs, sections and collapsibles. */
+export type DataFieldType = Exclude<
+	FieldType,
+	"tab" | "section" | "collapsible"
+>;
+
 export type LinkValue = {
 	url: string | null;
 	target: string | null;
@@ -930,7 +936,7 @@ export interface InternalDocumentBrick {
 
 export interface InternalDocumentField {
 	key: string;
-	type: FieldType;
+	type: DataFieldType;
 	resource?: RefResource;
 	groupRef?: string;
 	translations?: Record<string, DocumentFieldValueResponse>;
@@ -999,7 +1005,7 @@ export interface DocumentVersionUpdateResponse {
 
 export interface DocumentVersionCheckField {
 	key: string;
-	type: FieldType;
+	type: DataFieldType;
 	groupRef?: string;
 	translations?: Record<string, DocumentFieldValueResponse>;
 	value?: DocumentFieldValueResponse;

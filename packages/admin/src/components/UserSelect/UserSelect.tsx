@@ -74,7 +74,7 @@ export const UserSelect: Component<UserSelectProps> = (props) => {
 											>
 												<span
 													class="truncate text-xs text-muted"
-													title={username() ?? undefined}
+													title={username()}
 												>
 													@{username()}
 												</span>

@@ -100,7 +100,7 @@ const describeRun: ServiceFn<
 			? users.data.get(run.data.started_by_user_id)
 			: undefined;
 	const startedAt = Date.parse(
-		formatter.formatDate(run.data.started_at ?? run.data.created_at) ?? "",
+		formatter.formatDate(run.data.started_at ?? run.data.created_at),
 	);
 	const finishedAt =
 		Date.parse(formatter.formatDate(run.data.finished_at) ?? "") || Date.now();

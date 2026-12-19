@@ -109,13 +109,13 @@ export const modifyColumn = <
 		alteredQuery = alteredQuery.alterColumn(operation.column.name, (col) => {
 			if (
 				operation.changes.default?.to === undefined ||
-				operation.changes.default?.to === null
+				operation.changes.default.to === null
 			) {
 				return col.dropDefault();
 			}
 			const defaultValue = db.formatDefaultValue(
 				operation.column.type,
-				operation.changes.default?.to,
+				operation.changes.default.to,
 			);
 			return defaultValue !== null ? col.setDefault(defaultValue) : col;
 		}) as T;

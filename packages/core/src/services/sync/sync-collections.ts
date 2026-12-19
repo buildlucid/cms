@@ -77,13 +77,11 @@ const syncCollections: ServiceFn<[], undefined> = async (context) => {
 		await Promise.all([
 			missingCollections.length > 0 &&
 				Collections.createMultiple({
-					data: missingCollections
-						.map((key) => {
-							return {
-								key,
-							};
-						})
-						.filter((c) => c !== null),
+					data: missingCollections.map((key) => {
+						return {
+							key,
+						};
+					}),
 				}),
 			collectionsToDeleteKeys.length > 0 &&
 				Collections.updateSingle({

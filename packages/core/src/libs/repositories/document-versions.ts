@@ -228,41 +228,37 @@ export default class DocumentVersionsRepository extends DynamicRepository<LucidV
 		);
 		if (exec.response.error) return exec.response;
 
-		if (exec.response.data) {
-			const unionByCollectionKey = new Map(
-				props.unions.map((union) => [union.collectionKey, union]),
-			);
+		const unionByCollectionKey = new Map(
+			props.unions.map((union) => [union.collectionKey, union]),
+		);
 
-			// oxlint-disable-next-line lucid/comments -- branch-specific names would break the UNION
-			// UNION keeps one column name per branch, so fields use a neutral alias and are remapped per collection.
-			exec.response.data = exec.response.data.map((rawRow) => {
-				const union = unionByCollectionKey.get(rawRow.collection_key);
-				const rawRecord = rawRow as BrickQueryResponse &
-					Record<string, unknown>;
-				const row: BrickQueryResponse & Record<string, unknown> = union
-					? {
-							...rawRecord,
-							[this.documentFieldsUnionAlias]: this.database.decodeTableRows(
-								union.tables.documentFields,
-								rawRecord[this.documentFieldsUnionAlias] as unknown[] | string,
-							),
-						}
-					: rawRecord;
-				const targetFieldsTable = union?.tables.documentFields;
-				if (!targetFieldsTable || row[targetFieldsTable] !== undefined) {
-					return row;
-				}
+		// oxlint-disable-next-line lucid/comments -- branch-specific names would break the UNION
+		// UNION keeps one column name per branch, so fields use a neutral alias and are remapped per collection.
+		exec.response.data = exec.response.data.map((rawRow) => {
+			const union = unionByCollectionKey.get(rawRow.collection_key);
+			const rawRecord = rawRow as BrickQueryResponse & Record<string, unknown>;
+			const row: BrickQueryResponse & Record<string, unknown> = union
+				? {
+						...rawRecord,
+						[this.documentFieldsUnionAlias]: this.database.decodeTableRows(
+							union.tables.documentFields,
+							rawRecord[this.documentFieldsUnionAlias] as unknown[] | string,
+						),
+					}
+				: rawRecord;
+			const targetFieldsTable = union?.tables.documentFields;
+			if (!targetFieldsTable || row[targetFieldsTable] !== undefined) {
+				return row;
+			}
 
-				const { [this.documentFieldsUnionAlias]: documentFields, ...rest } =
-					row;
+			const { [this.documentFieldsUnionAlias]: documentFields, ...rest } = row;
 
-				// oxlint-disable-next-line typescript/consistent-type-assertions -- UNION rows are re-keyed by a table name only known at runtime
-				return {
-					...rest,
-					[targetFieldsTable]: documentFields,
-				} as BrickQueryResponse;
-			});
-		}
+			// oxlint-disable-next-line typescript/consistent-type-assertions -- UNION rows are re-keyed by a table name only known at runtime
+			return {
+				...rest,
+				[targetFieldsTable]: documentFields,
+			} as BrickQueryResponse;
+		});
 
 		return this.validateResponse(exec, {
 			...props.validation,

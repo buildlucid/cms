@@ -32,7 +32,7 @@ const FieldRenderStateContext = createContext<FieldRenderStateContextValue>({
 		contentLocaleStore.get.locales[0]?.code ??
 		null,
 	contentLocales: () =>
-		contentLocaleStore.get.locales.map((locale) => locale.code) || [],
+		contentLocaleStore.get.locales.map((locale) => locale.code),
 	missingFieldColumns: () => [],
 });
 

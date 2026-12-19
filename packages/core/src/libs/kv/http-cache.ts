@@ -20,10 +20,10 @@ export const getHttpCacheNamespaceTokens = async (
 	const namespaces = Array.from(new Set(tags)).map(toHttpNamespace);
 	const namespaceTokens = await getNamespaceTokens(context, namespaces);
 
-	const tagTokenPairs = tags.map((tag) => [
-		tag,
-		namespaceTokens[toHttpNamespace(tag)],
-	]);
+	const tagTokenPairs = tags.flatMap((tag) => {
+		const token = namespaceTokens[toHttpNamespace(tag)];
+		return token === undefined ? [] : [[tag, token] as const];
+	});
 
 	return Object.fromEntries(tagTokenPairs);
 };

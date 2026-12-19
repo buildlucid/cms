@@ -133,7 +133,7 @@ const processVariant: ServiceFn<
 	}
 	const { processingBody, opened, fallbackBody, imageRes, counting } = resized;
 
-	if (imageRes.error || !imageRes.data || !imageRes.data.processed) {
+	if (imageRes.error || !imageRes.data.processed) {
 		const unread = !fallbackBody && opened.reader === undefined;
 		if (!unread) {
 			(opened.reader ?? toWebReadable(processingBody)).cancel().catch(() => {});
@@ -318,7 +318,7 @@ const processVariant: ServiceFn<
 			};
 		}
 
-		if (uploadRes.data?.etag) {
+		if (uploadRes.data.etag) {
 			processedEtag = uploadRes.data.etag;
 		}
 

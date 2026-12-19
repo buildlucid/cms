@@ -202,14 +202,14 @@ const UpdateUserDrawer: Component<{
 			user.isSuccess
 				? {
 						roles:
-							user.data?.data.roles?.map((role) => {
+							user.data.data.roles?.map((role) => {
 								return {
 									value: role.id,
 									label: role.name,
 								};
 							}) || [],
-						superAdmin: user.data?.data.superAdmin || false,
-						isLocked: user.data?.data.isLocked || false,
+						superAdmin: user.data.data.superAdmin || false,
+						isLocked: user.data.data.isLocked || false,
 					}
 				: undefined,
 		(loaded) => {
@@ -354,7 +354,7 @@ const UpdateUserDrawer: Component<{
 										value: userRoles(),
 										show:
 											user.data?.data.roles !== undefined &&
-											user.data?.data.roles.length > 0,
+											user.data.data.roles.length > 0,
 									},
 									{
 										label: T()("users.status.locked.label"),

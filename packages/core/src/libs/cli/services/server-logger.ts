@@ -117,9 +117,7 @@ export const logRestart = (message: string) => {
 export const clearDevScreen = () => {
 	if (!isInteractiveTerminal()) return;
 
-	process.stdout.write(
-		"\n".repeat(Math.max(0, (process.stdout.rows ?? 0) - 2)),
-	);
+	process.stdout.write("\n".repeat(Math.max(0, process.stdout.rows - 2)));
 	cursorTo(process.stdout, 0, 0);
 	clearScreenDown(process.stdout);
 };

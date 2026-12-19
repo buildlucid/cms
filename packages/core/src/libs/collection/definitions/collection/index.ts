@@ -50,16 +50,14 @@ class CollectionDefinition<
 		};
 
 		if (this.config.bricks?.fixed) {
-			this.config.bricks.fixed = this.#copyBricks(this.config.bricks?.fixed);
+			this.config.bricks.fixed = this.#copyBricks(this.config.bricks.fixed);
 		}
 		if (this.config.bricks?.builder) {
-			this.config.bricks.builder = this.#copyBricks(
-				this.config.bricks?.builder,
-			);
+			this.config.bricks.builder = this.#copyBricks(this.config.bricks.builder);
 		}
 		if (this.config.bricks?.embedded) {
 			this.config.bricks.embedded = this.#copyBricks(
-				this.config.bricks?.embedded,
+				this.config.bricks.embedded,
 			);
 		}
 	}

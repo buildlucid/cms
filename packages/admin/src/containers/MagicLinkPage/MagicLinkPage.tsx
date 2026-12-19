@@ -43,14 +43,14 @@ const MagicLinkPage: Component = () => {
 	// Memos
 	const sentTo = createMemo(() => location.state?.email);
 	const isReady = createMemo(
-		() => providers.isSuccess && providers.data?.data.magicLink === true,
+		() => providers.isSuccess && providers.data.data.magicLink === true,
 	);
 
 	// ----------------------------------------
 	// Effects
 	createEffect(
 		() =>
-			providers.isSuccess && providers.data?.data.magicLink === false
+			providers.isSuccess && providers.data.data.magicLink === false
 				? `/admin/login${location.search}`
 				: undefined,
 		(redirect) => {

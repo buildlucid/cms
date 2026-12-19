@@ -149,8 +149,8 @@ export const createLucidPlugins = async (
 			? [
 					lucidHostedPlugin({ project, module: integration.hosted.module }),
 					integration.hosted.plugins(project, {
-						serverEntry: options?.serverEntry,
-						workerEntry: options?.workerEntry,
+						serverEntry: options.serverEntry,
+						workerEntry: options.workerEntry,
 					}),
 				]
 			: [

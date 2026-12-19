@@ -166,7 +166,7 @@ export const fetchProviderUserInfo = async (
 			};
 		}
 
-		const data = await response.json();
+		const data: unknown = await response.json();
 		if (!data || typeof data !== "object" || Array.isArray(data)) {
 			return {
 				error: {

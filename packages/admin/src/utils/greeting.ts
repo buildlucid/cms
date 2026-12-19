@@ -4,7 +4,7 @@ import T from "@/translations";
 /** The locale owns the separator so a greeting also works without a name. */
 export const greetingName = () => {
 	const user = userStore.get.user;
-	const name = user?.firstName?.trim() || user?.username?.trim();
+	const name = user?.firstName?.trim() || user?.username.trim();
 	return name ? T()("home.greeting.name", { name }) : "";
 };
 

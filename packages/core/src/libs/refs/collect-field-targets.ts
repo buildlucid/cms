@@ -60,11 +60,7 @@ const hasMultipleFlag = (
 		multiple?: boolean;
 	};
 } => {
-	return (
-		typeof fieldInstance.config === "object" &&
-		fieldInstance.config !== null &&
-		"multiple" in fieldInstance.config
-	);
+	return "multiple" in fieldInstance.config;
 };
 
 const shouldSkipRelationRow = (
@@ -148,7 +144,7 @@ export const createFieldTargetCollector = (
 				column.customField
 			) {
 				const config = fieldConfigs[column.customField.type];
-				if ("resource" in config && config.resource) {
+				if ("resource" in config) {
 					targets.push({
 						resource: config.resource,
 						table: column.foreignKey.table,

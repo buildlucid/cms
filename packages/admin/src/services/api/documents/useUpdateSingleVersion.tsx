@@ -55,9 +55,9 @@ const useUpdateSingleVersion = (props: UseUpdateSingleVersionProps) => {
 			queryKeys.documents.all(),
 			queryKeys.requests.all(),
 		],
-		onSuccess: props?.onSuccess,
-		onError: props?.onError,
-		onMutate: props?.onMutate,
+		onSuccess: props.onSuccess,
+		onError: props.onError,
+		onMutate: props.onMutate,
 	});
 };
 

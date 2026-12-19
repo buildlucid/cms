@@ -31,11 +31,9 @@ const AgentGeneratingImage: Component<{
 	return (
 		<div class="flex w-full max-w-80 flex-col gap-2">
 			<GeneratingImage ratio={ratio()} />
-			{ratio() !== undefined && (
-				<p role="status" class="text-xs text-muted">
-					{T()("agent.image.generating")}
-				</p>
-			)}
+			<p role="status" class="text-xs text-muted">
+				{T()("agent.image.generating")}
+			</p>
 		</div>
 	);
 };

@@ -85,7 +85,7 @@ const getPendingInvitation: ServiceFn<
 	});
 	if (userRes.error) return userRes;
 
-	if (formatter.formatBoolean(userRes.data?.invitation_accepted)) {
+	if (formatter.formatBoolean(userRes.data.invitation_accepted)) {
 		return {
 			error: {
 				type: "basic",

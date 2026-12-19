@@ -110,7 +110,7 @@ const resendSingle: ServiceFn<
 		job: sendEmailJob,
 		payload: {
 			emailId: emailRes.data.id,
-			transactionId: transactionRes.data.id ?? 0,
+			transactionId: transactionRes.data.id,
 		},
 	});
 	if (queueRes.error) {

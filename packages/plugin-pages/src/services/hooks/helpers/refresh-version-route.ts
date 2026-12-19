@@ -8,6 +8,7 @@ import constants from "../../../constants.js";
 import type { CollectionConfig, RouteScope } from "../../../types/types.js";
 import fieldResToSchema from "../../../utils/field-res-to-schema.js";
 import getParentPageId from "../../../utils/get-parent-page-id.js";
+import getStringValue from "../../../utils/get-string-value.js";
 import resolvePagesCollectionLocalization from "../../../utils/resolve-pages-collection-localization.js";
 import {
 	checkCircularParents,
@@ -144,8 +145,13 @@ const refreshVersionRoute: ServiceFn<
 				documentId: data.documentId,
 				versionId: data.versionId,
 				values: slug.translations
-					? new Map(Object.entries(slug.translations))
-					: new Map([[null, slug.value ?? null]]),
+					? new Map(
+							Object.entries(slug.translations).map(([locale, value]) => [
+								locale,
+								getStringValue(value),
+							]),
+						)
+					: new Map([[null, getStringValue(slug.value)]]),
 			},
 		],
 		tables: data.tables,

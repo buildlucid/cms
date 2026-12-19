@@ -43,7 +43,7 @@ const useGetExecution = (params: {
 			if (id === undefined || !jobId || !query.isSuccess || query.isFetching) {
 				return undefined;
 			}
-			const execution = query.data?.data;
+			const execution = query.data.data;
 			if (
 				execution?.jobId === jobId &&
 				(execution.status === "queued" || execution.status === "running")

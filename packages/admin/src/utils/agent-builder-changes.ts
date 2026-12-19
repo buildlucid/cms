@@ -180,7 +180,7 @@ export const mergeBuilderChanges = (
 		const key = `${collectionKey}:${documentId}:${requestId}`;
 		const entry = documents.get(key) ?? {
 			document: update.document,
-			changes: new Map(),
+			changes: new Map<string, AgentBuilderChange>(),
 		};
 		documents.set(key, entry);
 

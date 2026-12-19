@@ -390,7 +390,7 @@ const CreateUpdateMediaDrawer: Component<CreateUpdateMediaPanelProps> = (
 			.sort((a, b) => (a.meta?.order ?? 0) - (b.meta?.order ?? 0))
 			.map((f) => {
 				let label = f.meta?.label ?? f.title;
-				if (f.meta?.level && f.meta?.level > 0) label = `| ${label}`;
+				if (f.meta?.level && f.meta.level > 0) label = `| ${label}`;
 				return { value: f.id, label: label };
 			});
 
@@ -456,10 +456,10 @@ const CreateUpdateMediaDrawer: Component<CreateUpdateMediaPanelProps> = (
 		);
 	});
 	const hasOwnedErrors = createMemo(() => {
-		return Boolean(
-			getBodyError("posterId", mutateErrors()) ||
-			getBodyError("darkVariantId", mutateErrors()) ||
-			ownedErrors(),
+		return (
+			Boolean(getBodyError("posterId", mutateErrors())) ||
+			Boolean(getBodyError("darkVariantId", mutateErrors())) ||
+			Boolean(ownedErrors())
 		);
 	});
 	const showAccessTab = createMemo(() => {
@@ -917,7 +917,7 @@ const CreateUpdateMediaDrawer: Component<CreateUpdateMediaPanelProps> = (
 						: [],
 				);
 				updateMedia?.setFolderId(mediaData.folderId ?? null);
-				updateMedia?.setPublic(mediaData.public ?? true);
+				updateMedia?.setPublic(mediaData.public);
 				const image = existingImage();
 				setPosterAlt(storedPosterAlt());
 				MediaFile.reset();
@@ -1040,7 +1040,7 @@ const CreateUpdateMediaDrawer: Component<CreateUpdateMediaPanelProps> = (
 											>
 												<img
 													src={compareHdrUrl() ?? image().url}
-													alt={image().name ?? ""}
+													alt={image().name}
 													class={classNames(
 														"relative z-10 size-full object-contain p-4",
 														{

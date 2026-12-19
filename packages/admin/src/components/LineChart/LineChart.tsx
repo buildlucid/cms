@@ -72,7 +72,7 @@ export const LineChart: Component<{
 			updateFrame = window.requestAnimationFrame(() => {
 				updateFrame = undefined;
 
-				if (!canvasRef?.isConnected) return;
+				if (!canvasRef.isConnected) return;
 				if (!canvasRef.ownerDocument.defaultView) return;
 
 				if (!chart) {

@@ -32,9 +32,10 @@ const checkDeploys = (
 		}
 		keys.add(deploy.key);
 
+		const provider: { type?: unknown; trigger?: unknown } = deploy.provider;
 		if (
-			deploy.provider?.type !== "deploy-provider" ||
-			typeof deploy.provider.trigger !== "function"
+			provider.type !== "deploy-provider" ||
+			typeof provider.trigger !== "function"
 		) {
 			throw new Error(
 				`Deploy "${deploy.key}" needs a provider, such as deployWebhook().`,

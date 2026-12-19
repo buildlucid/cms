@@ -48,6 +48,6 @@ export const loadScript = <TScript extends { version: 1 }>(
 			},
 			{ once: true },
 		);
-		(document.head ?? document.documentElement).append(script);
+		document.head.append(script);
 	});
 };

@@ -38,7 +38,7 @@ const checkToolkitDefinitions = (plugins: readonly LucidPluginDefinition[]) => {
 	const registeredKeys = new Set<string>();
 
 	for (const plugin of plugins) {
-		const definition = plugin.toolkit;
+		const definition: unknown = plugin.toolkit;
 		if (definition === undefined) continue;
 
 		if (

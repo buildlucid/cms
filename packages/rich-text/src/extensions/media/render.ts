@@ -80,6 +80,8 @@ const renderVideo = (
 	return `<video data-lucid-rich-text-video="" controls preload="metadata"${posterSrc}${placeholder}>${sources}</video>`;
 };
 
+const FILE_MEDIA_TYPES: readonly string[] = ["document", "archive", "unknown"];
+
 /** Renders the compact media data attached during document formatting. */
 export const renderMediaNode = (media: unknown): string => {
 	if (!media || typeof media !== "object") return "";
@@ -95,11 +97,7 @@ export const renderMediaNode = (media: unknown): string => {
 		return `<audio data-lucid-rich-text-audio="" controls preload="metadata"><source src="${escapeHTMLAttribute(value.src)}"${sourceType}></audio>`;
 	}
 
-	if (
-		value.type === "document" ||
-		value.type === "archive" ||
-		value.type === "unknown"
-	) {
+	if (FILE_MEDIA_TYPES.includes(value.type)) {
 		const label = value.title || value.fileName;
 		return `<a data-lucid-rich-text-file="${value.type}" href="${escapeHTMLAttribute(value.src)}">${escapeHTML(label)}</a>`;
 	}

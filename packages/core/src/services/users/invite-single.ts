@@ -143,7 +143,7 @@ const inviteSingle: ServiceFn<
 	});
 	if (sendEmailRes.error) return sendEmailRes;
 
-	if (data.roleIds === undefined || data.roleIds.length === 0) {
+	if (data.roleIds.length === 0) {
 		return {
 			error: undefined,
 			data: newUserRes.data.id,

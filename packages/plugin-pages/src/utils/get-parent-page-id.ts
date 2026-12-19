@@ -6,7 +6,7 @@ import type { FieldInputSchema } from "@lucidcms/core/types";
 const getParentPageId = (field: FieldInputSchema): number | null => {
 	if (!Array.isArray(field.value)) return null;
 
-	const parentPageValue = field.value[0];
+	const parentPageValue: unknown = field.value[0];
 	if (typeof parentPageValue !== "object" || parentPageValue === null) {
 		return null;
 	}

@@ -43,7 +43,7 @@ const RestoreDocumentModal: Component<RestoreDocumentProps> = (props) => {
 					return console.error("No collection key provided");
 				}
 				restoreDocuments.action.mutate({
-					collectionKey: props.collection?.key,
+					collectionKey: props.collection.key,
 					body: {
 						ids: [id],
 					},

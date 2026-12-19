@@ -203,8 +203,6 @@ const fieldModeHandlers: Record<FieldDatabaseMode, FieldModeHandler> = {
 				: [context.field.key];
 
 			return context.field.groups.flatMap((group, groupIndex) => {
-				if (!group.fields) return [];
-
 				const localeGroupRef = new Map<string | null, number>();
 				for (const locale of context.params.localization.locales) {
 					localeGroupRef.set(locale, context.params.createTempRelationId());

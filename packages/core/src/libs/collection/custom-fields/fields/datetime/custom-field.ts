@@ -71,8 +71,7 @@ class DatetimeCustomField extends CustomField<"datetime"> {
 	/** Databases return timestamps in their own formats, so a stored value is read as a UTC ISO string on all of them. */
 	formatResponseValue(value?: string | Date | null) {
 		return (formatter.formatDate(value) ??
-			this.config.default ??
-			null) satisfies FieldResponse<"datetime">["value"];
+			this.config.default) satisfies FieldResponse<"datetime">["value"];
 	}
 	override normalizeInputValue(value: unknown) {
 		if (typeof value !== "string") return value;

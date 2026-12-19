@@ -78,13 +78,13 @@ export const RichTextField: Component<RichTextFieldProps> = (props) => {
 		return Array.isArray(media) ? media : undefined;
 	});
 	const collections = createMemo(
-		() => pageBuilderState.documentState?.collections?.() ?? [],
+		() => pageBuilderState.documentState?.collections() ?? [],
 	);
 	const currentCollection = createMemo(() =>
-		pageBuilderState.documentState?.collection?.(),
+		pageBuilderState.documentState?.collection(),
 	);
 	const currentDocumentRef = createMemo(() => {
-		const document = pageBuilderState.documentState?.document?.();
+		const document = pageBuilderState.documentState?.document();
 		return document ? documentResponseToRef(document) : undefined;
 	});
 	const routedCollectionKeys = createMemo(() => {

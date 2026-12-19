@@ -39,7 +39,7 @@ const webhook: ServiceFn<
 		};
 	}
 
-	if (!data.pluginOptions.webhook?.secret) {
+	if (!data.pluginOptions.webhook.secret) {
 		return {
 			error: {
 				type: "basic",
@@ -65,7 +65,7 @@ const webhook: ServiceFn<
 		};
 	}
 
-	const jsonBody = JSON.parse(data.rawBody);
+	const jsonBody: unknown = JSON.parse(data.rawBody);
 	const body = controllerSchemas.webhook.body.safeParse(jsonBody);
 
 	if (!body.success) {

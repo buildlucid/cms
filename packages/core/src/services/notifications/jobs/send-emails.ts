@@ -34,7 +34,7 @@ const sendNotificationEmails: JobService<z.infer<typeof input>> = async ({
 	});
 	if (dueRes.error) return dueRes;
 
-	const due = dueRes.data ?? [];
+	const due = dueRes.data;
 	for (const notificationId of new Set(
 		due.map((recipient) => recipient.notification_id),
 	)) {

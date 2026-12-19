@@ -2,6 +2,7 @@ import { createHmac } from "node:crypto";
 import { createMiddleware } from "hono/factory";
 import constants from "../../../constants/constants.js";
 import type { LucidHonoContext } from "../../../exports/types.js";
+import type { LucidAuth, LucidExternalAuth } from "../../../types/hono.js";
 import { LucidError } from "../../../utils/errors/index.js";
 import { copy } from "../../i18n/index.js";
 import cacheKeys from "../../kv/cache-keys.js";
@@ -76,7 +77,7 @@ const rateLimiter = (options: RateLimitOptions) =>
 		} else {
 			switch (options.mode) {
 				case "user": {
-					const auth = c.get("auth");
+					const auth = c.get("auth") as LucidAuth | undefined;
 					if (!auth) {
 						throw new LucidError({
 							type: "authorization",
@@ -89,7 +90,9 @@ const rateLimiter = (options: RateLimitOptions) =>
 					break;
 				}
 				case "client": {
-					const externalAuth = c.get("externalAuth");
+					const externalAuth = c.get("externalAuth") as
+						| LucidExternalAuth
+						| undefined;
 					if (!externalAuth) {
 						throw new LucidError({
 							type: "authorization",

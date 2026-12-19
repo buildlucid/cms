@@ -20,7 +20,7 @@ export const buildTimeline = (props: {
 		return promotedFromItem.contentId === item.contentId;
 	};
 
-	if (documentData?.versions?.latest) {
+	if (documentData?.versions.latest) {
 		const latest = documentData.versions.latest;
 		latestItem = {
 			type: "latest",
@@ -58,7 +58,7 @@ export const buildTimeline = (props: {
 			bricks: revision.bricks,
 			isPublished: false,
 			promotedFromLatest:
-				documentData?.versions?.latest?.id === revision.promotedFrom,
+				documentData?.versions.latest?.id === revision.promotedFrom,
 			inSyncWithPromotedFrom: isInSyncWithPromotedFrom(revision),
 		});
 	}
@@ -83,7 +83,7 @@ export const buildTimeline = (props: {
 					contentId: version.contentId,
 					isPublished: true,
 					promotedFromLatest:
-						documentData?.versions?.latest?.id === version.promotedFrom,
+						documentData.versions.latest?.id === version.promotedFrom,
 					inSyncWithPromotedFrom: isInSyncWithPromotedFrom(version),
 				});
 			}

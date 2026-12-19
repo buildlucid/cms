@@ -43,7 +43,7 @@ const formatMultiple = (props: {
 		);
 
 		for (const [position, rows] of rowsByBrickInstanceId.entries()) {
-			if (position === undefined || !rows || rows.length === 0) continue;
+			if (position === undefined || rows.length === 0) continue;
 
 			const firstRow = rows[0];
 			if (!firstRow) continue;

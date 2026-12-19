@@ -48,7 +48,8 @@ const getDiagnostics: ServiceFn<[], Diagnostics> = async (context) => {
 	if (pendingJobs.error) return pendingJobs;
 	if (failedJobs.error) return failedJobs;
 
-	const nodeVersion = globalThis.process?.versions?.node;
+	const nodeVersion =
+		typeof process === "undefined" ? undefined : process.versions.node;
 
 	return {
 		error: undefined,

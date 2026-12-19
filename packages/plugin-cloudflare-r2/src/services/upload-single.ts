@@ -67,7 +67,7 @@ const uploadSingle = (
 			const object = await putObject(options, context, props);
 
 			return {
-				etag: object?.etag,
+				etag: object.etag,
 			};
 		} catch (error) {
 			if (error instanceof LucidError) throw error;

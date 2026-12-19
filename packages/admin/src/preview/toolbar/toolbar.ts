@@ -223,6 +223,7 @@ export const setupToolbar = (
 
 		const edit = getEdit();
 		signedIn = edit ? await isSignedIn(targetWindow, host) : false;
+		// oxlint-disable-next-line typescript/no-unnecessary-condition -- cleanup can run while isSignedIn is pending
 		if (cleanedUp || current !== revision) return;
 		render();
 	};

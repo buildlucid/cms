@@ -164,7 +164,7 @@ export const mergeItems = (
 			};
 		}
 
-		const previous =
+		const previous: unknown =
 			parsed.data.ref === undefined || !Array.isArray(current)
 				? undefined
 				: current.find(

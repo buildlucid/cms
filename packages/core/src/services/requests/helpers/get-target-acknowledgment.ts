@@ -15,7 +15,7 @@ const getTargetAcknowledgment = (data: {
 			(event.type === "target_published" ||
 				event.type === "target_unpublished") &&
 			event.metadata?.requestDocumentId === data.requestDocumentId &&
-			event.metadata?.target === data.target.target,
+			event.metadata.target === data.target.target,
 	),
 	acknowledged:
 		data.target.acknowledged_at !== null &&

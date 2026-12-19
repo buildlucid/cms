@@ -24,6 +24,7 @@ export const levelLabels: Record<LogEntryLevel, string> = {
 export const shouldUseConsoleColors = () =>
 	typeof process !== "undefined" &&
 	process.env.NO_COLOR === undefined &&
+	// oxlint-disable-next-line typescript/no-unnecessary-condition -- Workers may run without stdout or stderr
 	Boolean(process.stdout?.isTTY || process.stderr?.isTTY);
 
 const timeFormatter = new Intl.DateTimeFormat("en-US", {
@@ -134,7 +135,7 @@ export const formatStructuredValue = (value: unknown) => {
 			}
 
 			return nestedValue;
-		});
+		}) as string | undefined;
 
 		return formatSingleLine(serialized ?? String(value));
 	} catch {

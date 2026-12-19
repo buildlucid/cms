@@ -38,10 +38,12 @@ export const getNamespaceTokens = async (
 			hash: true,
 		})),
 	});
-	const tokenPairs = uniqueNamespaces.map((namespace, index) => [
-		namespace,
-		tokens[index]?.value ?? DEFAULT_NAMESPACE_TOKEN,
-	]);
+	const tokenPairs = uniqueNamespaces.map(
+		(namespace, index): [string, string] => [
+			namespace,
+			tokens[index]?.value ?? DEFAULT_NAMESPACE_TOKEN,
+		],
+	);
 
 	return Object.fromEntries(tokenPairs);
 };

@@ -26,9 +26,7 @@ const deleteSingle: ServiceFn<
 
 	const heldRes = checkPermissionsHeld(context, {
 		auth: data.auth,
-		permissions: (roleRes.data.permissions ?? []).map(
-			(entry) => entry.permission,
-		),
+		permissions: roleRes.data.permissions.map((entry) => entry.permission),
 	});
 	if (heldRes.error) return heldRes;
 

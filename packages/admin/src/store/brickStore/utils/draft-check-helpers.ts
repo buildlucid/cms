@@ -68,7 +68,7 @@ const mergeNormalizedDraftCheckFields = (
 				mergedGroups[existingGroupIndex] = {
 					...existingGroup,
 					...nextGroup,
-					open: existingGroup.open ?? nextGroup.open,
+					open: existingGroup.open,
 					fields: mergedGroupFields,
 				};
 			});

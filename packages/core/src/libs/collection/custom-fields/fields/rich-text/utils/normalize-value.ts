@@ -20,7 +20,7 @@ const normalizeRichTextValue = (node: RichTextJson): RichTextJson => {
 					marks: node.marks.map((mark) => {
 						if (mark.type !== "link") return mark;
 
-						const href = mark.attrs?.href;
+						const href: unknown = mark.attrs?.href;
 						if (
 							mark.attrs?.kind !== "document" &&
 							(typeof href !== "string" || isAllowedLinkHref(href))

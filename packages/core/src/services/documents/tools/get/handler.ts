@@ -61,9 +61,9 @@ const getDocument: ServiceFn<
 	const versionRes = props.pinnedVersions
 		? await resolveVersion(context, {
 				collectionKey: input.collectionKey,
-				collectionLabel:
-					context.translate(collection.getData.details.labels.singular) ??
-					collection.key,
+				collectionLabel: context.translate(
+					collection.getData.details.labels.singular,
+				),
 				documentId: input.documentId,
 				version: input.version,
 				actor: props.actor,
@@ -107,7 +107,7 @@ const getDocument: ServiceFn<
 			),
 			contentLocale,
 			fieldKeys: input.fieldKeys,
-			includeBricks: input.include?.includes("bricks") === true,
+			includeBricks: input.include.includes("bricks") === true,
 			bricksPage: input.bricksPage,
 			bricksPerPage: input.bricksPerPage,
 		},

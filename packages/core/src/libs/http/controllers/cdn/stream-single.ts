@@ -206,7 +206,7 @@ const streamSingleController = factory.createHandlers(
 			c.header("Cache-Control", "private, no-store");
 			const streamFallbackMedia = await handleServiceResult(
 				cdnServices.streamFallbackMedia(context, {
-					fallback: query?.fallback ? Boolean(query?.fallback) : undefined,
+					fallback: query.fallback ? Boolean(query.fallback) : undefined,
 					secFetchDest: c.req.header("sec-fetch-dest"),
 					error: response.error,
 				}),
@@ -235,7 +235,7 @@ const streamSingleController = factory.createHandlers(
 			visible &&
 			!response.data.isPartialContent &&
 			!response.data.servedOriginal &&
-			!(negotiated && media?.type === "image");
+			!(negotiated && media.type === "image");
 		applyRangeHeaders(c, {
 			isPartial: response.data.isPartialContent,
 			range: response.data.range,

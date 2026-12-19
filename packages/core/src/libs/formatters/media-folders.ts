@@ -55,7 +55,7 @@ const formatSingle = (props: {
 		"label" in props.folder
 	) {
 		meta = {
-			level: props.folder?.level,
+			level: props.folder.level,
 			order: props.folder.order,
 			label: props.folder.label,
 		};

@@ -79,7 +79,7 @@ const AcceptInvitationPage: Component = () => {
 		() =>
 			validateInvitation.isError ||
 			(validateInvitation.isSuccess &&
-				validateInvitation.data?.data.valid === false),
+				validateInvitation.data.data.valid === false),
 	);
 	const isReady = createMemo(
 		() => validateInvitation.isSuccess && providers.isSuccess,

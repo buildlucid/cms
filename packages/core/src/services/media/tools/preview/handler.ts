@@ -88,7 +88,7 @@ const previewMedia: ServiceFn<
 					{
 						type: "resource_link",
 						uri: link,
-						name: source?.fileName ?? `media-${props.input.mediaId}`,
+						name: source.fileName ?? `media-${props.input.mediaId}`,
 						mimeType,
 					},
 				],

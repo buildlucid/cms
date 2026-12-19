@@ -93,6 +93,7 @@ const useAgentUploads = (props: {
 	) => {
 		const id = crypto.randomUUID();
 		const controller = new AbortController();
+		const isAborted = () => controller.signal.aborted;
 		controllers.set(id, controller);
 		setUploads((current) => [
 			...current,
@@ -114,10 +115,10 @@ const useAgentUploads = (props: {
 					signal: controller.signal,
 					onProgress: (progress) => update(id, { progress }),
 				});
-				if (controller.signal.aborted) return;
+				if (isAborted()) return;
 				if (uploaded.error) {
 					update(id, {
-						error: uploaded.error.message ?? T()("media.upload.failed"),
+						error: uploaded.error.message,
 					});
 					return;
 				}
@@ -128,7 +129,7 @@ const useAgentUploads = (props: {
 				helpers.getMediaType(file.type) === "video"
 					? await uploadPoster(agentKey, file, controller.signal)
 					: undefined;
-			if (controller.signal.aborted) return;
+			if (isAborted()) return;
 
 			const media = await createUploadReq({
 				agentKey,
@@ -138,11 +139,11 @@ const useAgentUploads = (props: {
 				ai,
 				signal: controller.signal,
 			});
-			if (controller.signal.aborted) return;
+			if (isAborted()) return;
 			props.onUploaded(mediaReferenceItem(media.data, { label: file.name }));
 			remove(id);
 		} catch (error) {
-			if (controller.signal.aborted) return;
+			if (isAborted()) return;
 			update(id, {
 				error:
 					(error instanceof LucidError ? error.errorRes.message : undefined) ??

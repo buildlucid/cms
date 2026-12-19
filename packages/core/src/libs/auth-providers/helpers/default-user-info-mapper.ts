@@ -8,11 +8,11 @@ import type { OidcUserInfo } from "../types.js";
 const mapStandardUserInfo = (
 	rawUserInfo: Record<string, unknown>,
 ): Awaited<ServiceResponse<OidcUserInfo>> => {
-	const userId = (rawUserInfo?.sub || rawUserInfo?.id) as string;
-	const firstName = (rawUserInfo?.given_name || rawUserInfo?.first_name) as
+	const userId = (rawUserInfo.sub || rawUserInfo.id) as string;
+	const firstName = (rawUserInfo.given_name || rawUserInfo.first_name) as
 		| string
 		| undefined;
-	const lastName = (rawUserInfo?.family_name || rawUserInfo?.last_name) as
+	const lastName = (rawUserInfo.family_name || rawUserInfo.last_name) as
 		| string
 		| undefined;
 

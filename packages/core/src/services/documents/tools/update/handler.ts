@@ -82,9 +82,9 @@ const updateDocument: ServiceFn<
 		};
 	}
 
-	const collectionLabel =
-		context.translate(collection.getData.details.labels.singular) ??
-		collection.key;
+	const collectionLabel = context.translate(
+		collection.getData.details.labels.singular,
+	);
 	const requestRes = requested
 		? await resolveRequest(context, {
 				type: "update",

@@ -6,6 +6,7 @@ import { isAllowedLinkHref } from "./is-allowed-link-href.js";
 /** Link mark that stores either an external URL or a Lucid document identity. */
 export const LucidLink = Link.extend({
 	addAttributes() {
+		const htmlAttributes: Record<string, unknown> = this.options.HTMLAttributes;
 		return {
 			...this.parent?.(),
 			href: {
@@ -16,7 +17,7 @@ export const LucidLink = Link.extend({
 				},
 			},
 			class: {
-				default: this.options.HTMLAttributes.class,
+				default: htmlAttributes.class,
 				// oxlint-disable-next-line lucid/comments -- linkedom returns an empty string for missing attributes
 				// Server DOMs such as linkedom return "" for a missing class, so check it exists first.
 				parseHTML: (element) =>
@@ -26,7 +27,7 @@ export const LucidLink = Link.extend({
 				default: "external",
 				parseHTML: (element) =>
 					element.getAttribute("data-lucid-link-kind") ?? "external",
-				renderHTML: (attributes) => ({
+				renderHTML: (attributes: Record<string, unknown>) => ({
 					"data-lucid-link-kind": attributes.kind,
 				}),
 			},
@@ -34,7 +35,7 @@ export const LucidLink = Link.extend({
 				default: null,
 				parseHTML: (element) =>
 					element.getAttribute("data-lucid-collection-key"),
-				renderHTML: (attributes) =>
+				renderHTML: (attributes: Record<string, unknown>) =>
 					attributes.collectionKey
 						? { "data-lucid-collection-key": attributes.collectionKey }
 						: {},

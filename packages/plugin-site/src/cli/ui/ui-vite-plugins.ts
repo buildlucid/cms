@@ -66,9 +66,9 @@ const uiVitePlugins = async (props: {
 	const own = await Promise.all(
 		props.integrations.list.map(async ({ vite, filter, extensions }) => {
 			if (!vite) return [];
-			const module: { default: UiVite } = await import(
-				pathToFileURL(resolve(vite)).href
-			);
+			const module = (await import(pathToFileURL(resolve(vite)).href)) as {
+				default: UiVite;
+			};
 			return (await module.default(
 				{
 					include:

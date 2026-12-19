@@ -75,7 +75,8 @@ const resolveStoredRoutePrefixes: ServiceFn<
 		data: new Map(
 			versionIds.map((versionId) => [
 				versionId,
-				prefixesRes.data.get(String(versionId)) ?? new Map(),
+				prefixesRes.data.get(String(versionId)) ??
+					new Map<string | null, string | null>(),
 			]),
 		),
 	};

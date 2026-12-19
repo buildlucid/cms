@@ -173,7 +173,6 @@ const processImage = (
 			});
 
 			if (
-				!output ||
 				typeof output.response !== "function" ||
 				typeof output.contentType !== "function"
 			) {

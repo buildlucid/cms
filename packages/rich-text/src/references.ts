@@ -204,6 +204,7 @@ export const mapRichTextReferences = (
 				...(Array.isArray(node.content)
 					? {
 							content: node.content.flatMap((child) =>
+								// oxlint-disable-next-line typescript/no-unnecessary-condition -- imported JSON isn't validated before mapping
 								typeof child === "object" && child !== null
 									? visit(child)
 									: [child],
@@ -235,6 +236,7 @@ export const removeRichTextEmbeddedBricks = (
 				? {
 						...node,
 						content: node.content.flatMap((child) =>
+							// oxlint-disable-next-line typescript/no-unnecessary-condition -- imported JSON isn't validated before mapping
 							typeof child === "object" && child !== null
 								? visit(child)
 								: [child],

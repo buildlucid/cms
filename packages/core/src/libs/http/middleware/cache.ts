@@ -159,7 +159,7 @@ const cache = (options: CacheOptions) =>
 			response.ok &&
 			response.headers.get("content-type")?.includes("application/json")
 		) {
-			const data = await response.json();
+			const data: unknown = await response.json();
 			await kv.set(context, {
 				key: cacheKey,
 				value: {

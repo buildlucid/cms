@@ -9,7 +9,9 @@
 - Diagnostics now shows the database's size and fails its check near a platform's size limit, and writes a full database refuses fail with the `storage-full` `databaseCode`. ([ba93541](https://github.com/buildlucid/cms/commit/ba93541330210f64fde5c4aa6ceff6544e49d9b0))
 - Database adapters can set `migrationTransactionScope: "migration"` to commit each migration in its own transaction. ([14e744c](https://github.com/buildlucid/cms/commit/14e744c309e0f9166eb5863f9e39ff372ff72430))
 - Added `handleRemoteTask` and `runRemoteTask` to `@lucidcms/core/runtime`, so runtime adapters can run commands with `--remote` inside the deployed server. ([3ac2f83](https://github.com/buildlucid/cms/commit/3ac2f8337cd68679ab94955fca81ea88cff49335))
-- Plugin CLI `vite` hooks receive `configEnv` to load Vite configuration and can return `configDependencies` to restart development on edits.
+- Plugin CLI `vite` hooks receive `configEnv` to load Vite configuration and can return `configDependencies` to restart development on edits. ([701ba37](https://github.com/buildlucid/cms/commit/701ba3788d2e3ebea6d342e01bf6da74f601041f))
+- HTTP extensions can mark public responses with `applyRuntimeCache` and set `cacheTag` to purge them after content changes or a KV clear. ([b27899d](https://github.com/buildlucid/cms/commit/b27899dfeacf3e1f102c85e76200cb1880e1ef15))
+- Cached pages and fragments track document and media reads through plugin toolkits. Plugins can use `await context.cache?.tag(...tags)` for other data and `context.cache?.noStore()` to skip caching. ([f316eca](https://github.com/buildlucid/cms/commit/f316ecacfc900ab6e4ad35223907c5f3b3f68aa7))
 
 ### Breaking Changes:
 

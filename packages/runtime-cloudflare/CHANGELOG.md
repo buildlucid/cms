@@ -4,6 +4,9 @@
 
 ### Features:
 
+- `cache: true` now serves public media on Astro and public ISR pages that opt in through Site. ([b27899d](https://github.com/buildlucid/cms/commit/b27899dfeacf3e1f102c85e76200cb1880e1ef15), [4410dba](https://github.com/buildlucid/cms/commit/4410dba15401b231e6ac733da0ca6457945316d8))
+- Cache purges now reach the serving Worker from scheduler alarms, agent runs and remote commands. ([b27899d](https://github.com/buildlucid/cms/commit/b27899dfeacf3e1f102c85e76200cb1880e1ef15))
+- Astro projects using `withLucid` now support `--remote` for Lucid commands, including plugin commands that run locally with deployed bindings. ([b27899d](https://github.com/buildlucid/cms/commit/b27899dfeacf3e1f102c85e76200cb1880e1ef15))
 - The job scheduler now runs from a `LucidScheduler` Durable Object's alarm, which sleeps until the next due work, so an idle site runs nothing. ([3ac2f83](https://github.com/buildlucid/cms/commit/3ac2f8337cd68679ab94955fca81ea88cff49335))
 - Commands with `--remote` now run inside the deployed Worker, with its code, config and secrets, through a private `LucidTaskService` entrypoint. ([3ac2f83](https://github.com/buildlucid/cms/commit/3ac2f8337cd68679ab94955fca81ea88cff49335))
 - Added `primaryWorker`, so a content Worker's writes wake the primary Worker's job scheduler. ([3ac2f83](https://github.com/buildlucid/cms/commit/3ac2f8337cd68679ab94955fca81ea88cff49335))

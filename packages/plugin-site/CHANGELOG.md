@@ -4,11 +4,19 @@
 
 ### Features:
 
-- Use `site/vite.config.ts` to add Vite plugins such as Tailwind CSS and configure site assets.
+- Use `site/vite.config.ts` to add Vite plugins such as Tailwind CSS and configure site assets. ([701ba37](https://github.com/buildlucid/cms/commit/701ba3788d2e3ebea6d342e01bf6da74f601041f))
+- Public ISR pages can use Workers Cache with `cacheControl = "public, s-maxage=60"`. Lucid requests a purge when content changes or you clear stored pages. ([4410dba](https://github.com/buildlucid/cms/commit/4410dba15401b231e6ac733da0ca6457945316d8))
+- Cached Kiln sections and ISR pages now track document and media reads, including reads inside plugins. Call `noStore()` in a Site function to skip saving the section and its parents or the entire ISR page. ([4410dba](https://github.com/buildlucid/cms/commit/4410dba15401b231e6ac733da0ca6457945316d8))
 
 ### Breaking Changes:
 
+- In `defineSiteFunction`, `tagCache` now returns a promise. Use `await tagCache("prices")` before reading custom data. ([4410dba](https://github.com/buildlucid/cms/commit/4410dba15401b231e6ac733da0ca6457945316d8))
 - Previews are now read from the URL's `preview` parameter only, with no cookie, and same-site redirects keep it. ([6e4b11e](https://github.com/buildlucid/cms/commit/6e4b11e8c05ed76adaae4e19acf21cd4e069b570))
+
+### Bug Fixes:
+
+- ISR pages and cached fragments now expire on time even when a KV adapter rounds short lifetimes up to its minimum. ([4410dba](https://github.com/buildlucid/cms/commit/4410dba15401b231e6ac733da0ca6457945316d8))
+- Cached sections no longer expose a visitor's query string through `render.state.query`. ([4410dba](https://github.com/buildlucid/cms/commit/4410dba15401b231e6ac733da0ca6457945316d8))
 
 ## v0.20.0-alpha.0
 

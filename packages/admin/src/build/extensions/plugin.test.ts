@@ -187,6 +187,69 @@ test("bundles project and browser package entries without executing them, includ
 	}
 });
 
+test("loads installed package components from source so the Solid plugin compiles them", async () => {
+	const root = await realpath(
+		await mkdtemp(path.join(os.tmpdir(), "lucid-admin-")),
+	);
+	try {
+		await mkdir(path.join(root, "node_modules/test-plugin"), {
+			recursive: true,
+		});
+		await linkSolid(path.join(root, "node_modules"));
+		await writeFile(
+			path.join(root, "node_modules/test-plugin/package.json"),
+			JSON.stringify({
+				name: "test-plugin",
+				type: "module",
+				exports: { "./components": "./components.ts" },
+			}),
+		);
+		await writeFile(
+			path.join(root, "node_modules/test-plugin/components.ts"),
+			'export { default as Panel } from "./Panel.jsx";',
+		);
+		await writeFile(
+			path.join(root, "node_modules/test-plugin/Panel.jsx"),
+			"export default () => <div>package-panel</div>;",
+		);
+		const server = await createServer({
+			configFile: false,
+			root,
+			logLevel: "silent",
+			plugins: [
+				adminExtensionsPlugin({
+					configPath: path.join(root, "lucid.config.js"),
+					stylesheetPath: path.join(root, "main.css"),
+					admin: {
+						slots: [
+							{
+								key: "panel",
+								slot: "brick.header",
+								component: {
+									module: "test-plugin/components",
+									export: "Panel",
+								},
+							},
+						],
+					},
+				}),
+			],
+			server: { middlewareMode: true },
+		});
+		try {
+			const registry = await server.transformRequest("\0virtual:lucid-admin");
+			expect(registry?.code).toContain(
+				"/node_modules/test-plugin/components.ts",
+			);
+			expect(registry?.code).not.toContain("/.vite/deps/test-plugin");
+		} finally {
+			await server.close();
+		}
+	} finally {
+		await rm(root, { recursive: true, force: true });
+	}
+});
+
 test.each(["lucid.config.js", "lucid.config.ts"])(
 	"resolves %s extensions from a nested workspace in dev and build",
 	async (configName) => {

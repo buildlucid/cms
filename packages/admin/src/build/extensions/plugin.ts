@@ -39,6 +39,27 @@ export const adminExtensionsPlugin = (options: {
 	return {
 		name: "lucid:admin-extensions",
 		enforce: "pre",
+		configEnvironment(name) {
+			if (name !== "client") return;
+
+			const packageComponents = [
+				...(admin.routes ?? []),
+				...(admin.slots ?? []),
+			]
+				.map(({ component }) =>
+					typeof component === "object" && "module" in component
+						? component.module
+						: component,
+				)
+				.filter(
+					(module): module is string =>
+						typeof module === "string" &&
+						!module.startsWith(".") &&
+						!path.isAbsolute(module),
+				);
+
+			return { optimizeDeps: { exclude: packageComponents } };
+		},
 		async buildStart() {
 			componentDirectories.clear();
 

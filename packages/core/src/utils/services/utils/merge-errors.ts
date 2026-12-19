@@ -5,7 +5,11 @@ const mergeServiceError = (
 	error: LucidErrorData,
 	defaultError?: Omit<Partial<LucidErrorData>, "issues" | "errors">,
 ): LucidErrorData => {
-	const errorTypeRes = errorTypeDefaults(error);
+	const errorTypeRes = errorTypeDefaults({
+		...error,
+		name: error.name ?? defaultError?.name,
+		message: error.message ?? defaultError?.message,
+	});
 	error.status = errorTypeRes.status;
 	error.name = errorTypeRes.name;
 	error.message = errorTypeRes.message;

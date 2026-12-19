@@ -874,9 +874,10 @@ test("people attach requests they can read in every collection, unless the agent
 		],
 	});
 	assert(role.data, JSON.stringify(role.error));
+	const UserRoles = new UserRolesRepository(context.db);
 	expect(
 		(
-			await new UserRolesRepository(context.db).createSingle({
+			await UserRoles.createSingle({
 				data: { user_id: pageReader.id, role_id: role.data },
 			})
 		).error,

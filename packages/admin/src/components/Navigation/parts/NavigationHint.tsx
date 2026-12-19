@@ -7,15 +7,19 @@ import { getDirection } from "@/translations";
 export const NavigationHint: Component<{
 	label?: string;
 	children: JSX.Element;
-}> = (props) => (
-	<Show when={props.label} fallback={props.children}>
-		<Tooltip
-			as="span"
-			class="block"
-			content={props.label}
-			placement={getDirection() === "rtl" ? "left" : "right"}
-		>
-			{props.children}
-		</Tooltip>
-	</Show>
-);
+}> = (props) => {
+	// ----------------------------------------
+	// Render
+	return (
+		<Show when={props.label} fallback={props.children}>
+			<Tooltip
+				as="span"
+				class="block"
+				content={props.label}
+				placement={getDirection() === "rtl" ? "left" : "right"}
+			>
+				{props.children}
+			</Tooltip>
+		</Show>
+	);
+};

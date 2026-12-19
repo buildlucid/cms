@@ -233,6 +233,8 @@ const ActionItem: Component<{
 			props.action.loading === true,
 	);
 
+	// ----------------------------------------
+	// Render
 	return (
 		<Menu.Item
 			href={props.action.type === "link" ? props.action.href || "/" : undefined}

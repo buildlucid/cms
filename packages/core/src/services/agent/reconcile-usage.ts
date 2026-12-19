@@ -91,6 +91,7 @@ const reconcileUsage: ServiceFn<
 			continue;
 		}
 		const uncharged =
+			// oxlint-disable-next-line lucid/american-english -- the Lucid API reports this status
 			remote?.status === "failed" || remote?.status === "cancelled";
 		if (response.error?.status !== 404 && !uncharged) continue;
 

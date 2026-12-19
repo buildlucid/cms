@@ -7,6 +7,8 @@ import { getHomeView } from "@/utils/home-view";
 
 /** Switches Home between the chat box and the overview, and remembers the choice. */
 const HomeViewSwitch: Component = () => {
+	// ----------------------------------------
+	// Render
 	return (
 		<Tabs.Root
 			size="sm"

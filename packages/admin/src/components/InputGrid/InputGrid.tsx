@@ -8,6 +8,8 @@ interface InputGridProps {
 }
 
 const InputGrid: Component<InputGridProps> = (props) => {
+	// ----------------------------------------
+	// Render
 	return (
 		<div
 			class={classNames("grid gap-4", {

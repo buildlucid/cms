@@ -121,7 +121,7 @@ const consumeSteering: ServiceFn<
 		];
 		checkpoint.screen = fresh.at(-1)?.screen ?? undefined;
 		// oxlint-disable-next-line lucid/comments -- security: parent agent instructions can't authorize paid attempts
-		// A parent agent's instructions cannot authorise another paid attempt.
+		// A parent agent's instructions cannot authorize another paid attempt.
 		if (fresh.some((input) => input.source === "person")) {
 			checkpoint.stoppedMedia = undefined;
 		}

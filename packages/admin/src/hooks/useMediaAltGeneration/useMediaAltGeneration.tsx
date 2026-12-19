@@ -207,32 +207,36 @@ const useMediaAltGeneration = () => {
 	};
 	const createActionButton = (target: MediaAltGenerationTarget): Component => {
 		const id = getTargetId();
-		const ActionButton: Component = () => (
-			<Show when={featureEnabled()}>
-				<AiFieldAction
-					label={T()("ai.media.alt.generate.action")}
-					tooltip={targetTooltip(target)}
-					disabled={targetIsDisabled(target)}
-					disabledClickable={accessState().disabled}
-					loading={isTargetLoading(id)}
-					quickActionActive={superKeyHeld() && !targetIsDisabled(target)}
-					onGenerate={(quick) => {
-						if (quick) {
-							void generateAndApply(target, id);
-							return;
-						}
+		const ActionButton: Component = () => {
+			// ----------------------------------------
+			// Render
+			return (
+				<Show when={featureEnabled()}>
+					<AiFieldAction
+						label={T()("ai.media.alt.generate.action")}
+						tooltip={targetTooltip(target)}
+						disabled={targetIsDisabled(target)}
+						disabledClickable={accessState().disabled}
+						loading={isTargetLoading(id)}
+						quickActionActive={superKeyHeld() && !targetIsDisabled(target)}
+						onGenerate={(quick) => {
+							if (quick) {
+								void generateAndApply(target, id);
+								return;
+							}
 
-						open(target, id);
-					}}
-					reviewing={pendingDirectGeneration()?.targetId === id}
-					applying={aiModalsStore.get.isApplying}
-					onAccept={acceptDirectGeneration}
-					onReject={() => {
-						void rejectDirectGeneration(target);
-					}}
-				/>
-			</Show>
-		);
+							open(target, id);
+						}}
+						reviewing={pendingDirectGeneration()?.targetId === id}
+						applying={aiModalsStore.get.isApplying}
+						onAccept={acceptDirectGeneration}
+						onReject={() => {
+							void rejectDirectGeneration(target);
+						}}
+					/>
+				</Show>
+			);
+		};
 
 		return ActionButton;
 	};

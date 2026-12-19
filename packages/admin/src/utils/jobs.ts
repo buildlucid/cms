@@ -15,7 +15,7 @@ export const jobStatusPills: Record<JobState, PillVariant> = {
 	canceled: "outline",
 };
 
-/** Keep the same status label and colour on a job, its schedule and the last run. */
+/** Keep the same status label and color on a job, its schedule and the last run. */
 export const getJobStatusDetail = (status?: JobState): DetailsListItem => ({
 	label: T()("common.status"),
 	type: "pill",

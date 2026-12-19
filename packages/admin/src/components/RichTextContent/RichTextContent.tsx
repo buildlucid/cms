@@ -16,6 +16,8 @@ const RichTextContent: Component<{
 		}
 	});
 
+	// ----------------------------------------
+	// Render
 	return (
 		<div
 			class={classnames("rich-text-content", props.class)}

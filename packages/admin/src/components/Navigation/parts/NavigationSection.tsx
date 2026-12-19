@@ -28,19 +28,23 @@ interface NavigationSectionProps {
 	children: JSX.Element;
 }
 
-export const NavigationSection: Component<NavigationSectionProps> = (props) => (
-	<Show when={props.compact} fallback={<ExpandedSection {...props} />}>
-		<NavigationMenu
-			icon={props.icon}
-			title={props.title}
-			active={props.active}
-			count={props.count}
-			ariaLabel={props.ariaLabel}
-		>
-			{props.children}
-		</NavigationMenu>
-	</Show>
-);
+export const NavigationSection: Component<NavigationSectionProps> = (props) => {
+	// ----------------------------------------
+	// Render
+	return (
+		<Show when={props.compact} fallback={<ExpandedSection {...props} />}>
+			<NavigationMenu
+				icon={props.icon}
+				title={props.title}
+				active={props.active}
+				count={props.count}
+				ariaLabel={props.ariaLabel}
+			>
+				{props.children}
+			</NavigationMenu>
+		</Show>
+	);
+};
 
 const ExpandedSection: Component<NavigationSectionProps> = (props) => {
 	// ----------------------------------

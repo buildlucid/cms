@@ -444,21 +444,25 @@ const VariableSourceSelect: Component<{
 	source: VariableSource;
 	options: Array<{ value: VariableSource; label: string }>;
 	onChange: (source: VariableSource) => void;
-}> = (props) => (
-	<div class="w-full @lg/toolbar:w-44">
-		<Select
-			id="rich-text-variable-source"
-			name="rich-text-variable-source"
-			value={props.source}
-			onChange={(value) => {
-				if (value === "document" || value === "user") props.onChange(value);
-			}}
-			options={props.options}
-			aria-label={T()("common.type")}
-			size="sm"
-		/>
-	</div>
-);
+}> = (props) => {
+	// ----------------------------------------
+	// Render
+	return (
+		<div class="w-full @lg/toolbar:w-44">
+			<Select
+				id="rich-text-variable-source"
+				name="rich-text-variable-source"
+				value={props.source}
+				onChange={(value) => {
+					if (value === "document" || value === "user") props.onChange(value);
+				}}
+				options={props.options}
+				aria-label={T()("common.type")}
+				size="sm"
+			/>
+		</div>
+	);
+};
 
 const getUserFieldLabel = (fieldKey: RichTextUserVariableField): string => {
 	switch (fieldKey) {

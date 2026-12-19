@@ -124,33 +124,37 @@ const useFilePreviewOptions = (getOptions: Accessor<PreviewOptions>) => {
 	// Render
 	const Menu = (
 		props: Pick<ActionMenuProps, "size" | "variant" | "aria-label">,
-	) => (
-		<>
-			<Show when={focalImage()}>
-				{(image) => (
-					<FocalPointEditorModal
-						state={{
-							open: focalEditorOpen(),
-							setOpen: setFocalEditorOpen,
-						}}
-						src={image().focalPointUrl ?? image().url}
-						alt={image().name}
-						dimensions={{
-							width: image().width,
-							height: image().height,
-						}}
-						value={options().focalPoint?.value ?? null}
-						onSave={(value) => options().focalPoint?.setValue(value)}
-					/>
-				)}
-			</Show>
-			<ActionMenu
-				actions={overflowActions()}
-				{...props}
-				placement="bottom-end"
-			/>
-		</>
-	);
+	) => {
+		// ----------------------------------------
+		// Render
+		return (
+			<>
+				<Show when={focalImage()}>
+					{(image) => (
+						<FocalPointEditorModal
+							state={{
+								open: focalEditorOpen(),
+								setOpen: setFocalEditorOpen,
+							}}
+							src={image().focalPointUrl ?? image().url}
+							alt={image().name}
+							dimensions={{
+								width: image().width,
+								height: image().height,
+							}}
+							value={options().focalPoint?.value ?? null}
+							onSave={(value) => options().focalPoint?.setValue(value)}
+						/>
+					)}
+				</Show>
+				<ActionMenu
+					actions={overflowActions()}
+					{...props}
+					placement="bottom-end"
+				/>
+			</>
+		);
+	};
 
 	return { isReady, hdrUrl, showHdr, Menu };
 };

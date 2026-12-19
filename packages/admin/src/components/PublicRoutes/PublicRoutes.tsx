@@ -7,6 +7,8 @@ interface PublicRoutesProps {
 }
 
 const PublicRoutes: Component<PublicRoutesProps> = (props) => {
+	// ----------------------------------------
+	// Render
 	return <AuthShell width="wide">{props.children}</AuthShell>;
 };
 

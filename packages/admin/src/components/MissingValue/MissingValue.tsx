@@ -9,11 +9,15 @@ export const hasDisplayValue = (value: JSX.Element) =>
 	(typeof value !== "string" || value.trim() !== "");
 
 /** Describe a missing value to screen readers that skip punctuation. */
-const MissingValue: Component = () => (
-	<span data-missing-value class="text-muted">
-		<span aria-hidden="true">—</span>
-		<span class="sr-only">{T()("common.no.value")}</span>
-	</span>
-);
+const MissingValue: Component = () => {
+	// ----------------------------------------
+	// Render
+	return (
+		<span data-missing-value class="text-muted">
+			<span aria-hidden="true">—</span>
+			<span class="sr-only">{T()("common.no.value")}</span>
+		</span>
+	);
+};
 
 export default MissingValue;

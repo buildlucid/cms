@@ -1452,7 +1452,8 @@ test("chat uploads only take the uploader's own images as posters", async () => 
 		});
 		expect(upload.error?.status).toBe(404);
 	}
-	const library = await new MediaRepository(context.db).selectSingle({
+	const Media = new MediaRepository(context.db);
+	const library = await Media.selectSingle({
 		select: ["owner_user_id", "parent_media_id"],
 		where: [{ key: "id", operator: "=", value: libraryId }],
 	});

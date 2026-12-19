@@ -6,20 +6,24 @@ import { NavigationCount } from "./NavigationCount";
 
 export const ReviewLinks: Component<{ navigation: NavigationData }> = (
 	props,
-) => (
-	<>
-		<NavigationLink
-			href="/admin/review"
-			exact
-			icon="review"
-			title={T()("common.overview")}
-		/>
-		<NavigationLink
-			href="/admin/requests"
-			icon="requests"
-			title={T()("requests.title")}
-			ariaLabel={props.navigation.requestsLabel()}
-			badge={<NavigationCount count={props.navigation.pendingReviews()} />}
-		/>
-	</>
-);
+) => {
+	// ----------------------------------------
+	// Render
+	return (
+		<>
+			<NavigationLink
+				href="/admin/review"
+				exact
+				icon="review"
+				title={T()("common.overview")}
+			/>
+			<NavigationLink
+				href="/admin/requests"
+				icon="requests"
+				title={T()("requests.title")}
+				ariaLabel={props.navigation.requestsLabel()}
+				badge={<NavigationCount count={props.navigation.pendingReviews()} />}
+			/>
+		</>
+	);
+};

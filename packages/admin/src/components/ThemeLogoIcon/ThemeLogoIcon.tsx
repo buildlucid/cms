@@ -8,19 +8,23 @@ interface ThemeLogoIconProps {
 	alt?: string;
 }
 
-const ThemeLogoIcon: Component<ThemeLogoIconProps> = (props) => (
-	<>
-		<img
-			src={LogoLight}
-			alt={props.alt ?? "Lucid CMS Logo"}
-			class={classNames(props.class, "dark:hidden")}
-		/>
-		<img
-			src={LogoDark}
-			alt={props.alt ?? "Lucid CMS Logo"}
-			class={classNames(props.class, "hidden dark:block")}
-		/>
-	</>
-);
+const ThemeLogoIcon: Component<ThemeLogoIconProps> = (props) => {
+	// ----------------------------------------
+	// Render
+	return (
+		<>
+			<img
+				src={LogoLight}
+				alt={props.alt ?? "Lucid CMS Logo"}
+				class={classNames(props.class, "dark:hidden")}
+			/>
+			<img
+				src={LogoDark}
+				alt={props.alt ?? "Lucid CMS Logo"}
+				class={classNames(props.class, "hidden dark:block")}
+			/>
+		</>
+	);
+};
 
 export default ThemeLogoIcon;

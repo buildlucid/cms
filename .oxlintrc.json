@@ -17,7 +17,9 @@
 		"packages/plugin-google-recaptcha/src/widget-script.ts"
 	],
 	"rules": {
+		"lucid/american-english": "error",
 		"lucid/comments": "error",
+		"lucid/repository-variable": "error",
 		"array-callback-return": "error",
 		"constructor-super": "error",
 		"curly": ["error", "multi-line", "consistent"],
@@ -87,7 +89,12 @@
 		"no-empty-character-class": "error",
 		"no-empty-pattern": "error",
 		"no-eval": "error",
-		"no-empty": ["error", { "allowEmptyCatch": true }],
+		"no-empty": [
+			"error",
+			{
+				"allowEmptyCatch": true
+			}
+		],
 		"no-ex-assign": "error",
 		"no-extra-boolean-cast": "error",
 		"no-extra-label": "error",
@@ -114,6 +121,26 @@
 		"no-prototype-builtins": "error",
 		"no-redeclare": "error",
 		"no-regex-spaces": "error",
+		"no-restricted-imports": [
+			"error",
+			{
+				"paths": [
+					{
+						"name": "@tanstack/solid-query",
+						"importNames": [
+							"useBaseQuery",
+							"useInfiniteQuery",
+							"useIsMutating",
+							"useMutation",
+							"useMutationState",
+							"useQueries",
+							"useQuery"
+						],
+						"message": "Use useQuery, useInfiniteQuery and useMutation from @lucidcms/admin/hooks (@/hooks in the admin). Query's own hooks run as Solid transitions and hold unrelated updates."
+					}
+				]
+			}
+		],
 		"no-script-url": "error",
 		"no-self-assign": "error",
 		"no-self-compare": "error",
@@ -234,7 +261,11 @@
 		"typescript/no-misused-new": "error",
 		"typescript/no-misused-promises": [
 			"error",
-			{ "checksVoidReturn": { "attributes": false } }
+			{
+				"checksVoidReturn": {
+					"attributes": false
+				}
+			}
 		],
 		"typescript/no-non-null-asserted-optional-chain": "error",
 		"typescript/no-non-null-assertion": "error",
@@ -277,11 +308,167 @@
 	},
 	"overrides": [
 		{
+			"files": [
+				"packages/admin/src/**/*.tsx",
+				"packages/plugin-*/src/**/*.tsx",
+				"apps/*/src/admin/**/*.tsx"
+			],
+			"rules": {
+				"lucid/component-sections": "error"
+			}
+		},
+		{
 			"files": ["**/*.test.ts", "**/*.test.tsx", "**/*.test-d.ts", "tests/**"],
 			"rules": {
 				"no-script-url": "off",
 				"typescript/consistent-type-assertions": "off",
-				"typescript/no-non-null-assertion": "off"
+				"typescript/no-non-null-assertion": "off",
+				"lucid/american-english": "off",
+				"lucid/component-sections": "off"
+			}
+		},
+		{
+			"files": [
+				"packages/core/src/libs/lucid-remote/**",
+				"scripts/lint/british-spellings.ts"
+			],
+			"rules": {
+				"lucid/american-english": "off"
+			}
+		},
+		{
+			"files": ["packages/core/src/**"],
+			"rules": {
+				"no-restricted-imports": [
+					"error",
+					{
+						"paths": [
+							{
+								"name": "@tanstack/solid-query",
+								"importNames": [
+									"useBaseQuery",
+									"useInfiniteQuery",
+									"useIsMutating",
+									"useMutation",
+									"useMutationState",
+									"useQueries",
+									"useQuery"
+								],
+								"message": "Use useQuery, useInfiniteQuery and useMutation from @lucidcms/admin/hooks (@/hooks in the admin). Query's own hooks run as Solid transitions and hold unrelated updates."
+							}
+						],
+						"patterns": [
+							{
+								"group": [
+									"@lucidcms/*",
+									"!@lucidcms/admin",
+									"!@lucidcms/admin/*",
+									"!@lucidcms/client",
+									"!@lucidcms/client/*",
+									"!@lucidcms/core",
+									"!@lucidcms/core/*",
+									"!@lucidcms/richtext",
+									"!@lucidcms/richtext/*",
+									"!@lucidcms/types",
+									"!@lucidcms/types/*"
+								],
+								"message": "Core can't depend on adapters, runtimes or plugins. They depend on core."
+							}
+						]
+					}
+				]
+			}
+		},
+		{
+			"files": [
+				"packages/core/src/**/*.test.ts",
+				"packages/core/src/**/*.test-d.ts",
+				"packages/core/src/libs/config/mock-config/**",
+				"packages/core/src/utils/test-helpers/**"
+			],
+			"rules": {
+				"no-restricted-imports": [
+					"error",
+					{
+						"paths": [
+							{
+								"name": "@tanstack/solid-query",
+								"importNames": [
+									"useBaseQuery",
+									"useInfiniteQuery",
+									"useIsMutating",
+									"useMutation",
+									"useMutationState",
+									"useQueries",
+									"useQuery"
+								],
+								"message": "Use useQuery, useInfiniteQuery and useMutation from @lucidcms/admin/hooks (@/hooks in the admin). Query's own hooks run as Solid transitions and hold unrelated updates."
+							}
+						]
+					}
+				]
+			}
+		},
+		{
+			"files": ["packages/plugin-*/src/**"],
+			"rules": {
+				"no-restricted-imports": [
+					"error",
+					{
+						"paths": [
+							{
+								"name": "@tanstack/solid-query",
+								"importNames": [
+									"useBaseQuery",
+									"useInfiniteQuery",
+									"useIsMutating",
+									"useMutation",
+									"useMutationState",
+									"useQueries",
+									"useQuery"
+								],
+								"message": "Use useQuery, useInfiniteQuery and useMutation from @lucidcms/admin/hooks (@/hooks in the admin). Query's own hooks run as Solid transitions and hold unrelated updates."
+							}
+						],
+						"patterns": [
+							{
+								"regex": "^@lucidcms/(bunny-cdn|bunny-stream|cloudflare-email|cloudflare-images|cloudflare-kv|cloudflare-queues|cloudflare-r2|cloudflare-turnstile|cookies|filesystem|forms|github-auth|google-auth|google-recaptcha|microsoft-auth|nodemailer|pages|redis|resend|s3|seo|sharp|site|sqlite-kv|typesense|worker-queues)(/|$)",
+								"message": "Plugins can't import other plugins. Share code through core or the toolkit."
+							}
+						]
+					}
+				]
+			}
+		},
+		{
+			"files": ["packages/plugin-site/src/**"],
+			"rules": {
+				"no-restricted-imports": [
+					"error",
+					{
+						"paths": [
+							{
+								"name": "@tanstack/solid-query",
+								"importNames": [
+									"useBaseQuery",
+									"useInfiniteQuery",
+									"useIsMutating",
+									"useMutation",
+									"useMutationState",
+									"useQueries",
+									"useQuery"
+								],
+								"message": "Use useQuery, useInfiniteQuery and useMutation from @lucidcms/admin/hooks (@/hooks in the admin). Query's own hooks run as Solid transitions and hold unrelated updates."
+							}
+						],
+						"patterns": [
+							{
+								"regex": "^@lucidcms/(bunny-cdn|bunny-stream|cloudflare-email|cloudflare-images|cloudflare-kv|cloudflare-queues|cloudflare-r2|cloudflare-turnstile|cookies|filesystem|forms|github-auth|google-auth|google-recaptcha|microsoft-auth|nodemailer|pages|redis|resend|s3|sharp|site|sqlite-kv|typesense|worker-queues)(/|$)",
+								"message": "Plugins can't import other plugins. Share code through core or the toolkit."
+							}
+						]
+					}
+				]
 			}
 		}
 	]

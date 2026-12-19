@@ -13,30 +13,34 @@ export type EnvironmentCounts = Pick<
 	"inSync" | "outOfSync" | "unpublished"
 >;
 
-const StatusCount: Component<{ href?: string; label: string }> = (props) => (
-	<Show
-		when={props.href}
-		fallback={
-			<span class="inline-flex min-h-6 items-center pe-4 wrap-anywhere">
-				{props.label}
-			</span>
-		}
-	>
-		{(href) => (
-			<a
-				href={href()}
-				class="inline-flex min-h-6 items-center gap-1 rounded-sm wrap-anywhere text-body underline-offset-2 transition-colors hover:text-title hover:underline focus-ring"
-			>
-				{props.label}
-				<TbOutlineArrowUpRight
-					size={12}
-					aria-hidden="true"
-					class="shrink-0 text-icon"
-				/>
-			</a>
-		)}
-	</Show>
-);
+const StatusCount: Component<{ href?: string; label: string }> = (props) => {
+	// ----------------------------------------
+	// Render
+	return (
+		<Show
+			when={props.href}
+			fallback={
+				<span class="inline-flex min-h-6 items-center pe-4 wrap-anywhere">
+					{props.label}
+				</span>
+			}
+		>
+			{(href) => (
+				<a
+					href={href()}
+					class="inline-flex min-h-6 items-center gap-1 rounded-sm wrap-anywhere text-body underline-offset-2 transition-colors hover:text-title hover:underline focus-ring"
+				>
+					{props.label}
+					<TbOutlineArrowUpRight
+						size={12}
+						aria-hidden="true"
+						class="shrink-0 text-icon"
+					/>
+				</a>
+			)}
+		</Show>
+	);
+};
 
 /** Shows environment counts against latest with optional status links, or one document's status for single collections. */
 const EnvironmentStatus: Component<{

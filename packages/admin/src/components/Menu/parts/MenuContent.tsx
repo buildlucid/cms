@@ -28,11 +28,15 @@ export interface MenuContentProps {
 }
 
 /** The menu panel that holds the items. */
-const MenuContent: Component<MenuContentProps> = (props) => (
-	<KobalteMenu.Portal>
-		<MenuPanel {...props} />
-	</KobalteMenu.Portal>
-);
+const MenuContent: Component<MenuContentProps> = (props) => {
+	// ----------------------------------------
+	// Render
+	return (
+		<KobalteMenu.Portal>
+			<MenuPanel {...props} />
+		</KobalteMenu.Portal>
+	);
+};
 
 const MenuPanel: Component<MenuContentProps> = (props) => {
 	// ----------------------------------------

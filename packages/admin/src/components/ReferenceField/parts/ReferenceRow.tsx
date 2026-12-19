@@ -81,15 +81,19 @@ export const MissingReference: Component<{
 	row: ReferenceRowState;
 	label: string;
 	id: number;
-}> = (props) => (
-	<ReferenceRow row={props.row}>
-		<div class="min-w-0 flex-1 px-1">
-			<p class="truncate text-sm font-medium text-subtitle">
-				{props.label} #{props.id}
-			</p>
-			<p class="text-xs text-muted">{T()("fields.select.preview.missing")}</p>
-		</div>
-	</ReferenceRow>
-);
+}> = (props) => {
+	// ----------------------------------------
+	// Render
+	return (
+		<ReferenceRow row={props.row}>
+			<div class="min-w-0 flex-1 px-1">
+				<p class="truncate text-sm font-medium text-subtitle">
+					{props.label} #{props.id}
+				</p>
+				<p class="text-xs text-muted">{T()("fields.select.preview.missing")}</p>
+			</div>
+		</ReferenceRow>
+	);
+};
 
 export default ReferenceRow;

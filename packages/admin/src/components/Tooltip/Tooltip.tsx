@@ -139,6 +139,8 @@ const Tooltip: Component<TooltipProps> = (props) => {
 		}
 
 		const rest = omit(props, ...internal);
+		// ----------------------------------------
+		// Render
 		return (
 			<KobalteTooltip.Trigger
 				as="button"

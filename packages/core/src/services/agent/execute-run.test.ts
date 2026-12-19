@@ -2945,7 +2945,8 @@ describe("agent runner", () => {
 		expect(await executeRun(context, { runId: prepared.runId })).toMatchObject({
 			data: { status: "waiting" },
 		});
-		await new AgentRunsRepository(context.db).transition({
+		const AgentRuns = new AgentRunsRepository(context.db);
+		await AgentRuns.transition({
 			runId: prepared.runId,
 			from: ["waiting"],
 			status: "interrupted",

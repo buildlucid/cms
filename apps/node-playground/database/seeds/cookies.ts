@@ -17,6 +17,7 @@ const cookiesSeed = defineSeed({
 					consentVersion: "1",
 					bannerDescription: {
 						en: "We use essential cookies to run this site, and optional ones to understand how it's used.",
+						// oxlint-disable-next-line lucid/american-english -- French copy
 						fr: "Nous utilisons des cookies essentiels au fonctionnement du site, et des cookies facultatifs pour comprendre son utilisation.",
 					},
 					policyUrl: { en: "/en/lab", fr: "/fr/lab" },

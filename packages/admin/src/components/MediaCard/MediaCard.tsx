@@ -44,6 +44,8 @@ type MediaCardProps = {
 export const MediaCardLoading: Component = () => {
 	// ----------------------------------
 	// Return
+	// ----------------------------------------
+	// Render
 	return (
 		<li class="min-w-0">
 			<AspectRatio ratio="4:3">

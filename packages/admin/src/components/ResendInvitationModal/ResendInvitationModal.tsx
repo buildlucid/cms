@@ -16,6 +16,8 @@ const ResendInvitationModal: Component<{
 		},
 	});
 
+	// ----------------------------------------
+	// Render
 	return (
 		<Modal.Confirm
 			open={props.state.open}

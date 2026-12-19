@@ -11,6 +11,8 @@ interface ColorCellProps {
 const ColorCell: Component<ColorCellProps> = (props) => {
 	const colorValue = () => props.value?.trim() || null;
 
+	// ----------------------------------------
+	// Render
 	return (
 		<Table.Cell column={props.column} minWidth={props.minWidth}>
 			<Show when={colorValue()} fallback={<MissingValue />}>

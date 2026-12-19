@@ -9,6 +9,8 @@ interface MediaStatusPreviewProps {
 
 /** Prevents non-ready media from being requested while keeping its state clear. */
 const MediaStatusPreview: Component<MediaStatusPreviewProps> = (props) => {
+	// ----------------------------------------
+	// Render
 	return (
 		<Switch>
 			<Match when={props.status === "processing"}>

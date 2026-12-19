@@ -10,6 +10,8 @@ interface ViewRolePanelProps {
 }
 
 const ViewRoleDrawer: Component<ViewRolePanelProps> = (props) => {
+	// ----------------------------------------
+	// Render
 	return <UpsertRoleDrawer id={props.id} state={props.state} viewOnly={true} />;
 };
 

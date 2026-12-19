@@ -14,21 +14,25 @@ export const nextSortDirection = (
 
 export const SortIndicator: Component<{ direction?: SortDirection }> = (
 	props,
-) => (
-	<Show
-		when={props.direction}
-		fallback={
-			<TbOutlineSelector
+) => {
+	// ----------------------------------------
+	// Render
+	return (
+		<Show
+			when={props.direction}
+			fallback={
+				<TbOutlineSelector
+					aria-hidden="true"
+					class="size-3.5 shrink-0 text-icon"
+				/>
+			}
+		>
+			<TbOutlineArrowUp
 				aria-hidden="true"
-				class="size-3.5 shrink-0 text-icon"
+				class={classNames("size-3.5 shrink-0 text-primary", {
+					"rotate-180": props.direction === "desc",
+				})}
 			/>
-		}
-	>
-		<TbOutlineArrowUp
-			aria-hidden="true"
-			class={classNames("size-3.5 shrink-0 text-primary", {
-				"rotate-180": props.direction === "desc",
-			})}
-		/>
-	</Show>
-);
+		</Show>
+	);
+};

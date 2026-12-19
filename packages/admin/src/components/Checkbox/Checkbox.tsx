@@ -56,6 +56,8 @@ export interface CheckboxProps extends JSX.AriaAttributes {
  * ```
  */
 const Checkbox: Component<CheckboxProps> = (props) => {
+	// ----------------------------------------
+	// Render
 	return (
 		<Field.Root
 			id={props.id}

@@ -1,6 +1,8 @@
 import type { Component } from "solid-js";
 
 const FullPageLoading: Component = () => {
+	// ----------------------------------------
+	// Render
 	return (
 		<div
 			class="pointer-events-none absolute inset-0 z-20 overflow-hidden rounded-t-xl bg-background/40 border-border border"

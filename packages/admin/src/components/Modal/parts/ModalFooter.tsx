@@ -6,6 +6,8 @@ import DialogFooter, {
 export type ModalFooterProps = DialogFooterProps;
 
 /** Sticky messages and actions at the bottom of the modal. */
-export const ModalFooter: Component<ModalFooterProps> = (props) => (
-	<DialogFooter {...props} type="modal" />
-);
+export const ModalFooter: Component<ModalFooterProps> = (props) => {
+	// ----------------------------------------
+	// Render
+	return <DialogFooter {...props} type="modal" />;
+};

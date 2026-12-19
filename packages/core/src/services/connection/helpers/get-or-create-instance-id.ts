@@ -7,7 +7,8 @@ const instanceIdSchema =
 
 /** Returns the stable DCR installation identifier. */
 const getOrCreateConnectionInstanceId = async (context: ServiceContext) => {
-	const option = await new OptionsRepository(context.db).ensureTextValue({
+	const Options = new OptionsRepository(context.db);
+	const option = await Options.ensureTextValue({
 		name: "instance_id",
 		value: crypto.randomUUID(),
 	});

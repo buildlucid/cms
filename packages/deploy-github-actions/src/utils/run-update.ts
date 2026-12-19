@@ -3,6 +3,7 @@ import type { GitHubWorkflowRun } from "../types.js";
 
 const conclusionMessages: Record<string, string> = {
 	failure: "The workflow failed.",
+	// oxlint-disable-next-line lucid/american-english -- GitHub reports this workflow conclusion
 	cancelled: "The workflow run was canceled.",
 	timed_out: "The workflow run timed out on GitHub.",
 	action_required: "The workflow run is waiting for approval on GitHub.",

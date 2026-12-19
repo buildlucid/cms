@@ -16,6 +16,8 @@ import { getMediaFolderRoute } from "@/utils/route-helpers";
 export const MediaFolderCardLoading: Component = () => {
 	// ----------------------------------
 	// Return
+	// ----------------------------------------
+	// Render
 	return (
 		<li class="flex items-center gap-3 rounded-lg border border-line bg-card px-3 py-2.5">
 			<span class="skeleton block size-5 self-start" />

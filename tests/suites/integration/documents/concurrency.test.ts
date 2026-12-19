@@ -61,6 +61,29 @@ const countRevisions = async (admin: Session, id: number) => {
 describe("saving a document from several places at once", () => {
 	requires(`collection:${STORY_KEY}`);
 
+	test("reads one complete version while a save replaces the latest content", async ({
+		lucid,
+	}) => {
+		const admin = await lucid.admin();
+		const id = await createDocument(admin, STORY_KEY, writtenBy("before"));
+		const read = () => readDocument(admin, STORY_KEY, id);
+		const before = await read();
+		const [saved, ...reads] = await Promise.all([
+			save(admin, id, "after"),
+			read(),
+			read(),
+			read(),
+		]);
+		expect(saved.status).toBe(200);
+		const after = await read();
+		expect(after.contentId).not.toBe(before.contentId);
+		for (const result of reads) {
+			expect([before.contentId, after.contentId]).toContain(result.contentId);
+			const writer = result.contentId === before.contentId ? "before" : "after";
+			expect(result).toMatchObject(valuesOf(writtenBy(writer)));
+		}
+	});
+
 	test("accepts one of two saves based on the same content, and refuses the other", async ({
 		lucid,
 	}) => {

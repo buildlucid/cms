@@ -182,6 +182,9 @@ const getSingleWithRefs: ContentDocumentsGetSingleWithRefsService = async <
 	]);
 	if (filterKeysRes.error) return filterKeysRes;
 
+	const bricksSchema = bricksTableSchemaRes.data.filter(
+		(schema) => include.bricks || schema.key.brick === undefined,
+	);
 	const documentRes = await Documents.selectSingleFiltered(
 		{
 			version: versionType,
@@ -195,7 +198,7 @@ const getSingleWithRefs: ContentDocumentsGetSingleWithRefsService = async <
 			config: context.config,
 			relationVersionType: relationVersionTypeRes.data.versionType,
 			pending: requestVersion ? undefined : false,
-			tables: { versions: tableNameRes.data.version },
+			tables: { versions: tableNameRes.data.version, bricks: bricksSchema },
 		},
 		{ tableName: tableNameRes.data.document },
 	);
@@ -223,11 +226,10 @@ const getSingleWithRefs: ContentDocumentsGetSingleWithRefsService = async <
 	if (draftRes?.error) return draftRes;
 
 	const bricksRes = await getDocumentBricks(context, {
-		versionId: documentRes.data.version_id,
-		collectionKey: collectionRes.data.key,
+		document: documentRes.data,
+		bricksSchema,
 		versionType: relationVersionTypeRes.data.versionType,
 		resolveVersionType: relationVersionTypeRes.data.resolveVersionType,
-		includeBricks: include.bricks,
 		refResources: include.refs,
 		content: true,
 		allowedDocumentCollectionKeys: data.allowedCollectionKeys,

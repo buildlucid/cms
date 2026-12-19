@@ -23,6 +23,7 @@
 
 - Routes can now set their own `Referrer-Policy`, which the configured default no longer replaces. ([6e4b11e](https://github.com/buildlucid/cms/commit/6e4b11e8c05ed76adaae4e19acf21cd4e069b570))
 - A transaction whose savepoint fails to roll back can no longer run queries or commit. ([ba93541](https://github.com/buildlucid/cms/commit/ba93541330210f64fde5c4aa6ceff6544e49d9b0))
+- Reading a document while someone saves it now returns the fields and bricks from the same version. This fixes intermittent missing version errors during saves. ([1cb4324](https://github.com/buildlucid/cms/commit/1cb43249d87d26c1e3492f634a81112ad6d4aed7))
 
 ## v0.20.0-alpha.0
 

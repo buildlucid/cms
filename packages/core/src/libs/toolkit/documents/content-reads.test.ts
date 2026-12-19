@@ -21,6 +21,7 @@ import field from "../../collection/definitions/fields/field.js";
 import planCollectionMigrations from "../../collection/plan-collection-migrations.js";
 import { getTableNames } from "../../collection/schema/runtime/runtime-schema-selectors.js";
 import { createTranslationStore } from "../../i18n/index.js";
+import { DocumentsRepository } from "../../repositories/index.js";
 import createToolkit from "../create-toolkit.js";
 import defineToolkit from "../define-toolkit.js";
 import type { CoreToolkit, ToolkitContext } from "../types.js";
@@ -726,6 +727,61 @@ describe("content document reads", () => {
 			title: "French card",
 		});
 		expect(res.data.fields.summary).toMatchObject(doc("English summary"));
+	});
+
+	test("keeps the selected fields and bricks together when a save replaces the version", async () => {
+		const actor = { type: "system" } as const;
+		const content = (text: string) => ({
+			fields: { title: { en: text } },
+			bricks: {
+				builder: [{ key: "hero", fields: { heading: { en: text } } }],
+			},
+		});
+		const created = await toolkit.documents.createSingle({
+			collectionKey: "pages",
+			actor,
+			data: content("Before"),
+		});
+		assert(created.data, JSON.stringify(created.error));
+		const id = created.data.id;
+		const read = () =>
+			toolkit.documents.getSingle({
+				collectionKey: "pages",
+				version: "latest",
+				locale: "en",
+				filter: { id },
+				include: ["bricks"],
+			});
+
+		const select = DocumentsRepository.prototype.selectSingleFiltered;
+		using lookup = vi
+			.spyOn(DocumentsRepository.prototype, "selectSingleFiltered")
+			.mockImplementationOnce(async function (
+				this: DocumentsRepository,
+				...args
+			) {
+				const result = await select.call(this, ...args);
+				const saved = await toolkit.documents.updateSingle({
+					collectionKey: "pages",
+					id,
+					actor,
+					data: content("After"),
+				});
+				assert(saved.data, JSON.stringify(saved.error));
+				return result;
+			});
+
+		const first = await read();
+		assert(first.data, JSON.stringify(first.error));
+		expect(lookup).toHaveBeenCalledTimes(1);
+		expect(first.data).toMatchObject({
+			fields: { title: "Before" },
+			bricks: [{ fields: { heading: "Before" } }],
+		});
+		expect((await read()).data).toMatchObject({
+			fields: { title: "After" },
+			bricks: [{ fields: { heading: "After" } }],
+		});
 	});
 
 	test("never returns binned documents, whatever the filters ask for", async () => {

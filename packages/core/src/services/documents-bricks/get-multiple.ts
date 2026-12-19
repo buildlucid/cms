@@ -1,18 +1,15 @@
 import collections from "../../libs/collection/collections.js";
 import type { FieldAccessActor } from "../../libs/collection/field-access/types.js";
-import {
-	getBricksTableSchema,
-	getTableNames,
-} from "../../libs/collection/schema/runtime/runtime-schema-selectors.js";
+import type { CollectionSchemaTable } from "../../libs/collection/schema/types.js";
 import type {
 	DocumentVersionType,
+	LucidBrickTableName,
 	LucidPreviewDraftContent,
 } from "../../libs/db/tables/index.js";
 import { documentBricksFormatter } from "../../libs/formatters/index.js";
-import { copy } from "../../libs/i18n/index.js";
 import type { DocumentRefVersionTypeResolver } from "../../libs/refs/documents/types.js";
 import type { RefResourceSelection, RefTarget } from "../../libs/refs/types.js";
-import { DocumentBricksRepository } from "../../libs/repositories/index.js";
+import type { DocumentQueryResponse } from "../../libs/repositories/documents.js";
 import type {
 	InternalDocumentBrick,
 	InternalDocumentField,
@@ -23,19 +20,15 @@ import type { ServiceFn } from "../../utils/services/types.js";
 import resolveDocumentRefs from "../documents/helpers/resolve-document-refs.js";
 import buildDraftTables from "./helpers/build-draft-tables.js";
 
-/**
- * Returns all of the bricks and collection fields
- */
+/** Format the fields and bricks selected with the document, applying a matching preview draft first. */
 const getMultiple: ServiceFn<
 	[
 		{
-			versionId: number;
-			collectionKey: string;
+			document: DocumentQueryResponse;
+			bricksSchema: CollectionSchemaTable<LucidBrickTableName>[];
 			/** The version type to use for any custom field relation refs  */
 			versionType: Exclude<DocumentVersionType, "revision">;
 			resolveVersionType?: DocumentRefVersionTypeResolver;
-			/** When disabled, only collection-level field tables are fetched. */
-			includeBricks?: boolean;
 			/** Response ref resources to expose. Defaults to all resources. */
 			refResources?: RefResourceSelection;
 			/** Content API responses flatten nested relation ref fields and leave out user emails; internal responses keep both. */
@@ -56,74 +49,37 @@ const getMultiple: ServiceFn<
 		refs: Refs | null;
 	}
 > = async (context, data) => {
-	const DocumentBricks = new DocumentBricksRepository(context.db);
+	const { document, bricksSchema } = data;
 
 	const [collectionRes, collectionsRes] = await Promise.all([
-		collections.getSingle(context, { key: data.collectionKey }),
+		collections.getSingle(context, { key: document.collection_key }),
 		collections.getAll(context, {}),
 	]);
 	if (collectionRes.error) return collectionRes;
 	if (collectionsRes.error) return collectionsRes;
 
-	const bricksTableSchemaRes = await getBricksTableSchema(
-		context,
-		data.collectionKey,
-	);
-	if (bricksTableSchemaRes.error) return bricksTableSchemaRes;
-
-	const tableNameRes = await getTableNames(context, data.collectionKey);
-	if (tableNameRes.error) return tableNameRes;
-
-	const includeBricks = data.includeBricks ?? true;
 	const refResources =
 		data.refResources === undefined ? "all" : data.refResources;
-	const selectedBricksTableSchema = bricksTableSchemaRes.data.filter(
-		(schema) => {
-			if (includeBricks) return true;
-			return schema.key.brick === undefined;
-		},
-	);
-
-	const bricksQueryRes = await DocumentBricks.selectMultipleByVersionId(
-		{
-			versionId: data.versionId,
-			bricksSchema: data.draft ? [] : selectedBricksTableSchema,
-		},
-		{
-			tableName: tableNameRes.data.version,
-		},
-	);
-	if (bricksQueryRes.error) return bricksQueryRes;
-
-	if (bricksQueryRes.data === undefined) {
-		return {
-			error: {
-				status: 404,
-				message: copy("server:core.documents.version.not.found.message"),
-			},
-			data: undefined,
-		};
-	}
-
-	const bricksQuery = data.draft
-		? {
-				...bricksQueryRes.data,
-				...buildDraftTables({
-					collection: collectionRes.data,
-					documentId: bricksQueryRes.data.document_id,
-					versionId: data.versionId,
-					draft: data.draft,
-					bricksSchema: selectedBricksTableSchema,
-					config: context.config,
-				}),
-			}
-		: bricksQueryRes.data;
+	const bricksQuery =
+		data.draft && document.version_id
+			? {
+					...document,
+					...buildDraftTables({
+						collection: collectionRes.data,
+						documentId: document.id,
+						versionId: document.version_id,
+						draft: data.draft,
+						bricksSchema,
+						config: context.config,
+					}),
+				}
+			: document;
 
 	const baseUrl = getBaseUrl(context);
 	const refsRes = await resolveDocumentRefs(context, {
 		collection: collectionRes.data,
 		collections: collectionsRes.data,
-		brickSchema: selectedBricksTableSchema,
+		brickSchema: bricksSchema,
 		responses: [bricksQuery],
 		versionType: data.versionType,
 		resolveVersionType: data.resolveVersionType,
@@ -139,20 +95,18 @@ const getMultiple: ServiceFn<
 	return {
 		error: undefined,
 		data: {
-			bricks: includeBricks
-				? documentBricksFormatter.formatMultiple({
-						bricksQuery,
-						bricksSchema: selectedBricksTableSchema,
-						refs: refsRes.data.hydratedRefs,
-						collection: collectionRes.data,
-						config: context.config,
-						host: baseUrl,
-						sourceHashes: data.content !== true,
-					})
-				: [],
+			bricks: documentBricksFormatter.formatMultiple({
+				bricksQuery,
+				bricksSchema,
+				refs: refsRes.data.hydratedRefs,
+				collection: collectionRes.data,
+				config: context.config,
+				host: baseUrl,
+				sourceHashes: data.content !== true,
+			}),
 			fields: documentBricksFormatter.formatDocumentFields({
 				bricksQuery,
-				bricksSchema: selectedBricksTableSchema,
+				bricksSchema,
 				refs: refsRes.data.hydratedRefs,
 				collection: collectionRes.data,
 				config: context.config,

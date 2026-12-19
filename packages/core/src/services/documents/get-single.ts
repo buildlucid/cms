@@ -1,7 +1,10 @@
 import constants from "../../constants/constants.js";
 import type { InternalCollectionDocument, Refs } from "../../exports/types.js";
 import collections from "../../libs/collection/collections.js";
-import { getTableNames } from "../../libs/collection/schema/runtime/runtime-schema-selectors.js";
+import {
+	getBricksTableSchema,
+	getTableNames,
+} from "../../libs/collection/schema/runtime/runtime-schema-selectors.js";
 import type { DocumentVersionType } from "../../libs/db/tables/index.js";
 import { documentsFormatter } from "../../libs/formatters/index.js";
 import executeHooks from "../../libs/hooks/execute-hooks.js";
@@ -60,12 +63,28 @@ const getSingle: ServiceFn<
 
 	const tableNamesRes = await getTableNames(context, data.collectionKey);
 	if (tableNamesRes.error) return tableNamesRes;
+	const bricksTableSchemaRes = await getBricksTableSchema(
+		context,
+		data.collectionKey,
+	);
+	if (bricksTableSchemaRes.error) return bricksTableSchemaRes;
 
+	const include = resolveDocumentIncludes(data.query.include);
+	const readContent =
+		include.bricks ||
+		include.refs !== null ||
+		collectionRes.data.getData.routing !== null;
+	const bricksSchema = readContent
+		? bricksTableSchemaRes.data.filter(
+				(schema) => include.bricks || schema.key.brick === undefined,
+			)
+		: [];
 	const documentRes = await Document.selectSingleById(
 		{
 			id: data.id,
 			tables: {
 				versions: tableNamesRes.data.version,
+				bricks: bricksSchema,
 			},
 			version: data.version,
 			versionId: data.versionId,
@@ -129,17 +148,14 @@ const getSingle: ServiceFn<
 	if (relationVersionTypeRes.error) return relationVersionTypeRes;
 
 	let document: InternalCollectionDocument;
-	const include = resolveDocumentIncludes(data.query.include);
-	const fetchRouteFields = collectionRes.data.getData.routing !== null;
 	let refs: Refs | undefined;
 
-	if (include.bricks || include.refs !== null || fetchRouteFields) {
+	if (readContent) {
 		const bricksRes = await getDocumentBricks(context, {
-			versionId: versionId,
-			collectionKey: documentRes.data.collection_key,
+			document: documentRes.data,
+			bricksSchema,
 			versionType: relationVersionTypeRes.data.versionType,
 			resolveVersionType: relationVersionTypeRes.data.resolveVersionType,
-			includeBricks: include.bricks,
 			refResources: include.refs,
 			refTargets: collectDocumentRefTargets({
 				documents: [documentRes.data],

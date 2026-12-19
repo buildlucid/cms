@@ -192,11 +192,16 @@ export default class DocumentsRepository extends DynamicRepository<LucidDocument
 				versionId?: number;
 				tables: {
 					versions: LucidVersionTableName;
+					bricks?: CollectionSchemaTable<LucidBrickTableName>[];
 				};
 			}
 		>,
 		dynamicConfig: DynamicConfig<LucidDocumentTableName>,
 	) {
+		const content = this.selectVersionContent(
+			props.tables.versions,
+			props.tables.bricks,
+		);
 		const query = this.db
 			.selectFrom(dynamicConfig.tableName)
 			.select([
@@ -278,7 +283,8 @@ export default class DocumentsRepository extends DynamicRepository<LucidDocument
 						`${props.tables.versions}.created_by_run_id as version_created_by_run_id`,
 						`${props.tables.versions}.updated_at as version_updated_at`,
 						`${props.tables.versions}.updated_by as version_updated_by`,
-					]),
+					])
+					.select(content),
 			)
 			.$if(props.versionId !== undefined, (qb) =>
 				qb
@@ -306,7 +312,8 @@ export default class DocumentsRepository extends DynamicRepository<LucidDocument
 						`${props.tables.versions}.created_by_run_id as version_created_by_run_id`,
 						`${props.tables.versions}.updated_at as version_updated_at`,
 						`${props.tables.versions}.updated_by as version_updated_by`,
-					]),
+					])
+					.select(content),
 			)
 			.where(`${dynamicConfig.tableName}.id`, "=", props.id);
 
@@ -786,6 +793,7 @@ export default class DocumentsRepository extends DynamicRepository<LucidDocument
 			filterOr?: DocumentFilterGroup[];
 			tables: {
 				versions: LucidVersionTableName;
+				bricks: CollectionSchemaTable<LucidBrickTableName>[];
 			};
 		},
 		dynamicConfig: DynamicConfig<LucidDocumentTableName>,
@@ -855,6 +863,9 @@ export default class DocumentsRepository extends DynamicRepository<LucidDocument
 							)
 							.as("versions"),
 				])
+				.select(
+					this.selectVersionContent(props.tables.versions, props.tables.bricks),
+				)
 				// @ts-expect-error -- Kysely can't type dynamic columns
 				.select([
 					`${props.tables.versions}.id as version_id`,
@@ -1653,6 +1664,22 @@ export default class DocumentsRepository extends DynamicRepository<LucidDocument
 			);
 			return eb.and(filterConditions);
 		});
+	}
+	private selectVersionContent(
+		versions: LucidVersionTableName,
+		tables: CollectionSchemaTable<LucidBrickTableName>[] = [],
+	) {
+		const { table, ref } = this.db.dynamic;
+		return tables.map(({ name, columns }) =>
+			this.database.fn
+				.jsonArrayFrom(
+					this.db
+						.selectFrom(table(name).as("b"))
+						.whereRef(ref("b.document_version_id"), "=", ref(`${versions}.id`))
+						.select(columns.map((column) => ref(`b.${column.name}`))),
+				)
+				.as(name),
+		);
 	}
 	private openRequestIds(userId?: number) {
 		const query = this.db

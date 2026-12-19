@@ -1,4 +1,7 @@
-import { getTableNames } from "../../libs/collection/schema/runtime/runtime-schema-selectors.js";
+import {
+	getBricksTableSchema,
+	getTableNames,
+} from "../../libs/collection/schema/runtime/runtime-schema-selectors.js";
 import formatter from "../../libs/formatters/index.js";
 import type { DocumentUpsertHookOrigin } from "../../libs/hooks/types.js";
 import { copy } from "../../libs/i18n/index.js";
@@ -58,6 +61,11 @@ const duplicateSingle: ServiceFn<
 
 	const tableNamesRes = await getTableNames(context, data.collectionKey);
 	if (tableNamesRes.error) return tableNamesRes;
+	const bricksTableSchemaRes = await getBricksTableSchema(
+		context,
+		data.collectionKey,
+	);
+	if (bricksTableSchemaRes.error) return bricksTableSchemaRes;
 
 	const Documents = new DocumentsRepository(context.db);
 	const sourceDocumentRes = await Documents.selectSingleById(
@@ -66,6 +74,7 @@ const duplicateSingle: ServiceFn<
 			version: "latest",
 			tables: {
 				versions: tableNamesRes.data.version,
+				bricks: bricksTableSchemaRes.data,
 			},
 			validation: {
 				enabled: true,
@@ -104,8 +113,8 @@ const duplicateSingle: ServiceFn<
 	}
 
 	const sourceContentRes = await getDocumentBricks(context, {
-		versionId: sourceVersionId,
-		collectionKey: data.collectionKey,
+		document: sourceDocumentRes.data,
+		bricksSchema: bricksTableSchemaRes.data,
 		versionType: "latest",
 		refResources: null,
 	});

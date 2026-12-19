@@ -62,8 +62,6 @@ const readRuns = (context: Context, routineId: string) =>
 			const stored: unknown = requests.find(
 				(request) => request.run_id === run.id,
 			)?.parts;
-			// oxlint-disable-next-line lucid/comments -- SQLite returns JSON columns as text
-			// SQLite hands JSON columns back as text
 			const parts = (
 				typeof stored === "string" ? JSON.parse(stored) : stored
 			) as Array<{ type: string; trigger?: AgentRoutineTrigger }> | undefined;

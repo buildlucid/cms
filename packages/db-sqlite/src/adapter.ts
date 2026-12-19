@@ -100,7 +100,7 @@ export class SqliteAdapter extends DatabaseAdapter {
 				destroy: () => client.destroy(),
 			};
 		} catch (error) {
-			// oxlint-disable-next-line lucid/comments -- Kysely skips driver cleanup when onCreateConnection throws
+			// oxlint-disable-next-line lucid/comments -- the database must be closed manually on failure
 			// Kysely skips driver cleanup if onCreateConnection throws.
 			config.database.close();
 			throw error;

@@ -7,11 +7,8 @@ import type { PublicFetch } from "@lucidcms/core/types";
 
 const nullBodyStatuses = new Set([204, 205, 304]);
 
-// oxlint-disable-next-line lucid/comments -- checked addresses are reused to prevent DNS rebinding
-/**
- * Rejects non-public DNS results and connects using the checked addresses to prevent DNS
- * rebinding.
- */
+// oxlint-disable-next-line lucid/comments -- security: checked addresses prevent DNS rebinding
+// Connect using the checked addresses so the hostname can't re-resolve to a private one (DNS rebinding).
 const publicLookup: LookupFunction = (hostname, options, callback) => {
 	lookup(hostname, { ...options, all: true }, (error, addresses) => {
 		if (error) {

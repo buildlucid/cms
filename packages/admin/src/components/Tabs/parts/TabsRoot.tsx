@@ -122,8 +122,8 @@ export const TabsRoot = <TValue extends string>(
 
 	// ----------------------------------------
 	// Functions
-	// oxlint-disable-next-line lucid/comments -- scrollLeft is negative in right-to-left layouts
-	// scrollLeft runs negative right to left, so the distance scrolled is its size
+	// oxlint-disable-next-line lucid/comments -- browsers report negative scrollLeft in RTL
+	// scrollLeft runs negative right to left, so the distance scrolled is its size.
 	const updateScrollEdges = () => {
 		const scrolled = Math.abs(scrollerRef.scrollLeft);
 		setCanScrollStart(scrolled > 1);
@@ -141,8 +141,6 @@ export const TabsRoot = <TValue extends string>(
 		const after = itemRect.right - (scrollerRect.right - SCROLL_FADE_WIDTH);
 		const left = before < 0 ? before : Math.max(after, 0);
 
-		// oxlint-disable-next-line lucid/comments -- absolute scrollTo replaces an in-progress scroll
-		// An absolute target replaces an in-progress scroll, even with zero offset.
 		scrollerRef.scrollTo({
 			left: scrollerRef.scrollLeft + left,
 			behavior: instant ? "instant" : undefined,

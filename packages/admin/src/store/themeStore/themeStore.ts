@@ -68,8 +68,8 @@ export const createThemeController = (options: ThemeControllerOptions = {}) => {
 		resolveTheme(getThemePreference(), mediaQuery?.matches ?? false),
 	);
 
-	// oxlint-disable-next-line lucid/comments -- signal reads return the old value until the next flush
-	// takes the preference, as reading the signal straight after a write returns the old one until the next flush
+	// oxlint-disable-next-line lucid/comments -- signal reads lag writes until the next flush
+	// Takes the preference, as reading the signal right after a write returns the old value until the next flush.
 	const syncTheme = (preference: ThemePreference) => {
 		const resolved = resolveTheme(preference, mediaQuery?.matches ?? false);
 		applyTheme(themeDocument, resolved);

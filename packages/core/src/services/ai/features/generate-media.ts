@@ -146,7 +146,7 @@ const generateMedia: ServiceFn<
 	});
 	if (bytes.error) return bytes;
 
-	// oxlint-disable-next-line lucid/comments -- file must be written before the upload transaction opens
+	// oxlint-disable-next-line lucid/comments -- the file must be written before the transaction opens
 	// Write the file before opening the upload transaction.
 	const saved = await uploadSingle(context, {
 		...props.media,

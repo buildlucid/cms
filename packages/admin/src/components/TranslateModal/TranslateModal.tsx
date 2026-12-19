@@ -65,8 +65,8 @@ const sumStatus = (statuses: TranslationStatus[][]) => {
 	for (const status of statuses.flat()) {
 		const total = totals.get(status.locale);
 		if (!total) {
-			// oxlint-disable-next-line lucid/comments -- structuredClone can't copy store proxies
-			// query data is a store proxy, which structuredClone can't copy
+			// oxlint-disable-next-line lucid/comments -- structuredClone throws on store proxies
+			// Query data is a store proxy, which structuredClone can't copy.
 			totals.set(status.locale, { ...status, words: { ...status.words } });
 			continue;
 		}

@@ -48,8 +48,8 @@ export const hardDeleteSingleMediaJob = defineJob({
 	key: "core:delete-media",
 	version: 1,
 	input,
-	// oxlint-disable-next-line lucid/comments -- lock held until delete commits so restores wait or are seen
-	// holds the row's lock until the delete commits, so a restore waits for it or is seen by it
+	// oxlint-disable-next-line lucid/comments -- the transaction flag provides restore ordering
+	// Holds the row lock until the delete commits, so a restore waits for it or sees it.
 	transaction: true,
 	handler: async (args) => {
 		const result = await hardDeleteSingleMedia(args);

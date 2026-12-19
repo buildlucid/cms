@@ -27,8 +27,8 @@ const simulation = <Model>(
 		const sequences = fc.record({
 			steps: fc.array(fc.oneof(...definition.actions), {
 				maxLength: definition.maxActions ?? DEFAULT_MAX_ACTIONS,
-				// oxlint-disable-next-line lucid/comments -- fast-check default size caps arrays at 10 items
-				// fast-check's default size stops arrays at 10 items, whatever the maximum
+				// oxlint-disable-next-line lucid/comments -- the default size silently caps generated sequences
+				// fast-check's default size stops arrays at 10 items, whatever the maximum.
 				size: "max",
 			}),
 			faultSeed: fc.integer({ min: 0 }),

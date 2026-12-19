@@ -93,8 +93,8 @@ const updateSingle: ServiceFn<
 	});
 	if (folderAccessRes.error) return folderAccessRes;
 
-	// oxlint-disable-next-line lucid/comments -- lock makes replacement wait for other changes such as delete
-	// a replacement writes files before it saves, so it waits for any other change, such as a delete
+	// oxlint-disable-next-line lucid/comments -- prevents a replace racing a delete
+	// A replacement writes files before it saves, so lock to make it wait for any other change, such as a delete.
 	const lockRes = await Media.lockForUpdate({ id: data.id });
 	if (lockRes.error) return lockRes;
 
@@ -422,8 +422,8 @@ const updateSingle: ServiceFn<
 		status_checked_at: updateObjectRes ? null : undefined,
 	};
 
-	// oxlint-disable-next-line lucid/comments -- saving a new key carries variants over, so clear them first
-	// variants are cleared under the current key first, as saving a new key carries them over to it
+	// oxlint-disable-next-line lucid/comments -- a new key would inherit stale variants
+	// Clear variants under the current key first, as saving a new key carries them over to it.
 	if (shouldClearProcessed) {
 		const clearProcessedRes = await clearProcessedImage(context, {
 			id: mediaRes.data.id,

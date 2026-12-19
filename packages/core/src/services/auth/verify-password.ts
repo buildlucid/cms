@@ -92,8 +92,8 @@ const verifyPassword: ServiceFn<
 	}
 
 	if (!data.stored) {
-		// oxlint-disable-next-line lucid/comments -- timing: hash anyway so accounts without a password answer as slowly
-		// hash anyway, so accounts without a password take as long to answer
+		// oxlint-disable-next-line lucid/comments -- security: constant-time login response
+		// Hash anyway so accounts without a password take as long to answer, preventing user enumeration.
 		await hashSecret(data.password, "lucid-login");
 		return { error: undefined, data: false };
 	}

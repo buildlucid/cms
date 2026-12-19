@@ -4,8 +4,8 @@ import { MAX_COMPOUND_SELECTS } from "../constants.js";
 /** Group UNION ALL branches under SELECT * FROM (...) so ordering and pagination stay on the outer query. */
 const groupUnions = (query: SelectQueryNode): SelectQueryNode => {
 	const operations = query.setOperations;
-	// oxlint-disable-next-line lucid/comments -- the first SELECT uses one of five compound query slots
-	// The first SELECT already takes one of the five slots in a compound query.
+	// oxlint-disable-next-line lucid/comments -- explains the off-by-one slot limit
+	// The first SELECT already takes one of the five compound query slots.
 	if (!operations || operations.length < MAX_COMPOUND_SELECTS) return query;
 	if (operations.some((op) => op.operator !== "union" || !op.all)) {
 		return query;

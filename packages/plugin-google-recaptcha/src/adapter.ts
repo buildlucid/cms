@@ -61,8 +61,8 @@ const recaptchaCaptchaAdapter = (
 					signal: AbortSignal.timeout(VERIFY_TIMEOUT),
 				},
 			);
-			// oxlint-disable-next-line lucid/comments -- over-quota 429 must fail closed
-			// over quota returns 429, so tokens fail closed
+			// oxlint-disable-next-line lucid/comments -- security: an over-quota 429 must fail closed
+			// Over quota returns 429, so tokens fail closed.
 			if (!response.ok) {
 				throw new LucidError({
 					message: `reCAPTCHA createAssessment responded with ${response.status}.`,

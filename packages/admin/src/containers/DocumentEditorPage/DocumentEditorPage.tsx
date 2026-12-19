@@ -347,10 +347,8 @@ const DocumentEditorPage: Component<{
 			s.collectionLocalized = collection.localized !== false;
 		});
 
-		// oxlint-disable-next-line lucid/comments -- stale relation refetch would overwrite local edits
-		// preserve local unsaved edits during same-view background query updates
-		// A relation refetch can return stale content that would overwrite local edits.
-		// Prompt before replacing local edits with newer saved content.
+		// oxlint-disable-next-line lucid/comments -- stale refetches would overwrite local edits
+		// A relation refetch can return stale content, so keep unsaved edits and prompt before replacing them.
 		if (shouldMerge && hasUnsavedChanges) {
 			const saved = document?.contentId ?? null;
 			brickStore.set((s) => {
@@ -383,10 +381,8 @@ const DocumentEditorPage: Component<{
 		if (snapshotTimeout !== undefined) clearTimeout(snapshotTimeout);
 		snapshotTimeout = undefined;
 
-		// oxlint-disable-next-line lucid/comments -- skipped refetches must not mark local edits as saved
-		// Only advance the dirty-state baseline after the store was actually
-		// rehydrated from server data. Same-view refetches that are skipped to
-		// protect unsaved edits must not mark the current local state as saved.
+		// oxlint-disable-next-line lucid/comments -- skipped refetches would hide unsaved edits
+		// Only advance the saved baseline after a real rehydrate; skipped refetches must not mark edits as saved.
 		if (didHydrateStore) {
 			snapshotTimeout = setTimeout(() => {
 				brickStore.get.captureInitialSnapshot();

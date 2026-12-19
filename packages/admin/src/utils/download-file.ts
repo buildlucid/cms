@@ -5,8 +5,8 @@ const downloadFile = (file: Blob, fileName: string) => {
 	link.href = url;
 	link.download = fileName;
 	link.click();
-	// oxlint-disable-next-line lucid/comments -- some browsers cancel the download if the URL goes early
-	// some browsers cancel the download if the URL goes before it starts
+	// oxlint-disable-next-line lucid/comments -- early revoke cancels downloads in some browsers
+	// Revoke on a later tick; some browsers cancel the download if the URL is revoked before it starts.
 	window.setTimeout(() => URL.revokeObjectURL(url));
 };
 

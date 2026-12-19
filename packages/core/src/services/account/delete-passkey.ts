@@ -33,8 +33,8 @@ const deletePasskey: ServiceFn<
 		.filter((provider) => provider.enabled)
 		.map((provider) => provider.key);
 
-	// oxlint-disable-next-line lucid/comments -- lock prevents two concurrent removals leaving no sign-in method
-	// two removals at once can't both pass the checks below and leave nothing
+	// oxlint-disable-next-line lucid/comments -- a race could remove every sign-in method
+	// Lock first so two concurrent removals can't both pass the checks below and leave no sign-in method.
 	const lockRes = await Users.lockForUpdate({ id: data.userId });
 	if (lockRes.error) return lockRes;
 

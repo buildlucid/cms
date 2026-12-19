@@ -28,7 +28,7 @@ export class PostgresAdapter extends DatabaseAdapter {
 		| undefined;
 
 	readonly limits: DatabaseLimits = {
-		// oxlint-disable-next-line lucid/comments -- postgres.js rejects statements with 65,534 or more parameters
+		// oxlint-disable-next-line lucid/comments -- driver limit sits just below the parameter cap
 		// postgres.js rejects statements with 65,534 or more bound values.
 		maxQueryParameters: 65_533,
 		maxIdentifierBytes: 63,
@@ -137,8 +137,8 @@ export class PostgresAdapter extends DatabaseAdapter {
 				return { active: connections - idle, idle, waiting };
 			},
 			destroy: async () => {
-				// oxlint-disable-next-line lucid/comments -- Kysely skips unused drivers, so the pool must end first
-				// Kysely skips unused drivers. End the pool first to bound the wait for outstanding leases.
+				// oxlint-disable-next-line lucid/comments -- Kysely skips unused drivers, so the pool ends first
+				// Kysely skips destroy on unused drivers. End the pool first to bound the wait for outstanding leases.
 				await pool.end({ timeout: 5 });
 				await client.destroy();
 			},

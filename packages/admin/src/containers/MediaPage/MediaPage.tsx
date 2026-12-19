@@ -113,8 +113,8 @@ const MediaPage: Component = () => {
 	});
 	const folderIdFilter = createMemo(() => {
 		if (showingDeleted() || ownership() !== "library") return undefined;
-		// oxlint-disable-next-line lucid/comments -- empty string filters IS NULL on this column
-		// empty string does a IS NULL filter on this column
+		// oxlint-disable-next-line lucid/comments -- empty string is a meaningful API filter value
+		// An empty string filters IS NULL on this column.
 		const id = params.folderId;
 		if (!id) return "";
 
@@ -213,8 +213,6 @@ const MediaPage: Component = () => {
 
 	// ----------------------------------------
 	// Memos
-	// oxlint-disable-next-line lucid/comments -- breadcrumb order depends on the database
-	// Breadcrumb order depends on the database, and navigation can keep the previous result on screen.
 	const currentFolder = createMemo(() => {
 		const id = folderIdFilter();
 		return folders.data?.data.breadcrumbs.find((folder) => folder.id === id);

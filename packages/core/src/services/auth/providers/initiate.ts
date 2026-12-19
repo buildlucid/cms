@@ -145,8 +145,6 @@ const initiate: ServiceFn<
 			code_verifier: codeVerifier,
 			nonce,
 			invitation_token_id: invitationTokenId,
-			// oxlint-disable-next-line lucid/comments -- security: encrypted so a database read can't reuse the token
-			// encrypted so a database read can't use it, but kept to send failed logins back to the invitation
 			invitation_token:
 				data.actionType === constants.authState.actionTypes.invitation &&
 				data.invitationToken

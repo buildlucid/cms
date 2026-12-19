@@ -15,7 +15,7 @@ export const requestConnectionJson = async <T>(
 			...init,
 			cache: "no-store",
 			// oxlint-disable-next-line lucid/comments -- Workers don't support redirect error mode
-			// a redirect answers as not ok, so it fails like any error. Workers don't support "error"
+			// A redirect answers as not ok, so it fails like any error. Workers don't support "error".
 			redirect: "manual",
 			signal:
 				init.signal ??

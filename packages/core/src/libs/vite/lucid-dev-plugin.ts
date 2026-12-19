@@ -44,8 +44,8 @@ const lucidDevPlugin = (
 		name: "lucid:dev",
 		apply: "serve",
 		closeServer({ reason }) {
-			// oxlint-disable-next-line lucid/comments -- failed setups never listen or emit close
-			// A failed setup never listens or emits HTTP close. A restart closes the previous server first.
+			// oxlint-disable-next-line lucid/comments -- close never fires for failed setups
+			// A failed setup never listens or emits HTTP close, so cancel here; a restart closes the previous server first.
 			if (reason === "close") cancelBeforeListen?.();
 		},
 		configureServer(server) {
@@ -59,7 +59,7 @@ const lucidDevPlugin = (
 				return;
 			}
 
-			// oxlint-disable-next-line lucid/comments -- Vite configures the replacement before closing the old server
+			// oxlint-disable-next-line lucid/comments -- Vite configures the new server before closing the old
 			// Keep cancellation per server because Vite configures the replacement before closing its predecessor.
 			const startup = new AbortController();
 			const { promise: ready, resolve } = Promise.withResolvers<boolean>();

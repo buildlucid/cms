@@ -48,8 +48,8 @@ const ExportSubmissions: SlotComponent<
 			link.href = url;
 			link.download = data.fileName;
 			link.click();
-			// oxlint-disable-next-line lucid/comments -- some browsers cancel the download if the URL is revoked early
-			// some browsers cancel the download if the URL goes before it starts
+			// oxlint-disable-next-line lucid/comments -- early revoke cancels downloads in some browsers
+			// Some browsers cancel the download if the URL is revoked before it starts.
 			window.setTimeout(() => URL.revokeObjectURL(url));
 		},
 	}));

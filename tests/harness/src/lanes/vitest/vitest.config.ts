@@ -22,9 +22,8 @@ export default defineConfig({
 				: 30_000,
 		hookTimeout: 60_000,
 		passWithNoTests: true,
-		// oxlint-disable-next-line lucid/comments -- Vitest wipes a shared module cache on lockfile change
-		// lanes start side by side, and Vitest wipes a shared cache when the lockfile changes while
-		// others write to it, so each lane keeps its own. It lasts between runs, keeping them fast.
+		// oxlint-disable-next-line lucid/comments -- a shared cache is wiped while other lanes write
+		// Lanes run side by side and Vitest wipes a shared cache on lockfile change, so each lane keeps its own.
 		fsModuleCachePath: path.join(
 			paths.output,
 			"cache",
@@ -33,9 +32,8 @@ export default defineConfig({
 		maxWorkers: context.workers,
 		server: {
 			deps: {
-				// oxlint-disable-next-line lucid/comments -- Vitest and Node must load the same core instance
-				// Lucid's packages are linked from this repository, so Vitest would transform its own copy
-				// of them. A setup's config loads them through Node, and both must be the same instance.
+				// oxlint-disable-next-line lucid/comments -- Vitest and Node must load the same core
+				// Packages are linked from this repo, so Vitest would transform its own copy; Node must share one core instance.
 				external: [/\/packages\/[^/]+\/dist\//],
 			},
 		},

@@ -21,8 +21,8 @@ const runRemoteTask = async (
 	input: unknown,
 ): Promise<unknown> => {
 	const response = await service.fetch(
-		// oxlint-disable-next-line lucid/comments -- service bindings ignore the request origin
-		// service bindings ignore the origin, so any placeholder works
+		// oxlint-disable-next-line lucid/comments -- the placeholder URL is deliberate
+		// Service bindings ignore the origin, so any placeholder works.
 		new Request(new URL(`${constants.tasks.path}${name}`, "https://lucid"), {
 			method: "POST",
 			headers: {

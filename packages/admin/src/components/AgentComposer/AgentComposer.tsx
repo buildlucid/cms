@@ -253,9 +253,8 @@ const AgentComposer: Component<AgentComposerProps> = (props) => {
 
 	// ----------------------------------------
 	// Effects
-	// oxlint-disable-next-line lucid/comments -- TipTap reads props at build, so tracking would rebuild it
-	// created once on mount, which never re-runs; TipTap reads props such as the
-	// placeholder while building, so a tracking scope would rebuild it on every change
+	// oxlint-disable-next-line lucid/comments -- tracking would rebuild the editor on each change
+	// Built once on mount. TipTap reads props while building, so a tracking scope would rebuild it on every change.
 	onSettled(() => {
 		const instance = new Editor({
 			element: container,

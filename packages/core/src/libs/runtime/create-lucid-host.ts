@@ -402,7 +402,7 @@ const createLucidHost = async (
 							app = undefined;
 							throw error;
 						});
-						// oxlint-disable-next-line lucid/comments -- setup must finish even if the first client disconnects
+						// oxlint-disable-next-line lucid/comments -- setup must finish after the first client disconnects
 						// Shared setup must finish even if the first client disconnects. The request reports failures.
 						platformContext?.waitUntil(Promise.allSettled([app]));
 					}

@@ -114,8 +114,8 @@ const submitForm: ServiceFn<
 	});
 	if (before.error) return before;
 
-	// oxlint-disable-next-line lucid/comments -- isolation undoes everything even inside a committing transaction
-	// isolated, so a failure undoes all of it even inside a transaction the caller goes on to commit
+	// oxlint-disable-next-line lucid/comments -- isolation must hold inside committing transactions
+	// Isolated, so a failure undoes all of it even inside a transaction the caller goes on to commit.
 	return storeSubmission(context, {
 		form,
 		values: before.data.values,

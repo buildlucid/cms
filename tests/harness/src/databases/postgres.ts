@@ -46,8 +46,8 @@ const postgresDriver = defineDriver<PostgresState>({
 
 		return {
 			url: urlFor(database),
-			// oxlint-disable-next-line lucid/comments -- Postgres refuses to copy a template with open connections
-			// Postgres only copies a template nothing is connected to, which holds once its writers exit
+			// oxlint-disable-next-line lucid/comments -- Postgres refuses templates with open connections
+			// Postgres only copies a template nothing is connected to, which holds once its writers exit.
 			seal: async () => ({ database }),
 			discard: () => drop(database),
 		};

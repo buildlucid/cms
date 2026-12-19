@@ -26,8 +26,8 @@ export const builderFocusAgentTool = () =>
 		output: outputSchema,
 		readOnly: true,
 		agent: {
-			// oxlint-disable-next-line lucid/comments -- empty permissions is deliberate; access is checked in handler
-			// collection read access is checked against the open screen when the call runs
+			// oxlint-disable-next-line lucid/comments -- empty permissions is deliberate; the handler checks access
+			// Empty on purpose: collection read access is checked against the open screen when the call runs.
 			permissions: [],
 			available: ({ screen }) => screen === "document",
 			interaction: {

@@ -244,8 +244,6 @@ const AgentMessage: Component<AgentMessageProps> = (props) => {
 						<For each={props.message.parts}>
 							{(part, index) => {
 								const live = untrack(() => props.live);
-								// oxlint-disable-next-line lucid/comments -- hiding and showing an element replays its animation
-								// cleared once it has played, as hiding and showing an element replays its animation
 								const [entering, setEntering] = createSignal(
 									live === true && part.type === "widget",
 								);
@@ -269,8 +267,8 @@ const AgentMessage: Component<AgentMessageProps> = (props) => {
 													}
 												}}
 											>
-												{/* oxlint-disable-next-line lucid/comments -- swapping animations on one element replays the entrance */}
-												{/* the shimmer animates its own element, as swapping animations on one element replays the entrance each time the shimmer stops */}
+												{/* oxlint-disable-next-line lucid/comments -- merging animations replays the entrance */}
+												{/* The shimmer animates its own element; swapping animations on one element replays the entrance each time. */}
 												<div
 													class={classnames("flex flex-col", {
 														"agent-shimmer w-fit max-w-full":

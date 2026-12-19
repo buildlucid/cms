@@ -42,8 +42,6 @@ export const useQuery = <
 		TQueryKey
 	>,
 	queryClient?: () => QueryClient,
-	// oxlint-disable-next-line lucid/comments -- declaration emit needs the explicit Query result type
-	// written out, so declarations built on this hook can name Query's result type
 ): ObservedResult<QueryObserverResult<TData, TError>> => {
 	const client = useQueryClient(queryClient?.());
 	const defaulted = createMemo(

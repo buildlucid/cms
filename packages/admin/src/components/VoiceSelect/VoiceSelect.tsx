@@ -91,8 +91,6 @@ const VoiceSelect: Component<{
 		const element = audio;
 		element.src = option.previewUrl;
 		setPlaying(option.value);
-		// oxlint-disable-next-line lucid/comments -- rejected play must not clear a later preview
-		// A rejected play must not clear a later preview that is already playing.
 		element.play().catch(() => {
 			if (element.paused) setPlaying(undefined);
 		});

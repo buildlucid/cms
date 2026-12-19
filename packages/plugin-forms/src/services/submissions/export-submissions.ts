@@ -31,8 +31,8 @@ const exportSubmissions: ServiceFn<[{ form: string }], string> = async (
 		answers: Record<string, string>;
 	}> = [];
 
-	// oxlint-disable-next-line lucid/comments -- concurrent pages of rows have no settled order
-	// one read, as pages of rows sent in the same moment have no settled order between them
+	// oxlint-disable-next-line lucid/comments -- concurrent pages have no stable order
+	// One read, because pages of rows requested at the same moment have no settled order between them.
 	const listed = await toolkit.documents.getMultiple({
 		collectionKey: SUBMISSIONS_COLLECTION_KEY,
 		version: "latest",

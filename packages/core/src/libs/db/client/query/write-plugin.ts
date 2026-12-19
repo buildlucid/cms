@@ -13,8 +13,8 @@ import {
 
 const READ_STATEMENT = /^\s*(select|savepoint|release|rollback)\b/i;
 
-// oxlint-disable-next-line lucid/comments -- Postgres data-modifying with clauses make selects writes
-/** Whether a statement only reads. Selects with a data-modifying `with` clause count as writes. */
+// oxlint-disable-next-line lucid/comments -- Postgres data-modifying CTEs make selects writes
+// Selects with a data-modifying `with` clause count as writes.
 const isRead = (node: OperationNode): boolean => {
 	if (SelectQueryNode.is(node)) {
 		return (node.with?.expressions ?? []).every((cte) =>

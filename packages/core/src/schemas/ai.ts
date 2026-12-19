@@ -649,8 +649,6 @@ export const controllerSchemas = {
 		},
 		params: z
 			.object({
-				// oxlint-disable-next-line lucid/comments -- security: proxy only serves generated media storage keys
-				// Restrict this proxy to generated media storage keys.
 				key: z
 					.string()
 					.regex(/^generated-media\/[0-9a-f-]{36}\.(webp|png|jpe?g|mp3|wav)$/),

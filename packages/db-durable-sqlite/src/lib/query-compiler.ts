@@ -80,8 +80,8 @@ export default class DurableSqliteQueryCompiler extends SqliteQueryCompiler {
 		);
 		this.append(`select ${columns.join(", ")} from json_each(`);
 		this.appendValue(packed);
-		// oxlint-disable-next-line lucid/comments -- SQLite needs WHERE to tell ON CONFLICT from a join
-		// SQLite needs a WHERE clause to distinguish ON CONFLICT from a join.
+		// oxlint-disable-next-line lucid/comments -- SQLite parsing ambiguity needs WHERE true
+		// SQLite needs a WHERE clause to tell ON CONFLICT from a join.
 		this.append(") where true");
 	}
 }

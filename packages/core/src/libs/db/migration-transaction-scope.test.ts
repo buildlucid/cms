@@ -28,8 +28,8 @@ class TransactionalSqlite extends SqliteAdapter {
 
 	override async connect() {
 		const connection = await super.connect();
-		// oxlint-disable-next-line lucid/comments -- Kysely's SQLite adapter wrongly reports no transactional DDL
-		// SQLite supports it, though Kysely's SQLite adapter says it doesn't
+		// oxlint-disable-next-line lucid/comments -- Kysely's SQLite adapter misreports transactional DDL
+		// SQLite supports transactional DDL, though Kysely's SQLite adapter says it doesn't.
 		Object.defineProperty(
 			connection.client.getExecutor().adapter,
 			"supportsTransactionalDdl",

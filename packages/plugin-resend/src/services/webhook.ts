@@ -80,7 +80,7 @@ const webhook: ServiceFn<
 	}
 
 	const status = eventStatuses.get(body.data.type);
-	// oxlint-disable-next-line lucid/comments -- acknowledging stops Resend retrying untracked events
+	// oxlint-disable-next-line lucid/comments -- acknowledging stops Resend retrying
 	// Acknowledge untracked events so Resend skips retries.
 	if (!status) return { error: undefined, data: true };
 
@@ -96,8 +96,8 @@ const webhook: ServiceFn<
 			null,
 	});
 	if (recordRes.error) return recordRes;
-	// oxlint-disable-next-line lucid/comments -- Resend retries cover events that arrive before the ID is stored
-	// Resend retries failed webhooks, which covers events that arrive before the send stored its ID
+	// oxlint-disable-next-line lucid/comments -- the 404 is deliberate so Resend retries
+	// Resend retries failed webhooks, which covers events that arrive before the send stored its ID.
 	if (recordRes.data === "not-found") {
 		return {
 			error: {

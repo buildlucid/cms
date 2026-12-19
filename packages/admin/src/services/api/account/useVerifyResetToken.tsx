@@ -25,8 +25,6 @@ const useVerifyResetToken = (params: QueryHook<QueryParams>) => {
 			queryKey(),
 			params.key?.(),
 		],
-		// oxlint-disable-next-line lucid/comments -- a query can't resolve to undefined
-		// a valid token answers with no body, and a query can't resolve to undefined
 		queryFn: async () => {
 			await request({
 				url: `/api/v1/account/reset-password/${queryParams().location?.token}`,

@@ -272,8 +272,6 @@ export const useDocumentComparison = (props: {
 				setPinnedKey(undefined);
 				return;
 			}
-			// oxlint-disable-next-line lucid/comments -- Query patches its own data in place on refetch
-			// a copy, as Query patches its own data in place when it refetches
 			setPinned(snapshot(next.response));
 			setPinnedKey(next.id);
 		},

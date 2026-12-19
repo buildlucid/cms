@@ -26,9 +26,8 @@ const markChanges: ServiceFn<
 		const yes = adapter.getDefault("boolean", "true");
 		const no = adapter.getDefault("boolean", "false");
 
-		// oxlint-disable-next-line lucid/comments -- taking the write first serializes marks on Postgres
-		// first, so marks queue behind each other: on Postgres a mark running alongside waits here for
-		// this one to commit, then reads what it stored. SQLite and LibSQL run one writer at a time.
+		// oxlint-disable-next-line lucid/comments -- writing first serializes marks on Postgres
+		// Bump first so concurrent marks queue behind each other on Postgres. SQLite and LibSQL run one writer at a time.
 		const bumpQuery = db
 			.updateTable(indexNow.stateTable)
 			.set((eb) => ({ revision: eb("revision", "+", 1) }))

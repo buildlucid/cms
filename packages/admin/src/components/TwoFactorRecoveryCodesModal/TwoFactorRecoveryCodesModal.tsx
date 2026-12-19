@@ -45,8 +45,8 @@ const TwoFactorRecoveryCodesModal: Component<
 			open={props.state.open}
 			onOpenChange={props.state.setOpen}
 			role={recoveryCodes() ? "alertdialog" : undefined}
-			// oxlint-disable-next-line lucid/comments -- closing mid-request would lose the new recovery codes
-			// closing mid-request would lose the new codes, and the old ones no longer work
+			// oxlint-disable-next-line lucid/comments -- closing early would lock people out of recovery
+			// Closing mid-request would lose the new codes, and the old ones no longer work.
 			dismissible={
 				recoveryCodes() === undefined && !regenerate.action.isPending
 			}

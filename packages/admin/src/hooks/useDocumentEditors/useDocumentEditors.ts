@@ -11,8 +11,8 @@ import T from "@/translations";
 import { LucidError } from "@/utils/error-handling";
 import { tabId } from "@/utils/tab-id";
 
-// oxlint-disable-next-line lucid/comments -- server timeout and throttled hidden timers set interval
-// the server forgets a tab 90 seconds after its last heartbeat, and hidden tabs may slow timers to once a minute
+// oxlint-disable-next-line lucid/comments -- interval must stay under server timeout
+// The server forgets a tab 90 seconds after its last heartbeat, and hidden tabs may slow timers to once a minute.
 const heartbeatMs = 30_000;
 
 /** Tracks this tab with 30-second heartbeats so only the document or proposal holder can edit, releasing its hold when the editor closes. */
@@ -125,7 +125,7 @@ export const useDocumentEditors = (props: {
 			clearTimeout(timer);
 			window.removeEventListener("pagehide", release);
 			document.removeEventListener("visibilitychange", visible);
-			// oxlint-disable-next-line lucid/comments -- in-flight heartbeats could reacquire the lock after release
+			// oxlint-disable-next-line lucid/comments -- early release lets heartbeats retake the lock
 			// Wait for pending heartbeats so they can't reacquire the lock after release.
 			void inFlight.then(release);
 		};

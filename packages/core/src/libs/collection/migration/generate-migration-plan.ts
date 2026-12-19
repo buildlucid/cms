@@ -74,12 +74,8 @@ const createIndexOperations = (
 	return operations;
 };
 
-// oxlint-disable-next-line lucid/comments -- SQLite can't drop indexed columns, Postgres drops indexes silently
-/**
- * Rebuilds the generated indexes on columns that are dropped and added again.
- * Otherwise SQLite refuses to drop an indexed column, and Postgres drops the
- * index with it and never adds it back.
- */
+// oxlint-disable-next-line lucid/comments -- SQLite can't drop indexed columns, Postgres drops silently
+// SQLite refuses to drop an indexed column and Postgres drops the index with it, so rebuild these indexes.
 const rebuildIndexOperations = (props: {
 	rebuiltColumns: Set<string>;
 	existingIndexes: InferredTable["indexes"];

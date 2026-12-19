@@ -80,9 +80,8 @@ const processVariant: ServiceFn<
 		const { processingBody, fallbackBody } = splitBodyForProcessing(
 			mediaRes.data.body,
 		);
-		// oxlint-disable-next-line lucid/comments -- unread Node streams can still be sent; Lucid must close the reader
-		// the body is only opened once processing reads it, so an unread Node stream can still
-		// be sent, and Lucid keeps the reader to close it whatever processing does
+		// oxlint-disable-next-line lucid/comments -- an unclosed reader leaks the stream
+		// The body opens only when processing reads it, so keep the reader to close an unread Node stream.
 		const opened: { reader?: ReadableStreamDefaultReader<Uint8Array> } = {};
 		const processingStream = new ReadableStream<Uint8Array>(
 			{
@@ -92,9 +91,8 @@ const processVariant: ServiceFn<
 					if (result.done) controller.close();
 					else controller.enqueue(result.value);
 				},
-				// oxlint-disable-next-line lucid/comments -- not awaited: canceling a tee branch waits for the fallback branch
-				// opens the body if processing hadn't, so it's closed and not sent later; not awaited,
-				// as canceling a tee branch waits for the fallback branch, used or closed after processing
+				// oxlint-disable-next-line lucid/comments -- awaiting would deadlock the tee cancel
+				// Not awaited: canceling a tee branch waits for the fallback branch, which is used or closed after processing.
 				cancel: (reason) => {
 					opened.reader ??= toWebReadable(processingBody).getReader();
 					opened.reader.cancel(reason).catch(() => {});

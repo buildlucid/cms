@@ -10,8 +10,8 @@ const useRowTarget = <
 >(
 	config: UseRowTargetProps<T>,
 ) => {
-	// oxlint-disable-next-line lucid/comments -- generic triggers type can't rule out being a function
-	// seeded from a function, as the generic triggers type can't rule out being one itself
+	// oxlint-disable-next-line lucid/comments -- Solid setters treat function values as updaters
+	// Seeded from a function, since the generic triggers type can't rule out being a function itself.
 	const [getTriggers, setTriggers] = createSignal(() => config.triggers);
 	const [getTargetId, setTargetId] = createSignal<TargetId>();
 

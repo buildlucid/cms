@@ -320,7 +320,7 @@ export default class AgentRunsRepository extends StaticRepository<"lucid_agent_r
 							.selectFrom("lucid_agent_inputs")
 							.select(found)
 							// oxlint-disable-next-line lucid/comments -- SQLite only matches the partial index with literals
-							// literals let SQLite match the partial index, which a bound IN list can't
+							// Literals let SQLite match the partial index, which a bound IN list can't.
 							.where(
 								"status",
 								"in",

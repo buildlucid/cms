@@ -5,7 +5,7 @@ type SomeRequirement = Extract<
 	{ readonly some: readonly unknown[] }
 >;
 
-// oxlint-disable-next-line lucid/comments -- arrays have a some method, so the in check alone fails
+// oxlint-disable-next-line lucid/comments -- the in check alone misreads arrays
 // Arrays have a `some` method, so `"some" in value` alone can't tell them apart.
 const isSomeRequirement = (
 	requirement: PermissionRequirement,

@@ -44,8 +44,8 @@ const replaceFile = (
 
 			const user = userRes.data;
 
-			// oxlint-disable-next-line lucid/comments -- upload stores the file before its own transaction opens
-			// uploads store the file before opening their own transaction
+			// oxlint-disable-next-line lucid/comments -- wrapping in a transaction would hold it during the upload
+			// Uploads store the file before opening their own transaction.
 			return uploadMedia(context, {
 				...data,
 				actor: user.id === null ? { type: "internal" } : { type: "user", user },

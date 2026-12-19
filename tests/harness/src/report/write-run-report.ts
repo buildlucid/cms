@@ -19,8 +19,8 @@ const writeRunReport = async (
 	await writeFile(path.join(directory, "summary.md"), markdown);
 
 	const latest = path.join(paths.output, "latest");
-	// oxlint-disable-next-line lucid/comments -- rm must remove the link, never the run it targets
-	// `latest` is a link, so this removes the link and never the run it points at
+	// oxlint-disable-next-line lucid/comments -- rm must not follow the link
+	// `latest` is a link, so this removes the link and never the run it points at.
 	await rm(latest, { force: true });
 	await symlink(directory, latest);
 

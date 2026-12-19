@@ -46,8 +46,8 @@ const runPaidToolRequest = async <
 	const token = await getAccessToken(context, {});
 	if (token.error) return token;
 
-	// oxlint-disable-next-line lucid/comments -- stable request id across retries avoids duplicate charges
-	// reusing the request and usage ID across retries avoids duplicate charges
+	// oxlint-disable-next-line lucid/comments -- a stable ID prevents duplicate charges
+	// Reuse the same request and usage ID across retries to avoid duplicate charges.
 	const requestId = paidToolRequestId(props.featureKey, execution.operationId);
 	const response = await trackPaidRequest(context, {
 		record: {

@@ -144,9 +144,8 @@ const AgentHome: Component<{
 			modelSelection: modelSelection() ?? undefined,
 		};
 		const inPanel = panel();
-		// oxlint-disable-next-line lucid/comments -- fast failure could restore the draft before the chat opens
-		// Start the request with the navigation. Otherwise a fast failure can
-		// restore the draft before the transition opens the unsaved chat.
+		// oxlint-disable-next-line lucid/comments -- reordering races draft restore against navigation
+		// Start the request with the navigation, or a fast failure can restore the draft before the unsaved chat opens.
 		const openChat = () => {
 			const { id, created } = session.start(input);
 			const href = `/admin/agent/chats/${id}`;

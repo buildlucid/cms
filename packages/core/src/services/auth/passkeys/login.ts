@@ -100,8 +100,8 @@ const login: ServiceFn<
 		};
 	}
 
-	// oxlint-disable-next-line lucid/comments -- browsers may omit the user handle on two-factor steps
-	// a sign-in names no account, so the passkey's user handle has to say whose it is. A two-factor step names the user, and browsers may leave the handle out
+	// oxlint-disable-next-line lucid/comments -- security: the handle check differs by flow
+	// A sign-in names no account, so the user handle must match; two-factor names the user and browsers may omit it.
 	const userHandle = data.response.response.userHandle;
 	const ownerMatches =
 		data.userId === undefined

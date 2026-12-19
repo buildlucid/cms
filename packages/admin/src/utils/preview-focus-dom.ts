@@ -196,8 +196,8 @@ const highlightIndicator = (
 	highlightMs = 1500,
 ) => {
 	activeHighlights.get(indicator)?.();
-	// oxlint-disable-next-line lucid/comments -- reading layout restarts the CSS animation
-	// reading layout between removing and adding the class restarts its animation
+	// oxlint-disable-next-line lucid/comments -- the layout read looks unused but restarts the animation
+	// Reading layout between removing and adding the class restarts the CSS animation.
 	void indicator.offsetWidth;
 	indicator.classList.add("preview-field-target-highlight");
 
@@ -229,8 +229,6 @@ const scrollPreviewFieldIntoView = (
 	const margin = header + revealGap + labelAbove;
 	const scrollport = getScrollport(element, targetWindow);
 
-	// oxlint-disable-next-line lucid/comments -- scroll target is read when the scroll starts
-	// the margin makes room for the header and label; the scroll target is set when the scroll starts, so it can be removed straight after
 	element.style.scrollMarginTop = `${margin}px`;
 	element.scrollIntoView({
 		behavior: preferredScrollBehavior(targetWindow),

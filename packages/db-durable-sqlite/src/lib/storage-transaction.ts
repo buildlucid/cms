@@ -25,7 +25,7 @@ export default class StorageTransaction extends RpcTarget {
 			: Date.now() + TRANSACTION_TIMEOUT_MS;
 		this.#finished = storage
 			.transaction(async (transaction) => {
-				// oxlint-disable-next-line lucid/comments -- storage callbacks block events scheduled outside them
+				// oxlint-disable-next-line lucid/comments -- Durable Object callbacks block outer timers
 				// Each storage callback blocks events scheduled outside it, including its parent's timer.
 				const timer = setTimeout(
 					() => this.#root[Symbol.dispose](),
@@ -51,7 +51,7 @@ export default class StorageTransaction extends RpcTarget {
 	) {
 		const transaction = new StorageTransaction(storage, parent);
 		if (parent) parent.#child = transaction;
-		// oxlint-disable-next-line lucid/comments -- a storage error before the callback must reject the caller
+		// oxlint-disable-next-line lucid/comments -- the caller would hang on early storage errors
 		// A storage error before the callback starts must reject the caller too.
 		await Promise.race([transaction.#ready.promise, transaction.#finished]);
 		return transaction;

@@ -609,8 +609,8 @@ export const uploadMediaFile = async (
 ): Promise<UploadResult<string>> => {
 	try {
 		props.onProgress?.(0);
-		// oxlint-disable-next-line lucid/comments -- blanking must preserve the file size props.start uses
-		// Blanking preserves the file size used by `props.start`.
+		// oxlint-disable-next-line lucid/comments -- blanking must preserve the size props.start uses
+		// Blanking preserves the file size that `props.start` uses.
 		const settings = useAdminConfig().media.metadata;
 		const file = await removeMetadata(props.file, settings);
 		const storageKey = fingerprint(props.scope, file, removedKinds(settings));

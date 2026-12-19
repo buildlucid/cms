@@ -7,8 +7,8 @@ const validateSchemaSync = <Output>(
 ): StandardSchemaV1.Result<Output> | undefined => {
 	const result = schema["~standard"].validate(value);
 	if (result instanceof Promise) {
-		// oxlint-disable-next-line lucid/comments -- unawaited async validators would cause unhandled rejections
-		// Handle rejections from async validators the caller won't await.
+		// oxlint-disable-next-line lucid/comments -- discarded promises would reject unhandled
+		// Swallow rejections from async validators the caller won't await, or they become unhandled rejections.
 		result.catch(() => {});
 		return undefined;
 	}

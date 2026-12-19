@@ -94,7 +94,7 @@ export default class MediaFoldersRepository extends StaticRepository<"lucid_medi
 						eb
 							.selectFrom("lucid_media_folders as children")
 							// oxlint-disable-next-line lucid/comments -- Postgres bigint counts arrive as strings unless cast
-							// Postgres counts as bigint, which arrives as a string unless cast
+							// Postgres counts as bigint, which arrives as a string unless cast.
 							.select((eb) =>
 								eb
 									.cast<number>(eb.fn.count("children.id"), "integer")
@@ -109,7 +109,7 @@ export default class MediaFoldersRepository extends StaticRepository<"lucid_medi
 						eb
 							.selectFrom("lucid_media")
 							// oxlint-disable-next-line lucid/comments -- Postgres bigint counts arrive as strings unless cast
-							// Postgres counts as bigint, which arrives as a string unless cast
+							// Postgres counts as bigint, which arrives as a string unless cast.
 							.select((eb) =>
 								eb
 									.cast<number>(eb.fn.count("lucid_media.id"), "integer")

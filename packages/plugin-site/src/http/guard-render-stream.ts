@@ -49,8 +49,8 @@ const guardRenderStream = (
 	let canceled = false;
 
 	return new ReadableStream<Uint8Array>({
-		// oxlint-disable-next-line lucid/comments -- erroring a stream drops queued chunks, so reads go ahead
-		// Reads ahead rather than on demand: erroring a stream drops its queued chunks, so a waiting read is what keeps the part sent before a failure.
+		// oxlint-disable-next-line lucid/comments -- erroring a stream drops queued chunks
+		// Reads ahead: erroring a stream drops queued chunks, so this keeps the part sent before a failure.
 		async start(controller) {
 			try {
 				for (;;) {

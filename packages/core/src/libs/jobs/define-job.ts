@@ -70,7 +70,7 @@ const defineJob = <const Key extends string, Input extends JobPayload | null>(
 		[input: Input, execution: JobExecution],
 		undefined
 	> = async (context, input, execution) => {
-		// oxlint-disable-next-line lucid/comments -- concurrent jobs share a pool, so cleanup must precede outcome
+		// oxlint-disable-next-line lucid/comments -- cleanup must precede recording the outcome
 		// Concurrent jobs share a worker connection pool. Clean up before recording the job's outcome.
 		await using transactions = new TransactionOwner();
 		const jobContext = { ...context, [transactionOwner]: transactions };

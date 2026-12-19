@@ -130,9 +130,8 @@ const siteClientBuildPlugin = (
 				});
 			}
 
-			// oxlint-disable-next-line lucid/comments -- as a chunk Vite adds a preload helper doubling its size
-			// The element's script is built already, so it is copied as is with a hashed name. As a chunk, Vite would
-			// wrap its import() in a preload helper twice its size.
+			// oxlint-disable-next-line lucid/comments -- Vite adds a preload helper to chunks
+			// Copied as is with a hashed name. As a chunk, Vite would wrap its import() in a larger preload helper.
 			if (analysis.components.size > 0) {
 				elementScript = this.emitFile({
 					type: "asset",

@@ -58,7 +58,7 @@ const resendSingle: ServiceFn<
 		};
 	}
 
-	// oxlint-disable-next-line lucid/comments -- lock order must match delivery-event lock order to avoid deadlock
+	// oxlint-disable-next-line lucid/comments -- a lock order mismatch would deadlock
 	// Lock the email before touching sends, matching the delivery-event lock order.
 	const lockRes = await Emails.lockForUpdate({ id: emailRes.data.id });
 	if (lockRes.error) return lockRes;

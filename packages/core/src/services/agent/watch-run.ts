@@ -105,8 +105,8 @@ const watchRun: ServiceFn<[AgentRunWatch], undefined> = async (
 	}
 
 	while (!signal.aborted && Date.now() < deadline) {
-		// oxlint-disable-next-line lucid/comments -- order matters: status read first so final reply precedes finish
-		// Status is read first so the final reply is always sent before finish.
+		// oxlint-disable-next-line lucid/comments -- ordering ensures the final reply precedes finish
+		// Read status first so the final reply is always sent before finish.
 		const run = await AgentRuns.selectSingle({
 			select: ["status", "conversation_id"],
 			where: [{ key: "id", operator: "=", value: input.runId }],
@@ -123,8 +123,6 @@ const watchRun: ServiceFn<[AgentRunWatch], undefined> = async (
 				(version.data.execution_version === cursor.executionVersion &&
 					version.data.revision > cursor.revision))
 		) {
-			// oxlint-disable-next-line lucid/comments -- writes may have advanced since the version check
-			// Fetch from the cursor again because writes may have advanced since the version check.
 			const messages = await AgentMessages.selectChangedForRun({
 				runId: input.runId,
 				cursor,

@@ -64,8 +64,6 @@ const DragDrop: Component<DragDropProps> = (props) => {
 			const target = props.order[index];
 			if (target === undefined || target === ref) return;
 			props.sortOrder(ref, target);
-			// oxlint-disable-next-line lucid/comments -- a move can remount the item, losing the grip element
-			// A move can remount the item, so find the grip by its stable key.
 			queueMicrotask(() => {
 				containerRef
 					?.querySelector<HTMLElement>(
@@ -157,8 +155,6 @@ const DragDrop: Component<DragDropProps> = (props) => {
 		if (dragging === undefined || dragTarget === undefined) return;
 		if (dragging.ref === dragTarget.ref) return;
 
-		// oxlint-disable-next-line lucid/comments -- DOM order must flush before the transition captures it
-		// Flush the new DOM order before capturing the transition.
 		const updateFn = () => {
 			props.sortOrder(dragging.ref, dragTarget.ref);
 			flush();

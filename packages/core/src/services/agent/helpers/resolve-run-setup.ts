@@ -86,8 +86,8 @@ const resolveRunSetup = (
 		hasSkills: skills.length > 0,
 		hasHistory: props.hasHistory,
 	});
-	// oxlint-disable-next-line lucid/comments -- stable tool order keeps the provider prompt cache valid
-	// Runner controls first, then task tools in their configured order. Keep this stable between turns.
+	// oxlint-disable-next-line lucid/comments -- reordering invalidates the provider prompt cache
+	// Keep tool order stable between turns: runner controls first, then task tools.
 	const orderedTools = [...runnerTools, ...tools];
 	const { definitions, deferred } = getModelTools(orderedTools, {
 		mode: props.mode,

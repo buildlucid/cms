@@ -24,9 +24,8 @@ import type { WorkerConfig } from "@cloudflare/config";
 export const withLucid =
 	(worker: WorkerConfig, options?: { configPath?: string }) =>
 	async (): Promise<WorkerConfig> => {
-		// oxlint-disable-next-line lucid/comments -- Cloudflare's config loader denies Vite access to imported files
-		// Cloudflare's config loader denies Vite access to the files this module imports as it loads, which would include
-		// Lucid modules the Worker shares, so they load when the Worker's config resolves instead.
+		// oxlint-disable-next-line lucid/comments -- a static import breaks Cloudflare config loading
+		// Cloudflare's config loader denies Vite access to files imported as it loads, so load Lucid modules lazily.
 		const { default: resolveLucidWorker } =
 			await import("./services/resolve-lucid-worker.js");
 		return resolveLucidWorker(worker, options);

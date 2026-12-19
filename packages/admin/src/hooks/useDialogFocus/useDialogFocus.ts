@@ -100,8 +100,6 @@ export const useDialogFocus = (props: {
 	const onOpenAutoFocus = (event: Event) => {
 		const panel = event.currentTarget;
 		if (!(panel instanceof HTMLElement)) return;
-		// oxlint-disable-next-line lucid/comments -- focus trap runs after paint and may move focus
-		// The focus trap runs after paint. A quick click or a nested dialog may have moved focus already.
 		if (
 			!props.open ||
 			panel.closest("[aria-hidden=true]") ||

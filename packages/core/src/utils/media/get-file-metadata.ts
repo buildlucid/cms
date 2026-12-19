@@ -32,8 +32,8 @@ const getFileMetadata = async (props: {
 	if (mimeType === "application/mp4") {
 		mimeType = "video/mp4";
 	}
-	// oxlint-disable-next-line lucid/comments -- Windows reports CSV as Excel when Excel is installed
-	// Windows reports CSV files as Excel spreadsheets when Excel is installed
+	// oxlint-disable-next-line lucid/comments -- platform quirk in the reported MIME type
+	// Windows reports CSV files as Excel spreadsheets when Excel is installed.
 	if (mimeType === "application/vnd.ms-excel" && fileNameExtension === "csv") {
 		mimeType = "text/csv";
 		extension = "csv";
@@ -41,8 +41,8 @@ const getFileMetadata = async (props: {
 	if (mimeType === undefined || mimeType === null) {
 		mimeType = fallbackMimeType;
 	}
-	// oxlint-disable-next-line lucid/comments -- mime lookup would turn mp3 into mpga
-	// the name's own extension wins when it means the same type, so `song.mp3` keeps `mp3`, not `mpga`
+	// oxlint-disable-next-line lucid/comments -- the MIME lookup would turn mp3 into mpga
+	// The name's own extension wins when it maps to the same type, so song.mp3 stays mp3, not mpga.
 	if (fileNameExtension && mime.getType(fileNameExtension) === mimeType) {
 		extension = fileNameExtension;
 	}

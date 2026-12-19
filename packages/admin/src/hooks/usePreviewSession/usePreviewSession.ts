@@ -111,8 +111,8 @@ export const usePreviewSession = (props: {
 		if (draft === null && !target.hasDraft) return false;
 
 		target.revision += 1;
-		// oxlint-disable-next-line lucid/comments -- a write with a lost response may still have landed
-		// a write whose response is lost may still have landed, so it's cleared later either way
+		// oxlint-disable-next-line lucid/comments -- lost responses can leave a server draft behind
+		// A write whose response is lost may still have landed, so mark it for clearing either way.
 		if (draft !== null) target.hasDraft = true;
 		try {
 			await api.documents.updatePreviewDraftReq({

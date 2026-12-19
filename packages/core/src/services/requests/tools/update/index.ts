@@ -19,8 +19,8 @@ export const updateRequestAgentTool = (options: CollectionToolOptions = {}) =>
 		input: inputSchema,
 		output: outputSchema,
 		agent: {
-			// oxlint-disable-next-line lucid/comments -- empty permissions is deliberate; services scope to involvement
-			// request services only show people the requests they're involved in
+			// oxlint-disable-next-line lucid/comments -- empty permissions is deliberate; the service scopes access
+			// Empty on purpose: request services only show people the requests they're involved in.
 			permissions: [],
 		},
 		handler: async ({ context, input, execution }) => {

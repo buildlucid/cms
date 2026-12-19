@@ -89,8 +89,8 @@ const uploadSingle: ServiceFn<
 	if (stored.error) return stored;
 	const { key, adapterKey } = stored.data;
 
-	// oxlint-disable-next-line lucid/comments -- rolled back row leaves nothing else to clean the file up
-	// the pending upload's row rolls back with the caller's transaction, which leaves nothing to clean the file up later
+	// oxlint-disable-next-line lucid/comments -- the file would be orphaned after a rollback
+	// The pending row rolls back with the caller's transaction, leaving nothing to clean the file up later.
 	afterRollback(context, async (context) => {
 		const deleted = await context.mediaStorage
 			.find((adapter) => adapter.key === adapterKey)

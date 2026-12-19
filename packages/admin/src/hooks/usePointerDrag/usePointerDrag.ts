@@ -56,9 +56,8 @@ export const usePointerDrag = () => {
 
 		const begin = () => {
 			if (!surface.isConnected) return finish(false);
-			// oxlint-disable-next-line lucid/comments -- capture stops release clicks reaching list buttons
+			// oxlint-disable-next-line lucid/comments -- without capture release clicks hit list buttons
 			// Capture on the list so a drag cannot click a button on release.
-			// The browser releases capture on pointerup, including after Escape.
 			surface.setPointerCapture(pointerId);
 			gesture = edgeScroll(surface, start(origin));
 		};
@@ -79,8 +78,6 @@ export const usePointerDrag = () => {
 
 		if (event.pointerType === "touch" && touchMode === "hold") {
 			hold = setTimeout(begin, TOUCH_HOLD_MS);
-			// oxlint-disable-next-line lucid/comments -- touch that stops momentum scrolling belongs to browser
-			// A touch that stops momentum scrolling still belongs to the browser.
 			window.addEventListener(
 				"touchstart",
 				(touch) => {

@@ -139,8 +139,8 @@ export class DurableSqliteAdapter extends DatabaseAdapter {
 	/** Reads the SQLite code from the RPC error message, which ends with the extended code when it differs. */
 	override classifyError(error: unknown): DatabaseErrorCode | undefined {
 		if (!(error instanceof Error)) return;
-		// oxlint-disable-next-line lucid/comments -- Cloudflare reports a full database with this error message
-		// Cloudflare's storage limit fails writes with "database or disk is full: SQLITE_FULL"
+		// oxlint-disable-next-line lucid/comments -- Cloudflare reports full storage only via the message
+		// Cloudflare's storage limit fails writes with "database or disk is full: SQLITE_FULL".
 		if (error.message.endsWith(": SQLITE_FULL")) return "storage-full";
 		if (
 			error.message.endsWith("(extended: SQLITE_CONSTRAINT_UNIQUE)") ||
@@ -189,8 +189,8 @@ export class DurableSqliteAdapter extends DatabaseAdapter {
 
 	/** Resets storage through the object that owns the database. */
 	async dropAllTables(connection: DatabaseConnection): Promise<void> {
-		// oxlint-disable-next-line lucid/comments -- RPC proxies resolve methods on access, so `in` is unreliable
-		// The native handle comes from connect(). RPC proxies resolve methods on access, not with `in`.
+		// oxlint-disable-next-line lucid/comments -- RPC proxies make `in` unreliable
+		// RPC proxies resolve methods on access, so don't replace this typeof check with `in`.
 		const database = connection.native as DurableSqliteDatabase | undefined;
 		if (typeof database?.reset !== "function") {
 			throw new Error("Durable SQLite connection is missing its database.");

@@ -1,5 +1,5 @@
 const PREFIX = "/@client-component/";
-// oxlint-disable-next-line lucid/comments -- a path segment stops .vue and .svelte plugins transforming it
+// oxlint-disable-next-line lucid/comments -- extensions trigger framework plugin transforms
 // A path segment, not an extension, so plugins for `.vue` or `.svelte` files leave the module alone.
 const SUFFIX = "/hydrate.js";
 

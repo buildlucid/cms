@@ -53,17 +53,15 @@ const createClientPlugins = async (
 			{
 				name: "lucid:admin-scan",
 				apply: "serve",
-				// oxlint-disable-next-line lucid/comments -- Vite scan entries otherwise reload page as admin deps are found
-				// Hosts such as Astro name their own source as the client's scan entries, so the admin's dependencies would
-				// otherwise be found as it first loads, each reloading the page. Entries replace Vite's scan of the build's
-				// inputs, so they're only added beside a host's own, and as a glob pattern, as Vite reads them.
+				// oxlint-disable-next-line lucid/comments -- replacing the scan causes late dependency reloads
+				// Scan entries replace Vite's build-input scan, so add only beside a host's own, as a glob pattern.
 				configEnvironment: {
 					order: "post",
 					handler: (name, config) => {
 						if (name !== "client" || !config.optimizeDeps?.entries) return;
 						return {
-							// oxlint-disable-next-line lucid/comments -- Windows path conversion keeps a backslash before @ in scoped packages
-							// Forward slashes first, as the Windows conversion keeps a backslash before `@`, as in a scoped package.
+							// oxlint-disable-next-line lucid/comments -- Windows path conversion quirk
+							// Normalize to forward slashes first: Windows path conversion keeps a backslash before @ in scoped packages.
 							optimizeDeps: {
 								entries: [convertPathToPattern(normalizePath(adminEntry))],
 							},

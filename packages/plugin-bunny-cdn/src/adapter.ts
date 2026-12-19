@@ -56,8 +56,8 @@ const bunnyCdnAdapter = (options: PluginOptions): CdnAdapterInstance => ({
 			"CDN-Tag": `: ${policy.tags.map(toCacheTag).join(" ")} :`,
 		}),
 		purge: async (_context, { tags }) => {
-			// oxlint-disable-next-line lucid/comments -- in-flight responses can refill the cache after a purge
-			// a response still being sent during the purge can refill the cache, so it's purged again
+			// oxlint-disable-next-line lucid/comments -- in-flight responses can refill the cache
+			// A response still being sent during the purge can refill the cache, so it's purged again.
 			const repeat = setTimeout(() => {
 				purgeTags(options, tags).catch((error: unknown) => {
 					logger.error({

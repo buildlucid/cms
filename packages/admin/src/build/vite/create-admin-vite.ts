@@ -65,7 +65,7 @@ const createAdminVite = (options: AdminViteOptions) => {
 					client.addSafeModule(normalizePath(file));
 				}
 
-				// oxlint-disable-next-line lucid/comments -- Vite warmup competes with migrations and delays ready
+				// oxlint-disable-next-line lucid/comments -- warmup must wait for server ready
 				// Vite's startup warmup competes with migrations and can delay the ready message.
 				void options.serverReady?.then((ready) => {
 					if (!ready) return;

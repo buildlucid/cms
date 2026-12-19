@@ -73,8 +73,8 @@ const readCollectionForm: ServiceFn<
 		(environment) => environment.key,
 	);
 	const version = data.version ?? data.builder.version;
-	// oxlint-disable-next-line lucid/comments -- public reads must not reach unpublished forms
-	// so a public read can't reach unpublished forms in latest
+	// oxlint-disable-next-line lucid/comments -- security: public reads must not reach unpublished forms
+	// So a public read can't reach unpublished forms in latest.
 	if (data.publicOnly && !isPublicVersion(data.builder, version)) {
 		return {
 			error: {

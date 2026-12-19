@@ -261,15 +261,15 @@ export const createPreviewBridge = (options?: {
 		const scrollState = hadRuntime ? await captureScroll() : null;
 		if (!frame) return;
 
-		// oxlint-disable-next-line lucid/comments -- frame src stays the first page after navigation
-		// the frame's src stays the first page, even after its page navigates
+		// oxlint-disable-next-line lucid/comments -- frame.src is stale after in-frame navigation
+		// The frame's src stays the first page, even after its page navigates.
 		const url = scrollState
 			? getPreviewUrl(scrollState.pageKey, frame.src)
 			: (getSameOriginLocation() ?? frame.src);
 		queueScrollRestore(scrollState, url);
 		options?.onReload?.();
-		// oxlint-disable-next-line lucid/comments -- assigning the same src URL navigates the frame again
-		// assigning the same URL navigates the frame again
+		// oxlint-disable-next-line lucid/comments -- assignment is what triggers the reload
+		// Assigning the same URL navigates the frame again.
 		frame.src = url;
 	};
 

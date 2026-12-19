@@ -64,8 +64,6 @@ const deleteSingle: ServiceFn<
 	});
 	if (deleteUserRes.error) return deleteUserRes;
 
-	// oxlint-disable-next-line lucid/comments -- restoring a user must not bring sessions back
-	// restoring the user later doesn't bring their sessions back
 	const sessionsRes = await revokeUserTokens(context, {
 		userId: data.userId,
 		revokeReason: constants.refreshTokenRevokeReasons.userDeleted,

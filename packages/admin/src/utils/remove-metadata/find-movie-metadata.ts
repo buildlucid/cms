@@ -61,8 +61,8 @@ const blankMetadata = (
 ): boolean => {
 	const view = toView(bytes);
 	let start = meta.start;
-	// oxlint-disable-next-line lucid/comments -- MP4 meta box has version and flags, QuickTime's doesn't
-	// MP4's meta has a version and flags where QuickTime's doesn't, and no child box has a size of 0
+	// oxlint-disable-next-line lucid/comments -- MP4 and QuickTime meta boxes differ
+	// MP4 meta has a version and flags field that QuickTime's lacks; no child box has size 0.
 	if (start + 4 <= meta.end && view.getUint32(start) === 0) start += 4;
 
 	const children = readBoxes(bytes, start, meta.end);

@@ -34,8 +34,8 @@ const refreshFile: ServiceFn<
 	if (foundRes.error) return foundRes;
 	if (!foundRes.data) return { error: undefined, data: null };
 
-	// oxlint-disable-next-line lucid/comments -- lock makes an earlier replace or delete finish before re-reading
-	// a replace or delete that started first finishes before the file is read again
+	// oxlint-disable-next-line lucid/comments -- ordering against a concurrent replace or delete
+	// Lock so a replace or delete that started first finishes before the file is read again.
 	const lockRes = await Media.lockForUpdate({ id: foundRes.data.id });
 	if (lockRes.error) return lockRes;
 

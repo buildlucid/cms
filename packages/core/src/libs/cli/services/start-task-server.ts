@@ -70,9 +70,8 @@ const startTaskServer = async (
 			...(config.plugins ?? []),
 			{
 				name: constants.dev.taskServerPlugin,
-				// oxlint-disable-next-line lucid/comments -- Vite merges plugin include lists, so emptying must come last
-				// Tasks run in server environments, so the client's dependencies, such as the admin's, aren't optimized.
-				// Plugins' `include` lists merge into one, so it's emptied after them.
+				// oxlint-disable-next-line lucid/comments -- Vite merges plugin include lists, so emptying goes last
+				// Plugins' `include` lists merge into one, so it is emptied after them.
 				configEnvironment: {
 					order: "post",
 					handler: (name, environment) => {
@@ -92,8 +91,8 @@ const startTaskServer = async (
 		mode,
 		clearScreen: false,
 		cacheDir: path.join(config.cacheDir ?? "node_modules/.vite", "lucid-tasks"),
-		// oxlint-disable-next-line lucid/comments -- runtime sends logs over the hot channel, so HMR must stay on
-		// HMR stays on without a socket or watcher, so the runtime can send its logs over the hot channel.
+		// oxlint-disable-next-line lucid/comments -- runtime sends logs over the hot channel
+		// HMR stays on without a socket or watcher so the runtime can send its logs over the hot channel.
 		server: {
 			...config.server,
 			middlewareMode: true,

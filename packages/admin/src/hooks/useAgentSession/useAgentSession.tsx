@@ -242,8 +242,6 @@ export const AgentSessionProvider: ParentComponent = (props) => {
 			}
 
 			setCreating(undefined);
-			// oxlint-disable-next-line lucid/comments -- chat must exist before sending with its ID
-			// Wait for chat creation before sending with its ID.
 			flush();
 			const sent =
 				conversationId() === id &&

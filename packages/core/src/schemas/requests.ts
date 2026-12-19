@@ -48,8 +48,6 @@ const requestEventBaseShape = {
 	updatedAt: z.string().nullable(),
 };
 
-// oxlint-disable-next-line lucid/comments -- explicit type keeps controller schemas small enough for declaration emit
-// typed explicitly so the controller schemas stay small enough to emit
 const requestEventSchema: z.ZodType<RequestEvent> = z.discriminatedUnion(
 	"type",
 	[

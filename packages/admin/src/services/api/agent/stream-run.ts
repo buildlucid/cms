@@ -33,8 +33,8 @@ class StreamInterruptedError extends Error {
 	}
 }
 
-// oxlint-disable-next-line lucid/comments -- fetch reports network failures as TypeErrors
-// fetch reports network failures as TypeErrors; server errors may clear up on a later attempt
+// oxlint-disable-next-line lucid/comments -- TypeError is how fetch signals network failures
+// fetch reports network failures as TypeErrors; server errors may clear up on a later attempt.
 const isTransient = (error: unknown) =>
 	error instanceof StreamInterruptedError ||
 	error instanceof TypeError ||

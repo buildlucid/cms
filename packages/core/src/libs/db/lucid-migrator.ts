@@ -68,9 +68,6 @@ export default class LucidMigrator extends Migrator {
 			scope.assertAvailable();
 		};
 
-		// oxlint-disable-next-line lucid/comments -- transaction scope differs by dialect and migration scope setting
-		// Dialects with transactional DDL run it in the migrator's transaction, which spans the run or, with the adapter's
-		// `migration` transaction scope, this migration alone. Scopes settle after each migrator call.
 		if (db.isTransaction) {
 			this.shared ??= createScope(db);
 			return run(this.shared);

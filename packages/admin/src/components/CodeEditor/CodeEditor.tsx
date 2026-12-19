@@ -172,8 +172,8 @@ const CodeEditor: Component<CodeEditorProps> = (props) => {
 		},
 	});
 
-	// oxlint-disable-next-line lucid/comments -- createEditorReadonly keeps the editor in the tab order
-	// not createEditorReadonly, which keeps the editor in the tab order, unlike other disabled fields
+	// oxlint-disable-next-line lucid/comments -- readonly helper leaves disabled editor focusable
+	// Not createEditorReadonly, which keeps the editor in the tab order, unlike other disabled fields.
 	createExtension(() => EditorView.editable.of(props.disabled !== true));
 
 	createExtension(() =>

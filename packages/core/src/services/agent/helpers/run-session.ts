@@ -400,7 +400,7 @@ const openRunSession = async (
 							: undefined;
 
 				await using tx = await startTransaction(context);
-				// oxlint-disable-next-line lucid/comments -- order matters: reply must save before run status changes
+				// oxlint-disable-next-line lucid/comments -- the status change blocks reply writes
 				// Save the reply before changing run status, while reply writes are still allowed.
 				if (abandoned.length) {
 					const reply = await saveReply(tx.context);

@@ -1,5 +1,5 @@
 import type { RuntimeScheduler } from "@lucidcms/core/types";
-// oxlint-disable-next-line lucid/comments -- workerd builds without it don't export waitUntil
+// oxlint-disable-next-line lucid/comments -- a named import fails on some workerd builds
 // A namespace import, as workerd builds without it don't export `waitUntil`.
 import * as workers from "cloudflare:workers";
 import getSchedulerObject from "../utils/get-scheduler-object.js";

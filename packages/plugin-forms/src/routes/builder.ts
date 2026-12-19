@@ -100,8 +100,6 @@ const builderRoutes = (options: FormsPluginOptionsInternal) => [
 				dataSchema: controllerSchemas.pluginEmails.response,
 			}),
 		},
-		// oxlint-disable-next-line lucid/comments -- admin scripts are served before sign in
-		// read here rather than sent with the admin's scripts, which are served before anyone signs in
 		handler: async ({ hono }) =>
 			hono.json(
 				formatApiResponse(hono, {

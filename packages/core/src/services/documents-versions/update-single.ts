@@ -154,8 +154,8 @@ const updateSingle: ServiceFn<
 		origin: data.origin ?? { type: "standard" },
 	};
 
-	// oxlint-disable-next-line lucid/comments -- transforms would alter an exact copy that already ran hooks
-	// an exact copy already went through beforeUpsert when its content was saved, and transforms would change it
+	// oxlint-disable-next-line lucid/comments -- re-running hooks would alter exact copies
+	// An exact copy already ran beforeUpsert when saved; transforms would change it.
 	const hookResponse = data.exact
 		? {
 				error: undefined,

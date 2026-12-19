@@ -24,8 +24,8 @@ export const subagentWaitAgentTool = () =>
 		description: `Wait for your sub-agents to finish, then get each one's status and final reply. Long replies are shortened; read the rest with ${subagentReadToolKey}. A sub-agent waiting on the person's confirmation still counts as working. If the person sends a message while you wait, the wait ends early and the sub-agents keep working.`,
 		input: inputSchema,
 		output: outputSchema,
-		// oxlint-disable-next-line lucid/comments -- its only write is idempotent, so readOnly is intentional
-		// its only write marks results as heard, which is safe to repeat
+		// oxlint-disable-next-line lucid/comments -- readOnly despite a write is deliberate
+		// Its only write marks results as heard, which is safe to repeat, so readOnly is intentional.
 		readOnly: true,
 		agent: {
 			outputVersion: 1,

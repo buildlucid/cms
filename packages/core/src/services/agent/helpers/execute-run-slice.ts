@@ -69,8 +69,8 @@ const executeRunSlice: ServiceFn<
 			}
 		}
 
-		// oxlint-disable-next-line lucid/comments -- answer saved before the tool runs so a retry never re-asks
-		// the answer is saved and shown before the tool runs, so a retry never asks again
+		// oxlint-disable-next-line lucid/comments -- ordering prevents repeated prompts on retry
+		// Save and show the answer before the tool runs so a retry never asks again.
 		if (applied && checkpoint.pending) {
 			const saved = await session.data.save();
 			if (saved.error) return saved;
@@ -85,9 +85,8 @@ const executeRunSlice: ServiceFn<
 			driveRun(context, { run, checkpoint, session: session.data }),
 			session.data.abandoned.then(() => null),
 		]);
-		// oxlint-disable-next-line lucid/comments -- interrupting releases the token so a stuck step's late writes are refused
-		// a step that ignored the session ending can't hold the slice. Interrupting releases the run's
-		// token, so the step's late writes are refused, and recovery continues from the last save
+		// oxlint-disable-next-line lucid/comments -- stuck steps must not write after the slice ends
+		// Interrupting releases the run's token so a stuck step's late writes are refused.
 		if (driven === null) {
 			logger.error({
 				message: "Agent run step was still going after its slice ended",

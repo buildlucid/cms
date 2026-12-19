@@ -34,8 +34,8 @@ export const getMediaAgentTool = () =>
 		output: outputSchema,
 		readOnly: true,
 		agent: {
-			// oxlint-disable-next-line lucid/comments -- empty permissions is deliberate; access is checked in handler
-			// media access is checked when resolved, so people can read their own uploads without `media:read`
+			// oxlint-disable-next-line lucid/comments -- empty permissions is deliberate; the handler checks access
+			// Empty on purpose: media access is checked when resolved, so people can read their own uploads without media:read.
 			permissions: [],
 			parallelSafe: true,
 		},

@@ -322,7 +322,7 @@ export default class AgentInputsRepository extends StaticRepository<"lucid_agent
 			.select("input.conversation_id")
 			.distinct()
 			// oxlint-disable-next-line lucid/comments -- SQLite only matches the partial index with literals
-			// literals let SQLite match the partial index, which a bound IN list can't
+			// Literals let SQLite match the partial index, which a bound IN list can't.
 			.where(
 				"input.status",
 				"in",

@@ -34,7 +34,7 @@ const clearAll: ServiceFn<[], undefined> = async (context) => {
 			adapterKey: image.storage_adapter_key,
 		})),
 	);
-	// oxlint-disable-next-line lucid/comments -- order matters: purge after deleting files to prevent refills
+	// oxlint-disable-next-line lucid/comments -- ordering prevents a cache refill
 	// Purge after file deletion to prevent refills, even if only the cache held variants.
 	await purgeSharedCache(context, [cacheKeys.sharedCache.media]);
 

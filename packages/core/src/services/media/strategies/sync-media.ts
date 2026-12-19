@@ -134,7 +134,7 @@ const syncMedia: ServiceFn<
 		};
 	}
 
-	// oxlint-disable-next-line lucid/comments -- HDR inspection before locking the storage counter avoids delaying uploads
+	// oxlint-disable-next-line lucid/comments -- avoids holding the lock during slow work
 	// Inspect HDR before locking the storage counter to avoid delaying other uploads.
 	const hdr =
 		stream && fileMetaData.data.type === "image"

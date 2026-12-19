@@ -3,8 +3,8 @@ import T from "@/translations";
 import mediaFetchUrl from "@/utils/media-fetch-url";
 import spawnToast from "@/utils/spawn-toast";
 
-// oxlint-disable-next-line lucid/comments -- a second share call fails until the sheet closes
-/** Set while the share sheet is open, as a second share call fails until it closes. */
+// oxlint-disable-next-line lucid/comments -- second share call fails while the sheet is open
+// Set while the share sheet is open; a second share call fails until it closes.
 let sharing = false;
 
 const createMediaShareFile = (media: Media, contents: BlobPart[] = []) =>

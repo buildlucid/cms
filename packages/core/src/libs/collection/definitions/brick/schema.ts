@@ -8,8 +8,6 @@ import { collectionTableParts } from "../../helpers/table-parts.js";
 
 const BrickConfigSchema = z.strictObject({
 	key: keySchema("brick key", constants.db.maxBuilderKeyLength)
-		// oxlint-disable-next-line lucid/comments -- reserved keys collide with generated table names
-		// these keys are reserved due to them being used in the table name generation on the same level as the brick key
 		.refine((val) => val !== collectionTableParts.versions, {
 			error: `Brick key cannot be '${collectionTableParts.versions}'`,
 		})

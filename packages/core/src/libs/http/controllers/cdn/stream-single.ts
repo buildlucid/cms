@@ -140,9 +140,8 @@ const streamSingleController = factory.createHandlers(
 		const media = access?.file;
 
 		const context = createServiceContext(c);
-		// oxlint-disable-next-line lucid/comments -- cross-origin sites embed public files, redirects get policy checked
-		// websites on other origins embed public files, whatever policy the CMS's own responses have,
-		// and browsers check a redirect's policy before following it
+		// oxlint-disable-next-line lucid/comments -- cross-origin embeds and redirects need this policy
+		// Sites on other origins embed public files, and browsers check a redirect's policy before following it.
 		if (media?.public) c.header("Cross-Origin-Resource-Policy", "cross-origin");
 
 		const redirectUrl =
@@ -187,7 +186,7 @@ const streamSingleController = factory.createHandlers(
 					)
 				: undefined;
 		// oxlint-disable-next-line lucid/comments -- Workers cancel the variant work without waitUntil
-		// requests for a variant being made wait on this one, so it finishes even if its client leaves
+		// Requests for a variant being made wait on this one, so it must finish even if its client leaves.
 		if (streaming) c.get("ctx")?.waitUntil(streaming);
 
 		const response = streaming

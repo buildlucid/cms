@@ -100,8 +100,8 @@ const checkProof: ServiceFn<
 		};
 	}
 
-	// oxlint-disable-next-line lucid/comments -- step recording succeeds once, blocking parallel reuse of a code
-	// recording the step only works once per step, so the same code can't be used twice in parallel
+	// oxlint-disable-next-line lucid/comments -- security: blocks parallel TOTP code reuse
+	// Recording a step succeeds once per step, so the same code can't be reused in parallel.
 	const stepRes = await Users.updateTwoFactorLastStep({
 		id: data.userId,
 		step,

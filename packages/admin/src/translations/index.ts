@@ -83,8 +83,8 @@ void i18next.init({
 	fallbackLng: FALLBACK_LOCALE,
 	keySeparator: false,
 	nsSeparator: false,
-	// oxlint-disable-next-line lucid/comments -- Solid already escapes rendered text
-	// Solid escapes rendered text, so escaping here would show entities like &#x2F;
+	// oxlint-disable-next-line lucid/comments -- looks unsafe but Solid already escapes
+	// Solid escapes rendered text, so escaping here too would show entities like &#x2F;.
 	interpolation: { escapeValue: false },
 });
 
@@ -97,7 +97,7 @@ const syncDocumentLocale = (locale: string, direction: InterfaceDirection) => {
 };
 
 // oxlint-disable-next-line lucid/comments -- owned memos would be disposed with their caller
-// unowned, so the memos last as long as the module, whatever evaluates it
+// Unowned, so the memos live as long as the module, whatever evaluates it.
 const { getDirection, T } = runWithOwner(null, () =>
 	createRoot(() => {
 		const getDirection = createMemo<InterfaceDirection>(() => {

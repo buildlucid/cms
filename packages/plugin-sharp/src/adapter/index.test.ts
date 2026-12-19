@@ -96,8 +96,6 @@ describe("sharpDeliveryAdapter", () => {
 	});
 
 	it("turns a gain map JPEG its EXIF says to, leaving the gain map out", async () => {
-		// oxlint-disable-next-line lucid/comments -- Sharp rotation fails for gain maps with cache disabled
-		// Rotation fails for gain maps with Sharp's cache disabled.
 		const input = await gainMapJpeg(6);
 
 		const result = await processImage(input, {

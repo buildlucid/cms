@@ -32,8 +32,6 @@ export const useInfiniteQuery = <
 		TPageParam
 	>,
 	queryClient?: () => QueryClient,
-	// oxlint-disable-next-line lucid/comments -- declaration emit needs the explicit Query result type
-	// written out, so declarations built on this hook can name Query's result type
 ): ObservedResult<InfiniteQueryObserverResult<TData, TError>> => {
 	const client = useQueryClient(queryClient?.());
 	const defaulted = createMemo(
@@ -44,8 +42,6 @@ export const useInfiniteQuery = <
 			TQueryKey,
 			TPageParam
 		> => {
-			// oxlint-disable-next-line lucid/comments -- Query's type drops the page parameter
-			// Query applies the same defaults to infinite options, but the type drops the page parameter.
 			const resolved = client.defaultQueryOptions(
 				options(),
 			) as DefaultedInfiniteQueryObserverOptions<

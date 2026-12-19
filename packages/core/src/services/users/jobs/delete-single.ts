@@ -85,8 +85,8 @@ export const deleteUserJob = defineJob({
 	key: "core:delete-user",
 	version: 1,
 	input,
-	// oxlint-disable-next-line lucid/comments -- holding the lock makes a restore wait for the delete
-	// holds the user's lock until the delete commits, so a restore waits for it or is seen by it
+	// oxlint-disable-next-line lucid/comments -- the transaction flag provides restore ordering
+	// Holds the user's lock until the delete commits, so a restore waits for it or sees it.
 	transaction: true,
 	handler: async (args) => {
 		const result = await deleteUser(args);

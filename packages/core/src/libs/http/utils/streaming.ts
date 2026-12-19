@@ -8,11 +8,8 @@ import type { MediaStorageAdapterStreamBody } from "../../media-storage/types.js
 const SANDBOX_CONTENT_SECURITY_POLICY =
 	"sandbox; default-src 'none'; style-src 'unsafe-inline'; img-src data:";
 
-// oxlint-disable-next-line lucid/comments -- PDF viewers isolate scripts and reject sandboxing
-/**
- * Identifies types safe to display without sandboxing. Sandboxes active content such as HTML and
- * SVG; excludes PDFs because browser viewers isolate scripts and reject sandboxing.
- */
+// oxlint-disable-next-line lucid/comments -- PDF viewers reject sandboxing
+// PDFs aren't sandboxed, as browser PDF viewers isolate scripts and reject sandboxed content.
 const isPassiveType = (contentType: string | undefined) => {
 	const type = contentType?.split(";", 1)[0]?.trim().toLowerCase();
 	if (!type) return false;

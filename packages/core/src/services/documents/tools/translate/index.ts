@@ -41,8 +41,8 @@ export const translateDocumentAgentTool = (
 				getCollectionPermission(collectionKey, "read"),
 			],
 		},
-		// oxlint-disable-next-line lucid/comments -- AI call is slow, so each request uses its own transaction
-		// translating calls Lucid AI for a while, so requests open in their own transactions
+		// oxlint-disable-next-line lucid/comments -- a shared transaction would stay open during AI calls
+		// Translating calls Lucid AI for a while, so requests open in their own transactions.
 		handler: async ({ context, input, execution }) => {
 			const result = await translateDocumentsTool(context, {
 				input,

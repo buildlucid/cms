@@ -33,8 +33,8 @@ export default class MediaTranslationsRepository extends StaticRepository<"lucid
 					? oc.columns(["media_id"]).where("locale_code", "is", null)
 					: oc.columns(["media_id", "locale_code"])
 				).doUpdateSet((eb) => ({
-					// oxlint-disable-next-line lucid/comments -- empty upsert set clause would be invalid SQL
-					// keeps the set clause valid when no translation column was sent
+					// oxlint-disable-next-line lucid/comments -- an empty upsert set clause is invalid SQL
+					// Keeps the set clause valid when no translation column was sent.
 					media_id: eb.ref("excluded.media_id"),
 					...(props.data.title !== undefined && {
 						title: eb.ref("excluded.title"),

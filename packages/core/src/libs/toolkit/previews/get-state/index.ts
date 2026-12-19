@@ -50,8 +50,8 @@ const getState = async (
 				};
 			}
 
-			// oxlint-disable-next-line lucid/comments -- order matters: headers first so failed links stay out of caches
-			// set before resolving, so a link that fails is kept out of caches too
+			// oxlint-disable-next-line lucid/comments -- ordering keeps failed responses out of caches
+			// Set headers before resolving the session so a link that fails is kept out of caches.
 			await setPreviewResponseHeaders(data.headers);
 
 			const token = url.searchParams.get(previewParams.token) ?? "";

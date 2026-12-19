@@ -13,8 +13,8 @@ const emailCheck: ServiceFn<
 > = async (context, data) => {
 	const adapter = context.email.key;
 
-	// oxlint-disable-next-line lucid/comments -- order matters: commit first so an inline queue has delivered
-	// commits before reading the status, so an inline queue has already tried to deliver it
+	// oxlint-disable-next-line lucid/comments -- ordering needed for inline queue delivery
+	// Commit before reading the status so an inline queue has already tried to deliver.
 	const sent = await handleServiceResult(
 		sendTestEmail(context, { to: data.authUser.email }),
 	);

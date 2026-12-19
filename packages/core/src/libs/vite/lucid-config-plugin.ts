@@ -63,12 +63,11 @@ const lucidConfigPlugin = (
 			.flatMap((file) => [normalizePath(file), `${normalizePath(file)}-*`]);
 		const ignored = [...lucidFiles, ...databaseFiles];
 		const server = {
-			// oxlint-disable-next-line lucid/comments -- Vite's merge replaces a null watch, which disables the watcher
-			// Vite's merge replaces a `null` watch, which task servers set to turn the watcher off, so it's left alone.
+			// oxlint-disable-next-line lucid/comments -- Vite's merge would re-enable a disabled watcher
+			// Vite's merge replaces a null watch, which task servers use to disable the watcher, so leave it undefined.
 			watch: userConfig.server?.watch === null ? undefined : { ignored },
-			// oxlint-disable-next-line lucid/comments -- setting deny replaces Vite's defaults, a security guard
-			// Vite serves project files before Lucid's routes and permissions, so Lucid's data stays out of reach.
-			// Setting `deny` replaces Vite's defaults, so they're kept.
+			// oxlint-disable-next-line lucid/comments -- security: the deny list replaces Vite's defaults
+			// Setting fs.deny replaces Vite's defaults, so keep them; Vite serves files before Lucid's permissions apply.
 			fs: { deny: [...viteDeniedFiles, ...ignored] },
 		};
 		if (props.host) return { server };

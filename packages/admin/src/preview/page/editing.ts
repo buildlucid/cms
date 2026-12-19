@@ -183,8 +183,8 @@ export const installPreviewEditing = (options: PreviewEditingOptions) => {
 		ui ??= buildUi();
 		return ui;
 	};
-	// oxlint-disable-next-line lucid/comments -- page styles could match a plain data-theme
-	// namespaced, as the host sits in the page, where its own styles could match a plain `data-theme`
+	// oxlint-disable-next-line lucid/comments -- page styles could hijack plain data-theme
+	// Namespaced because the host sits in the page, where its styles could match a plain `data-theme`.
 	function applyTheme(host: HTMLElement) {
 		host.dataset.lucidTheme = editing?.theme ?? "dark";
 	}

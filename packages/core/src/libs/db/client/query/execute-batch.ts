@@ -25,7 +25,7 @@ const executeBatch = async <Item, Output>(
 ) => {
 	const { execution, collect, limit } = options;
 	const rows: Output[] = [];
-	// oxlint-disable-next-line lucid/comments -- builders from another client would escape the caller's transaction
+	// oxlint-disable-next-line lucid/comments -- foreign builders would escape the caller's transaction
 	// A builder captured from another client would execute outside the caller's transaction.
 	const queries = new WeakSet<QueryId>();
 	const client = db.withPlugin({
@@ -42,8 +42,8 @@ const executeBatch = async <Item, Output>(
 		const batch = items.slice(offset, offset + size);
 		const length = batch.length;
 		const query = build(client, batch);
-		// oxlint-disable-next-line lucid/comments -- order matters: preflight last to keep result plugins and write metadata
-		// Preflight last so the builder retains its own result plugins and Kysely write metadata.
+		// oxlint-disable-next-line lucid/comments -- plugin order preserves result plugins and write metadata
+		// Preflight plugin goes last so the builder keeps its own result plugins and Kysely write metadata.
 		const checked = query.withPlugin({
 			transformQuery({ node, queryId }) {
 				if (!queries.has(queryId)) {

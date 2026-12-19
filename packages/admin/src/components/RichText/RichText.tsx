@@ -212,7 +212,7 @@ const RichText: Component<RichTextProps> = (props) => {
 							{props.placeholder || T()("editor.rich.text.placeholder")}
 						</div>
 					</Show>
-					{/* oxlint-disable-next-line lucid/comments -- Firefox adds a tab stop on the scroller */}
+					{/* oxlint-disable-next-line lucid/comments -- Firefox focus quirk on scrollable containers */}
 					{/* Firefox otherwise adds a tab stop on the scroller before the editable text. */}
 					<div
 						data-rich-text-control

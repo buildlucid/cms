@@ -58,8 +58,6 @@ export function useDocumentMutations(props: {
 	} | null>(null);
 	const [autoSaveMetadata, setAutoSaveMetadata] =
 		createSignal<DocumentVersionUpdateResponse | null>(null);
-	// oxlint-disable-next-line lucid/comments -- late saves must not touch the next document's store
-	// Late saves must leave the next document's brick store alone.
 	let editorOpen = true;
 
 	// ----------------------------------------
@@ -68,8 +66,8 @@ export function useDocumentMutations(props: {
 		onSuccess: (data) => {
 			clearSaveErrors();
 			brickStore.get.captureInitialSnapshot();
-			// oxlint-disable-next-line lucid/comments -- navigation guard must see saved state
-			// applied now, so the navigation guard sees the saved state rather than the edits it replaced
+			// oxlint-disable-next-line lucid/comments -- the guard would block navigation after a save
+			// Applied now, so the navigation guard sees the saved state rather than the edits it replaced.
 			flush();
 			navigate(
 				getDocumentRoute("edit", {
@@ -205,12 +203,8 @@ export function useDocumentMutations(props: {
 			});
 			setAutoSaveMetadata(data.data);
 
-			// oxlint-disable-next-line lucid/comments -- add-then-remove races leave the saved baseline stale
-			// If new edits landed after this autosave started, keep the current
-			// edit counter active, but advance the saved baseline to the payload
-			// that reached the server. This catches add-then-remove races where
-			// local state returns to the old baseline while the server saved the
-			// in-flight payload.
+			// oxlint-disable-next-line lucid/comments -- stale baseline after add-then-remove races
+			// If edits landed mid-autosave, advance the baseline to the saved payload; this catches add-then-remove races.
 			if (requestCounter === null) return;
 			if (brickStore.get.autoSaveCounter !== requestCounter) {
 				if (requestSnapshot) {

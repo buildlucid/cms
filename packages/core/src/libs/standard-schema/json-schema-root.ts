@@ -36,8 +36,8 @@ const jsonSchemaRoot = (jsonSchema: Record<string, unknown>): unknown => {
 		decoded = decodeURIComponent(fragment);
 	} catch {}
 
-	// oxlint-disable-next-line lucid/comments -- Zod writes unescaped IDs into references
-	// Zod writes metadata IDs into the reference without escaping them, so the raw name comes first
+	// oxlint-disable-next-line lucid/comments -- Zod reference IDs are not escaped
+	// Zod writes metadata IDs into the reference unescaped, so try the raw fragment before the decoded one.
 	for (const pointer of new Set([fragment, decoded])) {
 		let node: unknown = jsonSchema;
 		for (const token of pointer.split("/").slice(1)) {

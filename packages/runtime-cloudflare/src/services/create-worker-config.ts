@@ -212,7 +212,7 @@ const createWorkerConfig = (props: {
 	for (const object of props.options?.durableObjects ?? []) {
 		const { binding, exportName, worker, service } = object;
 		if (props.remote) {
-			// oxlint-disable-next-line lucid/comments -- only service bindings reach a deployed Durable Object locally
+			// oxlint-disable-next-line lucid/comments -- local workerd quirk
 			// Only service bindings can reach a deployed Durable Object from local workerd.
 			if (!service || binding in workerEnv) {
 				throw new LucidError({
@@ -335,8 +335,8 @@ const createWorkerConfig = (props: {
 		...(props.options?.worker?.compatibilityFlags ?? []),
 		...(props.worker?.compatibilityFlags ?? []),
 	];
-	// oxlint-disable-next-line lucid/comments -- older compatibility dates don't end invocations when clients leave
-	// a request's invocation also ends when its client leaves, on dates before this is the default
+	// oxlint-disable-next-line lucid/comments -- older compatibility dates keep invocations running
+	// A request's invocation also ends when its client leaves; before this compatibility date it isn't the default.
 	const requestSignal =
 		props.compatibilityDate < REQUEST_SIGNAL_DEFAULT_DATE &&
 		!declaredFlags.includes("disable_request_signal");

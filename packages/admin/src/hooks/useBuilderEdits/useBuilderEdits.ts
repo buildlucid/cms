@@ -147,8 +147,8 @@ export const useBuilderEdits = (props: {
 		}
 
 		event.preventDefault();
-		// oxlint-disable-next-line lucid/comments -- focused editors ignore outside changes to protect cursor
-		// an editor with focus ignores outside changes to protect its cursor, so it lets go before the step can change its field
+		// oxlint-disable-next-line lucid/comments -- focused editor would ignore the stepped value
+		// A focused editor ignores outside changes to protect its cursor, so blur it before the step changes its field.
 		if (owned && document.activeElement instanceof HTMLElement) {
 			document.activeElement.blur();
 		}

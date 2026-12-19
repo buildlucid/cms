@@ -137,8 +137,8 @@ const exportRecords: ServiceFn<[{ days: number }], string> = async (
 			...records.map((record) => [
 				...record.cells,
 				...columns.map((category) => {
-					// oxlint-disable-next-line lucid/comments -- inherited names like constructor would read as chosen
-					// own keys only, as a category named like `constructor` would otherwise read as chosen
+					// oxlint-disable-next-line lucid/comments -- inherited names would read as chosen
+					// Own keys only: a category named like `constructor` would otherwise read as chosen.
 					if (!Object.hasOwn(record.choices, category)) return "";
 					return record.choices[category] ? "yes" : "no";
 				}),

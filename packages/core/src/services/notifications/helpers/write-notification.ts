@@ -187,7 +187,7 @@ const writeNotification: ServiceFn<
 			existing.resolved_at !== null || fingerprint !== existing.fingerprint;
 		id = existing.id;
 
-		// oxlint-disable-next-line lucid/comments -- stored JSON omits undefined keys
+		// oxlint-disable-next-line lucid/comments -- undefined keys would cause false changes
 		// Normalize both sides through JSON because stored JSON omits undefined keys.
 		const unchanged =
 			!notifyAgain &&
@@ -265,8 +265,6 @@ const writeNotification: ServiceFn<
 		}
 	}
 
-	// oxlint-disable-next-line lucid/comments -- importing the job here would create an import cycle
-	// the job is read from the registry rather than imported, as importing it here would form an import cycle through defineJob
 	const emailJob = getRegisteredJob(
 		context.config,
 		constants.notifications.emailJob,

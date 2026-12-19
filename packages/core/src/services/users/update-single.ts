@@ -281,8 +281,6 @@ const updateSingle: ServiceFn<
 	if (updateRolesRes.error) return updateRolesRes;
 	if (updateUserRes.error) return updateUserRes;
 
-	// oxlint-disable-next-line lucid/comments -- unlocking or restoring must not bring sessions back
-	// a locked or deleted user's sessions end, so unlocking or restoring them doesn't bring the sessions back
 	if (data.isLocked === true || data.isDeleted === true) {
 		const sessionsRes = await revokeUserTokens(context, {
 			userId: data.userId,

@@ -89,8 +89,8 @@ const refreshAccessToken: ServiceFn<
 	});
 	if (consumeRes.error) return consumeRes;
 	if (!consumeRes.data) {
-		// oxlint-disable-next-line lucid/comments -- revocation must commit outside the rolled back transaction
-		// Another request used the token first. Revoke the grant in a separate transaction.
+		// oxlint-disable-next-line lucid/comments -- the revocation must survive the rollback
+		// Another request used the token first; roll back, then revoke the grant in a separate transaction.
 		await tx.rollback();
 		return revokeGrant();
 	}

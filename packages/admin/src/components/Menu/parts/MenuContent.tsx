@@ -44,8 +44,6 @@ const MenuPanel: Component<MenuContentProps> = (props) => {
 	const layer = useLayer();
 	let panel: HTMLElement | undefined;
 	let restoreFocus = false;
-	// oxlint-disable-next-line lucid/comments -- quick reopen reuses the panel during its exit animation
-	// A quick reopen can reuse the panel during its exit animation.
 	const onReopen = new MutationObserver(() => {
 		if (!panel?.hasAttribute("data-expanded")) return;
 		restoreFocus = false;

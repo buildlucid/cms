@@ -110,7 +110,7 @@ export const useChatScroll = (options: UseChatScrollOptions) => {
 		const top = element.scrollTop;
 		const distance = distanceFromEnd(element);
 		const up = top < lastTop;
-		// oxlint-disable-next-line lucid/comments -- browser clamps scrollTop up when a draft clears
+		// oxlint-disable-next-line lucid/comments -- browser clamp looks like a user scroll up
 		// Clearing a draft can clamp scrollTop upwards even while the reader is at the end.
 		if (distance <= 1) {
 			setFollowing(true);

@@ -39,8 +39,8 @@ export default class AiGenerationsRepository extends StaticRepository<"lucid_ai_
 	 * requests, and `requestId` finds the session a request belongs to.
 	 */
 	async selectSessions(props: { queryParams: Partial<QueryParams> }) {
-		// oxlint-disable-next-line lucid/comments -- Postgres returns sums and counts as strings
-		// Postgres returns sums and counts as strings
+		// oxlint-disable-next-line lucid/comments -- Postgres returns aggregates as strings
+		// Postgres returns sums and counts as strings.
 		const { main, count } = queryBuilder.main(
 			{
 				main: this.db
@@ -134,8 +134,8 @@ export default class AiGenerationsRepository extends StaticRepository<"lucid_ai_
 		return exec.response;
 	}
 	async selectSession(props: { type: AiUsageSessionType; id: string }) {
-		// oxlint-disable-next-line lucid/comments -- Postgres returns sums and counts as strings
-		// Postgres returns sums and counts as strings
+		// oxlint-disable-next-line lucid/comments -- Postgres returns aggregates as strings
+		// Postgres returns sums and counts as strings.
 		const query = this.db
 			.selectFrom("lucid_ai_generations")
 			.select((eb) => [

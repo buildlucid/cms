@@ -43,10 +43,8 @@ const createSchedulerObject = (
 			this.ticking = true;
 			try {
 				const now = Date.now();
-				// oxlint-disable-next-line lucid/comments -- alarm must be set first so a dying tick still gets another
-				// Set before any other work, so a tick that dies still gets another. Its time isn't
-				// stored, so it ticks as of when it fires. Cloudflare runs one `alarm()` per object at a
-				// time, so a longer tick never overlaps the next, and the alarm it sets replaces this one
+				// oxlint-disable-next-line lucid/comments -- the alarm must be set before any work
+				// Set the alarm first, so a tick that dies still gets another. Cloudflare runs one alarm() per object at a time.
 				await this.ctx.storage.setAlarm(now + MINUTE_MS);
 
 				const alarmAt = await this.ctx.storage.get<number>(ALARM_KEY);
@@ -90,9 +88,8 @@ const createSchedulerObject = (
 			]);
 			if (alarm !== null && buildId === build.id) return;
 
-			// oxlint-disable-next-line lucid/comments -- isolates may skip wakes, so a tick now could sleep past writes
-			// Never now: isolates may skip their wakes until the next minute, so a tick that started
-			// now could end and sleep past writes they make before then
+			// oxlint-disable-next-line lucid/comments -- an alarm set to now could sleep past writes
+			// Never now: isolates may skip wakes until the next minute, so a tick could end and sleep past later writes.
 			const target = getNextMinute(Date.now());
 			await Promise.all([
 				this.setAlarm(alarm === null ? target : Math.min(alarm, target)),

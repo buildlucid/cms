@@ -35,8 +35,8 @@ export default class DurableSqliteConnection implements DatabaseConnection {
 		const target = this.#transaction
 			? (this.#savepoints.at(-1) ?? (await this.#transaction))
 			: this.#database;
-		// oxlint-disable-next-line lucid/comments -- RPC results hold their handle until disposed
-		// RPC results hold their handle until disposed. Their values are plain data, which outlive it.
+		// oxlint-disable-next-line lucid/comments -- the result handle must be disposed after copying
+		// RPC results hold their handle until disposed. Their row values are plain data and outlive it.
 		using result = await target.query(sql, parameters.map(bindParameter));
 		const { rows, numAffectedRows, insertId }: QueryResult<unknown> = result;
 		// oxlint-disable-next-line typescript/consistent-type-assertions -- the row shape comes from the query, not the RPC response

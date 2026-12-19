@@ -53,8 +53,8 @@ const createAgentRunObject = (
 			const pending = await this.ctx.storage.get<PendingRun>(PENDING_KEY);
 			if (!pending) return;
 
-			// oxlint-disable-next-line lucid/comments -- rejecting keeps the pending slice for Cloudflare to retry
-			// A slice that should run again rejects, so the pending slice and its answer stay for Cloudflare to retry
+			// oxlint-disable-next-line lucid/comments -- the rejection triggers Cloudflare's retry
+			// A slice that should run again rejects, so the pending slice and its answer stay for Cloudflare to retry.
 			const invocation = await createInvocation(this.env, this.ctx);
 			try {
 				await executeHostedAgentRun(await invocation.getServiceContext(), {
@@ -67,9 +67,8 @@ const createAgentRunObject = (
 
 			const current = await this.ctx.storage.get<PendingRun>(PENDING_KEY);
 			if (current?.id === pending.id) {
-				// oxlint-disable-next-line lucid/comments -- Cloudflare bills a finished object for stored data
-				// Leave nothing stored once no slice is waiting, as Cloudflare bills a finished object
-				// for any storage it keeps
+				// oxlint-disable-next-line lucid/comments -- Cloudflare bills stored data on finished objects
+				// Leave nothing stored once no slice is waiting, as Cloudflare bills a finished object for its storage.
 				await this.ctx.storage.deleteAll();
 			}
 		}

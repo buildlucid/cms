@@ -77,8 +77,8 @@ const createInitialAdmin: ServiceFn<
 	});
 	if (newUserRes.error) return newUserRes;
 
-	// oxlint-disable-next-line lucid/comments -- concurrent use of the same link rolls back here
-	// a request that used the same link at the same time finds the token gone here and rolls back
+	// oxlint-disable-next-line lucid/comments -- the delete doubles as a single-use claim
+	// A concurrent request using the same link finds the token gone here and rolls back.
 	const deleteTokenRes = await Options.deleteSingle({
 		where: [
 			{

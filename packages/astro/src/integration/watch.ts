@@ -14,8 +14,6 @@ const createResourceWatchPlugin = ({
 	name: "lucid:resource-watch",
 	apply: "serve",
 	configureServer(server) {
-		// oxlint-disable-next-line lucid/comments -- Vite closes each server's watcher itself
-		// Vite closes each server's own watcher, including when a replacement fails to start.
 		watchLucidProject(server, {
 			project,
 			ready,

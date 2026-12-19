@@ -198,9 +198,8 @@ const createSingle: ServiceFn<
 		previous: previousRes?.data ?? null,
 		collection: data.collection,
 		authUser: data.authUser,
-		// oxlint-disable-next-line lucid/comments -- duplicates skip validation as stored content may predate current rules
-		// the source content is already persisted and may predate current field
-		// validation; duplication still runs transform hooks before cloning it
+		// oxlint-disable-next-line lucid/comments -- validating old content would break duplication
+		// Duplicates skip validation because stored content may predate current rules; transform hooks still run.
 		skipValidation: data.origin?.type === "duplicate",
 	});
 	if (createMultipleBricks.error) return createMultipleBricks;

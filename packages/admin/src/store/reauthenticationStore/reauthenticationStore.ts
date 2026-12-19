@@ -1,8 +1,8 @@
 import { createSignal } from "solid-js";
 
 const [open, setOpen] = createSignal(false);
-// oxlint-disable-next-line lucid/comments -- signal reads show writes only after the next flush
-// kept outside the signal, whose reads show a write only after the next flush, so requests in the same tick share it
+// oxlint-disable-next-line lucid/comments -- a signal would miss writes in the same tick
+// A plain variable, as signal reads show a write only after the next flush and requests in one tick must share it.
 let pending: Promise<boolean> | undefined;
 let resolvePending: ((_confirmed: boolean) => void) | undefined;
 

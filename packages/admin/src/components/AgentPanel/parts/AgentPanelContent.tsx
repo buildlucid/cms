@@ -146,8 +146,8 @@ const AgentPanelContent: Component<{
 								/>
 							}
 						/>
-						{/* oxlint-disable-next-line lucid/comments -- chat box saves its draft under the chat ID on unmount */}
-						{/* keyed, as the chat box saves its draft under the chat's ID while it unmounts */}
+						{/* oxlint-disable-next-line lucid/comments -- without keyed a draft saves under the wrong chat */}
+						{/* Keyed, as the chat box saves its draft under the chat's ID while it unmounts. */}
 						<Show
 							when={conversationId()}
 							keyed

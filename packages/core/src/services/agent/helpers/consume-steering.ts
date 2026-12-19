@@ -120,8 +120,8 @@ const consumeSteering: ServiceFn<
 			...fresh.map((input) => input.id),
 		];
 		checkpoint.screen = fresh.at(-1)?.screen ?? undefined;
-		// oxlint-disable-next-line lucid/comments -- security: parent agent instructions can't authorize paid attempts
-		// A parent agent's instructions cannot authorize another paid attempt.
+		// oxlint-disable-next-line lucid/comments -- security: parent agents can't authorize spend
+		// Only a person's input can re-authorize a paid media attempt, never a parent agent's.
 		if (fresh.some((input) => input.source === "person")) {
 			checkpoint.stoppedMedia = undefined;
 		}

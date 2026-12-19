@@ -54,8 +54,8 @@ const VideoPlayer: Component<VideoPlayerProps> = (props) => {
 		const element = video;
 		let player: Hls | undefined;
 		let stopped = false;
-		// oxlint-disable-next-line lucid/comments -- element source overrides child sources
-		// the element's own source wins over its children, so it's cleared before they play
+		// oxlint-disable-next-line lucid/comments -- leftover src blocks fallback sources
+		// The element's own src wins over its source children, so clear it before they play.
 		const clearStream = () => {
 			player?.destroy();
 			player = undefined;
@@ -78,8 +78,8 @@ const VideoPlayer: Component<VideoPlayerProps> = (props) => {
 			.then(({ default: HlsPlayer }) => {
 				if (stopped) return;
 				if (HlsPlayer.isSupported()) {
-					// oxlint-disable-next-line lucid/comments -- avoids needing worker-src blob: in a Content Security Policy
-					// no worker, so no Content Security Policy needs `worker-src blob:`
+					// oxlint-disable-next-line lucid/comments -- enabling the worker breaks strict CSP setups
+					// No worker, so no Content Security Policy needs `worker-src blob:`.
 					player = new HlsPlayer({ enableWorker: false });
 					player.on(HlsPlayer.Events.ERROR, (_, data) => {
 						if (data.fatal) fallBack();
@@ -101,8 +101,8 @@ const VideoPlayer: Component<VideoPlayerProps> = (props) => {
 			element.load();
 		};
 	});
-	// oxlint-disable-next-line lucid/comments -- browser keeps its picked source, so new files need reload
-	// the browser keeps the source it picked, so new progressive files need a reload
+	// oxlint-disable-next-line lucid/comments -- browser ignores source changes without load()
+	// The browser keeps the source it picked, so new progressive files need a reload.
 	createEffect(
 		progressiveSources,
 		() => {

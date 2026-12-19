@@ -19,7 +19,7 @@ import type {
 } from "./types.js";
 
 // oxlint-disable-next-line lucid/comments -- Immer only drafts Maps and Sets with this enabled
-// plugin transform events can carry Maps and Sets, which Immer only drafts with this enabled
+// Plugin transform events can carry Maps and Sets, which Immer only drafts with this enabled.
 enableMapSet();
 
 type HookArguments<

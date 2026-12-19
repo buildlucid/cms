@@ -27,7 +27,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
 		const { cfContext } = context.locals as CloudflareLocals;
 		return await withResponseCleanup(
 			response,
-			// oxlint-disable-next-line lucid/comments -- Astro's error page can replace the response and share locals
+			// oxlint-disable-next-line lucid/comments -- error page can replace the response and share locals
 			// A response without a body may still be replaced by Astro's error page, which shares the locals.
 			() =>
 				response.body
@@ -39,8 +39,8 @@ export const onRequest = defineMiddleware(async (context, next) => {
 			},
 		);
 	} catch (error) {
-		// oxlint-disable-next-line lucid/comments -- Astro may still render an error page for the request
-		// Astro may still render an error page for this request, so it isn't marked finished.
+		// oxlint-disable-next-line lucid/comments -- Astro may still render an error page
+		// Astro may still render an error page for this request, so the invocation isn't marked finished.
 		await destroyRequestInvocation(context.locals);
 		throw error;
 	}

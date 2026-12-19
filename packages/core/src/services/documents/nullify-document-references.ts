@@ -220,8 +220,8 @@ const nullifyDocumentReferences: ServiceFn<
 		claimedDocuments.set(collectionKey, new Set(ids));
 	}
 
-	// oxlint-disable-next-line lucid/comments -- a promotion can replace a live version while the claim is pending
-	// a promotion may replace a live version while the document claim is pending
+	// oxlint-disable-next-line lucid/comments -- a promotion can replace a live version mid-claim
+	// A promotion may replace a live version while the document claim is pending.
 	const claimedRes = await readAffected();
 	if (claimedRes.error) return claimedRes;
 

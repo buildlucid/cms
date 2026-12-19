@@ -140,8 +140,8 @@ const cloudflareKvAdapter = (options: PluginOptions): KvAdapterInstance => {
 						});
 				const resolvedKeys = page.keys.map((key) => key.name);
 				cursor = page.list_complete ? undefined : page.cursor;
-				// oxlint-disable-next-line lucid/comments -- RPC list results hold their handle until disposed
-				// a list over RPC, such as through `--remote`, holds its handle until disposed
+				// oxlint-disable-next-line lucid/comments -- RPC list results hold handles until disposed
+				// A list over RPC, such as through `--remote`, holds its handle until disposed.
 				page[Symbol.dispose]?.();
 
 				for (let i = 0; i < resolvedKeys.length; i += CLEAR_BATCH_SIZE) {

@@ -163,8 +163,6 @@ const ActionMenu: Component<ActionMenuProps> = (props) => {
 	);
 };
 
-// oxlint-disable-next-line lucid/comments -- positional keys keep focus when actions are rebuilt
-// by position, as the actions are rebuilt whenever one changes, so an item's state updates in place rather than replacing it and losing focus
 const ActionList: Component<{
 	actions: ActionMenuItem[];
 	onSelect: (_action: ActionMenuItem) => void;

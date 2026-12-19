@@ -40,8 +40,6 @@ export const useMutation = <
 >(
 	options: () => MutationOptions<TData, TError, TVariables, TOnMutateResult>,
 	queryClient?: () => QueryClient,
-	// oxlint-disable-next-line lucid/comments -- declaration emit needs the explicit Query result type
-	// written out, so declarations built on this hook can name Query's result type
 ): MutationObserverResult<TData, TError, TVariables, TOnMutateResult> => {
 	type Result = MutationObserverResult<
 		TData,
@@ -59,8 +57,8 @@ export const useMutation = <
 		TVariables,
 		TOnMutateResult
 	>(client, untrack(options));
-	// oxlint-disable-next-line lucid/comments -- Query notifications can arrive during Solid computation
-	// bumped by the observer, whose notifications can arrive while Solid is computing
+	// oxlint-disable-next-line lucid/comments -- unowned writes error during computation
+	// Observer notifications can arrive while Solid is computing, so the write must be owned.
 	const [version, setVersion] = createSignal(0, { ownedWrite: true });
 
 	// ----------------------------------------
@@ -74,9 +72,8 @@ export const useMutation = <
 	// Functions
 	const mutate: Result["mutate"] = (...[variables, mutateOptions]) => {
 		const settled = observer.mutate(variables as TVariables, mutateOptions);
-		// oxlint-disable-next-line lucid/comments -- ignored promise would surface as unhandled rejection
-		// errors also land in `error`, so an ignored promise mustn't surface as an unhandled rejection. Awaiting it
-		// still rejects
+		// oxlint-disable-next-line lucid/comments -- removing catch causes unhandled rejections
+		// Errors also land in `error`, so ignored promises mustn't be unhandled rejections. Awaiting it still rejects.
 		settled.catch(() => undefined);
 		return settled;
 	};

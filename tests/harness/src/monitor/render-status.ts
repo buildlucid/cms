@@ -97,8 +97,8 @@ const renderRow = (
  */
 const renderStatus = (state: RunState, frame: Frame): string => {
 	const { now } = frame;
-	// oxlint-disable-next-line lucid/comments -- full-width lines make some terminals wrap and break the block
-	// a line as wide as the terminal makes some terminals wrap it, so the block keeps one column free
+	// oxlint-disable-next-line lucid/comments -- full-width lines wrap and break the block
+	// A line as wide as the terminal makes some terminals wrap it, so keep one column free.
 	const width = Math.max(20, frame.width - 1);
 	const unfinished = state.jobs
 		.filter((job) => job.finishedAt === undefined)

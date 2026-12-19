@@ -14,7 +14,7 @@ export const getDueScheduleOccurrence = (props: {
 }): Date | undefined => {
 	const scheduledAt = floorToMinute(props.scheduledAt);
 	// oxlint-disable-next-line lucid/comments -- croner rounds references to the whole second
-	// croner reads references to the whole second, so looking back from one second later includes scheduledAt
+	// croner reads references to the whole second, so looking back from one second later includes scheduledAt.
 	const [occurrence] = new Cron(props.schedule.cron, {
 		timezone: props.schedule.timezone,
 	}).previousRuns(1, new Date(scheduledAt.getTime() + 1000));

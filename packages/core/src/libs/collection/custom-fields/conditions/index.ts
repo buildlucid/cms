@@ -83,11 +83,6 @@ export type FieldConditionTargetResolver = (
 	fieldKey: string,
 ) => FieldConditionTargetResolution;
 
-// oxlint-disable-next-line lucid/comments -- some adapters store checkbox values as 0/1
-/**
- * Compares two condition values. Booleans compare loosely against their
- * integer form as some adapters store checkbox values as 0/1.
- */
 const conditionValuesEqual = (a: unknown, b: unknown): boolean => {
 	if (a === null || a === undefined) return b === null || b === undefined;
 	if (b === null || b === undefined) return false;

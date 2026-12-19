@@ -103,10 +103,8 @@ async function translateDocuments(
 	}
 
 	const documentIds = [...new Set(data.documentIds)];
-	// oxlint-disable-next-line lucid/comments -- access must be checked before anything is spent
-	// every delivery changes content, so access is checked before anything is spent: saving latest
-	// needs direct access, the open editor and new requests also take people who propose changes,
-	// and an existing request's proposals are checked against that request below
+	// oxlint-disable-next-line lucid/comments -- security: access must be checked before spending
+	// Every delivery changes content, so access is checked before anything is spent.
 	const latestAccess = getLatestAccess(collection, data.user);
 	const allowed =
 		data.delivery === "latest"

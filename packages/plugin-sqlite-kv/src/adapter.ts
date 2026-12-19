@@ -225,9 +225,8 @@ const sqliteKvAdapter = (options: KvAdapterOptions = {}): KvAdapterInstance => {
 						};
 					},
 				);
-				// oxlint-disable-next-line lucid/comments -- upgrading a read to a write fails at once under contention
-				// it reads the count before writing it, so it takes the write lock first: a read upgraded to a
-				// write fails at once, without waiting, when another process sharing the file wrote meanwhile
+				// oxlint-disable-next-line lucid/comments -- SQLite read-to-write upgrades fail under contention
+				// Takes the write lock first: a read upgraded to a write fails at once when another process wrote meanwhile.
 				incrementTransaction = (key, incrementOptions) =>
 					increment.immediate(key, incrementOptions);
 				cleanupInterval = setInterval(() => {

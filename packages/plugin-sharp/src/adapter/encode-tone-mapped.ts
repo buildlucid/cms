@@ -21,8 +21,8 @@ const encodeToneMapped = async (
 		throw new Error(`Expected RGB samples, but got ${info.channels} channels.`);
 	}
 
-	// oxlint-disable-next-line lucid/comments -- a 16-bit view needs an even byte offset
-	// a 16-bit view needs an even byte offset
+	// oxlint-disable-next-line lucid/comments -- Uint16Array throws on odd offsets
+	// A 16-bit view needs an even byte offset.
 	const samples = data.byteOffset % 2 === 0 ? data : Buffer.from(data);
 	const pixels = new Uint16Array(
 		samples.buffer,

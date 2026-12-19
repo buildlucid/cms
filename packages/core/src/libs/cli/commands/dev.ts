@@ -78,8 +78,8 @@ const devCommand = async (options?: {
 		if (closing) process.exit(130);
 		closing = true;
 
-		// oxlint-disable-next-line lucid/comments -- order matters: closing the new server cancels the migration prompt
-		// Wait for Vite to swap servers. Closing the new one cancels any pending migration prompt.
+		// oxlint-disable-next-line lucid/comments -- closing the new server cancels the migration prompt
+		// Wait for Vite to swap servers; closing the new one cancels any pending migration prompt.
 		await restarting?.catch(() => undefined);
 		cliSpinner.stop();
 		await server?.close();
@@ -87,7 +87,7 @@ const devCommand = async (options?: {
 	};
 
 	// oxlint-disable-next-line lucid/comments -- runtimes like Miniflare exit early on stop signals
-	/** Gives `shutdown` sole control of stop signals to prevent early exits from runtimes such as Miniflare, whose cleanup still runs through server closure and process exit hooks. */
+	// Gives `shutdown` sole control of stop signals so runtimes like Miniflare don't exit early.
 	const ownShutdownSignals = () => {
 		for (const signal of ["SIGINT", "SIGTERM", "SIGHUP"] as const) {
 			process.removeAllListeners(signal);
@@ -104,8 +104,8 @@ const devCommand = async (options?: {
 				cliSpinner.start(findLucidViteApi(config.plugins).startMessage);
 			}
 		},
-		// oxlint-disable-next-line lucid/comments -- framework plugins would reload the page against the old server
-		// Leave config edits to restart before framework plugins can reload the page against the old server.
+		// oxlint-disable-next-line lucid/comments -- framework plugins would reload against the old server
+		// Restart on config edits before framework plugins can reload the page against the old server.
 		hotUpdate: {
 			order: "pre",
 			handler({ file, server }) {
@@ -149,7 +149,7 @@ const devCommand = async (options?: {
 						mode: "development",
 						remote: options?.remote,
 					});
-					// oxlint-disable-next-line lucid/comments -- unobserved plugin rejections would crash before Vite reads them
+					// oxlint-disable-next-line lucid/comments -- unobserved rejections crash before Vite reads them
 					// Observe plugin rejections until Vite reads the plugins.
 					void Promise.allSettled(
 						plugins.filter((plugin) => plugin instanceof Promise),

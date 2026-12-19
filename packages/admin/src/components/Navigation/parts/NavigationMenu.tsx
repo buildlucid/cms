@@ -84,9 +84,8 @@ export const NavigationMenu: Component<NavigationMenuProps> = (props) => {
 		document.addEventListener("pointermove", crossGap);
 	};
 
-	// oxlint-disable-next-line lucid/comments -- Kobalte remembers the last keyboard opening strategy
-	// Kobalte remembers the last keyboard opening strategy on subsequent hovers.
-	// Choose the link only for an explicit keyboard open, including an already visible menu.
+	// oxlint-disable-next-line lucid/comments -- Kobalte reuses stale keyboard open strategy
+	// Kobalte reuses the last keyboard open strategy on later hovers, so only focus the link on a keyboard open.
 	const focusLink = () => {
 		if (!focusEdge || !panel) return;
 		const links = panel.querySelectorAll<HTMLElement>('[role="menuitem"]');

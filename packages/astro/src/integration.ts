@@ -51,7 +51,7 @@ const lucidCms = (options: LucidAstroOptions = {}): AstroIntegration => {
 					mode: command === "build" ? "production" : "development",
 					admin: command === "dev",
 					adminDocument: async () => (await getAdmin()).html,
-					// oxlint-disable-next-line lucid/comments -- adapter's server module is the ssr environment's index input
+					// oxlint-disable-next-line lucid/comments -- the input name comes from Astro's adapter
 					// Astro's adapter builds its server module as the `ssr` environment's `index` input.
 					serverEntry: { environment: "ssr", input: "index" },
 					workerEntry: "@astrojs/cloudflare/entrypoints/server",
@@ -83,9 +83,8 @@ const lucidCms = (options: LucidAstroOptions = {}): AstroIntegration => {
 					});
 				}
 
-				// oxlint-disable-next-line lucid/comments -- Astro disables server minification when assembling its build
-				// Astro disables server minification when assembling its build. Restore it for
-				// the deployed Worker unless the project chose a minifier or opted out.
+				// oxlint-disable-next-line lucid/comments -- Astro disables server minification when building
+				// Astro disables server minification in its build; restore it for the Worker unless the project opted out.
 				if (command === "build" && api.project.adapter.key === "cloudflare") {
 					const minify =
 						config.vite.environments?.ssr?.build?.minify ??
@@ -137,14 +136,14 @@ const lucidCms = (options: LucidAstroOptions = {}): AstroIntegration => {
 							...(command === "build" && { prerender: serverEnvironment }),
 						},
 						// oxlint-disable-next-line lucid/comments -- Vite must bundle modules importing lucid:hosted
-						// Its modules import `lucid:hosted`, so Vite must bundle them rather than leave them to Node.
+						// Its modules import `lucid:hosted`, so Vite must bundle them instead of leaving them to Node.
 						ssr: { noExternal: [constants.integrationName] },
 						plugins,
 					},
 				});
 			},
-			// oxlint-disable-next-line lucid/comments -- Astro prints ready after this hook, so migrations go first
-			// Astro prints that its server is ready after this hook, so migrations run first, with any prompts they need.
+			// oxlint-disable-next-line lucid/comments -- Astro prints ready after this hook
+			// Astro prints that the server is ready after this hook, so migrations and their prompts run first.
 			"astro:server:start": async ({ logger }) => {
 				if (ready && !(await ready)) {
 					logger.warn(

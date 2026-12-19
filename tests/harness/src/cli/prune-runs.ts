@@ -30,8 +30,8 @@ const pruneRuns = async (current: string): Promise<void> => {
 		if (!entry?.isDirectory()) {
 			continue;
 		}
-		// oxlint-disable-next-line lucid/comments -- rm must remove links, never follow them to targets
-		// removing a folder this way removes the links inside it, never what they point at
+		// oxlint-disable-next-line lucid/comments -- must not follow links to their targets
+		// rm removes links inside a folder, never what they point at.
 		await rm(folder, { recursive: true }).catch(() => undefined);
 	}
 };

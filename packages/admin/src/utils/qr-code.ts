@@ -23,8 +23,8 @@ export const createQrCodeSvg = (
 	const qr = encode(value, { border: 0, ecc: "H" });
 	const border = options?.border ?? 0;
 	const width = qr.size + border * 2;
-	// oxlint-disable-next-line lucid/comments -- odd width centers the clear square on the odd-sized code
-	// an odd width, so the clear square sits exactly in the middle of the odd-sized code
+	// oxlint-disable-next-line lucid/comments -- odd width centers the clear square
+	// `| 1` forces an odd width so the clear square sits exactly in the middle of the odd-sized code.
 	const logoWidth = Math.floor(qr.size * logoShare) | 1;
 	const logoStart = (qr.size - logoWidth) / 2;
 	const inLogo = (index: number) =>

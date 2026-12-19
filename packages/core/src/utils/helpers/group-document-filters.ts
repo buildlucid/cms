@@ -241,9 +241,8 @@ const formatFieldFilterValue = (params: {
 	const fieldDefinition = fieldHooks[fieldType];
 	if (!fieldDefinition.formatFilterValue) return params.value;
 
-	// oxlint-disable-next-line lucid/comments -- null deliberately matches no rows, never fall back to raw value
-	// formatters return null deliberately for invalid input so the filter
-	// matches no rows - it must not fall back to the raw value
+	// oxlint-disable-next-line lucid/comments -- falling back would match rows for invalid filters
+	// Formatters return null on purpose for invalid input so the filter matches no rows; never use the raw value.
 	return fieldDefinition.formatFilterValue({
 		value: params.value,
 		operator: params.operator,

@@ -47,8 +47,8 @@ const runModelTurn: ServiceFn<
 	checkpoint.calls = [];
 	checkpoint.cursor = 0;
 
-	// oxlint-disable-next-line lucid/comments -- request id saved first so a resumed worker doesn't pay twice
-	// Saving the request id first lets a resumed worker replay this turn rather than pay for it twice.
+	// oxlint-disable-next-line lucid/comments -- ordering prevents double billing on resume
+	// Save the request ID first so a resumed worker replays this turn instead of paying twice.
 	const reset = await session.save();
 	if (reset.error) return reset;
 

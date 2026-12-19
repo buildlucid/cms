@@ -44,8 +44,8 @@ const login: ServiceFn<
 
 	const magicLink = magicLinkRes.data;
 
-	// oxlint-disable-next-line lucid/comments -- attempts counted before comparing so parallel guesses can't exceed limit
-	// each code entry is counted before comparing, so parallel guesses can't go over the limit
+	// oxlint-disable-next-line lucid/comments -- security: brute-force limit under concurrency
+	// Count each code entry before comparing so parallel guesses can't exceed the attempt limit.
 	let credentialsMatch = magicLink !== undefined;
 	if (magicLink && "code" in data) {
 		const attemptRes = await UserTokens.incrementCodeAttempts({

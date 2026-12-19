@@ -59,8 +59,8 @@ const routes = () => [
 			}
 
 			const body = toWebReadable(downloadMedia.data.body);
-			// oxlint-disable-next-line lucid/comments -- Hono drops a HEAD body without canceling it
-			// Hono drops a HEAD response's body without canceling it, so the file is closed here
+			// oxlint-disable-next-line lucid/comments -- Hono leaves the HEAD body stream open
+			// Hono drops a HEAD response's body without canceling it, so the file is closed here.
 			if (hono.req.method === "HEAD") {
 				body.cancel().catch(() => {});
 				return hono.body(null);

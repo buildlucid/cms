@@ -25,7 +25,7 @@ const withConfigLoader = async <T>(
 	nativeLoads.set(loader, files);
 	const revision = randomUUID();
 
-	// oxlint-disable-next-line lucid/comments -- jiti hands ESM to Node, whose cache differs from require.cache
+	// oxlint-disable-next-line lucid/comments -- Node's ESM cache differs from require.cache
 	// Jiti delegates .mjs and ESM .js to Node, whose cache is separate from require.cache.
 	const hooks = registerHooks({
 		resolve(specifier, context, nextResolve) {
@@ -66,9 +66,8 @@ const withConfigLoader = async <T>(
 		hooks.deregister();
 		nativeLoads.delete(loader);
 
-		// oxlint-disable-next-line lucid/comments -- native imports keep CommonJS cache entries after config loading
-		// Native imports can still depend on CommonJS cache entries after config loading.
-		// Reload project files while retaining installed dependencies and their shared exports.
+		// oxlint-disable-next-line lucid/comments -- native imports keep CommonJS cache entries after loading
+		// Native imports can still depend on CommonJS cache entries; reload project files but keep dependencies.
 		for (const file of Object.keys(loader.cache)) {
 			if (
 				!previous.has(file) &&

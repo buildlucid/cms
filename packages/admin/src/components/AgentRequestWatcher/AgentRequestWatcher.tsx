@@ -28,8 +28,6 @@ const AgentRequestWatcher: Component<{
 	createEffect(
 		() => {
 			if (request.isError) return true;
-			// oxlint-disable-next-line lucid/comments -- cached copy can predate completion, so wait for refetch
-			// a cached copy can predate the completion, so wait for the refetch
 			if (!request.isSuccess || request.isFetching) return false;
 
 			const jobId = request.data.data.executionJobId;

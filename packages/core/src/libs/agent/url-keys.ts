@@ -6,12 +6,8 @@ import runnerTools from "./runner-tools.js";
 const urlPattern =
 	/(?<![a-z0-9.-])(?:https?:\/\/)?(?:[a-z0-9-]+\.)+[a-z][a-z0-9-]{1,62}(?:[/?#][^\s"'<>`)\]}\\]*)?/gi;
 
-// oxlint-disable-next-line lucid/comments -- model-written tool results could echo URLs, a security reason
-/**
- * Tools whose results can repeat the agent's own words, so they cannot vouch
- * for a URL. File analysis is written by a model that sees the agent's
- * question, so a file could make it echo that question back inside a URL.
- */
+// oxlint-disable-next-line lucid/comments -- security: model-written tool results could echo URLs
+// These tools' results can echo the agent's own words, so they can't vouch for a URL.
 const echoingTools: ReadonlySet<string> = new Set([
 	runnerTools.previewMedia.key,
 	runnerTools.history.key,

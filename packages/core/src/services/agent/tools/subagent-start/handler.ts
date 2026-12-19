@@ -149,7 +149,7 @@ const handler: ServiceFn<
 		});
 		if (timezone.error) return timezone;
 
-		// oxlint-disable-next-line lucid/comments -- remote catalog fetch must happen before the transaction opens
+		// oxlint-disable-next-line lucid/comments -- avoid holding a transaction during a remote fetch
 		// Model selection may fetch the remote catalog, so open the transaction after it.
 		await using tx = await startTransaction(context);
 		const running = await checkParentRunning(tx.context, {

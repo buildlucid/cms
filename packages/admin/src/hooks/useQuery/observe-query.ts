@@ -34,8 +34,8 @@ export const observeQuery = <
 ) => {
 	// ----------------------------------------
 	// State & Hooks
-	// oxlint-disable-next-line lucid/comments -- Query notifications can arrive during Solid computation
-	// Observer notifications can arrive during Solid computation.
+	// oxlint-disable-next-line lucid/comments -- unowned writes error during computation
+	// Observer notifications can arrive while Solid is computing, so the write must be owned.
 	const [version, setVersion] = createSignal(0, { ownedWrite: true });
 	let lastResultHash: string | undefined;
 
@@ -44,7 +44,7 @@ export const observeQuery = <
 	const view = createMemo((): ObservedResult<TResult> => {
 		version();
 		const current = options();
-		// oxlint-disable-next-line lucid/comments -- options must be read before the observer switches
+		// oxlint-disable-next-line lucid/comments -- switching first loses the optimistic result
 		// Read the result for the new options before the observer switches.
 		const result = observer.getOptimisticResult(current);
 		if (result.data !== undefined && !result.isPlaceholderData) {

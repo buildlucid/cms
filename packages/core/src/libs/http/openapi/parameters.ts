@@ -78,9 +78,6 @@ const parameters = (props: {
 					(Array.isArray(json.required) && json.required.includes(name)),
 				description,
 				example,
-				// oxlint-disable-next-line lucid/comments -- openapi-types gives 3.1 parameters the 3.0 schema type
-				// Parameters can't carry the definitions a `$ref` needs, so those accept any value.
-				// openapi-types gives 3.1 parameters the 3.0 schema type
 				schema: (findSchemaKeywords(schema, referenceKeywords).length > 0
 					? {}
 					: schema) as OpenAPIV3_1.ParameterObject["schema"],

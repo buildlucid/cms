@@ -20,8 +20,8 @@ export default defineConfig({
 	})),
 	db: postgres((values) => {
 		const { LUCID_DB, HARNESS_DATABASE_URL } = env.parse(values);
-		// oxlint-disable-next-line lucid/comments -- Hyperdrive drops the query string, PGlite needs max=1
-		// Hyperdrive drops the local URL's query string. PGlite needs its single-connection limit.
+		// oxlint-disable-next-line lucid/comments -- Hyperdrive drops the query string
+		// Hyperdrive drops the local URL's query string, so PGlite's single-connection limit is passed separately.
 		const max = new URL(HARNESS_DATABASE_URL).searchParams.get("max");
 		return {
 			url: LUCID_DB.connectionString,

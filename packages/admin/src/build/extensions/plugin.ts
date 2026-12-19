@@ -82,9 +82,8 @@ export const adminExtensionsPlugin = (options: {
 			filter: { id: /^\0virtual:lucid-admin(-assets)?$/ },
 			handler: (id) => (id === `\0${registryId}` ? registry : assets.code),
 		},
-		// oxlint-disable-next-line lucid/comments -- Tailwind must see the extended CSS entry before it runs
-		// Extend the real CSS entry before Tailwind runs. Imported files retain their
-		// own base paths for @source, nested imports, assets and Vite's watcher.
+		// oxlint-disable-next-line lucid/comments -- transform must precede Tailwind or sources go missing
+		// Extend the real CSS entry before Tailwind runs so imported files keep their own @source and asset base paths.
 		transform: {
 			filter: { id: new RegExp(`^${RegExp.escape(stylesheetPath)}(\\?|$)`) },
 			handler(source) {

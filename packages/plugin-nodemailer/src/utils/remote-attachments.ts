@@ -63,11 +63,8 @@ export const isPublicIpAddress = (address: string) => {
 	return ipaddr.process(address).range() === "unicast";
 };
 
-// oxlint-disable-next-line lucid/comments -- pinned address prevents DNS rebinding after validation
-/**
- * Resolves an attachment URL and returns an error value if any DNS answer points at a non-public address.
- * The returned address is pinned for the fetch so the hostname cannot change after validation.
- */
+// oxlint-disable-next-line lucid/comments -- security: pinning prevents DNS rebinding
+// Returns a pinned address so the hostname can't re-resolve to a private one after validation (DNS rebinding).
 const resolvePublicAddress = async (
 	url: URL,
 ): Promise<Awaited<ServiceResponse<ResolvedAddress>>> => {

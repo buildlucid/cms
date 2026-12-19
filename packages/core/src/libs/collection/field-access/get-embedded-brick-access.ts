@@ -53,8 +53,8 @@ const getEmbeddedBrickAccess = (
 			}
 		}
 	};
-	// oxlint-disable-next-line lucid/comments -- access only narrows, so revisiting twice ends cycles
-	// access only narrows, so each ref is revisited at most twice and cycles end
+	// oxlint-disable-next-line lucid/comments -- narrowing is what terminates cycles
+	// Access only narrows, so each ref is revisited at most twice and cycles end.
 	const hold = (ref: string, parent: FieldAccess) => {
 		const brick = embedded.get(ref);
 		const brickAccess = brick ? access.bricks.get(brick.key) : undefined;

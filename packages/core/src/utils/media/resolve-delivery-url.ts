@@ -30,9 +30,8 @@ function resolveDeliveryUrl(
 	},
 ): string | null {
 	const delivery = props.context.mediaDelivery;
-	// oxlint-disable-next-line lucid/comments -- private files must always stay behind authentication
-	// Private files always stay behind Lucid authentication. Local delivery
-	// adapters can still transform them through the Lucid CDN route.
+	// oxlint-disable-next-line lucid/comments -- security: private files must never get a public URL
+	// Private files always stay behind Lucid authentication.
 	if (!props.file.public) {
 		return props.transformation && !delivery.processImage
 			? null

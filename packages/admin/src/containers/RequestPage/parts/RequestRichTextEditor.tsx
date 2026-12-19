@@ -79,8 +79,8 @@ export const RequestRichTextEditor: Component<{
 		if (blocked() || props.submitting) return;
 		props.onSubmit();
 	};
-	// oxlint-disable-next-line lucid/comments -- must run before hard break, which also binds Mod-Enter
-	// ahead of the hard break extension, which also binds Mod-Enter
+	// oxlint-disable-next-line lucid/comments -- lower priority lets hard break swallow the shortcut
+	// Must run ahead of the hard break extension, which also binds Mod-Enter.
 	const submitShortcut = Extension.create({
 		name: "requestRichTextSubmit",
 		priority: 1000,

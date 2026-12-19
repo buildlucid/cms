@@ -31,8 +31,6 @@ import { getBrickPreviewFields } from "./utils/brick-preview-helpers";
 const renderNodeView = (owner: Owner | null, view: () => JSX.Element) =>
 	runWithOwner(owner, () =>
 		createRoot((dispose) => {
-			// oxlint-disable-next-line lucid/comments -- dev builds wrap components so they return an accessor
-			// resolved, as dev builds wrap components so they return an accessor
 			const dom = children(view)();
 
 			if (!(dom instanceof HTMLElement)) {

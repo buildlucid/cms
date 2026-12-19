@@ -305,8 +305,6 @@ const createFieldTables = (props: {
 				break;
 			}
 			case "column": {
-				// oxlint-disable-next-line lucid/comments -- invariant: field keys unique per collection, change breaks lookup
-				// field keys are unique within a collection, if we ever change them to be unique within a block (base layer and tree-table tables) we need to update this
 				const fieldInstance = getFieldSetState(
 					props.brick || props.collection,
 				).fields.get(field.key);
@@ -350,9 +348,8 @@ const createFieldTables = (props: {
 						type: field.type,
 						localized: fieldInstance.localizedEnabled,
 					},
-					// oxlint-disable-next-line lucid/comments -- alter column unsupported on SQLite, so defaults would lose data
-					// holding off on default value contraint on custom field columns due to sqlite/libsql adapters not supporting the alter column operation and instead having to drop+add the column again resulting in data loss.
-					// CF default values are a lot more likely to be edited than the others and in a way where a user wouldnt expect data loss - so until we have a solution here, no default contraints for CF exist
+					// oxlint-disable-next-line lucid/comments -- alter column unsupported on SQLite, so defaults lose data
+					// No defaults on custom field columns: SQLite can't alter columns, so a change drops and re-adds them, losing data.
 					default: props.db.supports("alterColumn") ? column.default : null,
 				})) satisfies CollectionSchemaColumn[];
 
@@ -384,8 +381,6 @@ const createFieldTables = (props: {
 					};
 				}
 
-				// oxlint-disable-next-line lucid/comments -- invariant: field keys unique per collection, change breaks lookup
-				// field keys are unique within a collection, if we ever change them to be unique within a block (base layer and tree-table tables) we need to update this
 				const fieldInstance = getFieldSetState(
 					props.brick || props.collection,
 				).fields.get(field.key);

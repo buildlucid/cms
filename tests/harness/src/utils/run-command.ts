@@ -32,7 +32,7 @@ const tellReaper = (message: ReaperMessage) => {
 			process.execPath,
 			[path.join(paths.harness, "utils/reap-process-groups.ts")],
 			{
-				// oxlint-disable-next-line lucid/comments -- reaper must survive its parent's process group ending
+				// oxlint-disable-next-line lucid/comments -- the reaper must outlive its parent's process group
 				// Detach so the reaper survives termination of the parent process group.
 				detached: true,
 				stdio: ["ignore", "ignore", "ignore", "ipc"],
@@ -77,7 +77,7 @@ export const startCommand = async (
 		ending ??= group ? endProcessGroup(group) : Promise.resolve();
 		return ending;
 	};
-	// oxlint-disable-next-line lucid/comments -- other group members can keep output open past exit
+	// oxlint-disable-next-line lucid/comments -- close may never fire while members hold output
 	// Start cleanup on exit because other group members can keep the output open.
 	child.once("exit", () => {
 		void end();

@@ -11,7 +11,7 @@ const trackContentReads = async (toolkit: Toolkit, context: ServiceContext) => {
 		for (const tag of tags) tracked.add(tag);
 		await readCacheTagTokens(context, tags);
 	};
-	// oxlint-disable-next-line lucid/comments -- order matters: read before render so clears mark pages stale
+	// oxlint-disable-next-line lucid/comments -- ordering keeps cache clears effective
 	// Read before the render, so a clear while it runs still makes the page stale.
 	await track(STORE_CACHE_TAG);
 

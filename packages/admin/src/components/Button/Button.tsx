@@ -92,8 +92,8 @@ const Button: Component<ButtonProps> = (props) => {
 
 	// ----------------------------------------
 	// Memos
-	// oxlint-disable-next-line lucid/comments -- focus traps match tabindex even on disabled buttons
-	// Focus traps match tabindex even on disabled buttons. Keep the active ends of the tab order accurate.
+	// oxlint-disable-next-line lucid/comments -- focus traps include disabled buttons otherwise
+	// Focus traps match tabindex even on disabled buttons, so disabled or loading buttons must use -1.
 	const tabIndex = () =>
 		props.disabled || props.loading ? -1 : props.tabindex;
 	const access = createMemo(() => checkPermission(props.permission));

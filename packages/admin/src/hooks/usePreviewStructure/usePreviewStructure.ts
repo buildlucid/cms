@@ -150,8 +150,6 @@ export const usePreviewStructure = (props: {
 			locales: props.locales(),
 			order: change.place === "before" ? next.order : next.order + 1,
 		});
-		// oxlint-disable-next-line lucid/comments -- builder looks the brick up as it opens
-		// the builder looks the new brick up as it opens it
 		flush();
 		props.reveal({
 			collectionKey: props.collectionKey(),
@@ -226,8 +224,6 @@ export const usePreviewStructure = (props: {
 				index: position,
 			});
 			if (ref) {
-				// oxlint-disable-next-line lucid/comments -- builder looks the item up as it opens
-				// the builder looks the new item up as it opens it
 				flush();
 				props.reveal({
 					...target,

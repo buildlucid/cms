@@ -28,7 +28,7 @@ const readFile = (file: File): ReadBytes => {
 		if (length > WINDOW_BYTES) return slice(start, length);
 
 		// oxlint-disable-next-line lucid/comments -- concurrent reads can replace the cached slice
-		// Hold a local view because concurrent reads can replace the cached slice.
+		// Hold a local view because concurrent reads can replace the cached window.
 		let current = window;
 		const end = Math.min(start + length, file.size);
 		if (start < current.start || end > current.start + current.bytes.length) {

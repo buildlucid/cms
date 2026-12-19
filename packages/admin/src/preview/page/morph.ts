@@ -153,8 +153,8 @@ const addHeadAssets = (current: Document, next: Document) => {
 			current.head.append(element);
 			continue;
 		}
-		// oxlint-disable-next-line lucid/comments -- parsed scripts never run
-		// parsed scripts never run, so a fresh one is made in their place
+		// oxlint-disable-next-line lucid/comments -- cloned parsed scripts do not execute
+		// Parsed scripts never run, so create a fresh script element in their place.
 		const script = current.createElement("script");
 		for (const { name, value } of element.attributes) {
 			script.setAttribute(name, value);

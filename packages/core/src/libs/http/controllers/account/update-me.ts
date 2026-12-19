@@ -40,8 +40,8 @@ const updateMeController = factory.createHandlers(
 		} = c.req.valid("json");
 		const context = createServiceContext(c);
 
-		// oxlint-disable-next-line lucid/comments -- service owns its transaction so failed password attempts stay counted
-		// the service owns its transaction so a wrong current password stays counted
+		// oxlint-disable-next-line lucid/comments -- outer transaction would roll back failed attempt counts
+		// The service owns its transaction so a wrong current password stays counted.
 		const updateMe = await handleServiceResult(
 			accountServices.updateMe(context, {
 				auth: c.get("auth"),

@@ -210,8 +210,6 @@ export const createInlineEditing = (options: InlineEditingOptions) => {
 					props.multiline ? text : text.replace(/\s+/g, " "),
 				);
 			};
-			// oxlint-disable-next-line lucid/comments -- dropped content could bring in markup
-			// drops are blocked, as they could bring in markup
 			const onDrop = (event: DragEvent) => {
 				event.preventDefault();
 			};

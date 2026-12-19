@@ -98,8 +98,8 @@ const InfoRowRoot: Component<InfoRowRootProps> = (props) => {
 const InfoRowContent: Component<InfoRowContentProps> = (props) => {
 	// ----------------------------------------
 	// State & Hooks
-	// oxlint-disable-next-line lucid/comments -- reading children twice would create the content twice
-	// resolved once, as reading `props.children` twice would create the content twice
+	// oxlint-disable-next-line lucid/comments -- double reads duplicate the rendered content
+	// Resolved once, as reading `props.children` twice creates the content twice.
 	const content = children(() => props.children);
 	const actions = children(() => props.actions);
 
@@ -167,8 +167,8 @@ export interface InfoRowItemProps {
 const InfoRowItem: Component<InfoRowItemProps> = (props) => {
 	// ----------------------------------------
 	// State & Hooks
-	// oxlint-disable-next-line lucid/comments -- reading children twice would create the content twice
-	// resolved once, as reading `props.children` twice would create the content twice
+	// oxlint-disable-next-line lucid/comments -- double reads duplicate the rendered content
+	// Resolved once, as reading `props.children` twice creates the content twice.
 	const content = children(() => props.children);
 	const actions = children(() => props.actions);
 

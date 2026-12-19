@@ -24,8 +24,6 @@ export const trackSchedulerWrites = (
 
 	return db.withPlugin(
 		new QueryWritePlugin(() => {
-			// oxlint-disable-next-line lucid/comments -- async wrapper turns a sync throw into a rejection
-			// the async wrapper turns a throw into a rejection, so a failed wake is only logged
 			void (async () => scheduler.wake(props.getContext()))().catch(
 				(error: unknown) => {
 					logger.error({

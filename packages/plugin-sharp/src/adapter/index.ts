@@ -61,7 +61,7 @@ const sharpDeliveryAdapter = (): MediaDeliveryAdapterInstance => ({
 				transform.toFormat(options.format, { quality });
 			}
 
-			// oxlint-disable-next-line lucid/comments -- rotation can misalign JPEG gain maps
+			// oxlint-disable-next-line lucid/comments -- rotation misaligns gain maps
 			// Preserve JPEG gain maps when resizing or cropping. Rotation can misalign them.
 			if (
 				hdr === "gain-map" &&
@@ -134,9 +134,8 @@ const sharpDeliveryAdapter = (): MediaDeliveryAdapterInstance => ({
 						quality,
 					})
 				: await transform.toBuffer({ resolveWithObject: true });
-			// oxlint-disable-next-line lucid/comments -- Sharp writes HEIF with AV1, which is AVIF
-			// Without a format Sharp keeps the original's. HEIF is written with its default AV1
-			// compression, which is AVIF.
+			// oxlint-disable-next-line lucid/comments -- Sharp reports AV1 output as heif
+			// Without a format Sharp keeps the original's. HEIF is written with AV1 compression, which is AVIF.
 			const writtenFormat = info.format === "heif" ? "avif" : info.format;
 			const mimeType =
 				mime.getType(options.format ?? writtenFormat) || "image/jpeg";

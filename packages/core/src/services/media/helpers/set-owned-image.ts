@@ -83,8 +83,8 @@ const setOwnedImage: ServiceFn<
 				data: undefined,
 			};
 		}
-		// oxlint-disable-next-line lucid/comments -- lock ensures two parents can't attach the same upload
-		// Claim once, even when two parents try to attach the same upload.
+		// oxlint-disable-next-line lucid/comments -- race on claiming an owned upload
+		// Lock so two parents can't attach the same upload.
 		const lock = await Media.lockForUpdate({ id });
 		if (lock.error) return lock;
 		const missing = {

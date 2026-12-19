@@ -40,8 +40,8 @@ const getDatabase = async (
 			`Expected a Cloudflare Durable Object namespace at "${binding}".`,
 		);
 	}
-	// oxlint-disable-next-line lucid/comments -- service bindings answer `in` for any RPC method
-	// A service binding answers `in` for any RPC method, so only its `fetch` tells it from a namespace
+	// oxlint-disable-next-line lucid/comments -- service bindings answer `in` for every method
+	// A service binding answers `in` for any RPC method, so only `fetch` tells it from a namespace.
 	if ("fetch" in target) return target.getByName(name, placement);
 
 	let namespace = target;

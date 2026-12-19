@@ -26,9 +26,8 @@ export const toWebReadable = (
 			controller.enqueue(chunk);
 		},
 		async cancel() {
-			// oxlint-disable-next-line lucid/comments -- unstarted iterators don't close on return, so destroy first
-			// closed first, as an iterator that never started doesn't close it on return, and one
-			// waiting on a read only returns once that read ends
+			// oxlint-disable-next-line lucid/comments -- unstarted iterators don't close on return
+			// Destroy first: an unstarted iterator doesn't close on return, and one awaiting a read only returns after it.
 			body.destroy();
 			await iterator.return?.();
 		},

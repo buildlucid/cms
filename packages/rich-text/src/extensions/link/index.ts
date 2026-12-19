@@ -17,7 +17,7 @@ export const LucidLink = Link.extend({
 			},
 			class: {
 				default: this.options.HTMLAttributes.class,
-				// oxlint-disable-next-line lucid/comments -- linkedom returns empty string for a missing class
+				// oxlint-disable-next-line lucid/comments -- linkedom returns an empty string for missing attributes
 				// Server DOMs such as linkedom return "" for a missing class, so check it exists first.
 				parseHTML: (element) =>
 					element.hasAttribute("class") ? element.getAttribute("class") : null,

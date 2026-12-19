@@ -131,8 +131,8 @@ export class TransactionScope {
 			this.parent.callbacks.committed.push(...this.callbacks.committed);
 			this.parent.callbacks.rolledBack.push(...this.callbacks.rolledBack);
 		} else {
-			// oxlint-disable-next-line lucid/comments -- only unconditional work is safe if a commit reply is lost
-			// Only unconditional work is safe if a commit reply was lost.
+			// oxlint-disable-next-line lucid/comments -- callbacks may run after an unconfirmed commit
+			// Only unconditional work is safe here, because a commit reply may have been lost.
 			const callbacks = this.callbacks[outcome];
 			if (outcome === "rolledBack") callbacks.reverse();
 			for (const callback of callbacks) {

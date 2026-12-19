@@ -31,8 +31,8 @@ const hashSecret = async (value: string, salt: string): Promise<string> => {
 	await acquireSlot();
 	try {
 		return await new Promise((resolve, reject) => {
-			// oxlint-disable-next-line lucid/comments -- scrypt memory needs exceed Node's default 32 MiB limit
-			// scrypt needs 128 * N * r bytes, which is above Node's 32 MiB default limit
+			// oxlint-disable-next-line lucid/comments -- without maxmem scrypt throws
+			// scrypt needs 128 * N * r bytes, which is above Node's 32 MiB default limit.
 			scrypt(
 				value,
 				salt,

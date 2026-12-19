@@ -158,8 +158,6 @@ const useMediaGenerationSession = (props: {
 	): Promise<MediaImageGenerateBody["image"]> {
 		if (!currentSource) return undefined;
 
-		// oxlint-disable-next-line lucid/comments -- authenticated sources need inline image data
-		// Inline image data lets Lucid read sources served behind CMS authentication.
 		const prepared = await prepareAiImage(currentSource.image, {
 			maxEdge: 1536,
 			quality: 0.9,

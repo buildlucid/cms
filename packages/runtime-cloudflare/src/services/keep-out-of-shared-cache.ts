@@ -31,8 +31,8 @@ const keepOutOfSharedCache = (
 		update(response.headers);
 		return response;
 	} catch {
-		// oxlint-disable-next-line lucid/comments -- fetch and Response.redirect headers are immutable
-		// a response from `fetch` or `Response.redirect` has immutable headers
+		// oxlint-disable-next-line lucid/comments -- setting headers on it would throw
+		// A response from `fetch` or `Response.redirect` has immutable headers.
 		const copy = new Response(response.body, response);
 		update(copy.headers);
 		return copy;

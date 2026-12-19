@@ -277,9 +277,8 @@ export default abstract class DatabaseAdapter {
 
 		const migrator = await this.createMigrator(connection);
 		if (this.config.migrationTransactionScope === "migration") {
-			// oxlint-disable-next-line lucid/comments -- migration order means a concurrent run could reach project migrations
-			// Lucid's migrations sort first, so these steps run only Lucid's. If a concurrent run finished them, a step that
-			// reaches a project migration fails without a service context instead of running it early
+			// oxlint-disable-next-line lucid/comments -- concurrent run could reach project migrations early
+			// Lucid's migrations sort first; a step reaching a project migration after a concurrent run fails without context.
 			await this.migrateEach(migrator, status.pendingCore.length);
 			return;
 		}
@@ -327,11 +326,8 @@ export default abstract class DatabaseAdapter {
 		);
 	}
 
-	// oxlint-disable-next-line lucid/comments -- one migrateUp per call stops concurrent runs migrating down
-	/**
-	 * Runs pending migrations one Kysely call at a time, so each commits with its history row in its own transaction. Each
-	 * `migrateUp` picks the next pending migration under the migration lock, so a concurrent run never makes it migrate down.
-	 */
+	// oxlint-disable-next-line lucid/comments -- concurrent runs could migrate down otherwise
+	// One `migrateUp` per call picks the next pending migration under the lock, so a concurrent run never migrates down.
 	private async migrateEach(migrator: Migrator, steps = Infinity) {
 		for (let step = 0; step < steps; step++) {
 			const result = await migrator.migrateUp();

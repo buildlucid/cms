@@ -15,11 +15,8 @@ import type {
 	TranslationValues,
 } from "./types.js";
 
-// oxlint-disable-next-line lucid/comments -- prevents reading keys like constructor from the prototype
-/**
- * Reads one locale's translation, checking own properties so keys such as
- * `constructor` aren't read from the prototype.
- */
+// oxlint-disable-next-line lucid/comments -- prevents reading prototype keys like constructor
+// Check own properties so keys such as `constructor` aren't read from the prototype.
 const findTranslation = (props: {
 	bundles: TranslationBundles;
 	locale: string;

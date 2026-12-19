@@ -45,8 +45,8 @@ export const installToolbarNavigation = (
 		anchor.href = url.toString();
 	};
 
-	// oxlint-disable-next-line lucid/comments -- order matters: scripts that take over a submit get no token
-	// listens after the form's own handlers, so a submit a script takes over gets no token
+	// oxlint-disable-next-line lucid/comments -- listener order decides whether the token is added
+	// Listens after the form's own handlers, so a submit a script takes over gets no token.
 	const onSubmit = (event: SubmitEvent) => {
 		if (event.defaultPrevented || preview.mode !== "navigable") return;
 		const form = event.target;
@@ -76,8 +76,8 @@ export const installToolbarNavigation = (
 		input.name = previewParams.token;
 		input.value = preview.token;
 		form.append(input);
-		// oxlint-disable-next-line lucid/comments -- browser reads form fields before removal runs
-		// the browser reads the form's fields before this runs, so only this submit carries it
+		// oxlint-disable-next-line lucid/comments -- removal must follow the field read
+		// The browser reads the form's fields before this runs, so only this submit carries the token.
 		targetWindow.setTimeout(() => input.remove(), 0);
 	};
 

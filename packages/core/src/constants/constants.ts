@@ -277,20 +277,16 @@ export default Object.freeze({
 		prefix: "lucid_" as const,
 		nameSeparator: "__" as const,
 		generatedColumnPrefix: "_" as const,
-		// oxlint-disable-next-line lucid/comments -- migrations must only remove generated indexes, not manual ones
-		// generated collection index names are "idx_" + their table name + columns, so they all start
-		// with this. Collection migrations only remove indexes with it, leaving manual ones alone
+		// oxlint-disable-next-line lucid/comments -- migrations must only remove generated indexes
+		// Migrations only remove indexes with this prefix, leaving manually added ones alone.
 		generatedIndexPrefix: "idx_lucid_document__" as const,
 		customFieldTablePrefix: "cf_" as const,
 		migrationTable: "lucid_migrations" as const,
 		migrationLockTable: "lucid_migrations_lock" as const,
-		// oxlint-disable-next-line lucid/comments -- Postgres limits table names to 63 bytes
-		// postgres max table name length is 63 bytes
 		minTableNameByteLimit: 63,
 		maxBuilderKeyLength: 32,
 		// oxlint-disable-next-line lucid/comments -- key format keeps external migrations after core ones
-		// core migrations use a zero-padded numeric prefix which always sorts before a
-		// 13 digit timestamp, so external migrations can never clash and always run after core
+		// Core migrations use a zero-padded prefix that sorts before a 13 digit timestamp, so external ones run after.
 		externalMigrationKeyRegex: /^\d{13}-[a-z0-9][a-z0-9_-]*$/,
 		batchSize: 500,
 		storageFailPercent: 90,

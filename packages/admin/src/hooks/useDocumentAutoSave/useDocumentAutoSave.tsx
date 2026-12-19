@@ -236,9 +236,8 @@ export function useDocumentAutoSave(props: {
 				return;
 			}
 
-			// oxlint-disable-next-line lucid/comments -- editor mount events start an autosave loop
-			// Wait for the baseline snapshot before autosaving.
-			// Editor mount events can otherwise start an autosave loop.
+			// oxlint-disable-next-line lucid/comments -- mount events trigger autosave loops
+			// Wait for the baseline snapshot before autosaving; editor mount events can otherwise start an autosave loop.
 			if (!state.captured) return;
 
 			if (state.counter === 0) {

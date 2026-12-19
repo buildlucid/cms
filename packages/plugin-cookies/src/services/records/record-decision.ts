@@ -23,8 +23,8 @@ const recordDecision: ServiceFn<[DecisionInput], undefined> = async (
 		policy !== null &&
 		Object.keys(input.categories).length === keys.size &&
 		[...keys].every((key) => {
-			// oxlint-disable-next-line lucid/comments -- inherited names like constructor would read the prototype
-			// own keys only, as a key like `constructor` would otherwise read the prototype
+			// oxlint-disable-next-line lucid/comments -- inherited names would read the prototype
+			// Own keys only: a key like `constructor` would otherwise read the prototype.
 			if (!Object.hasOwn(input.categories, key)) return false;
 
 			const consented = input.categories[key];

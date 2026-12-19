@@ -38,8 +38,6 @@ const getDocumentLabels = async <
 		return `${name} #${documentId}`;
 	};
 	const labeled = () =>
-		// oxlint-disable-next-line lucid/comments -- TypeScript can't keep tuple length through map
-		// mapping a tuple keeps its length, which TypeScript can't follow through map
 		params.versions.map(
 			(version) =>
 				values.get(version.versionId) ?? fallback(version.documentId),

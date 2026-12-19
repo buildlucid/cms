@@ -61,7 +61,7 @@ const allowNamedFiles = async (
 };
 
 const serverModulesOf = (server: ViteDevServer, file: string) => {
-	// oxlint-disable-next-line lucid/comments -- Vite module graph uses forward slashes, unlike Windows paths
+	// oxlint-disable-next-line lucid/comments -- Windows paths don't match Vite's graph keys
 	// Vite's module graph keys files by forward-slash paths, which `path.resolve` doesn't give on Windows.
 	const key = normalizePath(file);
 	return Object.values(server.environments)

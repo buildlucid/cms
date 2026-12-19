@@ -1,5 +1,5 @@
-// oxlint-disable-next-line lucid/comments -- WebAuthn certificate helpers need reflect-metadata loaded first
-// WebAuthn's certificate helpers need the metadata polyfill before any of their modules run.
+// oxlint-disable-next-line lucid/comments -- import order required by simplewebauthn
+// WebAuthn's certificate helpers need the reflect-metadata polyfill loaded before their modules run.
 import "reflect-metadata";
 
 export {

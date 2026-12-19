@@ -40,8 +40,8 @@ const createMiddleware = (
 			const response = await (
 				await getHandler()
 			).handle(request, requestBindings);
-			// oxlint-disable-next-line lucid/comments -- Vite preview compression holds writeHead back
-			// Vite's preview compression holds `writeHead` back, so Hono flushing a streamed body's headers would send 200.
+			// oxlint-disable-next-line lucid/comments -- preview compression delays headers
+			// Vite's preview compression holds `writeHead` back, so flushing a streamed body's headers would send 200.
 			requestBindings.outgoing.statusCode = response.status;
 			return response;
 		},
@@ -89,7 +89,7 @@ const nodeVite: RuntimeViteIntegration<NodeRuntimeAdapter> = {
 			await current?.destroy();
 		};
 
-		// oxlint-disable-next-line lucid/comments -- Vite clears module cache after reload listeners return
+		// oxlint-disable-next-line lucid/comments -- awaiting cleanup here would block Vite's reload
 		// Vite clears its module cache after reload listeners return. Let it proceed while requests wait for cleanup.
 		const onFullReload = () => {
 			reloading ??= closeHandler()

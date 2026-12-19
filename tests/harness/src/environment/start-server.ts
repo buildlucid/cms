@@ -20,8 +20,8 @@ const startServer = async (options: {
 	const { setup } = options;
 	const launcher = getLauncher(setup.runtime);
 	const port = await getFreePort();
-	// oxlint-disable-next-line lucid/comments -- browsers only allow passkeys on domains, localhost counts
-	// browsers only allow passkeys on a domain, and localhost counts as one
+	// oxlint-disable-next-line lucid/comments -- 127.0.0.1 would break passkeys
+	// Browsers only allow passkeys on a domain, and localhost counts as one.
 	const url = `http://localhost:${port}`;
 	const server = {
 		setup,

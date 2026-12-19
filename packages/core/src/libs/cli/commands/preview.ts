@@ -68,8 +68,8 @@ const previewCommand = async () => {
 					env: loaded.env,
 					runtimeContext: loaded.runtimeContext,
 					projectRoot: loaded.projectRoot,
-					// oxlint-disable-next-line lucid/comments -- looks like a bug but telemetry still expects serve
-					// the telemetry service still names this command `serve`
+					// oxlint-disable-next-line lucid/comments -- looks wrong but telemetry still expects serve
+					// The telemetry service still names this command `serve`.
 					command: "serve",
 					startedAt: commandStartedAt,
 				});

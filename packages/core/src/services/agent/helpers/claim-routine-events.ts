@@ -69,8 +69,8 @@ const claimRoutineEvents: ServiceFn<
 	);
 	if (ids.length === 0) return { error: undefined, data: [] };
 
-	// oxlint-disable-next-line lucid/comments -- deleting claims rows so concurrent starts can't consume the same change
-	// Claim only deleted rows so concurrent starts cannot consume the same change.
+	// oxlint-disable-next-line lucid/comments -- delete-as-claim prevents duplicate consumption
+	// Claim by deleting rows so concurrent starts can't consume the same change.
 	const claimed = await AgentRoutinePending.deleteMultiple({
 		where: [{ key: "id", operator: "in", value: ids }],
 		returning: [

@@ -24,8 +24,8 @@ const getSettings: ServiceFn<
 	CookieSettings | null
 > = async (context, { options, input, publicOnly, documents }) => {
 	const version = input.version ?? options.environments.at(-1);
-	// oxlint-disable-next-line lucid/comments -- public reads must not reach unpublished settings
-	// so a public read can't reach unpublished settings in latest
+	// oxlint-disable-next-line lucid/comments -- security: public reads must not reach unpublished settings
+	// So a public read can't reach unpublished settings in latest.
 	if (
 		version === undefined ||
 		(publicOnly && !options.environments.includes(version))

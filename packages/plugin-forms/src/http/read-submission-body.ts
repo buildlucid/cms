@@ -21,9 +21,8 @@ const limitBody = async (hono: LucidHonoContext, maxSize: number) => {
 	});
 	const length = hono.req.header("content-length");
 
-	// oxlint-disable-next-line lucid/comments -- Hono's limit opens the body, making Node reset the connection
-	// checked before Hono's limit, which opens the body: a Node server then can't skip the unread
-	// rest, and resets the connection
+	// oxlint-disable-next-line lucid/comments -- Hono's limit makes Node reset the connection
+	// Checked before Hono's limit, which opens the body, so Node can skip the unread rest without a reset.
 	if (
 		length !== undefined &&
 		hono.req.header("transfer-encoding") === undefined &&

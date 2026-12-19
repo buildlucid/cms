@@ -31,8 +31,8 @@ const createAdminModules = () => {
 		async resolveId(source, importer, options) {
 			if (!importer || !isAdminModule(importer)) return;
 
-			// oxlint-disable-next-line lucid/comments -- Vite resolves ssr from the environment, so forward options
-			// Vite resolves `ssr` from the environment. Forward the options individually.
+			// oxlint-disable-next-line lucid/comments -- spreading options breaks Vite ssr resolution
+			// Vite resolves `ssr` from the environment, so forward the options individually.
 			const resolved = await this.resolve(
 				resolveAdminAlias(source) ?? source,
 				importer,
@@ -47,7 +47,7 @@ const createAdminModules = () => {
 
 			return resolved;
 		},
-		// oxlint-disable-next-line lucid/comments -- Vite fallback map for the icon pack adds 11 MB
+		// oxlint-disable-next-line lucid/comments -- removing the empty map bloats dev page load
 		// The icon pack ships plain JS. Vite's fallback map for it adds 11 MB to the first page load.
 		transform: {
 			filter: { id: /\/solid-icons\/tb\/index\.js(?:\?|$)/ },

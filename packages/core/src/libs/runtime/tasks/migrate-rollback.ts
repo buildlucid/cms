@@ -39,8 +39,8 @@ const migrateRollbackTask = defineRuntimeTask({
 				return { status: "protected", migration: migration.name } as const;
 			}
 
-			// oxlint-disable-next-line lucid/comments -- removing retired migrations would rerun them if the plugin returns
-			// retired migrations have nothing to undo, and removing them would rerun them if their plugin comes back
+			// oxlint-disable-next-line lucid/comments -- removing retired migrations would rerun them later
+			// Retired migrations have nothing to undo; removing them would rerun them if their plugin comes back.
 			if (status.retired.includes(migration.name)) {
 				return { status: "retired", migration: migration.name } as const;
 			}

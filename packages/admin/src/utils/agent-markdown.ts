@@ -32,8 +32,8 @@ const blockTags = "p, li, pre, blockquote, h1, h2, h3, h4, tr, br";
 const cacheSize = 300;
 const cache = new Map<string, string>();
 
-// oxlint-disable-next-line lucid/comments -- shared DOMPurify instance would leak the link hook
-// Isolate the link hook from other DOMPurify users.
+// oxlint-disable-next-line lucid/comments -- shared instance would leak the link hook
+// Own DOMPurify instance, so the link hook doesn't apply to other DOMPurify users.
 const purify = DOMPurify();
 
 purify.addHook("afterSanitizeAttributes", (node) => {

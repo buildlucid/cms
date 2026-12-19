@@ -53,7 +53,7 @@ const recordDeliveryEvent: ServiceFn<
 	});
 	if (newestRes.error) return newestRes;
 
-	// oxlint-disable-next-line lucid/comments -- a retry can replace the message id, so recheck under lock
+	// oxlint-disable-next-line lucid/comments -- a retry can swap the message ID concurrently
 	// Recheck the message ID under the email lock because a retry can replace it.
 	const currentRes = await EmailTransactions.selectSingle({
 		select: ["id"],

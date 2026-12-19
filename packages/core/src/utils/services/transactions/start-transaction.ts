@@ -17,10 +17,8 @@ const startSavepoint = async (context: ServiceContext) => {
 				try {
 					await savepoint.rollback();
 				} catch (error) {
-					// oxlint-disable-next-line lucid/comments -- SQLite may end the transaction, so it must never be reused
-					// The failure that led here stays the one reported. SQLite can end the whole transaction
-					// after errors such as a full database, so the transaction around the savepoint is in an
-					// unknown state, and later queries could run outside it: nothing may use or commit it again
+					// oxlint-disable-next-line lucid/comments -- SQLite may end the transaction after errors
+					// Keep the original failure as the reported one. SQLite may end the whole transaction, so never reuse it.
 					scope.fail();
 					logger.error({
 						error,
@@ -46,10 +44,8 @@ const startRoot = async (context: ServiceContext) => {
 				try {
 					await transaction.rollback().execute();
 				} catch (error) {
-					// oxlint-disable-next-line lucid/comments -- SQLite ends the transaction itself, which fails the rollback
-					// Kysely releases the connection either way and nothing was committed, so the failure that
-					// led here stays the one reported. SQLite ends a transaction itself after errors such as a
-					// full database, which fails the rollback.
+					// oxlint-disable-next-line lucid/comments -- SQLite ends the transaction, so rollback fails
+					// Swallow this so the original failure stays reported. SQLite can end the transaction itself.
 					logger.error({
 						error,
 						event: "db.transaction.rollback.failed",

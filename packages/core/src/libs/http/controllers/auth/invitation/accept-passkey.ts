@@ -63,8 +63,8 @@ const acceptInvitationPasskeyController = factory.createHandlers(
 		);
 		if (userRes.error) throw new LucidError(userRes.error);
 
-		// oxlint-disable-next-line lucid/comments -- skipping the challenge is deliberate: passkey proved device holder
-		// the new passkey checked who's holding the device, so there's no challenge step
+		// oxlint-disable-next-line lucid/comments -- skipping the challenge is deliberate
+		// The new passkey proves who holds the device, so there is no challenge step.
 		const [refreshRes, accessRes] = await Promise.all([
 			authServices.refreshToken.generateToken(c, userRes.data.id),
 			authServices.accessToken.generateToken(c, userRes.data.id),

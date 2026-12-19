@@ -20,8 +20,6 @@ import { adminExtensionsPlugin } from "./plugin.js";
 
 const linkSolid = async (nodeModules: string) => {
 	const require = createRequire(import.meta.url);
-	// oxlint-disable-next-line lucid/comments -- @solidjs/web hides its package manifest from resolution
-	// Resolve `@solidjs/web` alongside `solid-js` since it hides its package manifest.
 	const installed = path.dirname(
 		path.dirname(require.resolve("solid-js/package.json")),
 	);

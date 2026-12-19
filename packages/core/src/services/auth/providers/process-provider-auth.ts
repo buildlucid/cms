@@ -129,8 +129,8 @@ const processProviderAuth: ServiceFn<
 			};
 		}
 
-		// oxlint-disable-next-line lucid/comments -- consuming the token first enforces single use
-		// consume the invitation token first to enforce single-use
+		// oxlint-disable-next-line lucid/comments -- ordering enforces a single-use token
+		// Consume the invitation token first to enforce single use.
 		const now = new Date().toISOString();
 		const consumeTokenRes = await UserTokens.updateSingle({
 			data: {

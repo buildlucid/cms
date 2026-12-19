@@ -141,9 +141,8 @@ const createEnvironment = (options: {
 		});
 		cleanups.push(server.stop);
 
-		// oxlint-disable-next-line lucid/comments -- parallel clients registering replace each other's Lucid connection
-		// served tests share one connection to Lucid. Connecting here stops them racing to make
-		// their own, where the last client registered replaces the connection the others were given
+		// oxlint-disable-next-line lucid/comments -- parallel clients replace each other's connection
+		// Served tests share one Lucid connection, so connect here before clients race and replace each other.
 		if (capabilities.includes("feature:ai")) {
 			const admin = createSession({
 				url: server.url,

@@ -18,8 +18,6 @@ export const executeRequestJob = defineJob({
 	}),
 	retry: { type: "none" },
 	transaction: true,
-	// oxlint-disable-next-line lucid/comments -- failures notify involved people instead, so default notice is off
-	// request failures notify the people involved instead
 	notifyOnFailure: false,
 	handler: async ({ context, input, execution }) => {
 		const result = await execute(context, {

@@ -74,8 +74,8 @@ const readWeb: ServiceFn<
 		};
 	}
 
-	// oxlint-disable-next-line lucid/comments -- redirects could leave the allowed sources
-	// the page may have redirected outside the allowed sources
+	// oxlint-disable-next-line lucid/comments -- security: redirects could leave the allowed sources
+	// The page may have redirected outside the allowed sources.
 	if (!isWebSourceAllowed(output.url, allowedDomains)) {
 		return {
 			data: undefined,

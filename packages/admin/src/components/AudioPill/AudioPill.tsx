@@ -108,8 +108,8 @@ const AudioPill: Component<
 	const cycleRate = () => {
 		if (!audio) return;
 		const next = rates.find((value) => value > rate()) ?? 1;
-		// oxlint-disable-next-line lucid/comments -- playbackRate resets on source reload without the default
-		// the default carries the speed over when the source reloads
+		// oxlint-disable-next-line lucid/comments -- dropping the default resets speed on reload
+		// defaultPlaybackRate carries the speed over when the source reloads; playbackRate alone resets.
 		audio.defaultPlaybackRate = next;
 		audio.playbackRate = next;
 	};

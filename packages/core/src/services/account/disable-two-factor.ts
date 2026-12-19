@@ -22,8 +22,8 @@ const disableTwoFactor: ServiceFn<
 	],
 	undefined
 > = async (context, data) => {
-	// oxlint-disable-next-line lucid/comments -- lock prevents racing passkey removal leaving a required user locked out
-	// removing a passkey at the same time can't leave a required user with neither
+	// oxlint-disable-next-line lucid/comments -- a race could lock out a required user
+	// Lock first so a concurrent passkey removal can't leave a required user with neither factor.
 	const Users = new UsersRepository(context.db);
 	const lockRes = await Users.lockForUpdate({ id: data.userId });
 	if (lockRes.error) return lockRes;

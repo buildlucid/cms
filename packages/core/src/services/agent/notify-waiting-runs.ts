@@ -47,7 +47,7 @@ const notifyWaitingRuns: ServiceFn<[], number> = async (context) => {
 		try {
 			await using tx = await startTransaction(context);
 			const Runs = new AgentRunsRepository(tx.context.db);
-			// oxlint-disable-next-line lucid/comments -- mark first so overlapping ticks can't both notify
+			// oxlint-disable-next-line lucid/comments -- ordering prevents duplicate notifications
 			// Mark first so overlapping ticks cannot both notify.
 			const marked = await Runs.markInputNotified({
 				runId: run.id,

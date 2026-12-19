@@ -43,8 +43,6 @@ describe("OpenAPI document", () => {
 				(ref) => !names.some((name) => ref === `#/components/schemas/${name}`),
 			),
 		).toEqual([]);
-		// oxlint-disable-next-line lucid/comments -- Zod emits __schema names for unnamed recursive schemas
-		// Zod names unnamed recursive schemas `__schema0` in every conversion, so they're renamed
 		expect(names.filter((name) => name.startsWith("__"))).toEqual([]);
 	});
 

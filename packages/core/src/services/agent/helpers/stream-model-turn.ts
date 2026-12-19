@@ -83,8 +83,8 @@ const streamModelTurn: ServiceFn<
 			),
 			{
 				method: "POST",
-				// oxlint-disable-next-line lucid/comments -- Workers don't support redirect "error"
-				// a redirect answers as not ok, so it fails like any error. Workers don't support "error"
+				// oxlint-disable-next-line lucid/comments -- Workers lack the redirect error mode
+				// Workers don't support redirect "error"; manual makes a redirect come back as not ok.
 				redirect: "manual",
 				signal: input.signal,
 				headers: {

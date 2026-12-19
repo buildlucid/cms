@@ -193,7 +193,7 @@ const externalAuthentication = (options?: ExternalAuthenticationOptions) =>
 		}
 		c.set("externalAuth", externalAuth);
 
-		// oxlint-disable-next-line lucid/comments -- order matters: record before the route reserves SQLite's connection
+		// oxlint-disable-next-line lucid/comments -- must run before the route reserves SQLite's connection
 		// Record use at most once a minute, before the route can reserve SQLite's connection.
 		const recordUse =
 			lastUsedAt === null ||
@@ -219,7 +219,7 @@ const externalAuthentication = (options?: ExternalAuthenticationOptions) =>
 				() => lastUsedWrites.pause(),
 			);
 			// oxlint-disable-next-line lucid/comments -- Workers stop work after the response without waitUntil
-			// Workers stop work left running after the response unless told to wait for it
+			// Workers stop work left running after the response unless told to wait for it.
 			c.get("ctx")?.waitUntil(recorded);
 		}
 

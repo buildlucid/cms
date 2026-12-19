@@ -41,9 +41,8 @@ const streamEvents = (
 					await stream.writeSSE({ data, id }).catch(() => disconnect.abort());
 				},
 			});
-			// oxlint-disable-next-line lucid/comments -- ending without an error makes the client reconnect deliberately
-			// a server failure, such as a lost database connection, ends the stream without an error so the client
-			// reconnects, since the run itself may still recover
+			// oxlint-disable-next-line lucid/comments -- ending without an error makes the client reconnect
+			// A server failure, such as a lost database connection, ends the stream without an error so the client reconnects.
 			if (
 				result.error &&
 				(result.error.status ?? 500) < 500 &&
@@ -59,8 +58,8 @@ const streamEvents = (
 			clearInterval(ping);
 		}
 	});
-	// oxlint-disable-next-line lucid/comments -- streamSSE sets its own cache header, so override afterwards
-	// streamSSE sets its own cache header, so this replaces it afterwards
+	// oxlint-disable-next-line lucid/comments -- streamSSE sets its own Cache-Control header
+	// streamSSE sets its own cache header, so this replaces it afterwards.
 	response.headers.set("Cache-Control", "no-cache, no-transform");
 
 	return response;

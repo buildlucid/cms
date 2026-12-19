@@ -117,8 +117,8 @@ export const setBox = (
 	const key = `${rect.x}|${rect.y}|${rect.width}|${rect.height}|${sized}`;
 	if (placed.get(element) === key) return false;
 	placed.set(element, key);
-	// oxlint-disable-next-line lucid/comments -- translate keeps entrance animations from moving it
-	// `translate` rather than `transform`, so entrance animations can scale without moving it
+	// oxlint-disable-next-line lucid/comments -- transform would conflict with entrance animations
+	// Use `translate` rather than `transform` so entrance animations can scale without moving the element.
 	element.style.translate = `${Math.round(rect.x)}px ${Math.round(rect.y)}px`;
 	if (sized) {
 		element.style.width = `${Math.round(rect.width)}px`;

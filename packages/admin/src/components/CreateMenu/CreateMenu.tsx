@@ -95,8 +95,6 @@ const CreateMenu: Component<{
 	// Effects
 	createHotkey(shortcuts.newEntry.hotkey, runShortcut, () => ({
 		enabled: visibleActions().length > 0,
-		// oxlint-disable-next-line lucid/comments -- pages swap menus, so two register briefly
-		// pages swap their menus as they change, so two can be registered for a moment
 		conflictBehavior: "allow",
 	}));
 

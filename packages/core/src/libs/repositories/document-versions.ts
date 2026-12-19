@@ -233,9 +233,8 @@ export default class DocumentVersionsRepository extends DynamicRepository<LucidV
 				props.unions.map((union) => [union.collectionKey, union]),
 			);
 
-			// oxlint-disable-next-line lucid/comments -- UNION keeps one column name for every branch
-			// UNION results keep one column name for every branch, so select
-			// document fields under a neutral alias and remap them per collection.
+			// oxlint-disable-next-line lucid/comments -- branch-specific names would break the UNION
+			// UNION keeps one column name per branch, so fields use a neutral alias and are remapped per collection.
 			exec.response.data = exec.response.data.map((rawRow) => {
 				const union = unionByCollectionKey.get(rawRow.collection_key);
 				const rawRecord = rawRow as BrickQueryResponse &

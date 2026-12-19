@@ -64,8 +64,8 @@ const authorizeController = factory.createHandlers(
 			return c.json(oauthFormatter.formatError(error, context.translate));
 		}
 
-		// oxlint-disable-next-line lucid/comments -- holding a connection during self-fetch could deadlock the pool
-		// Avoid holding a connection during metadata fetches back to this server, since the service only writes one row.
+		// oxlint-disable-next-line lucid/comments -- self-fetch while holding a connection could exhaust the pool
+		// Avoid holding a connection during metadata fetches back to this server; the service only writes one row.
 		const result = await handleServiceResult(
 			oauthServices.startAuthorization(context, {
 				clientId: parsed.data.client_id,

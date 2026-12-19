@@ -80,8 +80,8 @@ const verifyChallenge: ServiceFn<
 		await tx.rollback();
 	}
 
-	// oxlint-disable-next-line lucid/comments -- refunds run outside the transaction so they survive a rollback
-	// Only wrong proofs count. Refund successful and unchecked attempts outside the transaction.
+	// oxlint-disable-next-line lucid/comments -- the refund must survive a transaction rollback
+	// Only wrong proofs count; refund other attempts outside the transaction so a rollback keeps the refund.
 	const refundRes = await Users.refundTwoFactorAttempt({
 		id: data.userId,
 		resetAt: reserveRes.data.resetAt,

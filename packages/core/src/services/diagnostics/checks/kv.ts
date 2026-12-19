@@ -25,8 +25,8 @@ const kvCheck: ServiceFn<[], DiagnosticCheckOutcome> = async (context) => {
 	const steps: DiagnosticCheckStep[] = [];
 
 	const write = await runStep("write", () =>
-		// oxlint-disable-next-line lucid/comments -- some providers, such as Cloudflare KV, require at least 60s TTL
-		// 60 seconds is the shortest TTL some providers, such as Cloudflare KV, accept
+		// oxlint-disable-next-line lucid/comments -- provider minimum TTL
+		// 60 seconds is the shortest TTL some providers, such as Cloudflare KV, accept.
 		kv.set(context, { key, value: token, ttlSeconds: 60 }),
 	);
 	steps.push(write);

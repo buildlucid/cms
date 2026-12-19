@@ -8,8 +8,8 @@ import type { ProgressEventBody } from "./types.ts";
  */
 const emitProgress = (event: ProgressEventBody): void => {
 	try {
-		// oxlint-disable-next-line lucid/comments -- single write per line keeps multi-process lines intact
-		// one write per line, so lines from several processes never interleave
+		// oxlint-disable-next-line lucid/comments -- multiple processes append to this file
+		// One write per line, so lines from several processes never interleave.
 		appendFileSync(
 			loadContext().paths.events,
 			`${JSON.stringify({ ...event, at: Date.now() })}\n`,

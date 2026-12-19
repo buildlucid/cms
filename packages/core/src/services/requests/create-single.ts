@@ -172,7 +172,7 @@ async function openRequest(
 
 		created = createdRes.data;
 	} else {
-		// oxlint-disable-next-line lucid/comments -- claim order must match acquireRequestWrites to avoid deadlocks
+		// oxlint-disable-next-line lucid/comments -- a lock order mismatch would deadlock
 		// Match acquireRequestWrites claim order to avoid deadlocks between these writers.
 		for (const document of data.documents.toSorted((a, b) =>
 			a.collectionKey === b.collectionKey

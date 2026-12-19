@@ -8,8 +8,8 @@ const { recoveryCodeCount, recoveryCodeLength } = constants.twoFactor;
 /** Creates a new set of recovery codes, like `k7m2q-x9p4w`. */
 export const generateRecoveryCodes = () =>
 	Array.from({ length: recoveryCodeCount }, () => {
-		// oxlint-disable-next-line lucid/comments -- 256 is a multiple of 32, avoiding modulo bias
-		// 256 is a multiple of 32, so every character is equally likely
+		// oxlint-disable-next-line lucid/comments -- another alphabet length adds modulo bias
+		// 256 is a multiple of 32, so the modulo adds no bias; keep the alphabet length at 32.
 		const characters = Array.from(
 			crypto.randomBytes(recoveryCodeLength),
 			(byte) => alphabet[byte % alphabet.length],

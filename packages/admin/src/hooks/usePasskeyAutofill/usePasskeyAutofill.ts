@@ -54,8 +54,6 @@ export const usePasskeyAutofill = (props: {
 			.mutate({ autofill: true, signal: controller.signal })
 			.catch((error: unknown) => {
 				if (disposed || attempt !== controller) return;
-				// oxlint-disable-next-line lucid/comments -- effect would restart before stopped is set
-				// Both writes land in one flush, so the effect doesn't restart before stopped is set.
 				setRunning(false);
 				if (!canRestart(error, controller.signal)) setStopped(true);
 			});

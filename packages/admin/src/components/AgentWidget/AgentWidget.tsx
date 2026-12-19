@@ -39,8 +39,6 @@ import type {
 	AgentWidgetSubmitResult,
 } from "./types";
 
-// oxlint-disable-next-line lucid/comments -- unstable entries remount forms mid-edit
-// Stable entries prevent refreshed widget data from remounting forms mid-edit.
 const coreEntries: ReadonlyMap<
 	string,
 	{

@@ -55,7 +55,7 @@ const MenuSub: Component<MenuSubProps> = (props) => {
 					) {
 						return;
 					}
-					// oxlint-disable-next-line lucid/comments -- a delayed hover could undo ArrowLeft
+					// oxlint-disable-next-line lucid/comments -- hover-open path would reopen the closed submenu
 					// Open on focus without queuing a delayed hover that could undo ArrowLeft.
 					event.preventDefault();
 					event.currentTarget.focus({ preventScroll: true });
@@ -67,8 +67,6 @@ const MenuSub: Component<MenuSubProps> = (props) => {
 						event.relatedTarget instanceof Node &&
 						content?.contains(event.relatedTarget)
 					) {
-						// oxlint-disable-next-line lucid/comments -- trigger focus key must commit before parent picks default
-						// Commit the trigger's focused key before the parent chooses a default row.
 						flush();
 						return;
 					}

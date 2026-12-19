@@ -96,9 +96,8 @@ export class LibsqlAdapter extends DatabaseAdapter {
 				throw error;
 			}
 		} else {
-			// oxlint-disable-next-line lucid/comments -- Kysely skips destroy on an unused driver
-			// Initialize the driver without sending SQL. Kysely skips destroy on an unused driver,
-			// even when creating the libSQL client already opened a WebSocket.
+			// oxlint-disable-next-line lucid/comments -- Kysely skips destroy on unused drivers
+			// Initializes the driver without sending SQL. Kysely skips destroy on an unused driver, even with an open socket.
 			await client.connection().execute(async () => undefined);
 		}
 
@@ -120,8 +119,8 @@ export class LibsqlAdapter extends DatabaseAdapter {
 			case "SQLITE_CONSTRAINT_FOREIGNKEY":
 				return "foreign-key-violation";
 			case "SQLITE_CONSTRAINT":
-				// oxlint-disable-next-line lucid/comments -- HTTP protocol may omit the extended error code
-				// The HTTP protocol may omit the extended code.
+				// oxlint-disable-next-line lucid/comments -- fallback needed when the extended code is missing
+				// The HTTP protocol may omit the extended error code.
 				if (error.message.includes("UNIQUE constraint failed")) {
 					return "unique-violation";
 				}

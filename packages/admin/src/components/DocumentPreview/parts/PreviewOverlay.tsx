@@ -121,8 +121,6 @@ export const PreviewOverlay: Component<{
 	// ----------------------------------------
 	// Memos
 	const busy = () => menu() !== null || picker() !== null || drag() !== null;
-	// oxlint-disable-next-line lucid/comments -- hidden controls stay mounted so a drag keeps its grip
-	// controls stay mounted while hidden, so a drag keeps its grip
 	const hidden = createMemo(
 		() => props.hover?.scrolling === true || drag() !== null,
 	);
@@ -406,8 +404,6 @@ export const PreviewOverlay: Component<{
 			onRemove={() => remove(kind, block())}
 			onDragStart={() => {
 				setDrag({ block: block(), name: nameOf(block().target), point: null });
-				// oxlint-disable-next-line lucid/comments -- state must flush before the first drag move reads it
-				// Flush before the first drag move reads this state.
 				flush();
 			}}
 			onDrag={dragTo}

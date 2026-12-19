@@ -93,8 +93,8 @@ const activateSecret: ServiceFn<
 				operator: "=",
 				value: data.userId,
 			},
-			// oxlint-disable-next-line lucid/comments -- concurrent confirms: only the first finds the secret pending
-			// of two confirms at once, only the first still finds the secret pending
+			// oxlint-disable-next-line lucid/comments -- guards against a concurrent confirm race
+			// Match the pending secret so of two concurrent confirms only the first finds it pending.
 			{
 				key: "two_factor_pending_secret",
 				operator: "=",

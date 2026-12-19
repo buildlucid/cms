@@ -42,8 +42,8 @@ export const passkeyLoginReq = (response: AuthenticationResponseJSON) => {
 
 const loginWithPasskey = async (params: Params) => {
 	const options = await passkeyLoginOptionsReq(params);
-	// oxlint-disable-next-line lucid/comments -- asking the browser cancels any prompt opened since
-	// asking the browser would cancel any prompt opened since, so stop if this one was called off
+	// oxlint-disable-next-line lucid/comments -- stale call would cancel a newer passkey prompt
+	// Asking the browser would cancel any prompt opened since, so stop if this one was called off.
 	params.signal?.throwIfAborted();
 	const response = await startAuthentication({
 		optionsJSON: options.data,

@@ -222,8 +222,6 @@ describe("preview page bridge announcements", () => {
 				data: createPreviewMessage({ type: "connect" }),
 			}),
 		);
-		// oxlint-disable-next-line lucid/comments -- happy-dom ignores persisted in PageTransitionEvent
-		// happy-dom ignores `persisted` in PageTransitionEvent's options
 		const transition = (type: string) =>
 			Object.assign(new Event(type), { persisted: true });
 		window.dispatchEvent(transition("pagehide"));

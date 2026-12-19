@@ -79,8 +79,8 @@ export const createRefRequests = (store: {
 				if (!current()) return release(start);
 				store.addRefs(response.data);
 			} catch {
-				// oxlint-disable-next-line lucid/comments -- retrying would repeat a failing request on every read
-				// not retried, so a failing request can't repeat on every read; the next refs load starts again
+				// oxlint-disable-next-line lucid/comments -- retrying would loop failing requests on reads
+				// Not retried, so a failing request can't repeat on every read; the next refs load starts again.
 			}
 		}
 	};

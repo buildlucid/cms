@@ -11,8 +11,8 @@ const rendered = (selector: string, timeout: number) =>
 			clearTimeout(timer);
 			resolve();
 		};
-		// oxlint-disable-next-line lucid/comments -- rendering pauses during the update, so no animation frames
-		// rendering is paused during the update, so animation frames never run to poll with
+		// oxlint-disable-next-line lucid/comments -- no animation frames while rendering is paused
+		// Rendering is paused during the update, so animation frames never run; observe mutations instead.
 		const observer = new MutationObserver(() => {
 			if (document.querySelector(selector)) done();
 		});

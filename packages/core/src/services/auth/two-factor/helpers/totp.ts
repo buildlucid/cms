@@ -55,8 +55,8 @@ export const createTotpUri = (props: {
 	issuer: string;
 	account: string;
 }) => {
-	// oxlint-disable-next-line lucid/comments -- a colon in the label would split issuer from account
-	// a colon in the label would split the issuer from the account
+	// oxlint-disable-next-line lucid/comments -- the replace looks needless but colons break the label
+	// A colon in the label would split the issuer from the account.
 	const issuer = encodeURIComponent(props.issuer.replaceAll(":", ""));
 	const account = encodeURIComponent(props.account);
 

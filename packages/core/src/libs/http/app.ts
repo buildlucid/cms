@@ -61,9 +61,8 @@ const createInvocationBindings = (
 		invocation.env ?? null,
 	) as HttpInvocationBindings;
 	if (requestBindings) {
-		// oxlint-disable-next-line lucid/comments -- Node request state lives in descriptors that spread would lose
-		// Node bindings expose request state such as `socket` through descriptors,
-		// so preserve them rather than flattening values with object spread.
+		// oxlint-disable-next-line lucid/comments -- spreading would lose descriptor-based request state
+		// Node bindings expose request state such as `socket` through descriptors; copy descriptors, don't spread.
 		Object.defineProperties(
 			bindings,
 			Object.getOwnPropertyDescriptors(requestBindings),

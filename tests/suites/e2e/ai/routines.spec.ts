@@ -26,7 +26,6 @@ test.describe("routines", () => {
 		await row.getByRole("button", { name: "Show options" }).click();
 		await page.getByRole("menuitem", { name: "Run now" }).click();
 
-		//* the run opens in its own chat, with the routine's details beside it
 		await expect(
 			repliesIn(page).getByText("Everything looks tidy."),
 		).toBeVisible();

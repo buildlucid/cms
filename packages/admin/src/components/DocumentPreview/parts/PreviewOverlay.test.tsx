@@ -111,7 +111,6 @@ describe("preview edit controls", () => {
 		const handle = grip()?.parentElement;
 
 		expect(grip()?.getAttribute("title")).toBe("Drag to move Hero");
-		//* 400px down at half zoom, above its outline 2px out, less the handle's height and gap
 		expect(handle?.style.translate).toBe(`4px ${200 - 2 - 32 - 6}px`);
 	});
 
@@ -130,7 +129,6 @@ describe("preview edit controls", () => {
 		);
 		const bar = edit?.parentElement;
 
-		//* its right end at the outline's, 2px out at half zoom, and above it by its height and gap
 		expect(bar?.style.translate).toBe(
 			`max(4px, calc(${50 + 150 + 2}px - 100%)) ${250 - 2 - 32 - 6}px`,
 		);
@@ -176,7 +174,6 @@ describe("preview edit controls", () => {
 		const { setHover, grip } = setup(
 			hoverOver(brick("b", 400), { x: 10, y: 410 }),
 		);
-		//* happy-dom lays nothing out, so every control sits at the overlay's corner
 		setHover(hoverOver(brick("a", 0), { x: 2, y: 2 }));
 		flush();
 		expect(grip()?.getAttribute("title")).toContain("Hero");

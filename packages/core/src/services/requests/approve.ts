@@ -88,7 +88,6 @@ const approve: ServiceFn<
 		context,
 		request.documents.map((document) => document.collection_key),
 	);
-	//* an earlier approval can still approve the request if its collections now need fewer
 	const approvedBefore = request.approvals.some(
 		(approval) => approval.user_id === data.user.id,
 	);
@@ -264,7 +263,6 @@ const approve: ServiceFn<
 		});
 		if (documentRes.error) return documentRes;
 
-		//* a snapshot from an earlier approval is no longer needed
 		if (
 			document.approved_version_id !== null &&
 			document.approved_version_id !== document.source_version_id &&

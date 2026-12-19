@@ -4,13 +4,11 @@ import { queryKeys } from "@/services/query-keys";
 import { isDeployBusy } from "@/utils/deploys";
 import request from "@/utils/request";
 
-/** Polls every 5 seconds while a deploy is busy, then backs off the longer nothing changes. */
 const getRefetchInterval = () => {
 	let fingerprint: string | undefined;
 	let changedAt = Date.now();
 
 	return (deploys: Deploy[] | undefined) => {
-		//* keep trying after a failed load, but an empty list comes from config and never changes
 		if (!deploys) return 60_000;
 		if (deploys.length === 0) return false;
 

@@ -307,7 +307,6 @@ const MediaGenerationModal: Component = () => {
 						)}
 						disabled={types().length < 2 || session.hasPendingGeneration()}
 					/>
-					{/* both forms stay mounted, so switching type keeps what was typed */}
 					<Show when={types().includes("image")}>
 						<div
 							class="flex min-w-0 flex-col gap-3 sm:gap-4"

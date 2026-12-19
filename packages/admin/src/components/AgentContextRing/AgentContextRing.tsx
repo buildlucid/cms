@@ -21,7 +21,6 @@ export interface AgentContextRingProps {
 	onCompact: () => void;
 }
 
-//* the delays let the pointer cross the gap between the ring and its popover
 const openDelay = 150;
 const closeDelay = 160;
 const radius = 7;
@@ -49,7 +48,6 @@ const AgentContextRing: Component<AgentContextRingProps> = (props) => {
 
 	// ----------------------------------------
 	// Functions
-	//* Hover previews leave editor focus alone. A click, tap or key press keeps the panel open.
 	const hover = (next: boolean) => (event: PointerEvent) => {
 		if (event.pointerType !== "mouse" || mode() === "open") return;
 		clearTimeout(timer);

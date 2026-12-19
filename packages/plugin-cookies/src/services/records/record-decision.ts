@@ -15,7 +15,6 @@ const recordDecision: ServiceFn<[DecisionInput], undefined> = async (
 	input,
 ) => {
 	const policy = readPolicy(context, input.token);
-	//* `@lucidclient/cookie-controller` always sends `essential`, even when the policy doesn't declare it
 	const keys = new Set([
 		ESSENTIAL_CATEGORY,
 		...(policy?.categories.map(({ key }) => key) ?? []),
@@ -24,7 +23,8 @@ const recordDecision: ServiceFn<[DecisionInput], undefined> = async (
 		policy !== null &&
 		Object.keys(input.categories).length === keys.size &&
 		[...keys].every((key) => {
-			//* own keys only, as a key like `constructor` would otherwise read the prototype
+			// oxlint-disable-next-line lucid/comments -- inherited names like constructor would read the prototype
+			// own keys only, as a key like `constructor` would otherwise read the prototype
 			if (!Object.hasOwn(input.categories, key)) return false;
 
 			const consented = input.categories[key];
@@ -57,7 +57,6 @@ const recordDecision: ServiceFn<[DecisionInput], undefined> = async (
 			choices: JSON.stringify(input.categories),
 			policy: JSON.stringify(policy),
 		})
-		//* the browser may resend an event, which is recorded once
 		.onConflict((conflict) => conflict.column("event_id").doNothing());
 	const recorded = await context.db
 		.query("cookies.records.insert", () => query)

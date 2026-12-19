@@ -43,7 +43,6 @@ const buildOperations = (props: {
 	}
 
 	for (const brick of props.bricks ?? []) {
-		//* fixed bricks have no ref, so a ref naming one is read as its key
 		const fixedRef =
 			brick.ref !== undefined && brick.ref in props.current.bricks.fixed;
 		if (fixedRef && brick.key !== undefined && brick.key !== brick.ref) {
@@ -81,7 +80,6 @@ const buildOperations = (props: {
 				};
 			}
 
-			//* a key alongside the ref, eg. from lucid_documents_get, must match the brick
 			const path = [
 				"bricks",
 				family,
@@ -104,7 +102,6 @@ const buildOperations = (props: {
 			continue;
 		}
 
-		//* the schema requires a ref or a key
 		if (key === undefined) continue;
 		if (key in props.current.bricks.fixed) {
 			operations.push({

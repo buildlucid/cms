@@ -64,7 +64,6 @@ const updateSingle: ServiceFn<
 		};
 	}
 
-	// Stage changes are optional, but provided stage keys must exist in config.
 	const targetStage = data.stage
 		? workflow.stages.find((stage) => stage.key === data.stage)
 		: undefined;
@@ -97,7 +96,6 @@ const updateSingle: ServiceFn<
 	);
 	if (versionRes.error) return versionRes;
 
-	//* latest unless a proposal is given, which needs edit access to its request
 	const versionId = versionRes.data.id;
 	const editableRes = await getUpdateContext(context, {
 		collectionKey: data.collectionKey,
@@ -108,7 +106,6 @@ const updateSingle: ServiceFn<
 	});
 	if (editableRes.error) return editableRes;
 
-	//* latest's workflow has no version
 	const workflowVersionId =
 		editableRes.data.versionType === "latest" ? null : versionId;
 	const workflowRes = await Workflows.selectSingleDetailed({
@@ -118,7 +115,6 @@ const updateSingle: ServiceFn<
 	});
 	if (workflowRes.error) return workflowRes;
 
-	// Missing workflow rows behave as the configured initial stage until updated.
 	const currentStage = resolveEffectiveWorkflowStage({
 		collection: collectionRes.data,
 		stageKey: workflowRes.data?.stage_key,
@@ -159,7 +155,6 @@ const updateSingle: ServiceFn<
 		};
 	}
 
-	// Assignees must be users who can update documents in this collection.
 	if (data.assigneeIds !== undefined && nextAssigneeIds.length > 0) {
 		const permission = resolveCollectionPermission({
 			collection: collectionRes.data,
@@ -221,7 +216,6 @@ const updateSingle: ServiceFn<
 		if (updateRes.error) return updateRes;
 	}
 
-	// Assignee updates are replacement-based and only run when assigneeIds is provided.
 	if (data.assigneeIds !== undefined) {
 		const deleteAssigneesRes = await Assignees.deleteMultiple({
 			where: [{ key: "workflow_id", operator: "=", value: workflowId }],

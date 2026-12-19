@@ -42,7 +42,6 @@ const headingClasses =
 const pageClasses =
 	"mx-auto flex w-full max-w-3xl flex-col gap-5 pt-8 pb-4 @lg/ask:gap-7 @lg/ask:pt-[clamp(2rem,calc(25dvh-7rem),8rem)] @lg/ask:pb-10 short:gap-3 short:pt-2";
 
-//* Keep one welcome across the page and panel until a chat is created.
 const welcomes = [
 	{ greeting: undefined, prompt: "agent.home.title" },
 	{ greeting: "agent.home.greeting.hello", prompt: "agent.home.prompt.help" },
@@ -97,7 +96,6 @@ const AgentHome: Component<{
 		() => (agent()?.suggestions.length ?? 0) > 0,
 	);
 	const showSuggestions = createMemo(() => hasSuggestions() && composerBlank());
-	//* the last agent's suggestions stay while their space closes, rather than vanishing first
 	const shownSuggestions = createMemo<Agent["suggestions"]>((previous = []) =>
 		hasSuggestions() ? (agent()?.suggestions ?? []) : previous,
 	);
@@ -145,8 +143,9 @@ const AgentHome: Component<{
 			modelSelection: modelSelection() ?? undefined,
 		};
 		const inPanel = panel();
-		//* Start the request with the navigation. Otherwise a fast failure can
-		//* restore the draft before the transition opens the unsaved chat.
+		// oxlint-disable-next-line lucid/comments -- fast failure could restore the draft before the chat opens
+		// Start the request with the navigation. Otherwise a fast failure can
+		// restore the draft before the transition opens the unsaved chat.
 		const openChat = () => {
 			const { id, created } = session.start(input);
 			const href = `/admin/agent/chats/${id}`;
@@ -210,7 +209,6 @@ const AgentHome: Component<{
 			</Show>
 		</div>
 	);
-	//* takes an accessor, so switching agents updates the box rather than rebuilding it
 	const renderComposer = (current: Accessor<Agent>) => (
 		<AgentComposer
 			variant={panel() ? "panel" : showSuggestions() ? "new" : "expanded"}
@@ -283,7 +281,6 @@ const AgentHome: Component<{
 
 	// ----------------------------------------
 	// Effects
-	//* Preload the conversation as the user composes the first message.
 	createEffect(
 		() => !panel() && !composerBlank(),
 		(composing) => {

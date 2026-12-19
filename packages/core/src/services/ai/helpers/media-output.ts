@@ -3,7 +3,6 @@ import { mediaGenerationFeatures } from "../../../libs/config/ai-features.js";
 import { cmsAiMediaOutputSchemas } from "../../../libs/lucid-remote/schema/ai.js";
 import generatedMediaUrl from "./generated-media-url.js";
 
-//* Lucid's URL needs its access token, so admin previews go through the CMS
 const withProxyUrl = <Output extends { storageKey: string }>(
 	output: Output,
 ) => ({

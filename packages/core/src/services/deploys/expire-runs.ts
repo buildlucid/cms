@@ -38,7 +38,6 @@ const expireRuns: ServiceFn<[], undefined> = async (context) => {
 				returning: runHookColumns,
 			});
 			if (timedOut.error) return timedOut;
-			//* another pass already timed it out
 			if (!timedOut.data) continue;
 
 			await executeRunFinishedHooks(context, {

@@ -17,7 +17,6 @@ const NoteEditorRow = (
 	const title = createMemo(() =>
 		props.interaction ? copy(props.interaction.title) : undefined,
 	);
-	//* the submitted note, or the draft the agent prepared until then
 	const note = createMemo(() => {
 		const interaction = props.interaction;
 		if (interaction?.status !== "answered") return props.data;

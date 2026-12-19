@@ -124,7 +124,6 @@ export const UserSelectContent: Component<UserSelectContentProps> = (props) => {
 	});
 
 	const isLoading = createMemo(() => users.isLoading);
-	//* email addresses, and filtering or sorting by them, need users:read
 	const canReadEmails = createMemo(
 		() => userStore.get.hasPermission([Permissions.UsersRead]).all,
 	);

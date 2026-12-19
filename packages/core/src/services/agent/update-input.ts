@@ -31,7 +31,6 @@ const updateInput: ServiceFn<
 				id: action.id,
 			});
 			if (canceled.error) return canceled;
-			//* the input moved on, such as its run starting, since the person saw it
 			if (!canceled.data) {
 				return {
 					data: undefined,

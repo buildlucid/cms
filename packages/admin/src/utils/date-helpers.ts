@@ -25,7 +25,6 @@ const createFormatters = (language: string) => {
 	};
 };
 
-//* A list can show several timestamps per row. Share their formatters until the browser language changes.
 let formatters: ReturnType<typeof createFormatters> | undefined;
 const getFormatters = () => {
 	const language = globalThis.navigator?.language || "en-US";

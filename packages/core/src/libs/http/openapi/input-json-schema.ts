@@ -6,9 +6,6 @@ import jsonSchemaRoot from "../../standard-schema/json-schema-root.js";
 import toJsonSchema from "../../standard-schema/to-json-schema.js";
 import type { StandardSchemaV1 } from "../../standard-schema/types.js";
 
-/**
- * Drops schema IDs to keep schemas inline and avoid unresolved `$defs` references.
- */
 class InlineRegistry extends z.core.$ZodRegistry<z.core.GlobalMeta> {
 	override get<S extends z.core.$ZodType>(schema: S) {
 		const meta = z.globalRegistry.get(schema);
@@ -36,7 +33,6 @@ const inputJsonSchema = (value: StandardSchemaV1): OpenAPIV3_1.SchemaObject => {
 
 	try {
 		const root = jsonSchemaRoot(toJsonSchema(value, "input"));
-		//* Standard JSON Schema targets draft 2020-12, which OpenAPI 3.1 schemas follow
 		return isPlainObject(root) ? root : {};
 	} catch {
 		return {};

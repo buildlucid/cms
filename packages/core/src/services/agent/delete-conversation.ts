@@ -17,7 +17,6 @@ const deleteConversation: ServiceFn<
 
 	const AgentConversations = new AgentConversationsRepository(context.db);
 
-	//* sub-agent chats go with their parent, so their to-dos are cleared too
 	const subagents = await AgentConversations.selectSubagents(input.id);
 	if (subagents.error) return subagents;
 

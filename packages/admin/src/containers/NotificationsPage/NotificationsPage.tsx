@@ -73,7 +73,6 @@ const NotificationsPage: Component = () => {
 		key: () => getNotificationsListKey(summary.data?.data),
 		enabled: () => searchParams.ready() && summary.data !== undefined,
 	});
-	//* the person's own types, for the category and type filters
 	const preferences = api.notifications.useGetPreferences();
 	const update = api.notifications.useUpdateMultiple({
 		onSuccess: ({ ids }) => {
@@ -189,7 +188,6 @@ const NotificationsPage: Component = () => {
 
 	// ----------------------------------------
 	// Effects
-	//* the selection survives paging and filters, but archived rows take different actions
 	createEffect(
 		showingArchived,
 		() => {

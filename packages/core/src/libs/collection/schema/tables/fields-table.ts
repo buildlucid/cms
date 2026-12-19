@@ -184,7 +184,6 @@ const createFieldTables = (props: {
 				onDelete: "cascade",
 			},
 		},
-		// used for tree-table groups position along with brick position
 		{
 			name: "position",
 			source: "core",
@@ -201,7 +200,6 @@ const createFieldTables = (props: {
 			nullable: false,
 			default: props.db.getDefault("boolean", "false"),
 		});
-		//* what each translated field on the row was made from, keyed by field key
 		columns.push({
 			name: "translation_sources",
 			source: "core",
@@ -210,7 +208,6 @@ const createFieldTables = (props: {
 		});
 	}
 
-	//* bricks only
 	if (props.type === "brick") {
 		columns.push({
 			name: "brick_type",
@@ -218,7 +215,6 @@ const createFieldTables = (props: {
 			type: props.db.getDataType("text"),
 			nullable: false,
 		});
-		// used to group a single instance of a brick accross locales instead of relying on the position value for this which isnt unique*
 		columns.push({
 			name: "brick_instance_id",
 			source: "core",
@@ -227,9 +223,7 @@ const createFieldTables = (props: {
 		});
 	}
 
-	//* both brick table types
 	if (props.type === "brick" || props.type === "document-fields") {
-		// a temp reference ID for linking up with repeater temp brick_id values until insertion
 		columns.push({
 			name: "brick_id_ref",
 			source: "core",
@@ -239,7 +233,6 @@ const createFieldTables = (props: {
 	}
 	if (props.additionalCoreColumns) columns.push(...props.additionalCoreColumns);
 
-	//* process field columns
 	for (const field of props.fields) {
 		const databaseConfig = fieldConfigs[field.type].database;
 		const databaseMode = normalizeFieldDatabaseMode(databaseConfig.mode);
@@ -312,7 +305,8 @@ const createFieldTables = (props: {
 				break;
 			}
 			case "column": {
-				//* field keys are unique within a collection, if we ever change them to be unique within a block (base layer and tree-table tables) we need to update this
+				// oxlint-disable-next-line lucid/comments -- invariant: field keys unique per collection, change breaks lookup
+				// field keys are unique within a collection, if we ever change them to be unique within a block (base layer and tree-table tables) we need to update this
 				const fieldInstance = getFieldSetState(
 					props.brick || props.collection,
 				).fields.get(field.key);
@@ -356,8 +350,9 @@ const createFieldTables = (props: {
 						type: field.type,
 						localized: fieldInstance.localizedEnabled,
 					},
-					//* holding off on default value contraint on custom field columns due to sqlite/libsql adapters not supporting the alter column operation and instead having to drop+add the column again resulting in data loss.
-					//* CF default values are a lot more likely to be edited than the others and in a way where a user wouldnt expect data loss - so until we have a solution here, no default contraints for CF exist
+					// oxlint-disable-next-line lucid/comments -- alter column unsupported on SQLite, so defaults would lose data
+					// holding off on default value contraint on custom field columns due to sqlite/libsql adapters not supporting the alter column operation and instead having to drop+add the column again resulting in data loss.
+					// CF default values are a lot more likely to be edited than the others and in a way where a user wouldnt expect data loss - so until we have a solution here, no default contraints for CF exist
 					default: props.db.supports("alterColumn") ? column.default : null,
 				})) satisfies CollectionSchemaColumn[];
 
@@ -389,7 +384,8 @@ const createFieldTables = (props: {
 					};
 				}
 
-				//* field keys are unique within a collection, if we ever change them to be unique within a block (base layer and tree-table tables) we need to update this
+				// oxlint-disable-next-line lucid/comments -- invariant: field keys unique per collection, change breaks lookup
+				// field keys are unique within a collection, if we ever change them to be unique within a block (base layer and tree-table tables) we need to update this
 				const fieldInstance = getFieldSetState(
 					props.brick || props.collection,
 				).fields.get(field.key);

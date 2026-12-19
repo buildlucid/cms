@@ -16,7 +16,6 @@ const literal = (value: string): ResolvedAdminCopy => ({
 	value,
 });
 
-//* only the properties documentFilterFields reads are populated
 const buildCollection = (
 	fields: unknown[],
 	fixedBricks: unknown[] = [],
@@ -483,7 +482,6 @@ describe("filterValueInputType", () => {
 				type: "user",
 			}),
 		).toBe("number");
-		//* relation values also accept the `collectionKey:id` form
 		expect(
 			filterValueInputType({
 				key: "fields.author",
@@ -598,7 +596,6 @@ describe("buildDocumentFilterSchema", () => {
 		expect(schema["fields.featured"]?.type).toBe("boolean");
 		expect(schema["fields.author"]?.type).toBe("number");
 		expect(schema["fields.price"]?.type).toBe("number");
-		//* relation values may be `collectionKey:id` strings
 		expect(schema["fields.related"]?.type).toBe("text");
 		expect(schema.id?.type).toBe("number");
 	});

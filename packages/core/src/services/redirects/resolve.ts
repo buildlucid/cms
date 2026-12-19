@@ -5,13 +5,8 @@ import type {
 import runHandler from "../../utils/services/run-handler.js";
 import type { ServiceFn } from "../../utils/services/types.js";
 
-/** Redirects to other paths on the site are followed this many times before the last one is sent. */
 const MAX_REDIRECT_HOPS = 5;
 
-/**
- * The path a location on this site points at, as a browser would request it: dot segments resolved,
- * query and fragment dropped. Null for full addresses.
- */
 const sitePath = (location: string) => {
 	if (!location.startsWith("/") || location.startsWith("//")) return null;
 
@@ -54,7 +49,6 @@ const resolve: ServiceFn<[RedirectLookup], ResolvedRedirect | null> = async (
 		const nextPath = sitePath(next.location);
 		if (nextPath === null) break;
 		if (visited.has(nextPath)) return { error: undefined, data: null };
-		//* a query string, fragment or dot segment changes the location, so it's sent as given rather than followed
 		if (nextPath !== next.location) break;
 		visited.add(nextPath);
 		path = nextPath;

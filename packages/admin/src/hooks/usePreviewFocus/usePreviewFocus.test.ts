@@ -109,14 +109,12 @@ const createFocus = (props?: { documentId?: () => number }) =>
 		ready: () => true,
 		collections: () => [{ ...collection, key: "page" }],
 	});
-/** Loads the builder with the bricks above, ready to read straight away. */
 const loadBricks = () => {
 	brickStore.set((state) => {
 		state.bricks = structuredClone(bricks);
 	});
 	flush();
 };
-//* items are found by ref, at their place in the builder's list
 const first = { ref: "group-first" };
 const second = { ref: "group-second" };
 
@@ -480,7 +478,6 @@ describe("preview focus coordination", () => {
 
 	test("closes what preview targets opened once the page selects elsewhere, keeping what the next target needs", async () => {
 		loadBricks();
-		//* stands in for a brick or item header, which flips open on each click
 		const createTrigger = (id: string) => {
 			const trigger = document.createElement("div");
 			trigger.id = id;
@@ -523,7 +520,6 @@ describe("preview focus coordination", () => {
 				expect(brick.dataset.previewFocusOpen).toBe("true");
 				expect(item.dataset.previewFocusOpen).toBe("true");
 
-				//* the brick holds the next target, so only the item closes before it's revealed
 				revealMock.mockResolvedValueOnce(() => undefined);
 				await focus.requestTarget(brickTarget);
 				expect(brick.dataset.previewFocusOpen).toBe("true");

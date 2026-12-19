@@ -116,7 +116,6 @@ const NotificationBell: Component<{
 				</NavigationHint>
 				<Popover.Portal>
 					<Popover.Content
-						//* capped to the space Kobalte measures, so only the list scrolls and the footer stays in view
 						class="z-60 flex w-88 max-w-[calc(100vw-2rem)] max-h-(--kb-popper-content-available-height) flex-col floating-panel focus:outline-hidden"
 						aria-label={T()("notifications.title")}
 						onOpenAutoFocus={focusPanel}

@@ -165,10 +165,8 @@ test("retains complete tool exchanges when selecting a compaction boundary", () 
 		{ role: "user", sourceId: randomUUID(), content: "Continue" },
 	];
 	expect(compactionCut(messages, { retain: 100, max: 10_000 })).toBe(3);
-	//* a call without its result is never summarized
 	expect(compactionCut(messages.slice(0, 2), unlimited)).toBe(1);
 	expect(compactionCut(messages.slice(1, 2), unlimited)).toBe(0);
-	//* the summarized prefix must fit in one request
 	expect(compactionCut(messages, { retain: 0, max: 100 })).toBe(1);
 });
 
@@ -197,7 +195,6 @@ test("counts the last measured request plus messages added since", () => {
 	expect(contextTokens(checkpoint, setup)).toBe(
 		5_000 + estimateTokens([reply]),
 	);
-	//* without a measurement, instructions and tools are estimated too
 	expect(
 		contextTokens({ ...checkpoint, measured: undefined }, setup),
 	).toBeGreaterThan(10_000);
@@ -304,7 +301,6 @@ test("replays saved tool calls as calls and results, never as text the assistant
 			output: { answer: "Blue" },
 		},
 	]);
-	//* the replayed turn stays whole, so compaction never separates a call from its result
 	expect(compactionCut(messages.slice(0, 2), unlimited)).toBe(0);
 	expect(compactionCut(messages, unlimited)).toBe(3);
 });

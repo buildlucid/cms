@@ -93,7 +93,6 @@ const createMultiple: ServiceFn<
 	}
 
 	// -------------------------------------------------------------------------------
-	// construct all required tables and rows grouped by prio
 	const brickTables = aggregateBrickTables({
 		collection: data.collection,
 		documentId: data.documentId,

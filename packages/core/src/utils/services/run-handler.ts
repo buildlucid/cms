@@ -4,15 +4,9 @@ import LucidError from "../errors/lucid-error.js";
 import type { ServiceResponse } from "./types.js";
 
 /**
- * Runs a handler written by a project or plugin and turns its outcome into a service result.
- * A returned value becomes `data` and a thrown LucidError keeps its details. Anything else is
- * logged and becomes a 500 carrying the original error as `cause`.
- *
- * @example
- * ```ts
- * const result = await runHandler(() => options.handler({ context, input }));
- * if (result.error) return result;
- * ```
+ * Runs a handler written by a project or plugin and turns its outcome into a service result. A
+ * returned value becomes `data` and a thrown LucidError keeps its details. Anything else is logged
+ * and becomes a 500.
  */
 const runHandler = async <T>(
 	handler: () => T | Promise<T>,

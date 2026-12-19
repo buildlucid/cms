@@ -44,12 +44,10 @@ import { PreviewBrickPicker } from "./PreviewBrickPicker";
 import { PreviewFieldBar } from "./PreviewFieldBar";
 import { PreviewHandle } from "./PreviewHandle";
 
-//* how long controls stay after the pointer leaves what they belong to, to reach them across a gap
 const LEAVE_GRACE_MS = 260;
 
 type Kind = "brick" | "item";
 
-/** The brick, item and repeater whose controls show: what the page last said the pointer was over, held while the pointer reaches them. */
 type Held = {
 	brick: PreviewHoverBlock | null;
 	item: PreviewHoverBlock | null;
@@ -123,7 +121,8 @@ export const PreviewOverlay: Component<{
 	// ----------------------------------------
 	// Memos
 	const busy = () => menu() !== null || picker() !== null || drag() !== null;
-	//* controls stay mounted while hidden, so a drag keeps its grip
+	// oxlint-disable-next-line lucid/comments -- hidden controls stay mounted so a drag keeps its grip
+	// controls stay mounted while hidden, so a drag keeps its grip
 	const hidden = createMemo(
 		() => props.hover?.scrolling === true || drag() !== null,
 	);
@@ -166,14 +165,12 @@ export const PreviewOverlay: Component<{
 		const repeater = held().repeater;
 		return repeater ? props.capacity(repeater.target) : null;
 	});
-	//* shown on the repeater's add button when it has one
 	const repeaterLimit = createMemo(() => {
 		const capacity = repeaterCapacity();
 		return capacity && capacity.max !== null
 			? { count: capacity.count, max: capacity.max }
 			: null;
 	});
-	//* the selected field's bar, above its outline's right end, unless it's a brick or item, whose handles do its job
 	const fieldBar = createMemo(() => {
 		const selected = props.hover?.selected;
 		if (!selected || getPreviewTargetKind(selected.target) !== "field") {
@@ -208,7 +205,6 @@ export const PreviewOverlay: Component<{
 		props.details
 			? getPreviewTargetName(props.details, target, brickStore.get.bricks)
 			: "";
-	/** Whether the pointer is on a control, asked of the page as controls can leave from under it without a pointerout. */
 	const isOverControls = () => root?.querySelector(":hover") !== null;
 
 	const cancelLeave = (key: keyof Held) => {
@@ -231,7 +227,6 @@ export const PreviewOverlay: Component<{
 			if (held()[key]) scheduleLeave(key);
 		}
 	};
-	/** Whether a point on the page is on or beside a control, eg. crossing the gap to a handle. */
 	const isNearControls = (point: { x: number; y: number }) => {
 		if (!root) return false;
 		const origin = root.getBoundingClientRect();
@@ -253,7 +248,6 @@ export const PreviewOverlay: Component<{
 			);
 		});
 	};
-	/** Takes in what the page says is under the pointer, holding controls the pointer is reaching for. */
 	const absorb = (hover: PreviewHover) => {
 		const pointerGone = hover.pointer === null;
 		const holding =
@@ -263,7 +257,6 @@ export const PreviewOverlay: Component<{
 		const next: Held = { ...held() };
 		const take = <TKey extends keyof Held>(key: TKey, incoming: Held[TKey]) => {
 			const current = next[key];
-			//* the same element, whose target may have changed if a re-render moved it
 			if (incoming && current && incoming.key === current.key) {
 				next[key] = incoming;
 				if (pointerGone && !holding) scheduleLeave(key);
@@ -314,7 +307,6 @@ export const PreviewOverlay: Component<{
 		setDrag(null);
 		props.onDragEnd(drop);
 	};
-	/** Cancels a drag and closes the menu and picker, eg. once changes aren't allowed. */
 	const stopInteracting = () => {
 		endDrag(false);
 		setMenu(null);
@@ -323,7 +315,6 @@ export const PreviewOverlay: Component<{
 
 	// ----------------------------------------
 	// Effects
-	//* A removal's Undo is only valid until the next edit. Dismiss it when that changes or the preview closes.
 	createEffect(
 		() => {
 			const current = removal();
@@ -348,7 +339,6 @@ export const PreviewOverlay: Component<{
 	createEffect(
 		() => props.hover,
 		(hover) => {
-			//* weighs what the page reports against the controls' current state
 			untrack(() => {
 				if (hover) {
 					absorb(hover);
@@ -366,7 +356,6 @@ export const PreviewOverlay: Component<{
 			if (!canChange) untrack(stopInteracting);
 		},
 	);
-	//* once a menu, picker or drag is done, controls go unless the pointer is on them or the page reports otherwise
 	createEffect(busy, (now, before) => {
 		if (before && !now) untrack(leaveAll);
 	});
@@ -417,7 +406,8 @@ export const PreviewOverlay: Component<{
 			onRemove={() => remove(kind, block())}
 			onDragStart={() => {
 				setDrag({ block: block(), name: nameOf(block().target), point: null });
-				//* Flush before the first drag move reads this state.
+				// oxlint-disable-next-line lucid/comments -- state must flush before the first drag move reads it
+				// Flush before the first drag move reads this state.
 				flush();
 			}}
 			onDrag={dragTo}

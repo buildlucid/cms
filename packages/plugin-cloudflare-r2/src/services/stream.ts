@@ -71,7 +71,6 @@ const stream = (
 			}
 
 			const start = range.start;
-			//* a range may run past the end, which is read as up to the last byte
 			const end = Math.min(range.end ?? meta.size - 1, meta.size - 1);
 			if (start >= meta.size || start > end) {
 				throw new LucidError({

@@ -20,7 +20,7 @@ const createTableQuery: ServiceFn<
 			context.db.kysely.schema.createTable(data.migration.tableName);
 
 		for (const op of data.migration.columnOperations) {
-			if (op.type !== "add") continue; //* if its a new table, only columns can be added
+			if (op.type !== "add") continue;
 
 			query = addColumn(query, op, context.config.db);
 			logger.debug({

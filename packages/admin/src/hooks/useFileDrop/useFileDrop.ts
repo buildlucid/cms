@@ -5,7 +5,6 @@ const useFileDrop = (props: {
 	enabled: Accessor<boolean>;
 	onDrop: (files: File[]) => void;
 }) => {
-	//* Count nested drag entries to avoid hiding the hint when moving between children.
 	const [depth, setDepth] = createSignal(0);
 
 	const hasFiles = (event: DragEvent) =>

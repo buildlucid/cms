@@ -14,7 +14,6 @@ import { getPillPosition } from "../utils/pill-position";
 import FormattingToolbar from "./FormattingToolbar";
 
 const DESKTOP_MEDIA_QUERY = "(min-width: 768px)";
-//* above the page's drawers and modals, or above the layer its editor is in, eg. the agent panel
 const PILL_LAYER = 60;
 
 /**
@@ -92,7 +91,6 @@ const SelectionPill: Component<{
 			width: window.innerWidth,
 			height: window.innerHeight,
 		});
-		//* Don't cover the same controls when the selected line is next to the editor's toolbar.
 		const toolbar = editor.view.dom
 			.closest("[data-rich-text]")
 			?.querySelector(":scope > [role=toolbar]");
@@ -112,7 +110,6 @@ const SelectionPill: Component<{
 		setPosition(next);
 		setVisible(true);
 	};
-	//* batched to a frame, as selection, focus and transaction events arrive together
 	const scheduleUpdate = () => {
 		if (rafId !== undefined) cancelAnimationFrame(rafId);
 		rafId = requestAnimationFrame(() => {
@@ -152,7 +149,6 @@ const SelectionPill: Component<{
 			dom.addEventListener("keyup", scheduleUpdate);
 			dom.addEventListener("focusin", scheduleUpdate);
 			dom.addEventListener("focusout", scheduleUpdate);
-			//* Applying a mark can change the shape and position of the selection.
 			editor.on("transaction", scheduleUpdate);
 			scheduleUpdate();
 
@@ -205,7 +201,6 @@ const SelectionPill: Component<{
 						"z-index": layer(),
 					}}
 				>
-					{/* its menus, such as the heading picker, open above it */}
 					<LayerContext value={layer}>
 						<FormattingToolbar
 							editor={props.editor}

@@ -74,8 +74,6 @@ const HttpExtensionSchema = z.strictObject({
 
 const LucidRouteDefinitionSchema = routeSchema;
 
-// TODO: improve all function custom schemas bellow
-
 const MediaDeliveryAdapterSchema = z.custom<
 	| MediaDeliveryAdapter
 	| MediaDeliveryAdapterInstance
@@ -296,7 +294,6 @@ const CaptchaAdapterSchema = z.custom<
 	},
 );
 
-//* an absolute website URL, or a path resolved against the CMS's url
 const SiteUrlSchema = z.union([
 	z.url({ protocol: /^https?$/ }),
 	z.string().regex(/^\/(?![/\\])/, "Use a path that starts with /."),
@@ -355,7 +352,6 @@ const ConfigSchema: z.ZodType<ResolvedLucidConfig> = z.strictObject({
 		...value,
 	})),
 	sources: ResourceSourcesSchema,
-	//* trailing slashes are dropped so paths can be appended directly
 	url: z
 		.url({
 			protocol: /^https?$/,
@@ -447,7 +443,6 @@ const ConfigSchema: z.ZodType<ResolvedLucidConfig> = z.strictObject({
 			enabledShorthand,
 			z.strictObject({
 				enabled: z.boolean(),
-				//* the boolean shorthand replaces the merged default object
 				required: z
 					.union([z.boolean(), z.literal("super-admins")])
 					.default(false),

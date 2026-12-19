@@ -1,5 +1,4 @@
 const BODY_END = /<\/body\s*>/i;
-// Retain a tail to catch closing tags split across chunks.
 const HELD_LENGTH = 16;
 
 /** Calls html() when </body> arrives, or at EOF if absent. */

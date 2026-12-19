@@ -40,7 +40,6 @@ const TextareaCollection = defineCollection({
 });
 
 test("successfully validate field - textarea", async () => {
-	// Standard
 	const standardValidate = validateField({
 		field: {
 			key: "standard_textarea",
@@ -61,7 +60,6 @@ test("successfully validate field - textarea", async () => {
 	});
 	expect(standardValidate).length(0);
 
-	// Required
 	const requiredValidate = validateField({
 		field: {
 			key: "required_textarea",
@@ -82,7 +80,6 @@ test("successfully validate field - textarea", async () => {
 	});
 	expect(requiredValidate).length(0);
 
-	// Min length
 	const minLengthValidate = validateField({
 		field: {
 			key: "min_length_textarea",
@@ -106,7 +103,6 @@ test("successfully validate field - textarea", async () => {
 });
 
 test("fail to validate field - textarea", async () => {
-	// Standard
 	const standardValidate = validateField({
 		field: {
 			key: "standard_textarea",
@@ -133,7 +129,6 @@ test("fail to validate field - textarea", async () => {
 		},
 	]);
 
-	// Required
 	const requiredValidate = validateField({
 		field: {
 			key: "required_textarea",
@@ -160,7 +155,6 @@ test("fail to validate field - textarea", async () => {
 		},
 	]);
 
-	// Min length
 	const minLengthValidate = validateField({
 		field: {
 			key: "min_length_textarea",

@@ -50,7 +50,8 @@ const FocalPointEditorModal: Component<{
 
 	// ------------------------------
 	// Refs
-	//* Track the stage ref because the portal mounts after effects first run.
+	// oxlint-disable-next-line lucid/comments -- portal mounts after effects first run
+	// Track the stage ref because the portal mounts after effects first run.
 	const [stage, setStage] = createSignal<HTMLDivElement>();
 	let imageRef: HTMLImageElement | undefined;
 	let focalSurfaceRef: HTMLDivElement | undefined;

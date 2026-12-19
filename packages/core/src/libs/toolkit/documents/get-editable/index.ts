@@ -39,7 +39,6 @@ const getEditable = <K extends string>(
 				error: undefined,
 				data: {
 					...result.data,
-					// Generated field types use the same collection shape validated by the reader.
 					data: result.data.data as CollectionDocumentEditable<K>,
 				},
 			};

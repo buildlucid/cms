@@ -12,7 +12,6 @@ import { setRolePermissions } from "#shared/helpers/permissions";
 const READ_STORIES = `documents:${STORY_KEY}:read`;
 const STORIES_PATH = `documents/${STORY_KEY}?version=latest`;
 
-/** Connects a new public client for a person, with the scopes asked for. */
 const connectFor = async (
 	lucid: Lucid,
 	person: Awaited<ReturnType<Lucid["user"]>>,

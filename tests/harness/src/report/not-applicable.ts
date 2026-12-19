@@ -1,4 +1,3 @@
-/** Starts a skip reason that means the test doesn't apply to the setup. Reports show the reason without it. */
 const MARK = "[not applicable] ";
 
 /**

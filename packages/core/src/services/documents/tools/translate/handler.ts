@@ -39,7 +39,6 @@ const translateDocumentsTool: ServiceFn<
 	const userRes = await resolveActorUser(context, { actor: props.actor });
 	if (userRes.error) return userRes;
 
-	//* translations land in latest or an existing proposal someone may have open, so their unsaved edits are protected: checked now so nothing is spent, and again when saving
 	const direct = props.direct && input.requestId === undefined;
 	const editorHolds = {
 		userId: props.actor.type === "user" ? props.actor.userId : null,

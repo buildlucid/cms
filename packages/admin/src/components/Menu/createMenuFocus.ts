@@ -39,7 +39,6 @@ export const createMenuFocus = (onTab: (event: KeyboardEvent) => void) => {
 			(event) => {
 				if (event.pointerType !== "mouse") return;
 				if (event.target === panel) aim.reset();
-				//* Avoid the default focus reset and fixed submenu timeout on leaving a row.
 				if (
 					event.target instanceof HTMLElement &&
 					event.target.hasAttribute("data-menu-row")

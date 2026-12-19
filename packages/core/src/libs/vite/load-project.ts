@@ -13,13 +13,11 @@ const loadProject = async (configPath?: string, mode?: string) => {
 	const resolvedPath = path.resolve(configPath ?? getConfigPath(process.cwd()));
 	const projectRoot = path.dirname(resolvedPath);
 
-	// The integration loads the env once the config names its adapter, and is kept for the project.
 	let integration: RuntimeViteIntegration | undefined;
 	const loaded = await loadConfigFile({
 		path: resolvedPath,
 		collectConfigDependencies: true,
 		validateEnvSchema: false,
-		// Some secrets are only available at runtime.
 		processConfigOptions: { mode: "build" },
 		loadEnv: async (adapter) => {
 			integration = await loadRuntimeIntegration(adapter, projectRoot);

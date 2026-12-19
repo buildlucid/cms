@@ -95,7 +95,6 @@ describe("agent memories", () => {
 			await sendMessage(session, chat.id, script(reply("Noted.")));
 			const [request] = await modelRequests(lucid, connection, chat.id);
 			expect(request?.instructions).toContain(shared);
-			//* personal memories are for their owner alone
 			expect(request?.instructions.includes(personal)).toBe(session === admin);
 		}
 	});

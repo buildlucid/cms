@@ -171,7 +171,6 @@ const collections = [
 			field.relation("related", { collection: "reviewed-delete-pages" }),
 		],
 	}),
-	//* every save stamps the title with a count, so a copy that went through the hook again would differ
 	defineCollection({
 		key: "stamped-pages",
 		details: { labels: { singular: "Page", plural: "Pages" } },
@@ -309,7 +308,6 @@ const member = (request: RequestDetails) => {
 	assert(document);
 	return document;
 };
-/** The request's own proposal or snapshot version. */
 const versionOf = (request: RequestDetails) => {
 	const versionId = member(request).versionId;
 	assert(versionId);
@@ -330,7 +328,6 @@ const createPublishRequest = async (
 	assert(created.data, JSON.stringify(created.error));
 	return readRequest(created.data.id);
 };
-/** Opens an update request, whose proposal of latest lands in latest once completed. */
 const createUpdateRequest = async (
 	documentId: number,
 	collectionKey = "request-pages",
@@ -344,7 +341,6 @@ const createUpdateRequest = async (
 	assert(created.data, JSON.stringify(created.error));
 	return readRequest(created.data.id);
 };
-/** Publishes new content to an environment by saving latest and completing a publish request from it. */
 const publishContent = async (
 	documentId: number,
 	summary: string,
@@ -705,7 +701,6 @@ test("worker recovery and polling reconcile terminal request failures once", asy
 		.execute();
 	expect((await recoverExpiredJobs(context)).error).toBeUndefined();
 	expect((await readRequest(request.id)).failure).not.toBeNull();
-	// Simulate interruption between the job's failed write and its failure hook.
 	await context.db.kysely
 		.updateTable("lucid_requests")
 		.set({ failure: null })
@@ -779,7 +774,6 @@ const acknowledge = async (
 const alignContent = async (
 	request: RequestDetails,
 	source: string,
-	/** Defaults to the proposal's current content. */
 	destinationContentId?: string,
 ) => {
 	const document = member(request);
@@ -879,7 +873,6 @@ test("publish requests publish latest as it was when added and leave latest unto
 	expect(member(completed).approvedVersionId).toBe(
 		member(approved).approvedVersionId,
 	);
-	//* the approved snapshot holds the copy's content, so the copy is removed
 	expect(member(completed).versionId).toBeNull();
 	expect(member(completed).documentLabel).toBe(member(approved).documentLabel);
 	expect(await fieldOf(id, "summary", "latest")).toBe("Edited after adding");
@@ -896,7 +889,6 @@ test("update requests complete into latest, and every latest edit asks for a rev
 		{ target: "latest", changedSinceCreation: true, acknowledged: false },
 	]);
 	await acknowledge(request, "latest");
-	//* saving latest in place keeps its version, so the acknowledgment is cleared instead
 	const latest = await readVersionContent(context, {
 		collectionKey: member(request).collectionKey,
 		documentId: id,
@@ -1138,7 +1130,6 @@ test("anyone who can read and edit a request can acknowledge a changed target", 
 		(await acknowledgeTarget(context, { ...input, user: readOnly })).error
 			?.status,
 	).toBe(403);
-	//* updating latest isn't enough, as publish requests are edited with publish access
 	const updater: LucidUser = {
 		...readOnly,
 		permissions: [
@@ -1194,7 +1185,6 @@ test("publishing records activity on other open requests, including targets adde
 	expect(
 		member(retargeted).targets.find((target) => target.target === "staging"),
 	).toMatchObject({ changedSinceCreation: true, acknowledged: false });
-	//* refreshing the copy from latest brings in the published content, but the change still needs acknowledging
 	expect((await alignContent(retargeted, "latest")).error).toBeUndefined();
 	expect(await fieldOf(id, "summary", "proposal", versionOf(retargeted))).toBe(
 		"Published elsewhere",
@@ -1204,7 +1194,6 @@ test("publishing records activity on other open requests, including targets adde
 			(blocker) => blocker.code === "acknowledge_required",
 		),
 	).toBe(true);
-	//* a publish request's copy only ever refreshes from latest
 	expect((await alignContent(retargeted, "staging")).error?.status).toBe(400);
 });
 
@@ -1334,7 +1323,6 @@ test("the addable filter checks the document being added, not only those already
 	const page = await createDocument();
 	const article = await createDocument("request-articles");
 	const request = await createUpdateRequest(page);
-	//* updates pages directly but only proposes articles, so another person's request can't take an article
 	const user: LucidUser = {
 		...reviewer,
 		superAdmin: false,
@@ -1383,7 +1371,6 @@ test("without requests:read, people see the requests they made, review or can ac
 		superAdmin: false,
 		permissions,
 	});
-	//* lists and single reads follow the same rule
 	const sees = async (user: LucidUser) => {
 		const listed = await getMultiple(context, {
 			user,
@@ -1397,11 +1384,9 @@ test("without requests:read, people see the requests they made, review or can ac
 	};
 
 	expect(await sees(as(reviewer, pages("read")))).toBe(false);
-	//* proposing changes only shows people their own requests
 	expect(await sees(as(reviewer, pages("read", "update-request")))).toBe(false);
 	expect(await sees(as(creator, pages("read", "update-request")))).toBe(true);
 	expect(await sees(as(creator, pages("update-request")))).toBe(false);
-	//* reviewing or updating lets people approve or complete anyone's, but publishing doesn't cover updates
 	expect(await sees(as(reviewer, pages("read", "review")))).toBe(true);
 	expect(await sees(as(reviewer, pages("read", "update")))).toBe(true);
 	expect(await sees(as(reviewer, pages("read", "publish")))).toBe(false);
@@ -1827,7 +1812,6 @@ test("target, workflow and proposal changes are recorded in the activity", async
 	const types = (await readRequest(updating.id)).events.map(
 		(event) => event.type,
 	);
-	//* consecutive edits by one person are recorded once
 	expect(types.filter((type) => type === "proposal_edited")).toHaveLength(1);
 });
 
@@ -2060,7 +2044,6 @@ test("workflow stages only gate targets that some stage lists", async () => {
 		"latest",
 		"workflow-pages",
 	);
-	//* copies start in draft, which lists nothing, and no stage lists latest
 	expect(request.blockers).toContainEqual({
 		requestDocumentId: member(request).id,
 		code: "workflow",
@@ -2082,7 +2065,6 @@ test("completing a proposal into latest gives latest the proposal's workflow", a
 		user: creator,
 	});
 	expect(moved.error).toBeUndefined();
-	//* the proposal starts in draft, which can still complete into latest as no stage lists it
 	const request = await createUpdateRequest(id, key);
 	const assigned = await updateWorkflow(context, {
 		collectionKey: key,
@@ -2918,7 +2900,6 @@ test("requested documents only exist as their create request's proposal until co
 	expect(member(request).targets.map((target) => target.target)).toEqual([
 		"latest",
 	]);
-	//* the initial stage doesn't target latest
 	expect(request.blockers).toEqual([
 		{
 			code: "workflow",
@@ -2929,7 +2910,6 @@ test("requested documents only exist as their create request's proposal until co
 
 	expect(await listRequestPages(false)).not.toContain(requested.id);
 	expect(await listRequestPages(true)).toContain(requested.id);
-	//* people who can't read every create request only see the pending documents they asked for
 	const pagesReader: LucidUser = {
 		...reviewer,
 		superAdmin: false,
@@ -3135,7 +3115,6 @@ test("create requests are edited, approved and completed with create access, and
 		user: updater,
 	});
 	assert(asUpdater.data, JSON.stringify(asUpdater.error));
-	//* approving only needs review, while editing and completing need create
 	expect(asUpdater.data.permissions).toMatchObject({
 		edit: false,
 		approve: true,
@@ -3625,7 +3604,6 @@ test("delete requests move documents to the bin with delete access, and requeste
 		approve: false,
 		complete: false,
 	});
-	//* review alone approves, while editing and completing need delete
 	expect(await access(updater)).toMatchObject({
 		edit: false,
 		approve: true,

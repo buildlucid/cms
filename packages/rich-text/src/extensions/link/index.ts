@@ -8,7 +8,6 @@ export const LucidLink = Link.extend({
 	addAttributes() {
 		return {
 			...this.parent?.(),
-			//* Validate the URL here for every link parse rule.
 			href: {
 				default: null,
 				parseHTML: (element) => {
@@ -18,6 +17,7 @@ export const LucidLink = Link.extend({
 			},
 			class: {
 				default: this.options.HTMLAttributes.class,
+				// oxlint-disable-next-line lucid/comments -- linkedom returns empty string for a missing class
 				// Server DOMs such as linkedom return "" for a missing class, so check it exists first.
 				parseHTML: (element) =>
 					element.hasAttribute("class") ? element.getAttribute("class") : null,
@@ -54,7 +54,6 @@ export const LucidLink = Link.extend({
 		return [
 			{
 				tag: "a[href]",
-				//* Keep plain text when the URL is disallowed.
 				getAttrs: (element) => {
 					const href = element.getAttribute("href");
 					return href && isAllowedLinkHref(href, this.options) ? null : false;

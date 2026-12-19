@@ -15,7 +15,6 @@ import {
 	readLedger,
 } from "#shared/helpers/ai";
 
-/** Disconnects the CMS, as tests in a file share one and may have connected it. */
 const disconnect = async (admin: Session) => {
 	const response = await admin.request({
 		method: "DELETE",
@@ -38,7 +37,6 @@ describe("connecting to Lucid", () => {
 		);
 		expect(started.status).toBe(200);
 
-		//* the harness stands in for Lucid's API, so this never reaches Lucid's servers
 		const signIn = new URL(started.body.data.authorizationUrl);
 		expect(signIn.pathname).toBe("/oauth/authorize");
 		expect(signIn.searchParams.get("client_id")).toBeTruthy();
@@ -63,7 +61,6 @@ describe("connecting to Lucid", () => {
 	});
 
 	describe("on its own CMS", () => {
-		//* these change the connection, which served tests share
 		requires("mode:host");
 
 		test("stays disconnected when the admin refuses at Lucid", async ({
@@ -95,7 +92,6 @@ describe("connecting to Lucid", () => {
 			});
 			const callback = new URL(approved.headers.get("location") ?? "");
 
-			//* the same admin, signed in elsewhere, lacks the cookie the flow started with
 			const elsewhere = lucid.session();
 			const back = await elsewhere.fetch(
 				`${callback.pathname}${callback.search}`,
@@ -142,7 +138,6 @@ describe("connecting to Lucid", () => {
 			await disconnect(admin);
 			expect((await connectionStatus(admin)).status).toBe("disconnected");
 
-			//* the registration is kept, so Lucid sees the same CMS come back
 			expect(await connectLucid(lucid)).toBe(id);
 		});
 
@@ -160,7 +155,6 @@ describe("connecting to Lucid", () => {
 			expect(verified.body.data.status).toBe("revoked");
 			expect((await connectionStatus(admin)).status).toBe("revoked");
 
-			//* connecting again starts a new grant
 			await changeConnection(lucid, id, { revoked: false });
 			expect(await connectLucid(lucid)).toBe(id);
 		});
@@ -168,7 +162,6 @@ describe("connecting to Lucid", () => {
 		test("renews its access token before it expires", async ({ lucid }) => {
 			const id = await connectLucid(lucid);
 			const admin = await lucid.admin();
-			//* the CMS renews a token in its last minute, so a fresh grant's half minute token is due at once
 			await changeConnection(lucid, id, { tokenLifetimeSeconds: 30 });
 			await disconnect(admin);
 			await connectLucid(lucid);

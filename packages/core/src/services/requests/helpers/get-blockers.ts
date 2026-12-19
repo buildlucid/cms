@@ -33,7 +33,6 @@ const getBlockers: ServiceFn<
 	if (data.request.status !== "open") {
 		return { error: undefined, data: blockers };
 	}
-	//* posting or reopening a top-level comment dismisses approvals, so open comments block approval
 	if (countOpenComments({ events: data.request.events }) > 0) {
 		blockers.push({ code: "comments_open" });
 	}

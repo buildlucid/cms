@@ -1,5 +1,6 @@
 import type { JSX as WebJSX } from "@solidjs/web";
 
+// oxlint-disable-next-line lucid/comments -- solid-icons reads JSX types from the wrong module
 // Bridges the JSX types solid-icons reads from `solid-js` to `@solidjs/web`.
 declare module "solid-js" {
 	namespace JSX {

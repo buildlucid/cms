@@ -2,7 +2,6 @@ import z from "zod";
 import readNumber from "../shared/read-number.js";
 import type { FormField } from "../types.js";
 
-/** Longest answer a text field takes when its `maxLength` setting names none. */
 const DEFAULT_MAX_LENGTH = 10_000;
 
 /** A trimmed text answer no longer than the field's `maxLength`. */

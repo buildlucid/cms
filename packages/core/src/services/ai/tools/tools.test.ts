@@ -69,7 +69,6 @@ const callAgent = (
 };
 
 test("reads only the parts asked for, totaling the chart over the given range", async () => {
-	//* credits need the AI connection, so they are left out here
 	const result = await callAgent({
 		include: ["sessions", "chart"],
 		chart: {

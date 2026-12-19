@@ -40,7 +40,6 @@ const getDependantVersions: ServiceFn<
 	const versionIdsByCollection = new Map<string, Set<number>>();
 	const { target } = data;
 
-	// Group the owning versions by collection so each collection is read once.
 	const references = await DocumentReferences.selectDependants({
 		resource: target.resource,
 		table: target.table,
@@ -72,7 +71,6 @@ const getDependantVersions: ServiceFn<
 		);
 		if (table.error) return table;
 
-		// Resolve the publication perspective once per version type, rather than per document.
 		const affectedTypes = new Set(
 			[
 				"latest",

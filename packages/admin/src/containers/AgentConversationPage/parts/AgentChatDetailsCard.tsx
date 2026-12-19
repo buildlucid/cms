@@ -34,7 +34,6 @@ const AgentChatDetailsCard: Component<{
 	const details = api.agent.useGetConversationDetails({
 		id: () => props.conversation.id,
 	});
-	//* shares the composer's query for the chat's models
 	const models = api.agent.useGetModels({
 		agentKey: () => props.conversation.agentKey,
 		routineId: () => props.conversation.routineId ?? undefined,
@@ -50,7 +49,6 @@ const AgentChatDetailsCard: Component<{
 	const visibleSources = createMemo(() =>
 		showAll() ? sources() : sources().slice(0, shownSources),
 	);
-	//* a sub-agent keeps the model the agent that started it chose, so it is shown here rather than picked
 	const subagentModel = createMemo(() => {
 		if (!props.conversation.parentConversationId || !models.isSuccess) {
 			return undefined;
@@ -133,7 +131,6 @@ const AgentChatDetailsCard: Component<{
 					},
 				]}
 			/>
-			{/* a sub-agent opens from the chat that started it, so it lists none of its own */}
 			<Show when={!props.conversation.parentConversationId}>
 				<AgentChatSubagents conversationId={props.conversation.id} />
 			</Show>

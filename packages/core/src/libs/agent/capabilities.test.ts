@@ -147,7 +147,6 @@ test("tools for features the organization turns off are not offered", () => {
 		},
 		web: { search: true, read: true },
 	});
-	//* reading text files runs in the CMS, so the organization can't turn it off
 	expect(capabilities(["agent"])).toEqual({
 		media: {
 			analyze: null,

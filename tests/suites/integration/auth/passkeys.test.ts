@@ -41,7 +41,6 @@ describe("passkeys", () => {
 			path: "/api/v1/account/passkeys/options",
 		});
 
-		//* a page on another site asking the browser for a passkey gets one bound to that site
 		const added = await user.session.request({
 			method: "POST",
 			path: "/api/v1/account/passkeys",

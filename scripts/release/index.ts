@@ -27,7 +27,6 @@ Options
 
 const root = path.resolve(import.meta.dirname, "../..");
 
-/** Fails when any package's version, or dependency on another Lucid package, differs from core's. */
 const check = () => {
 	const workspace = readWorkspace(root);
 	const problems = planVersion(workspace, workspace.version);
@@ -45,7 +44,6 @@ const check = () => {
 	process.exitCode = 1;
 };
 
-/** Chooses the next version, shows what it changes, then writes it and updates the lockfile. */
 const release = async (options: {
 	version?: string;
 	dryRun: boolean;
@@ -129,7 +127,6 @@ const main = async () => {
 try {
 	await main();
 } catch (error) {
-	//* Ctrl+C in a prompt
 	if (error instanceof Error && error.name === "ExitPromptError") {
 		console.log("\nCanceled. Nothing was written.");
 	} else {

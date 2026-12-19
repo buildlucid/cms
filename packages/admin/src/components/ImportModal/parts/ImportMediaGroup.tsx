@@ -23,7 +23,6 @@ export const ImportMediaGroup: Component<{
 			(item) => item.state === "uploading" || item.state === "importing",
 		),
 	);
-	//* files are added or reused together, so the group shows the most telling outcome
 	const representative = createMemo(
 		() =>
 			props.items.find((item) => itemOutcome(item).status === "created") ??

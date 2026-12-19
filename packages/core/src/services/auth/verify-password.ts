@@ -75,7 +75,6 @@ const verifyPassword: ServiceFn<
 		});
 		if (reserveRes.error) return reserveRes;
 		if (!reserveRes.data) {
-			//* the password was never checked, so it doesn't count against the limits that let it through
 			const refundRes = await refundAll();
 			if (refundRes.error) return refundRes;
 
@@ -93,7 +92,8 @@ const verifyPassword: ServiceFn<
 	}
 
 	if (!data.stored) {
-		//* hash anyway, so accounts without a password take as long to answer
+		// oxlint-disable-next-line lucid/comments -- timing: hash anyway so accounts without a password answer as slowly
+		// hash anyway, so accounts without a password take as long to answer
 		await hashSecret(data.password, "lucid-login");
 		return { error: undefined, data: false };
 	}

@@ -4,7 +4,6 @@ import encodeBase32 from "./base32.js";
 
 const { codeLength, periodSeconds, driftPeriods } = constants.twoFactor;
 
-/** Works out the code for one time step, as RFC 6238 describes. */
 const codeForStep = (secret: Buffer, step: number) => {
 	const counter = Buffer.alloc(8);
 	counter.writeBigUInt64BE(BigInt(step));
@@ -56,7 +55,8 @@ export const createTotpUri = (props: {
 	issuer: string;
 	account: string;
 }) => {
-	//* a colon in the label would split the issuer from the account
+	// oxlint-disable-next-line lucid/comments -- a colon in the label would split issuer from account
+	// a colon in the label would split the issuer from the account
 	const issuer = encodeURIComponent(props.issuer.replaceAll(":", ""));
 	const account = encodeURIComponent(props.account);
 

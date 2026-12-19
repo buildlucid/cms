@@ -10,7 +10,6 @@ import {
 import type { Session } from "#harness/vitest";
 import { createRole } from "#shared/helpers/permissions";
 
-/** Permissions the simulation hands out, each with a read that needs only it. */
 const PROBES = {
 	"documents:story:read": "/api/v1/documents/story/latest",
 	"documents:page:read": "/api/v1/documents/page/latest",
@@ -26,7 +25,6 @@ const MAX_USERS = 3;
 
 type User = { id: number; session: Session; roles: Set<number> };
 
-/** Roles by ID with what they hold, and the users made, with their roles. */
 type Model = {
 	roles: Map<number, Set<Permission>>;
 	users: User[];
@@ -35,7 +33,6 @@ type Model = {
 type Context = SimulationContext<Model>;
 
 const permissions = fc.subarray(PERMISSIONS);
-/** Indexes into whatever roles exist when the action runs, so a sequence still shrinks. */
 const roleChoices = fc.uniqueArray(fc.nat(), { maxLength: 3 });
 
 const pickRoles = (model: Model, choices: number[]) => {
@@ -133,7 +130,6 @@ const setUserRoles = action<Model, { user: number; roles: number[] }>({
 	},
 });
 
-/** What a user holds now: everything any of their roles holds. */
 const heldBy = (model: Model, user: User) =>
 	new Set(
 		[...user.roles].flatMap((roleId) => [...(model.roles.get(roleId) ?? [])]),

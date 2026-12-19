@@ -98,14 +98,12 @@ export const modifyColumn = <
 
 	let alteredQuery = query;
 
-	//* change nullable if needed
 	if (operation.changes.nullable !== undefined) {
 		alteredQuery = alteredQuery.alterColumn(operation.column.name, (col) =>
 			operation.changes.nullable?.to ? col.dropNotNull() : col.setNotNull(),
 		) as T;
 	}
 
-	//* change default if needed
 	if (operation.changes.default !== undefined) {
 		// @ts-expect-error -- Kysely can't type the dynamic column default
 		alteredQuery = alteredQuery.alterColumn(operation.column.name, (col) => {

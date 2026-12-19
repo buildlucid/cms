@@ -23,7 +23,6 @@ import type { SitemapTarget } from "./resolve-sitemap-targets.js";
 const rowSchema = z.object({
 	document_id: z.number(),
 	locale: z.string().nullable(),
-	//* routing fields may be numbers
 	path: z.union([z.string(), z.number()]).nullable(),
 	updated_at: z.union([z.string(), z.date()]).nullable(),
 	indexing: z.string().nullable(),
@@ -68,7 +67,6 @@ const getDocumentEntries: ServiceFn<
 			sql<string | null>`${sql.ref(`s.${prefixGeneratedColName(key)}`)}`;
 		const { localization } = target;
 		const pathLocales = localization?.paths ? localization : null;
-		//* an inherited default locale path is on the shared row, so its locale is filled in
 		const locale = pathLocales
 			? sql<
 					string | null
@@ -79,7 +77,6 @@ const getDocumentEntries: ServiceFn<
 			.selectFrom(context.db.kysely.dynamic.table(tables.document).as("d"))
 			.innerJoin(versions.as("v"), "v.document_id", "d.id")
 			.innerJoin(documentFields.as("f"), "f.document_version_id", "v.id")
-			//* documents saved before the SEO brick was added have no row, and use the field defaults
 			.leftJoin(seoBricks.as("s"), (join) => {
 				const brick = join
 					.onRef("s.document_version_id", "=", "v.id")
@@ -87,12 +84,10 @@ const getDocumentEntries: ServiceFn<
 				if (!localization?.seo) return brick.on("s.locale", "is", null);
 
 				const { defaultLocale } = localization;
-				//* read in the path's locale, or the default locale's when paths are shared
 				const seoLocale = localization.paths ? locale : defaultLocale;
 				return brick.on((eb) =>
 					eb.or([
 						eb("s.locale", "=", seoLocale),
-						//* the default locale reads the shared row when it has no row of its own
 						eb.and([
 							eb("s.locale", "is", null),
 							...(localization.paths ? [eb(locale, "=", defaultLocale)] : []),

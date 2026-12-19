@@ -43,7 +43,6 @@ const restoreFields = (
 	return [...kept, ...stored.filter((field) => !editable(field))];
 };
 
-/** Matches bricks by type and key, also requiring ref equality for builder and embedded bricks. */
 const isSameBrick = (a: BrickInputSchema, b: BrickInputSchema) =>
 	a.type === b.type &&
 	a.key === b.key &&
@@ -52,9 +51,9 @@ const isSameBrick = (a: BrickInputSchema, b: BrickInputSchema) =>
 /**
  * Rebuilds a full-payload save so it only changes what the actor can change.
  * - Hidden or locked fields keep their stored value. New ones are left out so their default applies.
- * - Hidden bricks keep their stored content and builder bricks keep their stored position.
- * - Locked bricks keep their stored content. They can be moved, but not added or removed.
- * - Embedded bricks are only as open as the field holding them, and are kept while restricted rich text still references them.
+ * - Hidden bricks keep their stored content, and builder bricks keep their position.
+ * - Locked bricks keep their content. They can be moved, but not added or removed.
+ * - Embedded bricks are only as open as the field holding them.
  */
 const restoreRestrictedContent = (
 	access: ContentAccess,
@@ -68,7 +67,6 @@ const restoreRestrictedContent = (
 		const previous = stored.bricks.find((storedBrick) =>
 			isSameBrick(storedBrick, brick),
 		);
-		//* stored embedded bricks follow the field holding them, so a locked or hidden parent keeps them as stored
 		if (
 			brick.type === "embedded" &&
 			(embeddedAccess.get(brick.ref) ?? "editable") !== "editable"
@@ -80,7 +78,6 @@ const restoreRestrictedContent = (
 		if (!brickAccess) return [brick];
 		if (brickAccess.access === "hidden" && brick.type !== "embedded") return [];
 
-		//* every document has its fixed bricks, so a new one is kept with defaults
 		if (
 			brickAccess.access !== "editable" &&
 			!previous &&

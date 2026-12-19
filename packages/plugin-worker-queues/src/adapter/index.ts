@@ -30,7 +30,6 @@ const workerQueuesAdapter = (
 		support: { delayedDelivery: true, maxDelayMs: null },
 		lifecycle: {
 			init: async (params) => {
-				//* Content deployments leave jobs to the primary deployment.
 				if (params.config.role === "content") return;
 
 				if (!params.runtimeContext?.buildModule) {
@@ -146,7 +145,6 @@ const workerQueuesAdapter = (
 		},
 		publish: async (_context, messages) => {
 			try {
-				//* the consumer polls again once each job is due, not only on its next idle poll
 				worker?.postMessage({
 					type: "CHECK_NOW",
 					availableAt: messages.map((message) => message.availableAt),

@@ -81,7 +81,6 @@ const processProviderAuth: ServiceFn<
 		if (invitationTokenRes.error) return invitationTokenRes;
 		if (userAuthProviderRes.error) return userAuthProviderRes;
 
-		//* check if the user is soft deleted
 		if (formatter.formatBoolean(invitationTokenRes.data.user_is_deleted)) {
 			return {
 				error: {
@@ -92,7 +91,6 @@ const processProviderAuth: ServiceFn<
 			};
 		}
 
-		//* check if the user is locked
 		if (formatter.formatBoolean(invitationTokenRes.data.user_is_locked)) {
 			return {
 				error: {
@@ -103,7 +101,6 @@ const processProviderAuth: ServiceFn<
 			};
 		}
 
-		//* check if the user has accepted an invitation already
 		if (
 			formatter.formatBoolean(invitationTokenRes.data.user_invitation_accepted)
 		) {
@@ -119,8 +116,6 @@ const processProviderAuth: ServiceFn<
 				},
 			};
 		}
-		//* we've found a user auth provider entry for the users provider userid,
-		//* but the entry doesnt match the users id that theyre accepting the invitation on behalf of
 		if (
 			userAuthProviderRes.data &&
 			invitationTokenRes.data.user_id !== userAuthProviderRes.data.user_id
@@ -134,7 +129,8 @@ const processProviderAuth: ServiceFn<
 			};
 		}
 
-		//* consume the invitation token first to enforce single-use
+		// oxlint-disable-next-line lucid/comments -- consuming the token first enforces single use
+		// consume the invitation token first to enforce single-use
 		const now = new Date().toISOString();
 		const consumeTokenRes = await UserTokens.updateSingle({
 			data: {
@@ -183,7 +179,6 @@ const processProviderAuth: ServiceFn<
 			};
 		}
 
-		//* update the user, create a user auth provider entry
 		const [linkRes, updateUserRes] = await Promise.all([
 			userAuthProviderRes.data
 				? undefined
@@ -236,7 +231,6 @@ const processProviderAuth: ServiceFn<
 	// ----------------------------------------------------
 	// authLink flow
 	if (data.actionType === constants.authState.actionTypes.authLink) {
-		//* the user is trying to link a provider, but the autenticatedUserId is not provided
 		if (!data.authenticatedUserId) {
 			return {
 				error: {
@@ -258,7 +252,6 @@ const processProviderAuth: ServiceFn<
 		});
 		if (userAuthProviderRes.error) return userAuthProviderRes;
 
-		//* check if the target user is deleted
 		if (
 			userAuthProviderRes.data &&
 			formatter.formatBoolean(userAuthProviderRes.data.user_is_deleted)
@@ -273,7 +266,6 @@ const processProviderAuth: ServiceFn<
 			};
 		}
 
-		//* check if the target user is locked
 		if (
 			userAuthProviderRes.data &&
 			formatter.formatBoolean(userAuthProviderRes.data.user_is_locked)
@@ -288,7 +280,6 @@ const processProviderAuth: ServiceFn<
 			};
 		}
 
-		//* check if the user auth provider is exists, but linked to another user
 		if (
 			userAuthProviderRes.data &&
 			userAuthProviderRes.data.user_id !== data.authenticatedUserId
@@ -303,7 +294,6 @@ const processProviderAuth: ServiceFn<
 			};
 		}
 
-		//* check if the authenticated user is trying to link to a provider they already have
 		if (
 			userAuthProviderRes.data &&
 			userAuthProviderRes.data.user_id === data.authenticatedUserId
@@ -318,7 +308,6 @@ const processProviderAuth: ServiceFn<
 			};
 		}
 
-		//* create the auth provider link
 		const [linkRes, updateUserRes] = await Promise.all([
 			UserAuthProviders.createSingle({
 				data: {
@@ -344,7 +333,6 @@ const processProviderAuth: ServiceFn<
 			data: {
 				userId: data.authenticatedUserId,
 				redirectUrl: redirectUrl,
-				// they're already authenticated, so dont bother refreshing their access/refresh tokens
 				grantAuthentication: false,
 			},
 		};

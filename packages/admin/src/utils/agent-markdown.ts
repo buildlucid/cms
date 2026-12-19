@@ -32,12 +32,12 @@ const blockTags = "p, li, pre, blockquote, h1, h2, h3, h4, tr, br";
 const cacheSize = 300;
 const cache = new Map<string, string>();
 
-//* Isolate the link hook from other DOMPurify users.
+// oxlint-disable-next-line lucid/comments -- shared DOMPurify instance would leak the link hook
+// Isolate the link hook from other DOMPurify users.
 const purify = DOMPurify();
 
 purify.addHook("afterSanitizeAttributes", (node) => {
 	if (node.tagName !== "A") return;
-	//* links to this admin open in place, so a chat page can keep the chat open beside them
 	if (adminLinkPath(node.getAttribute("href") ?? "") !== undefined) return;
 	node.setAttribute("target", "_blank");
 	node.setAttribute("rel", "noopener noreferrer");
@@ -53,7 +53,6 @@ export const renderAgentMarkdown = (text: string) =>
 /** Caches rendered markdown for initial message content and previews. */
 export const renderAgentMarkdownCached = (text: string) => {
 	const cached = cache.get(text);
-	//* Refresh access order so eviction removes the least recently used entry.
 	cache.delete(text);
 	const html = cached ?? renderAgentMarkdown(text);
 	cache.set(text, html);
@@ -68,7 +67,6 @@ export const markdownPreview = (text: string) => {
 		renderAgentMarkdownCached(text),
 		"text/html",
 	).body;
-	//* Separate block text before collapsing whitespace for the preview.
 	for (const block of body.querySelectorAll(blockTags)) block.append(" ");
 	return (body.textContent ?? "").replace(/\s+/g, " ").trim();
 };

@@ -49,7 +49,6 @@ export const documentBricksTable = defineCoreTable(
 					.optional(),
 				type: "json",
 			},
-			// brick specific
 			brick_type: {
 				schema: z
 					.union([
@@ -65,12 +64,10 @@ export const documentBricksTable = defineCoreTable(
 				schema: z.string().optional(),
 				type: "text",
 			},
-			// brick and document-field specific
 			brick_id_ref: {
 				schema: z.number().optional(),
 				type: "integer",
 			},
-			// repeater specific
 			brick_id: {
 				schema: z.number().optional(),
 				type: "integer",
@@ -111,16 +108,12 @@ export interface LucidBricksTable {
 	is_open: BooleanInt;
 	/** What each translated field on the row was made from, keyed by field key. Absent on relation tables. */
 	translation_sources?: Record<string, TranslationSource> | null;
-	// brick specific
 	brick_type?: BrickTypes;
 	brick_instance_id?: string;
 	group_instance_id?: string;
-	// brick and document-field specific
 	brick_id_ref?: number;
-	// repeater specific
 	parent_id?: number | null;
 	parent_id_ref?: number | null;
 	brick_id?: number;
-	// dynamic
 	[key: CustomFieldColumnName]: unknown;
 }

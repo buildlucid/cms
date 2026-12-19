@@ -42,7 +42,6 @@ describe("lockout recovery from the command line", () => {
 		);
 		expect(resetPasskeys.code, resetPasskeys.output).toBe(0);
 
-		//* the fixture's own login would stop at a two-factor step if the app were still on
 		await database.cms(null, async (_admin, server) => {
 			const withPasskey = server.session();
 			expect((await signInWithPasskey(withPasskey, passkey)).ok).toBe(false);

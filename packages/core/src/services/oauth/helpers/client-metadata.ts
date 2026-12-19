@@ -98,6 +98,7 @@ export const matchesOAuthRedirectUri = (
 		return false;
 	}
 
+	// oxlint-disable-next-line lucid/comments -- URL parsing would normalize the path or query
 	// Compare the original URIs so URL parsing cannot normalize the path or query.
 	const withoutPort = (uri: string) => {
 		const authorityStart = uri.indexOf("://") + 3;

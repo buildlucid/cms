@@ -73,7 +73,8 @@ const createLoginOptions: ServiceFn<
 			id: passkey.credential_id,
 			transports: passkey.transports ?? undefined,
 		})),
-		//* a passkey counts as two factors, so it has to check who's holding the device
+		// oxlint-disable-next-line lucid/comments -- passkey counts as two factors, so user verification is required
+		// a passkey counts as two factors, so it has to check who's holding the device
 		userVerification: "required",
 	});
 

@@ -6,18 +6,14 @@ import type { LucidUser } from "../../types/hono.js";
 import type { MediaOwnership } from "../../types/response.js";
 
 export type MediaActor =
-	/** An admin user. User-owned media is personal to its owner, and `media:read-all` lets others view and delete it. */
 	| { type: "user"; user: LucidUser }
-	/** The content API and MCP clients, which only reach library media. */
 	| { type: "content" }
-	/** Trusted server code, such as profile pictures and the toolkit, which manages user-owned and system media itself. */
 	| { type: "internal" };
 
 export type MediaAction = "read" | "update" | "delete";
 
 export type MediaListAccess =
 	| { type: "all" }
-	/** The user's own personal media, and library media when they hold `media:read`. */
 	| { type: "owner"; userId: number; library: boolean }
 	| { type: "library" };
 
@@ -37,7 +33,6 @@ export const getMediaOwnership = (media: MediaOwnershipRow): MediaOwnership => {
 const canReadAll = (user: LucidUser) =>
 	hasAccess({ user, requiredPermissions: [Permissions.MediaReadAll] });
 
-//* read-all covers the library too, so listings and media details agree
 const canReadLibrary = (user: LucidUser) =>
 	hasAccess({
 		user,

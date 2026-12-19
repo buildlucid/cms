@@ -14,7 +14,6 @@ import localizeEmails from "./localize-emails.js";
 import localizeText, { type FormLocale } from "./localize-text.js";
 import resolveField from "./resolve-field.js";
 
-/** A text option given in code, which may be a string per locale. */
 const isLocalizedText = (value: unknown): value is LocalizedText =>
 	typeof value === "string" ||
 	(isRecord(value) &&
@@ -23,7 +22,6 @@ const isLocalizedText = (value: unknown): value is LocalizedText =>
 const localizeOptional = (value: unknown, locale: FormLocale): unknown =>
 	isLocalizedText(value) ? localizeText(value, locale) : value;
 
-/** Picks the labels of a choice field's options in the locale. */
 const localizeOptions = (value: unknown, locale: FormLocale): unknown =>
 	Array.isArray(value)
 		? value.map((option) =>
@@ -139,7 +137,6 @@ const resolveCodeForm = (
 	}
 
 	const store = definition.store ?? true;
-	//* files are kept as media that belongs to the stored submission
 	if (
 		fields.some((field) => field.control === "file") &&
 		!(store && props.stores)

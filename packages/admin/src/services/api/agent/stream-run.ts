@@ -5,7 +5,6 @@ import { LucidError } from "@/utils/error-handling";
 import { sendRequest } from "@/utils/request";
 import { isObjectRecord } from "@/utils/type-guards";
 
-//* every event type is listed, so a new server event fails to compile until it is handled here
 const eventTypes = {
 	context: true,
 	start: true,
@@ -27,7 +26,6 @@ const isEvent = (value: unknown): value is AgentStreamEvent =>
 
 const base = "/api/v1/agent";
 
-/** The server accepted the run but its stream stopped early, so recovery can watch it instead. */
 class StreamInterruptedError extends Error {
 	constructor() {
 		super(T()("agent.errors.stream.interrupted"));
@@ -35,7 +33,8 @@ class StreamInterruptedError extends Error {
 	}
 }
 
-//* fetch reports network failures as TypeErrors; server errors may clear up on a later attempt
+// oxlint-disable-next-line lucid/comments -- fetch reports network failures as TypeErrors
+// fetch reports network failures as TypeErrors; server errors may clear up on a later attempt
 const isTransient = (error: unknown) =>
 	error instanceof StreamInterruptedError ||
 	error instanceof TypeError ||
@@ -122,7 +121,6 @@ const streamRun = async (props: {
 				const event: unknown = JSON.parse(message.data);
 				if (!isEvent(event)) continue;
 
-				//* an error while applying an event is a client bug, never a reason to reconnect
 				applying = true;
 				props.onEvent(event);
 				applying = false;

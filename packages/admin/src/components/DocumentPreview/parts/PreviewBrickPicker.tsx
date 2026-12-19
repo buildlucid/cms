@@ -102,7 +102,6 @@ export const PreviewBrickPicker: Component<{
 		<Popover
 			open={props.open}
 			onOpenChange={props.onOpenChange}
-			//* modal, so a press anywhere else closes it, the preview's page included
 			modal
 			placement="bottom-start"
 			gutter={6}
@@ -158,7 +157,6 @@ export const PreviewBrickPicker: Component<{
 								<div
 									id={optionId(index())}
 									role="option"
-									//* focus stays in the search, which points at the active option
 									tabindex={-1}
 									aria-selected={index() === active() ? "true" : "false"}
 									class={classNames(

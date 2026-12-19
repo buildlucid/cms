@@ -100,7 +100,6 @@ const createDefineTool = (core: boolean) => {
 					"interaction"
 				>;
 			mcp?: never;
-			/** Handles an answer or a skipped interaction, and may ask again before writing anything. */
 			handler: (
 				args: Parameters<Handler<Input, Output, AgentExecution>>[0] &
 					AgentToolAnswer<Data, Response, Skippable>,
@@ -183,7 +182,6 @@ const createDefineTool = (core: boolean) => {
 								...args,
 								execution: { ...args.execution, surface: "agent" },
 							});
-							//* an interactive handler may ask again instead of finishing
 							if ("interaction" in result) return result;
 							return {
 								output: result.output,
@@ -200,7 +198,6 @@ const createDefineTool = (core: boolean) => {
 				mcp: defineMcpTool(
 					{
 						...base,
-						//* only tools with an `agent` block alone can vary their description
 						description: String(base.description),
 						...mcp,
 						annotations: {

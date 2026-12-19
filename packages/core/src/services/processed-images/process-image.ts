@@ -10,7 +10,6 @@ import type {
 	ProcessImageResponse,
 } from "./types.js";
 
-/** Variants each host is making, by process key, so requests for one share a single run. */
 const runningVariants = new WeakMap<
 	ResolvedLucidConfig,
 	Map<string, Promise<ProcessedVariant | null>>
@@ -44,7 +43,6 @@ const processImage: ServiceFn<
 	});
 	if (mediaStorageRes.error) return mediaStorageRes;
 
-	//* Weak, as resizing the same original isn't guaranteed to give identical bytes.
 	const sourceBasedEtag = data.sourceEtag
 		? `W/"${createBufferETag(
 				Buffer.from(
@@ -76,7 +74,6 @@ const processImage: ServiceFn<
 	if (running) {
 		const variant = await running;
 
-		//* the run serves the original instead, so this request does too
 		if (variant === null) {
 			const mediaRes = await mediaStorageRes.data.stream(context, {
 				key: data.key,
@@ -143,7 +140,6 @@ const processImage: ServiceFn<
 			publish: published.resolve,
 		});
 	} finally {
-		//* a run that ends without resized bytes serves the original
 		published.resolve(null);
 		variants.delete(data.processKey);
 	}

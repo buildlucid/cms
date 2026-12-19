@@ -44,7 +44,6 @@ const resolveVersion: ServiceFn<
 			documentId: input.documentId,
 			user: userRes.data,
 		});
-		//* unreadable requests look the same as ones without this document's proposal
 		if (versionRes.error?.status === 404) {
 			return {
 				error: {

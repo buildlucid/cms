@@ -52,8 +52,6 @@ export const RequestDescription: Component<{
 			},
 		});
 	};
-	//* editing ends when focus leaves without changes. The saved value is a
-	//* store proxy, so compare text
 	const closeIfUnchanged = () => {
 		if (
 			JSON.stringify(body() ?? null) ===

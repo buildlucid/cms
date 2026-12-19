@@ -44,7 +44,6 @@ const useGetMultipleRevisions = (params: QueryHook<QueryParams>) =>
 		};
 
 		return infiniteQueryOptions({
-			//* Nest the key under the single-page query so invalidation refreshes both.
 			queryKey: [
 				...queryKeys.documents.revisions(
 					collectionKey,

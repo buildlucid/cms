@@ -15,9 +15,7 @@ export default defineMigration({
 			)
 			.addColumn("collection_key", text, (col) => col.notNull())
 			.addColumn("document_id", integer, (col) => col.notNull())
-			// The environment, or latest for collections without environments.
 			.addColumn("environment", text, (col) => col.notNull())
-			// Null for collections without localized paths.
 			.addColumn("locale", text)
 			.addColumn("path", text, (col) => col.notNull())
 			.addColumn("recorded_at", text, (col) => col.notNull())

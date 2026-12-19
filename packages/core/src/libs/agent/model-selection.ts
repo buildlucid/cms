@@ -91,7 +91,6 @@ export const resolveModelSelection = (props: {
 		models.find((model) => namesModel(model, preferred?.modelId)) ?? models[0];
 	if (!model) return undefined;
 
-	//* a model that reasons always gets an effort, falling back to its lowest
 	const reasoningEffort =
 		model.reasoningEfforts.find(
 			(effort) => effort === preferred?.reasoningEffort,

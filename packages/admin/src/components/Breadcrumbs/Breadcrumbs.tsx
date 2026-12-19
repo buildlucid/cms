@@ -40,7 +40,6 @@ export const Breadcrumbs: Component<{
 							const last = () => index() === crumbs().length - 1;
 							return (
 								<li
-									//* list items and links take the base text size from base.css, so both set it
 									class={classNames("min-w-0 items-center text-sm", {
 										"flex flex-1": last(),
 										"hidden max-w-48 shrink @lg/breadcrumbs:flex": !last(),

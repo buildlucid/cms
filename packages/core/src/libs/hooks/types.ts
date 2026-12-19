@@ -111,7 +111,6 @@ export type DocumentUpsertHookOrigin =
 			sourceVersionId: number;
 			sourceVersionType: "latest";
 	  }
-	/** Saved from an export file, eg. one downloaded from another site. */
 	| {
 			type: "import";
 	  };
@@ -523,10 +522,6 @@ export type TransformHookEvent<TMeta, TData extends Objectish> = {
 	data: TData;
 };
 
-/**
- * Augment by service key with `EffectHookEvent` or `TransformHookEvent`, then register matching
- * events with `defineHookEvents`. Events require the plugin to be configured.
- */
 // oxlint-disable-next-line typescript/no-empty-object-type -- plugins merge their hook events into this interface
 export interface PluginHookEvents {}
 

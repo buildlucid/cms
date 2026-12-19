@@ -70,7 +70,6 @@ const ExportModal: Component<ExportModalProps> = (props) => {
 	// State & Hooks
 	const [files, setFiles] = createSignal<"include" | "link">("include");
 	const [linked, setLinked] = createSignal<"leave" | "include">("leave");
-	//* counted from the export without linked documents, so the option stays put when they're added
 	const [linkedCount, setLinkedCount] = createSignal(0);
 	const [progress, setProgress] = createSignal<{
 		done: number;
@@ -267,7 +266,6 @@ const ExportModal: Component<ExportModalProps> = (props) => {
 								<SummaryRow
 									icon={<TbOutlineFileText size={14} />}
 									label={T()("transfer.export.summary.documents", {
-										//* linked documents have their own row, so this counts the selection
 										count:
 											documents().length -
 											(linked() === "include" ? linkedCount() : 0),

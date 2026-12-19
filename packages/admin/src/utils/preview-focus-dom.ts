@@ -38,16 +38,13 @@ type RevealPreviewFieldOptions = {
 };
 
 const FIELD_ID_PREFIX = "lucid-preview-field";
-//* a field's main action, such as opening its media or link picker, which editing it from elsewhere presses
 const FIELD_ACTION_SELECTOR = "[data-field-action]";
 const STRUCTURE_ID_PREFIX = "lucid-preview-structure";
 
-/** Finds the field or trigger's own label to position the focus indicator. */
 const getPreviewFieldIndicator = (field: HTMLElement): HTMLElement => {
 	const labels = field.querySelectorAll<HTMLElement>(
 		"label, [data-preview-focus-label]",
 	);
-	//* labels inside a nested field are that field's, eg. a repeater group header's title belongs to the group, which sits in its repeater's field
 	const owner = field.closest("[data-preview-focus-field]");
 	for (const label of labels) {
 		if (label.closest("[data-preview-focus-field]") === owner) return label;
@@ -84,7 +81,6 @@ export const focusAfterStructureAddition = (ref: string) => {
 		if (!trigger || !row) return;
 		const target = initialField(row) ?? trigger;
 		target.focus({ preventScroll: true });
-		//* Keep the whole entry in view when it fits. In a long entry, prioritize the field.
 		row.scrollIntoView({ block: "nearest", inline: "nearest" });
 		target.scrollIntoView({ block: "nearest", inline: "nearest" });
 	});
@@ -125,7 +121,6 @@ const isPreviewFocusPath = (value: unknown): value is PreviewFocusPath =>
 	Array.isArray(value) &&
 	value.every((part) => typeof part === "string" || typeof part === "number");
 
-/** Reads the brick index and path written by `getPreviewFieldId`, or null when malformed. */
 const parsePreviewId = (value: string) => {
 	const separator = value.indexOf(":");
 	const brickIndex = Number(value.slice(0, separator));
@@ -166,7 +161,6 @@ export const findPreviewFocusTarget = (
 	return null;
 };
 
-/** How much of the window the sticky document header covers above a target, with the comparison bar below it while comparing. */
 const getHeaderHeight = (element: Element, targetWindow: Window) => {
 	const style = targetWindow.getComputedStyle(element);
 	const height = (property: string) =>
@@ -176,7 +170,6 @@ const getHeaderHeight = (element: Element, targetWindow: Window) => {
 	);
 };
 
-/** The visible area that scrolls a target: its nearest scrolling ancestor, or the window. */
 const getScrollport = (element: Element, targetWindow: Window) => {
 	for (
 		let current = element.parentElement;
@@ -195,17 +188,16 @@ const getScrollport = (element: Element, targetWindow: Window) => {
 	return { top: 0, bottom: targetWindow.innerHeight };
 };
 
-//* the highlight each indicator shows now, so highlighting it again restarts it
 const activeHighlights = new WeakMap<HTMLElement, () => void>();
 
-/** Briefly highlights a field label, restarting any existing animation and returning a function to remove it early. */
 const highlightIndicator = (
 	indicator: HTMLElement,
 	targetWindow: Window,
 	highlightMs = 1500,
 ) => {
 	activeHighlights.get(indicator)?.();
-	//* reading layout between removing and adding the class restarts its animation
+	// oxlint-disable-next-line lucid/comments -- reading layout restarts the CSS animation
+	// reading layout between removing and adding the class restarts its animation
 	void indicator.offsetWidth;
 	indicator.classList.add("preview-field-target-highlight");
 
@@ -222,10 +214,8 @@ const highlightIndicator = (
 	return cleanup;
 };
 
-//* space kept between the document header and the revealed label
 const revealGap = 16;
 
-/** Centers the target below the sticky header, or aligns its top if it is too tall. */
 const scrollPreviewFieldIntoView = (
 	element: HTMLElement,
 	indicator: HTMLElement,
@@ -239,7 +229,8 @@ const scrollPreviewFieldIntoView = (
 	const margin = header + revealGap + labelAbove;
 	const scrollport = getScrollport(element, targetWindow);
 
-	//* the margin makes room for the header and label; the scroll target is set when the scroll starts, so it can be removed straight after
+	// oxlint-disable-next-line lucid/comments -- scroll target is read when the scroll starts
+	// the margin makes room for the header and label; the scroll target is set when the scroll starts, so it can be removed straight after
 	element.style.scrollMarginTop = `${margin}px`;
 	element.scrollIntoView({
 		behavior: preferredScrollBehavior(targetWindow),
@@ -252,7 +243,6 @@ const scrollPreviewFieldIntoView = (
 	element.style.removeProperty("scroll-margin-top");
 };
 
-/** Waits for lazy builder content to render after an ancestor opens. */
 const waitForElement = (props: {
 	id: string;
 	signal: AbortSignal;
@@ -294,7 +284,6 @@ const waitForElement = (props: {
 	});
 };
 
-/** Activates the field's main action or focuses its first own input. Leaves disabled actions alone. */
 const activateField = (field: HTMLElement) => {
 	const owned = (selector: string) =>
 		[...field.querySelectorAll<HTMLElement>(selector)].filter(
@@ -332,7 +321,6 @@ export const revealPreviewField = async (
 			waitMs,
 		});
 		if (!trigger) return null;
-		//* collapsibles say so themselves, a tab is open when it is selected
 		const isOpen =
 			trigger.dataset.previewFocusOpen === "true" ||
 			trigger.getAttribute("aria-selected") === "true";
@@ -374,7 +362,6 @@ export const revealPreviewField = async (
 export const highlightPreviewFields = (fieldIds: string[]) => {
 	const shown = fieldIds.flatMap((id) => {
 		const element = document.getElementById(id);
-		//* collapsed content can stay in the page without taking up space
 		return element instanceof HTMLElement && element.getClientRects().length
 			? [element]
 			: [];

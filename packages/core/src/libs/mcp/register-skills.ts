@@ -7,19 +7,15 @@ import {
 import z from "zod";
 import type { SkillDefinition } from "../skills/types.js";
 
-/** The MCP skills extension (SEP-2640). */
 const SKILLS_EXTENSION = "io.modelcontextprotocol/skills";
 
-/** Skill listings vary by caller scopes and deploy, so clients should not reuse them. */
 const cacheFields = { ttlMs: 0, cacheScope: "private" } as const;
 
 const getSkillUri = (skill: SkillDefinition) => `skill://${skill.key}/SKILL.md`;
 
-/** Renders the Agent Skills `SKILL.md`, where the key is the skill's `name`. JSON strings are valid YAML scalars. */
 const renderSkill = (skill: SkillDefinition) =>
 	`---\nname: ${skill.key}\ndescription: ${JSON.stringify(skill.description)}\n---\n\n${skill.instructions}\n`;
 
-/** Builds the listing entry clients use to verify `SKILL.md` before loading it. */
 const createSkillEntry = (skill: SkillDefinition) => {
 	const uri = getSkillUri(skill);
 	const content = new TextEncoder().encode(renderSkill(skill));

@@ -27,7 +27,6 @@ type ConfigMatch = {
 	structures: PreviewFocusStructuralTarget[];
 };
 
-/** Finds a data field and records transparent UI structures around it. */
 const findDataFieldConfig = (props: {
 	configs: CollectionFieldConfig[];
 	key: string;
@@ -73,7 +72,6 @@ type ContainerConfig = Extract<
 	{ type: "section" | "collapsible" }
 >;
 
-/** Finds a section or collapsible by key, recording the tabs and collapsibles around it and the collapsible itself. */
 const findContainerConfig = (props: {
 	configs: CollectionFieldConfig[];
 	key: string;
@@ -221,7 +219,6 @@ export const resolvePreviewFieldTarget = (props: {
 			path: groupPath,
 		});
 		structureIds.push(groupId);
-		//* a repeater item on its own opens and shows its group
 		if (pathOffset + 2 === props.target.path.length) {
 			return { structureIds, fieldId: groupId };
 		}

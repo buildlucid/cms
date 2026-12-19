@@ -9,7 +9,6 @@ import createSiteKiln from "../site/create-site-kiln.js";
 import type { SitePluginOptionsInternal } from "../types.js";
 import type { ResolvedIntegrations } from "./ui/resolve-integrations.js";
 
-/** The `client` prop every UI component takes, which editors complete alongside its own props. */
 const CLIENT_PROP = `{ client?: "load" | "idle" | "visible" | "only" | { media: string } }`;
 
 /**
@@ -23,8 +22,6 @@ const writeKilnManifest = async (props: {
 	ui: ResolvedIntegrations | null;
 }) => {
 	try {
-		// The manifest only lists names, so this Kiln never loads templates, reads content or resolves assets, and its data
-		// is a placeholder.
 		const kiln = createSiteKiln({
 			loader: memoryLoader({}),
 			config: createSiteConfig(props.config, props.options, null),

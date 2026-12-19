@@ -25,7 +25,6 @@ const SystemAiUsagePage: Component = () => {
 	// ----------------------------------
 	// State & Hooks
 	usePageTitle(() => T()("routes.system.ai.usage.title"));
-	//* the open session lives in the URL, so other pages can link to it
 	const [urlParams, setUrlParams] = useSearchParams<{ session?: string }>();
 	const searchParams = useQueryState({
 		mode: "memory",

@@ -43,7 +43,6 @@ const projectTranslations = (props: {
 		props.access,
 		props.content,
 	);
-	//* fixed bricks are named by key, the rest by ref
 	const brickNames = new Map(
 		(content.bricks ?? []).map((brick) => [
 			brick.ref,

@@ -39,7 +39,8 @@ import type {
 	AgentWidgetSubmitResult,
 } from "./types";
 
-//* Stable entries prevent refreshed widget data from remounting forms mid-edit.
+// oxlint-disable-next-line lucid/comments -- unstable entries remount forms mid-edit
+// Stable entries prevent refreshed widget data from remounting forms mid-edit.
 const coreEntries: ReadonlyMap<
 	string,
 	{
@@ -193,7 +194,6 @@ const AgentWidget: Component<{
 			setSubmitting(false);
 		}
 	};
-	/** Grouped confirmations collect each decision locally and submit once after the last call. */
 	const decide = (action: AgentInteractionAction) => {
 		if (submitting() || (action === "submit" && !ready())) return;
 
@@ -236,7 +236,6 @@ const AgentWidget: Component<{
 		<div aria-busy={submitting() ? "true" : undefined}>
 			<Switch>
 				<Match when={props.widget.key === questionWidget && supported()}>
-					{/* capped like the review widgets, so long questions scroll inside the composer */}
 					<div
 						class={{
 							"max-h-[60vh] overflow-y-auto rounded-2xl":

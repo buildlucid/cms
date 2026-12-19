@@ -20,7 +20,6 @@ import createSiteConfig from "./create-site-config.js";
 import createSiteKiln from "./create-site-kiln.js";
 import renderOptions from "./render-options.js";
 
-/** A built site's data, so templates render as they would deployed. */
 const built: SiteData = {
 	kind: "build",
 	buildId: "test",
@@ -69,7 +68,6 @@ const config = {
 	],
 } as unknown as ResolvedLucidConfig;
 
-/** The page as content reads return it in `locale`, or with every translation without one. */
 const page = (locale?: "en" | "fr") => ({
 	id: 2,
 	collectionKey: "page",
@@ -91,7 +89,6 @@ const page = (locale?: "en" | "fr") => ({
 			ref: "banner-ref",
 			key: "banner",
 			order: 0,
-			// A field named `type` doesn't make the group look like media or rich text.
 			fields: {
 				links: [{ type: "primary", label: locale === "fr" ? "Salut" : "Hi" }],
 			},
@@ -100,7 +97,6 @@ const page = (locale?: "en" | "fr") => ({
 	fixed: {},
 });
 
-/** The page as preview reads return it, marked with where its parts are for `editable()`. */
 const previewedPage = (locale?: "en" | "fr") => {
 	const read = page(locale);
 	const base = { collectionKey: "page", documentId: read.id, locale };
@@ -129,7 +125,6 @@ const getSingle = vi.fn(async ({ filter, locale, preview }) =>
 				data: preview ? previewedPage(locale) : page(locale),
 			},
 );
-/** Pagination as the toolkit reports it for `total` matches. */
 const pagination = (
 	total: number,
 	query: { page?: number; perPage?: number } = {},
@@ -258,7 +253,6 @@ const render = (
 ) =>
 	kiln.render(template, { path }, renderOptions(siteState({ path, ...state })));
 
-//* targets are encoded after a version prefix, eg. `1:%7B...%7D`
 const editTargets = (html: string) =>
 	[...html.matchAll(/data-lucid-edit="1:([^"]+)"/g)].map((match): unknown =>
 		JSON.parse(decodeURIComponent(match[1] ?? "")),

@@ -15,7 +15,6 @@ export interface GridColumnsByBreakpoint {
 
 export type GridColumns = GridColumnCount | GridColumnsByBreakpoint;
 
-//* spelled out so Tailwind sees every class it has to generate
 const COLUMN_CLASSES: Record<
 	keyof GridColumnsByBreakpoint,
 	Record<GridColumnCount, string>
@@ -70,7 +69,6 @@ const COLUMN_CLASSES: Record<
 	},
 };
 
-//* a plain count sets the widest layout, with fewer columns on smaller screens
 const COLUMN_RAMP: Record<GridColumnCount, GridColumnsByBreakpoint> = {
 	1: { base: 1 },
 	2: { base: 1, xs: 2 },

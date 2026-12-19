@@ -161,7 +161,8 @@ export type NotificationDefinition<
 		enabled: boolean;
 		email: boolean;
 	};
-	//* method syntax keeps every data schema assignable to AnyNotificationDefinition
+	// oxlint-disable-next-line lucid/comments -- method syntax keeps schemas assignable to the base type
+	// method syntax keeps every data schema assignable to AnyNotificationDefinition
 	render(props: {
 		data: StandardSchemaV1.InferOutput<Data>;
 	}): NotificationRender;

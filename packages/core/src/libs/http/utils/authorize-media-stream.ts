@@ -33,7 +33,6 @@ const authorizeMediaStream = async (
 	const media = mediaRes.data;
 	if (!media) return null;
 
-	//* crops and posters follow the library item they belong to, which the joins find first
 	const inBin = formatter.formatBoolean(
 		media.grandparent_is_deleted ?? media.parent_is_deleted ?? media.is_deleted,
 	);

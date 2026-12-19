@@ -1,7 +1,6 @@
 import { realpathSync } from "node:fs";
 import path from "node:path";
 
-/** Resolves symlinks in a path, through its nearest existing parent when it doesn't exist yet. */
 const resolveRealPath = (target: string): string => {
 	try {
 		return realpathSync(target);

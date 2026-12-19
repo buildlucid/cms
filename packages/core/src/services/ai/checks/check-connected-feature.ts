@@ -20,7 +20,6 @@ const checkConnectedFeature: ServiceFn<
 	const token = await getAccessToken(context, { connection: connection.data });
 	if (token.error) return token;
 
-	//* a refresh rewrote the row, so access reads it again
 	const access = await getAiAccess(context, {
 		connection: token.data.refreshed ? undefined : connection.data,
 	});
@@ -29,7 +28,6 @@ const checkConnectedFeature: ServiceFn<
 		return access;
 	}
 
-	//* the full check refreshes access before refusing, and says why
 	const enabled = await checkFeatureEnabled(context, {
 		feature: input.feature,
 	});

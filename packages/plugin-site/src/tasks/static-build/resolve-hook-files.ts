@@ -2,7 +2,6 @@ import { LucidError } from "@lucidcms/core";
 import { PLUGIN_KEY } from "../../constants.js";
 import type { SiteStaticFile } from "../../types.js";
 
-/** A file path from the build folder's root, such as `/sitemap.xml`, with no segment that is empty or leaves the folder. */
 const isFilePath = (path: string) =>
 	path.startsWith("/") &&
 	!path.includes("\\") &&

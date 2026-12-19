@@ -12,12 +12,6 @@ const input = z
 	.object({ notificationId: z.number().int().positive() })
 	.nullable();
 
-/**
- * Sends notification emails that are due. Runs every minute for delayed
- * emails, and is enqueued with a notification ID when a type sends without a
- * delay. Scheduled runs handle a batch, leaving the rest for the next one.
- * Emails overdue by more than `emailExpiryHours` are dropped rather than sent late.
- */
 const sendNotificationEmails: JobService<z.infer<typeof input>> = async ({
 	context,
 	input,
@@ -57,7 +51,6 @@ const sendNotificationEmails: JobService<z.infer<typeof input>> = async ({
 	return { error: undefined, data: undefined };
 };
 
-/** When the next delayed email falls due, or `null` when none waits. */
 const nextEmailDueAt = async (context: ServiceContext) => {
 	const Recipients = new NotificationRecipientsRepository(context.db);
 
@@ -79,7 +72,6 @@ export const sendNotificationEmailsJob = defineJob({
 			cron: "* * * * *",
 			timezone: "UTC",
 			input: null,
-			//* only stores a job in minutes with an email to send
 			when: async ({ context }) => {
 				const dueAt = await nextEmailDueAt(context);
 				return dueAt !== null && dueAt.getTime() <= Date.now();

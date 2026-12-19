@@ -67,7 +67,6 @@ const rebuildPaths: ServiceFn<
 			});
 			if (routePrefixesRes.error) return routePrefixesRes;
 
-			//* with every page version as a "descendant", each path is built from its root down
 			const pathsRes = constructChildPath({
 				descendants: versionsRes.data,
 				localization,
@@ -76,7 +75,6 @@ const rebuildPaths: ServiceFn<
 			});
 			if (pathsRes.error) return pathsRes;
 
-			//* recording stored paths starts tracking pages published before it, and keeps the paths a rebuild replaces
 			const storedRes = await recordStoredPaths(context, {
 				collection,
 				scope,

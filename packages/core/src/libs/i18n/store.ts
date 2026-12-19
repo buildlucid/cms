@@ -15,6 +15,7 @@ import type {
 	TranslationValues,
 } from "./types.js";
 
+// oxlint-disable-next-line lucid/comments -- prevents reading keys like constructor from the prototype
 /**
  * Reads one locale's translation, checking own properties so keys such as
  * `constructor` aren't read from the prototype.
@@ -35,10 +36,6 @@ const findTranslation = (props: {
 	return keys && Object.hasOwn(keys, props.key) ? keys[props.key] : undefined;
 };
 
-/**
- * Resolves one key from the requested locale, then configured default locale,
- * then English, before falling back to `defaultMessage` or the key itself.
- */
 const resolveTranslation = (props: {
 	bundles: TranslationBundles;
 	defaultLocale: string;
@@ -64,10 +61,6 @@ const resolveTranslation = (props: {
 	return formatTranslation(translation, props.options?.data);
 };
 
-/**
- * Resolves descriptor values by combining descriptor data with call-site data.
- * Call-site data wins so API boundaries can add or override interpolation.
- */
 const translateCopy = (
 	value: string | TranslatableCopy | undefined,
 	props: {
@@ -89,7 +82,6 @@ const translateCopy = (
 			options: props.options,
 		});
 	}
-	//* literal copy is already written text, so braces without a value stay as written
 	if (value.type === "lucid.literal") {
 		const values: TranslationValues = {
 			...(value.values ?? {}),

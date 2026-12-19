@@ -41,19 +41,16 @@ export type Site = {
 	finishPage: (html: string) => string;
 };
 
-/** A Kiln loader over the site module's templates, which load through the server environment. */
 const moduleLoader = (templates: SiteModule["templates"]): Loader => ({
 	list: () => Object.keys(templates),
 	load: (name) => templates[name]?.() ?? null,
 });
 
-/** Wraps the template loader to return UI components for their names, when the site has any. */
 const addUi = (loader: Loader, module: SiteModule, data: SiteData) => {
 	const ui = createSiteUi(module, data);
 	return ui ? withUi(loader, ui) : loader;
 };
 
-/** Warns while developing a static site, so a missing `paths` export doesn't first surface in `site:build`. */
 const warnMissingPaths = (pages: SitePage[]) => {
 	for (const page of pages) {
 		if (!isDynamicPattern(page.pattern) || page.paths) continue;
@@ -69,7 +66,6 @@ const warnMissingPaths = (pages: SitePage[]) => {
 const loadSite = async (props: {
 	module: SiteModule;
 	data: SiteData;
-	/** The hash of the templates and translations, for development's cache namespace. */
 	templateHash: string | null;
 	config: SiteConfig;
 	options: SitePluginOptionsInternal;
@@ -80,11 +76,9 @@ const loadSite = async (props: {
 	const loader = addUi(files, props.module, data);
 	const templates = new Set(Object.keys(props.module.templates));
 
-	// Each build uses a new cache namespace because code and assets can change without template changes.
 	const sourceNamespace =
 		data.kind === "build" ? data.buildId : (props.templateHash ?? "");
 
-	// Hash globals to catch environment changes without a rebuild, excluding callables that JSON cannot serialize.
 	const kiln = props.options.kiln ?? {};
 	const globals = JSON.stringify([
 		kiln.globals,
@@ -117,7 +111,6 @@ const loadSite = async (props: {
 		exports,
 	});
 
-	// Builds check their public files before anything is built.
 	if (data.kind === "dev") {
 		assertNoPublicConflicts(pages, data.publicFiles);
 		if (props.options.mode === "static") warnMissingPaths(pages);
@@ -151,12 +144,10 @@ const createSiteLoader = (
 		resolveSiteEnvironment(config, options.environment),
 	);
 	let site: Promise<Site> | undefined;
-	/** What the current site was loaded from: its data and, in development, its template hash. */
 	let loadedFrom: { data: SiteData; templateHash: string | null } | undefined;
 
 	return async (props: {
 		context: ServiceContext;
-		/** Replaces how browser files are served, such as for `site:build`, which builds its own. */
 		data?: SiteData;
 	}): Promise<Site> => {
 		const module = readSiteModule(props.context.runtimeContext);
@@ -170,8 +161,6 @@ const createSiteLoader = (
 
 		const data = props.data ?? module.data;
 
-		// Development hashes the templates on every request and reloads the site when one changed, so edits need no
-		// restart. Templates load through Vite, which hands back each file's latest source.
 		const templateHash =
 			data.kind === "dev"
 				? `${await hashTemplates(
@@ -199,7 +188,6 @@ const createSiteLoader = (
 			options,
 			context: props.context,
 		});
-		// A failed load retries on the next request.
 		loading.catch(() => {
 			if (site === loading) site = undefined;
 		});

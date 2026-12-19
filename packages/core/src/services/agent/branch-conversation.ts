@@ -31,7 +31,6 @@ const branchConversation: ServiceFn<
 		userId: input.userId,
 	});
 	if (source.error) return source;
-	//* sub-agent chats only take steering while they run
 	if (source.data.parent_conversation_id) {
 		return {
 			data: undefined,
@@ -94,7 +93,6 @@ const branchConversation: ServiceFn<
 	});
 	if (branch.error) return branch;
 
-	//* Generate the branch title separately while the source title is provisional.
 	if (source.data.title_status === "provisional") {
 		await enqueueTitle(context, {
 			conversationId: branch.data.id,
@@ -104,7 +102,6 @@ const branchConversation: ServiceFn<
 	}
 
 	const through = message.data.position;
-	//* use the reply's update time as the reference cutoff
 	const linkedBy = formatter.formatDate(message.data.updated_at);
 	const pageSize = 100;
 
@@ -126,7 +123,6 @@ const branchConversation: ServiceFn<
 			run_id: null,
 			position: saved.position,
 			role: saved.role,
-			//* cancel inherited interactions and skip unfinished calls in the branch
 			parts: saved.parts.map((part): StoredAgentMessagePart => {
 				if (part.type === "tool") {
 					return part.status === "pending" || part.status === "running"
@@ -221,7 +217,6 @@ const branchConversation: ServiceFn<
 			...row,
 			id: randomUUID(),
 			conversation_id: branch.data.id,
-			//* Allow users to unlink copied references in the branch.
 			managed: context.config.db.getDefault("boolean", "false"),
 			created_at: formatter.formatDate(row.created_at),
 		})),
@@ -233,7 +228,6 @@ const branchConversation: ServiceFn<
 			...row,
 			id: randomUUID(),
 			conversation_id: branch.data.id,
-			//* Allow users to unlink copied references in the branch.
 			managed: context.config.db.getDefault("boolean", "false"),
 			created_at: formatter.formatDate(row.created_at),
 		})),

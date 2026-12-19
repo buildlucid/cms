@@ -22,7 +22,6 @@ export type DeployWebhookOptions = {
 	body?: (run: DeployProviderRun) => unknown;
 };
 
-/** Standard Webhooks secrets are base64 after their prefix; other secrets are used as they are. */
 const secretKey = (secret: string) =>
 	secret.startsWith("whsec_")
 		? Buffer.from(secret.slice("whsec_".length), "base64")
@@ -80,7 +79,8 @@ const deployWebhook = (
 			method: "POST",
 			headers,
 			body,
-			//* a redirect answers as not ok, so it fails like any error. Workers don't support "error"
+			// oxlint-disable-next-line lucid/comments -- Workers don't support redirect error mode
+			// a redirect answers as not ok, so it fails like any error. Workers don't support "error"
 			redirect: "manual",
 			signal: AbortSignal.timeout(constants.deploys.requestTimeoutMs),
 		});

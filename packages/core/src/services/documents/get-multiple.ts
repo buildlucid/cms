@@ -66,7 +66,6 @@ const getMultiple: ServiceFn<
 		};
 	}
 
-	//* requested documents only exist as their create request's proposal, which latest lists can opt into
 	const pendingFilter = data.query.filter?.pending?.value;
 	const pending =
 		data.version === "latest" &&
@@ -74,7 +73,6 @@ const getMultiple: ServiceFn<
 			pendingFilter === "true" ||
 			pendingFilter === 1 ||
 			pendingFilter === "1");
-	//* like request lists, people who can't read every create request see the ones they made or review
 	const pendingFor =
 		pending &&
 		!hasAccess({
@@ -171,7 +169,6 @@ const getMultiple: ServiceFn<
 		),
 	);
 
-	//* relation plans cover filters through a relation, and `pending` picks the version above
 	const handledKeys = new Set([
 		...relationFiltersRes.data.traversalKeys,
 		"pending",

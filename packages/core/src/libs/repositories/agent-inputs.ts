@@ -321,7 +321,8 @@ export default class AgentInputsRepository extends StaticRepository<"lucid_agent
 			)
 			.select("input.conversation_id")
 			.distinct()
-			//* literals let SQLite match the partial index, which a bound IN list can't
+			// oxlint-disable-next-line lucid/comments -- SQLite only matches the partial index with literals
+			// literals let SQLite match the partial index, which a bound IN list can't
 			.where(
 				"input.status",
 				"in",
@@ -329,7 +330,6 @@ export default class AgentInputsRepository extends StaticRepository<"lucid_agent
 			)
 			.where((eb) =>
 				eb.or([
-					//* a steer whose run can no longer take it, or is waiting on a person
 					eb.and([
 						eb("input.target_run_id", "is not", null),
 						eb.or([
@@ -340,12 +340,10 @@ export default class AgentInputsRepository extends StaticRepository<"lucid_agent
 							]),
 						]),
 					]),
-					//* a follow-up claimed before its run started
 					eb.and([
 						eb("input.target_run_id", "is", null),
 						eb("input.status", "=", "claimed"),
 					]),
-					//* the first queued message of an idle conversation
 					eb.and([
 						eb("conversation.active_run_id", "is", null),
 						eb(

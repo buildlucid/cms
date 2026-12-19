@@ -1,9 +1,7 @@
 import type { InternalDocumentField, TranslationSource } from "@types";
 import safeDeepEqual from "@/utils/safe-deep-equal";
 
-//* typing that pauses for longer than this starts a new step, as in Gutenberg
 const MERGE_WINDOW_MS = 1_000;
-//* enough for a long session, with the oldest steps dropped once reached
 const LIMIT = 100;
 
 /** Who made an edit, so the chat can offer to undo an agent reply's changes as a whole, and machine edits wait for review before autosave. */
@@ -64,7 +62,6 @@ export const createEditStack = () => {
 	let done: EditEntry[] = [];
 	let undone: EditEntry[] = [];
 
-	/** Adds an edit, merging continued typing in one field and dropping redo history. */
 	const push = (entry: EditEntry) => {
 		const last = done.at(-1);
 		if (
@@ -76,7 +73,6 @@ export const createEditStack = () => {
 			last.after = entry.after;
 			last.at = entry.at;
 			undone = [];
-			//* typing that ends where it started never happened
 			if (safeDeepEqual(last.before, last.after)) done.pop();
 			return;
 		}

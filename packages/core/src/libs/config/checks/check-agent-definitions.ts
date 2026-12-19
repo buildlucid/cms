@@ -47,7 +47,6 @@ const featuresSchema = z
 	})
 	.strict() satisfies z.ZodType<AgentFeatures>;
 
-//* keys appear in permission keys, so they use the shared kebab-case key format
 const keyFormat = constants.formats.key;
 const suggestionSchema = z
 	.object({
@@ -221,7 +220,6 @@ const checkAgentDefinitions = (config: {
 		}
 	}
 
-	//* checked once every key is known, since agents can name agents registered after them
 	for (const agent of config.ai.agents) {
 		const unknown = agent.features.subagents.agents?.find(
 			(key) => !keys.has(key),

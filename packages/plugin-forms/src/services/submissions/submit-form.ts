@@ -66,7 +66,6 @@ const submitForm: ServiceFn<
 	);
 	const fieldErrors = { ...checked.errors, ...files.errors };
 	if (Object.keys(fieldErrors).length > 0) {
-		//* worded in the locale the form was read in, falling back as its own text does
 		const locale = resolveFormLocale(context, form.source, input.locale);
 
 		return {
@@ -94,7 +93,6 @@ const submitForm: ServiceFn<
 			action: spam.captchaAction,
 		});
 		if (verified.error) {
-			//* Attach the error to the captcha field so it appears beside the widget.
 			return {
 				error: {
 					...verified.error,
@@ -116,7 +114,8 @@ const submitForm: ServiceFn<
 	});
 	if (before.error) return before;
 
-	//* isolated, so a failure undoes all of it even inside a transaction the caller goes on to commit
+	// oxlint-disable-next-line lucid/comments -- isolation undoes everything even inside a committing transaction
+	// isolated, so a failure undoes all of it even inside a transaction the caller goes on to commit
 	return storeSubmission(context, {
 		form,
 		values: before.data.values,

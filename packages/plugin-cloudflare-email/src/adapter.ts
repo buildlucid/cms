@@ -36,7 +36,6 @@ const cloudflareEmailAdapter = (
 			};
 		}
 
-		//* the binding takes a single reply address
 		if (email.replyTo && email.replyTo.length > 1) {
 			return {
 				success: false,

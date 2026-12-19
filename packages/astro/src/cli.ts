@@ -17,7 +17,6 @@ const astroCli: HostCliIntegration = {
 					"`--remote` isn't supported in Astro projects, where Astro's adapter connects the runtime's bindings. Configure remote bindings through it instead.",
 			});
 		}
-		// Astro's config, with its integrations, so tasks share `astro dev`'s adapter, bindings and local state.
 		const { getViteConfig } = await import("astro/config");
 		return getViteConfig(
 			{},

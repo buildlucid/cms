@@ -72,9 +72,8 @@ export interface ImportModalProps {
 }
 
 /**
- * Imports export files item by item: checks them first without saving, shows what each
- * entry will do, then imports them in order. Entries that succeed are kept when others fail,
- * and failed ones can be retried or downloaded as a smaller export to try later.
+ * Imports export files, checking them first and showing what each entry will do. Entries that
+ * succeed are kept when others fail, and failed ones can be retried or downloaded as a smaller export.
  *
  * @example
  * ```tsx
@@ -99,7 +98,6 @@ const ImportModal: Component<ImportModalProps> = (props) => {
 	const [checks, setChecks] = createSignal<TransferImportCheck[]>([]);
 	const [items, setItems] = createSignal<ImportItem[]>([]);
 	const [mode, setMode] = createSignal<TransferImportMode>("upsert");
-	//* the mode the rows were planned with, which imports always use
 	const [checkedMode, setCheckedMode] =
 		createSignal<TransferImportMode>("upsert");
 	const [phase, setPhase] = createSignal<"choose" | "review" | "import">(
@@ -138,7 +136,6 @@ const ImportModal: Component<ImportModalProps> = (props) => {
 				),
 			),
 	);
-	//* media files that come with other entries share one row, and are listed one by one when they're all there is
 	const groupMedia = createMemo(() =>
 		items().some((item) => item.resource !== "media"),
 	);
@@ -154,11 +151,9 @@ const ImportModal: Component<ImportModalProps> = (props) => {
 		items().filter((item) => item.planned.status !== "failed"),
 	);
 	const blockedCount = createMemo(() => items().length - importable().length);
-	//* includes entries the check found can't be imported, so they can be retried and downloaded too
 	const failedItems = createMemo(() =>
 		items().filter((item) => itemOutcome(item).status === "failed"),
 	);
-	//* entries the file holds in a form the server can't read stay failed
 	const retryableItems = createMemo(() =>
 		failedItems().filter((item) => item.valid),
 	);
@@ -195,7 +190,6 @@ const ImportModal: Component<ImportModalProps> = (props) => {
 			},
 		],
 	);
-	//* the choice only matters when entries that aren't reused are already on this site
 	const showMode = createMemo(
 		() =>
 			phase() !== "choose" &&
@@ -266,7 +260,6 @@ const ImportModal: Component<ImportModalProps> = (props) => {
 			);
 			setPhase("review");
 		} catch (error) {
-			//* the rows stay as they were planned, so the choice goes back with them
 			setErrors((current) => [...current, validateSetError(error).message]);
 			setMode(checkedMode());
 			if (phase() !== "review") setPhase("choose");
@@ -333,8 +326,6 @@ const ImportModal: Component<ImportModalProps> = (props) => {
 
 		let upload: { key: string } | undefined;
 		let attachments: Record<string, string> | undefined;
-		//* reused media is matched by uid, so only new files are uploaded. Upload sessions also
-		//* need permission to update media, so without it the server downloads the file instead.
 		const media = isMediaEntry(item.entry) ? item.entry : undefined;
 		if (
 			media &&
@@ -393,7 +384,6 @@ const ImportModal: Component<ImportModalProps> = (props) => {
 			return failed(validateSetError(error).message);
 		}
 	};
-	/** Imports entries again to make links held back for them, returning whether any got further. */
 	const reimport = async (
 		targets: ImportItem[],
 		pending: Set<string>,
@@ -403,7 +393,6 @@ const ImportModal: Component<ImportModalProps> = (props) => {
 		for (const target of targets) {
 			const key = transferKey(target.resource, target.entry.uid);
 			pending.delete(key);
-			//* entries created in this import are completed even when skipping what was already here
 			const result = await importItem(
 				target,
 				pending,
@@ -451,17 +440,13 @@ const ImportModal: Component<ImportModalProps> = (props) => {
 					pending,
 					item.createdAs ? "upsert" : checkedMode(),
 				);
-				//* an entry that failed on links held back is tried again, so links to it are held back too
 				if (result.status === "failed" && result.retry) {
 					pending.add(transferKey(item.resource, item.entry.uid));
 				}
 				updateItem(id, { state: "done", ...settleOutcome(item, result) });
 			}
-			//* the passes read the last entry's outcome
 			flush();
 
-			//* held back links are made once what they point to exists. Passes repeat while they
-			//* unlock more entries, then a last pass makes what it can and reports the rest missing.
 			let last = false;
 			for (let pass = 0; pass <= ids.length; pass++) {
 				const retrying = items().filter(
@@ -477,7 +462,6 @@ const ImportModal: Component<ImportModalProps> = (props) => {
 				}
 			}
 
-			//* entries imported earlier that link to what this batch added
 			const added = new Set(
 				items()
 					.filter(
@@ -546,7 +530,6 @@ const ImportModal: Component<ImportModalProps> = (props) => {
 		}
 
 		const current = itemOutcome(item);
-		//* reused records, eg. media files, are already here rather than unchanged
 		const reused =
 			current.status === "unchanged" && resources().get(item.resource)?.reuse;
 		return {
@@ -706,7 +689,6 @@ const ImportModal: Component<ImportModalProps> = (props) => {
 									if (value) changeMode(value);
 								}}
 								options={modeOptions()}
-								//* the choice stays on screen once importing starts, so the list doesn't move
 								disabled={checking() || phase() === "import"}
 							/>
 						</Show>

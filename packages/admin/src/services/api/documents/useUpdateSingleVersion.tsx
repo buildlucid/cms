@@ -28,7 +28,6 @@ export const updateSingleVersionReq = (params: Params) => {
 		url: `/api/v1/documents/${params.collectionKey}/${params.documentId}/${params.versionId}`,
 		csrf: true,
 		method: "PATCH",
-		//* a tab that no longer holds the document is refused, eg. once someone took over
 		body: { ...params.body, editorTabId: tabId },
 	});
 };

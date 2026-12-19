@@ -74,7 +74,6 @@ const captureDocument: ServiceFn<
 		};
 	}
 
-	//* update requests always copy latest, and only publish requests choose a source
 	const source =
 		data.request.type === "update" ? "latest" : (data.source ?? null);
 	if (
@@ -190,7 +189,6 @@ const captureDocument: ServiceFn<
 		};
 	}
 
-	//* copies of latest stay proposals, so publish requests can refresh them from latest and keep latest's workflow stage
 	const versionType =
 		source === "latest"
 			? constants.collectionBuilder.publishing.proposalVersionType

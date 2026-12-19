@@ -23,7 +23,6 @@ const deleteComment: ServiceFn<
 		? await isCommentAuthor(context, { ...data, comment })
 		: undefined;
 	if (authorRes?.error) return authorRes;
-	//* agents never moderate, even for a super admin
 	const moderator = data.user.superAdmin && data.agentRunId === undefined;
 	if (!comment || (!authorRes?.data && !moderator)) {
 		return {

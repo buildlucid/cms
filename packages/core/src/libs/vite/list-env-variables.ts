@@ -4,7 +4,6 @@ import isStandardSchemaWithJson from "../standard-schema/is-standard-schema-with
 import toJsonSchema from "../standard-schema/to-json-schema.js";
 import type { StandardSchemaV1 } from "../standard-schema/types.js";
 
-/** Finds the object schema that declares the variables, through pipes such as `.transform()` and `z.preprocess()`. */
 const findEnvObject = (schema: z.core.$ZodType): z.ZodObject | undefined => {
 	if (schema instanceof z.ZodObject) return schema;
 	if (schema instanceof z.ZodPipe) {

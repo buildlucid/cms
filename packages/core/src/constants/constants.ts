@@ -91,7 +91,7 @@ export default Object.freeze({
 		attemptWindowMs: 15 * 60_000,
 	},
 	scrypt: {
-		N: 2 ** 16, // 65536 iterations
+		N: 2 ** 16,
 		r: 8,
 		p: 1,
 		dkLen: 32,
@@ -277,24 +277,22 @@ export default Object.freeze({
 		prefix: "lucid_" as const,
 		nameSeparator: "__" as const,
 		generatedColumnPrefix: "_" as const,
-		//* generated collection index names are "idx_" + their table name + columns, so they all start
-		//* with this. Collection migrations only remove indexes with it, leaving manual ones alone
+		// oxlint-disable-next-line lucid/comments -- migrations must only remove generated indexes, not manual ones
+		// generated collection index names are "idx_" + their table name + columns, so they all start
+		// with this. Collection migrations only remove indexes with it, leaving manual ones alone
 		generatedIndexPrefix: "idx_lucid_document__" as const,
 		customFieldTablePrefix: "cf_" as const,
 		migrationTable: "lucid_migrations" as const,
 		migrationLockTable: "lucid_migrations_lock" as const,
-		//* postgres max table name length is 63 bytes
+		// oxlint-disable-next-line lucid/comments -- Postgres limits table names to 63 bytes
+		// postgres max table name length is 63 bytes
 		minTableNameByteLimit: 63,
-		//* max length for collection and brick keys. Document, version and field table names always fit,
-		//* "lucid_document__{collection-key:32}__ver" is 53 bytes, and toSafeTableName shortens longer
-		//* brick, custom field and index names with a hash
 		maxBuilderKeyLength: 32,
-		//* core migrations use a zero-padded numeric prefix which always sorts before a
-		//* 13 digit timestamp, so external migrations can never clash and always run after core
+		// oxlint-disable-next-line lucid/comments -- key format keeps external migrations after core ones
+		// core migrations use a zero-padded numeric prefix which always sorts before a
+		// 13 digit timestamp, so external migrations can never clash and always run after core
 		externalMigrationKeyRegex: /^\d{13}-[a-z0-9][a-z0-9_-]*$/,
-		//* most items a managed batch puts in one statement before measuring its parameters
 		batchSize: 500,
-		//* share of a known size limit, as a percentage, at which the diagnostics database check fails
 		storageFailPercent: 90,
 	},
 	seeds: {
@@ -329,13 +327,13 @@ export default Object.freeze({
 		deploys: "deploys",
 	} as const,
 	jobSchedulerCron: "* * * * *",
-	csrfExpiration: 604800, // 7 days in seconds
-	refreshTokenExpiration: 604800, // 7 days in seconds
-	accessTokenExpiration: 300, // 5 minutes in seconds
-	authCacheExpiration: 60, // 1 minute in seconds
-	passwordResetTokenExpirationMinutes: 15, // 15 minutes
-	userInviteTokenExpirationMinutes: 1440, // 24 hours in minutes
-	emailChangeTokenExpirationMinutes: 1440, // 24 hours in minutes
+	csrfExpiration: 604800,
+	refreshTokenExpiration: 604800,
+	accessTokenExpiration: 300,
+	authCacheExpiration: 60,
+	passwordResetTokenExpirationMinutes: 15,
+	userInviteTokenExpirationMinutes: 1440,
+	emailChangeTokenExpirationMinutes: 1440,
 	reauthentication: {
 		/** Window after login or reauthentication for changing sign-in methods. */
 		windowSeconds: 600,
@@ -401,13 +399,13 @@ export default Object.freeze({
 			twoFactor: "two_factor",
 		} as const,
 	},
-	presignedUrlExpiration: 3600000, // 1 hour in ms
-	uploadSessionExpiration: 3600000, // 1 hour in ms
-	uploadSessionPartSize: 8 * 1024 * 1024, // 8MiB
-	shareLinkExpiration: 86400, // 24 hours in seconds
+	presignedUrlExpiration: 3600000,
+	uploadSessionExpiration: 3600000,
+	uploadSessionPartSize: 8 * 1024 * 1024,
+	shareLinkExpiration: 86400,
 	documentation:
 		"https://lucidjs.build/en/cms/docs/configuration/configuring-lucid-cms/",
-	mediaAwaitingSyncInterval: 3600000, // 1 hour in ms
+	mediaAwaitingSyncInterval: 3600000,
 	media: {
 		imagePresetQuality: 80,
 		processedKey: "processed" as const,

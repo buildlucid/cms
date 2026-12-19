@@ -28,9 +28,7 @@ test.describe("signing in", () => {
 		expect(await authenticator.credentials()).toHaveLength(1);
 
 		await page.context().clearCookies();
-		//* the login page offers the browser's passkeys as it opens, which this authenticator accepts
 		await page.goto("/admin/login");
-		//* and the prompt to add a passkey skips itself for someone who has one
 		await expect(page).toHaveURL(/\/admin$/);
 		await page.getByRole("button", { name: /^Account, / }).click();
 		await page.getByRole("menuitem", { name: "Account", exact: true }).click();
@@ -85,7 +83,6 @@ test.describe("signing in", () => {
 		});
 
 		await page.getByRole("button", { name: "Enter code manually" }).click();
-		//* the code logs in as soon as all six digits are in
 		await page
 			.getByRole("textbox", { name: "Login code" })
 			.fill(String(email.data.code));
@@ -148,7 +145,6 @@ test.describe("confirming it's you", () => {
 		const user = await lucid.user();
 		const page = await pageAs(user.session);
 		await addVirtualAuthenticator(page);
-		//* the first request answers as an old login would, so the CMS asks the user to confirm
 		let asked = false;
 		await page.route("**/api/v1/account/passkeys/options", async (route) => {
 			if (asked) {

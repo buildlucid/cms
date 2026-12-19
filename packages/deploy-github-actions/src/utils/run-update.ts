@@ -1,7 +1,6 @@
 import type { DeployProviderUpdate } from "@lucidcms/core/types";
 import type { GitHubWorkflowRun } from "../types.js";
 
-//* keys are GitHub's conclusion values, so `cancelled` keeps GitHub's spelling
 const conclusionMessages: Record<string, string> = {
 	failure: "The workflow failed.",
 	cancelled: "The workflow run was canceled.",

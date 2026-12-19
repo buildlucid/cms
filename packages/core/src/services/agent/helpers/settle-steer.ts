@@ -40,7 +40,6 @@ const settleSteer: ServiceFn<
 		return { error: undefined, data: undefined };
 	}
 
-	//* people can only steer a sub-agent while it runs, so a late correction is dropped rather than starting a run
 	if (props.input.source === "person") {
 		const conversation = await Conversations.selectSingle({
 			select: ["parent_conversation_id"],

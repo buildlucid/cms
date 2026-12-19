@@ -503,7 +503,8 @@ const Migration00000003: MigrationFn = (adapter: DatabaseAdapter) => {
 				.addColumn("public_key", adapter.getDataType("text"), (col) =>
 					col.notNull(),
 				)
-				//* counters are unsigned 32-bit, which can outgrow a Postgres integer
+				// oxlint-disable-next-line lucid/comments -- unsigned 32-bit counters overflow a Postgres integer
+				// counters are unsigned 32-bit, which can outgrow a Postgres integer
 				.addColumn("counter", adapter.getDataType("real"), (col) =>
 					col.notNull().defaultTo(0),
 				)

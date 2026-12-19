@@ -38,11 +38,6 @@ const AgentChatTranscript: Component<{
 	const compactions = createMemo(() =>
 		placeCompactions(props.chat.messages, props.chat.compactions()),
 	);
-	/**
-	 * What the end of the transcript shows while the agent works without waiting
-	 * on the reader. Its last row shimmers, streaming text needs nothing, and
-	 * otherwise a status line holds the place of the reply to come.
-	 */
 	const activity = createMemo(() => {
 		const { chat } = props;
 		if (!chat.working() || chat.pendingInteraction()) return undefined;
@@ -62,7 +57,6 @@ const AgentChatTranscript: Component<{
 			props.chat.working() ? props.chat.activeRunId() : undefined,
 		),
 	);
-	//* a steer waits for the run's next step, so it shows where it will land until the run takes it
 	const steers = createMemo(() =>
 		props.chat.inputs.filter((input) => input.delivery.kind === "steer"),
 	);
@@ -81,14 +75,8 @@ const AgentChatTranscript: Component<{
 			.filter((layout) => layout !== "hidden");
 	const hasChanges = (index: number) =>
 		builderChanges().has(props.chat.messages[index]?.id ?? "");
-	//* a reply's builder changes come after its last part
 	const endsInRow = (index: number) =>
 		shownLayouts(index).at(-1) === "row" && !hasChanges(index);
-	/**
-	 * Whether a message starts with a row straight after one that ended with
-	 * one. Each model turn is its own message, so this lets rows read as one
-	 * block.
-	 */
 	const continuesRows = (index: number) =>
 		endsInRow(index - 1) && shownLayouts(index)[0] === "row";
 	const statusFollowsRow = () =>
@@ -98,7 +86,6 @@ const AgentChatTranscript: Component<{
 					message.role === "user" || shownLayouts(index).length > 0,
 			),
 		);
-	//* a marker before the first loaded message may belong to an earlier page
 	const compactedBefore = (id: string, index: number) =>
 		compactions().before.has(id) &&
 		!(index === 0 && props.chat.history.hasNextPage);
@@ -153,7 +140,6 @@ const AgentChatTranscript: Component<{
 			<Show when={compactions().trailing}>
 				<AgentCompactionDivider />
 			</Show>
-			{/* laid out like a transcript row, as the agent's next step is often one; a shimmering row already shows the agent at work, so then it is only read out */}
 			<Show when={activity()}>
 				{(current) => (
 					<div

@@ -16,7 +16,6 @@ import type {
 
 export type * from "./types.js";
 
-/** Keeps a preview response out of shared caches and search results, and its URL out of other sites' referrers. */
 const setPreviewResponseHeaders = async (
 	headers?: ToolkitPreviewResponseHeaders,
 ) => {
@@ -50,7 +49,8 @@ const getState = async (
 				};
 			}
 
-			//* set before resolving, so a link that fails is kept out of caches too
+			// oxlint-disable-next-line lucid/comments -- order matters: headers first so failed links stay out of caches
+			// set before resolving, so a link that fails is kept out of caches too
 			await setPreviewResponseHeaders(data.headers);
 
 			const { default: resolvePreviewSession } =

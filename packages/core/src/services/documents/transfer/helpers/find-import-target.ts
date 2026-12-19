@@ -17,7 +17,6 @@ export type DocumentImportTarget =
 			/** A single collection's document matched by collection, which takes the entry's uid so later entries can link to it. */
 			adopt?: true;
 	  }
-	/** The document is waiting for its create request, so the import edits the request's proposal. */
 	| { kind: "proposal"; id: number; requestId: number };
 
 /**

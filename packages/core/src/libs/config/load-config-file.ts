@@ -79,7 +79,6 @@ const loadConfigFile = async (props?: {
 		const hasNamedEnvExport = Object.hasOwn(configModule, "env");
 		let resources = emptyPreparedResources();
 
-		// Runtimes apply `meta.emailTemplates` while processing the config, after the raw config reveals its resources.
 		const meta: LucidConfigDefinitionMeta = { ...props?.meta };
 		const resolved = await resolveConfigDefinition({
 			onRawConfig: async (config) => {

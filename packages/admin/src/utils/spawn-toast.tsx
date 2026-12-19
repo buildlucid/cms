@@ -4,7 +4,6 @@ import CustomToast, {
 	type ToastOptions,
 } from "@/components/CustomToast/CustomToast";
 
-/** The content of each open toast, so repeating a toast that is still open doesn't stack a copy. */
 const openToasts = new Set<string>();
 
 /**
@@ -21,7 +20,6 @@ const openToasts = new Set<string>();
  * ```
  */
 const spawnToast = (props: ToastOptions) => {
-	//* An action belongs to one operation, even when the wording matches.
 	const key = props.action
 		? undefined
 		: JSON.stringify([props.status ?? "info", props.title, props.message]);

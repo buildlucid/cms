@@ -1,5 +1,6 @@
 export {};
 
+// oxlint-disable-next-line lucid/comments -- Sharp 0.35 gain map support is missing from its types
 // Sharp 0.35 added gain map support without adding it to its types.
 declare module "sharp" {
 	interface Sharp {

@@ -39,7 +39,6 @@ const context = {
 	access: getContentAccess(collection, { superAdmin: false, permissions: [] }),
 };
 
-/** Authoring values as the writer reads them, without the hidden notes field. */
 const current: DocumentEditableData = {
 	fields: {
 		title: "Title",

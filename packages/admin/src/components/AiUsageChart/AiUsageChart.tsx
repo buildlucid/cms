@@ -71,7 +71,6 @@ export const AiUsageChart: Component = () => {
 	});
 	// ----------------------------------------
 	// Render
-	//* the filters sit above the card, like the sessions toolbar, so the card holds only the chart and its totals
 	return (
 		<div class="@container/usage flex flex-col gap-3">
 			<div class="grid min-w-0 grid-cols-1 gap-3 @min-[19rem]/usage:grid-cols-2 @lg/usage:grid-cols-6 @min-[49rem]/usage:grid-cols-5">

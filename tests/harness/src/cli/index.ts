@@ -58,14 +58,12 @@ type Command = (typeof COMMANDS)[number];
 const isCommand = (value: string | undefined): value is Command =>
 	COMMANDS.some((command) => command === value);
 
-/** Splits a comma-separated option into its names. */
 const toList = (value: string | undefined): string[] =>
 	value
 		?.split(",")
 		.map((name) => name.trim())
 		.filter(Boolean) ?? [];
 
-/** Reads a whole-number option, or returns the fallback when it is not given. */
 const toNumber = (
 	name: string,
 	value: string | undefined,
@@ -82,7 +80,6 @@ const toNumber = (
 };
 
 const main = async (): Promise<number> => {
-	//* everything after `--` belongs to the lane's test runner
 	const separator = process.argv.indexOf("--", 2);
 	const own = process.argv.slice(2, separator === -1 ? undefined : separator);
 	const passthrough = separator === -1 ? [] : process.argv.slice(separator + 1);

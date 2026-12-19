@@ -5,7 +5,6 @@ import { latin1 } from "./bytes";
 import removeMetadata from "./remove-metadata";
 import type { MetadataSettings } from "./types";
 
-/** One byte per character, so box types such as ©xyz keep their single byte. */
 const ascii = (text: string) =>
 	Uint8Array.from(text, (character) => character.charCodeAt(0));
 const bytes = (...values: number[]) => new Uint8Array(values);
@@ -44,7 +43,6 @@ const strip = async (
 	return { result, original, stripped, text: latin1.decode(stripped) };
 };
 
-/** Writes a 12-byte IFD entry: its tag, type, value count, then the value or its offset. */
 const writeEntry = (
 	view: DataView,
 	at: number,
@@ -56,10 +54,6 @@ const writeEntry = (
 	view.setUint32(at + 8, entry.value, true);
 };
 
-/**
- * Little-endian TIFF data: IFD0 at 8 with an orientation of 6 and the GPS IFD at 38, which holds a
- * latitude whose three rationals sit at 68.
- */
 const exifTiff = () => {
 	const tiff = new Uint8Array(92);
 	const view = new DataView(tiff.buffer);
@@ -67,11 +61,9 @@ const exifTiff = () => {
 	view.setUint16(2, 42, true);
 	view.setUint32(4, 8, true);
 	view.setUint16(8, 2, true);
-	//* orientation 6, then the GPS IFD
 	writeEntry(view, 10, { tag: 0x0112, type: 3, count: 1, value: 6 });
 	writeEntry(view, 22, { tag: 0x8825, type: 4, count: 1, value: 38 });
 	view.setUint16(38, 2, true);
-	//* the latitude's reference, inline, then its three rationals
 	writeEntry(view, 40, { tag: 0x0001, type: 2, count: 2, value: 0 });
 	tiff.set(ascii("N\0"), 48);
 	writeEntry(view, 52, { tag: 0x0002, type: 5, count: 3, value: 68 });
@@ -82,10 +74,6 @@ const exifTiff = () => {
 	return tiff;
 };
 
-/**
- * Little-endian TIFF data: IFD0 at 8 with a date and the Exif IFD at 38, which holds the date taken
- * and the camera's serial number. Their text sits at 68, 88 and 108.
- */
 const datedTiff = () => {
 	const tiff = new Uint8Array(114);
 	const view = new DataView(tiff.buffer);
@@ -104,7 +92,6 @@ const datedTiff = () => {
 	return tiff;
 };
 
-/** Checks GPS data is cleared while the header and IFD0 are preserved. */
 const expectBlankedGps = (tiff: Uint8Array) => {
 	expect(tiff.subarray(0, 38)).toEqual(exifTiff().subarray(0, 38));
 	expect(tiff.subarray(38, 92)).toEqual(new Uint8Array(54));
@@ -135,7 +122,6 @@ const XMP = [
 ].join("");
 const xmpSegment = () =>
 	segment(0xe1, ascii(`http://ns.adobe.com/xap/1.0/\0${XMP}`));
-/** An MPF index of the primary image and one more at `offset` from its TIFF header. */
 const mpf = (offset: number) =>
 	segment(
 		0xe2,
@@ -155,7 +141,6 @@ describe("removeMetadata in JPEGs", () => {
 	it("empties the GPS IFD and blanks XMP location, serial numbers, people and their keywords, keeping the size and everything else", async () => {
 		const { stripped, text } = await strip(jpeg(exifSegment(), xmpSegment()));
 
-		//* SOI, the APP1 marker and length, then "Exif\0\0"
 		expectBlankedGps(stripped.subarray(12, 104));
 		expect(stripped.length).toBe(jpeg(exifSegment(), xmpSegment()).length);
 		expect(text).toContain('exif:GPSLatitude="        "');
@@ -189,7 +174,6 @@ describe("removeMetadata in JPEGs", () => {
 
 	it("ignores a stale next-IFD offset rather than skipping the values after it", async () => {
 		const tiff = datedTiff();
-		//* IFD0's next-IFD offset, after its two entries, pointing at the first date's text
 		new DataView(tiff.buffer).setUint32(34, 68, true);
 
 		const { text } = await strip(
@@ -202,7 +186,6 @@ describe("removeMetadata in JPEGs", () => {
 
 	it("leaves a value pointing into the header alone, as only broken files have one", async () => {
 		const tiff = datedTiff();
-		//* the serial number's offset, in its entry at 52
 		new DataView(tiff.buffer).setUint32(60, 0, true);
 
 		const { result, original } = await strip(
@@ -224,7 +207,6 @@ describe("removeMetadata in JPEGs", () => {
 			dataset(80, "Byline"),
 			dataset(90, "London"),
 		);
-		//* "8BIM", the IPTC resource's ID, an empty padded name, then its size and data
 		const file = jpeg(
 			xmpSegment(),
 			segment(
@@ -268,7 +250,6 @@ describe("removeMetadata in JPEGs", () => {
 	it("blanks the location in a secondary image, such as a gain map", async () => {
 		const secondary = jpeg(exifSegment());
 		const primary = jpeg(mpf(0));
-		//* SOI, the APP2 marker and length, then "MPF\0" come before the TIFF header
 		const file = concat(jpeg(mpf(primary.length - 10)), secondary);
 
 		const { stripped } = await strip(file);
@@ -295,7 +276,6 @@ const fullBox = (type: string, version: number, ...content: Uint8Array[]) =>
 
 describe("removeMetadata in HEIC files", () => {
 	it("blanks the location in the EXIF and XMP items that iloc points to", async () => {
-		//* the EXIF item starts with the offset of its TIFF header, past "Exif\0\0"
 		const exif = concat(u32(6), ascii("Exif\0\0"), exifTiff());
 		const xmp = ascii(XMP);
 		const build = (exifOffset: number) =>
@@ -309,7 +289,6 @@ describe("removeMetadata in HEIC files", () => {
 						0,
 						u16(2),
 						fullBox("infe", 2, u16(1), u16(0), ascii("Exif")),
-						//* an empty item name, then the content type
 						fullBox(
 							"infe",
 							2,
@@ -318,7 +297,6 @@ describe("removeMetadata in HEIC files", () => {
 							ascii("mime\0application/rdf+xml\0"),
 						),
 					),
-					//* version 1: 4-byte offsets and lengths, no base offsets, construction method 0
 					fullBox(
 						"iloc",
 						1,
@@ -344,7 +322,6 @@ describe("removeMetadata in HEIC files", () => {
 
 // ----------------------------------------
 // Videos
-/** A movie box after its media data, with a location and recording date in each place phones write them. */
 const movie = () => {
 	const keys = [
 		"com.apple.quicktime.make",
@@ -356,7 +333,6 @@ const movie = () => {
 		box("mdat", new Uint8Array(128 * 1024)),
 		box(
 			"moov",
-			//* creation and modification times, then the rest of the header
 			fullBox("mvhd", 0, u32(0x7e000000), u32(0x7e000000), new Uint8Array(92)),
 			box(
 				"udta",
@@ -392,7 +368,6 @@ const movie = () => {
 	);
 };
 
-/** The creation time in a file's movie header. */
 const movieCreated = (file: Uint8Array) =>
 	new DataView(file.buffer).getUint32(latin1.decode(file).indexOf("mvhd") + 8);
 
@@ -426,17 +401,14 @@ describe("removeMetadata in videos", () => {
 	});
 });
 
-/** Samsung's trailer: blocks of a type, name and data, an index listing them, then its length and "SEFT". */
 const samsungTrailer = (
 	...blocks: Array<{ type: number; name: string; data: Uint8Array }>
 ) => {
-	//* each block's type after 2 zero bytes, as the index's entries start too
 	const typeOf = (type: number) => bytes(0, 0, type & 0xff, type >> 8);
 	const parts = blocks.map(({ type, name, data }) =>
 		concat(typeOf(type), u32(name.length, true), ascii(name), data),
 	);
 	let distance = parts.reduce((total, part) => total + part.length, 0);
-	//* each entry says how far before the index its block starts, then the block's size
 	const entries = parts.map((part, index) => {
 		const entry = concat(
 			typeOf(blocks[index]?.type ?? 0),
@@ -528,7 +500,6 @@ const png = (...chunks: Uint8Array[]) =>
 		pngChunk("IDAT", new Uint8Array(8)),
 		pngChunk("IEND", new Uint8Array()),
 	);
-/** Whether each of a PNG's chunks still matches its CRC. */
 const pngCrcsMatch = (file: Uint8Array) => {
 	const view = new DataView(file.buffer, file.byteOffset, file.byteLength);
 	let offset = 8;
@@ -554,7 +525,6 @@ describe("removeMetadata in PNGs and WebPs", () => {
 	it("blanks a PNG's eXIf chunk and XMP, giving each a new CRC", async () => {
 		const file = png(
 			pngChunk("eXIf", exifTiff()),
-			//* the keyword, compression flag and method, then empty language and translated keyword
 			pngChunk(
 				"iTXt",
 				concat(ascii("XML:com.adobe.xmp\0\0\0\0\0"), ascii(XMP)),
@@ -563,7 +533,6 @@ describe("removeMetadata in PNGs and WebPs", () => {
 
 		const { stripped, text } = await strip(file);
 
-		//* the signature, the IHDR chunk, then the eXIf chunk's length and type
 		expectBlankedGps(stripped.subarray(41, 133));
 		expect(text).toContain('exif:GPSLatitude="        "');
 		expect(pngCrcsMatch(stripped)).toBe(true);
@@ -576,12 +545,10 @@ describe("removeMetadata in PNGs and WebPs", () => {
 		).join("");
 		const profile = `\nexif\n${String(tiff.length).padStart(8)}\n${hex}\n`;
 		const file = png(
-			//* the keyword, then the compression method
 			pngChunk(
 				"zTXt",
 				concat(ascii("Raw profile type exif\0\0"), deflateSync(ascii(profile))),
 			),
-			//* the keyword, the compression flag and method, then empty language and translated keyword
 			pngChunk(
 				"iTXt",
 				concat(ascii("XML:com.adobe.xmp\0\x01\0\0\0"), deflateSync(ascii(XMP))),
@@ -612,7 +579,6 @@ describe("removeMetadata in PNGs and WebPs", () => {
 
 		const { stripped, text } = await strip(file);
 
-		//* the RIFF header, the VP8X and VP8 chunks, the EXIF chunk's header, then "Exif\0\0"
 		expectBlankedGps(stripped.subarray(62, 154));
 		expect(text).toContain('exif:GPSLatitude="        "');
 	});

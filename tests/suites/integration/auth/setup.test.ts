@@ -8,10 +8,8 @@ import {
 
 const SETUP_LINK = /https?:\/\/\S+\/admin\/setup\?token=[a-f0-9]+/;
 
-/** The setup link a command printed, if any. */
 const findSetupLink = (output: string) => output.match(SETUP_LINK)?.[0];
 
-/** Creates the first admin with the token from `link`, or with no token at all. */
 const createFirstAdmin = (session: Session, link?: string) =>
 	session.request<{ message?: string }>({
 		method: "POST",
@@ -33,13 +31,11 @@ describe("the first admin's setup link", { timeout: 120_000 }, () => {
 	}) => {
 		const database = await migrations.database();
 
-		//* without a terminal, migrating makes no link, so it can't log one or replace a live one
 		const migrated = await database.cli(null, "migrate", "--yes");
 		expect(migrated.code, migrated.output).toBe(0);
 		expect(findSetupLink(migrated.output)).toBeUndefined();
 
 		await database.serve(null, async (server) => {
-			//* another server that starts keeps the link the first one made
 			const keptLink = await database.serve(
 				null,
 				async (other) => other.setupLink,
@@ -57,7 +53,6 @@ describe("the first admin's setup link", { timeout: 120_000 }, () => {
 
 			const visitor = server.session();
 			expect((await createFirstAdmin(visitor)).status).toBe(400);
-			//* the newest link replaced the one the server made when it started
 			expect(server.setupLink).toBeDefined();
 			expect((await createFirstAdmin(visitor, server.setupLink)).status).toBe(
 				401,

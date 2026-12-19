@@ -11,7 +11,6 @@ import { generatePlainText } from "./utils/text.js";
 
 const parser = DOMParser.fromSchema(getSchema(extensions));
 
-/** Parses HTML with ProseMirror on a lightweight DOM, since server runtimes such as Workers have none. */
 const parseRichTextHtml = (
 	html: string,
 	options?: ParseOptions,

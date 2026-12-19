@@ -25,8 +25,6 @@ const buildSchema = (): QueryStateSchema => ({
 	pagination: pagination({ defaultPage: 1, defaultPerPage: 10 }),
 });
 
-//* mimics browser search-param storage with a reactive signal so back/forward
-//* navigation can be simulated by writing to the signal directly
 const createTestUrlAdapter = (
 	initial = "",
 ): QueryStateStorageAdapter & { set: (search: string) => void } => {
@@ -43,7 +41,6 @@ afterEach(() => {
 	for (const dispose of disposers.splice(0)) dispose();
 });
 
-//* owned by a root of its own, so tests write to it from outside, as handlers do
 const createQuery = (config: CreateQueryStateConfig) =>
 	createRoot((dispose) => {
 		disposers.push(dispose);
@@ -200,7 +197,6 @@ describe("createQueryState - memory mode", () => {
 			[{ key: "title", value: "home", operator: "contains" }],
 			[{ key: "isDeleted", value: false }],
 		]);
-		//* drop the first group - the remaining group must move to index 0
 		query.setOrFilterGroups([[{ key: "isDeleted", value: false }]]);
 		flush();
 
@@ -381,22 +377,18 @@ describe("createQueryState - storage sync", () => {
 		await tick();
 		expect(query.orFilterGroups()).toHaveLength(1);
 
-		//* simulate the browser navigating back to a URL with different OR groups
 		adapter.set("filter[or][0][isDeleted]=1");
 		await tick();
 		expect(query.orFilterGroups()).toEqual([
 			[{ key: "isDeleted", value: true, operator: undefined }],
 		]);
 
-		//* navigating back to the empty initial URL clears OR groups
 		adapter.set("");
 		await tick();
 		expect(query.orFilterGroups()).toEqual([]);
 	});
 
 	it("rehydrates on external navigation (back/forward)", async () => {
-		//* external navigation is picked up by a reactive effect (as it would be
-		//* when the router updates location.search), so we flush effects between steps
 		const tick = () => new Promise((resolve) => setTimeout(resolve, 0));
 		const adapter = createTestUrlAdapter();
 		const query = createQuery({ schema: buildSchema(), adapter });
@@ -405,12 +397,10 @@ describe("createQueryState - storage sync", () => {
 		await tick();
 		expect(query.filters().get("title")).toBe("hello");
 
-		//* simulate the browser navigating back to an earlier URL
 		adapter.set("filter[title]=older");
 		await tick();
 		expect(query.filters().get("title")).toBe("older");
 
-		//* simulate navigating back to the empty initial URL
 		adapter.set("");
 		await tick();
 		expect(query.filters().get("title")).toBe("");
@@ -423,7 +413,6 @@ describe("createQueryState - storage sync", () => {
 			adapter,
 		});
 
-		//* the write the hook makes should be recognized as its own
 		query.setFilter("title", "hello");
 		flush();
 		expect(query.filters().get("title")).toBe("hello");

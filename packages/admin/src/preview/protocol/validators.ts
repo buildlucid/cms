@@ -23,7 +23,6 @@ import {
 	isRecord,
 } from "./utils/validation.js";
 
-/** Validates the brick a field is in. */
 const isPreviewTargetBrick = (value: unknown): value is PreviewTargetBrick =>
 	isRecord(value) &&
 	hasOnlyKeys(value, ["type", "key", "ref"]) &&
@@ -31,7 +30,6 @@ const isPreviewTargetBrick = (value: unknown): value is PreviewTargetBrick =>
 	isBoundedString(value.key, previewProtocolLimits.brickKeyLength) &&
 	isBoundedString(value.ref, previewProtocolLimits.refLength);
 
-/** Accepts saved document IDs only. */
 const isDocumentId = (value: unknown): value is number =>
 	typeof value === "number" && Number.isSafeInteger(value) && value >= 1;
 
@@ -50,7 +48,6 @@ export const isPreviewItem = (
 	segment: PreviewPathSegment | undefined,
 ): segment is PreviewItem => typeof segment === "object";
 
-/** Whether two content path segments name the same field or repeater item. */
 const isSamePreviewSegment = (
 	a: PreviewPathSegment | undefined,
 	b: PreviewPathSegment | undefined,
@@ -60,7 +57,6 @@ const isSamePath = (a: PreviewTarget["path"], b: PreviewTarget["path"]) =>
 	a.length === b.length &&
 	a.every((segment, index) => isSamePreviewSegment(segment, b[index]));
 
-/** Validates a content path, with keys for fields and refs for repeater items. */
 const isPreviewPath = (value: unknown): value is PreviewTarget["path"] =>
 	Array.isArray(value) &&
 	value.length <= previewProtocolLimits.pathDepth &&
@@ -96,7 +92,6 @@ export const isPreviewTarget = (value: unknown): value is PreviewTarget => {
 	if (value.brick !== undefined && !isPreviewTargetBrick(value.brick)) {
 		return false;
 	}
-	//* only a brick can be targeted without a path
 	if (value.path.length === 0 && value.brick === undefined) return false;
 
 	return (

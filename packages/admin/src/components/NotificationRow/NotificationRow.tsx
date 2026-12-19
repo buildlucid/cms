@@ -108,7 +108,6 @@ const NotificationRow: Component<NotificationRowProps> = (props) => {
 					</Show>
 				</span>
 			</Dynamic>
-			{/* on coarse pointers the actions sit beside the row rather than over it */}
 			<div
 				class={classnames(
 					"ms-auto flex shrink-0 items-center gap-0.5 pointer-coarse:@max-xs/notification:pe-1 pointer-fine:absolute pointer-fine:end-2 pointer-fine:top-1/2 pointer-fine:-translate-y-1/2 pointer-fine:rounded-md pointer-fine:p-0.5 pointer-fine:shadow-raised pointer-fine:opacity-0 pointer-fine:transition-opacity pointer-fine:group-hover:opacity-100 pointer-fine:focus-within:opacity-100",

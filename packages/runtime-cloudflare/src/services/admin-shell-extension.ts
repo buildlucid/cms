@@ -2,7 +2,6 @@ import { shouldServeAdminShell } from "@lucidcms/core/runtime";
 import type { EnvironmentVariables, HttpExtension } from "@lucidcms/core/types";
 import constants from "../constants.js";
 
-/** The Worker bindings the admin shell reads, alongside the project's. */
 type WorkerEnv = EnvironmentVariables & {
 	[constants.ASSETS_BINDING]: {
 		fetch(request: Request): Promise<Response>;

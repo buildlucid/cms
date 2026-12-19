@@ -36,7 +36,6 @@ const DeployReferenceStatus: Component<{
 		const current = deploy();
 		return current ? getDeploySummary(current, now()) : undefined;
 	});
-	//* "Live · 3 November 2026 at 15:18", or the status line while nothing has finished to date it
 	const when = createMemo(() => {
 		const current = deploy();
 		const status = summary();

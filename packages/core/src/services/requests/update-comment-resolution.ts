@@ -25,7 +25,6 @@ const updateCommentResolution: ServiceFn<
 > = async (context, data) => {
 	const RequestEvents = new RequestEventsRepository(context.db);
 
-	//* open comments stop approval, so changes wait for any approval in progress
 	const lockRes = await lockRequest(context, { id: data.id });
 	if (lockRes.error) return lockRes;
 

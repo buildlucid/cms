@@ -17,10 +17,6 @@ export type DocumentEditableData = z.infer<typeof documentEditableDataSchema>;
 /** Operations run in order and validate the resulting document together. */
 export type DocumentPatch = z.infer<typeof documentPatchSchema>;
 
-/**
- * Each collection's generated write types by collection key, which `lucidcms typegen` merges in:
- * `data`, `editable` and `patch`.
- */
 // oxlint-disable-next-line typescript/no-empty-object-type -- generated collection types extend this map
 export interface CollectionWrites {}
 

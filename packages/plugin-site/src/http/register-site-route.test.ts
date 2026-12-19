@@ -33,7 +33,6 @@ const phases: HttpExtensionPhase[] = [
 	"fallback",
 ];
 
-/** Another plugin's root routes, registered where the SEO plugin registers its sitemap files. */
 const pluginRoutes: HttpExtension = {
 	key: "other-plugin",
 	phase: "afterSetup",
@@ -49,7 +48,6 @@ const pluginRoutes: HttpExtension = {
 	},
 };
 
-/** A KV store kept in memory, which records what the site reads and stores. */
 const createKv = () => {
 	const values = new Map<string, unknown>();
 	return {
@@ -62,7 +60,6 @@ const createKv = () => {
 				values.set(params.key, params.value);
 			},
 		),
-		// Cache tag tokens, which no page here reads.
 		getMany: vi.fn(
 			async (_context: unknown, params: { keys: Array<{ key: string }> }) =>
 				params.keys.map(({ key }) => ({ key, value: null })),
@@ -70,7 +67,6 @@ const createKv = () => {
 	};
 };
 
-/** An app with the site plugin's routes and another plugin's, registered phase by phase as Lucid does. */
 const createApp = async (
 	pages = templates,
 	options: {
@@ -97,7 +93,6 @@ const createApp = async (
 	const app = new Hono<LucidHonoGeneric>();
 	app.use(async (c, next) => {
 		c.set("config", config);
-		// Without a store, ISR pages render for each request, as without a KV plugin.
 		c.set("kv", (options.kv ?? { key: "passthrough" }) as never);
 		c.set("runtimeContext", {
 			compiled: true,
@@ -150,7 +145,6 @@ describe("registerSiteRoute", () => {
 	});
 
 	test("leaves file paths to later routes while the site fails to load, and the pages route reports it", async () => {
-		// `revalidate` only fits ISR pages, so this site fails to load.
 		const broken = {
 			...templates,
 			"pages/broken.kiln": "{% export revalidate = 60 %}Broken",
@@ -222,7 +216,6 @@ describe("registerSiteRoute", () => {
 		vi.clearAllMocks();
 
 		readPreview.mockImplementationOnce(async ({ hono }) => {
-			// The headers the toolkit sets on every preview.
 			hono.header("Cache-Control", "private, no-store");
 			hono.header("X-Robots-Tag", "noindex, nofollow");
 			return {

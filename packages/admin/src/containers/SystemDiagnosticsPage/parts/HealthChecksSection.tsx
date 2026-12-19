@@ -8,7 +8,6 @@ import StatusIndicator from "@/components/StatusIndicator/StatusIndicator";
 import type { DiagnosticsState } from "@/hooks/useDiagnostics/useDiagnostics";
 import T from "@/translations";
 
-/** Checks the "Run checks" button covers. Email sends a real email, so it has its own button. */
 const SERVICE_CHECKS: DiagnosticCheckKey[] = ["database", "kv", "mediaStorage"];
 
 /** Runs the adapter checks and shows each one's outcome. */
@@ -17,7 +16,6 @@ const HealthChecksSection: Component<{
 }> = (props) => {
 	// ----------------------------------------
 	// Functions
-	//* each row ends with a small icon button that runs just that check
 	const row = (key: DiagnosticCheckKey) => {
 		const label =
 			key === "email"
@@ -93,7 +91,6 @@ const HealthChecksSection: Component<{
 	);
 };
 
-/** One check's outcome: not run, checking, passed, skipped or failed with its errors. */
 const CheckStatus: Component<{
 	result: DiagnosticCheckResult | undefined;
 	running: boolean;

@@ -7,7 +7,6 @@ const getDocumentCounts: ServiceFn<
 	[],
 	Array<{ collection_key: string; count: number | string }>
 > = async (context) => {
-	//* collections that haven't been migrated yet have no schema, so they're skipped rather than failing the page
 	const tables = await Promise.all(
 		context.config.collections.map(async (collection) => {
 			const table = await getDocumentTableSchema(context, collection.key);

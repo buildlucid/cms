@@ -179,7 +179,6 @@ describe("uploading media", () => {
 		};
 		const key = await uploadFile(admin, disguised);
 
-		//* storage that reads the bytes records the image they are, and storage that keeps the claimed type is refused
 		const created = await createMedia(admin, key, {
 			title: "Disguised",
 			fileName: disguised.name,
@@ -225,7 +224,6 @@ describe("files a failed upload leaves behind", () => {
 		const file = files.text("Unsaved\n");
 		const key = await uploadFile(admin, file);
 
-		//* an unknown locale is only refused once the file has been checked and counted
 		const created = await createMedia(admin, key, {
 			title: "Unsaved",
 			fileName: file.name,
@@ -243,7 +241,6 @@ describe("files over 2 GiB", () => {
 	test("keep their size, and count towards storage", async ({ lucid }) => {
 		const admin = await lucid.admin();
 		const id = await uploadMedia(admin, { title: "Large", file: files.png() });
-		//* the bytes stay small, as a provider that encodes large videos reports their size itself
 		const size = 3 * 1024 ** 3;
 		await lucid.query((kysely) =>
 			kysely

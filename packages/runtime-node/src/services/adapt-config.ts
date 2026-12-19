@@ -36,8 +36,6 @@ const adaptConfig: RuntimeAdaptConfig = (
 				};
 			}
 
-			// A host serves its own public files, and during development Vite serves them from source, so only builds
-			// served by Lucid read them from the build output.
 			if (meta?.host || meta?.admin === "development") {
 				definition.configure?.(draft);
 				return;
@@ -47,7 +45,6 @@ const adaptConfig: RuntimeAdaptConfig = (
 				key: "runtime-node:compression",
 				phase: "beforeMiddleware",
 				register: (app) => {
-					// Compress JSON and HTML on demand. Media keeps strong ETags.
 					app.use(compress({ contentTypeFilter: COMPRESSED_CONTENT_TYPE }));
 				},
 			});
@@ -77,7 +74,6 @@ const adaptConfig: RuntimeAdaptConfig = (
 
 					app.use("/*", servePublicAssets);
 
-					// `content` role deployments don't build the admin.
 					if (config.role === "content") return;
 
 					app.get("/admin/*", (c, next) => {

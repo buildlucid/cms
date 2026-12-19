@@ -7,7 +7,6 @@ document.documentElement.dataset.ready = "true";
 
 forms.init({ extensions: [turnstile] });
 
-/** The settings `components/cookie-banner` wrote beside the banner. Null on pages without it, such as previews. */
 const readCookieSettings = (): CookieSettings | null => {
 	const json = document.getElementById("cookie-settings")?.textContent;
 	return json ? (JSON.parse(json) as CookieSettings) : null;
@@ -37,7 +36,6 @@ if (cookieSettings) {
 				`[cookies] ${decision.type}:`,
 				cookieController.getConsent(),
 			);
-			//* the plugin's records route keeps each decision with the policy the page showed
 			if (!recording || decision.type === "load") return;
 			fetch(recording.endpoint, {
 				method: "POST",

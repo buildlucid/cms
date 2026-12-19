@@ -6,7 +6,6 @@ const { N, r, p, dkLen, concurrency } = constants.scrypt;
 let running = 0;
 const waiting: Array<() => void> = [];
 
-/** Waits for a hashing slot. A released slot passes straight to the next in line. */
 const acquireSlot = async (): Promise<void> => {
 	if (running < concurrency) {
 		running++;
@@ -32,7 +31,8 @@ const hashSecret = async (value: string, salt: string): Promise<string> => {
 	await acquireSlot();
 	try {
 		return await new Promise((resolve, reject) => {
-			//* scrypt needs 128 * N * r bytes, which is above Node's 32 MiB default limit
+			// oxlint-disable-next-line lucid/comments -- scrypt memory needs exceed Node's default 32 MiB limit
+			// scrypt needs 128 * N * r bytes, which is above Node's 32 MiB default limit
 			scrypt(
 				value,
 				salt,

@@ -1,6 +1,5 @@
 import isPlainObject from "../../utils/helpers/is-plain-object.js";
 
-/** Keywords whose values are maps of named subschemas. */
 const schemaMapKeywords = new Set([
 	"$defs",
 	"definitions",
@@ -9,7 +8,6 @@ const schemaMapKeywords = new Set([
 	"dependentSchemas",
 ]);
 
-/** Keywords whose values are data rather than schemas. */
 const dataKeywords = new Set(["const", "default", "enum", "examples"]);
 
 const isEmptySchema = (value: unknown) =>
@@ -36,7 +34,7 @@ export const toPortableJsonSchema = (
 		} else if (key === "additionalProperties" && isEmptySchema(value)) {
 			portable[key] = true;
 		} else if (key === "items" && isEmptySchema(value)) {
-			//* An absent `items` allows any item, and bare `true` is not accepted here.
+			continue;
 		} else if (schemaMapKeywords.has(key) && isPlainObject(value)) {
 			portable[key] = Object.fromEntries(
 				Object.entries(value).map(([name, child]) => [

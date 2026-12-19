@@ -21,7 +21,6 @@ const AltGuidance: SlotComponent<
 	// Memos
 	const isX = () => props.field.key === fields.xImageAlt;
 	const ownImageKey = () => (isX() ? fields.xImage : fields.socialImage);
-	//* the X image falls back to the social image when it has none of its own
 	const image = () =>
 		hasMedia(props.fields, ownImageKey())
 			? readImage(props.fields, ownImageKey())

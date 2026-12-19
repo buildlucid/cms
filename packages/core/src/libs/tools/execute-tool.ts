@@ -19,7 +19,6 @@ type ExecutionArgs<Execution> = {
 	execution: Execution;
 };
 
-/** Keeps parsing, execution and error handling common while authority stays target-specific. */
 const prepare = async <Execution, Result, Requirement>(
 	args: ExecutionArgs<Execution>,
 	tool:
@@ -57,7 +56,6 @@ const prepare = async <Execution, Result, Requirement>(
 	}
 };
 
-/** Runs validated input, with handler failures contained at the tool boundary. */
 const execute = async <Execution, Result, Requirement>(
 	args: ExecutionArgs<Execution>,
 	tool: Parameters<typeof prepare<Execution, Result, Requirement>>[1],
@@ -107,7 +105,6 @@ export const executeMcpTool = (
 	);
 };
 
-/** Agent tools act with the run's authority, limited to permissions that exist in config. */
 const agentPermissionCheck = (args: ExecutionArgs<AgentToolExecution>) => {
 	const permissions = new Set(getValidPermissions(args.context.config));
 	const authority = args.execution.authority;

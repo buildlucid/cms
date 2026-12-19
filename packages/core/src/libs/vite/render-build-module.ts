@@ -9,11 +9,8 @@ import type { LucidViteProject } from "./types.js";
 const importPath = (file: string) => JSON.stringify(normalizePath(file));
 
 /**
- * Renders `lucid:build` from the project's config and optional admin HTML, with a new build `id`
- * each time. Every build holds the project's migration and seed files for runtime tasks. During
- * development it adds the task route, runtime logs that honor `logLevel` and plugin module HMR
- * without server restarts, and for commands' task servers a `taskServer` mark, inline queues and no
- * agent runner.
+ * Renders the `lucid:build` module from the project's config and optional admin HTML, with a new
+ * build `id` each time.
  */
 const renderBuildModule = (props: {
 	project: LucidViteProject;
@@ -48,7 +45,6 @@ const renderBuildModule = (props: {
 			: []),
 	];
 
-	// Paths are relative to the project, so builds don't hold the machine's own. The bundler replaces the imports.
 	const modules = (files: ResourceFile[]) =>
 		`[${files
 			.map(

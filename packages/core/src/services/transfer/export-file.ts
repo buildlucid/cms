@@ -61,12 +61,10 @@ const exportFile: ServiceFn<
 		queue.push({ resource, ids: selectionRes.value, depth: 0 });
 	}
 
-	//* identities found or missing, by resource, so linked records are only looked up once
 	const identities = new Map<string, Map<string, string | null>>();
 	const exported = new Map<string, Set<string>>();
 	const resources: Record<string, TransferEntry[]> = {};
 
-	//* the queue grows as entries link to records that are added to the export
 	for (let index = 0; index < queue.length; index++) {
 		const item = queue[index];
 		const definition = item ? definitions.get(item.resource) : undefined;
@@ -78,7 +76,6 @@ const exportFile: ServiceFn<
 		if (ids.length === 0) continue;
 		for (const id of ids) seen.add(id);
 
-		//* bound so the closure below keeps the definition as `this`
 		const exportEntries = definition.export.bind(definition);
 		const entriesRes = await runHandler(() =>
 			exportEntries({

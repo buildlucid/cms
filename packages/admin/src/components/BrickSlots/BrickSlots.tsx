@@ -31,7 +31,6 @@ const BrickSlots: Component<{
 	// ----------------------------------
 	// State & Hooks
 	const brickStore = useBrickStore();
-	//* inside a brick body, its fields share the body's level; brick headers build their own
 	const fields =
 		useFieldScope()?.scope ??
 		createFieldScope(

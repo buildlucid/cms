@@ -8,7 +8,6 @@ import {
 } from "#shared/helpers/media";
 import { uniqueName } from "#shared/helpers/permissions";
 
-/** A file for the browser's file picker. */
 const asPickedFile = (file: {
 	name: string;
 	mimeType: string;
@@ -19,16 +18,11 @@ const asPickedFile = (file: {
 	buffer: Buffer.from(file.bytes),
 });
 
-/** The card in the media list for the media with this title. */
 const cardOf = (page: Page, title: string) =>
 	page
 		.getByRole("listitem")
 		.filter({ has: page.getByRole("heading", { name: title, exact: true }) });
 
-/**
- * Resolves once a card's preview has loaded, rather than showing a broken image. The preview is
- * named by its alt text, or its title without one.
- */
 const expectPreviewLoaded = async (page: Page, title: string) => {
 	const preview = cardOf(page, title).getByRole("img", { name: /./ });
 	await expect(preview).toBeVisible();
@@ -39,7 +33,6 @@ const expectPreviewLoaded = async (page: Page, title: string) => {
 		.toBeGreaterThan(0);
 };
 
-/** Opens the options menu on the media card with this title. */
 const openOptions = async (page: Page, title: string) => {
 	await cardOf(page, title)
 		.getByRole("button", { name: "Show options" })
@@ -230,7 +223,6 @@ test.describe("the media library", () => {
 		expect(media).toMatchObject({
 			poster: { fileName: poster.name, meta: { focalPoint: { x: 0.25 } } },
 		});
-		//* alt is a string, or a value per locale on setups with localization
 		expect(JSON.stringify(media)).toContain("A bright kite");
 	});
 
@@ -399,7 +391,6 @@ test.describe("the media library", () => {
 			height: 40,
 		});
 
-		//* Restoring a saved crop leaves edits to the file's origin alone.
 		await page.getByRole("button", { name: title, exact: true }).press("Enter");
 		await edit.getByRole("button", { name: "Origin, Human" }).press("Enter");
 		await page.getByRole("menuitem", { name: "AI modified" }).press("Enter");

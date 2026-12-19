@@ -16,7 +16,6 @@ import {
 
 const FILE_MIGRATION = "1790000000003-harness-file-notes";
 
-/** The tables external migrations have created so far. Adapters only list Lucid's own tables, so each one is queried. */
 const externalTables = (database: MigrationDatabase) =>
 	database.query(async (kysely) => {
 		const found: string[] = [];
@@ -45,7 +44,6 @@ describe(
 		}) => {
 			const database = await migrations.database();
 
-			//* each one references the article's table, which the same run has to create first
 			const migrated = await database.cli("external", "migrate", "--yes");
 			expect(migrated.code, migrated.output).toBe(0);
 			expect(
@@ -89,7 +87,6 @@ describe(
 			);
 			expect(status.code, status.output).toBe(1);
 			expect(status.output).toContain(FAILING_MIGRATION);
-			//* the table it created before failing is rolled back with it
 			expect(await externalTables(database)).toEqual([]);
 
 			const fixed = await database.cli("external/fixed", "migrate", "--yes");
@@ -111,7 +108,6 @@ describe(
 			const status = await database.cli("external", "migrate:status");
 			expect(status.output).toContain(FILE_MIGRATION);
 
-			//* more steps than any setup has plugin migrations, so the rollback reaches Lucid's own
 			const tooFar = await database.cli(
 				"external",
 				"migrate:rollback",
@@ -140,7 +136,6 @@ describe(
 			}
 			expect(await externalTables(database)).toHaveLength(3);
 
-			//* putting the plugin back must not run its migration a second time
 			const restored = await database.cli("external", "migrate");
 			expect(restored.code, restored.output).toBe(0);
 			expect(restored.output).toContain("No migrations are required");

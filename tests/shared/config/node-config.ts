@@ -11,10 +11,6 @@ import steps, {
 	type SchemaStepKey,
 } from "./migrations/steps.ts";
 
-/**
- * Applies `HARNESS_SCHEMA_STEP` and `HARNESS_SEEDS` for migration and seed tests. Leaves config
- * unchanged when neither is set.
- */
 const withSchemaStep = (env: HarnessEnv, config: LucidConfig): LucidConfig => {
 	const seeded: LucidConfig = env.HARNESS_SEEDS
 		? {

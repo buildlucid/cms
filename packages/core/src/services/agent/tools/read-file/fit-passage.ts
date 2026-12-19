@@ -29,7 +29,6 @@ const fitPassage = (props: {
 		offset--;
 	}
 
-	//* binary search, since JSON escaping makes the serialized length uneven
 	let start = offset;
 	let limit = Math.min(props.end, text.length, offset + props.maxChars);
 	while (start < limit) {

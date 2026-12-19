@@ -22,7 +22,6 @@ import {
 } from "../permission/collection-permissions.js";
 import { resolveFieldPermissions } from "../permission/field-permissions.js";
 
-/** The collection, and brick when there is one, that generated field permissions belong to. */
 type PermissionOwner = { collection: string; brick?: string };
 
 type ConditionExpression =
@@ -231,7 +230,6 @@ const formatBrick = (props: {
 	};
 };
 
-/** Formats a field list, leaving out fields the reader can't see. */
 const formatFields = (
 	fields: FieldConfig<FieldTypes>[],
 	documentTargetCollectionKeys: Set<string>,
@@ -254,7 +252,6 @@ const formatField = (
 	const nestedFields =
 		"fields" in field && Array.isArray(field.fields) ? field.fields : undefined;
 
-	//* agent guidance stays out of the admin; lucid_collections_describe reads it from the builders
 	const {
 		ai: _ai,
 		permissions: _permissions,
@@ -306,7 +303,6 @@ const formatField = (
 		);
 	}
 
-	//* a hidden field mustn't control what shows; server validation keeps the condition
 	const condition = formattedField.ui?.condition;
 	if (
 		formattedField.ui &&

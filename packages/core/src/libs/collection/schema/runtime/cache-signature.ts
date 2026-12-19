@@ -3,7 +3,6 @@ import type CollectionDefinition from "../../../collection/definitions/collectio
 
 const hashInstance = hasher({ sort: true, coerce: true });
 
-//* definitions are fixed once config resolves, and a reloaded config brings new instances
 const signatures = new WeakMap<CollectionDefinition, string>();
 
 const createCollectionSnapshot = (collection: CollectionDefinition) => {

@@ -52,7 +52,6 @@ const Migration00000006: MigrationFn = (adapter: DatabaseAdapter) => {
 				.addColumn("key", adapter.getDataType("text"), (col) =>
 					col.unique().notNull(),
 				)
-				// Portable identity that export files carry, so imports can reuse files across sites.
 				.addColumn("uid", adapter.getDataType("text"), (col) =>
 					col.unique().notNull(),
 				)
@@ -114,7 +113,6 @@ const Migration00000006: MigrationFn = (adapter: DatabaseAdapter) => {
 				.addColumn("is_light", adapter.getDataType("boolean"))
 				.addColumn("hdr", adapter.getDataType("text"))
 				.addColumn("custom_meta", adapter.getDataType("text"))
-				//* deleting a user deletes their personal media first, so this only stops it being orphaned
 				.addColumn("owner_user_id", adapter.getDataType("integer"), (col) =>
 					col.references("lucid_users.id").onDelete("restrict"),
 				)
@@ -162,7 +160,6 @@ const Migration00000006: MigrationFn = (adapter: DatabaseAdapter) => {
 				.addColumn("created_by", adapter.getDataType("integer"), (col) =>
 					col.references("lucid_users.id").onDelete("set null"),
 				)
-				// File storage time and uploader, used for processing timeouts and failure notices.
 				.addColumn("stored_at", adapter.getDataType("timestamp"), (col) =>
 					col.defaultTo(
 						adapter.formatDefaultValue(
@@ -174,7 +171,6 @@ const Migration00000006: MigrationFn = (adapter: DatabaseAdapter) => {
 				.addColumn("stored_by", adapter.getDataType("integer"), (col) =>
 					col.references("lucid_users.id").onDelete("set null"),
 				)
-				// Last processing status check.
 				.addColumn("status_checked_at", adapter.getDataType("timestamp"))
 				.addUniqueConstraint("uniq_lucid_media_parent_media_id_relation_type", [
 					"parent_media_id",
@@ -330,7 +326,6 @@ const Migration00000006: MigrationFn = (adapter: DatabaseAdapter) => {
 				.addColumn("adapter_key", adapter.getDataType("text"), (col) =>
 					col.notNull(),
 				)
-				// Upload visibility, inherited by the media.
 				.addColumn("public", adapter.getDataType("boolean"), (col) =>
 					col.notNull(),
 				)

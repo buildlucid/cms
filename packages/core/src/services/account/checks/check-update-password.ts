@@ -16,7 +16,7 @@ const checkUpdatePassword: ServiceFn<
 		{
 			userId: number;
 			encryptedSecret: string;
-			password: string | null; // Stored password hash
+			password: string | null;
 			currentPassword?: string;
 			newPassword?: string;
 			passwordConfirmation?: string;

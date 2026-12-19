@@ -12,10 +12,8 @@ export type RemoteTaskService = {
 
 /**
  * Runs a task in a deployment through its private task entry, which `handleRemoteTask` serves.
- * Prints each line the task streams back as `cliLogger` would have here, on the same stream, and
- * resolves with its result, `undefined` for a task that returns nothing as when it runs locally, or
- * throws its error. When the deployment runs another Lucid version,
- * nothing runs and this throws, as that version's tasks may not take this version's input.
+ * Prints the task's output here, then resolves with its result or throws its error. When the
+ * deployment runs another Lucid version, nothing runs and this throws.
  */
 const runRemoteTask = async (
 	service: RemoteTaskService,
@@ -23,7 +21,8 @@ const runRemoteTask = async (
 	input: unknown,
 ): Promise<unknown> => {
 	const response = await service.fetch(
-		//* service bindings ignore the origin, so any placeholder works
+		// oxlint-disable-next-line lucid/comments -- service bindings ignore the request origin
+		// service bindings ignore the origin, so any placeholder works
 		new Request(new URL(`${constants.tasks.path}${name}`, "https://lucid"), {
 			method: "POST",
 			headers: {

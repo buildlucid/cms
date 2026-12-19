@@ -193,7 +193,6 @@ describe("image variants with format queries", () => {
 
 		expect(chosen.headers.get("content-type")).toBe("image/avif");
 		expect(chosen.headers.get("vary")).toMatch(/Accept/);
-		//* the preset's own format, when the browser names none
 		expect(unchosen.headers.get("content-type")).toBe(
 			`image/${IMAGE_PRESET.format}`,
 		);
@@ -240,7 +239,6 @@ describe("when storage fills up", () => {
 		const admin = await lucid.admin();
 		const size = MEDIA_LIMITS.uploadBytes - 1024;
 		const stored: number[] = [];
-		//* fill what is left, whatever earlier tests in the file stored
 		while (
 			(await readStorageCounter(lucid)) + size <=
 			MEDIA_LIMITS.storageBytes

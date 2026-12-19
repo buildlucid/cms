@@ -28,7 +28,6 @@ const listTemplatePages = async (props: {
 	defaultLocale: string | null;
 }): Promise<SitemapEntryInput[]> => {
 	const { site } = props;
-	// A page left out in one of the site's locales is taken on that locale's domain only.
 	const taken = new Set(
 		[
 			...props.entries,
@@ -37,7 +36,6 @@ const listTemplatePages = async (props: {
 			),
 		].map((entry) => pageKey(entry, props.siteUrl)),
 	);
-	// An entry without a locale on the default locale's domain is a path every locale shares.
 	const shared = props.entries.filter(
 		(entry) =>
 			!entry.locale &&
@@ -59,9 +57,7 @@ const listTemplatePages = async (props: {
 
 	const listed = new Map<SitePage, Array<{ path: string; locale: string }>>();
 	for (const domain of site.config.domains) {
-		// Each of a domain's locales has its site URL there, so any of them gives its pages' URLs.
 		const siteUrl = props.siteUrl(domain.locales[0]);
-		// Without exports to run there is no empty path to give a locale.
 		const evaluated =
 			dynamic.length === 0
 				? []

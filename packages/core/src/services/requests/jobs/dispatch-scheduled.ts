@@ -7,7 +7,6 @@ import type { ServiceContext } from "../../../utils/services/types.js";
 import getQueueWindow from "../helpers/get-queue-window.js";
 import scheduleRequest from "../helpers/schedule-request.js";
 
-/** When an approved request next comes close enough to queue, or `null` when none waits. */
 const nextQueueAt = async (context: ServiceContext) => {
 	const Requests = new RequestsRepository(context.db);
 
@@ -37,7 +36,6 @@ export const dispatchScheduledRequestsJob = defineJob({
 			cron: "*/15 * * * *",
 			timezone: "UTC",
 			input: null,
-			//* only stores a job when an approved request has come into the window
 			when: async ({ context }) => {
 				const queueAt = await nextQueueAt(context);
 				return queueAt !== null && queueAt.getTime() <= Date.now();

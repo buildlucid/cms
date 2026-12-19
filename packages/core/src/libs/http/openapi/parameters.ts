@@ -73,14 +73,14 @@ const parameters = (props: {
 			routeParameters.push({
 				name,
 				in: location,
-				//* path parameters are always required. Routes that share a controller drop the ones their path lacks
 				required:
 					location === "path" ||
 					(Array.isArray(json.required) && json.required.includes(name)),
 				description,
 				example,
-				//* Parameters can't carry the definitions a `$ref` needs, so those accept any value.
-				//* openapi-types gives 3.1 parameters the 3.0 schema type
+				// oxlint-disable-next-line lucid/comments -- openapi-types gives 3.1 parameters the 3.0 schema type
+				// Parameters can't carry the definitions a `$ref` needs, so those accept any value.
+				// openapi-types gives 3.1 parameters the 3.0 schema type
 				schema: (findSchemaKeywords(schema, referenceKeywords).length > 0
 					? {}
 					: schema) as OpenAPIV3_1.ParameterObject["schema"],

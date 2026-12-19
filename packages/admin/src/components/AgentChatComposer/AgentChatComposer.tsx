@@ -61,7 +61,6 @@ const AgentChatComposer: Component<{
 	// State & Hooks
 	const session = useAgentSession();
 	const updateConversation = api.agent.useUpdateConversation();
-	//* the composer interaction set aside to send instructions instead
 	const [redirecting, setRedirecting] = createSignal<string>();
 	const [composer, setComposer] = createSignal<AgentComposerHandle>();
 
@@ -69,11 +68,9 @@ const AgentChatComposer: Component<{
 	// Memos
 	const conversation = createMemo(() => props.chat.data());
 	const subagent = createMemo(() => props.chat.parentId() !== undefined);
-	//* a sub-agent works for the chat that started it, so people can only redirect it while it runs
 	const subagentFinished = createMemo(
 		() => subagent() && props.chat.activeRunId() === undefined,
 	);
-	//* shares the model picker's query; chat waits for it as it needs the same Lucid connection
 	const models = api.agent.useGetModels({
 		agentKey: () => conversation()?.agentKey,
 		routineId: () => conversation()?.routineId ?? undefined,
@@ -88,7 +85,6 @@ const AgentChatComposer: Component<{
 		const pending = composerWidget();
 		return pending?.id !== redirecting() ? pending : undefined;
 	});
-	//* a run waiting on its sub-agents takes a message straight away, so the box reads like an idle chat's
 	const busy = createMemo(
 		() => props.chat.working() && !props.chat.waitingOnSubagents(),
 	);
@@ -108,7 +104,6 @@ const AgentChatComposer: Component<{
 		mode: "send" | "steer",
 		references: AgentReferenceItem[],
 	) => {
-		//* a run reads the chat's settings when it starts, so wait for a change to save
 		if (
 			getAgentUnavailableReason() ||
 			!models.isSuccess ||
@@ -125,7 +120,6 @@ const AgentChatComposer: Component<{
 			references,
 		);
 	};
-	/** Editing takes a queued message back into the chat box. */
 	const edit = async (input: AgentInput) => {
 		if (await props.chat.updateInput({ kind: "cancel", id: input.id })) {
 			composer()?.insert(input.text, input.references);
@@ -150,7 +144,6 @@ const AgentChatComposer: Component<{
 		},
 		{ defer: true },
 	);
-	//* a first message the agent did not accept comes back to its chat box
 	createEffect(
 		() => [session.returned(), composer(), props.conversationId] as const,
 		([message, handle, conversationId]) => {
@@ -159,7 +152,6 @@ const AgentChatComposer: Component<{
 			handle.insert(message.text, message.references);
 		},
 	);
-	//* resources added from a page, eg. selected media, wait for the box while an interaction replaces it
 	createEffect(
 		() => [session.attached(), composer()] as const,
 		([references, handle]) => {
@@ -328,7 +320,6 @@ const AgentChatComposer: Component<{
 						}
 					/>
 				</Show>
-				{/* kept while instructions are sent instead, so the form keeps its values */}
 				<Show when={composerWidget()}>
 					{(pending) => (
 						<div

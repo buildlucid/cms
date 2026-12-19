@@ -116,7 +116,6 @@ describe("ref requests", () => {
 		store.requestRefs({ collectionKey: "page", resource: "users", value: [7] });
 		await flush();
 		store.get.setRefs({});
-		//* an empty list would still land if the late response weren't dropped
 		respond({ data: { users: [] } });
 		await flush();
 		expect(store.get.refs.users).toBeUndefined();

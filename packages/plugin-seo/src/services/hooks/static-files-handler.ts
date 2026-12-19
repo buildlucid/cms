@@ -34,14 +34,12 @@ const staticFilesHandler =
 	async ({ meta, data, context }) => {
 		let hasSitemap = false;
 		if (options.sitemap !== false) {
-			//* built once for every file, rather than once a file through the toolkit
 			const sitemapRes = await getSitemap(context, {
 				options,
 				input: { version: meta.environment },
 			});
 			if (sitemapRes.error) throw new LucidError(sitemapRes.error);
 
-			//* a sitemap index must list a file, so a site without pages gets none
 			hasSitemap = sitemapRes.data.length > 0;
 			if (hasSitemap) {
 				data.files.push(
@@ -60,7 +58,6 @@ const staticFilesHandler =
 		}
 
 		if (options.robots !== false) {
-			//* no `Sitemap:` line for a sitemap that wasn't written
 			const robotsRes = await getRobots(context, {
 				options: hasSitemap ? options : { ...options, sitemap: false },
 				input: {},

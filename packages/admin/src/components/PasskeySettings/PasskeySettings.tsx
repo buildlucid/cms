@@ -95,7 +95,6 @@ const PasskeySettings: Component<PasskeySettingsProps> = (props) => {
 					</Button>
 				}
 			>
-				{/* only passed with passkeys to list, so an empty row has no gap under its heading */}
 				{props.passkeys.length > 0 ? (
 					<div class="flex flex-col gap-3">
 						<For each={props.passkeys}>
@@ -152,7 +151,6 @@ const PasskeySettings: Component<PasskeySettingsProps> = (props) => {
 				) : undefined}
 			</InfoRow.Item>
 
-			{/* Modals */}
 			<RenamePasskeyModal
 				passkey={renaming()}
 				state={{ open: renameOpen(), setOpen: setRenameOpen }}

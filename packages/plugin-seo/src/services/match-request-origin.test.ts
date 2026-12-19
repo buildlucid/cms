@@ -18,7 +18,6 @@ test("picks the configured origin the request's host is on, whatever scheme a pr
 	expect(matchRequestOrigin(siteUrls, "https://example.fr/sitemap.xml")).toBe(
 		"https://example.fr",
 	);
-	//* a proxy that ends TLS hands Lucid an http URL, sometimes with the original port on the host
 	expect(matchRequestOrigin(siteUrls, "http://example.fr/robots.txt")).toBe(
 		"https://example.fr",
 	);

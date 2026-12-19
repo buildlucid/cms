@@ -18,14 +18,10 @@ import {
 } from "@/preview/protocol";
 
 const CAPTURE_TIMEOUT_MS = 150;
-//* markup can be large, so the page gets longer to send it
 const MARKUP_TIMEOUT_MS = 2000;
-//* how long a markup request waits for a loading page to announce its runtime
 const MARKUP_LOAD_WAIT_MS = 10000;
 const RESTORE_TIMEOUT_MS = 5000;
-//* how long a loaded page has to announce its runtime before it's treated as having none
 const READY_GRACE_MS = 1500;
-//* revisions remembered for matching pages that loaded during a run of edits
 const SHOWN_HISTORY = 20;
 
 type PendingCapture = {
@@ -41,7 +37,6 @@ type PendingMarkup = {
 
 const reportedStatic = new Set<string>();
 
-/** Tells whoever builds the site, once per page, why a page without Lucid's preview script reloads on every change. */
 const reportStatic = (pageKey: string | null) => {
 	if (pageKey === null || reportedStatic.has(pageKey)) return;
 	reportedStatic.add(pageKey);
@@ -50,10 +45,6 @@ const reportStatic = (pageKey: string | null) => {
 	);
 };
 
-/**
- * What the bridge knows about the page in the frame: still loading, running
- * the preview runtime (which may re-render itself on updates), or without one.
- */
 type FramePage =
 	| { state: "loading" }
 	| { state: "ready"; updates: boolean }
@@ -91,26 +82,20 @@ export const createPreviewBridge = (options?: {
 	let frame: HTMLIFrameElement | null = null;
 	let page: FramePage = { state: "loading" };
 	let editing: PreviewEditing | null = null;
-	//* a brick or item dragged in the builder's fields, shown on every page the frame loads until it's dropped
 	let dragged: PreviewDragged | null = null;
-	//* the field being typed into on the page, which updates wait for so a re-render can't move its caret
 	let typing: PreviewTarget | null = null;
-	//* what the builder asked the page to point out while it loaded
 	let highlighted: PreviewTarget | null = null;
 	let pendingRevision: number | null = null;
-	//* the newest revision shown, and when recent ones were, to tell which one a loading page shows
 	let latestRevision = 0;
 	let shownAt: Array<{ revision: number; at: number }> = [];
 	let readyGrace: number | undefined;
 	let requestSequence = 0;
 	let pendingCapture: PendingCapture | null = null;
 	const pendingMarkup = new Map<string, PendingMarkup>();
-	//* markup requests made while the page loads, sent once it's ready or found to have no runtime
 	let awaitingPage: Array<() => void> = [];
 	let pendingRestore: PreviewScrollState | null = null;
 	let restoreTimeout: number | undefined;
 
-	/** Resolves the current preview iframe origin. */
 	const getFrameOrigin = (): string | null => {
 		if (!frame?.isConnected) return null;
 		try {
@@ -120,7 +105,6 @@ export const createPreviewBridge = (options?: {
 		}
 	};
 
-	/** Completes and clears the pending scroll capture. */
 	const clearCapture = (state: PreviewScrollState | null = null) => {
 		if (!pendingCapture) return;
 		window.clearTimeout(pendingCapture.timeout);
@@ -128,7 +112,6 @@ export const createPreviewBridge = (options?: {
 		pendingCapture = null;
 	};
 
-	/** Clears the pending scroll restoration timeout. */
 	const clearRestoreTimeout = () => {
 		if (restoreTimeout !== undefined) {
 			window.clearTimeout(restoreTimeout);
@@ -139,7 +122,6 @@ export const createPreviewBridge = (options?: {
 		window.clearTimeout(readyGrace);
 		readyGrace = undefined;
 	};
-	/** Creates the page key expected by the destination preview runtime. */
 	const getPageKey = (url: string): string | null => {
 		try {
 			return withoutPreviewParams(new URL(url)).toString();
@@ -147,7 +129,6 @@ export const createPreviewBridge = (options?: {
 			return null;
 		}
 	};
-	/** The URL of a page the frame navigated to, with the frame's preview parameters. */
 	const getPreviewUrl = (pageKey: string, frameUrl: string): string => {
 		try {
 			const url = new URL(pageKey);
@@ -163,7 +144,6 @@ export const createPreviewBridge = (options?: {
 		}
 	};
 
-	/** The frame's current URL when it shares the admin's origin. Other pages only report where they are through their runtime. */
 	const getSameOriginLocation = (): string | null => {
 		try {
 			const href = frame?.contentWindow?.location.href;
@@ -173,7 +153,6 @@ export const createPreviewBridge = (options?: {
 		}
 	};
 
-	/** Queues a scroll position for the next preview load. */
 	const queueScrollRestore = (
 		state: PreviewScrollState | null,
 		targetUrl?: string,
@@ -189,9 +168,7 @@ export const createPreviewBridge = (options?: {
 		}
 	};
 
-	/** Requests the current scroll position from the preview iframe. */
 	const captureScroll = (): Promise<PreviewScrollState | null> => {
-		//* Reuse the pending position during overlapping refreshes to avoid capturing a partially loaded page.
 		if (pendingRestore) return Promise.resolve(pendingRestore);
 
 		const frameOrigin = getFrameOrigin();
@@ -217,7 +194,6 @@ export const createPreviewBridge = (options?: {
 		});
 	};
 
-	/** Answers a markup request, with null when the page didn't send any in time. */
 	const settleMarkup = (requestId: string, html: string | null) => {
 		const pending = pendingMarkup.get(requestId);
 		if (!pending) return;
@@ -226,17 +202,12 @@ export const createPreviewBridge = (options?: {
 		pending.resolve(html);
 	};
 
-	/** Runs the markup requests waiting for the page to finish loading. */
 	const flushAwaitingPage = () => {
 		const waiting = awaitingPage;
 		awaitingPage = [];
 		for (const run of waiting) run();
 	};
 
-	/**
-	 * Asks the page for its current markup, waiting for a loading page to be ready first. Null when
-	 * it has no runtime or doesn't answer in time.
-	 */
 	const captureMarkup = (): Promise<string | null> => {
 		if (page.state === "loading" && frame) {
 			return new Promise((resolve) => {
@@ -269,7 +240,6 @@ export const createPreviewBridge = (options?: {
 		});
 	};
 
-	/** Ends typing on the page, keeping what was typed or not, eg. once the page goes. */
 	const endTyping = (canceled: boolean) => {
 		const target = typing;
 		if (!target) return;
@@ -277,7 +247,6 @@ export const createPreviewBridge = (options?: {
 		options?.onInlineEnd?.(target, canceled);
 	};
 
-	/** Marks the frame as loading a page, so updates wait for it. */
 	const expectLoad = () => {
 		endTyping(false);
 		clearReadyGrace();
@@ -285,7 +254,6 @@ export const createPreviewBridge = (options?: {
 		options?.onHover?.(null);
 	};
 
-	/** Reloads the page the frame shows, keeping its scroll position when its runtime reports one. */
 	const reload = async () => {
 		if (!frame) return;
 		const hadRuntime = page.state === "ready";
@@ -293,17 +261,18 @@ export const createPreviewBridge = (options?: {
 		const scrollState = hadRuntime ? await captureScroll() : null;
 		if (!frame) return;
 
-		//* the frame's src stays the first page, even after its page navigates
+		// oxlint-disable-next-line lucid/comments -- frame src stays the first page after navigation
+		// the frame's src stays the first page, even after its page navigates
 		const url = scrollState
 			? getPreviewUrl(scrollState.pageKey, frame.src)
 			: (getSameOriginLocation() ?? frame.src);
 		queueScrollRestore(scrollState, url);
 		options?.onReload?.();
-		//* assigning the same URL navigates the frame again
+		// oxlint-disable-next-line lucid/comments -- assigning the same src URL navigates the frame again
+		// assigning the same URL navigates the frame again
 		frame.src = url;
 	};
 
-	/** Notes a revision as written and shown, keeping the last few to match loading pages against. */
 	const noteShown = (revision: number) => {
 		latestRevision = revision;
 		shownAt = [
@@ -311,11 +280,9 @@ export const createPreviewBridge = (options?: {
 			{ revision, at: Date.now() },
 		];
 	};
-	/** The newest revision written before a page started loading, which it shows, or null when there's none known. */
 	const revisionLoadedAt = (loadedAt: number) =>
 		shownAt.findLast((entry) => entry.at <= loadedAt)?.revision ?? null;
 
-	/** Shows a revision: pages that re-render themselves get an update, others reload, and loading pages are waited for. */
 	const show = (revision: number) => {
 		noteShown(revision);
 		if (page.state === "loading" || typing) {
@@ -329,7 +296,6 @@ export const createPreviewBridge = (options?: {
 		void reload();
 	};
 
-	/** Sends a message to a page whose runtime has announced itself, dropping it otherwise. */
 	const postToRuntime = (
 		message: PreviewMessagePayload<PreviewBuilderMessages>,
 	) => {
@@ -339,7 +305,6 @@ export const createPreviewBridge = (options?: {
 		frameWindow.postMessage(createPreviewMessage(message), frameOrigin);
 	};
 
-	/** Shows the revision that arrived while the page loaded. */
 	const showPending = () => {
 		if (pendingRevision === null) return;
 		const revision = pendingRevision;
@@ -347,7 +312,6 @@ export const createPreviewBridge = (options?: {
 		show(revision);
 	};
 
-	/** Gives a loaded page a moment to announce its runtime before treating it as having none. */
 	const onFrameLoad = () => {
 		if (page.state !== "loading") return;
 		clearReadyGrace();
@@ -364,7 +328,6 @@ export const createPreviewBridge = (options?: {
 	const messageHandlers: PreviewMessageHandlers<PreviewPageMessages> = {
 		ready: (message) => {
 			clearReadyGrace();
-			//* a page that just loaded, by navigating or from the back/forward cache, shows what was written before it started loading. Later readies only say whether it re-renders itself.
 			const loaded = page.state !== "ready";
 			page = { state: "ready", updates: message.updates };
 			postToRuntime({ type: "connect" });
@@ -372,14 +335,12 @@ export const createPreviewBridge = (options?: {
 				postToRuntime({ type: "restoreScroll", state: pendingRestore });
 				queueScrollRestore(null);
 			}
-			//* each page starts without edit mode
 			if (editing) postToRuntime({ type: "editMode", editing });
 			if (dragged) postToRuntime({ type: "dragged", ...dragged });
 			if (highlighted) {
 				postToRuntime({ type: "highlight", target: highlighted });
 			}
 			highlighted = null;
-			//* pages that loaded before the latest revision are brought up to date
 			if (
 				loaded &&
 				pendingRevision === null &&
@@ -413,7 +374,6 @@ export const createPreviewBridge = (options?: {
 			if (editing) options?.onHover?.(message.hover);
 		},
 		navigationLocked: (message) => {
-			//* only links within the previewed site can go to one of its documents
 			const href =
 				message.href && new URL(message.href).origin === getFrameOrigin()
 					? message.href
@@ -437,7 +397,6 @@ export const createPreviewBridge = (options?: {
 		},
 	};
 
-	/** Handles validated messages from the active preview iframe. */
 	const onMessage = (event: MessageEvent<unknown>) => {
 		const frameOrigin = getFrameOrigin();
 		if (
@@ -501,7 +460,6 @@ export const createPreviewBridge = (options?: {
 		) => {
 			if (page.state !== "ready" || typing) return false;
 			typing = target;
-			//* keys go to the page, eg. when typing was started from the builder's controls
 			frame?.focus({ preventScroll: true });
 			postToRuntime({
 				type: "inlineStart",
@@ -538,7 +496,6 @@ export const createPreviewBridge = (options?: {
 			queueScrollRestore(null);
 			pendingRevision = null;
 			frame = null;
-			//* with no frame, waiting requests answer null at once
 			flushAwaitingPage();
 		},
 	};

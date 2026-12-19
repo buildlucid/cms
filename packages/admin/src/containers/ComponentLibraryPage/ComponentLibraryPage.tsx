@@ -102,10 +102,6 @@ import useQueryState, {
 } from "@/hooks/useQueryState/useQueryState";
 import { useTableSelection } from "@/hooks/useTableSelection/useTableSelection";
 
-/**
- * Keys of a record over each exported union, so adding or removing a value
- * breaks this page until it is shown here.
- */
 const valuesOf = <T extends string>(record: Record<T, true>) =>
 	Object.keys(record) as T[];
 
@@ -346,7 +342,6 @@ const multipleOptions: SelectMultipleOption[] = [
 	{ value: "admin", label: "Admin" },
 ];
 
-/** A stacked row of examples with the value each one is showing. */
 const Row: Component<{ label: string; children: JSX.Element }> = (props) => {
 	// ----------------------------------------
 	// Render
@@ -392,7 +387,6 @@ const ComponentLibraryPage: Component = () => {
 		content: [{ type: "paragraph" }],
 	});
 	const [modalOpen, setModalOpen] = createSignal(false);
-	//* the size stays put while the modal animates out, so it cannot resize mid close
 	const [modalSize, setModalSize] = createSignal<ModalSize>("md");
 	const [confirmOpen, setConfirmOpen] = createSignal(false);
 	const [drawerOpen, setDrawerOpen] = createSignal(false);
@@ -400,7 +394,6 @@ const ComponentLibraryPage: Component = () => {
 	const [drawerBottom, setDrawerBottom] = createSignal(false);
 	const [tabKey, setTabKey] = createSignal("details");
 	const [filtersOpen, setFiltersOpen] = createSignal(false);
-	//* memory mode keeps the demos from writing to this page's own URL
 	const queryState = useQueryState({
 		mode: "memory",
 		schema: {

@@ -14,7 +14,6 @@ import {
 
 const READ_STORIES = `documents:${STORY_KEY}:read`;
 
-/** The authorize address a client would send someone to, with its PKCE verifier. */
 const authorizeUrl = async (lucid: Lucid, client: OAuthClient) => {
 	const pkce = createPkce();
 	const query = new URLSearchParams({
@@ -30,7 +29,6 @@ const authorizeUrl = async (lucid: Lucid, client: OAuthClient) => {
 	return { url: `${OAUTH_PATHS.authorize}?${query}`, verifier: pkce.verifier };
 };
 
-/** Answers the client's callback in place of the client, and resolves with the address it got. */
 const catchCallback = async (page: Page, client: OAuthClient) => {
 	let resolve: (url: string) => void = () => {};
 	const reached = new Promise<string>((done) => {
@@ -45,7 +43,6 @@ const catchCallback = async (page: Page, client: OAuthClient) => {
 
 test.describe("authorizing an application", () => {
 	requires("harness:outbox", `collection:${STORY_KEY}`);
-	//* each test invites a person, which takes a while when every lane runs at once
 	test.slow();
 
 	test("a person allows it as themselves, and it gets only what they hold", async ({
@@ -64,7 +61,6 @@ test.describe("authorizing an application", () => {
 		await expect(
 			page.getByRole("heading", { name: "Browser Reader wants to connect" }),
 		).toBeVisible();
-		//* the person can't connect for the whole site, so that choice isn't offered
 		await expect(page.getByText("Connect as system")).toHaveCount(0);
 		await expect(
 			page.getByText("This requested scope is excluded from this connection."),

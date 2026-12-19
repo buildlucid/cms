@@ -26,14 +26,6 @@ import type { TransferDefinition, TransferDefinitionInput } from "./types.js";
  * export default defineConfig({
  *   config: () => ({ transfers: [bookingsTransfer] }),
  * });
- *
- * // or from a plugin
- * definePlugin({
- *   key: "@acme/lucid-bookings",
- *   configure: (draft) => {
- *     draft.transfers.push(bookingsTransfer);
- *   },
- * });
  * ```
  */
 const defineTransfer = <

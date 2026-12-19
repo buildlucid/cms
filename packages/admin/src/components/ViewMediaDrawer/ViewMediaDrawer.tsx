@@ -190,7 +190,6 @@ const ViewMediaDrawer: Component<ViewMediaPanelProps> = (props) => {
 						<Drawer.LocaleSelect invalid={hasTranslationErrors()} />
 					</Drawer.Header>
 					<Drawer.Body stack>
-						{/* Preview */}
 						<Show when={media.data?.data} keyed>
 							{(item) => (
 								<ReadonlyMediaPreview

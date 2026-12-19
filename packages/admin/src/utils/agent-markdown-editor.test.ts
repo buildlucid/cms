@@ -14,7 +14,6 @@ const createEditor = (
 	return editor;
 };
 
-/** Sends typing through the same input rules as the browser. */
 const typeText = (editor: Editor, text: string) => {
 	for (const character of text) {
 		const { from, to } = editor.state.selection;

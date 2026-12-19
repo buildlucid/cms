@@ -31,7 +31,6 @@ interface MediaGridOptions {
 const INTERACTIVE =
 	"button:not([data-drag-handle]), a, input, select, textarea, [contenteditable], [data-no-drag]";
 
-/** Keep the grid in place while a presentation-only copy tracks the pointer. */
 const createPreview = (element: HTMLElement) => {
 	const preview = element.cloneNode(true);
 	if (!(preview instanceof HTMLElement)) {
@@ -64,7 +63,6 @@ const createPreview = (element: HTMLElement) => {
 	return preview;
 };
 
-/** A stroke always adds or always removes. Crossing a card a second time has no effect. */
 const startSelection = (
 	grid: HTMLElement,
 	origin: DragPoint,
@@ -85,7 +83,6 @@ const startSelection = (
 	return {
 		move(point: DragPoint) {
 			if (files.size === 0) return;
-			//* Sample between events so a fast sweep can't skip the middle of a row.
 			const dx = point.x - previous.x;
 			const dy = point.y - previous.y;
 			const steps = Math.max(1, Math.ceil(Math.hypot(dx, dy) / 32));

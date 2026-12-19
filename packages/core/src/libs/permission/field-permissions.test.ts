@@ -68,7 +68,6 @@ describe("field permissions", () => {
 		const group = getPermissionRegistry(accessConfig(collection)).find(
 			(item) => item.key === "documents:pages",
 		);
-		//* the action subgroups come first, then field and brick subgroups
 		const subgroups = group?.subgroups
 			?.filter(
 				(subgroup) =>
@@ -141,7 +140,6 @@ describe("field permissions", () => {
 		});
 		expect(superAdmin.fields.get("reference")).toBe("locked");
 		expect(superAdmin.fields.get("note")).toBe("editable");
-		//* code acting as the system gives no actor
 		expect(getContentAccess(collection, undefined).restricted).toBe(false);
 		expect(
 			getPermissionRegistry(accessConfig(collection))

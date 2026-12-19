@@ -83,7 +83,6 @@ const buildMediaSelectorFilterSchema = (
 	const keys = conditions.map((condition) => condition.key);
 	const requiresGroupedDefaults =
 		types.length > 1 || new Set(keys).size !== keys.length;
-	/** Returns a direct filter default when grouped conditions are unnecessary. */
 	const conditionFor = (key: MediaSelectorFilterKey) =>
 		requiresGroupedDefaults
 			? undefined

@@ -6,7 +6,6 @@ import constants, {
 import createWorkerConfig from "./create-worker-config.js";
 import resolveWorkerArtifacts from "./resolve-worker-artifacts.js";
 
-/** A compatibility date that needs the request signal flag. */
 const earlierDate = "2026-06-30";
 
 test("exports a local Durable Object and binds a second Worker to the same database by name", () => {
@@ -118,7 +117,6 @@ test("binds KV through the deployed Worker's entrypoint for --remote when the na
 	expect(createWorkerConfig({ ...config, remote: true }).env?.CACHE).toEqual(
 		throughService,
 	);
-	//* a binding the Worker declares without an ID, as `cf deploy` keeps the ID of a namespace it creates to itself
 	const declared = (binding: { type: "kv"; id?: string }) =>
 		createWorkerConfig({
 			...config,
@@ -127,7 +125,6 @@ test("binds KV through the deployed Worker's entrypoint for --remote when the na
 		}).env?.CACHE;
 	expect(declared({ type: "kv" })).toEqual(throughService);
 
-	//* with an ID, the remote binding reaches the namespace directly
 	expect(declared({ type: "kv", id: "declared-id" })).toEqual({
 		type: "kv",
 		id: "declared-id",
@@ -166,7 +163,6 @@ test("declares the entry, secrets, bindings, exports and triggers Lucid needs", 
 		entrypoint: "virtual:lucid/cloudflare-worker",
 		env: {
 			COOKIE_SECRET: { type: "secret" },
-			// Lucid's own binding wins over a secret of the same name.
 			LUCID_KV: { type: "kv", id: "kv-id" },
 			ASSETS: { type: "assets" },
 			LUCID_AGENT_RUNS: {
@@ -296,7 +292,6 @@ test("connects the Worker's own declarations of Lucid's bindings for --remote, w
 		},
 		LUCID_EMAIL: { type: "send-email", dev: { remote: true } },
 	});
-	//* the deployed Worker runs jobs, so local alarms never tick against its resources
 	expect(config.exports).not.toHaveProperty("LucidScheduler");
 	expect(config.exports.LucidSchedulerService).toEqual({ type: "worker" });
 });
@@ -359,10 +354,8 @@ test("binds a deployed or --remote content role Worker to the scheduler of the p
 	});
 	expect(deployed.exports).not.toHaveProperty("LucidScheduler");
 
-	//* locally the primary Worker usually isn't running, so the work waits for the next tick
 	expect(createWorkerConfig(base).env).not.toHaveProperty("LUCID_SCHEDULER");
 
-	//* `--remote` wakes the deployed primary Worker's scheduler through its entry
 	const remote = createWorkerConfig({ ...base, remote: true });
 	expect(remote.env?.LUCID_SCHEDULER).toEqual({
 		type: "worker",

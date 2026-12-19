@@ -11,6 +11,12 @@ export default defineConfig({
 				},
 			},
 			"./packages/admin/vitest.config.ts",
+			{
+				test: {
+					name: "scripts",
+					include: ["scripts/**/*.test.ts"],
+				},
+			},
 		],
 	},
 });

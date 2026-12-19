@@ -45,7 +45,8 @@ const deleteSinglePermanently: ServiceFn<
 	const token = await checkEditToken(context, data);
 	if (token.error) return token;
 
-	//* checked once the document is claimed, so a restore can't land in between
+	// oxlint-disable-next-line lucid/comments -- checked after claiming so a restore can't land in between
+	// checked once the document is claimed, so a restore can't land in between
 	if (data.binnedBefore) {
 		const binned = await isBinnedBefore(context, {
 			id: data.id,

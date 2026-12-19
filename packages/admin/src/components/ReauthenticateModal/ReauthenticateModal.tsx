@@ -37,7 +37,6 @@ const ReauthenticateModal: Component = () => {
 	// ----------------------------------------
 	// State & Hooks
 	const location = useLocation();
-	//* empty until the user picks a tab, so the default follows the account once it loads
 	const [chosenMethod, setChosenMethod] = createSignal<Method>();
 	const [codeMethod, setCodeMethod] =
 		createSignal<TwoFactorProofMethod>("code");
@@ -204,7 +203,6 @@ const ReauthenticateModal: Component = () => {
 										value={code()}
 										onChange={(next) => {
 											setCode(next);
-											//* Flush the code update before validation.
 											flush();
 											if (codeMethod() === "code") submit();
 										}}

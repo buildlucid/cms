@@ -75,11 +75,9 @@ export const BuilderBricks: Component<BuilderBricksProps> = (props) => {
 			.filter((brick) => brick.type === "builder")
 			.sort((a, b) => a.order - b.order),
 	);
-	//* locale-limited proposals keep the stored bricks, so they can't add, move or remove any
 	const isDisabled = createMemo(() => {
 		return brickStore.get.locked || localization.editableLocales() !== null;
 	});
-	//* bricks the user can't change can be moved, but not added or removed
 	const addableBrickConfig = createMemo(() =>
 		props.brickConfig.filter(
 			(brick) => resolveFieldAccess(brick.permissions) === "editable",
@@ -220,7 +218,6 @@ const BuilderBrickRow: Component<BuilderBrickRowProps> = (props) => {
 			brickStore.idPrefix +
 			getPreviewStructureId({ brickIndex: brickIndex(), type: "brick" }),
 	);
-	//* locale-limited proposals keep the stored bricks, so they can't add, move or remove any
 	const isDisabled = createMemo(() => {
 		return brickStore.get.locked || localization.editableLocales() !== null;
 	});

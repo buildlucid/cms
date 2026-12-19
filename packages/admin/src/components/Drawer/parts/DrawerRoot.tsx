@@ -136,7 +136,6 @@ export const DrawerRoot: Component<DrawerRootProps> = (props) => {
 			bottom: parent.bottom + (side() === "bottom" ? 1 : 0),
 		};
 	});
-	//* the parent layer is the drawer or modal this opened from
 	const zIndex = createMemo(() =>
 		Math.max(props.zIndex ?? 40, (parentLayer?.() ?? 38) + 2),
 	);

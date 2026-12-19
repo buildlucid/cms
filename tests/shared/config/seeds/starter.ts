@@ -39,7 +39,6 @@ const story = {
 	uid: STARTER.storyUid,
 	collectionKey: STORY_KEY,
 	label: STARTER.storyTitle,
-	//* the source site's ID for the image, which the import links to the image it makes
 	refs: { media: { "1": STARTER.mediaUid } },
 	data: {
 		fields: { title: STARTER.storyTitle, media: [1] },

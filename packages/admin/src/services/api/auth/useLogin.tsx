@@ -49,7 +49,6 @@ const useLogin = (props?: UseLoginProps) => {
 					},
 		invalidates: [queryKeys.roles.list(), queryKeys.roles.detail()],
 		onSuccess: (res) => {
-			//* a two-factor step means there's no session until it's done
 			if (res.data.twoFactor) {
 				navigate(`/admin/two-factor${location.search}`);
 			} else {

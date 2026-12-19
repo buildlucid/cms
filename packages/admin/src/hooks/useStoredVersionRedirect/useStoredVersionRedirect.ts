@@ -4,7 +4,6 @@ import api from "@/services/api";
 import { formatRelationFilterValue } from "@/utils/document-filter-fields";
 import { getDocumentRoute, getRequestRoute } from "@/utils/route-helpers";
 
-/** Versions the editor loads by their ID rather than their type. */
 const storedVersionTypes = new Set(["revision", "snapshot", "proposal"]);
 
 /** Redirects stored versions without IDs to latest and proposals to their open request or latest, reporting redirection so the editor remains loading. */
@@ -36,7 +35,6 @@ export const useStoredVersionRedirect = (props: {
 
 	// ----------------------------------------
 	// Queries
-	//* proposals only exist while their request is open
 	const requests = api.requests.useGetMultiple({
 		queryParams: {
 			filters: {

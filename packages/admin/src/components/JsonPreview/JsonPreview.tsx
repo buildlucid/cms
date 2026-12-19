@@ -22,7 +22,6 @@ const JsonPreview: Component<JsonPreviewProps> = (props) => {
 
 	const { ref: editorRef, editorView, createExtension } = createCodeMirror();
 
-	//* the data these previews show arrives after mount, so it has to track it
 	createEditorControlledValue(editorView, code);
 	createEditorReadonly(editorView, () => true);
 

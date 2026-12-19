@@ -18,10 +18,6 @@ import type {
 const DISABLE_REMOVE_TABLES = true;
 const PROTECT_NON_REMOVABLE_COLUMNS = true;
 
-/**
- * Diffs configured schema indexes against DB-inferred indexes, only removing
- * Lucid-generated names so manual database indexes are left alone.
- */
 const createIndexOperations = (
 	currentIndexes: CollectionSchema["tables"][number]["indexes"],
 	existingIndexes: InferredTable["indexes"],
@@ -78,6 +74,7 @@ const createIndexOperations = (
 	return operations;
 };
 
+// oxlint-disable-next-line lucid/comments -- SQLite can't drop indexed columns, Postgres drops indexes silently
 /**
  * Rebuilds the generated indexes on columns that are dropped and added again.
  * Otherwise SQLite refuses to drop an indexed column, and Postgres drops the
@@ -140,7 +137,6 @@ const generateMigrationPlan = (props: {
 		tables: [],
 	};
 
-	//* if there is no existing schema, create a full migration plan
 	if (props.schemas.existing.length === 0) {
 		plan.tables = props.schemas.current.tables
 			.map((table) => {
@@ -176,7 +172,6 @@ const generateMigrationPlan = (props: {
 		};
 	}
 
-	//* create a partial migration plan
 	for (const table of props.schemas.current.tables) {
 		const targetTable = props.schemas.existing.find(
 			(t) => t.name === table.name,
@@ -251,8 +246,6 @@ const generateMigrationPlan = (props: {
 			);
 			if (columnStillExists) continue;
 
-			// DB inferred columns do not include schema metadata, so we infer
-			// custom-field columns from the generated prefix.
 			const canAutoRemove =
 				!PROTECT_NON_REMOVABLE_COLUMNS ||
 				!column.name.startsWith(constants.db.generatedColumnPrefix);
@@ -302,8 +295,6 @@ const generateMigrationPlan = (props: {
 					type: "remove",
 					tableName: table.name,
 					priority: tablePrioRes.data,
-					// tableType: table.type,
-					// key: table.key,
 					columnOperations: [],
 					indexOperations: [],
 				});

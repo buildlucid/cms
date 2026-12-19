@@ -9,7 +9,6 @@ import {
 } from "@/utils/preview-focus-dom";
 import safeDeepEqual from "@/utils/safe-deep-equal";
 
-//* lazy builder content can take a moment to render once its brick opens
 const revealWaitMs = 3_000;
 
 /** A field's keys and repeater items from its brick down, which an empty path leaves at the brick itself. */
@@ -72,7 +71,6 @@ export const getChangedFieldPaths = (
 			groups.every((group, index) => previousGroups[index]?.ref === group.ref);
 		if (!sameItems) return [path];
 
-		//* items that only opened or closed add no paths
 		return groups.flatMap((group, index) =>
 			getChangedFieldPaths(group.fields, previousGroups[index]?.fields ?? [], [
 				...path,
@@ -82,7 +80,6 @@ export const getChangedFieldPaths = (
 	});
 };
 
-/** Resolves the field or brick header and the structures to open, returning null when it cannot be shown. */
 const resolveBuilderTarget = (
 	context: BuilderTargetContext,
 	target: BuilderFieldTarget,
@@ -90,7 +87,6 @@ const resolveBuilderTarget = (
 	const brick = context.bricks[target.brickIndex];
 	if (!brick) return null;
 
-	//* a brick on its own shows its header, as it has no field of its own
 	if (target.path.length === 0) {
 		return brick.type === "collection-fields"
 			? null
@@ -106,7 +102,6 @@ const resolveBuilderTarget = (
 	return resolvePreviewFieldTarget({
 		target: {
 			collectionKey: context.collectionKey,
-			//* only the brick and path find the field
 			documentId: context.documentId ?? 0,
 			brick:
 				brick.type === "collection-fields"

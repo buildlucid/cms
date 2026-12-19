@@ -27,7 +27,6 @@ const routineRequestParts: ServiceFn<
 	StoredAgentMessagePart[]
 > = async (context, input) => {
 	const claimed = input.routine.events ?? [];
-	//* Register event subjects as attachments so chats and tools can reference them.
 	const snapshots = await registerReferences(context, {
 		conversationId: input.conversationId,
 		references: claimed.map((event) => event.reference),
@@ -59,7 +58,6 @@ const routineRequestParts: ServiceFn<
 	});
 	if (requests.error) return requests;
 
-	//* every change is sent, so the newest request with text holds the copy the agent has
 	const sent = requests.data
 		.flatMap((request) => request.parts)
 		.find((part) => part.type === "text");

@@ -81,7 +81,6 @@ export default class MediaRepository extends StaticRepository<"lucid_media"> {
 						this.dbAdapter.getDefault("boolean", "false"),
 					),
 			)
-			//* an owned image and its crop are in the bin with their parent
 			.leftJoin("lucid_media as parent", "parent.id", "source.parent_media_id")
 			.select([
 				"source.type as source_type",
@@ -261,7 +260,6 @@ export default class MediaRepository extends StaticRepository<"lucid_media"> {
 				"parent.id",
 				"requested.parent_media_id",
 			)
-			//* a poster's crop belongs to the video the poster belongs to
 			.leftJoin(
 				"lucid_media as grandparent",
 				"grandparent.id",
@@ -674,7 +672,6 @@ export default class MediaRepository extends StaticRepository<"lucid_media"> {
 			}
 		>,
 	) {
-		//* library media unless the ownership filter asks for more
 		const conditions = [
 			this.#accessCondition(props.access),
 			props.queryParams.filter?.ownership === undefined
@@ -682,7 +679,6 @@ export default class MediaRepository extends StaticRepository<"lucid_media"> {
 				: undefined,
 		].filter((condition) => condition !== undefined);
 
-		//* The response loads translations separately. Only title filters and sorts need the join.
 		const { filter, filterOr = [], sort = [] } = props.queryParams;
 		const filterByTitle =
 			filter?.title !== undefined ||
@@ -891,7 +887,6 @@ export default class MediaRepository extends StaticRepository<"lucid_media"> {
 			],
 		});
 	}
-	/** The media an access level can read; library media needs `media:read` and other users' personal media `media:read-all`. */
 	#accessCondition(access: MediaListAccess): RawBuilder<SqlBool> | undefined {
 		if (access.type === "all") return undefined;
 		if (access.type === "library") return ownershipConditions.library;

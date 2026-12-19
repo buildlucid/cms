@@ -1,4 +1,3 @@
-/** Grace period before sending `SIGKILL`. */
 const GRACE_MS = 3000;
 const POLL_MS = 50;
 
@@ -19,7 +18,6 @@ const endProcessGroup = async (group: number): Promise<void> => {
 	const deadline = Date.now() + GRACE_MS;
 	while (Date.now() < deadline) {
 		await new Promise((resolve) => setTimeout(resolve, POLL_MS));
-		//* signal 0 only checks whether any process in the group is left
 		if (!signal(0)) return;
 	}
 	signal("SIGKILL");

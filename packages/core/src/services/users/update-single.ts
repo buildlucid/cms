@@ -57,7 +57,6 @@ const updateSingle: ServiceFn<
 		};
 	}
 
-	//* A forced change requires password sign-in and an existing or newly assigned password.
 	if (
 		data.triggerPasswordReset === true &&
 		context.config.auth.password.enabled === false
@@ -111,7 +110,6 @@ const updateSingle: ServiceFn<
 		};
 	}
 
-	//* only roles being given or removed need the actor to hold their permissions
 	if (data.roleIds !== undefined) {
 		const nextRoleIds = data.roleIds;
 		const currentRoleIds = (userRes.data.roles ?? []).map((role) => role.id);
@@ -283,7 +281,8 @@ const updateSingle: ServiceFn<
 	if (updateRolesRes.error) return updateRolesRes;
 	if (updateUserRes.error) return updateUserRes;
 
-	//* a locked or deleted user's sessions end, so unlocking or restoring them doesn't bring the sessions back
+	// oxlint-disable-next-line lucid/comments -- unlocking or restoring must not bring sessions back
+	// a locked or deleted user's sessions end, so unlocking or restoring them doesn't bring the sessions back
 	if (data.isLocked === true || data.isDeleted === true) {
 		const sessionsRes = await revokeUserTokens(context, {
 			userId: data.userId,

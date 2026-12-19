@@ -61,13 +61,11 @@ const AgentImageSettings: Component<
 			(option) => !data()?.editMediaId || option.sourceImage,
 		),
 	);
-	//* Fall back to the first eligible model when the selected or default model is unavailable.
 	const model = createMemo(() => {
 		const options = modelOptions();
 		const id = settings()?.model ?? catalog()?.default;
 		return options.find((option) => option.id === id) ?? options[0];
 	});
-	//* Keep settings unchanged until the model catalog loads.
 	const fitted = createMemo(() => {
 		const current = settings();
 		const selected = model();

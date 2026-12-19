@@ -15,7 +15,6 @@ const abortUploadSession: ServiceFn<
 	undefined
 > = async (context, data) => {
 	const MediaUploadSessions = new MediaUploadSessionsRepository(context.db);
-	//* Keep the aborted session until cleanup succeeds so another request can retry it.
 	const sessionRes = await MediaUploadSessions.claim({
 		...data,
 		status: "aborted",
@@ -64,7 +63,6 @@ const abortUploadSession: ServiceFn<
 			abortParams = { protocol: "http", key: sessionRes.data.key };
 		}
 		const abortRes = await storage.abortUploadSession(context, abortParams);
-		//* Already joined multipart uploads have no remaining parts, but the object still needs deleting.
 		if (
 			abortRes.error &&
 			!(

@@ -31,7 +31,6 @@ const createViteConfig = (
 			: path.dirname(options.configPath),
 		configFile: false,
 		mode: options.mode,
-		// Vite's build reporter reads the level from the config rather than the logger.
 		logLevel: options.logLevel,
 		customLogger: createViteLogger(options.logLevel),
 		plugins: [

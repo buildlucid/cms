@@ -68,7 +68,6 @@ describe("findLinkedDocument", () => {
 		expect(await lookUp("https://example.com/contact")).toMatchObject({
 			locale: "en",
 		});
-		//* on neither website, the first locale with the path
 		expect(await lookUp("https://other.example/contact")).toMatchObject({
 			locale: "en",
 		});
@@ -102,7 +101,6 @@ describe("findLinkedDocument", () => {
 			document: contact,
 			locale: "en",
 		});
-		//* one candidate per locale, as the endpoint matches the path in any locale
 		expect(getMultipleReq).toHaveBeenCalledWith(
 			expect.objectContaining({
 				query: expect.objectContaining({ perPage: 2 }),

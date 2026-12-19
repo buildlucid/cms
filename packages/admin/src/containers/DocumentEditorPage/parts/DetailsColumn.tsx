@@ -28,10 +28,8 @@ const DetailsColumn: Component<{ children: JSX.Element }> = (props) => {
 
 	// ----------------------------------------
 	// Functions
-	//* the button pressed goes as the column changes, so focus moves to the one that replaces it
 	const setOpen = (open: boolean) => {
 		userPreferencesStore.setSectionOpen("pageBuilder.sidebar", open);
-		//* the button it focuses renders first
 		flush();
 		(open ? collapseButton : expandButton)?.focus();
 	};

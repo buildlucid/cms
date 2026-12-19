@@ -4,9 +4,7 @@ import { reorderOffsets } from "./reorder.js";
 import type { MarkedElement } from "./targets.js";
 
 const SHIFT_MS = 200;
-//* how long a dropped brick or item stays where it was shown landing, waiting for the page to re-render with the move
 const LANDED_MS = 4000;
-//* how faint a dragged brick or item is where it would land
 const DRAGGED_OPACITY = 0.4;
 
 type Offset = { x: number; y: number };
@@ -70,7 +68,6 @@ export const slotAt = (targetWindow: Window, current: Drag): Slot | null => {
 		: y < rect.y + rect.height / 2
 			? "before"
 			: "after";
-	//* dropping either side of itself leaves it where it is
 	if (
 		(place === "before" && nearest === from + 1) ||
 		(place === "after" && nearest === from - 1)
@@ -109,7 +106,6 @@ export const createShifts = (targetWindow: Window, onChange: () => void) => {
 	>();
 	let landedTimer: number | undefined;
 
-	/** Animates an element to an offset from where the page has it, starting from wherever it is now. */
 	const shiftTo = (element: Element, offset: Offset, opacity = 1) => {
 		const current = shifts.get(element);
 		if (
@@ -152,14 +148,12 @@ export const createShifts = (targetWindow: Window, onChange: () => void) => {
 		animation.cancel();
 		shifts.delete(element);
 	};
-	/** Lets go of moved elements at once, eg. once the page re-renders with them where they were shown. */
 	const settle = () => {
 		targetWindow.clearTimeout(landedTimer);
 		for (const { animation } of shifts.values()) animation.cancel();
 		shifts.clear();
 		onChange();
 	};
-	/** Moves elements back to where the page has them, then lets go of them. */
 	const restore = () => {
 		targetWindow.clearTimeout(landedTimer);
 		for (const element of [...shifts.keys()]) {
@@ -186,7 +180,6 @@ export const createShifts = (targetWindow: Window, onChange: () => void) => {
 			const anchor = current.list.findIndex(
 				(entry) => entry.marked.element === current.slot?.anchor.element,
 			);
-			//* the index it would have once taken out and put next to the anchor
 			const to =
 				anchor === -1
 					? from

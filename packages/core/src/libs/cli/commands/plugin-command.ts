@@ -31,10 +31,6 @@ const logger: LucidPluginCommandLogger = {
 	},
 };
 
-/**
- * Runs a plugin's command, which reaches the runtime through the plugin's tasks. They always run
- * with local code, so `--remote` only connects them to the runtime's deployed resources.
- */
 const pluginCommand =
 	(command: LucidPluginCommand, key: string, loaded: LoadConfigResult) =>
 	(
@@ -50,20 +46,16 @@ const pluginCommand =
 					config: loaded.config,
 					projectRoot: loaded.projectRoot,
 					publicFiles: loaded.resources.files.public,
-					// Load build config only when requested, rejecting projects whose framework owns the build.
 					viteConfig: async () => {
 						await assertNoHost(loaded.projectRoot);
-						// Commands report their own progress, so Vite only reports warnings and errors.
 						return createViteConfig({
 							configPath: loaded.configPath,
 							mode: "production",
 							logLevel: "warn",
 							prepare: false,
-							// Commands build their own entries, such as a static site's, which the admin isn't part of.
 							admin: false,
 						});
 					},
-					// Run matching plugin task versions to keep command results compatible.
 					runTask: async <Task extends LucidPluginTask>(
 						taskKey: string,
 						input: StandardSchemaV1.InferInput<Task["input"]>,
@@ -101,7 +93,6 @@ export const registerPluginCommands = async (program: Command) => {
 		program.commands.flatMap((item) => [item.name(), ...item.aliases()]),
 	);
 
-	//* help still works outside a project, or in one whose config doesn't load
 	const project = help
 		? await loadProject().catch(() => undefined)
 		: await loadProject();

@@ -29,7 +29,6 @@ const validateFiles = (
 	for (const formField of form.fields) {
 		if (formField.control !== "file") continue;
 
-		//* an empty file input still posts one file, with no name and no bytes
 		const files = (input[formField.key] ?? []).filter(
 			(file) => file.size > 0 || file.name.trim() !== "",
 		);

@@ -23,7 +23,6 @@ type Generation = {
 
 const POLL_MS = 100;
 
-/** Starts an image or audio generation, as the media library's generate button does. */
 const startGeneration = (
 	session: Session,
 	type: "image" | "audio",
@@ -36,7 +35,6 @@ const startGeneration = (
 		body,
 	});
 
-/** Polls a generation until Lucid finishes it, and returns the last answer. */
 const waitForGeneration = async (session: Session, requestId: string) => {
 	const deadline = Date.now() + 15_000;
 	while (Date.now() < deadline) {
@@ -51,7 +49,6 @@ const waitForGeneration = async (session: Session, requestId: string) => {
 	throw new Error(`Generation ${requestId} never finished.`);
 };
 
-/** A WebP header, as the admin sends an image to describe. Lucid's fake never looks inside. */
 const WEBP = Buffer.from("RIFF\u0000\u0000\u0000\u0000WEBPVP8 ").toString(
 	"base64",
 );
@@ -79,7 +76,6 @@ describe("AI media", () => {
 			output: { mimeType: "image/png" },
 		});
 
-		//* the preview goes through the CMS, as Lucid's file needs the connection's token
 		const preview = await admin.fetch(done.body.data.output?.url ?? "");
 		expect(preview.status).toBe(200);
 		expect(preview.headers.get("content-type")).toBe("image/png");

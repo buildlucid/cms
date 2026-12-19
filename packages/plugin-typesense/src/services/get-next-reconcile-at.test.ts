@@ -6,7 +6,6 @@ import type {
 } from "../repositories/types.js";
 import getNextReconcileAt from "./get-next-reconcile-at.js";
 
-/** An index that built at ten and has nothing left to do. */
 const settled: IndexState = {
 	index_key: "pages",
 	active_collection: "pages_1",
@@ -23,7 +22,6 @@ const settled: IndexState = {
 };
 const after = "2026-12-17T10:30:00.000Z";
 
-/** A context whose database answers the hint's reads with these rows. */
 const createContext = (rows: {
 	index?: IndexState;
 	work?: PendingWork[];

@@ -17,10 +17,8 @@ import {
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-//* its own file, as maintenance a week ahead also clears the shared admin's sessions
 describe("job retention", () => {
 	requires("plugin:harness-jobs");
-	//* it moves the CMS's clock forward
 	requires("mode:host");
 
 	test.afterEach(async ({ lucid }) => {
@@ -42,7 +40,6 @@ describe("job retention", () => {
 		await waitForJob(lucid, failed, "failed");
 
 		advanceClock(8 * DAY_MS);
-		//* the admin's refresh token lasts a week, so sign in again past it
 		const admin = lucid.session();
 		await login(admin, ADMIN);
 		const run = await admin.request<{ data: { jobId: string } }>({

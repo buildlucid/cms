@@ -5,7 +5,6 @@ import {
 
 const CDN_CACHE_CONTROL = "Cloudflare-CDN-Cache-Control";
 
-/** Honors private or no-store headers on replacement responses. */
 const forbidsSharing = (headers: Headers) =>
 	/\b(?:private|no-store)\b/i.test(headers.get("Cache-Control") ?? "");
 
@@ -32,7 +31,8 @@ const keepOutOfSharedCache = (
 		update(response.headers);
 		return response;
 	} catch {
-		//* a response from `fetch` or `Response.redirect` has immutable headers
+		// oxlint-disable-next-line lucid/comments -- fetch and Response.redirect headers are immutable
+		// a response from `fetch` or `Response.redirect` has immutable headers
 		const copy = new Response(response.body, response);
 		update(copy.headers);
 		return copy;

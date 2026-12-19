@@ -145,7 +145,6 @@ const publish: ServiceFn<
 		};
 	}
 
-	//* revisions must be restored to latest before publishing
 	if (source.type === "revision") {
 		return {
 			error: {

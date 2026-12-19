@@ -97,7 +97,6 @@ describe("cdn stream media", () => {
 				}),
 			},
 		});
-		//* processing failed, so the processor fell back to the original's key
 		mocks.processImage.mockResolvedValueOnce({
 			error: undefined,
 			data: {

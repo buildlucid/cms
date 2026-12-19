@@ -5,7 +5,7 @@ import type { DefineDeployOptions, DeployDefinition } from "./types.js";
 /**
  * Defines a deploy that people can run from the admin, and that hook triggers or a schedule can
  * start. Add it to `deploys` in your config.
- * @remarks Triggers queue the deploy and wait out `debounceSeconds`, so a burst of changes starts one run.
+ * @remarks Triggers wait out `debounceSeconds`, so a burst of changes starts one run.
  *
  * @example
  * const production = defineDeploy({

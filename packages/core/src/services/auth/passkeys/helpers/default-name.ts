@@ -28,7 +28,6 @@ const providerNames: Record<string, string> = {
 	"fdb141b2-5d84-443e-8a35-4698c205a502": "KeePassXC",
 };
 
-/** Transports only hardware security keys use. */
 const securityKeyTransports = ["usb", "nfc", "ble"];
 
 /** Names passkeys by provider, falling back to a translated security key or passkey label. */

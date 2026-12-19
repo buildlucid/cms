@@ -74,7 +74,6 @@ export default class MediaUploadSessionsRepository extends StaticRepository<"luc
 			.where("session_id", "=", props.sessionId)
 			.where((eb) =>
 				eb.or([
-					//* Once cleanup starts, only another cleanup can retry it.
 					eb(
 						"status",
 						"in",

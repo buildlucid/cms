@@ -33,7 +33,6 @@ type UpdateLine = {
 	name: string;
 	installed: string;
 	latest: string;
-	/** Set when the update needs a newer core first. */
 	requiresCore: string | null;
 };
 
@@ -143,7 +142,6 @@ const updateAvailable = async (props: {
 		);
 	}
 
-	//* the command updates core alongside the others, so their core ranges must fit the core it installs
 	const coreLatest = checked[packageJson.name]?.latest ?? null;
 	const targetCore =
 		coreLatest &&

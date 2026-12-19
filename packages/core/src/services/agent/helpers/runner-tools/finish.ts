@@ -20,7 +20,6 @@ const finish: RunnerToolInputHandler<typeof runnerTools.finish> = async (
 		return toolFailure(context.translate("server:agent.routine.finish.reply"));
 	}
 
-	//* the summary has to cover the sub-agents' work, and they stop once the run ends
 	const Conversations = new AgentConversationsRepository(context.db);
 	const subagents = await Conversations.selectSubagents(run.conversation_id);
 	if (subagents.error) {

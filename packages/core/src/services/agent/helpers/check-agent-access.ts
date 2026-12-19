@@ -8,7 +8,6 @@ import type { LucidAuth } from "../../../types/hono.js";
 import type { ServiceFn } from "../../../utils/services/types.js";
 import resolveUserAccess from "../../users/resolve-access.js";
 
-//* the agent's tools are its ceiling, so the system may use all of them
 const systemAuthority: AgentToolAuthority = {
 	principal: { type: "system" },
 	permissions: [],

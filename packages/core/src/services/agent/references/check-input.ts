@@ -43,7 +43,6 @@ const checkInput: ServiceFn<
 					return agent?.features.documents.attach;
 				case "request":
 					return agent?.features.requests.attach;
-				//* only the tool that runs a deploy links it
 				case "deploy":
 					return false;
 			}

@@ -16,7 +16,6 @@ describe("preview handles", () => {
 			x: 4,
 			y: 300 - 32 - 6,
 		});
-		//* scrolled past, it stays below a 64px header while the brick is in view
 		expect(
 			placeHandle(
 				{ ...brick, y: -100 },

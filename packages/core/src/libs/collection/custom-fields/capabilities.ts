@@ -1,5 +1,3 @@
-/** Shared field-type capabilities for core and admin. */
-
 import { checkboxFieldConfig } from "./fields/checkbox/config.js";
 import { codeFieldConfig } from "./fields/code/config.js";
 import { collapsibleFieldConfig } from "./fields/collapsible/config.js";

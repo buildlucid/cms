@@ -42,7 +42,8 @@ const addContentSecurityPolicySources = (
 		policy[directive] = [...new Set([...current, ...added])];
 	}
 
-	//* script-src-elem overrides script-src for script tags
+	// oxlint-disable-next-line lucid/comments -- script-src-elem overrides script-src for script tags
+	// script-src-elem overrides script-src for script tags
 	if (sources.scriptSrc && policy.scriptSrcElem) {
 		policy.scriptSrcElem = [
 			...new Set([...policy.scriptSrcElem, ...sources.scriptSrc]),

@@ -70,11 +70,9 @@ const Preview: Component<{ email: Email; close: () => void }> = (props) => {
 
 	// ----------------------------------------
 	// Functions
-	/** The preview scrolls by keyboard as one stop. Links and form controls in the email stay inactive. */
 	const preparePreview = (frame: HTMLIFrameElement) => {
 		const preview = frame.contentDocument;
 		if (!preview) return;
-		//* A focused child document doesn't match :focus-visible on its iframe.
 		const reflectFocus = () =>
 			frame.toggleAttribute("data-focused", preview.hasFocus());
 		preview.defaultView?.addEventListener("focus", reflectFocus);

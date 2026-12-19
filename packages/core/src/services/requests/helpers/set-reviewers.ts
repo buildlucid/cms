@@ -38,7 +38,6 @@ const setReviewers: ServiceFn<
 	});
 	if (eligibleRes.error) return eligibleRes;
 
-	//* existing reviewers can stay, as approving adds people who may not be eligible to be asked
 	const allowed = (id: number) =>
 		eligibleRes.data.some((reviewer) => reviewer.id === id) ||
 		data.request.reviewers.some((reviewer) => reviewer.user_id === id);

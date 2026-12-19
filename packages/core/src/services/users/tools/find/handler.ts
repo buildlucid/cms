@@ -49,7 +49,6 @@ const findUsers: ServiceFn<
 			};
 		}
 
-		//* filterOr groups are ANDed with filter, so every group needs the reviewer IDs
 		query.filterOr = (query.filterOr ?? [[]]).map((group) => [
 			...group,
 			{
@@ -72,7 +71,6 @@ const findUsers: ServiceFn<
 			output: {
 				data: usersRes.data.data.map((user) => ({
 					...formatUser(user),
-					//* the formatter only includes these for people who can manage users
 					...(props.showStatus &&
 						user.invitationAccepted !== undefined && {
 							status: user.isLocked

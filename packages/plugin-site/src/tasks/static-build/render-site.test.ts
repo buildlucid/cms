@@ -31,16 +31,10 @@ const toolkit = {
 	},
 } as unknown as Toolkit;
 
-/**
- * Builds a static site with the site and SEO plugins configured as Lucid would, plus any extra
- * hooks. The SEO collection has no routing, so the sitemap lists only the site's template pages.
- */
 const build = async (props: {
 	templates: Record<string, string>;
 	hooks?: AllHooks[];
-	/** A site URL per locale, for English and French. */
 	siteUrls?: { en: string; fr: string };
-	/** The site plugin's `locale` option. */
 	locale?: SitePluginOptions["locale"];
 }) => {
 	const given: SitePluginOptions = { mode: "static", locale: props.locale };
@@ -103,7 +97,6 @@ const build = async (props: {
 	return new Map(result.files.map((file) => [file.path, file.body]));
 };
 
-/** A hook that adds files to the static build. */
 const addFiles = (files: SiteStaticFile[]) =>
 	defineHook({
 		service: "site",
@@ -121,7 +114,6 @@ describe("renderSite", () => {
 				"pages/about.kiln": "About",
 				"pages/feed.xml.kiln": "<rss></rss>",
 			},
-			// The SEO plugin's robots.txt loses to the public file at that path.
 			hooks: [
 				addFiles([
 					{ path: "/llms.txt", body: "Hook" },

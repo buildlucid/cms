@@ -37,9 +37,6 @@ type ValidationBuckets = Partial<
 	Record<FieldTypes, Record<string, Set<number>>>
 >;
 
-/**
- * Merges a field instance's grouped validation IDs into the shared buckets.
- */
 const mergeValidationInput = (
 	fieldType: FieldTypes,
 	input: FieldRelationValidationInput,
@@ -61,9 +58,6 @@ const mergeValidationInput = (
 	buckets[fieldType] = fieldBuckets;
 };
 
-/**
- * Collects grouped validation IDs from a field value and any translations.
- */
 const collectFieldValidationInput = (
 	field: FieldInputSchema,
 	instance: CollectionDefinition | BrickDefinition,
@@ -194,9 +188,6 @@ const extractRelationIds = (
 	return buckets;
 };
 
-/**
- * Returns the configured brick instance for a submitted brick payload.
- */
 const getBrickInstance = (
 	brick: BrickInputSchema,
 	collection: CollectionDefinition,
@@ -217,9 +208,6 @@ const getBrickInstance = (
 	}
 };
 
-/**
- * Recursively extracts grouped relation IDs from a field tree.
- */
 const extractRelationIdsFromFields = (
 	fields: Array<FieldInputSchema>,
 	instance: CollectionDefinition | BrickDefinition,
@@ -274,7 +262,6 @@ const buildValidationData = async (
 		}),
 	);
 
-	//* each entry pairs a field type with its own validator's result, which the map can't express
 	return Object.fromEntries(entries) as ValidationData;
 };
 

@@ -9,7 +9,6 @@ type PreviewNavigationOptions = {
 const isIntentionalNewTab = (event: MouseEvent): boolean =>
 	event.button === 1 || event.metaKey || event.ctrlKey;
 
-/** Removes preview credentials from a destination. */
 const sanitizePreviewDestination = (
 	href: string,
 	baseUrl: string | URL,

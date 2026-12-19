@@ -41,7 +41,6 @@ const LinkCollection = defineCollection({
 });
 
 test("successfully validate field - link", async () => {
-	// Standard
 	const standardValidate = validateField({
 		field: {
 			key: "standard_link",
@@ -65,7 +64,6 @@ test("successfully validate field - link", async () => {
 	});
 	expect(standardValidate).length(0);
 
-	// Required
 	const requiredValidate = validateField({
 		field: {
 			key: "required_link",
@@ -124,13 +122,12 @@ test("successfully validate field - link", async () => {
 });
 
 test("fail to validate field - link", async () => {
-	// Standard - Invalid URL
 	const invalidUrlValidate = validateField({
 		field: {
 			key: "standard_link",
 			type: "link",
 			value: {
-				url: false, // invalid
+				url: false,
 				target: "_blank",
 				label: "Link 1",
 			},
@@ -156,14 +153,13 @@ test("fail to validate field - link", async () => {
 		},
 	]);
 
-	// Standard - Invalid Target
 	const invalidTargetValidate = validateField({
 		field: {
 			key: "standard_link",
 			type: "link",
 			value: {
 				url: "https://example.com",
-				target: "test", // invalid
+				target: "test",
 				label: "Link 1",
 			},
 		},
@@ -190,7 +186,6 @@ test("fail to validate field - link", async () => {
 		},
 	]);
 
-	// Standard - Invalid Label
 	const invalidLabelValidate = validateField({
 		field: {
 			key: "standard_link",
@@ -198,7 +193,7 @@ test("fail to validate field - link", async () => {
 			value: {
 				url: "https://example.com",
 				target: "_blank",
-				label: false, // invalid
+				label: false,
 			},
 		},
 		instance: getFieldSetState(LinkCollection).fields.get("standard_link")!,
@@ -222,7 +217,6 @@ test("fail to validate field - link", async () => {
 		},
 	]);
 
-	// Required - Empty value
 	const requiredValidate = validateField({
 		field: {
 			key: "required_link",

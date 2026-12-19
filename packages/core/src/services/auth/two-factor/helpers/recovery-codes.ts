@@ -2,14 +2,14 @@ import crypto from "node:crypto";
 import constants from "../../../../constants/constants.js";
 import type { ServiceContext } from "../../../../utils/services/types.js";
 
-//* Crockford's base32 leaves out i, l, o and u, so codes are easy to read back
 const alphabet = "0123456789abcdefghjkmnpqrstvwxyz";
 const { recoveryCodeCount, recoveryCodeLength } = constants.twoFactor;
 
 /** Creates a new set of recovery codes, like `k7m2q-x9p4w`. */
 export const generateRecoveryCodes = () =>
 	Array.from({ length: recoveryCodeCount }, () => {
-		//* 256 is a multiple of 32, so every character is equally likely
+		// oxlint-disable-next-line lucid/comments -- 256 is a multiple of 32, avoiding modulo bias
+		// 256 is a multiple of 32, so every character is equally likely
 		const characters = Array.from(
 			crypto.randomBytes(recoveryCodeLength),
 			(byte) => alphabet[byte % alphabet.length],

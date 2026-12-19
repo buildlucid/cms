@@ -39,7 +39,6 @@ const completeUploadSession: ServiceFn<
 	const session = sessionRes.data;
 	if (!session) return { error: { status: 404 }, data: undefined };
 
-	//* A retry can take over an interrupted completion. Only this attempt can finish or release its claim.
 	const claim = [
 		{ key: "session_id", operator: "=", value: data.sessionId },
 		{ key: "status", operator: "=", value: "completing" },
@@ -118,12 +117,10 @@ const completeUploadSession: ServiceFn<
 		const metaRes = await storage.getMeta(context, {
 			key: session.key,
 		});
-		//* A retry may find the provider already joined the parts on an earlier attempt.
 		if (metaRes.error) {
 			return { error: multipartError ?? metaRes.error, data: undefined };
 		}
 
-		//* A mismatched file must never be registered, even if its deletion needs retrying.
 		if (metaRes.data.size !== session.file_size) {
 			const aborted = await MediaUploadSessions.updateSingle({
 				where: claim,

@@ -32,7 +32,6 @@ describe("testing processFieldValues", () => {
 			translations: {
 				en: "English description",
 				fr: "Description française",
-				//* note - german translation is missing
 			},
 		};
 

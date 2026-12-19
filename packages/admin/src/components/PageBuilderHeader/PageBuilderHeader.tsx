@@ -161,7 +161,6 @@ export const PageBuilderHeader: Component<{
 	const hasMultipleLocales = createMemo(() => {
 		return documentLocalization.locales().length > 1;
 	});
-	//* locale-limited proposals show their other locales, which can't be edited
 	const lockedLocales = createMemo(() => {
 		const editable = documentLocalization.editableLocales();
 		if (editable === null) return undefined;
@@ -177,7 +176,6 @@ export const PageBuilderHeader: Component<{
 				]),
 		);
 	});
-	//* counted from the builder's content each time it changes, so filling in translations clears the dots
 	const translationNotes = createMemo(() => {
 		brickStore.get.contentRevision;
 		const defaultLocaleCode = documentLocalization.defaultLocale();
@@ -197,7 +195,6 @@ export const PageBuilderHeader: Component<{
 			}),
 		);
 	});
-	//* like other AI features, translate stays offered without a Lucid connection and explains why it can't run
 	const translateAccess = createAiFeatureAccessState({
 		hasPermission: props.state.ui.hasTranslatePermission,
 		connection: () => siteStore.get.connection ?? undefined,
@@ -367,7 +364,6 @@ export const PageBuilderHeader: Component<{
 			const reviewRequired =
 				publishReview?.publish.includes(environment.key) === true;
 
-			//* starting a request needs publish or its request permission, approving and completing are checked later
 			const canPublish = userStore.get.hasPermission([
 				environment.permissions.publish,
 			]).all;
@@ -376,7 +372,6 @@ export const PageBuilderHeader: Component<{
 				collection.permissions.publishRequest,
 			]).some;
 
-			//* only targets some stage lists are gated by the workflow
 			const workflowAllowsTarget =
 				!workflow?.stages.some((stage) =>
 					stage.targets.includes(environment.key),
@@ -395,8 +390,6 @@ export const PageBuilderHeader: Component<{
 								(requiredTarget) =>
 									environmentLabels.get(requiredTarget) || requiredTarget,
 							);
-			//* anything stopping a direct publish sends the document to a request instead, which
-			//* can include the required targets and shows the workflow stage to move on
 			const action: PublishTriggerOption["action"] =
 				reviewRequired ||
 				!canPublish ||
@@ -487,7 +480,6 @@ export const PageBuilderHeader: Component<{
 
 		return publishOptions().find((option) => option.value === version);
 	});
-	//* the create screen creates by default, or requests when creating isn't available
 	const isBusy = createMemo(
 		() =>
 			props.state.ui.isSaving() ||
@@ -497,7 +489,6 @@ export const PageBuilderHeader: Component<{
 	const createDefault = createMemo(() =>
 		props.mode === "create" ? props.state.ui.createActions()[0] : undefined,
 	);
-	//* the other way to save: requesting a new document instead of creating it, or proposing unsaved changes to latest, which auto-save would otherwise save first
 	const saveAlternatives = createMemo((): PublishTriggerAction[] => {
 		if (
 			createDefault() === "create" &&
@@ -529,7 +520,6 @@ export const PageBuilderHeader: Component<{
 		}
 		return [];
 	});
-	//* a requested document only exists as its create request's proposal
 	const showViewSelector = createMemo(
 		() => props.mode !== "create" && !props.state.document()?.createRequestId,
 	);
@@ -645,7 +635,6 @@ export const PageBuilderHeader: Component<{
 		props.state.autoSave?.debouncedAutoSave.clear();
 		void props.actions?.upsertDocumentAction?.();
 	};
-	//* mirrors the save button, which explains a missing permission and is disabled while there's nothing to save
 	const saveFromShortcut = () => {
 		if (!props.state.ui.hasSavePermission()) {
 			spawnToast({
@@ -716,7 +705,6 @@ export const PageBuilderHeader: Component<{
 	// Effects
 	createHotkey(shortcuts.save.hotkey, saveFromShortcut, () => ({
 		enabled: props.state.ui.showUpsertButton(),
-		//* the browser's save page dialog never helps here, even while saving can't run
 		preventDefault: "always",
 	}));
 	createHotkey(
@@ -731,7 +719,6 @@ export const PageBuilderHeader: Component<{
 		if (!headerRef) return;
 		const header = headerRef;
 
-		//* The preview, details and comparison bar stick directly below the whole header.
 		const resizeObserver = new ResizeObserver(() => {
 			const top = Number.parseFloat(getComputedStyle(header).top) || 0;
 			document.documentElement.style.setProperty(

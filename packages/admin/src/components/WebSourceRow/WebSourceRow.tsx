@@ -3,7 +3,6 @@ import { TbOutlineLink } from "solid-icons/tb";
 import { type Component, Show } from "solid-js";
 import { webSiteName } from "@/utils/agent-tools";
 
-/** Allows only HTTP and HTTPS link targets. */
 const isWebLink = (url: string) => /^https?:\/\//i.test(url);
 
 /** Opens a compact webpage reference in a new tab without fetching a remote favicon. */

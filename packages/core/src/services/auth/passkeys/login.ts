@@ -88,7 +88,6 @@ const login: ServiceFn<
 	if (passkeyRes.error) return passkeyRes;
 
 	const passkey = passkeyRes.data;
-	//* the code tells the browser to stop offering a passkey this site no longer has
 	if (!passkey) {
 		return {
 			error: {
@@ -101,7 +100,8 @@ const login: ServiceFn<
 		};
 	}
 
-	//* a sign-in names no account, so the passkey's user handle has to say whose it is. A two-factor step names the user, and browsers may leave the handle out
+	// oxlint-disable-next-line lucid/comments -- browsers may omit the user handle on two-factor steps
+	// a sign-in names no account, so the passkey's user handle has to say whose it is. A two-factor step names the user, and browsers may leave the handle out
 	const userHandle = data.response.response.userHandle;
 	const ownerMatches =
 		data.userId === undefined
@@ -183,7 +183,6 @@ const login: ServiceFn<
 		backedUp: verification.authenticationInfo.credentialBackedUp,
 	});
 	if (recordRes.error) return recordRes;
-	//* the passkey was removed while the sign-in was being checked
 	if (!recordRes.data) {
 		return {
 			error: {

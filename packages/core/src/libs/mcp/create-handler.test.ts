@@ -113,7 +113,6 @@ test("SDK serves the active tool catalog and calls in both protocol eras", async
 		"lucid_documents_get",
 		"test_echo",
 	]);
-	//* only labeled tools send a title, so clients fall back to the name otherwise
 	const titles = new Map(
 		listed.result.tools.map((tool: { name: string; title?: string }) => [
 			tool.name,

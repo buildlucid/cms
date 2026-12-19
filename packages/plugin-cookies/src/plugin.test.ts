@@ -24,7 +24,6 @@ import type { CookiesPluginOptions } from "./types.js";
 
 const url = "http://localhost:6543";
 
-/** Starts a migrated CMS with the plugin, in a folder of its own that `stop` removes. */
 const startHost = async (options: CookiesPluginOptions) => {
 	const directory = await mkdtemp(path.join(tmpdir(), "lucid-cookies-"));
 	const host = await createLucidHost({
@@ -73,7 +72,6 @@ const startHost = async (options: CookiesPluginOptions) => {
 	};
 };
 
-/** Runs the plugin's `configure` over the parts of a config draft it adds to. */
 const configure = (options?: CookiesPluginOptions) => {
 	const draft = {
 		url,
@@ -97,7 +95,6 @@ test("keeps the clean-up and the export while recording is paused, so earlier re
 		recording: { enabled: false, retentionDays: 365 },
 	});
 
-	//* a site that never records has no table to keep or clear
 	expect(off.migrations).toEqual([]);
 	expect(off.jobs).toEqual([]);
 	expect(off.admin.slots).toEqual([]);
@@ -192,7 +189,6 @@ test("records the policy rendered to the visitor until the decision expires", as
 			bannerTitle: "Original notice",
 		});
 
-		//* the export names the policy each visitor saw, with a column per category
 		const exported = await exportRecords(context, { days: 1 });
 		expect(exported.data?.split("\r\n")).toEqual([
 			"Recorded,Consent ID,Action,Consent version,Language,Version,essential,analytics",
@@ -244,10 +240,8 @@ test("reads any version on the server, and only the ones websites are given over
 				),
 			});
 
-		//* a site on latest draws the unpublished settings itself
 		const latest = await toolkit.cookies?.getSettings({ version: "latest" });
 		expect(latest?.data?.policy.bannerTitle).toBe("Draft notice");
-		//* recording is paused, so pages are given nowhere to record a decision
 		expect(latest?.data?.recording).toBeNull();
 		expect((await read("latest")).status).toBe(400);
 		const published = await read("production");

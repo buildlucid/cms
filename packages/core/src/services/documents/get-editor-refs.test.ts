@@ -66,7 +66,6 @@ const request = {
 	emails: [6],
 };
 
-/** The IDs resolveDocumentRefs was asked for, for one resource. */
 const asked = (resource: RefTarget["resource"]) =>
 	(resolveDocumentRefs.mock.calls[0]?.[1].refTargets ?? [])
 		.filter((target) => target.resource === resource)

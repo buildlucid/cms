@@ -99,7 +99,6 @@ const unlinkAuthProvider: ServiceFn<
 	const isLastProvider = providersCount <= 1;
 	const hasPassword = Boolean(userRes.data.password);
 
-	//* with magic link login on, every user can still log in by email
 	if (isLastProvider && !magicLinkEnabled && passwordEnabled === false) {
 		return {
 			error: {

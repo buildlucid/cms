@@ -21,7 +21,6 @@ import { connectLucid } from "#shared/helpers/ai";
 import { createDocument } from "#shared/helpers/documents";
 
 const MAX_ROUTINES = 3;
-/** A minute and a second, so a routine due each minute is always due after it. */
 const MINUTE_MS = 61_000;
 const POLL_MS = 50;
 const ACTIVE = ["queued", "running", "waiting", "interrupted"];
@@ -30,19 +29,12 @@ type Routine = {
 	id: string;
 	kind: "schedule" | "event";
 	enabled: boolean;
-	/** Its runs create a brief, which must never start an event routine. */
 	writes: boolean;
-	/** Minutes that passed while it was on, each of which starts exactly one scheduled run. */
 	minutes: number;
-	/** Runs started with Run Now. */
 	manual: number;
-	/** A brief someone created since its last event run, while it was on. Such a run must start. */
 	owed: boolean;
-	/** A brief someone created since its last event run, whether or not it was on. */
 	maybe: boolean;
-	/** Event runs it may have had: minutes that passed while something was waiting for it. */
 	eventWindows: number;
-	/** Event runs it must have had. */
 	eventsOwed: number;
 };
 
@@ -53,7 +45,6 @@ type Context = SimulationContext<Model>;
 const pick = (model: Model, index: number) =>
 	model.routines[index % model.routines.length] as Routine;
 
-/** Each of a routine's runs and what started it, from the CMS's database. */
 const readRuns = (context: Context, routineId: string) =>
 	context.lucid.query(async (db) => {
 		const runs = await db
@@ -71,7 +62,8 @@ const readRuns = (context: Context, routineId: string) =>
 			const stored: unknown = requests.find(
 				(request) => request.run_id === run.id,
 			)?.parts;
-			//* SQLite hands JSON columns back as text
+			// oxlint-disable-next-line lucid/comments -- SQLite returns JSON columns as text
+			// SQLite hands JSON columns back as text
 			const parts = (
 				typeof stored === "string" ? JSON.parse(stored) : stored
 			) as Array<{ type: string; trigger?: AgentRoutineTrigger }> | undefined;
@@ -80,7 +72,6 @@ const readRuns = (context: Context, routineId: string) =>
 		});
 	});
 
-/** Waits until none of the routines has a run queued or running. */
 const quiet = async (context: Context) => {
 	const deadline = Date.now() + 15_000;
 	while (Date.now() < deadline) {
@@ -100,7 +91,6 @@ const quiet = async (context: Context) => {
 	throw new Error("The routines never finished their runs.");
 };
 
-/** How many of each trigger a routine's runs had, which every setup should agree on. */
 const countRuns = async (context: Context, routine: Routine) => {
 	const runs = await readRuns(context, routine.id);
 	const count = (trigger: AgentRoutineTrigger) =>
@@ -167,7 +157,6 @@ const toggle = action<Model, { routine: number }>({
 	run: async ({ admin, model, input }) => {
 		const routine = pick(model, input.routine);
 		routine.enabled = !routine.enabled;
-		//* pausing a routine discards the changes waiting for it
 		if (!routine.enabled) {
 			routine.owed = false;
 			routine.maybe = false;
@@ -203,10 +192,8 @@ const runNow = action<Model, { routine: number }>({
 	run: async (context) => {
 		const routine = pick(context.model, context.input.routine);
 		const started = await runRoutine(context.admin, routine.id);
-		//* every run ends before the next action, so none is active to refuse this one
 		expect(started.status).toBe(201);
 		routine.manual++;
-		//* every run takes the changes waiting for its routine, whatever started it
 		routine.owed = false;
 		routine.maybe = false;
 		await quiet(context);
@@ -271,7 +258,6 @@ describe("agent routines", () => {
 							if (!ACTIVE.includes(run.status)) {
 								continue;
 							}
-							//* an action can end while a background queue still runs it
 							const chat = await getChat(context.admin, run.conversation_id);
 							expect(["queued", "running"]).toContain(chat.latestRun?.status);
 						}
@@ -282,7 +268,6 @@ describe("agent routines", () => {
 						const counts = await countRuns(context, routine);
 						expect(counts.manual).toBe(routine.manual);
 						expect(counts.schedule).toBe(routine.minutes);
-						//* changes a routine makes itself never start one
 						expect(counts.event).toBeLessThanOrEqual(routine.eventWindows);
 						expect(counts.event).toBeGreaterThanOrEqual(routine.eventsOwed);
 					}

@@ -20,10 +20,6 @@ import type {
 } from "../../migrations/types.ts";
 import toStorageState from "./storage-state.ts";
 
-/**
- * Playwright fixtures for CMS API access and migration databases. The browser starts signed in as
- * the seeded admin.
- */
 /** Empty databases for a test to migrate itself, and a server to open the admin on one. */
 export type ServedMigrations = Migrations & {
 	/** Starts the setup's built server on a database, with its config at a schema step. */
@@ -44,7 +40,6 @@ export const test = base.extend<
 	},
 	{ lucid: Lucid; migrations: ServedMigrations }
 >({
-	//* each browser has its own address, so tests that log in don't share rate limits
 	extraHTTPHeaders: async ({ extraHTTPHeaders }, use) => {
 		await use({ ...extraHTTPHeaders, [CLIENT_ADDRESS_HEADER]: nextAddress() });
 	},
@@ -72,7 +67,6 @@ export const test = base.extend<
 		},
 		{ scope: "worker" },
 	],
-	//* worker scoped, so a file can prepare one database in `beforeAll` for all its tests
 	migrations: [
 		// oxlint-disable-next-line no-empty-pattern -- Playwright reads a fixture's needs from this pattern
 		async ({}, use) => {
@@ -96,7 +90,6 @@ export const test = base.extend<
 				},
 			});
 
-			//* servers stop before their databases go
 			for (const stop of servers) {
 				await stop().catch(() => undefined);
 			}

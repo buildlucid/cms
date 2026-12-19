@@ -42,7 +42,6 @@ const HomeOverview: Component<{
 	// ----------------------------------------
 	// State & Hooks
 	let widgetMenu: HTMLElement | undefined;
-	//* undefined is unchanged, `{ widgets: undefined }` is a reset to the defaults
 	const [draft, setDraft] = createSignal<{
 		widgets: HomeWidgetPreference[] | undefined;
 	}>();
@@ -53,8 +52,6 @@ const HomeOverview: Component<{
 
 	// ----------------------------------------
 	// Memos
-	//* some widgets can't tell whether they are available until collections load. Until then, the
-	//* ones shown last time hold their place, so the grid doesn't move when collections land
 	const available = createMemo(() => {
 		const remembered = collections.isLoading ? homeMemory.widgets() : undefined;
 		return homeWidgets.filter(
@@ -75,7 +72,6 @@ const HomeOverview: Component<{
 	const items = createMemo(
 		() => new Map(layout().map((item) => [item.widget.key, item])),
 	);
-	//* keys keep each widget mounted while the layout around it changes
 	const shownKeys = createMemo(() =>
 		layout()
 			.filter((item) => !item.hidden)
@@ -112,7 +108,6 @@ const HomeOverview: Component<{
 			),
 		);
 	};
-	//* widgets turned on go to the end, where they are easy to spot
 	const toggle = (key: string, shown: boolean) => {
 		if (!shown) {
 			update(key, { hidden: true });
@@ -126,7 +121,6 @@ const HomeOverview: Component<{
 	const finish = (save: boolean) => {
 		const current = draft();
 		if (save && current) {
-			//* preserve settings for widgets that are temporarily unavailable
 			const keys = new Set(current.widgets?.map((widget) => widget.key));
 			const unavailable = (userPreferencesStore.getHomeWidgets() ?? []).filter(
 				(widget) => !keys.has(widget.key),

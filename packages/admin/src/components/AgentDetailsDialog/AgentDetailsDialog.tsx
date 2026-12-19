@@ -36,7 +36,6 @@ const AgentDetailsDialog: ParentComponent<{
 			return open();
 		},
 	});
-	//* On the page, share the drawer layer so a routine drawer opened next is on top.
 	const layer = createMemo(() => (parentLayer ? parentLayer() + 20 : 40));
 
 	// ----------------------------------------

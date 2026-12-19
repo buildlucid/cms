@@ -20,7 +20,6 @@ import {
 
 const migrated = migratedTo("seeds");
 
-/** Checks the one story with this title shows an image the CDN serves with these bytes. */
 const expectStoryImage = async (
 	admin: Session,
 	title: string,

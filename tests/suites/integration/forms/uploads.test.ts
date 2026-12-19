@@ -20,7 +20,6 @@ import {
 	uploadMedia,
 } from "#shared/helpers/media";
 
-/** Posts the code-defined application form as a browser does, with its private files and an optional public sample. */
 const apply = (
 	lucid: Lucid,
 	name: string,
@@ -72,7 +71,6 @@ describe("a form's uploaded files", () => {
 		const served = await lucid.session().fetch(url.pathname + url.search);
 		expect(await served.text()).toBe("My CV\n");
 
-		//* the library doesn't list it, and a file that isn't the submission's can't be reached through it
 		const library = await admin.request<{ data: Array<{ id: number }> }>({
 			path: "/api/v1/media",
 			query: { perPage: 100 },
@@ -97,7 +95,6 @@ describe("a form's uploaded files", () => {
 			file: files.text("Not a submission's\n", "library.txt"),
 		});
 
-		//* someone who can edit submissions points this one at media it never had
 		await saveDocument(admin, SUBMISSIONS_KEY, submission?.id ?? 0, {
 			fields: [
 				{ key: "summary", type: "text", value: name },
@@ -136,7 +133,6 @@ describe("a form's uploaded files", () => {
 			expect(deleted.status).toBe(204);
 		}
 
-		//* the submission goes with the file the form stored for it, and nothing else
 		expect(await findSubmission(admin, name, UPLOAD_FORM_KEY)).toBeUndefined();
 		expect(
 			(await admin.request({ path: `/api/v1/media/${original}` })).status,
@@ -182,7 +178,6 @@ describe("a form's uploaded files", () => {
 			new File([file.bytes.slice()], file.name, { type: file.mimeType }),
 		);
 
-		//* the contact form has no file fields, so its body only has room for answers
 		const sent = await lucid
 			.session()
 			.fetch(`${formPath(CONTACT_FORM_KEY)}/submit`, {
@@ -254,7 +249,6 @@ describe("a form's uploaded files in its emails", () => {
 		});
 		const sample = rows.find((row) => row.label === "Sample");
 		expect(sample?.links).toMatchObject([{ name: "sample.txt" }]);
-		//* anyone with the email can read it, without signing in
 		const url = new URL(sample?.links[0]?.url ?? "");
 		expect(url.origin).toBe(new URL(lucid.url).origin);
 		const served = await lucid.session().fetch(url.pathname + url.search);

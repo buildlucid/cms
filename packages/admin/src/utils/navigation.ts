@@ -4,9 +4,7 @@ const normalizeNavigationPath = (path: string) => {
 
 	try {
 		decodedPath = decodeURI(pathOnly);
-	} catch {
-		// Keep malformed paths comparable instead of breaking navigation rendering.
-	}
+	} catch {}
 
 	const normalizedPath = decodedPath.toLowerCase().replace(/\/+$/, "");
 	return normalizedPath || "/";

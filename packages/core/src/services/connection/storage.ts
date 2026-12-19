@@ -227,10 +227,6 @@ type PersistedLucidRemoteConnectionState = {
 	errorKey?: string | null;
 };
 
-/**
- * Matches the connection row and, when supplied, the original `whileGrant`. A null value
- * requires no stored grant. This prevents late writes from overwriting a newer connection.
- */
 const connectionRow = (
 	rowId: number,
 	whileGrant: string | null | undefined,

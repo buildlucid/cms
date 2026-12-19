@@ -93,13 +93,8 @@ const clientData = (props: {
 		}),
 	);
 
-/** User present, user verified, backup eligible and backed up. */
 const verifiedFlags = 0x01 | 0x04 | 0x08 | 0x10;
 
-/**
- * A software passkey that answers the browser side of WebAuthn, signing with a
- * P-256 key like most platform authenticators. Each call to `get` counts up.
- */
 const createAuthenticator = (options?: { aaguid?: string }) => {
 	const keys = crypto.generateKeyPairSync("ec", { namedCurve: "P-256" });
 	const jwk = keys.publicKey.export({ format: "jwk" });
@@ -167,7 +162,6 @@ const createAuthenticator = (options?: { aaguid?: string }) => {
 			counter: number;
 			flags?: number;
 			origin?: string;
-			/** Authenticators may leave the user handle out when the site names the passkeys. */
 			omitUserHandle?: boolean;
 		}) {
 			const authData = Buffer.concat([
@@ -202,7 +196,6 @@ const createAuthenticator = (options?: { aaguid?: string }) => {
 	};
 };
 
-/** Adds a passkey to the user's account the way the account page does. */
 const addPasskey = async (
 	userId: number,
 	authenticator = createAuthenticator(),
@@ -241,7 +234,6 @@ test("a passkey is named after its provider, then signs in and records its use",
 
 	const options = await loginOptions();
 	expect(options.userVerification).toBe("required");
-	//* no account is named, so the browser offers every passkey it has for the site
 	expect(options.allowCredentials).toBeUndefined();
 
 	const res = await login(context, {
@@ -504,7 +496,6 @@ test("a passkey answers a login's two-factor step, but only the user's own", asy
 	});
 	expect(otherRes.error?.status).toBe(401);
 
-	//* a challenge made for a normal sign-in can't answer the step
 	const signInOptions = await loginOptions();
 	const signInRes = await verifyPasskey(context, {
 		challengeId,
@@ -513,7 +504,6 @@ test("a passkey answers a login's two-factor step, but only the user's own", asy
 	});
 	expect(signInRes.error?.code).toBe("passkey_expired");
 
-	//* the step names the user's passkeys, so the authenticator can leave the user handle out
 	const stepOptions = await createLoginOptions(context, { userId });
 	const res = await verifyPasskey(context, {
 		challengeId,

@@ -3,7 +3,6 @@ import { copy } from "../../../../libs/i18n/index.js";
 import readBoundedBody from "../../../../libs/media-storage/read-bounded-body.js";
 import type { ServiceFn } from "../../../../utils/services/types.js";
 
-/** Redirects a download follows, such as from a site's CDN route to a video provider's signed URL. */
 const MAX_REDIRECTS = 3;
 
 /**
@@ -64,9 +63,7 @@ const downloadTransferFile: ServiceFn<
 			if (body?.type === "complete") {
 				return { error: undefined, data: body.bytes };
 			}
-		} catch {
-			//* refused addresses and timeouts fail like any other download
-		}
+		} catch {}
 	}
 
 	return {

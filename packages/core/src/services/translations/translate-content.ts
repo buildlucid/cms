@@ -28,7 +28,6 @@ import storeGeneration from "../ai/storage/store-generation.js";
 import handleRemoteError from "../connection/helpers/handle-remote-error.js";
 import getAccessToken from "../connection/token-manager.js";
 
-/** Keeps each request well inside the limits Lucid AI accepts. */
 const maxSegmentsPerCall = 80;
 const maxCharactersPerCall = 40_000;
 const maxSegmentCharacters = 20_000;
@@ -122,7 +121,6 @@ const translateContent: ServiceFn<
 		});
 	};
 
-	//* Lucid AI takes fields up to a length, so longer ones are reported instead of failing their batch
 	const translatable = pending.filter((entry) => {
 		if (entry.item.source.text.length <= maxSegmentCharacters) return true;
 		fail(entry, context.translate("server:core.translations.failure.long"));
@@ -135,7 +133,6 @@ const translateContent: ServiceFn<
 	const tokenRes = await getAccessToken(context, {});
 	if (tokenRes.error) return tokenRes;
 
-	//* one call covers one document and locale, split when it has a lot of text
 	const calls: SelectedTranslation[][] = [];
 	for (const group of Map.groupBy(
 		translatable,
@@ -291,7 +288,6 @@ const translateContent: ServiceFn<
 				}),
 			);
 			const valueText = entry.item.translation.read(value);
-			//* without reference data, rich text skips its link checks, which saving runs
 			const validation = field.instance.validate({
 				type: field.instance.type,
 				value,
@@ -334,7 +330,6 @@ const translateContent: ServiceFn<
 		),
 	);
 
-	//* a run where nothing worked reports why, eg. no credits left
 	const firstError = errors[0];
 	if (changes.length === 0 && firstError) {
 		return { error: firstError, data: undefined };

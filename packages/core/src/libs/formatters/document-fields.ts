@@ -62,13 +62,9 @@ interface FieldFormatData {
 interface IntermediaryFieldValues {
 	value: unknown;
 	locale: string | null;
-	/** What the locale's value was translated from, for column fields. */
 	translationSource?: TranslationSource;
 }
 
-/**
- * Resolves the localized values for a field from either parent rows or relation rows.
- */
 const getFieldValues = (
 	data: FieldFormatData,
 	meta: FieldFormatMeta & {
@@ -161,9 +157,6 @@ const formatMultiple = (
 	});
 };
 
-/**
- *  Recursively build out the InternalDocumentField based on the nested fieldConfig
- */
 const buildFieldTree = (
 	data: FieldFormatData,
 	meta: FieldFormatMeta & {
@@ -174,11 +167,9 @@ const buildFieldTree = (
 ): InternalDocumentField[] => {
 	const fieldsRes: InternalDocumentField[] = [];
 
-	//* loop over fieldConfig (nested field structure - no tabs)
 	for (const config of meta.fieldConfig) {
 		const treeTableChildFields = getTreeTableChildFieldConfig(config);
 		if (treeTableChildFields) {
-			//* recursively build out tree-table groups
 			fieldsRes.push({
 				key: config.key,
 				type: config.type,
@@ -241,10 +232,6 @@ const buildFieldTree = (
 	return fieldsRes;
 };
 
-/**
- * Builds an InternalDocumentField with formatted values and empty locales, using translations when
- * configured.
- */
 const buildField = (
 	data: {
 		values: IntermediaryFieldValues[];
@@ -263,7 +250,6 @@ const buildField = (
 	const resource =
 		"resource" in meta.fieldConfig ? meta.fieldConfig.resource : undefined;
 
-	//* if the field supports translations, use the translations field key
 	if (
 		!isTreeTableFieldType(meta.fieldConfig.type) &&
 		meta.fieldConfig.type !== "tab" &&
@@ -273,7 +259,6 @@ const buildField = (
 		const fieldTranslations: Record<string, FieldValue> = {};
 		const translationSources: Record<string, TranslationSource> = {};
 
-		//* populate the translations/meta
 		for (const locale of meta.localization.locales) {
 			const localeValue =
 				data.values.find((v) => v.locale === locale) ??
@@ -319,7 +304,6 @@ const buildField = (
 		};
 	}
 
-	//* otherwise use the value key to just store the default locales value
 	const defaultValue = data.values.find(
 		(f) => f.locale === meta.localization.storageLocale,
 	);
@@ -339,9 +323,6 @@ const buildField = (
 	};
 };
 
-/**
- * Responsible for building out groups for a tree-table field
- */
 const buildTreeGroups = (
 	data: FieldFormatData,
 	meta: FieldFormatMeta & {
@@ -353,7 +334,6 @@ const buildTreeGroups = (
 ): InternalDocumentFieldGroup[] => {
 	const groupsRes: InternalDocumentFieldGroup[] = [];
 
-	//* using DocumentBricksFormatter.getBrickTreeRows, get the target tree-table rows and construct groups from them
 	const treeRows = DocumentBricksFormatter.getBrickTreeRows({
 		bricksQuery: data.bricksQuery,
 		bricksSchema: data.bricksSchema,
@@ -364,12 +344,10 @@ const buildTreeGroups = (
 		relationIds: data.brickRows.flatMap((b) => b.id),
 	});
 
-	//* group locale rows by their persistent item identity
 	const groups = Map.groupBy(treeRows, (item) => {
 		return item.group_instance_id;
 	});
 	groups.forEach((localeRows) => {
-		//* open state is shared for now - if this is to change in the future, the insert/response format for this needs changing
 		const openState = localeRows[0]?.is_open ?? false;
 		const ref = localeRows[0]?.group_instance_id;
 		if (!ref) return;
@@ -428,7 +406,6 @@ const objectifyFields = (
 	}, {});
 };
 
-/** A repeater item's content, which keeps its ref for preview reads to mark it with. */
 const toItem = (
 	group: NonNullable<InternalDocumentField["groups"]>[number],
 	values: DocumentFieldValueMap,
@@ -460,11 +437,6 @@ const flattenFieldValue = (
 	return null;
 };
 
-/**
- * Walks a content field tree level and collects flattened values into `target`.
- * Containers place their children inline or nested as their `contentChildren`
- * hook says, and repeater groups recurse with their child configs.
- */
 const collectContentFieldValues = (
 	target: DocumentFieldValueMap,
 	fieldMap: Map<string, InternalDocumentField>,

@@ -7,7 +7,6 @@ const CLEAR_LINE = "\r\x1b[2K";
 
 type Write = typeof process.stdout.write;
 
-/** Shortens text to a width, so the spinner stays on one line and can redraw over itself. */
 const fit = (text: string, width: number) =>
 	text.length > width ? `${text.slice(0, Math.max(0, width - 1))}…` : text;
 
@@ -20,9 +19,7 @@ const createSpinner = () => {
 	let frame = 0;
 	let timer: NodeJS.Timeout | undefined;
 	let drawn = false;
-	/** Whether a pause is in progress that should resume the spinner. */
 	let paused = false;
-	// Output that ends mid-line is left alone, so the spinner doesn't draw over it.
 	let atLineStart = true;
 
 	const raw = (text: string) => writes.stdout.call(process.stdout, text);
@@ -49,7 +46,6 @@ const createSpinner = () => {
 	};
 
 	const hook = (stream: NodeJS.WriteStream, original: Write) => {
-		// `write` is overloaded, so the wrapper passes its arguments through as they came.
 		stream.write = ((...args: Parameters<Write>) => {
 			clear();
 

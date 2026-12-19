@@ -6,7 +6,6 @@ import buildRobotsText from "./build-robots-text.js";
 
 const collections = [{ key: "page" }];
 
-/** robots.txt for a site with the CMS on one domain and French on another. */
 const readRobots = (
 	given: Omit<SeoPluginOptions, "collections"> = {},
 	origin?: string,

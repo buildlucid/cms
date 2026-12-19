@@ -34,7 +34,6 @@ const MagicLinkVerifyPage: Component = () => {
 	const token = createMemo(() =>
 		new URLSearchParams(location.search).get("token"),
 	);
-	//* keeps the return path, without the spent token, for requesting a new code
 	const retrySearch = createMemo(() => {
 		const params = new URLSearchParams(location.search);
 		params.delete("token");
@@ -54,7 +53,6 @@ const MagicLinkVerifyPage: Component = () => {
 		enabled: () => token() !== null,
 	});
 	const login = api.auth.useMagicLinkLogin({
-		//* a link that stopped working shows the expired state
 		onError: () => {
 			void validateMagicLink.refetch();
 		},

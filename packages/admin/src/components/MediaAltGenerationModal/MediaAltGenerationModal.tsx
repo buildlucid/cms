@@ -430,7 +430,6 @@ const MediaAltGenerationModal: Component = () => {
 	>([]);
 	const [clientError, setClientError] = createSignal<string>();
 	let generationId = 0;
-	//* groups every attempt until the modal is cleared, so Lucid can see how many it took
 	let sessionId = crypto.randomUUID();
 	let abortController: AbortController | undefined;
 

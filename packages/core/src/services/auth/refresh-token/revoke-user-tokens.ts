@@ -38,7 +38,6 @@ const revokeUserTokens: ServiceFn<
 	});
 	if (deleteStatesRes.error) return deleteStatesRes;
 
-	//* access tokens carry the version they were issued at, so they stop now rather than when they expire
 	const versionRes = await Users.incrementSessionVersion({ id: data.userId });
 	if (versionRes.error) return versionRes;
 	await invalidateAuthCache(context);

@@ -16,7 +16,6 @@ test("a URL per locale needs the default locale and only content locales", () =>
 			localization,
 		}),
 	).not.toThrow();
-	//* fr has no URL of its own, so it uses en's
 	expect(() =>
 		checkSiteUrl({ siteUrl: { en: "https://example.com" }, localization }),
 	).not.toThrow();

@@ -14,7 +14,6 @@ export const submitInput = (props: {
 	delivery: AgentDelivery;
 }) =>
 	request({
-		//* the endpoint streams when asked to; this call only queues
 		url: runStreamUrls.send(props.conversationId),
 		method: "POST",
 		body: {

@@ -25,7 +25,6 @@ export default {
 	contentTypeGen: createValueFieldTypeGenerator("RichTextFieldValue | null"),
 	extractEmbeddedBrickRefs: (value: unknown) =>
 		extractEmbeddedBrickRefs(value as RichTextJson | null),
-	//* tools read and write HTML, which models write more reliably than editor JSON
 	formatToolValue: (value: unknown) =>
 		isPlainObject(value) ? generateSourceHtml(value) : value,
 	parseToolValue: (value: unknown) =>
@@ -34,7 +33,6 @@ export default {
 		isPlainObject(value) ? mapRichTextReferences(value, map) : value,
 	removeEmbeddedBrickRefs: (value: unknown, refs: ReadonlySet<string>) =>
 		isPlainObject(value) ? removeRichTextEmbeddedBricks(value, refs) : value,
-	//* translated as source HTML so marks, links and embedded content keep their attributes
 	translation: {
 		read: (value) =>
 			isPlainObject(value) && generateText(value).trim() !== ""

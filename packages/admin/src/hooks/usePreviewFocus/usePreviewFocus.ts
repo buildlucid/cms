@@ -24,10 +24,8 @@ import spawnToast from "@/utils/spawn-toast";
 import { getBuilderPreviewTarget } from "./utils/get-builder-preview-target";
 import { resolvePreviewFieldTarget } from "./utils/resolve-preview-field-target";
 
-//* how long another document opened from the page waits for its editor to load
 const HANDOFF_MS = 15_000;
 
-/** Another document opened from the page, with the locale and field to show once its editor has its content. */
 type Handoff = {
 	collectionKey: string;
 	documentId: number;
@@ -57,15 +55,12 @@ export const usePreviewFocus = (props: {
 	const navigate = useNavigate();
 	let revealController: AbortController | undefined;
 	let clearHighlight: (() => void) | undefined;
-	//* a new object for every focus, so focusing the same field again points it out again
 	const [builderTarget, setBuilderTarget] = createSignal<PreviewTarget | null>(
 		null,
 		{ equals: false },
 	);
-	//* the triggers of what preview targets opened, kept by element so a brick moving doesn't change which one it is
 	const opened = new Set<HTMLElement>();
 
-	/** Closes what preview targets opened, apart from the triggers in `keep`, which the next target needs. */
 	const closeOpened = (keep: ReadonlySet<Element> = new Set()) => {
 		for (const trigger of opened) {
 			if (keep.has(trigger)) continue;
@@ -75,7 +70,6 @@ export const usePreviewFocus = (props: {
 			}
 		}
 	};
-	//* Preserve manual toggles. Ignore synthetic reveal clicks and drag handles; wait for handlers before checking state.
 	const onToggle = (event: Event) => {
 		if (!event.isTrusted || !(event.target instanceof Element)) return;
 		const trigger = event.target.closest("[data-preview-focus-open]");
@@ -99,7 +93,6 @@ export const usePreviewFocus = (props: {
 			status: "warning",
 		});
 	};
-	/** Opens another document's editor, which then shows the locale and field asked for. */
 	const openDocument = (next: Omit<Handoff, "until">) => {
 		handoff = { ...next, until: Date.now() + HANDOFF_MS };
 		navigate(
@@ -109,7 +102,6 @@ export const usePreviewFocus = (props: {
 			}),
 		);
 	};
-	/** Offers to open the editor of the document a target belongs to, which shows the target once it loads. */
 	const offerOtherDocument = (target: PreviewTarget) => {
 		const canOpen = props
 			.collections()
@@ -134,7 +126,6 @@ export const usePreviewFocus = (props: {
 				: undefined,
 		});
 	};
-	/** Says a link on the page wasn't followed, offering to open the document it goes to when that's another one the person can read. */
 	const explainLink = async (href: string | null) => {
 		const linked = href
 			? await findLinkedDocument({
@@ -144,7 +135,6 @@ export const usePreviewFocus = (props: {
 					collections: props.collections(),
 				})
 			: null;
-		//* the platform's own modifier, eg. ⌘ on a Mac
 		const key = formatForDisplay(resolveModifier("Mod"));
 		if (
 			!linked ||
@@ -181,7 +171,6 @@ export const usePreviewFocus = (props: {
 			},
 		});
 	};
-	/** Opens a field, item or brick in the builder. `activate` also opens a field's picker, or puts the cursor in it. */
 	const requestTarget = async (
 		target: PreviewTarget,
 		options?: { activate?: boolean },
@@ -264,7 +253,6 @@ export const usePreviewFocus = (props: {
 		if (target) setBuilderTarget(target);
 	};
 
-	//* another document opened from the page shows its locale and field once its own editor has loaded
 	createEffect(
 		() => ({
 			ready: props.ready(),

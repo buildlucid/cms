@@ -8,7 +8,6 @@ import findWebpMetadata from "./find-webp-metadata";
 import removedKinds from "./removed-kinds";
 import type { MetadataSettings, Patch, ReadBytes } from "./types";
 
-/** Recognized first box types, including QuickTime files without `ftyp`. */
 const FIRST_BOX_TYPES = new Set([
 	"ftyp",
 	"wide",
@@ -20,7 +19,6 @@ const FIRST_BOX_TYPES = new Set([
 const PNG_SIGNATURE = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
 const WINDOW_BYTES = 256 * 1024;
 
-/** Serves small reads from a cached file slice. Each caller gets an editable copy. */
 const readFile = (file: File): ReadBytes => {
 	const slice = async (start: number, length: number) =>
 		new Uint8Array(await file.slice(start, start + length).arrayBuffer());
@@ -29,7 +27,8 @@ const readFile = (file: File): ReadBytes => {
 	return async (start, length) => {
 		if (length > WINDOW_BYTES) return slice(start, length);
 
-		//* Hold a local view because concurrent reads can replace the cached slice.
+		// oxlint-disable-next-line lucid/comments -- concurrent reads can replace the cached slice
+		// Hold a local view because concurrent reads can replace the cached slice.
 		let current = window;
 		const end = Math.min(start + length, file.size);
 		if (start < current.start || end > current.start + current.bytes.length) {
@@ -40,7 +39,6 @@ const readFile = (file: File): ReadBytes => {
 	};
 };
 
-/** Detects file type from its signature because browser MIME types can be missing. */
 const findMetadata = async (
 	read: ReadBytes,
 	size: number,
@@ -58,7 +56,6 @@ const findMetadata = async (
 	}
 	if (!FIRST_BOX_TYPES.has(latin1.decode(head.subarray(4, 8)))) return [];
 
-	//* HEIC Motion Photos contain a separate movie in `mpvd`.
 	const boxes = await readFileBoxes(read, 0);
 	const meta = boxes.find((box) => box.type === "meta");
 	const mpvd = boxes.find((box) => box.type === "mpvd");
@@ -72,12 +69,10 @@ const findMetadata = async (
 	];
 };
 
-/** Applies patches using file slices and preserves the name, MIME type and modification date. */
 const applyPatches = (file: File, patches: Patch[]) => {
 	const parts: BlobPart[] = [];
 	let position = 0;
 	for (const patch of patches.toSorted((a, b) => a.offset - b.offset)) {
-		//* Skip overlapping or out-of-bounds patches.
 		const end = patch.offset + patch.bytes.length;
 		if (patch.offset < position || end > file.size) continue;
 

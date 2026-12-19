@@ -51,7 +51,6 @@ const SystemDeploysPage: Component = () => {
 	const list = createMemo(() => deploys.data?.data ?? []);
 	const loaded = createMemo(() => list().length > 0);
 	const now = useDeployClock(list);
-	//* looked up from the latest poll, so the modal's note follows the deploy while it's open
 	const runDeploy = createMemo(() =>
 		list().find((deploy) => deploy.key === runTarget()),
 	);
@@ -65,7 +64,6 @@ const SystemDeploysPage: Component = () => {
 
 	// ----------------------------------------
 	// Effects
-	//* Scroll to a linked deploy and briefly highlight its card.
 	createEffect(
 		() => [location.hash, loaded()] as const,
 		([hash, ready]) => {

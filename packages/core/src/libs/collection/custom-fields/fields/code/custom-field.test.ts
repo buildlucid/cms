@@ -49,7 +49,6 @@ const validationMeta = {
 };
 
 test("successfully validate field - code", async () => {
-	// Standard
 	const standardValidate = validateField({
 		field: {
 			key: "standard_code",
@@ -65,7 +64,6 @@ test("successfully validate field - code", async () => {
 	});
 	expect(standardValidate).length(0);
 
-	// Empty
 	const standardEmptyValidate = validateField({
 		field: {
 			key: "standard_code",
@@ -78,7 +76,6 @@ test("successfully validate field - code", async () => {
 	});
 	expect(standardEmptyValidate).length(0);
 
-	// Required
 	const requiredValidate = validateField({
 		field: {
 			key: "required_code",
@@ -94,7 +91,6 @@ test("successfully validate field - code", async () => {
 	});
 	expect(requiredValidate).length(0);
 
-	// Restricted languages
 	const restrictedValidate = validateField({
 		field: {
 			key: "restricted_code",
@@ -112,7 +108,6 @@ test("successfully validate field - code", async () => {
 });
 
 test("fail to validate field - code", async () => {
-	// Standard - invalid shape
 	const standardValidate = validateField({
 		field: {
 			key: "standard_code",
@@ -131,7 +126,6 @@ test("fail to validate field - code", async () => {
 		},
 	]);
 
-	// Standard - missing value key
 	const missingValueValidate = validateField({
 		field: {
 			key: "standard_code",
@@ -154,7 +148,6 @@ test("fail to validate field - code", async () => {
 		},
 	]);
 
-	// Required - undefined
 	const requiredValidate = validateField({
 		field: {
 			key: "required_code",
@@ -173,7 +166,6 @@ test("fail to validate field - code", async () => {
 		},
 	]);
 
-	// Required - empty code value normalizes to null
 	const requiredEmptyValidate = validateField({
 		field: {
 			key: "required_code",
@@ -195,7 +187,6 @@ test("fail to validate field - code", async () => {
 		},
 	]);
 
-	// Restricted languages - language not in list
 	const restrictedValidate = validateField({
 		field: {
 			key: "restricted_code",

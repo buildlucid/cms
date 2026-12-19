@@ -73,7 +73,6 @@ const getChangedLocales = (props: {
 			continue;
 		}
 
-		//* a checked or newly recorded translation counts too, so requests don't land older sources over it
 		for (const locale of props.localization.locales) {
 			if (
 				!isDeepStrictEqual(

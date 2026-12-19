@@ -178,7 +178,6 @@ const mergeAllColumns = (
 	}
 };
 
-/** Adds one selected output path when its source or expression has a codec. */
 const addSelection = (
 	plan: Record<string, ResultPlanEntry>,
 	selection: OperationNode,
@@ -229,7 +228,6 @@ const addSelection = (
 	}
 };
 
-/** Intersects one output field so set-operation branches cannot disagree. */
 const intersectEntries = (
 	left: ResultPlanEntry,
 	right: ResultPlanEntry,
@@ -251,7 +249,6 @@ const intersectEntries = (
 	return entry.codec || entry.nested ? entry : undefined;
 };
 
-/** Keeps only decoders that are valid for every branch of a set operation. */
 const intersectPlans = (left: ResultPlan, right: ResultPlan): ResultPlan => {
 	const plan: Record<string, ResultPlanEntry> = {};
 	for (const [key, leftEntry] of Object.entries(left)) {
@@ -302,7 +299,6 @@ export const createCteResultPlans = (
 	return plans;
 };
 
-/** Plans selected output paths, including CTEs, joins and set operations. */
 const createSelectResultPlan = (
 	node: SelectQueryLike,
 	registry: TableRegistry,
@@ -329,7 +325,6 @@ const createSelectResultPlan = (
 	return plan;
 };
 
-/** Maps a mutation's target table into the same source model used by selects. */
 const getMutationSources = (
 	node: RootOperationNode,
 	registry: TableRegistry,

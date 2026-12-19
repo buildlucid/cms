@@ -8,7 +8,6 @@ import type { CollectionFieldConfig } from "@/types/collection-config";
 
 type Path = PreviewTargetPath["path"];
 
-/** Finds a data field by key, with its content path: nested sections and collapsibles add their key, tabs and inline ones don't. */
 const findField = (
 	configs: CollectionFieldConfig[],
 	key: string,
@@ -35,7 +34,6 @@ const findField = (
 	return null;
 };
 
-/** The content paths of fields with errors in the shown locale, within a brick or repeater item. */
 const errorPaths = (props: {
 	configs: CollectionFieldConfig[];
 	errors: FieldError[];

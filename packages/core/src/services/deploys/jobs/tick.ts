@@ -11,9 +11,7 @@ import expireRuns from "../expire-runs.js";
 import getNextWorkAt from "../get-next-work-at.js";
 import startQueuedRuns from "../start-queued-runs.js";
 
-/** Times out stuck runs, turns quiet triggers into runs, starts queued runs and checks running ones. */
 const tick: JobService = async ({ context }) => {
-	//* log returned service errors and continue with later steps
 	for (const step of [
 		expireRuns,
 		dispatchTriggers,
@@ -32,7 +30,6 @@ const tick: JobService = async ({ context }) => {
 	return { error: undefined, data: undefined };
 };
 
-/** When the deploy tick next has work, or `null` when it has none. */
 const nextDeployWorkAt = async (context: ServiceContext) => {
 	const nextRes = await getNextWorkAt(context);
 	if (nextRes.error) throw new LucidError(nextRes.error);

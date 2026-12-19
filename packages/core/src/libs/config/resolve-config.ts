@@ -28,7 +28,6 @@ const resolveConfig = async (
 		const merged = mergeConfig(config, defaults);
 		return ConfigSchema.parse({
 			...merged,
-			//* Builds can read config without runtime secrets.
 			secrets:
 				merged.secrets ??
 				(options.mode === "build" ? BUILD_ROOT_SECRET : undefined),
@@ -54,7 +53,6 @@ const resolveConfig = async (
 				: plugin.defaults;
 		if (!values) continue;
 		registerProviders(plugin.key, values);
-		//* plugin defaults combine their arrays, then replace Lucid's defaults as a whole
 		pluginDefaults = mergeConfig(values, pluginDefaults, {
 			combineArrays: true,
 		});
@@ -64,7 +62,6 @@ const resolveConfig = async (
 
 	for (const pluginDef of configRes.plugins) {
 		if (pluginDef.hooks?.init) {
-			//* a throw here gets caught by the CLI
 			try {
 				await pluginDef.hooks.init();
 			} catch (error) {

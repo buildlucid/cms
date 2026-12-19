@@ -12,7 +12,6 @@ export type AuthProviderUserInfo = {
 	userId: string | number;
 	firstName?: string;
 	lastName?: string;
-	// displayName?: string;
 };
 
 type AuthProviderMapper<TUserInfoResponse> = {
@@ -73,7 +72,6 @@ export interface AuthAdapterCallbackResult {
 	userId: string;
 	firstName?: string;
 	lastName?: string;
-	// displayName?: string;
 }
 
 /** Sign-in adapter. Throw a LucidError when authorization or identity verification fails. */

@@ -16,7 +16,6 @@ import T from "@/translations";
 import { getBodyError } from "@/utils/error-helpers";
 import { getLocaleLabel } from "@/utils/locale-label";
 
-/** The language option meaning a term applies to every language. */
 const allLocales = "*";
 
 /** Adds a glossary term, or edits the one given. */

@@ -40,7 +40,6 @@ const RebuildIndexes: SlotComponent<
 		queryKey: statusQueryKey,
 		queryFn: () => request({ url: STATUS_ROUTE, parse: summarizeStatuses }),
 		enabled: permissions.can(Permissions.SettingsRead),
-		//* rebuilds finish in the background, so check back until they're done
 		refetchInterval: (query) =>
 			query.state.data?.rebuilding ? REBUILDING_REFETCH_MS : false,
 	}));

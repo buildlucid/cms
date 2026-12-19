@@ -103,9 +103,10 @@ async function translateDocuments(
 	}
 
 	const documentIds = [...new Set(data.documentIds)];
-	//* every delivery changes content, so access is checked before anything is spent: saving latest
-	//* needs direct access, the open editor and new requests also take people who propose changes,
-	//* and an existing request's proposals are checked against that request below
+	// oxlint-disable-next-line lucid/comments -- access must be checked before anything is spent
+	// every delivery changes content, so access is checked before anything is spent: saving latest
+	// needs direct access, the open editor and new requests also take people who propose changes,
+	// and an existing request's proposals are checked against that request below
 	const latestAccess = getLatestAccess(collection, data.user);
 	const allowed =
 		data.delivery === "latest"
@@ -155,7 +156,6 @@ async function translateDocuments(
 	if (proposalsRes?.error) return proposalsRes;
 	const proposals = proposalsRes?.data;
 
-	//* a locale-limited request only takes its own locales
 	const allowedLocales = localization.locales.filter(
 		(locale) =>
 			locale !== localization.defaultLocale &&
@@ -177,7 +177,6 @@ async function translateDocuments(
 		};
 	}
 
-	//* checked before queueing, so a background run can't be accepted and then fail
 	const featureRes = await checkFeatureEnabled(context, {
 		feature: "contentTranslation",
 	});
@@ -341,7 +340,6 @@ async function translateDocuments(
 			user: data.user,
 			agentRunId: data.agentRunId,
 		});
-		//* other locales' requests are already open, so a failure is reported beside them
 		if (requestRes.error) {
 			errors.push(requestRes.error);
 			const message = context.translate(

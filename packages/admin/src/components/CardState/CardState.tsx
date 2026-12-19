@@ -18,34 +18,20 @@ export interface CardStateProps {
 
 /**
  * A centered empty or error state that fills a card in place of its content. It's taller than a `StateNote`, for cards
- * with no heading above their content, such as an `InfoRow.Content` with `padding="none"`.
+ * with no heading above their content.
  *
  * @example
  * ```tsx
- * import { CardState, InfoRow, QueryBoundary } from "@lucidcms/admin/components";
+ * import { CardState } from "@lucidcms/admin/components";
  * import { useTranslation } from "@lucidcms/admin/hooks";
- * import { TbOutlineArrowRight } from "solid-icons/tb";
  *
  * const { t } = useTranslation();
  *
  * return (
- * 	<InfoRow.Content padding="none">
- * 		<QueryBoundary
- * 			appearance="contained"
- * 			error={redirects.isLoadingError}
- * 			empty={redirects.data?.data.length === 0}
- * 			onRetry={() => redirects.refetch()}
- * 			emptyFallback={
- * 				<CardState
- * 					icon={<TbOutlineArrowRight />}
- * 					title={t("redirects.empty.title")}
- * 					description={t("redirects.empty.description")}
- * 				/>
- * 			}
- * 		>
- * 			<RedirectRows redirects={redirects.data?.data} />
- * 		</QueryBoundary>
- * 	</InfoRow.Content>
+ * 	<CardState
+ * 		title={t("redirects.empty.title")}
+ * 		description={t("redirects.empty.description")}
+ * 	/>
  * );
  * ```
  */

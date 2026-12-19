@@ -93,7 +93,6 @@ export const OAuthClientsList: Component<{
 				</InfoRow.Content>
 			</InfoRow.Root>
 
-			{/* Panels */}
 			<UpsertOAuthClientDrawer
 				state={{ open: createOpen(), setOpen: setCreateOpen }}
 				onCreate={(value) => {
@@ -102,7 +101,6 @@ export const OAuthClientsList: Component<{
 				}}
 			/>
 
-			{/* Modals */}
 			<OAuthClientCredentialsModal
 				credentials={credentials()}
 				state={{

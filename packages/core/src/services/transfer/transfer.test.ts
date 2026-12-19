@@ -30,7 +30,6 @@ const banner = defineBrick({
 		}),
 	],
 });
-/** The same pages collection on both sites, except the source still has a field the target removed, and the target can review updates. */
 const pages = (withLegacy: boolean, reviewUpdates = false) => {
 	const collection = defineCollection({
 		key: "transfer-pages",
@@ -61,7 +60,6 @@ const pages = (withLegacy: boolean, reviewUpdates = false) => {
 		? collection.insertFields([field.text("legacy", { localized: false })])
 		: collection;
 };
-/** Notes, which the target can require review for before new ones are created. */
 const notes = (review: boolean) =>
 	defineCollection({
 		key: "transfer-notes",
@@ -112,7 +110,6 @@ const createSite = async (options: {
 	return { fixture, context, toolkit: createToolkit(context) };
 };
 
-/** Bundles every media file in the export, as the admin's zip does. */
 const bundleFiles = (file: TransferExportFile): TransferExportFile => ({
 	...file,
 	resources: {
@@ -171,7 +168,6 @@ describe("transfer", () => {
 					hero: [mediaId],
 					related: [{ id: teamId, collectionKey: "transfer-pages" }],
 					legacy: "Old",
-					//* keys that look like locales stay as they are, as the field isn't localized
 					settings: { en: { key: "one" }, fr: { key: "two" } },
 					body: {
 						type: "doc",
@@ -213,7 +209,6 @@ describe("transfer", () => {
 		assert(about.data, JSON.stringify(about.error));
 		aboutId = about.data.id;
 
-		//* the team page links back and to itself, so the import has to hold links back
 		const linked = await source.toolkit.documents.updateSingle({
 			collectionKey: "transfer-pages",
 			id: teamId,
@@ -273,7 +268,6 @@ describe("transfer", () => {
 		};
 		const file = { ...result.data, resources: { media: [bundled] } };
 
-		// A non-image parent fails after its variant is stored. The same UIDs must be free to retry.
 		const invalid = { ...bundled, fileName: "day.txt", mimeType: "text/plain" };
 		const failed = await target.toolkit.transfer.import({
 			actor,
@@ -561,7 +555,6 @@ describe("transfer", () => {
 				"created",
 			]);
 
-			//* the existing page now links to a new one, which the import makes after it
 			const second = await source.toolkit.documents.createSingle({
 				collectionKey: "transfer-pages",
 				actor,
@@ -595,7 +588,6 @@ describe("transfer", () => {
 				linked: true,
 			});
 			assert(file.data, JSON.stringify(file.error));
-			//* the revised page comes first, so its link to the new page is held back until that page is made
 			const documents = [...(file.data.resources.documents ?? [])].toSorted(
 				(a, b) =>
 					Number(b.label === "First, revised") -

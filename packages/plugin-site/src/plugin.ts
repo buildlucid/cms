@@ -20,7 +20,6 @@ const plugin = (given: SitePluginOptions = {}): LucidPluginDefinition => {
 		key: PLUGIN_KEY,
 		package: PACKAGE_INFO,
 		defaults: { siteUrl: "/" },
-		// Hosting frameworks, such as Astro, render the site themselves and only pass Lucid's own paths through.
 		checkCompatibility: ({ runtimeContext }) => {
 			if (runtimeContext.host !== "lucid") {
 				throw new LucidError({
@@ -45,7 +44,6 @@ const plugin = (given: SitePluginOptions = {}): LucidPluginDefinition => {
 			],
 		},
 		configure: (draft) => {
-			// File pages, such as pages/sitemap.xml.kiln, answer before plugins' routes; other pages answer after every route.
 			draft.http.extensions.push(
 				{
 					key: `${PLUGIN_KEY}:files`,
@@ -58,14 +56,12 @@ const plugin = (given: SitePluginOptions = {}): LucidPluginDefinition => {
 					register: registerSiteRoute(options, siteLoader, "pages"),
 				},
 			);
-			// Optional, so the site starts without the SEO plugin.
 			draft.hooks.push({
 				service: "seo",
 				event: "sitemapEntries",
 				optional: true,
 				handler: sitemapEntriesHandler(options, siteLoader),
 			});
-			//* static sites are served from site:build's files, so they store nothing to clear
 			if (options.mode !== "static") {
 				draft.http.routes.push(...routes());
 				draft.admin.slots.push(clearPageCacheConfig());

@@ -45,7 +45,6 @@ const writeNotification: ServiceFn<
 	const Notifications = new NotificationsRepository(context.db);
 	const Recipients = new NotificationRecipientsRepository(context.db);
 
-	//* only registered types have settings and emails, so others are refused rather than half sent
 	const definition = getNotificationDefinition(
 		context.config,
 		input.definition.key,
@@ -90,7 +89,6 @@ const writeNotification: ServiceFn<
 		definition,
 		roleIds: settingsRes.data.roleIds,
 		recipients: input.recipients,
-		//* an agent's action isn't the person's own, so they hear about it like anyone else
 		actorUserId: input.actorRunId ? null : actorUserId,
 	});
 	if (recipientsRes.error) return recipientsRes;
@@ -127,7 +125,6 @@ const writeNotification: ServiceFn<
 		actor_run_id: input.actorRunId ?? null,
 	};
 
-	//* inserting first means two sends with the same key can't both create one
 	const createRes = await Notifications.createIfKeyAbsent({
 		data: {
 			type: definition.key,
@@ -190,7 +187,8 @@ const writeNotification: ServiceFn<
 			existing.resolved_at !== null || fingerprint !== existing.fingerprint;
 		id = existing.id;
 
-		//* Normalize both sides through JSON because stored JSON omits undefined keys.
+		// oxlint-disable-next-line lucid/comments -- stored JSON omits undefined keys
+		// Normalize both sides through JSON because stored JSON omits undefined keys.
 		const unchanged =
 			!notifyAgain &&
 			formatter.formatBoolean(existing.action_required) ===
@@ -232,7 +230,6 @@ const writeNotification: ServiceFn<
 
 		const current = new Set((currentRes.data ?? []).map((row) => row.user_id));
 		added = recipients.filter((userId) => !current.has(userId));
-		//* the actor keeps their copy, everyone else outside the audience is dropped
 		const removed = [...current].filter(
 			(userId) => !recipients.includes(userId) && userId !== actorUserId,
 		);
@@ -268,12 +265,12 @@ const writeNotification: ServiceFn<
 		}
 	}
 
-	//* the job is read from the registry rather than imported, as importing it here would form an import cycle through defineJob
+	// oxlint-disable-next-line lucid/comments -- importing the job here would create an import cycle
+	// the job is read from the registry rather than imported, as importing it here would form an import cycle through defineJob
 	const emailJob = getRegisteredJob(
 		context.config,
 		constants.notifications.emailJob,
 	);
-	//* delayed emails are left for the job's schedule to find
 	if (
 		emailDueAt &&
 		definition.email.delayMinutes === 0 &&

@@ -9,11 +9,7 @@ import resolveSiteUrls from "../resolve-site-urls.js";
 import buildRobotsText, { type RobotsGroup } from "./build-robots-text.js";
 
 /**
- * Lets every crawler in, except, on the CMS's own origin, into the admin: `/admin` with or without
- * a query string, such as `/admin?next=/`, and paths under it, but not a site page such as
- * `/administration`, as only that segment is Lucid's. Nothing else is blocked: `/cdn` media should
- * reach image search, built assets render pages, and `/api` and `/mcp` already send
- * `X-Robots-Tag: noindex`, which a blocked crawler couldn't read.
+ * Lets every crawler in, except on the CMS's own origin, where `/admin` and the paths under it are blocked.
  */
 const defaultGroups = (isCmsOrigin: boolean): RobotsGroup[] => [
 	{

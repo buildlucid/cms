@@ -116,7 +116,6 @@ const toSubmission = (document: SubmissionDocument): Submission => {
 		summary: value("summary") as string,
 		form: value("form") as string,
 		status: value("status") as string,
-		//* an empty select reads as an empty string
 		environment: (value("environment") as string | undefined) || undefined,
 		emails: (value("emails") as number[] | undefined) ?? [],
 		values: value("values") as Submission["values"],
@@ -231,7 +230,6 @@ export const formBuilder = (lucid: Lucid) => {
 					? { key: "fieldLabel", type: "text", translations: options.label }
 					: translated("fieldLabel", options.label ?? options.key),
 				text("fieldKey", options.key),
-				//* hidden values aren't shown, so they have no width and can't be required
 				...(type === "hidden"
 					? []
 					: [
@@ -272,7 +270,6 @@ export const formBuilder = (lucid: Lucid) => {
 			fields: [
 				text("label", options.label ?? options.key),
 				text("key", options.key),
-				//* a later field with the same key replaces an earlier one
 				...[
 					{ key: "confirmationType", type: "select", value: "message" },
 					...(options.fields ?? []),

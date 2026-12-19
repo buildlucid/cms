@@ -2,7 +2,6 @@ import { defineConfig } from "tsdown";
 import packageJson from "./package.json" with { type: "json" };
 
 export default defineConfig({
-	// Named entries keep the paths `package.json` exports.
 	entry: {
 		"exports/index": "src/exports/index.ts",
 		"exports/types": "src/exports/types.ts",
@@ -29,9 +28,7 @@ export default defineConfig({
 		},
 	},
 	platform: "node",
-	// Bundle chunks to avoid thousands of development module loads. Stable names prevent stale watch output.
 	hash: false,
 	outputOptions: { chunkFileNames: "chunks/[name].mjs" },
-	// The toolkit imports services on demand, some of which the rest of core imports statically.
 	checks: { ineffectiveDynamicImport: false },
 });

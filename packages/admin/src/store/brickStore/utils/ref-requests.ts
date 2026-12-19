@@ -2,7 +2,6 @@ import type { Refs, RelationFieldValue } from "@types";
 import { untrack } from "solid-js";
 import api from "@/services/api";
 
-//* the most items of each kind the refs route takes in one request
 const REQUEST_LIMIT = 500;
 
 /** A linked field's value whose display data the store may be missing. */
@@ -22,7 +21,6 @@ export type RefRequest = {
 
 type Batch = {
 	collectionKey: string;
-	/** What had been asked for when the batch started. A refs load replaces it. */
 	asked: Set<string>;
 	documents: RelationFieldValue[];
 	media: number[];
@@ -46,9 +44,7 @@ export const createRefRequests = (store: {
 	let pending: Batch | undefined;
 
 	const send = async (batch: Batch) => {
-		//* a refs load or a lock since the batch started makes its results out of date
 		const current = () => batch.asked === asked && !store.locked();
-		//* dropped items can be asked for again, eg. once another tab lets go of the document
 		const release = (from: number) => {
 			for (const item of batch.documents.slice(from)) {
 				batch.asked.delete(documentKey(item));
@@ -83,7 +79,8 @@ export const createRefRequests = (store: {
 				if (!current()) return release(start);
 				store.addRefs(response.data);
 			} catch {
-				//* not retried, so a failing request can't repeat on every read; the next refs load starts again
+				// oxlint-disable-next-line lucid/comments -- retrying would repeat a failing request on every read
+				// not retried, so a failing request can't repeat on every read; the next refs load starts again
 			}
 		}
 	};

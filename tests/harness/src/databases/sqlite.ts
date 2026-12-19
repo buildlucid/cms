@@ -18,7 +18,6 @@ const sqliteDriver = defineDriver<SqliteState>({
 		const file = await prepare(location);
 		return {
 			url: file,
-			//* everything that wrote to it has exited by now, so the file is complete
 			seal: async () => ({ file }),
 			discard: () => rm(file, { force: true }),
 		};

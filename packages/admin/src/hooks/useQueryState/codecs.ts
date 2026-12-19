@@ -9,7 +9,6 @@ import type {
 export const DEFAULT_PAGE = 1;
 export const DEFAULT_PER_PAGE = 10;
 
-//* so number and array values read back from the URL as numbers
 const coerceNumeric = (raw: string): string | number => {
 	if (raw.trim() === "") return raw;
 	const asNumber = Number(raw);

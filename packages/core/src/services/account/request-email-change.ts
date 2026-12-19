@@ -61,7 +61,6 @@ const requestEmailChange: ServiceFn<
 		};
 	}
 
-	//* Preserve undo links for confirmed email changes.
 	const supersedeRes = await supersedeEmailChanges(context, {
 		userId: data.auth.id,
 		statuses: [constants.emailChangeRequestStatuses.pending],

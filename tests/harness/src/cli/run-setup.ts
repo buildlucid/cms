@@ -8,7 +8,6 @@ import createLimiter, { type Limiter } from "../utils/create-limiter.ts";
 import runJob from "./run-job.ts";
 import type { Job, RunOptions, SetupPlan } from "./types.ts";
 
-/** Reports a job that could not run because of a failure around it, such as a failed build. */
 const failJob = (job: Job, error: unknown): LaneReport => ({
 	setup: job.setup.name,
 	lane: job.lane.key,
@@ -45,7 +44,6 @@ const runSetup = async (options: {
 		fakes: options.fakes,
 	});
 
-	//* waits for its turn on the server before taking a slot, so it holds no slot while it waits
 	const serverTurn = createLimiter(1);
 	const servedSlots: Limiter = (task, priority) =>
 		serverTurn(() => options.slots(task, priority), priority);

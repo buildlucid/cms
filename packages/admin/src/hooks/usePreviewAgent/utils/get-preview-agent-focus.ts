@@ -27,7 +27,6 @@ export const getPreviewAgentFocus = (props: {
 		if (typeof key !== "string") return null;
 		const match = findPreviewConfig(configs, key, access);
 		if (!match) return null;
-		//* nested sections and collapsibles shape content but aren't stored
 		if (match.kind === "container") {
 			configs = match.fields;
 			continue;

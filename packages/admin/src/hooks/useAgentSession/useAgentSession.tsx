@@ -46,7 +46,6 @@ import { isNavigationLinkActive } from "@/utils/navigation";
 import { getDocumentRoute, getRequestRoute } from "@/utils/route-helpers";
 import { tabId } from "@/utils/tab-id";
 
-//* the panel's chat is kept per tab, like chat box drafts
 const chatStorageKey = "lucid:agent-session";
 
 /** A message the agent did not accept, waiting to go back into its chat's box. */
@@ -156,19 +155,15 @@ export const AgentSessionProvider: ParentComponent = (props) => {
 	const navigate = useNavigate();
 	const xl = useMediaQuery("(width >= 80rem)");
 	const [conversationId, setConversationId] = createSignal(readChat());
-	//* a new chat opens before it is saved, so its chat waits to load until it is
 	const [creating, setCreating] = createSignal<string>();
 	const [returned, setReturned] = createSignal<ReturnedMessage>();
 	const [attached, setAttached] = createSignal<AgentReferenceItem[]>();
-	//* requests the agent changed, followed until any completion they started has run
 	const [watchedRequests, setWatchedRequests] = createSignal<
 		ReadonlySet<number>
 	>(new Set());
 	const [screenRegistration, setScreenRegistration] =
 		createSignal<AgentScreenRegistration>();
-	//* screen calls this tab is answering, so a call is answered once
 	const answering = new Set<string>();
-	//* a field to show once the document opened for it is ready
 	const [pendingFocus, setPendingFocus] = createSignal<{
 		document: BuilderDocument;
 		target: BuilderFocus;
@@ -176,7 +171,6 @@ export const AgentSessionProvider: ParentComponent = (props) => {
 
 	// ----------------------------------------
 	// Memos
-	//* routine chats need only routine access, and the server checks each chat
 	const canOpenChats = createMemo(() => getAgentAccess().all.length > 0);
 	const onAgentPage = createMemo(
 		() =>
@@ -215,7 +209,6 @@ export const AgentSessionProvider: ParentComponent = (props) => {
 
 	// ----------------------------------------
 	// Memos
-	//* the panel shows the open chat when its agent is a sidebar one, and otherwise the new chat box's agent
 	const attachAgent = createMemo(() => {
 		const sidebar = getAgentAccess().sidebar;
 		const key =
@@ -249,7 +242,8 @@ export const AgentSessionProvider: ParentComponent = (props) => {
 			}
 
 			setCreating(undefined);
-			//* Wait for chat creation before sending with its ID.
+			// oxlint-disable-next-line lucid/comments -- chat must exist before sending with its ID
+			// Wait for chat creation before sending with its ID.
 			flush();
 			const sent =
 				conversationId() === id &&
@@ -268,7 +262,6 @@ export const AgentSessionProvider: ParentComponent = (props) => {
 			void registration?.focus?.(target);
 			return;
 		}
-		//* a document that was never saved has no page to open
 		if (document.documentId === null) return;
 
 		setPendingFocus({ document, target });
@@ -288,7 +281,6 @@ export const AgentSessionProvider: ParentComponent = (props) => {
 		);
 	};
 
-	/** Answers a screen call made from this tab, or says the screen has gone when it isn't open any more. */
 	const answerScreenCall = async (
 		pending: NonNullable<ReturnType<AgentChat["screenCall"]>>,
 	) => {
@@ -311,7 +303,6 @@ export const AgentSessionProvider: ParentComponent = (props) => {
 			{ runId: pending.runId, id: pending.id },
 			response,
 		);
-		//* a call that couldn't be answered yet is tried again when the chat next shows it
 		if (result.error) answering.delete(pending.id);
 	};
 
@@ -323,7 +314,6 @@ export const AgentSessionProvider: ParentComponent = (props) => {
 			if (!state.creating) writeChat(state.id);
 		},
 	);
-	//* the builder registers its screen once its document has loaded, so it can show the field then
 	createEffect(currentScreen, (screen) => {
 		const pending = untrack(pendingFocus);
 		if (!pending || !screen) return;
@@ -333,7 +323,6 @@ export const AgentSessionProvider: ParentComponent = (props) => {
 			void untrack(() => screenRegistration()?.focus?.(pending.target));
 		}
 	});
-	//* other tabs answer the calls made for their screens
 	createEffect(chat.screenCall, (pending) => {
 		if (!pending || pending.call.screen.tabId !== tabId) return;
 		if (answering.has(pending.id)) return;

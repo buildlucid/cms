@@ -20,7 +20,6 @@ export default class DurableSqliteQueryCompiler extends SqliteQueryCompiler {
 		const query = super.compileQuery(node, queryId);
 		if (query.parameters.length <= MAX_QUERY_PARAMETERS) return query;
 
-		// Only recompile oversized queries, so ordinary reads use SQLite's native bindings.
 		this.#packLists = true;
 		try {
 			return super.compileQuery(node, queryId);
@@ -81,18 +80,17 @@ export default class DurableSqliteQueryCompiler extends SqliteQueryCompiler {
 		);
 		this.append(`select ${columns.join(", ")} from json_each(`);
 		this.appendValue(packed);
+		// oxlint-disable-next-line lucid/comments -- SQLite needs WHERE to tell ON CONFLICT from a join
 		// SQLite needs a WHERE clause to distinguish ON CONFLICT from a join.
 		this.append(") where true");
 	}
 }
 
-/** Keep the original bindings when a single string would be too large, so batch() can split it. */
 const pack = (values: readonly unknown[]) => {
 	const json = JSON.stringify(values);
 	return Buffer.byteLength(json) <= MAX_SQL_STRING_BYTES ? json : undefined;
 };
 
-/** Only pack values SQLite can recover from JSON without changing the binding. */
 const isJsonParameter = (value: unknown) =>
 	value === null ||
 	typeof value === "string" ||

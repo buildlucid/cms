@@ -61,7 +61,6 @@ const storageUpload =
 			};
 		}
 
-		//* the session checked this size against the upload limit for the file's type
 		const maxUploadSize = Math.min(data.size, DEFAULT_MAX_UPLOAD_SIZE);
 
 		if (
@@ -96,7 +95,6 @@ const storageUpload =
 			};
 		}
 
-		// putObject enforces contentLength with a FixedLengthStream.
 		try {
 			await putObject(pluginOptions, context, {
 				key: data.key,

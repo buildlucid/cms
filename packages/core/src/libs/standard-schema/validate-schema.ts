@@ -11,7 +11,6 @@ const validateSchema = async <Output>(
 ): Promise<StandardSchemaV1.Result<Output>> => {
 	if (schema instanceof z.core.$ZodType) {
 		const parsed = await z.safeParseAsync(schema, value);
-		//* Keep the output type inferred from Standard Schema.
 		return parsed.success
 			? { value: parsed.data as Output }
 			: { issues: parsed.error.issues };

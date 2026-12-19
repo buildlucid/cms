@@ -32,7 +32,6 @@ const applyEvent = (
 			return undefined;
 		}
 		case "test-progress": {
-			//* a worker can report progress before the runner reports the start
 			let test = job.running.find(isTest);
 			if (!test) {
 				test = { file: event.file, name: event.name, startedAt: event.at };

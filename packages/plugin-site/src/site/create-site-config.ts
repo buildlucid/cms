@@ -32,7 +32,6 @@ export type SiteConfig = {
 	environment: string;
 };
 
-/** Rejects site locales absent from the CMS or unsupported by `Intl` for rendering dates and numbers. */
 const checkLocales = (locales: string[], cmsLocales: Set<string>) => {
 	for (const code of locales) {
 		if (!cmsLocales.has(code)) {
@@ -70,7 +69,6 @@ const createSiteConfig = (
 		defaultLocale,
 		...codes.filter((code) => code !== defaultLocale),
 	]);
-	// Without a locale option, each domain renders its first locale alone.
 	const unreached = options.locale
 		? []
 		: domains.flatMap((domain) => domain.locales.slice(1));
@@ -110,7 +108,6 @@ const createSiteConfig = (
 		domains,
 		resolveLocale: (context) => {
 			const host = context.url?.host;
-			// Hosts siteUrl doesn't name, and renders without a URL, are on the default locale's domain.
 			const domain =
 				domains.find(
 					(item) => host !== undefined && item.hosts.includes(host),

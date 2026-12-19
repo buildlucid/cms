@@ -8,11 +8,9 @@ import {
 const isElement = (node: Node): node is Element =>
 	node.nodeType === Node.ELEMENT_NODE;
 
-/** Marked elements, such as Lucid's own preview UI, are never changed or removed. */
 const isKept = (node: Node) =>
 	isElement(node) && node.hasAttribute(keepAttribute);
 
-/** Finds a kept element among `candidates` matching `incoming` by tag and ID that hasn't been matched yet, and claims it. */
 const claimKeptMatch = (
 	candidates: Iterable<Node>,
 	incoming: Element,
@@ -33,7 +31,6 @@ const claimKeptMatch = (
 	return null;
 };
 
-/** What an element is matched by when it moves: its ID, or its field or brick marker, which stays the same when bricks are reordered. */
 const keyOf = (node: Node) =>
 	isElement(node) ? node.id || (node.getAttribute(editAttribute) ?? "") : "";
 
@@ -72,13 +69,11 @@ const morphNode = (markup: ServerMarkup, current: Node, next: Node) => {
 	morphChildren(markup, current, next);
 };
 
-/** Updates `current`'s children in place to match `next`'s, matching by position, tag and key. */
 const morphChildren = (markup: ServerMarkup, current: Node, next: Node) => {
 	let cursor = current.firstChild;
 	const claimedKept = new Set<Node>();
 
 	for (const incoming of [...next.childNodes]) {
-		//* kept elements the server renders too stay as they are, rather than gaining a copy
 		if (isElement(incoming) && isKept(incoming)) {
 			const match = claimKeptMatch(current.childNodes, incoming, claimedKept);
 			if (match) {
@@ -102,7 +97,6 @@ const morphChildren = (markup: ServerMarkup, current: Node, next: Node) => {
 			continue;
 		}
 
-		//* moved elements keep their DOM when they have a key, eg. reordered bricks
 		const key = keyOf(incoming);
 		let match = key && cursor ? cursor.nextSibling : null;
 		while (match && keyOf(match) !== key) {
@@ -125,10 +119,8 @@ const morphChildren = (markup: ServerMarkup, current: Node, next: Node) => {
 	}
 };
 
-//* links whose href depends on the page, such as canonical and alternate links, aren't assets
 const assetLinks = new Set(["stylesheet", "modulepreload", "preload"]);
 
-/** The key a head asset loads by, or null for anything else, eg. meta tags and inline scripts. */
 const assetKey = (element: Element): string | null => {
 	switch (element.localName) {
 		case "link": {
@@ -148,10 +140,6 @@ const assetKey = (element: Element): string | null => {
 	}
 };
 
-/**
- * Adds missing stylesheets and scripts. Preserves existing assets, including styles injected by
- * Vite.
- */
 const addHeadAssets = (current: Document, next: Document) => {
 	const loaded = new Set(
 		[...current.head.children].map(assetKey).filter((key) => key !== null),
@@ -165,7 +153,8 @@ const addHeadAssets = (current: Document, next: Document) => {
 			current.head.append(element);
 			continue;
 		}
-		//* parsed scripts never run, so a fresh one is made in their place
+		// oxlint-disable-next-line lucid/comments -- parsed scripts never run
+		// parsed scripts never run, so a fresh one is made in their place
 		const script = current.createElement("script");
 		for (const { name, value } of element.attributes) {
 			script.setAttribute(name, value);
@@ -188,7 +177,6 @@ export const morphDocument = (
 	morphAttributes(current.body, next.body);
 	morphChildren(markup, current.body, next.body);
 
-	//* kept elements whose ancestors were replaced take the place of their new copies
 	const claimed = new Set<Node>(kept);
 	for (const element of kept) {
 		if (element.isConnected) continue;

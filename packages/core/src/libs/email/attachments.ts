@@ -7,9 +7,6 @@ const MAX_ATTACHMENTS = 10;
 const MAX_FILENAME_LENGTH = 255;
 const CONTENT_TYPE_REGEX = /^[A-Za-z0-9!#$&^_.+-]+\/[A-Za-z0-9!#$&^_.+-]+$/;
 
-/**
- * Keeps attachment sources on remote HTTP/S URLs only.
- */
 const isHttpUrl = (value: string) => {
 	try {
 		return ["http:", "https:"].includes(new URL(value).protocol);

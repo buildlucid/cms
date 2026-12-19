@@ -25,13 +25,11 @@ type Change = {
 };
 type Row = Record<string, unknown>;
 
-/** The collection every sequence starts from, with content in each field. */
 const START: GeneratedField[] = [
 	{ key: "alpha", type: "text" },
 	{ key: "beta", type: "number" },
 ];
 
-/** Every sequence starts from the collection at `START`, with two documents stored. */
 const started: PrepareDatabase = async (database) => {
 	await migratedTo(generatedStep(START))(database);
 	await database.cms(generatedStep(START), async (admin) => {
@@ -48,7 +46,6 @@ const started: PrepareDatabase = async (database) => {
 	});
 };
 
-/** Applies a change to the collection's fields, or returns null when it does not fit them. */
 const applyChange = (
 	fields: GeneratedField[],
 	change: Change,
@@ -83,7 +80,6 @@ const applyChange = (
 	}
 };
 
-/** Reads every stored row of the collection's fields. */
 const readRows = (database: MigrationDatabase): Promise<Row[]> =>
 	database.query(async (kysely) => {
 		const result =
@@ -93,7 +89,6 @@ const readRows = (database: MigrationDatabase): Promise<Row[]> =>
 		return result.rows;
 	});
 
-/** Gives every row a value in each field that has none, so a later change has content to lose. */
 const fillEmptyFields = (
 	database: MigrationDatabase,
 	fields: GeneratedField[],
@@ -108,7 +103,6 @@ const fillEmptyFields = (
 		}
 	});
 
-/** Leaves out one field's column, which is the only one a change to that field may touch. */
 const without = (rows: Row[], key: string): Row[] =>
 	rows.map(({ [`_${key}`]: _changed, ...rest }) => rest);
 
@@ -141,12 +135,10 @@ describe("collection changes", () => {
 
 						const migrated = await database.cli(generatedStep(next), "migrate");
 						if (migrated.code === 0) {
-							//* Lucid judged the change safe, so every value has to still be there
 							expect(await readRows(database), migrated.output).toMatchObject(
 								before,
 							);
 						} else {
-							//* refused changes leave everything alone, and allowed ones only cost the changed field
 							expect(migrated.output).toContain("--allow-destructive");
 							expect(await readRows(database)).toEqual(before);
 

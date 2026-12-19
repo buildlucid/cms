@@ -1316,10 +1316,6 @@ export default class UsersRepository extends StaticRepository<"lucid_users"> {
 
 		return { error: undefined, data: exec.response.data !== undefined };
 	}
-	/**
-	 * Matches full names or usernames, defaulting to contains and requiring neither to match for
-	 * negated operators.
-	 */
 	private nameCondition<DB, Table extends keyof DB>(
 		eb: ExpressionBuilder<DB, Table>,
 		filter: QueryParamFilterCondition,

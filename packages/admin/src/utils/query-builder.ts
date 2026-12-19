@@ -14,10 +14,8 @@ export interface QueryBuilderProps {
 }
 
 const queryBuilder = (query: QueryBuilderProps) => {
-	// create new url with query string
 	const params = new URLSearchParams(query.queryString || "");
 
-	// Merge explicit includes/excludes with existing query parameters.
 	for (const key of ["include", "exclude"] as const) {
 		const entries = query[key];
 		if (!entries) continue;
@@ -32,13 +30,11 @@ const queryBuilder = (query: QueryBuilderProps) => {
 		else params.delete(key);
 	}
 
-	// Append filters query
 	if (query.filters !== undefined && Object.keys(query.filters).length > 0) {
 		for (const key of Object.keys(query.filters)) {
 			const value = query.filters ? query.filters[key] : "";
 			if (value === undefined || value === null) continue;
 
-			//* a key such as `path:in` names its own operator
 			const [name, operator] = key.split(":");
 			appendFilterParam(params, {
 				name: (resolved) =>
@@ -59,7 +55,6 @@ const queryBuilder = (query: QueryBuilderProps) => {
 		);
 	}
 
-	// Append perPage query
 	if (query.perPage !== undefined) {
 		params.set("perPage", query.perPage.toString());
 	}

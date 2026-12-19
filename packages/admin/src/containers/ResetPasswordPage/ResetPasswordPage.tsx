@@ -25,7 +25,6 @@ const ResetPasswordPage: Component = () => {
 	const location = useLocation();
 	const navigate = useNavigate();
 
-	// get token from url
 	const token = createMemo(() =>
 		new URLSearchParams(location.search).get("token"),
 	);
@@ -36,7 +35,6 @@ const ResetPasswordPage: Component = () => {
 		displayErrorToast: false,
 		queryParams: {},
 	});
-	//* pages with captcha forms wait for its settings, so the widget's space is there from the first paint
 	const captchaSettings = api.captcha.useGetSettings();
 	const checkToken = api.account.useVerifyResetToken({
 		queryParams: {

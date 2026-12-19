@@ -81,7 +81,6 @@ const syncIndex: ServiceFn<
 		let state = claimed.data;
 		if (!state) return { error: undefined, data: undefined };
 
-		// An expired owner may have made uncertain provider writes. Rebuild into a fresh collection.
 		if (
 			(!state.active_collection && !state.building_collection) ||
 			previous.data.lock_token !== null ||
@@ -152,7 +151,6 @@ const syncIndex: ServiceFn<
 
 		const aliasTarget = state.building_collection ?? state.active_collection;
 		if (aliasTarget) {
-			// Keep the build pending until the provider accepts the alias. A crash can safely retry it.
 			await data.options.client.aliases().upsert(data.index.alias, {
 				collection_name: aliasTarget,
 			});
@@ -246,7 +244,6 @@ const syncIndex: ServiceFn<
 	if (released.error) return released;
 
 	if (!continueWork) {
-		// A change arriving during finalization may have found this worker's lease held.
 		const pending = await Work.next({ indexKey: data.index.key, limit: 1 });
 		if (pending.error) return pending;
 		continueWork = pending.data.length > 0;

@@ -10,7 +10,6 @@ const targetOf = (source: unknown, field?: string) => {
 const base = { collectionKey: "page", documentId: 2, locale: "en" };
 const brick = { type: "builder", key: "hero", ref: "hero-ref" } as const;
 
-/** A document as a preview read returns it, with the marks it adds. */
 const readPage = () => ({
 	id: 2,
 	collectionKey: "page",
@@ -45,7 +44,6 @@ describe("editable", () => {
 			brick,
 			path: ["items", { ref: "item-1" }, "heading"],
 		});
-		//* a document has no target of its own
 		expect(targetOf(page)).toBeNull();
 	});
 

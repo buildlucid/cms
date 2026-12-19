@@ -84,7 +84,6 @@ export const applyBuilderChanges = (
 	const order = new Map(changes.order?.map((ref, index) => [ref, index]));
 
 	const next = [
-		//* kept bricks keep their place and editor state, taking only the new fields
 		...content.bricks.flatMap((brick) => {
 			if (removed.has(brick.ref)) return [];
 			const changed = bricks.get(brick.ref);
@@ -99,7 +98,6 @@ export const applyBuilderChanges = (
 			? { ...brick, order: position }
 			: brick;
 	});
-	//* builder bricks fill the places builder bricks had, in their new order
 	const builders = next
 		.filter((brick) => brick.type === "builder")
 		.toSorted((a, b) => a.order - b.order);
@@ -192,7 +190,6 @@ export const mergeBuilderChanges = (
 			if (!prior) {
 				entry.changes.set(id, change);
 			} else if (change.status === "removed") {
-				//* a brick added and removed again in the same reply never happened
 				if (prior.status === "added") {
 					entry.changes.delete(id);
 				} else {

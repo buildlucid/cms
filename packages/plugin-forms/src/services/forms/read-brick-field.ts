@@ -25,7 +25,6 @@ const readBrickField = (
 		[brickFields.default]: defaultValue,
 		...settings
 	} = brick.fields;
-	//* editors' stray spaces are dropped
 	const trimmed = typeof given === "string" ? given.trim() : "";
 	const key = isFieldKey(trimmed) ? trimmed : fallbackKey;
 	if (key === undefined) return null;

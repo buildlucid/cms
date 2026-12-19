@@ -99,7 +99,8 @@ const disconnect: ServiceFn<[], undefined> = async (context) => {
 		};
 	}
 
-	//* only while the revoked grant is stored, so a reconnect while revoking keeps its new grant
+	// oxlint-disable-next-line lucid/comments -- race: a reconnect during revoking must keep its new grant
+	// only while the revoked grant is stored, so a reconnect while revoking keeps its new grant
 	const stored = await persistConnectionGrantState(
 		context,
 		row.id,

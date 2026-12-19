@@ -40,7 +40,6 @@ const useGetSingle = (params: QueryHook<QueryParams>) => {
 				displayErrorToast: false,
 			}),
 		enabled: helpers.resolveValue(params.queryParams.location.id) !== undefined,
-		//* Poll while the file is processing.
 		refetchInterval: (query) =>
 			query.state.data && mediaProcessing(query.state.data.data)
 				? 10_000

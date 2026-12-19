@@ -40,7 +40,6 @@ interface MutationWrapperProps<Params, Response> {
 // -------------------------------------------------
 // Get Service Helpers
 
-// Resolve all values in an object
 const resolveObject = (obj?: Record<string, QueryParamsValueT>) => {
 	if (!obj) return obj;
 
@@ -53,7 +52,6 @@ const resolveObject = (obj?: Record<string, QueryParamsValueT>) => {
 	return result;
 };
 
-// Get query params
 const getQueryParams = <T extends QueryParams>(params: T) => {
 	const { queryString, filters, location, headers, include, perPage, exclude } =
 		params;
@@ -69,7 +67,6 @@ const getQueryParams = <T extends QueryParams>(params: T) => {
 	};
 };
 
-// Get query key
 const getQueryKey = (params: ReturnType<typeof getQueryParams>) => {
 	return JSON.stringify(params);
 };
@@ -77,7 +74,6 @@ const getQueryKey = (params: ReturnType<typeof getQueryParams>) => {
 // -------------------------------------------------
 // Mutation Service Helpers
 
-// Mutation wrapper
 const useMutationWrapper = <Params, Response>({
 	mutationFn,
 	getSuccessToast,

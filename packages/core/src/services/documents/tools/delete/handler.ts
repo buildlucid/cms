@@ -45,7 +45,6 @@ const deleteDocument: ServiceFn<
 	if (
 		!hasAccess({
 			user,
-			//* the delete permission also covers asking by request
 			optionalPermissions: [
 				getCollectionPermission(collection.key, "delete"),
 				...(requested
@@ -68,7 +67,6 @@ const deleteDocument: ServiceFn<
 
 	const document = { collectionKey: collection.key, id: input.documentId };
 	if (!requested) {
-		//* binning it closes every version someone might have open with unsaved changes
 		const held = await checkNotHeld(context, {
 			collectionKey: collection.key,
 			documentId: input.documentId,

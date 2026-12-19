@@ -10,7 +10,6 @@ const isSlot = <Slot extends AgentSlot["slot"]>(
 	slot: Slot,
 ): entry is Extract<AgentSlot, { slot: Slot }> => entry.slot === slot;
 
-//* registered slots never change while the admin runs, so each lookup is worked out once
 const resolved = new Map<string, AgentSlot | undefined>();
 
 export const resolveAgentSlot = <Slot extends AgentSlot["slot"]>(

@@ -103,7 +103,6 @@ const streamMediaController = factory.createHandlers(
 			isPartial: response.data.isPartialContent,
 			range: response.data.range,
 			totalSize: response.data.totalSize,
-			//* Prevent shared caching of expiring or revocable links.
 			cacheControl: "private, max-age=0, must-revalidate",
 		});
 		applyStreamingHeaders(c, {

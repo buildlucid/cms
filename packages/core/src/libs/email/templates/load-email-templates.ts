@@ -92,7 +92,6 @@ const loadEmailTemplates = async (props: {
 			return { name, html, lastModified: info.mtime.toISOString() };
 		}),
 	);
-	// Apply overrides in source order, regardless of which read finishes first.
 	for (const template of templates) {
 		if (!template) continue;
 		renderedTemplates[template.name] = {

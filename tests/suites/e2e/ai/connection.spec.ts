@@ -10,7 +10,6 @@ import { composerIn } from "#shared/helpers/agent-pages";
 type Server = { url: string; admin: Session; stop(): Promise<void> };
 
 test.describe("connecting to Lucid in the admin", () => {
-	//* each test needs a CMS of its own that starts disconnected, which only Node setups can start
 	requires("runtime:node");
 	test.describe.configure({ mode: "serial" });
 
@@ -40,9 +39,7 @@ test.describe("connecting to Lucid in the admin", () => {
 			.getByRole("button", { name: "Connect to Lucid", exact: true })
 			.click();
 
-		//* the fake Lucid approves at once and sends the browser back
 		await page.waitForURL(/\/admin\/system\/operations/);
-		//* the card and a toast both say so
 		await expect(page.getByText("Connected to Lucid").first()).toBeVisible();
 		await expect(
 			page.getByText("Harness", { exact: true }).first(),

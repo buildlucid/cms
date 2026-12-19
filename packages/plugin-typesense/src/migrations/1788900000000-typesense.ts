@@ -34,7 +34,6 @@ export default defineMigration({
 			.createTable("plugin_typesense_work")
 			.addColumn("index_key", text, (col) => col.notNull())
 			.addColumn("source_key", text, (col) => col.notNull())
-			// Zero identifies a paginated source scan; positive IDs identify source items.
 			.addColumn("document_id", integer, (col) => col.notNull())
 			.addColumn("revision", text, (col) => col.notNull())
 			.addColumn("cursor", integer, (col) => col.notNull().defaultTo(0))

@@ -45,7 +45,6 @@ const SystemOperationsPage: Component = () => {
 			/>
 			<PageLayout.Body>
 				<div class="flex-1 h-full p-4 md:p-6">
-					{/* Lucid connection */}
 					<InfoRow.Root
 						title={T()("connection.manage.title")}
 						description={T()("connection.manage.description")}
@@ -53,7 +52,6 @@ const SystemOperationsPage: Component = () => {
 						<LucidConnection />
 					</InfoRow.Root>
 
-					{/* Maintenance */}
 					<InfoRow.Root
 						title={T()("system.maintenance.title")}
 						description={T()("system.maintenance.description")}
@@ -71,7 +69,6 @@ const SystemOperationsPage: Component = () => {
 							appearance="card"
 							onRetry={() => settingsData.refetch()}
 						>
-							{/* plugins add tiles through the `maintenance.action` slot */}
 							<MaintenanceGroups
 								tiles={[
 									{
@@ -156,7 +153,6 @@ const SystemOperationsPage: Component = () => {
 					</InfoRow.Root>
 				</div>
 
-				{/* Modals */}
 				<ClearAllProcessedImagesModal
 					state={{
 						open: getOpenClearAllProcessedImages(),

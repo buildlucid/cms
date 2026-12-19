@@ -15,7 +15,6 @@ import {
 	reviewerPermissions,
 } from "#shared/helpers/requests";
 
-/** The request a page has open, from its address, including a request's content pages. */
 const requestIdOf = (page: Page) => {
 	const id = Number(
 		new URL(page.url()).pathname.match(/\/admin\/requests\/(\d+)/)?.[1],
@@ -49,7 +48,6 @@ test.describe("requests in the admin", () => {
 		`collection:${REVIEWED_STORY_KEY}`,
 		`collection:${PROPOSED_STORY_KEY}`,
 	);
-	//* each test invites people, which takes a while when every lane runs at once
 	test.slow();
 
 	test("the mobile Review menu counts requests awaiting this reviewer", async ({
@@ -231,7 +229,6 @@ test.describe("requests in the admin", () => {
 		).toHaveValue(/^Update /);
 		await dialog.getByRole("button", { name: "Send for review" }).click();
 
-		//* the editor carries on in the proposal, and latest is untouched until the request completes
 		await expect(contributorPage).toHaveURL(
 			new RegExp(`/admin/requests/\\d+/content/${PROPOSED_STORY_KEY}/${id}$`),
 		);
@@ -339,7 +336,6 @@ test.describe("requests in the admin", () => {
 		await page.goto(`/admin/collections/${REVIEWED_STORY_KEY}/latest/${id}`);
 		await page.getByRole("button", { name: "Publish options" }).click();
 		await page.getByRole("menuitem", { name: "Publish to Production" }).click();
-		//* production is reviewed, so the dialog starts on a new request
 		const dialog = page.getByRole("dialog", { name: "New request" });
 		await dialog
 			.getByRole("textbox", { name: "Request name" })

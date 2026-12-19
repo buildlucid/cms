@@ -19,14 +19,8 @@ const [get, set] = createStore<PageBuilderModalsStoreState>({
 });
 
 /**
- * Opens a modal with the specified type and configuration.
- * Fully type-safe - data and callback types are inferred from the modal type.
- *
- * @example
- * pageBuilderModalsStore.open("mediaSelect", {
- *   data: { extensions: "jpg,png", selected: 123 },
- *   onCallback: (media) => console.log(media.url), // media is Media
- * });
+ * Opens a modal with the given type and configuration. Data and callback
+ * types are inferred from the modal type.
  */
 function open<K extends ModalType>(
 	type: K,
@@ -55,7 +49,6 @@ function open<K extends ModalType>(
  * Closes the current modal when it still matches the optional caller type.
  */
 function close(type?: ModalType): void {
-	//* read through the draft, so a modal a callback opened just before isn't closed
 	set((state) => {
 		if (type && state.current?.type !== type) return;
 		if (state.parent) {
@@ -79,13 +72,7 @@ function reset(): void {
 }
 
 /**
- * Type guard to check if a specific modal type is currently open.
- * Narrows the type of the current modal state.
- *
- * @example
- * if (pageBuilderModalsStore.isOpen("mediaSelect")) {
- *   const { extensions } = pageBuilderModalsStore.get.current.data; // typed correctly
- * }
+ * Whether a modal of this type is currently open, narrowing the modal state.
  */
 function isOpen<K extends ModalType>(type: K): boolean {
 	return get.current?.type === type || get.parent?.type === type;

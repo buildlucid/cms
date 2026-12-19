@@ -2,8 +2,8 @@ import type { ExternalMigration } from "./types.js";
 
 /**
  * Defines an external migration that its migration file must default-export.
- * @remarks External migrations run after core migrations, generated collection migrations and collection sync.
- * Modifying internal `lucid_*` tables is unsupported; external tables may reference Lucid tables, but Lucid schema must not depend on external tables.
+ * @remarks External migrations run after Lucid's own migrations. Don't modify Lucid's tables; your
+ * tables may reference them.
  *
  * @example
  * export default defineMigration({

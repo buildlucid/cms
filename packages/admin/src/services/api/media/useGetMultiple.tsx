@@ -63,7 +63,6 @@ const useGetMultiple = (params: QueryHook<QueryParams>) => {
 				displayErrorToast: false,
 			}),
 		placeholderData: keepPreviousRows,
-		//* Poll while any returned file is processing.
 		refetchInterval: (query) =>
 			query.state.data?.data.some(mediaProcessing) ? 10_000 : false,
 		refetchIntervalInBackground: false,

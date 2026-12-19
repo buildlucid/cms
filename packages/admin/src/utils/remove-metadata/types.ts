@@ -19,6 +19,5 @@ export type Patch = {
 export type Blank = (
 	data: Uint8Array,
 	settings: MetadataSettings,
-	/** Names of the people tagged in the photo, when they're kept outside this block. */
 	people?: ReadonlySet<string>,
 ) => boolean;

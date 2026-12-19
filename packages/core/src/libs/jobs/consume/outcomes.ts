@@ -76,7 +76,6 @@ export const completeJob = async (
 	return { type: "completed" };
 };
 
-/** Calculates capped exponential backoff for the next attempt. */
 const retryDelay = (
 	job: ClaimedJob,
 	policy: { baseDelayMs: number; maxDelayMs: number; jitter: "none" | "full" },
@@ -89,7 +88,6 @@ const retryDelay = (
 	return policy.jitter === "full" ? Math.floor(Math.random() * capped) : capped;
 };
 
-/** Returns a failed attempt to the queue at its next available time. */
 const scheduleRetry = async (
 	context: ServiceContext,
 	job: ClaimedJob,
@@ -119,7 +117,6 @@ const scheduleRetry = async (
 	return { type: "retry-scheduled", availableAt };
 };
 
-/** Marks a job permanently failed, notifies people and runs its permanent failure hook. */
 const failJob = async (
 	context: ServiceContext,
 	job: ClaimedJob,

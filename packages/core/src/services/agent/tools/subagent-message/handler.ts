@@ -65,7 +65,6 @@ const handler: ServiceFn<
 		},
 	});
 
-	//* a retried call finds the message it already sent, however it was delivered
 	const [receipt, followUp] = await Promise.all([
 		Inputs.selectSingle({
 			select: ["target_run_id"],
@@ -85,7 +84,6 @@ const handler: ServiceFn<
 
 	const activeRunId = subagent.data.active_run_id;
 	if (activeRunId) {
-		//* only a run acting for the same principal takes corrections, as with people steering
 		const active = await Runs.selectSingle({
 			select: ["user_id"],
 			where: [{ key: "id", operator: "=", value: activeRunId }],
@@ -104,7 +102,6 @@ const handler: ServiceFn<
 		});
 		if (submitted.error) return submitted;
 
-		//* a sub-agent waiting on a confirmation takes the correction instead
 		const advanced = await advanceInputs(context, {
 			conversationId: subagent.data.id,
 		});
@@ -113,13 +110,11 @@ const handler: ServiceFn<
 		return delivered(steer ? "steer" : "queued");
 	}
 
-	//* a follow-up sets a finished sub-agent working again, so it counts towards the limit
 	const limited = await checkSubagentLimit(context, {
 		conversationId: execution.run.conversationId,
 	});
 	if (limited.error) return limited;
 
-	//* a stopped sub-agent paused its queue, and the parent following up carries on
 	if (subagent.data.queue_paused) {
 		const resumed = await Conversations.resumeQueue({
 			conversationId: subagent.data.id,

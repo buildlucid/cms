@@ -56,7 +56,6 @@ export const RequestSidebar: Component<{
 	// ----------------------------------------
 	// Memos
 	const state = createMemo(() => getRequestState(props.request));
-	//* the approval that completed the set
 	const approvedAt = createMemo(
 		() => props.request.approvals.at(-1)?.approvedAt ?? null,
 	);
@@ -67,7 +66,6 @@ export const RequestSidebar: Component<{
 		const users = eligible.isPlaceholderData ? [] : (eligible.data?.data ?? []);
 		if (reviewerSearch().trim()) return users.map(toOption);
 
-		//* Include current reviewers outside the first page or no longer eligible.
 		const selected = new Set(reviewerOptions().map((option) => option.value));
 		return [
 			...reviewerOptions(),
@@ -98,7 +96,6 @@ export const RequestSidebar: Component<{
 				count: props.request.approvals.length,
 				required: props.request.requiredApprovals,
 			}),
-			//* only while waiting, as a request keeps its approval if collections later need more
 			show:
 				props.request.status === "open" &&
 				!props.request.approved &&

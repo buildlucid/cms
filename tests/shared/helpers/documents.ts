@@ -358,9 +358,7 @@ export const createContentReader = async (
 
 	return async <Body = unknown>(
 		path: string,
-		/** A list sends the key once per value, as filters that take several values expect. */
 		query: Record<string, string | number | Array<string | number>> = {},
-		/** Extra request headers, such as `cache-control: no-cache` to read past the cache. */
 		headers: Record<string, string> = {},
 	): Promise<ApiResponse<Body>> => {
 		const search = new URLSearchParams(

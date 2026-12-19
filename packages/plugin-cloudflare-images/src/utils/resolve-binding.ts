@@ -1,6 +1,5 @@
 import type { ServiceContext } from "@lucidcms/core/types";
 
-/** Whether an environment value exposes the Images binding methods we use. */
 const isImagesBinding = (value: unknown): value is ImagesBinding =>
 	typeof value === "object" &&
 	value !== null &&

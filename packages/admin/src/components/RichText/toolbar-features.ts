@@ -12,7 +12,6 @@ export type RichTextToolbarFeature =
 	| "link"
 	| "clearFormatting";
 
-/** Whether the link control has anything to offer, external or internal. */
 const linksEnabled = (options?: RichTextOptions) =>
 	options?.links?.external !== false ||
 	options?.links?.internal === true ||

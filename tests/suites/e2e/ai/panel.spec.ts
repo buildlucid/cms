@@ -38,11 +38,9 @@ test.describe("the agent panel beside a document", () => {
 			),
 		);
 
-		//* three model turns and two round trips through the builder, which can be slow on a remote database under load
 		await expect(panel.getByText("Retitled it.")).toBeVisible({
 			timeout: 15_000,
 		});
-		//* the change waits in the builder for the person to save
 		await expect(title).toHaveValue("Edited by the agent");
 	});
 });

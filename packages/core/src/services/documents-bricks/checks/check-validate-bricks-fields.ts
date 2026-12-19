@@ -79,12 +79,6 @@ const getFieldCondition = (
 	return (instance.config as { ui?: FieldUiConfig }).ui?.condition;
 };
 
-/**
- * Maps field keys to the conditions of the structural containers they render
- * inside: the root tab they belong to plus any section/collapsible ancestors.
- * Structural fields are config-only containers, so submitted fields never
- * nest under them - hiding a container must hide its whole subtree.
- */
 const buildStructuralConditions = (
 	instance: CollectionDefinition | BrickDefinition,
 ): Map<string, FieldConditionConfig[]> => {
@@ -123,12 +117,6 @@ const buildStructuralConditions = (
 	return conditions;
 };
 
-/**
- * Resolves condition targets against submitted input. Field keys are unique
- * within a tree, so the target's own scope determines which level of the
- * chain its value is read from - targets outside the sibling/ancestor chain
- * stay unresolved.
- */
 const createConditionTargetResolver = (props: {
 	instance: CollectionDefinition | BrickDefinition;
 	scopes: ConditionScopeLevel[];
@@ -212,11 +200,6 @@ const getConditionTranslationScope = (
 	return conditionedFieldLocalized ? "same" : "default";
 };
 
-/**
- * Evaluates whether a field is visible for the given locale, taking the
- * conditions of the structural containers it renders inside into account
- * (root tab plus any section/collapsible ancestors).
- */
 const isFieldVisible = (props: {
 	fieldKey: string;
 	fieldInstance: CustomField<FieldTypes>;
@@ -316,7 +299,6 @@ const checkValidateBricksFields: ServiceFn<
 	});
 	if (refDataRes.error) return refDataRes;
 
-	//* content the actor can see may only add links they can read; hidden content keeps its stored links
 	const access = data.authUser
 		? getContentAccess(data.collection, data.authUser)
 		: undefined;
@@ -336,7 +318,6 @@ const checkValidateBricksFields: ServiceFn<
 			? {
 					validationData: restrictedRes.data,
 					access,
-					//* embedded bricks take the narrowest access of the fields holding them
 					embedded: getEmbeddedBrickAccess(access, {
 						fields: data.fields,
 						bricks,
@@ -375,7 +356,6 @@ const checkValidateBricksFields: ServiceFn<
 		},
 	});
 
-	//* a locale-limited request can't fix other locales, so only its own count
 	const checked = !data.locales
 		? undefined
 		: new Set<string | null>([
@@ -501,7 +481,6 @@ const validateBricks = (props: {
 			continue;
 		}
 
-		//* bricks held by one locale of a localized field are only validated in that locale
 		const onlyLocale =
 			brick.type === "embedded"
 				? (props.embeddedLocales.get(brick.ref) ?? undefined)
@@ -511,7 +490,6 @@ const validateBricks = (props: {
 			fields: brick.fields || [],
 			instance: instance,
 			validationData: props.validationData,
-			//* hidden bricks keep their stored links, including embedded bricks hidden by the field holding them
 			restricted:
 				props.restricted &&
 				!(
@@ -588,7 +566,6 @@ export const recursiveFieldValidate = (props: {
 			structuralConditions,
 		});
 
-	//*  validate all provided fields
 	for (const field of props.fields) {
 		const fieldInstance = getFieldSetState(props.instance).fields.get(
 			field.key,
@@ -605,9 +582,7 @@ export const recursiveFieldValidate = (props: {
 		}
 		const databaseConfig = registeredFields[fieldInstance.type].config.database;
 
-		//* handle tree-table fields separately with recursive validation
 		if (isStorageMode(databaseConfig, "tree-table")) {
-			//* hidden containers skip validation for their entire subtree
 			if (
 				!fieldVisibleForLocale(
 					field.key,
@@ -621,7 +596,6 @@ export const recursiveFieldValidate = (props: {
 			const groupErrors: Array<GroupError> = [];
 			const groups = field.groups || [];
 
-			// validates the tree-table field and its group length
 			const validationResult = fieldInstance.validate({
 				type: field.type,
 				value: groups,
@@ -677,7 +651,6 @@ export const recursiveFieldValidate = (props: {
 			continue;
 		}
 
-		//* handle regular fields
 		const fieldErrors = validateField({
 			field: field,
 			instance: fieldInstance,
@@ -698,13 +671,11 @@ export const recursiveFieldValidate = (props: {
 		}
 	}
 
-	//* check for required fields that are missing
 	if (props.meta.allowIncomplete) return errors;
 	const submittedFieldKeys = new Set(props.fields.map((field) => field.key));
 	getFieldSetState(props.instance).fields.forEach((fieldInstance, key) => {
 		if (submittedFieldKeys.has(key)) return;
 
-		//* skip fields that belong to a different tree-table parent context
 		const fieldTreeParent = fieldInstance.treeParent;
 		if (
 			(fieldTreeParent && fieldTreeParent !== props.parentTreeFieldKey) ||
@@ -736,7 +707,6 @@ export const recursiveFieldValidate = (props: {
 				return;
 			}
 
-			//* hidden fields are exempt from required validation
 			if (
 				!fieldVisibleForLocale(key, fieldInstance, props.meta.defaultLocale)
 			) {
@@ -821,7 +791,6 @@ export const validateField = (props: {
 		return toFieldErrors(localeCode, validationResult.message);
 	};
 
-	//* handle fields with translations
 	if (props.field.translations) {
 		if (fieldUsesTranslations && props.meta.locales?.length) {
 			const supportedLocales = new Set(getConfiguredLocaleCodes(props.meta));
@@ -858,9 +827,7 @@ export const validateField = (props: {
 				errors.push(...buildFieldErrors(localeCode, validationResult));
 			}
 		}
-	}
-	//* handle direct value fields
-	else {
+	} else {
 		if (fieldUsesTranslations && props.meta.locales?.length) {
 			for (const localeCode of getConfiguredLocaleCodes(props.meta)) {
 				if (props.isLocaleVisible && !props.isLocaleVisible(localeCode)) {

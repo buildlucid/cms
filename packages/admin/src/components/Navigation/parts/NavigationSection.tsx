@@ -42,7 +42,6 @@ export const NavigationSection: Component<NavigationSectionProps> = (props) => (
 	</Show>
 );
 
-/** Built-in sections use `lucid:` IDs so saved preferences don't clash with custom groups. */
 const ExpandedSection: Component<NavigationSectionProps> = (props) => {
 	// ----------------------------------
 	// State & Hooks
@@ -52,7 +51,6 @@ const ExpandedSection: Component<NavigationSectionProps> = (props) => {
 			userPreferencesStore.setNavigationGroupOpen(props.id, value),
 		defaultValue: () => props.active || (props.defaultOpen ?? true),
 	});
-	//* links hide themselves by permission, so the ones that rendered are counted
 	const links = children(() => props.children);
 
 	// ----------------------------------
@@ -67,7 +65,6 @@ const ExpandedSection: Component<NavigationSectionProps> = (props) => {
 		<Show
 			when={!single()}
 			fallback={
-				//* lone links that follow each other sit together as one group
 				<ul
 					data-navigation-single
 					class="mt-3.5 [[data-navigation-single]+&]:mt-0.5"

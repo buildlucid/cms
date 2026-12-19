@@ -7,7 +7,6 @@ import {
 import forms from "./plugin.js";
 import type { FormsPluginOptions } from "./types.js";
 
-/** Runs the plugin's `configure` over the parts of a config draft it adds to. */
 const configure = (options?: FormsPluginOptions) => {
 	const draft = {
 		url: "https://cms.example.com",
@@ -23,7 +22,6 @@ const configure = (options?: FormsPluginOptions) => {
 	return draft;
 };
 
-/** The keys of the field bricks editors can add to a form. */
 const brickKeys = (draft: ReturnType<typeof configure>) =>
 	(
 		draft.collections.find(
@@ -54,11 +52,9 @@ describe("forms plugin", () => {
 		expect(draft.collections.map((collection) => collection.key)).toEqual([
 			FORMS_COLLECTION_KEY,
 		]);
-		//* the notification's audience is the collection's readers, so config checks refuse it alone
 		expect(draft.notifications).toEqual([]);
 		expect(draft.jobs).toEqual([]);
 		expect(draft.migrations).toEqual([]);
-		//* files are kept with stored submissions, so editors aren't offered file fields
 		expect(brickKeys(draft)).not.toContain("form-upload");
 		expect(brickKeys(configure())).toContain("form-upload");
 		expect(draft.http.routes.map((route) => route.path)).toEqual([

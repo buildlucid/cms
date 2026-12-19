@@ -26,7 +26,6 @@ const UPDATE_NOTE_LOCKED = access(
 	"bricks:restricted-note:fields:note_locked:update",
 );
 
-/** A story with every restricted part filled in, from one word. */
 const restricted = (
 	word: string,
 ): Required<DocumentInput> & {
@@ -71,7 +70,6 @@ const restricted = (
 	],
 });
 
-/** Keys of a collection's fields and builder bricks as a user's config shows them. */
 const configKeys = async (session: Session) => {
 	const collection = await session.request<{
 		data: {
@@ -177,7 +175,6 @@ describe("field access", () => {
 			permissions: [access("read"), access("update")],
 		});
 
-		//* they send everything as someone who could change it all would
 		await saveDocument(
 			editor.session,
 			RESTRICTED_STORY_KEY,
@@ -215,7 +212,6 @@ describe("field access", () => {
 		});
 		const visible = restricted("Trimmed");
 
-		//* what they saw: no panel brick and no hidden fields
 		await saveDocument(editor.session, RESTRICTED_STORY_KEY, id, {
 			fields: visible.fields.filter((field) =>
 				["title", "price"].includes(field.key),

@@ -290,7 +290,6 @@ describe("localized forms", () => {
 		const french = await read("fr");
 		expect(french.fields[0]?.label).toBe("Nom");
 
-		//* the form posts where it was read from, so what is stored matches what the visitor saw
 		const action = new URL(french.action);
 		expect(action.searchParams.get("locale")).toBe("fr");
 		const name = `Locale ${key}`;
@@ -325,7 +324,6 @@ describe("localized forms", () => {
 				query: { version },
 			});
 
-		//* not published there yet, and nowhere outside the collection's environments
 		const unpublished = await read("production");
 		expect(unpublished.status).toBe(404);
 		expect(unpublished.body).toMatchObject({

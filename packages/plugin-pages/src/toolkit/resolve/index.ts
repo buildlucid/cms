@@ -33,7 +33,6 @@ const resolve = <
 			const { path, ...options } = input;
 			return core.documents.getSingle({
 				...options,
-				// Pages registers this field; collection filter types come from the consuming project.
 				// oxlint-disable-next-line typescript/consistent-type-assertions -- the consuming project defines the collection filter types
 				filter: {
 					fields: { path },

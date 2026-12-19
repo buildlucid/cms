@@ -182,7 +182,6 @@ export const mapRichTextReferences = (
 		}
 		if (id === null) return [];
 
-		//* invalid values are left for validation to report
 		const marks = (Array.isArray(node.marks) ? node.marks : undefined)?.flatMap(
 			(mark) => {
 				if (mark.type !== "link" || mark.attrs?.kind !== "document") {

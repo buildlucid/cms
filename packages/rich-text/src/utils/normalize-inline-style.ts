@@ -1,4 +1,3 @@
-/** CSS values made only of keywords and numbers, such as `bold` or `700`, which browsers compare case-insensitively. */
 const keywordValue = /^[a-z0-9\s-]+$/i;
 
 /**

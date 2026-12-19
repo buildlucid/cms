@@ -120,7 +120,6 @@ const UpdateAccountDetailsModal: Component<UpdateAccountDetailsProps> = (
 					</Modal.Description>
 				</Modal.Header>
 				<Modal.Body class="flex flex-col gap-3">
-					{/* Fields */}
 					<div class="grid grid-cols-1 gap-4 md:grid-cols-2">
 						<Input
 							id="account-first-name"
@@ -169,7 +168,6 @@ const UpdateAccountDetailsModal: Component<UpdateAccountDetailsProps> = (
 						</p>
 					</div>
 
-					{/* Pending email change */}
 					<Show when={props.data.pendingEmailChange}>
 						{(pendingEmailChange) => (
 							<div>
@@ -182,7 +180,6 @@ const UpdateAccountDetailsModal: Component<UpdateAccountDetailsProps> = (
 						)}
 					</Show>
 
-					{/* Error */}
 					<ErrorMessage theme="basic" message={updateMe.errors()?.message} />
 				</Modal.Body>
 

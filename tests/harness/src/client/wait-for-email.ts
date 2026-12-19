@@ -16,7 +16,6 @@ export const listEmails = async (
 ): Promise<OutboxEmail[]> => {
 	const files = await readdir(outbox).catch((): string[] => []);
 	const emails: OutboxEmail[] = [];
-	//* file names start with when they were written, so they sort oldest first
 	for (const file of files.toSorted()) {
 		const email = await readJson<OutboxEmail>(path.join(outbox, file)).catch(
 			() => undefined,

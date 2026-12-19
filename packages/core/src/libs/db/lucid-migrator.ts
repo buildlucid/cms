@@ -68,14 +68,14 @@ export default class LucidMigrator extends Migrator {
 			scope.assertAvailable();
 		};
 
-		//* Dialects with transactional DDL run it in the migrator's transaction, which spans the run or, with the adapter's
-		//* `migration` transaction scope, this migration alone. Scopes settle after each migrator call.
+		// oxlint-disable-next-line lucid/comments -- transaction scope differs by dialect and migration scope setting
+		// Dialects with transactional DDL run it in the migrator's transaction, which spans the run or, with the adapter's
+		// `migration` transaction scope, this migration alone. Scopes settle after each migrator call.
 		if (db.isTransaction) {
 			this.shared ??= createScope(db);
 			return run(this.shared);
 		}
 
-		//* SQLite and libSQL commit each external migration separately.
 		const completed = await db.transaction().execute(async (client) => {
 			const entry = { scope: createScope(client), committed: false };
 			this.individual.push(entry);

@@ -11,7 +11,6 @@ beforeAll(async () => {
 });
 afterAll(() => connection.destroy());
 
-/** Runs the check with only what it reads: the adapter's hook, a live client and the translator. */
 const check = async (getStorageUsage?: DatabaseAdapter["getStorageUsage"]) => {
 	const context = {
 		config: { db: { adapter: "sqlite", getStorageUsage } },

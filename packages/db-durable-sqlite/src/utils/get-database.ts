@@ -8,7 +8,6 @@ import type {
 } from "../types.js";
 import type { LucidSqlite } from "../worker.js";
 
-/** `LucidSqliteService` through a service binding, which applies the placement to its Worker's namespace and returns a disposable RPC handle. */
 type DatabaseService = {
 	fetch: unknown;
 	getByName(
@@ -41,7 +40,8 @@ const getDatabase = async (
 			`Expected a Cloudflare Durable Object namespace at "${binding}".`,
 		);
 	}
-	//* A service binding answers `in` for any RPC method, so only its `fetch` tells it from a namespace
+	// oxlint-disable-next-line lucid/comments -- service bindings answer `in` for any RPC method
+	// A service binding answers `in` for any RPC method, so only its `fetch` tells it from a namespace
 	if ("fetch" in target) return target.getByName(name, placement);
 
 	let namespace = target;
@@ -49,7 +49,6 @@ const getDatabase = async (
 		try {
 			namespace = target.jurisdiction(placement.jurisdiction);
 		} catch (error) {
-			//* Local workerd has no jurisdictions. The warning shows in a deployed Worker's logs if one ever lands here
 			if (
 				!(error instanceof Error) ||
 				!error.message.endsWith("not implemented in workerd.")

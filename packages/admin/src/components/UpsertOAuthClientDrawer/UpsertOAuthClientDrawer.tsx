@@ -126,7 +126,6 @@ const UpsertOAuthClientDrawer: Component<{
 			return props.state.open;
 		},
 		(open) => {
-			//* the client as it is now, so a refetch of the same client doesn't reset the form
 			const value = untrack(() =>
 				mode() === "update" ? client.data?.data : undefined,
 			);
@@ -284,7 +283,6 @@ const UpsertOAuthClientDrawer: Component<{
 			</Drawer.Header>
 			<Drawer.Form onSubmit={submit}>
 				<Drawer.Body stack>
-					{/* Status */}
 					<Switch
 						id="oauth-client-enabled"
 						name="enabled"
@@ -294,7 +292,6 @@ const UpsertOAuthClientDrawer: Component<{
 						errors={getBodyError("enabled", mutateErrors)}
 					/>
 
-					{/* Application */}
 					<InputGrid columns={2}>
 						<Input
 							id="oauth-client-name"
@@ -340,7 +337,6 @@ const UpsertOAuthClientDrawer: Component<{
 						errors={getBodyError("clientUri", mutateErrors)}
 					/>
 
-					{/* Redirect URIs */}
 					<div>
 						<FormLabel
 							id="oauth-client-redirect-0"
@@ -397,7 +393,6 @@ const UpsertOAuthClientDrawer: Component<{
 						</div>
 					</div>
 
-					{/* Branding */}
 					<CompactImageUpload
 						id="oauth-client-logo"
 						name="logo"

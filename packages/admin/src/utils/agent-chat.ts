@@ -42,7 +42,6 @@ export const partLayout = (
 		case "text": {
 			return "block";
 		}
-		//* the user message shows who sent it by itself
 		case "parent": {
 			return "hidden";
 		}
@@ -56,12 +55,10 @@ export const partLayout = (
 				? "hidden"
 				: "row";
 		}
-		//* user messages show the screen they came from by themselves
 		case "screen": {
 			return "hidden";
 		}
 		case "widget": {
-			//* a reply lists its builder changes together at its end
 			if (
 				part.key === screenWidget ||
 				part.key === builderChangesWidget ||
@@ -69,7 +66,6 @@ export const partLayout = (
 			) {
 				return "hidden";
 			}
-			//* the sub-agents a reply started always share their card, even if a plugin registers a row for the key
 			if (part.key === subagentWidget) return "block";
 			if (!part.interaction) return hasRow(part) ? "row" : "block";
 
@@ -109,7 +105,6 @@ export const createAgentMessages = () => {
 	const replace = (rows: AgentMessage[]) => {
 		setMessages(reconcile(structuredClone(snapshot(rows)), "id"));
 
-		//* reconciling keeps the rows' order
 		messageIndices.clear();
 		rows.forEach((message, index) => {
 			messageIndices.set(message.id, index);
@@ -123,7 +118,6 @@ export const createAgentMessages = () => {
 		const index = messageIndices.get(event.messageId);
 
 		setMessages((draft) => {
-			//* a restarted turn replaces what the previous attempt streamed
 			if (index !== undefined) {
 				draft[index].parts = [];
 				return;
@@ -156,7 +150,6 @@ export const createAgentMessages = () => {
 		});
 	};
 
-	/** Later tool events can leave out fields set when the call started, so tool parts merge. */
 	const upsertPart = (
 		index: number,
 		part: AgentToolSummary | AgentWidgetPart | AgentRunResultPart,
@@ -208,7 +201,6 @@ export const createAgentMessages = () => {
 				return;
 			}
 
-			//* a snapshot includes messages started earlier in the same tick
 			replace(
 				[...snapshot(messages), event.message].sort(
 					(a, b) => a.position - b.position,
@@ -315,7 +307,6 @@ export const awaitsDelivery = (
 	const status = conversation.latestRun?.status;
 	if (isRunWorking(status)) return false;
 
-	//* a waiting run only continues for a steer; a plain follow-up waits for the answer
 	return (
 		status !== "waiting" ||
 		conversation.inputs.some((input) => input.delivery.kind === "steer")
@@ -381,7 +372,6 @@ export const getAgentRunDisplay = (
 	variant: PillVariant & StatusIndicatorVariant;
 	attention: boolean;
 } => {
-	//* a run waiting on its sub-agents is still working for the person
 	if (isWaitingOnSubagents({ status, waitingFor: waitingFor ?? null })) {
 		return {
 			label: T()("agent.status.subagents"),

@@ -44,7 +44,6 @@ const agentToolCapabilitiesSchema = z
 	.strict()
 	.optional() satisfies z.ZodType<AgentToolCapabilities | undefined>;
 
-/** Checks a tool's key, schemas and access requirements. */
 const checkTool = (
 	config: ResolvedLucidConfig,
 	tool: ToolDefinition,
@@ -53,7 +52,6 @@ const checkTool = (
 	if (tool.key.length > 128 || !/^[a-z][a-z0-9._-]*$/.test(tool.key)) {
 		throw new Error(`Invalid tool key "${tool.key}".`);
 	}
-	//* core tools are known by how core defined them, so sharing a core tool's key isn't enough
 	const core = tool[toolDefinitionInternal].core;
 	if (!core && tool.key.startsWith(constants.agent.reservedToolPrefix)) {
 		throw new Error(
@@ -155,7 +153,6 @@ const checkTool = (
 				cause: error,
 			});
 		}
-		//* Named schemas can put the object in `$defs` behind a root `$ref`
 		const root = jsonSchemaRoot(jsonSchema);
 		if (!isPlainObject(root) || root.type !== "object") {
 			throw new Error(
@@ -165,7 +162,6 @@ const checkTool = (
 	}
 };
 
-/** Checks that a placement only holds tools of its kind, with unique keys. */
 const checkPlacement = (
 	label: string,
 	kind: ToolDefinition["kind"],

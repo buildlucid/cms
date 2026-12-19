@@ -60,7 +60,6 @@ describe("preview updates", () => {
 		);
 		expect(seen[1]?.signal.aborted).toBe(false);
 		expect(reload).not.toHaveBeenCalled();
-		//* only the revision that finished is shown
 		expect(rendered).toHaveBeenCalledOnce();
 	});
 
@@ -68,12 +67,10 @@ describe("preview updates", () => {
 		const { targetWindow } = createWindow();
 		const commits: number[] = [];
 		let finishSlow = () => {};
-		//* gives up as soon as it's aborted
 		const quick: PreviewUpdateHandler = ({ signal }) =>
 			new Promise<void>((_resolve, reject) => {
 				signal.addEventListener("abort", () => reject(signal.reason));
 			});
-		//* ignores its signal and commits whenever it finishes
 		const slow: PreviewUpdateHandler = ({ revision }) => {
 			if (revision !== 1) {
 				commits.push(revision);

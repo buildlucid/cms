@@ -5,7 +5,6 @@ import { listDocumentIds, readDocument } from "#shared/helpers/documents";
 import { fetchCdn, getMedia } from "#shared/helpers/media";
 
 describe("seeds beside a running server", { timeout: 120_000 }, () => {
-	//* only setups that register the seeds outside a schema step, as a Worker can't read one
 	requires("mode:served", "plugin:harness-seeds");
 
 	test("run in the runtime, and the server serves what they made", async ({

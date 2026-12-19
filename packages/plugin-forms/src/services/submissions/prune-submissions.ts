@@ -34,12 +34,10 @@ const pruneSubmissions: ServiceFn<
 > = async (context, data) => {
 	const { options } = data;
 	const fallback = data.submissions.retentionDays;
-	/** Each known form's retention in days, or null to keep its submissions. */
 	const retention = new Map<string, number | null>();
 
 	if (options.builder !== false) {
 		const { version, publishing } = options.builder;
-		//* every version forms are sent from, latest included, as a site on latest sends unpublished ones. The one websites are given is read last, so its retention wins for a form in several
 		const versions = [
 			...new Set([
 				"latest",
@@ -70,7 +68,6 @@ const pruneSubmissions: ServiceFn<
 			}
 		}
 	}
-	//* code-defined forms win a key editors also used, as they do when the form is read
 	for (const form of options.forms) {
 		retention.set(form.key, form.retentionDays);
 	}

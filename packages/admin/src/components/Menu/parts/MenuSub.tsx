@@ -41,7 +41,6 @@ const MenuSub: Component<MenuSubProps> = (props) => {
 	return (
 		<KobalteMenu.Sub open={open()} onOpenChange={setOpen} gutter={8} overlap>
 			<KobalteMenu.SubTrigger
-				//* Register the label once the trigger is mounted so Kobalte orders it among its siblings.
 				ref={() => {
 					setMounted(true);
 				}}
@@ -56,7 +55,8 @@ const MenuSub: Component<MenuSubProps> = (props) => {
 					) {
 						return;
 					}
-					//* Open on focus without queuing a delayed hover that could undo ArrowLeft.
+					// oxlint-disable-next-line lucid/comments -- a delayed hover could undo ArrowLeft
+					// Open on focus without queuing a delayed hover that could undo ArrowLeft.
 					event.preventDefault();
 					event.currentTarget.focus({ preventScroll: true });
 					setOpen(true);
@@ -67,7 +67,8 @@ const MenuSub: Component<MenuSubProps> = (props) => {
 						event.relatedTarget instanceof Node &&
 						content?.contains(event.relatedTarget)
 					) {
-						//* Commit the trigger's focused key before the parent chooses a default row.
+						// oxlint-disable-next-line lucid/comments -- trigger focus key must commit before parent picks default
+						// Commit the trigger's focused key before the parent chooses a default row.
 						flush();
 						return;
 					}
@@ -96,9 +97,7 @@ const MenuSub: Component<MenuSubProps> = (props) => {
 						content = element;
 						keepMenuFocus(element);
 					}}
-					//* Opening reveals the choices. Right or Enter moves focus into them.
 					tabindex={undefined}
-					//* Keep the portal in the accessibility tree when a drawer hides its siblings.
 					data-kb-top-layer
 					data-prevent-dialog-dismiss
 					class={menuPanelClasses({ dividers: menu.dividers() })}

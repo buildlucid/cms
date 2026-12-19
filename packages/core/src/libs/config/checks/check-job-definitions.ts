@@ -96,7 +96,6 @@ const checkJobDefinitions = async (
 			} catch {
 				nextRun = null;
 			}
-			//* a schedule that never matches, such as 31 February, has no next run
 			if (!nextRun) {
 				throw new Error(
 					translate("server:core.config.job.schedule.invalid", {

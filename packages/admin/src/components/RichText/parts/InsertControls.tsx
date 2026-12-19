@@ -26,7 +26,6 @@ type ReferenceInsertionRange = {
 	to: number;
 };
 
-/** Captures the insertion range before an asynchronous reference picker opens. */
 const getReferenceInsertionRange = (
 	editor: Editor,
 ): ReferenceInsertionRange => {
@@ -39,7 +38,6 @@ const getReferenceInsertionRange = (
 	return { from: selection.from, to: selection.to };
 };
 
-/** Restores a valid forward-facing caret or gap cursor at the inserted node. */
 const focusReferenceInsertionEnd = (editor: Editor, position: number) => {
 	requestAnimationFrame(() => {
 		if (editor.isDestroyed) return;
@@ -61,10 +59,6 @@ const focusReferenceInsertionEnd = (editor: Editor, position: number) => {
 	});
 };
 
-/**
- * Inserts at the captured range and restores the caret after the new node once
- * the asynchronous picker has finished closing.
- */
 const insertReferenceNode = (
 	editor: Editor,
 	range: ReferenceInsertionRange,

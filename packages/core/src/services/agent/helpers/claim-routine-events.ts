@@ -19,7 +19,6 @@ export type ClaimedRoutineEvent = {
 	fields: string[];
 };
 
-/** Builds a resource reference, requiring a collection key for documents. */
 const pendingReference = (
 	row: Pick<
 		LucidAgentRoutinePending,
@@ -57,7 +56,6 @@ const claimRoutineEvents: ServiceFn<
 		select: ["id", "subject_key"],
 		where: [{ key: "routine_id", operator: "=", value: input.routineId }],
 		orderBy: [{ column: "first_at", direction: "asc" }],
-		//* Allow one row per event for each resource selected for the run.
 		limit: subjectsPerRun * contentEventNameSchema.options.length,
 		validation: { enabled: true },
 	});
@@ -71,7 +69,8 @@ const claimRoutineEvents: ServiceFn<
 	);
 	if (ids.length === 0) return { error: undefined, data: [] };
 
-	//* Claim only deleted rows so concurrent starts cannot consume the same change.
+	// oxlint-disable-next-line lucid/comments -- deleting claims rows so concurrent starts can't consume the same change
+	// Claim only deleted rows so concurrent starts cannot consume the same change.
 	const claimed = await AgentRoutinePending.deleteMultiple({
 		where: [{ key: "id", operator: "in", value: ids }],
 		returning: [

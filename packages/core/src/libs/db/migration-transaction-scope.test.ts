@@ -14,7 +14,6 @@ import type { DatabaseConfig, ExternalMigration, KyselyDb } from "./types.js";
 const FIRST = "1788900000000-first";
 const SECOND = "1788900000001-second";
 
-/** SQLite with Kysely's transactional DDL turned on, so migrations run in transactions as on Postgres and Durable SQLite. */
 class TransactionalSqlite extends SqliteAdapter {
 	readonly #scope: DatabaseConfig["migrationTransactionScope"];
 
@@ -29,7 +28,8 @@ class TransactionalSqlite extends SqliteAdapter {
 
 	override async connect() {
 		const connection = await super.connect();
-		//* SQLite supports it, though Kysely's SQLite adapter says it doesn't
+		// oxlint-disable-next-line lucid/comments -- Kysely's SQLite adapter wrongly reports no transactional DDL
+		// SQLite supports it, though Kysely's SQLite adapter says it doesn't
 		Object.defineProperty(
 			connection.client.getExecutor().adapter,
 			"supportsTransactionalDdl",
@@ -39,7 +39,6 @@ class TransactionalSqlite extends SqliteAdapter {
 	}
 }
 
-/** Migrates Lucid's own schema in the scope, and gives external migrations a service context. */
 const setup = async (scope: DatabaseConfig["migrationTransactionScope"]) => {
 	const adapter = new TransactionalSqlite(scope);
 	const database = await adapter.connect();
@@ -58,7 +57,6 @@ const setup = async (scope: DatabaseConfig["migrationTransactionScope"]) => {
 const createTable = (context: ServiceContext, name: string) =>
 	sql`CREATE TABLE ${sql.table(name)} (id integer)`.execute(context.db.kysely);
 
-/** Records each callback, and fails the second migration after it creates its table. */
 const failingRun = (ran: string[]): Record<string, ExternalMigration> => ({
 	[FIRST]: {
 		up: async ({ context }) => {

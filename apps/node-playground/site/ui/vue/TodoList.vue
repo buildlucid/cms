@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, useId } from "vue";
 
-/** A small to-do list seeded from `items`, with Kiln content in the default and `footer` slots. */
 const props = defineProps<{ items?: string[] }>();
 const todos = ref(
 	(props.items ?? []).map((text, index) => ({ id: index, text, done: false })),

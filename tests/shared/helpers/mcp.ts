@@ -28,7 +28,6 @@ export const mcpRpc = async (
 		body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }),
 	});
 	const text = await response.text();
-	//* the server may answer with one server-sent event rather than plain JSON
 	const json = response.headers.get("content-type")?.includes("event-stream")
 		? text
 				.split("\n")

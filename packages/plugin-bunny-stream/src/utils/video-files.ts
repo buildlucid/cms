@@ -9,7 +9,6 @@ export const toVideoFiles = (video: BunnyVideo): VideoFiles => ({
 		.map((resolution) => Number.parseInt(resolution, 10))
 		.filter((height) => Number.isInteger(height) && height > 0)
 		.toSorted((a, b) => b - a),
-	//* Bunny can leave these out, and saved data has no room for undefined
 	mp4: video.hasMP4Fallback === true,
 	original: video.hasOriginal === true,
 });

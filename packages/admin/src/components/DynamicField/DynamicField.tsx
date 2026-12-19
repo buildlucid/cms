@@ -49,7 +49,6 @@ import isLocaleLockedField from "@/utils/is-locale-locked-field";
 import { getPreviewFieldId } from "@/utils/preview-focus-dom";
 import resolveFieldAccess from "@/utils/resolve-field-access";
 
-/** Maps `ui.width` onto the 12-column grid. Narrow field containers span the full row. */
 const fieldWidthClasses: Record<FieldWidth, string> = {
 	12: "col-span-12",
 	8: "col-span-12 @min-[32rem]/fields:col-span-8",
@@ -68,7 +67,6 @@ export const DynamicField: Component<DynamicFieldProps> = (props) => {
 
 	// -------------------------------
 	// Memos
-	//* hidden fields aren't sent by the server; locked ones render disabled and keep their stored value on save
 	const access = createMemo(() => {
 		const resolved = resolveFieldAccess(
 			props.fieldConfig.permissions,
@@ -141,8 +139,6 @@ export const DynamicField: Component<DynamicFieldProps> = (props) => {
 		);
 	});
 	const fieldErrors = createMemo(() => {
-		//* repeaters dont incldue a localeCode
-		//* if the field or collection doesnt support localization
 		const config = fieldConfig();
 		if (
 			config.type === "repeater" ||
@@ -183,12 +179,10 @@ export const DynamicField: Component<DynamicFieldProps> = (props) => {
 		const { ui } = fieldConfig();
 		return !activeTab() || (ui && "hidden" in ui && ui.hidden === true);
 	});
-	//* Keep tab contents mounted after their first activation.
 	const tabBodyMounted = createMemo<boolean>((mounted = false) => {
 		if (fieldConfig().type !== "tab") return false;
 		return mounted || activeTab();
 	});
-	//* only the open translation's state, compared with the default locale's text as last saved
 	const translationState = createMemo((): FieldTranslationState | null => {
 		const field = fieldData();
 		const locale = fieldRenderState.contentLocale();
@@ -256,7 +250,6 @@ export const DynamicField: Component<DynamicFieldProps> = (props) => {
 
 	// -------------------------------
 	// Effects
-	//* a field missing from the store is added to it, and read back once it's there
 	createEffect(
 		() =>
 			holdsData() && fieldData() === undefined

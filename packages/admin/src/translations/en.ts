@@ -1,4 +1,3 @@
-// Use sentence case across the admin. Keep names, acronyms and references to other controls as displayed.
 export default {
 	"admin.extension.failed": "Could not load admin component: {{name}}",
 	"admin.extension.unavailable": "Unavailable",

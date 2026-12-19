@@ -41,10 +41,8 @@ import {
 const MAX_CHATS = 3;
 const POLL_MS = 50;
 const QUIET_TIMEOUT_MS = 15_000;
-/** Runs that are doing something, rather than finished or waiting on a person or the tick. */
 const WORKING = ["queued", "running"];
 
-/** What a message asks the model to do. Each kind meets a different part of a run. */
 const KINDS = [
 	"reply",
 	"echo",
@@ -59,9 +57,7 @@ type Kind = (typeof KINDS)[number];
 
 type Chat = {
 	id: string;
-	/** The `harness_write` tags its messages used, each written at most once. */
 	tags: string[];
-	/** How many messages were sent to it, which bounds its saved person messages. */
 	sent: number;
 };
 
@@ -74,13 +70,11 @@ type Held = {
 type Model = {
 	connection: string;
 	chats: Chat[];
-	/** A run held mid-turn at a gate, which other actions queue behind, steer or stop. */
 	held?: Held;
 };
 
 type Context = SimulationContext<Model>;
 
-/** The model's turns for a kind of message. Writes record under the chat's next tag. */
 const turnsFor = (kind: Kind, tag: string): ScriptTurn[] => {
 	switch (kind) {
 		case "reply":
@@ -113,20 +107,14 @@ const turnsFor = (kind: Kind, tag: string): ScriptTurn[] => {
 	}
 };
 
-/** A new tag for the chat's next write. */
 const nextTag = (chat: Chat) => {
 	const tag = `${chat.id}-${chat.tags.length}`;
 	chat.tags.push(tag);
 	return tag;
 };
 
-/** Runs a new message waits behind: one waiting on a person, or interrupted until the tick. */
 const HOLDING = ["waiting", "interrupted"];
 
-/**
- * Waits for runs and pending inputs to settle, except paused queues or runs waiting for input.
- * Allows background queues to deliver the next message before the next action.
- */
 const quiet = async (admin: Session, chatId: string) => {
 	const deadline = Date.now() + QUIET_TIMEOUT_MS;
 	let chat = await getChat(admin, chatId);
@@ -151,7 +139,6 @@ const quiet = async (admin: Session, chatId: string) => {
 const pick = (model: Model, index: number) =>
 	model.chats[index % model.chats.length] as Chat;
 
-/** Chats whose latest run is idle, so a new message starts a run at once. */
 const isIdle = (model: Model, chat: Chat) => model.held?.chat !== chat;
 
 const newChat = action<Model, { automatic: boolean }>({
@@ -193,7 +180,6 @@ const hold = action<Model, { chat: number }>({
 	run: async ({ admin, lucid, model, input }) => {
 		const chat = pick(model, input.chat);
 		const before = await quiet(admin, chat.id);
-		//* a question or a paused queue would keep the new message from starting a run
 		if (
 			before.latestRun?.status === "waiting" ||
 			before.latestRun?.status === "interrupted" ||
@@ -236,7 +222,6 @@ const steer = action<Model>({
 	},
 });
 
-/** Lets the held run's model turn answer, and waits for the chat to finish what it queued. */
 const release = action<Model>({
 	name: "release",
 	when: (model) => model.held !== undefined,
@@ -314,7 +299,6 @@ const tick = action<Model>({
 	},
 });
 
-/** The CMS's runs, inputs and messages for a chat, straight from its database. */
 const readChat = (context: Context, chatId: string) =>
 	context.lucid.query(async (db) => ({
 		runs: await db
@@ -340,7 +324,6 @@ describe("agent chats", () => {
 
 	simulation("chats keep their runs, queue, writes and charges in order", {
 		model: (): Model => ({ connection: "", chats: [] }),
-		//* one chat to start with, so most actions apply from the first step
 		setup: async ({ admin, lucid, model }) => {
 			model.connection = await connectLucid(lucid);
 			const chat = await createChat(admin);
@@ -402,7 +385,6 @@ describe("agent chats", () => {
 				await model.held.stream;
 				model.held = undefined;
 			}
-			//* questions are dismissed and outages picked up, until every run has ended
 			for (let round = 0; round < 6; round++) {
 				let busy = false;
 				for (const chat of model.chats) {
@@ -430,7 +412,6 @@ describe("agent chats", () => {
 				expect(["completed", "failed", "canceled", undefined]).toContain(
 					settled.latestRun?.status,
 				);
-				//* with nothing left running, the CMS has recorded every charge Lucid made
 				const usage = await usageSession(admin, "agent", chat.id);
 				expect(usage?.requests.pending ?? 0).toBe(0);
 				expect(usage?.credits ?? 0).toBe(

@@ -131,7 +131,6 @@ test("personal memories stay private, and only managers change shared ones", asy
 		rule,
 	]);
 
-	//* runs acting as the system only follow shared memories
 	const system = await getRunMemories(context, { userId: null });
 	expect(system.data).toEqual({
 		shared: {

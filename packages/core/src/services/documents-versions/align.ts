@@ -16,13 +16,11 @@ import promoteVersion from "./promote-version.js";
 import updateSingle from "./update-single.js";
 
 /**
- * Replaces latest or a proposal with another version's content, keeping its
- * workflow unless its stage has `resetTo`. Latest can align with an
- * environment, and proposals with an environment or latest, while a publish
- * request's copy of latest can only be refreshed from latest. The content IDs
- * both sides were compared at must still match, so nothing changed in between
- * is overwritten. With `request`, latest is aligned by proposing it in a new
- * update request instead, which collections that review updates require.
+ * Replaces latest or a proposal with another version's content, keeping its workflow unless its
+ * stage has `resetTo`. Latest aligns with an environment, and proposals with an environment or
+ * latest. The content IDs both sides were compared at must still match, so nothing changed in
+ * between is overwritten. With `request`, latest is aligned by proposing it in a new update request
+ * instead, which collections that review updates require.
  */
 const align: ServiceFn<
 	[
@@ -49,7 +47,6 @@ const align: ServiceFn<
 	if (claimRes.error) return claimRes;
 	await using _claims = claimRes.data;
 
-	//* the new proposal copies latest, so it starts with the content that was compared
 	let versionId = data.versionId;
 	let requestId: number | null = null;
 	if (data.request) {
@@ -83,7 +80,6 @@ const align: ServiceFn<
 	});
 	if (updateContextRes.error) return updateContextRes;
 
-	//* a publish request's copy of latest is only ever refreshed from latest, and becomes latest exactly
 	const request = updateContextRes.data.request;
 	const refreshing = request !== undefined && !changesContent(request.type);
 	const allowedSource = refreshing
@@ -138,7 +134,6 @@ const align: ServiceFn<
 		};
 	}
 
-	//* promoted and cloned versions share a content ID until either is edited
 	if (source.contentId === destination.contentId) {
 		return { error: undefined, data: { requestId } };
 	}
@@ -157,7 +152,6 @@ const align: ServiceFn<
 		return { error: undefined, data: { requestId } };
 	}
 
-	//* a refreshed copy takes every field, whatever fields the person can edit
 	const updateRes = await updateSingle(context, {
 		collectionKey: data.collectionKey,
 		documentId: data.documentId,
@@ -171,7 +165,6 @@ const align: ServiceFn<
 	});
 	if (updateRes.error) return updateRes;
 
-	//* it then holds latest's content, so it shares its content ID like a fresh copy and refreshing again changes nothing
 	if (refreshing) {
 		const sharedRes = await Versions.updateSingle(
 			{

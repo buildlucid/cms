@@ -7,7 +7,6 @@ import { linkedEntries, transferKey } from "./import-entries";
 export const buildFailedExports = (
 	uploads: TransferUpload[],
 	items: ImportItem[],
-	/** Keys of the failed entries, from `transferKey`. */
 	failed: ReadonlySet<string>,
 ): Array<{ name: string; file: TransferFile; upload: TransferUpload }> => {
 	const keyOf = (item: ImportItem) =>

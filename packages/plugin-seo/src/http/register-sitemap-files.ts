@@ -22,7 +22,6 @@ const registerSitemapFiles =
 		if (!siteUrls?.origins.has(new URL(config.url).origin)) return;
 
 		const serveSitemap = defineMiddleware(async ({ hono, context, next }) => {
-			//* the index has no file parameter
 			const file = hono.req
 				.param("file")
 				?.slice(FILE_PREFIX.length, -FILE_SUFFIX.length);
@@ -30,7 +29,6 @@ const registerSitemapFiles =
 				file,
 				origin: matchRequestOrigin(siteUrls, hono.req.url),
 			});
-			//* an unknown file or empty index is left to later routes, which answer 404 unless they serve that path
 			if (xml.error?.status === 404) {
 				await next();
 				return;

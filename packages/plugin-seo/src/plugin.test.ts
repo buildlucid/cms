@@ -34,7 +34,6 @@ const configure = (
 	return draft;
 };
 
-/** The routes the CMS's own root files are served at, for a final config's `siteUrl`. */
 const servedRoutes = (
 	extensions: HttpExtension[],
 	siteUrl: string | Record<string, string>,
@@ -58,7 +57,6 @@ const servedRoutes = (
 	}
 	return app.get.mock.calls;
 };
-/** The paths the CMS's own root files are served at, for a final config's `siteUrl`. */
 const servedPaths = (
 	extensions: HttpExtension[],
 	siteUrl: string | Record<string, string>,
@@ -90,7 +88,6 @@ describe("seo sitemap and robots registration", () => {
 			"/sitemap.xml",
 			"/:file{sitemap-[a-z0-9_-]+\\.xml}",
 		]);
-		//* static builds still get whichever is on
 		expect(robotsOnly.hooks).toHaveLength(1);
 		expect(sitemapOnly.hooks).toHaveLength(1);
 	});
@@ -162,7 +159,6 @@ describe("seo IndexNow", () => {
 		deploys: [{ key: "production" }],
 	};
 
-	/** Runs the hooks IndexNow registered for an event, with a toolkit that records queued jobs. */
 	const runHooks = async (
 		draft: ReturnType<typeof configure>,
 		event: string,

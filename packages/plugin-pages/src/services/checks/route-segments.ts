@@ -15,7 +15,6 @@ const checkRouteSegments = (data: {
 
 	for (const segment of data.config.segments) {
 		if (seenRelations.has(segment.relation)) {
-			// Each relation key can contribute only one ordered route segment.
 			throw new LucidError({
 				scope: PLUGIN_KEY,
 				message: translate(
@@ -46,7 +45,6 @@ const checkRouteSegments = (data: {
 			relationConfig.collection.length !== 1 ||
 			relationConfig.collection[0] !== segment.collection
 		) {
-			// The plugin must own a non-localized single relation for the segment.
 			throw new LucidError({
 				scope: PLUGIN_KEY,
 				message: translate(
@@ -66,7 +64,6 @@ const checkRouteSegments = (data: {
 			(collection) => collection.key === segment.collection,
 		);
 		if (!targetCollection) {
-			// Segment collections must resolve to a configured collection.
 			throw new LucidError({
 				scope: PLUGIN_KEY,
 				message: translate(
@@ -89,7 +86,6 @@ const checkRouteSegments = (data: {
 			field.structuralParent !== null ||
 			!segmentFieldTypes.has(field.type)
 		) {
-			// Segment values must come from a directly stored scalar field.
 			throw new LucidError({
 				scope: PLUGIN_KEY,
 				message: translate(

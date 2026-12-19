@@ -31,7 +31,6 @@ const bunnyStreamStorageAdapter = (
 	delete: deleteSingle(options),
 	deleteMultiple: deleteMultiple(options),
 	delivery: {
-		//* Lucid serves the video's own URL, redirecting it to Bunny once access is checked
 		resolveFile: () => ({ type: "lucid" }),
 		resolveVideo,
 		redirect: redirect(options),

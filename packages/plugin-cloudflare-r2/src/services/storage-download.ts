@@ -65,7 +65,6 @@ const storageDownload =
 		try {
 			streamed = await streamMedia(context, { key: data.key });
 		} catch (error) {
-			//* the adapter reports failures by throwing, which this service passes on as a result
 			if (error instanceof LucidError) {
 				return { error: error.error, data: undefined };
 			}

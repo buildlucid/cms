@@ -60,7 +60,6 @@ const MenuItem: Component<MenuItemProps> = (props) => {
 			closesWhenChosen = undefined;
 		});
 	};
-	//* Stop the click before row handlers or router delegation see it.
 	const followLink = (event: MouseEvent) => {
 		event.stopPropagation();
 		if (props.disabled || props.unavailable) {
@@ -93,7 +92,6 @@ const MenuItem: Component<MenuItemProps> = (props) => {
 		</>
 	);
 
-	//* aria-disabled replaces the one Kobalte sets for disabled items, so it covers them too
 	return (
 		<Show
 			when={props.href !== undefined}

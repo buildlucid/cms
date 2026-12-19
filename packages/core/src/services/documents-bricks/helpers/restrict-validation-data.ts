@@ -71,11 +71,9 @@ const restrictValidationData: ServiceFn<
 				return true;
 		}
 	};
-	//* keys match the table names content targets are collected with
 	const targetKey = (target: LinkTarget) => `${target.table}:${target.value}`;
 
 	const restrict = (canLink: CanLinkTarget) =>
-		//* each entry pairs a field type with its own hook's result, which the map can't express
 		Object.fromEntries(
 			registeredFieldTypes.flatMap((fieldType) => {
 				const fieldData = data.validationData[fieldType];
@@ -100,7 +98,6 @@ const restrictValidationData: ServiceFn<
 		unreadable.add(targetKey(target));
 		return false;
 	});
-	//* the previous version is only read when something would otherwise be dropped
 	if (unreadable.size === 0 || !data.existingVersion) {
 		return { error: undefined, data: readable };
 	}

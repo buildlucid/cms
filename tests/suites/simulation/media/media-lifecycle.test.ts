@@ -28,11 +28,8 @@ import {
 	sumStoredSizes,
 } from "#shared/helpers/media";
 
-/** What one media item should be: the file it serves, who may see it and whether it is binned. */
 type Item = {
-	/** Where the CDN serves it now. Its name part follows the file. */
 	url: string;
-	/** Every URL it has been served at, which all keep working, as `/cdn` only reads the uid. */
 	links: string[];
 	file: MediaFile;
 	public: boolean;
@@ -41,19 +38,16 @@ type Item = {
 
 type Model = {
 	media: Map<number, Item>;
-	/** Whether storage may fail, so a deleted file can be left behind on purpose. */
 	faulty: boolean;
 };
 
 type Context = SimulationContext<Model>;
 
-/** The uid in a media URL, `/cdn/<uid>/<file name>`, which a replace keeps. */
 const uidOf = (url: string) => new URL(url).pathname.split("/")[2];
 
 const KINDS = ["image", "text", "large"] as const;
 type Kind = (typeof KINDS)[number];
 
-/** A file of a kind. Shades and words make replacements differ from what they replace. */
 const fileOf = (kind: Kind, variety: number): MediaFile => {
 	switch (kind) {
 		case "image":
@@ -61,17 +55,12 @@ const fileOf = (kind: Kind, variety: number): MediaFile => {
 		case "text":
 			return files.text(`Version ${variety}\n`);
 		case "large":
-			//* big enough that a few fill storage under the `media-limits` variant
 			return files.sized(MEDIA_LIMITS.uploadBytes - 1024 - (variety % 100));
 	}
 };
 
 const isImage = (item: Item) => item.file.mimeType.startsWith("image/");
 
-/**
- * Uploads a file and makes it into media, returning the status of the step that stopped it, so a
- * refusal or a storage fault is an outcome rather than an error.
- */
 const tryUpload = async (
 	session: Session,
 	file: MediaFile,
@@ -93,7 +82,6 @@ const tryUpload = async (
 	return { status: created.status, id: created.body?.data?.id };
 };
 
-/** Picks one of the items that pass `filter`, whichever IDs they have. */
 const pick = (
 	model: Model,
 	index: number,
@@ -147,7 +135,6 @@ const replace = action<Model, { item: number; variety: number }>({
 		const file = isImage(item)
 			? fileOf("image", input.variety)
 			: fileOf("text", input.variety);
-		//* an upload started before a visibility change has the other one, which the replacement moves
 		const started = await startUpload(admin, file, {
 			public: input.variety % 2 === 0 ? item.public : !item.public,
 		});
@@ -267,7 +254,6 @@ const deletePermanently = action<Model, number>({
 	},
 });
 
-/** Uploads a file and never makes it into media, as when someone closes the upload drawer. */
 const abandonUpload = action<Model, number>({
 	name: "abandonUpload",
 	input: fc.nat({ max: 1000 }),
@@ -313,7 +299,6 @@ const invariants = {
 	}: Context) => {
 		const drift = await findStorageDrift(lucid);
 		expect(drift.missing).toEqual([]);
-		//* a delete that fails after its change is saved leaves the file unused, which is allowed
 		if (!model.faulty) {
 			expect(drift.orphaned).toEqual([]);
 		}
@@ -383,7 +368,6 @@ describe("media lifecycle", () => {
 						await filesystemStorageAdapter({ uploadDir: cms.uploads }),
 					),
 					{
-						//* reads are left alone, as the checks after each action read files too
 						methods: ["upload", "delete", "deleteMultiple"],
 						fail: () =>
 							random() < 0.2

@@ -18,7 +18,6 @@ type RelatedSource = {
 	refs: Refs;
 };
 
-/** The same document can be read in more than one version, when its sources map its collection differently. */
 const documentKey = (document: ContentRelatedRef) =>
 	`${document.collectionKey}:${document.id}:${document.version}`;
 
@@ -69,7 +68,6 @@ const resolveRelatedDocuments: ServiceFn<
 
 	let sources = [data.source];
 	for (let level = 1; level <= data.depth && sources.length > 0; level++) {
-		//* Each related collection is read once per version, with the version its source maps it to.
 		const groups = new Map<
 			string,
 			{
@@ -129,7 +127,6 @@ const resolveRelatedDocuments: ServiceFn<
 			for (const item of source.refs.media ?? []) media.set(item.id, item);
 			for (const item of source.refs.users ?? []) users.set(item.id, item);
 			for (const item of source.refs.emails ?? []) emails.set(item.id, item);
-			//* Their own document refs only fill gaps, as the next level reads them in full.
 			for (const item of versionedRefs(context, source)) {
 				if (!documents.has(documentKey(item))) {
 					documents.set(documentKey(item), item);

@@ -20,7 +20,6 @@ const AgentReferenceFile: Component<{
 	// Memos
 	const tilt = createMemo(() => `${agentReferenceTilt(props.reference)}deg`);
 	const label = createMemo(() => agentReferenceLabel(props.reference));
-	//* a brick or field also names the document it's in
 	const title = createMemo(() =>
 		props.reference.type === "document" && props.reference.focus
 			? `${props.reference.label} › ${label()}`

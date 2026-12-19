@@ -74,7 +74,6 @@ class ColorCustomField extends CustomField<"color"> {
 		return typeof value === "string" ? value.trim() : value;
 	}
 	uniqueValidation(value: unknown) {
-		// TODO: down the line, add validation for different color formats - currently accepts any value
 		const valueSchema = z.string();
 
 		const valueValidate = validateValueSchema(value, valueSchema);

@@ -24,7 +24,6 @@ const useGetToolDetails = (params: {
 				displayErrorToast: false,
 			}),
 		enabled: params.tool().detailsAvailable,
-		//* A retry can revisit these statuses with different settings.
 		staleTime:
 			params.tool().status === "pending" || params.tool().status === "running"
 				? 0

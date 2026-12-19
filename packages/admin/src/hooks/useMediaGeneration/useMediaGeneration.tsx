@@ -15,7 +15,6 @@ import {
 	spawnAiFeatureAccessToast,
 } from "../../utils/ai-feature-access";
 
-//* unique across reloads, as pending generations stay in session storage under their target's ID
 const getTargetId = () => `media-generation-${crypto.randomUUID()}`;
 
 /** Opens the media generation modal for a target, and describes its trigger's state. */
@@ -37,7 +36,6 @@ const useMediaGeneration = () => {
 		hasPermission: () => permittedTypes().length > 0,
 		connection: () => siteStore.get.connection ?? undefined,
 	});
-	//* for targets that only take types the person can't generate
 	const noPermissionAccessState = createAiFeatureAccessState({
 		hasPermission: () => false,
 		connection: () => siteStore.get.connection ?? undefined,
@@ -48,17 +46,14 @@ const useMediaGeneration = () => {
 
 	// -----------------------------
 	// Functions
-	/** The types switched on in the config that the target takes, before permissions. */
 	const offeredTypes = (target?: MediaGenerationTarget) => {
 		const accepted = target?.types?.();
 		return enabledTypes().filter(
 			(type) => accepted === undefined || accepted.includes(type),
 		);
 	};
-	/** The types the person can generate for a target. */
 	const targetTypes = (target?: MediaGenerationTarget) =>
 		offeredTypes(target).filter((type) => permittedTypes().includes(type));
-	/** Generation access for a target, or all enabled types when no target is supplied. */
 	const accessState = (target?: MediaGenerationTarget) =>
 		offeredTypes(target).length > 0 && targetTypes(target).length === 0
 			? noPermissionAccessState()
@@ -72,7 +67,6 @@ const useMediaGeneration = () => {
 			target.disabled?.() === true
 		);
 	};
-	/** Labels a single accepted media type specifically, otherwise using "Generate media". */
 	const actionLabel = (types: readonly MediaGenerationType[]) =>
 		types.length === 1
 			? T()(`ai.media.generate.action.${types[0]}`)

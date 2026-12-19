@@ -30,7 +30,6 @@ const wait = (ms: number, signal: AbortSignal) =>
 		signal.addEventListener("abort", done, { once: true });
 	});
 
-/** Replays a live buffer from a cursor. Returns true once the run finished, or false when a gap needs snapshots. */
 const replayLive = async (props: {
 	stream: RunStream;
 	cursor: string;
@@ -55,7 +54,6 @@ const replayLive = async (props: {
 			}
 		}
 
-		//* Events may arrive while a slow viewer writes. Drain those before waiting.
 		const remaining = stream.read(cursor);
 		if (!remaining) return false;
 		if (remaining.length) continue;
@@ -92,7 +90,6 @@ const watchRun: ServiceFn<[AgentRunWatch], undefined> = async (
 	let lastContext: string | undefined;
 	let lastInputs: string | undefined;
 
-	//* Replay deltas only from a matching live cursor; otherwise send snapshots.
 	const stream =
 		parsed?.kind === "live"
 			? findRunStream(context.config, input.runId)
@@ -108,7 +105,8 @@ const watchRun: ServiceFn<[AgentRunWatch], undefined> = async (
 	}
 
 	while (!signal.aborted && Date.now() < deadline) {
-		//* Status is read first so the final reply is always sent before finish.
+		// oxlint-disable-next-line lucid/comments -- order matters: status read first so final reply precedes finish
+		// Status is read first so the final reply is always sent before finish.
 		const run = await AgentRuns.selectSingle({
 			select: ["status", "conversation_id"],
 			where: [{ key: "id", operator: "=", value: input.runId }],
@@ -125,7 +123,8 @@ const watchRun: ServiceFn<[AgentRunWatch], undefined> = async (
 				(version.data.execution_version === cursor.executionVersion &&
 					version.data.revision > cursor.revision))
 		) {
-			//* Fetch from the cursor again because writes may have advanced since the version check.
+			// oxlint-disable-next-line lucid/comments -- writes may have advanced since the version check
+			// Fetch from the cursor again because writes may have advanced since the version check.
 			const messages = await AgentMessages.selectChangedForRun({
 				runId: input.runId,
 				cursor,

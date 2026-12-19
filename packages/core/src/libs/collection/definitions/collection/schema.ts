@@ -176,7 +176,6 @@ const CollectionConfigSchema = z
 												.stageColors,
 										)
 										.optional(),
-									//* latest or an environment key
 									targets: z.array(environmentKeySchema).optional(),
 									resetTo: stageKeySchema.optional(),
 								}),

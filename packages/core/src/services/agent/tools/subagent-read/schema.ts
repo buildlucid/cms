@@ -21,5 +21,6 @@ export const inputSchema = z.object({
 	}),
 });
 
-//* the same shapes lucid_history_read and lucid_references_list return, or a list of sub-agents; tools need an object schema, so it can't be a union
+// oxlint-disable-next-line lucid/comments -- tool output schemas must be objects, so no union
+// the same shapes lucid_history_read and lucid_references_list return, or a list of sub-agents; tools need an object schema, so it can't be a union
 export const outputSchema = z.looseObject({});

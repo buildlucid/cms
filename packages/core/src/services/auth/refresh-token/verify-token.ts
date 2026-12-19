@@ -54,7 +54,6 @@ const verifyToken = async (
 			authTime?: number;
 			provider?: string;
 		};
-		//* tokens without the time have to confirm it's the user before security changes
 		const authTime = typeof decode.authTime === "number" ? decode.authTime : 0;
 		const hashedRefreshToken = hashUserToken(_refresh);
 
@@ -87,7 +86,6 @@ const verifyToken = async (
 		}
 
 		const userId = tokenRes.data.user_id;
-		//* Token reuse revokes all sessions.
 		const endAllSessions = async (): ServiceResponse<RefreshedSession> => {
 			await revokeUserTokens(context, {
 				userId,

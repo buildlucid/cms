@@ -12,7 +12,6 @@ export const preventDialogDismiss = (event: Event) => {
 	}
 };
 
-/** Start at an explicit action or the first editable field in view. Keep touch keyboards closed. */
 const initialTarget = (panel: HTMLElement) => {
 	const content =
 		panel.querySelector<HTMLElement>("[data-modal-content]") ?? panel;
@@ -41,7 +40,6 @@ const focusFallback = (target: HTMLElement) => {
 	}
 };
 
-/** The list can finish refetching after focus returns. Removing a focused node doesn't always fire blur. */
 const watchOpener = (opener: HTMLElement, fallback: HTMLElement) => {
 	const page = opener.closest("[data-page-layout-root]");
 	if (!page || document.activeElement !== opener) return;
@@ -73,7 +71,6 @@ export const useDialogFocus = (props: {
 	createEffect(
 		() => props.open,
 		(open, wasOpen) => {
-			//* Changing the active item can recompute `open` while the same dialog is still shown.
 			if (open && wasOpen) return;
 			pending = undefined;
 			if (!open) return;
@@ -103,7 +100,8 @@ export const useDialogFocus = (props: {
 	const onOpenAutoFocus = (event: Event) => {
 		const panel = event.currentTarget;
 		if (!(panel instanceof HTMLElement)) return;
-		//* The focus trap runs after paint. A quick click or a nested dialog may have moved focus already.
+		// oxlint-disable-next-line lucid/comments -- focus trap runs after paint and may move focus
+		// The focus trap runs after paint. A quick click or a nested dialog may have moved focus already.
 		if (
 			!props.open ||
 			panel.closest("[aria-hidden=true]") ||
@@ -127,7 +125,6 @@ export const useDialogFocus = (props: {
 	};
 
 	const onCloseAutoFocus = (event: Event) => {
-		//* A new dialog or the page the user navigated to may already have taken focus.
 		const active = document.activeElement;
 		const panel = event.currentTarget;
 		const focusInside = panel instanceof HTMLElement && panel.contains(active);
@@ -136,7 +133,6 @@ export const useDialogFocus = (props: {
 			return;
 		}
 
-		//* Picking a value can replace Select with Edit. A successful action can remove a row or selection bar.
 		const target =
 			opener?.isConnected && !opener.matches(":disabled")
 				? opener

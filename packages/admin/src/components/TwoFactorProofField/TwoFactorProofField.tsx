@@ -48,7 +48,6 @@ const TwoFactorProofField: Component<TwoFactorProofFieldProps> = (props) => {
 	// Render
 	return (
 		<>
-			{/* keyed, so the input is fresh after switching */}
 			<Show when={props.method} keyed>
 				{(method) =>
 					props.theme === "inset" ? (

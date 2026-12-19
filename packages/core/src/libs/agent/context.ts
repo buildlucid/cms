@@ -117,7 +117,6 @@ type ToolValuePreview = {
 	note: string;
 };
 
-/** Keeps a long tool value out of context, pointing at the saved message the history tool can read. */
 const toolValuePreview = <Value>(
 	value: Value,
 	source: { messageId: string; toolCallId: string },
@@ -223,11 +222,8 @@ export const settleToolCall = (
 };
 
 /**
- * A saved message as model context. An assistant's tool calls replay as real
- * calls and results, like a live turn, so the model never sees them as text it
- * wrote and could imitate. Interaction widgets are left out, since each result
- * already records the person's answer. Long values are cut to previews that
- * point at the stored message, which stays readable through the history tool.
+ * A saved message as model context. Tool calls replay as real calls and results, and long values
+ * are cut to previews.
  */
 export const historyMessage = (message: {
 	id: string;
@@ -271,7 +267,6 @@ export const historyMessage = (message: {
 								}
 							: {}),
 					},
-					//* every call needs a result, including one a failed run never finished
 					...tools.map((part) => ({
 						sourceId: message.id,
 						role: "tool" as const,

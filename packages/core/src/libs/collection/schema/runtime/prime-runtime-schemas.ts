@@ -87,7 +87,6 @@ const primeRuntimeSchemas: ServiceFn<
 			localSchemaRes.data,
 		);
 
-		//* a schema that waits on a migration isn't cached, as only another process's migration completes it
 		if (hasPendingAdditions(diff)) continue;
 
 		const finalSchema = buildRuntimeSchema(localSchemaRes.data, diff);

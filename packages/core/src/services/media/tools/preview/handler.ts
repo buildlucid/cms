@@ -21,7 +21,6 @@ const previewSource = (media: Media): PreviewSource | null => {
 	return null;
 };
 
-/** Rejects local or non-HTTP delivery URLs before returning remote preview links. */
 const isPublicDeliveryUrl = (value: string): boolean => {
 	if (!URL.canParse(value)) return false;
 	const url = new URL(value);

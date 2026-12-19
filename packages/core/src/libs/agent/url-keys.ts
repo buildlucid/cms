@@ -3,11 +3,10 @@ import { analyzeMediaToolKey } from "../../services/agent/tools/analyze-media/co
 import type { StoredAgentMessagePart } from "./messages.js";
 import runnerTools from "./runner-tools.js";
 
-//* Start at a hostname boundary so long words are scanned once rather than retried at every character.
-//* Scheme optional, so bare mentions such as "example.com/pricing" count too.
 const urlPattern =
 	/(?<![a-z0-9.-])(?:https?:\/\/)?(?:[a-z0-9-]+\.)+[a-z][a-z0-9-]{1,62}(?:[/?#][^\s"'<>`)\]}\\]*)?/gi;
 
+// oxlint-disable-next-line lucid/comments -- model-written tool results could echo URLs, a security reason
 /**
  * Tools whose results can repeat the agent's own words, so they cannot vouch
  * for a URL. File analysis is written by a model that sees the agent's

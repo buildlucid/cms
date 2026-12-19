@@ -5,7 +5,8 @@ import escapeHtml from "../utils/escape-html.js";
 /** The page a preview link that has expired or isn't valid gets, linking to the same URL without Lucid's preview parameters. */
 const createPreviewErrorPage = (url: URL) => {
 	const query = readPageQuery(url.search).toString();
-	//* A path that starts with `//` would link to another site
+	// oxlint-disable-next-line lucid/comments -- a leading // would link to another site
+	// A path that starts with `//` would link to another site
 	const path = url.pathname.replace(/^\/+/, "/");
 	const published = `${path}${query ? `?${query}` : ""}`;
 

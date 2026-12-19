@@ -18,7 +18,6 @@ import { installToolbarNavigation } from "./navigation.js";
 type ActivePreview = PreviewResolution & { token: string };
 type EditTarget = PreviewSession["entry"];
 
-/** The `preview` parameter in the page's URL, the only thing that marks a preview. */
 const readUrlToken = (targetWindow: Window) =>
 	new URL(targetWindow.location.href).searchParams.get(previewParams.token);
 
@@ -69,10 +68,6 @@ const fetchResolution = async (
 
 const cacheKey = (host: URL) => `lucid.preview:${host.origin}`;
 
-/**
- * The CMS's answer for a token this tab resolved before, until it expires, which saves calls to the
- * rate-limited resolve endpoint while the site is browsed. It's only read for the URL's token.
- */
 const readCachedPreview = (
 	targetWindow: Window,
 	host: URL,
@@ -111,7 +106,6 @@ const cachePreview = (
 	}
 };
 
-/** The preview the page's URL asks for, checked with the CMS unless this tab already has its answer. */
 const resolvePreview = async (
 	targetWindow: Window,
 	host: URL,
@@ -146,7 +140,6 @@ const toEditTarget = (document: PreviewDocument): EditTarget => ({
 	versionId: document.meta?.versionId ?? null,
 });
 
-/** The admin page that edits a document's version, or null for a revision without its ID. */
 const getEditHref = (host: URL, target: EditTarget): string | null => {
 	const collection = `${host.origin}${adminMountPath}/collections/${encodeURIComponent(target.collectionKey)}`;
 	if (target.version === "revision") {

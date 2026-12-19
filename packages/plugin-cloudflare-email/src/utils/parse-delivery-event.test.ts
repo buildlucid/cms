@@ -1,7 +1,6 @@
 import { expect, test } from "vitest";
 import parseDeliveryEvent from "./parse-delivery-event.js";
 
-/** An Email Sending event of `type`, as Cloudflare publishes it to the queue. */
 const createEvent = (type: string, payload: Record<string, unknown> = {}) => ({
 	type,
 	source: { type: "email.sending", zoneId: "zone", domain: "example.com" },

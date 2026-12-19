@@ -1,39 +1,15 @@
 import { randomUUID } from "node:crypto";
 
-/**
- * Scripts tell the harness's fake Lucid API how its model answers. A test puts one in the message
- * it sends, or anywhere else a model request carries text, such as a routine's instructions or a
- * sub-agent's task. The fake plays the newest script's turns in order, one per model request, so
- * it needs no state of its own and works the same however many CMSs share it. A message without
- * a script is answered `You said: …`.
- *
- * `failTurn()` fails a turn, `times` only that many attempts. A turn's `gate` holds its stream open
- * until `openGate()`, and `waitAtGate()` waits until it is held, so a test can steer, queue or stop
- * a run mid-turn. `failGenerate()` and `gateGenerate()` do the same for other AI requests, such as
- * alt text or a translation. `answerGenerate()` says what a custom generation returns.
- *
- * @example
- * ```ts
- * await chat.send(script(callTool("lucid_documents_find", { collectionKey: "story" }), reply("Found them.")));
- * ```
- */
-
 /** A tool the model calls, with the input it calls it with. */
 export type ScriptCall = { name: string; input: Record<string, unknown> };
 
 /** How a model turn fails instead of answering. */
 export type ScriptFailure =
-	/** Lucid's API refuses the request before streaming, such as for credits or access. */
 	| { kind: "http"; status: number; key?: string }
-	/** The stream sends an error event, such as `ai_content_blocked` or `cms_ai_context_exceeded`. */
 	| { kind: "event"; message: string }
-	/** The stream ends before its finish event. Lucid still charges for it. */
 	| { kind: "cut" }
-	/** The stream sends an event the CMS cannot read. */
 	| { kind: "invalid" }
-	/** The finish event names another request. */
 	| { kind: "mismatch" }
-	/** The answer is JSON rather than an event stream. */
 	| { kind: "not-stream" };
 
 /** One model request's answer. */

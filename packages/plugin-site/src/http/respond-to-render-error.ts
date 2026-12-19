@@ -23,7 +23,6 @@ const respondToRenderError = async (props: {
 	const cause = error instanceof KilnRenderError ? error.cause : error;
 
 	if (cause instanceof SiteRedirectError) {
-		// The query string, such as a preview token or a form's status, must survive the redirect.
 		return hono.redirect(
 			carryQueryString(cause.location, new URL(hono.req.url)),
 			cause.status,
@@ -49,7 +48,6 @@ const respondToRenderError = async (props: {
 		message: `Failed to render ${state.path}`,
 		error,
 	});
-	// Keeps CDNs from holding on to a failed render.
 	hono.header("cache-control", "no-store");
 
 	const page = await renderErrorPage({

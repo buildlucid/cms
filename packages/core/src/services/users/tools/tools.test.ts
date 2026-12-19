@@ -140,7 +140,6 @@ const insertUser = async (
 	return user.id;
 };
 
-/** Calls an agent tool for a person, with the run's permissions limited to the given ones. */
 const callAgent = (
 	userId: number,
 	input: unknown,
@@ -229,7 +228,6 @@ test("finds people by name without emails, showing status only to people who man
 		"Grace Hopper",
 	]);
 
-	//* models fill optional fields, so an empty sort keeps the default
 	const sorted = await findAs(editor, {
 		query: { filter: [{ key: "id", value: [reviewer, ada] }], sort: [] },
 	});
@@ -283,7 +281,6 @@ test("canReview lists people who can approve a request in reach, leaving out its
 		}),
 	).toEqual([expect.objectContaining({ id: reviewer })]);
 
-	//* the request's documents must be in the tool's collections
 	expect(
 		await callAgent(
 			admin,
@@ -291,7 +288,6 @@ test("canReview lists people who can approve a request in reach, leaving out its
 			{ tool: agentTools.users.find({ collections: [posts.key] }) },
 		),
 	).toMatchObject({ type: "failed" });
-	//* people who can't read the request can't see who reviews it
 	expect(
 		await callAgent(
 			reviewer,
@@ -360,7 +356,6 @@ test("MCP finds people with users:list and needs requests:read for canReview", a
 			output: { data: [{ id: grace, name: "Grace Hopper", status: "joined" }] },
 		},
 	});
-	//* system integrations read as a super admin, so they don't get account status
 	const asSystem = await call(
 		[ExternalScopes.UsersList],
 		{ query: { filter: [{ key: "name", value: "grace" }] } },
@@ -372,7 +367,6 @@ test("MCP finds people with users:list and needs requests:read for canReview", a
 	expect(await call([ExternalScopes.UsersList], canReview)).toMatchObject({
 		type: "forbidden",
 	});
-	//* without read access to the collection, the request is out of reach
 	expect(
 		await call(
 			[ExternalScopes.UsersList, ExternalScopes.RequestsRead],

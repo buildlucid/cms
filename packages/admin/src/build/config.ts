@@ -2,7 +2,6 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import packageJson from "../../package.json" with { type: "json" };
 
-// Resolve the owning package independently of the compiler output's directory depth.
 export const adminRoot = path.dirname(
 	fileURLToPath(import.meta.resolve("@lucidcms/admin/package.json")),
 );
@@ -15,7 +14,6 @@ const compilerDependencies = new Set([
 ]);
 
 const browserEntrypoints: Record<string, string[]> = {
-	// These packages export Solid source that the Solid plugin transforms directly.
 	"@kobalte/core": [],
 	"@lucidcms/admin": [],
 	"@solidjs/router": [],

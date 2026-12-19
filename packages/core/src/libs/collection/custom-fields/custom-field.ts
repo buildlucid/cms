@@ -130,7 +130,6 @@ abstract class CustomField<T extends FieldTypes> {
 			buildSchemaIndex({
 				db: props.db,
 				tableName: props.table.name,
-				//* the pair also serves lookups by the column alone, so it needs no index of its own
 				columns: hasDocumentIdColumn ? [column, "document_id"] : [column],
 				source: "field",
 			}),
@@ -263,7 +262,6 @@ abstract class CustomField<T extends FieldTypes> {
 			allowIncomplete: props.allowIncomplete,
 		});
 	}
-	/** Validates that the submitted field type matches this instance type. */
 	private validateFieldType(type: FieldTypes) {
 		if (this.errors.fieldType.condition?.(type)) {
 			return {
@@ -278,7 +276,6 @@ abstract class CustomField<T extends FieldTypes> {
 		}
 		return { valid: true };
 	}
-	/** Applies shared required checks where supported. */
 	private validateRequired(value: unknown): CustomFieldValidateResponse {
 		if (this.sharedValidationFlags.skipRequiredValidation) {
 			return { valid: true };
@@ -298,7 +295,6 @@ abstract class CustomField<T extends FieldTypes> {
 		}
 		return { valid: true };
 	}
-	/** Validates the existing value; configured schemas cannot transform it. */
 	private validateSchemaConstraint(
 		value: unknown,
 	): CustomFieldValidateResponse {

@@ -35,7 +35,6 @@ vi.mock(
 	"../../../../libs/lucid-remote/services/analyze-media/index.js",
 	() => ({ default: vi.fn() }),
 );
-//* runs the request straight away, as billing is covered by the paid request tests
 vi.mock("../../helpers/run-paid-tool-request.js", () => ({
 	default: vi.fn((_context, props) =>
 		props.send({

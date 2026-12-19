@@ -45,7 +45,6 @@ const RequestDocumentsModal = <TDraft extends RequestDocumentInput>(props: {
 	const navigate = useNavigate();
 	const [title, setTitle] = createSignal("");
 	const [drafts, setDrafts] = createSignal<TDraft[]>([]);
-	//* picked documents, keyed by collection and ID, so drafts need no requests of their own
 	const [records, setRecords] = createSignal<
 		Map<string, InternalCollectionDocument>
 	>(new Map());
@@ -56,7 +55,6 @@ const RequestDocumentsModal = <TDraft extends RequestDocumentInput>(props: {
 
 	// ----------------------------------------
 	// Queries & Mutations
-	//* fields are needed to label each document by its title field
 	const collections = api.collections.useGetAll({
 		queryParams: { include: { fields: true } },
 		enabled: () => props.open,
@@ -129,7 +127,6 @@ const RequestDocumentsModal = <TDraft extends RequestDocumentInput>(props: {
 			setTitle("");
 			setDrafts([]);
 			setRecords(new Map());
-			//* adding to a request starts with the picker, as there's nothing else to fill in first
 			setPickerOpen(adding);
 			setSkipped(false);
 			setOverLimit(false);
@@ -298,7 +295,6 @@ const RequestDocumentsModal = <TDraft extends RequestDocumentInput>(props: {
 							return draft ? [draft] : [];
 						});
 						setLeftOut(fresh.length < unique.length);
-						//* the picker has no limit of its own, so keep only what the request can still hold
 						const room = Math.max(requestDocumentLimit - documentCount(), 0);
 						setOverLimit(fresh.length > room);
 						setRecords((current) => new Map([...current, ...picked]));

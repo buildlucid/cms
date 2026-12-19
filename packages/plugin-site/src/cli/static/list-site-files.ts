@@ -31,7 +31,6 @@ const listSiteFiles = (data: BuiltSiteData) => {
 	if (data.ui) {
 		files.add(data.ui.script.slice(1));
 
-		// Hydration modules are keyed by their virtual module in the manifest, so they're found by their file.
 		const keys = new Map(
 			Object.entries(data.manifest).map(([key, chunk]) => [chunk.file, key]),
 		);

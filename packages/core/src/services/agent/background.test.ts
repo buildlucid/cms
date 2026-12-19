@@ -366,7 +366,6 @@ describe("routine chat reuse", () => {
 		onTestFinished,
 	}) => {
 		const routine = await createTestRoutine();
-		// Give each chat a distinct creation time so the latest one never depends on UUID order.
 		vi.useFakeTimers({ toFake: ["Date"] });
 		onTestFinished(() => {
 			vi.useRealTimers();
@@ -409,7 +408,6 @@ describe("routine chat reuse", () => {
 	});
 	test("repeats instructions only when they changed or were compacted away", async () => {
 		const routine = await createTestRoutine("reuse");
-		//* each run finishes when the next one starts, so the last stays active like the other tests
 		let previous: { runId: string; conversationId: string } | undefined;
 		const requestText = async () => {
 			if (previous) {
@@ -526,7 +524,6 @@ describe("routine chat reuse", () => {
 			(await runRoutine(context, { id: routine.id, userId })).error?.status,
 		).toBe(409);
 		await finishOccurrence(manual.data.runId, first.data.conversationId);
-		//* routine runs bypass a paused user-input queue
 		await Conversations.updateSingle({
 			where: [{ key: "id", operator: "=", value: first.data.conversationId }],
 			data: { queue_paused: true },
@@ -685,7 +682,6 @@ describe("code routines", () => {
 			instructions: "Summarize the week.",
 			schedule: { cron: "0 9 * * 5" },
 		});
-		//* a French viewer, so only text with no viewer uses the English default
 		const french = {
 			...context,
 			translate: createTranslator({

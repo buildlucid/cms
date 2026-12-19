@@ -55,7 +55,6 @@ const complete: ServiceFn<
 		};
 	}
 
-	//* an attempt that is running or due now is returned instead of queueing another
 	if (request.execution_job_id) {
 		const jobRes = await Jobs.selectSingle({
 			select: ["status", "available_at"],

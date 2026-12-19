@@ -23,7 +23,6 @@ afterEach(() => {
 	for (const cleanup of cleanups.splice(0)) cleanup();
 });
 
-/** Stands in for a preview part, adding built-in items while it's mounted. */
 const Part = () => {
 	// ----------------------------------------
 	// State & Hooks
@@ -61,7 +60,6 @@ test("places plugin items among the built-in items the mounted parts add", () =>
 			component: Inspect,
 		},
 	];
-	//* the toolbar and its provider only read the collection, and whether its preview is an illustration
 	const preview = {
 		document: { collectionKey: () => "page", illustration: () => false },
 	} as unknown as BuilderPreview;

@@ -20,7 +20,6 @@ import writeStaticFile from "./write-static-file.js";
 
 type BuildProps = Parameters<LucidPluginCommand["run"]>[0];
 
-/** Redirects client output to its own folder when allowed, preserving existing Worker assets if Cloudflare moves the output there after config resolution. */
 const clientOutDir = (outDir: string): Plugin => ({
 	name: "lucid:site-build-output",
 	enforce: "post",
@@ -61,7 +60,6 @@ const buildSite = async (
 		pluginDirectory(PLUGIN_KEY, projectRoot),
 		"static-client",
 	);
-	// Created before the output folder is emptied, so a project Lucid can't build, such as one a framework serves, keeps it.
 	const viteConfig = await props.viteConfig();
 	const builder = await createBuilder({
 		...viteConfig,
@@ -99,8 +97,6 @@ const buildSite = async (
 		});
 	}
 
-	// Runtimes may place the client output themselves, such as Cloudflare's in its Worker's assets, so the files are read
-	// from where the build wrote them. Only the folder asked for is removed afterwards.
 	const builtDir = path.resolve(
 		builder.config.root,
 		client.config.build.outDir,
@@ -135,7 +131,6 @@ const buildSite = async (
 
 	for (const failure of result.failures) {
 		const error = new Error(failure.message);
-		// Pages render in the runtime, so their stacks come from there.
 		if (failure.stack) error.stack = failure.stack;
 		logger.error(error, `Failed to render ${failure.path}`);
 	}

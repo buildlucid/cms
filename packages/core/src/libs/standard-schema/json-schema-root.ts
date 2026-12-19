@@ -1,6 +1,5 @@
 import isPlainObject from "../../utils/helpers/is-plain-object.js";
 
-/** Keywords that can sit beside a root reference without constraining the value. */
 const rootKeywords = new Set([
 	"$ref",
 	"$defs",
@@ -35,11 +34,10 @@ const jsonSchemaRoot = (jsonSchema: Record<string, unknown>): unknown => {
 	let decoded = fragment;
 	try {
 		decoded = decodeURIComponent(fragment);
-	} catch {
-		//* The raw name is still tried
-	}
+	} catch {}
 
-	//* Zod writes metadata IDs into the reference without escaping them, so the raw name comes first
+	// oxlint-disable-next-line lucid/comments -- Zod writes unescaped IDs into references
+	// Zod writes metadata IDs into the reference without escaping them, so the raw name comes first
 	for (const pointer of new Set([fragment, decoded])) {
 		let node: unknown = jsonSchema;
 		for (const token of pointer.split("/").slice(1)) {

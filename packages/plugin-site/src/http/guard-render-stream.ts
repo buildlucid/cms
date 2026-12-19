@@ -49,6 +49,7 @@ const guardRenderStream = (
 	let canceled = false;
 
 	return new ReadableStream<Uint8Array>({
+		// oxlint-disable-next-line lucid/comments -- erroring a stream drops queued chunks, so reads go ahead
 		// Reads ahead rather than on demand: erroring a stream drops its queued chunks, so a waiting read is what keeps the part sent before a failure.
 		async start(controller) {
 			try {
@@ -59,7 +60,6 @@ const guardRenderStream = (
 				}
 				if (!canceled) controller.close();
 			} catch (error) {
-				// The client leaving aborts the render, which isn't a failure worth reporting.
 				if (!props.signal.aborted) reportFailure(error, props);
 				if (props.signal.aborted || !props.development) {
 					controller.error(error);

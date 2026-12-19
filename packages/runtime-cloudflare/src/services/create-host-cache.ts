@@ -29,7 +29,6 @@ const createHostCache = () => {
 						throw new Error("The Lucid host was destroyed while it started.");
 					}
 
-					// A retry after a timed-out event may have finished first.
 					const initialized = host;
 					if (initialized) {
 						await created.destroy();
@@ -47,9 +46,7 @@ const createHostCache = () => {
 
 			try {
 				anchor?.(task);
-			} catch {
-				// The creating request still owns and awaits initialization.
-			}
+			} catch {}
 			return task;
 		}
 

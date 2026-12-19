@@ -49,7 +49,6 @@ const useGetConversations = (
 				url: "/api/v1/agent/conversations",
 				signal,
 				displayErrorToast: false,
-				//* a query string brings its own sort
 				query: queryParams().queryString
 					? queryParams()
 					: { ...queryParams(), sort: { updatedAt: "desc" } },

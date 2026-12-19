@@ -46,13 +46,11 @@ export function useDocumentMutations(props: {
 	let latestAutoSaveSnapshot: ReturnType<
 		typeof brickStore.get.createSnapshotFromPayload
 	> | null = null;
-	//* Snapshot the submitted edits so later edits stay unsaved.
 	let pendingVersionSave: {
 		counter: number;
 		snapshot: ReturnType<typeof brickStore.get.createSnapshotFromPayload>;
 		versionId: number | null | undefined;
 	} | null = null;
-	//* Track the replaced version until the new one loads.
 	const [replacedVersion, setReplacedVersion] = createSignal<{
 		collectionKey: string;
 		documentId: number;
@@ -60,7 +58,8 @@ export function useDocumentMutations(props: {
 	} | null>(null);
 	const [autoSaveMetadata, setAutoSaveMetadata] =
 		createSignal<DocumentVersionUpdateResponse | null>(null);
-	//* Late saves must leave the next document's brick store alone.
+	// oxlint-disable-next-line lucid/comments -- late saves must not touch the next document's store
+	// Late saves must leave the next document's brick store alone.
 	let editorOpen = true;
 
 	// ----------------------------------------
@@ -69,7 +68,8 @@ export function useDocumentMutations(props: {
 		onSuccess: (data) => {
 			clearSaveErrors();
 			brickStore.get.captureInitialSnapshot();
-			//* applied now, so the navigation guard sees the saved state rather than the edits it replaced
+			// oxlint-disable-next-line lucid/comments -- navigation guard must see saved state
+			// applied now, so the navigation guard sees the saved state rather than the edits it replaced
 			flush();
 			navigate(
 				getDocumentRoute("edit", {
@@ -102,7 +102,6 @@ export function useDocumentMutations(props: {
 		getCollectionName: props.collectionSingularName,
 	});
 
-	//* the proposal holds the changes now, so the editor carries on in it
 	const proposeMutation = api.documents.useProposeSingle({
 		onSuccess: (data) => {
 			clearSaveErrors();
@@ -141,7 +140,6 @@ export function useDocumentMutations(props: {
 			if (!isCurrentSave(params)) return;
 
 			clearSaveErrors();
-			//* Take the content ID from the refreshed version because the save response omits it.
 			const shown = props.document?.();
 			const replaced = request?.versionId;
 			const loaded =
@@ -207,6 +205,7 @@ export function useDocumentMutations(props: {
 			});
 			setAutoSaveMetadata(data.data);
 
+			// oxlint-disable-next-line lucid/comments -- add-then-remove races leave the saved baseline stale
 			// If new edits landed after this autosave started, keep the current
 			// edit counter active, but advance the saved baseline to the payload
 			// that reached the server. This catches add-then-remove races where
@@ -220,8 +219,6 @@ export function useDocumentMutations(props: {
 				return;
 			}
 
-			// autoSaveCounter is a monotonic edit version for the active editor
-			// session. The dirty snapshot, not a counter reset, represents saved.
 			brickStore.get.captureInitialSnapshot();
 		},
 		onError: (errors, params) => {
@@ -261,7 +258,6 @@ export function useDocumentMutations(props: {
 		silent: true,
 	});
 
-	//* a revision proposed in a request opens its proposal, otherwise latest shows what was restored
 	const restoreRevision = api.documents.useRestoreRevision({
 		onSuccess: (data) => {
 			clearSaveErrors();
@@ -287,7 +283,6 @@ export function useDocumentMutations(props: {
 
 	// ----------------------------------------
 	// Memos
-	/** The save returned, but its new version has yet to load. */
 	const isLoadingSavedVersion = createMemo(() => {
 		const replaced = replacedVersion();
 		return (
@@ -301,7 +296,6 @@ export function useDocumentMutations(props: {
 
 	// ----------------------------------------
 	// Functions
-	/** Checks that the save still belongs to the open document. */
 	const isCurrentSave = (params: {
 		collectionKey: string;
 		documentId: number;
@@ -309,7 +303,6 @@ export function useDocumentMutations(props: {
 		editorOpen &&
 		params.collectionKey === props.collectionKey() &&
 		params.documentId === props.documentId();
-	/** Checks that a draft response matches the current version and edits. */
 	const isCurrentDraftCheck = (params: {
 		collectionKey: string;
 		documentId: number;
@@ -326,7 +319,6 @@ export function useDocumentMutations(props: {
 			state.brickErrors = [];
 		});
 	};
-	/** Shows the field and brick errors a refused save came back with. */
 	const showSaveErrors = (errors: ErrorResponse | undefined) => {
 		const fields = getBodyError<FieldError[]>("fields", errors) ?? [];
 		const bricks = getBodyError<BrickError[]>("bricks", errors) ?? [];
@@ -350,7 +342,6 @@ export function useDocumentMutations(props: {
 	};
 
 	const upsertDocumentAction = async () => {
-		//* nothing is sent again once the changes are saved, eg. by auto-save
 		if (props.mode !== "create" && !brickStore.getDocumentMutated()) return;
 		if (props.mode === "create") {
 			createDocumentMutation.action.mutate({
@@ -393,7 +384,6 @@ export function useDocumentMutations(props: {
 		}
 	};
 
-	/** Requests the new document through a create request instead of creating it. Opens the request once requested. */
 	const requestDocumentAction = (title: string) => {
 		requestDocumentMutation.action.mutate({
 			collectionKey: props.collectionKey(),
@@ -405,7 +395,6 @@ export function useDocumentMutations(props: {
 		});
 	};
 
-	/** Proposes the builder's changes to latest in a new or open update request, then opens its proposal. */
 	const proposeDocumentAction = (
 		request: { title: string } | { id: number },
 	) => {
@@ -436,7 +425,6 @@ export function useDocumentMutations(props: {
 		});
 	};
 
-	/** Restores a revision to latest, or proposes it in a new update request when given its title. */
 	const restoreRevisionAction = async (
 		versionIdOverride?: number,
 		request?: { title: string },

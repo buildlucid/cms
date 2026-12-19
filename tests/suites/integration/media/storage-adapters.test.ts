@@ -20,7 +20,6 @@ const migrated = migratedTo(STEP);
 describe("several storage adapters", () => {
 	requires("plugin:filesystem", "mode:host");
 
-	/** Stores an image and a video with the seed, and returns their rows. */
 	const seed = async (database: MigrationDatabase) => {
 		const run = await database.cli(STEP, "seed", VIDEO_STORAGE.seed);
 		expect(run.code, run.output).toBe(0);
@@ -70,7 +69,6 @@ describe("several storage adapters", () => {
 		const database = await migrations.database(migrated);
 		const { image, video } = await seed(database);
 
-		//* the setup's own config, without the video adapter
 		await database.cms(null, async (admin, server) => {
 			const media = await getMedia(admin, image.id);
 			expect((await fetchCdn(server.session(), media.url)).status).toBe(200);

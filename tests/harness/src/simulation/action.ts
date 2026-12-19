@@ -18,7 +18,6 @@ import type { ActionDefinition, Step } from "./types.ts";
 const action = <Model, Input extends JsonValue | undefined = undefined>(
 	definition: ActionDefinition<Model, Input>,
 ): fc.Arbitrary<Step<Model>> => {
-	//* an action without input always gets `undefined`, which is the only value its type allows
 	const input =
 		definition.input ?? (fc.constant(undefined) as fc.Arbitrary<Input>);
 

@@ -61,12 +61,10 @@ import {
 } from "@/utils/agent-tools";
 import { getDefaultTimezone } from "@/utils/request-schedule";
 
-/** Input the server has not yet accepted, kept so a retry reuses its input ID. */
 type PendingSubmission = {
 	text: string;
 	references: AgentReferenceInput[];
 	screen?: AgentScreen;
-	/** Browser timezone used for local message timestamps. */
 	timezone: string;
 	delivery: AgentDelivery;
 	inputId: string;
@@ -74,10 +72,7 @@ type PendingSubmission = {
 
 /**
  * Loads a conversation and streams the agent's replies over its saved history.
- * Leaving mid-reply lets the run finish in the background; while it does, the
- * chat watches the run's saved replies until it stops. Messages sent while the
- * agent is busy queue on the server, so they are delivered even if the chat is
- * closed.
+ * Messages sent while the agent is busy are queued.
  */
 export const useAgentChat = (
 	conversationId: Accessor<string | undefined>,
@@ -96,14 +91,11 @@ export const useAgentChat = (
 	const [liveRunId, setLiveRunId] = createSignal<string>();
 	const [error, setError] = createSignal<string>();
 	const [liveContext, setLiveContext] = createSignal<AgentContextUsage>();
-	//* reconciled so streamed updates patch rendered rows instead of remounting them
 	const [inputs, setInputs] = createStore<AgentInput[]>([]);
 	const transcript = createAgentMessages();
 	const messages = transcript.messages;
-	//* a failed submission keeps its request id, so resending it cannot create a duplicate
 	let retrySubmission: PendingSubmission | undefined;
 	let controller: AbortController | undefined;
-	/** Identifies the chat that owns the active stream. */
 	let streamingConversationId: string | undefined;
 
 	// ----------------------------------------
@@ -112,7 +104,6 @@ export const useAgentChat = (
 		id: conversationId,
 		poll: (data) => {
 			if (!untrack(streaming) && awaitsDelivery(data)) return 1_000;
-			//* nothing streams while the run waits on its sub-agents, so check back for it carrying on
 			if (isWaitingOnSubagents(data.latestRun)) return 3_000;
 			return data.titleStatus === "generating" ? 4_000 : false;
 		},
@@ -134,7 +125,6 @@ export const useAgentChat = (
 	const waitingOnSubagents = createMemo(() =>
 		isWaitingOnSubagents(latestRun()),
 	);
-	//* sub-agents of this chat, or its siblings when it is one, that are still going
 	const busySubagents = createMemo(
 		() =>
 			subagents.data?.data.subagents.filter(
@@ -152,7 +142,6 @@ export const useAgentChat = (
 			? findPendingInteraction(messages, latestRun()?.id)
 			: undefined,
 	);
-	//* a screen call is answered by the screen, not the person, so the chat stays working while it waits
 	const screenCall = createMemo(() => {
 		const pending = waitingOn();
 		return pending?.widget.key === screenWidget &&
@@ -178,7 +167,6 @@ export const useAgentChat = (
 			queryKey: queryKeys.agent.conversation(id),
 			exact: true,
 		});
-	//* not exact, so media previews resolved from the references refresh with them
 	const refreshReferences = (id: string) =>
 		queryClient.invalidateQueries({
 			queryKey: queryKeys.agent.references(id),
@@ -193,7 +181,6 @@ export const useAgentChat = (
 			queryKey: queryKeys.agent.subagents(id),
 			exact: true,
 		});
-	/** Refreshes what a completed call changed during the run: the chat's references and web sources, and open views of the resources it reports. */
 	const refreshAfterTool = (
 		id: string,
 		tool: ReturnType<typeof completedTools>[number],
@@ -216,7 +203,6 @@ export const useAgentChat = (
 		refreshAgentChanges(queryClient, tool.changes);
 		if (tool.changes.length > 0) options.onChanges?.(tool.changes);
 	};
-	/** Applies a change to the cached conversation, so the chat updates before the server confirms it. */
 	const patchConversation = (
 		id: string,
 		patch: (conversation: AgentConversation) => AgentConversation,
@@ -233,7 +219,6 @@ export const useAgentChat = (
 		return false;
 	};
 
-	/** Opens a run stream at a URL for this conversation. Resolves once the server accepts it; the reply keeps streaming after. */
 	const stream = (
 		url: (conversationId: string) => string,
 		options: {
@@ -282,7 +267,6 @@ export const useAgentChat = (
 								setError(event.message);
 								return;
 							case "context":
-								//* a finished compaction adds a marker to the conversation
 								if (
 									untrack(liveContext)?.status === "compacting" &&
 									event.context.status === "ready"
@@ -300,7 +284,6 @@ export const useAgentChat = (
 								}));
 								return;
 							case "next":
-								//* the chat starts watching the queued run as soon as this stream ends
 								patchConversation(id, (data) => ({
 									...data,
 									latestRun: {
@@ -316,7 +299,6 @@ export const useAgentChat = (
 								if (started) break;
 								started = true;
 								setLiveRunId(event.runId);
-								//* the first message names the chat and delivers its references
 								void refreshConversation(id);
 								void refreshReferences(id);
 								break;
@@ -324,7 +306,6 @@ export const useAgentChat = (
 								break;
 						}
 
-						//* attachments and references widgets mean new links; snapshots repeat them, so each count refreshes once
 						if (event.type === "widget" && event.key === referencesWidget) {
 							void refreshReferences(id);
 						}
@@ -340,7 +321,6 @@ export const useAgentChat = (
 								void refreshReferences(id);
 							}
 						}
-						//* watch snapshots repeat completed calls, so each one refreshes once
 						for (const tool of completedTools(event)) {
 							if (refreshedTools.has(tool.key)) continue;
 							refreshedTools.add(tool.key);
@@ -381,7 +361,6 @@ export const useAgentChat = (
 		return accepted.promise;
 	};
 
-	/** Queues input on the server. The row appears straight away and is removed if the server refuses it. */
 	const submit = async (id: string, pending: PendingSubmission) => {
 		setError(undefined);
 		patchConversation(id, (data) => ({
@@ -400,7 +379,6 @@ export const useAgentChat = (
 		}));
 		try {
 			await submitInput({ conversationId: id, ...pending });
-			//* sending counts as reviewing a routine run, which resolves its notification
 			void queryClient.invalidateQueries({
 				queryKey: queryKeys.notifications.summary(),
 			});
@@ -423,7 +401,6 @@ export const useAgentChat = (
 			setInputs(reconcile(next, "id"));
 		},
 	);
-	//* History changes are infrequent; text deltas patch the store directly.
 	createEffect(saved, (rows) => {
 		untrack(() => {
 			if (!streaming() || streamingConversationId !== conversationId()) {
@@ -456,26 +433,22 @@ export const useAgentChat = (
 	createEffect(
 		() => background() && history.isSuccess,
 		(watch) => {
-			//* a failed watch waits for the next message rather than retrying in a loop
 			const run = untrack(latestRun);
 			if (!watch || !run || untrack(error)) return;
 			void untrack(() => stream(() => runStreamUrls.watch(run.id)));
 		},
 	);
-	//* a background run can finish between fetches, before a watch stream opens
 	createEffect(
 		() => [latestRun()?.id, latestRun()?.status],
 		() => {
 			if (!untrack(streaming)) {
 				void untrack(() => messageHistory.refreshLatest()).catch(failed);
 			}
-			//* a run that starts or stops may have started, messaged or stopped sub-agents
 			const id = untrack(conversationId);
 			if (id) void refreshSubagents(id);
 		},
 		{ defer: true },
 	);
-	//* a sub-agent finishing can resume this chat's waiting run
 	createEffect(
 		busySubagents,
 		(busy, previous) => {
@@ -565,7 +538,6 @@ export const useAgentChat = (
 						};
 			retrySubmission = pending;
 
-			//* anything the server may still be delivering goes through the queue, to keep order
 			const queued =
 				streaming() ||
 				background() ||
@@ -614,7 +586,6 @@ export const useAgentChat = (
 						interactionId: interaction.id,
 					},
 				);
-				//* answering resolves the run's "input needed" notification
 				if (accepted) {
 					void queryClient.invalidateQueries({
 						queryKey: queryKeys.notifications.summary(),
@@ -663,7 +634,6 @@ export const useAgentChat = (
 		stop: async () => {
 			const id = liveRunId() ?? latestRun()?.id;
 			const chatId = conversationId();
-			//* a failed cancel shows its own error toast, and the stream still stops
 			if (id && chatId) {
 				await cancelRun.action
 					.mutate({ id, conversationId: chatId })

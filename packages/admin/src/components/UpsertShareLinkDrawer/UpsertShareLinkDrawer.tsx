@@ -193,10 +193,6 @@ const UpsertShareLinkDrawer: Component<UpsertShareLinkPanelProps> = (props) => {
 							...updateData().data,
 						};
 
-						//* handle password logic:
-						// 1. If removePassword is checked, explicitly set to null
-						// 2. Else if a new password is provided, set it
-						// 3. Otherwise, don't include password in the update
 						if (getRemovePassword()) {
 							body.password = null;
 						} else if (getPassword()) {
@@ -254,7 +250,6 @@ const UpsertShareLinkDrawer: Component<UpsertShareLinkPanelProps> = (props) => {
 							value={getPassword() || ""}
 							onChange={(value) => {
 								setPassword(value);
-								//* if user starts typing a password, uncheck remove password
 								if (value && getRemovePassword()) {
 									setRemovePassword(false);
 								}

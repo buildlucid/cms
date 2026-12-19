@@ -74,7 +74,6 @@ const getDocumentBlockers = (data: {
 			blockers.push({ code: "workflow", target: target.target });
 		}
 
-		//* requires only orders publishing, so environments can be unpublished in any order
 		const config =
 			request.type === "unpublish"
 				? undefined

@@ -34,7 +34,6 @@ afterAll(testConfig.destroy);
 const trigger = vi.fn<DeployProviderInstance["trigger"]>();
 const finished =
 	vi.fn<(data: DeployRunFinishedHookData, actor: Actor) => void>();
-//* when on, writes a row that the failing hook after it must not roll back
 let recordFinishes = false;
 const recordingHook = defineHook({
 	service: "deploys",
@@ -48,7 +47,6 @@ const recordingHook = defineHook({
 			.execute();
 	},
 });
-//* fails for failed runs, which must still finish
 const finishedHook = defineHook({
 	service: "deploys",
 	event: "afterRunFinish",
@@ -58,7 +56,6 @@ const finishedHook = defineHook({
 	},
 });
 const started = vi.fn<(data: DeployRunStartedHookData, actor: Actor) => void>();
-//* always fails, which must never stop the run
 const startedHook = defineHook({
 	service: "deploys",
 	event: "afterRunStart",
@@ -114,7 +111,6 @@ beforeAll(async () => {
 		}),
 	});
 
-	//* someone to receive deploy notifications, as sends without recipients store nothing
 	const user = await context.db.kysely
 		.insertInto("lucid_users")
 		.values({
@@ -354,7 +350,6 @@ test("finished runs fire deploys.afterRunFinish, and a hook that throws leaves t
 			finishedAt: expect.any(String),
 		},
 	]);
-	//* a run the host reports on finishes as its starter, a canceled one as whoever canceled it
 	expect(finished.mock.calls.map(([, actor]) => actor)).toEqual([
 		{ type: "system" },
 		{ type: "user", userId: manager.id },

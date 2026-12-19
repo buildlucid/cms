@@ -59,7 +59,6 @@ const checkToolkitDefinitions = (plugins: readonly LucidPluginDefinition[]) => {
 				`Toolkit service key "${String(definition.key)}" from plugin "${plugin.key}" must be a safe JavaScript property name.`,
 			);
 		}
-		//* A callable then would make a toolkit behave like a promise.
 		if (
 			definition.key === "then" ||
 			Object.hasOwn(coreToolkitKeys, definition.key)

@@ -21,7 +21,6 @@ const testStorage: ServiceFn<
 	[],
 	{ adapter: string; key: string; steps: StorageTestStep[] }
 > = async (context) => {
-	//* adapters for particular types, such as video platforms, can't take a plain file
 	const storage = selectMediaStorageAdapter(context.mediaStorage, "document");
 	if (!storage) {
 		return {
@@ -55,7 +54,6 @@ const testStorage: ServiceFn<
 	};
 	const body = new TextEncoder().encode(CONTENT);
 
-	//* the adapter may store the file under a name of its own
 	let storedKey = key.data;
 	const written = await run("write", async () => {
 		const uploaded = await storage.upload(context, {

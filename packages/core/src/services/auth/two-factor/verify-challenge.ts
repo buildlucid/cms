@@ -47,7 +47,6 @@ const verifyChallenge: ServiceFn<
 	});
 	if (attemptRes.error) return attemptRes;
 	if (!attemptRes.data) {
-		//* the code was never checked, so it shouldn't count against the account
 		const refundRes = await Users.refundTwoFactorAttempt({
 			id: data.userId,
 			resetAt: reserveRes.data.resetAt,
@@ -65,7 +64,6 @@ const verifyChallenge: ServiceFn<
 		};
 	}
 
-	//* Consume the challenge and its proof together.
 	await using tx = await startTransaction(context);
 	const Challenges = new UserTokensRepository(tx.context.db);
 	const consumeRes = await Challenges.consumeTwoFactorChallenge({
@@ -82,7 +80,8 @@ const verifyChallenge: ServiceFn<
 		await tx.rollback();
 	}
 
-	//* Only wrong proofs count. Refund successful and unchecked attempts outside the transaction.
+	// oxlint-disable-next-line lucid/comments -- refunds run outside the transaction so they survive a rollback
+	// Only wrong proofs count. Refund successful and unchecked attempts outside the transaction.
 	const refundRes = await Users.refundTwoFactorAttempt({
 		id: data.userId,
 		resetAt: reserveRes.data.resetAt,

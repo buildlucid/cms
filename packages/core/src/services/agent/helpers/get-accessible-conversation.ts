@@ -45,7 +45,6 @@ const getAccessibleConversation: ServiceFn<
 		};
 	}
 
-	//* a sub-agent chat is open to whoever can open the chat that started it, even when it runs for someone else there
 	if (result.data.parent_conversation_id) {
 		const parent = await getAccessibleConversation(context, {
 			id: result.data.parent_conversation_id,

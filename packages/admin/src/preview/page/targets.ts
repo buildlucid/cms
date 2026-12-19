@@ -13,7 +13,6 @@ export type MarkedElement = {
 	target: PreviewTarget;
 };
 
-//* decoded once per attribute value, as pointer moves read them constantly
 const decoded = new WeakMap<
 	Element,
 	{ value: string; target: PreviewTarget | null }

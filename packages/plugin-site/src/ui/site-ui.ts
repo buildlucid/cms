@@ -59,7 +59,6 @@ const createSiteUi = (module: SiteModule, data: SiteData): SiteUi | null => {
 				? built.components[name]
 				: {
 						src: hydrationId(name),
-						// Vite serves modules one by one, so there is nothing to preload.
 						preload: [],
 						css: [COMPONENT_STYLES_PATH + name],
 					};

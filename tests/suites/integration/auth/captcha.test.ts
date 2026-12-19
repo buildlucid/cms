@@ -10,18 +10,15 @@ import {
 import { sendLogin } from "#shared/helpers/auth";
 
 useVariant("captcha");
-//* every test signs in as someone the admin invited
 requires("harness:outbox");
 
 const CAPTCHA_HEADER = "lucid-captcha-token";
 
 type Form = {
 	path: string;
-	/** What the form sends, for an account that exists. */
 	body: (email: string) => unknown;
 };
 
-/** The public forms a captcha guards by default, beside login. */
 const FORMS: Record<string, Form> = {
 	"magic link requests": {
 		path: "/api/v1/auth/magic-link",

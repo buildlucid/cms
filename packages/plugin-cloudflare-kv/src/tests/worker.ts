@@ -25,7 +25,6 @@ export default {
 		const listed = await SERVICE.list({ prefix: "lucid:" });
 		const stored = await CACHE.get("lucid:b", { type: "text" });
 
-		//* the adapter lists through the service, so each page is an RPC result it disposes
 		await CACHE.put("other:c", "3");
 		const context = { env: { LUCID_KV: SERVICE } } as unknown as ServiceContext;
 		await cloudflareKvAdapter({}).clear(context);
@@ -37,7 +36,6 @@ export default {
 			complete: listed.list_complete,
 			stored,
 			remaining: (await CACHE.list({})).keys.map((key) => key.name),
-			//* props that name an R2 bucket reach nothing
 			bucket: await BUCKET_SERVICE.get("lucid:a", { type: "text" }).then(
 				() => "reached",
 				(error: unknown) => (error instanceof Error ? error.message : ""),

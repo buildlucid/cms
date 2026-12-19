@@ -5,7 +5,6 @@ export type AdminDocumentIcons = {
 	appleTouch: string;
 };
 
-/** Set the color scheme before the first paint. */
 const themeScript = `<script>
       (() => {
         const storageKey = "lucid_theme_preference";

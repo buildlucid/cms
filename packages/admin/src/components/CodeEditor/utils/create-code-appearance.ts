@@ -19,7 +19,6 @@ const createCodeAppearance = (props: {
 	props.createExtension(languageCompartment.of([]));
 	props.createExtension(() => getCodeMirrorTheme(themeStore.resolved()));
 
-	//* languages load on demand, so a slower load for a language no longer shown is dropped
 	let languageLoadId = 0;
 	createEffect(
 		() => [props.editorView(), props.language()] as const,

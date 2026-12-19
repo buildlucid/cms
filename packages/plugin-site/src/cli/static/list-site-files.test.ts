@@ -15,7 +15,6 @@ test("lists the site's built files with their static and dynamic imports, leavin
 				css: ["_assets/site-b2.css"],
 			},
 			"_lazy.js": { file: "_assets/lazy-j1.js" },
-			// Keyed by its virtual module rather than a site path, so it's only found through the component's file.
 			[hydrationId("ui/Counter.tsx")]: {
 				file: "_assets/Counter-g7.js",
 				dynamicImports: ["_chart.js"],

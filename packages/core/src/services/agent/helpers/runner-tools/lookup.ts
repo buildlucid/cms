@@ -17,8 +17,6 @@ const lookup: RunnerToolInputHandler<typeof runnerTools.lookup> = async (
 		tools.push(tool);
 	}
 	const output = { tools };
-	//* A partial batch would cut a schema in half and enable history for the next turn.
-	//* A single oversized schema is still readable through normal history pagination.
 	if (
 		tools.length > 1 &&
 		JSON.stringify(output).length > contextLimits.messageChars

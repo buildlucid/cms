@@ -1,11 +1,8 @@
 import { type Accessor, createEffect, createSignal, untrack } from "solid-js";
 import { preferredScrollBehavior } from "@/utils/motion";
 
-//* how close to the end still counts as reading the latest output
 const endThreshold = 32;
-//* how far ahead of the top older messages start loading
 const earlierMargin = "600px";
-//* frames to wait for older messages to render before giving up on keeping the position
 const settleFrames = 10;
 const intentWindow = 600;
 const clampWindow = 50;
@@ -28,15 +25,12 @@ export interface UseChatScrollOptions {
 
 /**
  * Scrolling for a chat that grows at the bottom and pages in history at the top.
- * While the reader is at the end, new output keeps them there; scrolling up
- * stops that until they return to the end. The browser clamping the position
- * while content re-renders never does. Nearing the top loads older messages
+ * It keeps the reader at the end while new output arrives, and loads older messages
  * without moving what is on screen.
  *
  * Attach `setViewport` to the scrolling element, `setContent` to the element
  * inside it that grows, and `setSentinel` to an element at the top of the content.
- * Messages must carry their id in a `data-chat-message` attribute, so the
- * position can be kept while older ones load and a message can be scrolled to.
+ * Messages must carry their id in a `data-chat-message` attribute.
  */
 export const useChatScroll = (options: UseChatScrollOptions) => {
 	// ----------------------------------------
@@ -47,7 +41,6 @@ export const useChatScroll = (options: UseChatScrollOptions) => {
 	const [following, setFollowing] = createSignal(true);
 	const [nearTop, setNearTop] = createSignal(false);
 	const [loadingEarlier, setLoadingEarlier] = createSignal(false);
-	//* a load that rendered nothing waits for the reader to leave the top before trying again
 	const [stalled, setStalled] = createSignal(false);
 	let lastTop = 0;
 	let intentUntil = 0;
@@ -58,7 +51,6 @@ export const useChatScroll = (options: UseChatScrollOptions) => {
 	// Functions
 	const distanceFromEnd = (element: HTMLElement) =>
 		element.scrollHeight - element.clientHeight - element.scrollTop;
-	//* the first one laid out, as one with nothing to show yet is hidden and has no position
 	const firstMessage = () =>
 		Array.from(
 			content()?.querySelectorAll<HTMLElement>("[data-chat-message]") ?? [],
@@ -68,7 +60,6 @@ export const useChatScroll = (options: UseChatScrollOptions) => {
 	const onIntent = () => {
 		intentUntil = performance.now() + intentWindow;
 	};
-	/** Jumps to the latest output and follows it again. */
 	const scrollToEnd = (behavior: ScrollBehavior = "instant") => {
 		setFollowing(true);
 		const element = viewport();
@@ -91,10 +82,8 @@ export const useChatScroll = (options: UseChatScrollOptions) => {
 				element.getBoundingClientRect().top -
 				messageOffset,
 		);
-		//* a message that lands at the end, such as in a chat too short to scroll, keeps following, as no scroll would turn it back on
 		if (end - top > endThreshold) {
 			setFollowing(false);
-			//* the jump is the reader's, so its first steps near the end don't follow again
 			onIntent();
 		}
 		element.scrollTo({ top, behavior: preferredScrollBehavior() });
@@ -121,7 +110,8 @@ export const useChatScroll = (options: UseChatScrollOptions) => {
 		const top = element.scrollTop;
 		const distance = distanceFromEnd(element);
 		const up = top < lastTop;
-		//* Clearing a draft can clamp scrollTop upwards even while the reader is at the end.
+		// oxlint-disable-next-line lucid/comments -- browser clamps scrollTop up when a draft clears
+		// Clearing a draft can clamp scrollTop upwards even while the reader is at the end.
 		if (distance <= 1) {
 			setFollowing(true);
 		} else if (up && reading()) {
@@ -129,18 +119,12 @@ export const useChatScroll = (options: UseChatScrollOptions) => {
 		} else if (distance <= endThreshold) {
 			setFollowing(true);
 		} else if (up && performance.now() - changedAt < clampWindow) {
-			//* content that shrank and grew back within a frame clamps the position without resizing, so return to the end
 			if (following()) element.scrollTop = element.scrollHeight;
 		} else if (up) {
 			setFollowing(false);
 		}
 		lastTop = element.scrollTop;
 	};
-	/**
-	 * Loads older messages and keeps the first message where it was. They render
-	 * some time after the request settles, so each frame checks for them and
-	 * corrects the position before it paints.
-	 */
 	const loadEarlier = async () => {
 		const element = viewport();
 		const anchor = firstMessage();
@@ -171,7 +155,6 @@ export const useChatScroll = (options: UseChatScrollOptions) => {
 	// Effects
 	createEffect(viewport, (element) => {
 		if (!element) return;
-		//* a chat opens on its latest message, including once late content settles in the first frame
 		setFollowing(true);
 		element.scrollTop = element.scrollHeight;
 		lastTop = element.scrollTop;
@@ -196,20 +179,17 @@ export const useChatScroll = (options: UseChatScrollOptions) => {
 			window.removeEventListener("pointercancel", onPointerUp);
 		};
 	});
-	//* new output, a finished widget or a smaller viewport keeps the end in view while following
 	createEffect(
 		() => ({ element: content(), scroller: viewport() }),
 		({ element, scroller }) => {
 			if (!element || !scroller) return;
 			const observer = new ResizeObserver(() => {
 				if (following()) scroller.scrollTop = scroller.scrollHeight;
-				//* content that shrinks until it no longer scrolls leaves the reader at the end without a scroll event
 				else if (distanceFromEnd(scroller) <= endThreshold) setFollowing(true);
 			});
 			const changes = new MutationObserver(() => {
 				changedAt = performance.now();
 			});
-			//* Space for attachments is padding on the transcript, so include it when following.
 			observer.observe(element, { box: "border-box" });
 			observer.observe(scroller);
 			changes.observe(element, {
@@ -238,7 +218,6 @@ export const useChatScroll = (options: UseChatScrollOptions) => {
 			};
 		},
 	);
-	//* keeps loading while the top stays in reach, such as when a page of history is short
 	createEffect(
 		() =>
 			[nearTop(), options.hasEarlier(), loadingEarlier(), stalled()] as const,

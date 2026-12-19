@@ -51,7 +51,6 @@ const beginSingleDeletion: ServiceFn<
 	const tableNamesRes = await getTableNames(context, data.collectionKey);
 	if (tableNamesRes.error) return tableNamesRes;
 
-	//* a requested document only exists as its create request's proposal, so it is closed, not deleted
 	const accessRes = await checkDocumentAccess(context, {
 		collectionKey: data.collectionKey,
 		id: data.id,
@@ -98,7 +97,6 @@ const beginSingleDeletion: ServiceFn<
 	);
 	if (documentRes.error) return documentRes;
 
-	//* collections that review deletions only delete binned documents directly
 	if (
 		requiresReview(collectionRes.data, { type: "delete" }) &&
 		!formatter.formatBoolean(documentRes.data.is_deleted)

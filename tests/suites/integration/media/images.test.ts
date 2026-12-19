@@ -10,7 +10,6 @@ import {
 	uploadMedia,
 } from "#shared/helpers/media";
 
-/** Reads a lossy WebP's width and height from its VP8 frame header. */
 const webpSize = (bytes: Buffer) => {
 	expect(bytes.toString("ascii", 0, 4)).toBe("RIFF");
 	expect(bytes.toString("ascii", 8, 16)).toBe("WEBPVP8 ");

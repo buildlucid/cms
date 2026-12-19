@@ -2,7 +2,6 @@ import { type Component, createEffect, untrack } from "solid-js";
 import useGetRequestExecution from "@/services/api/requests/useGetExecution";
 import useGetRequest from "@/services/api/requests/useGetSingle";
 
-//* completions further off than this, such as schedules, are left to the request page
 const watchWindow = 60_000;
 
 /**
@@ -19,7 +18,6 @@ const AgentRequestWatcher: Component<{
 	const request = useGetRequest({
 		queryParams: { location: { id: () => props.requestId } },
 	});
-	//* refreshes requests, documents and review once the attempt finishes
 	const execution = useGetRequestExecution({
 		id: () => props.requestId,
 		jobId: () => request.data?.data.executionJobId,
@@ -30,7 +28,8 @@ const AgentRequestWatcher: Component<{
 	createEffect(
 		() => {
 			if (request.isError) return true;
-			//* a cached copy can predate the completion, so wait for the refetch
+			// oxlint-disable-next-line lucid/comments -- cached copy can predate completion, so wait for refetch
+			// a cached copy can predate the completion, so wait for the refetch
 			if (!request.isSuccess || request.isFetching) return false;
 
 			const jobId = request.data.data.executionJobId;

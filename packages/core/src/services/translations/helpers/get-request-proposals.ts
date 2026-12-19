@@ -45,7 +45,6 @@ const getRequestProposals: ServiceFn<
 					},
 				],
 	);
-	//* every document has to be in the request already, with a proposal to translate
 	if (proposals.length !== data.documentIds.length) {
 		return {
 			error: {

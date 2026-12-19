@@ -34,21 +34,18 @@ const titled = (title: string, summary = "") => ({
 	],
 });
 
-/** Opens a create request for a new story, and returns the document and request it made. */
 const requestStory = (admin: Session, title: string, summary = "") =>
 	openCreateRequest(admin, REVIEWED_STORY_KEY, {
 		title: `Create ${title}`,
 		...titled(title, summary),
 	});
 
-/** Creates a story the only way the collection allows: through an approved create request. */
 const createStory = async (admin: Session, title: string) => {
 	const { id, requestId } = await requestStory(admin, title);
 	await approveAndCompleteRequest(admin, requestId);
 	return id;
 };
 
-/** One reviewed story in a request, with the given targets. */
 const story = (documentId: number, targets: string[] = []) => [
 	{ collectionKey: REVIEWED_STORY_KEY, documentId, targets },
 ];
@@ -141,7 +138,6 @@ describe("documents that need an approved request", () => {
 		]);
 		const id = await createStory(admin, "Going live");
 
-		//* staging has no review, so it can be published to directly
 		await publishDocument(admin, REVIEWED_STORY_KEY, id, "staging");
 		const direct = await admin.request({
 			method: "POST",

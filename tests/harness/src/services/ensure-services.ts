@@ -25,7 +25,6 @@ const waitUntilHealthy = async (url: string): Promise<boolean> => {
 	return false;
 };
 
-/** Starts a service with Docker Compose and waits for it. Returns false when Docker cannot run it. */
 const start = async (service: Service, log: string): Promise<boolean> => {
 	const code = await runCommand({
 		command: "docker",

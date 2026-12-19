@@ -1,4 +1,3 @@
-/** Provides UI integration APIs such as `@lucidcms/site-react` without other plugin code, with server imports permitted and browser imports restricted to types such as `UiHydrate`. */
 import type { UiIntegration, UiRenderer, UiVite } from "./types.js";
 
 export { clientSlot } from "./client-slot.js";

@@ -23,7 +23,6 @@ const COLLECTIONS = ["story", "page"] as const;
 type Collection = (typeof COLLECTIONS)[number];
 const ACTIONS = ["read", "create"] as const;
 
-/** Everything a person here may be given, besides chatting with the harness agent. */
 const GRANTS = COLLECTIONS.flatMap((collection) =>
 	ACTIONS.map((action) => `documents:${collection}:${action}`),
 );
@@ -33,7 +32,6 @@ const PEOPLE = 2;
 type Person = {
 	session: Session;
 	roleId: number;
-	/** A chat that never confirms, so a write runs or fails on permissions alone. */
 	chatId: string;
 	grants: string[];
 };
@@ -45,7 +43,6 @@ type Context = SimulationContext<Model>;
 const person = (model: Model, index: number) =>
 	model.people[index % model.people.length] as Person;
 
-/** Whether a tool call the agent made for a person went through. */
 const lastToolStatus = async (person: Person) =>
 	toolCallsOf(await getMessages(person.session, person.chatId)).at(-1)
 		?.status ?? null;
@@ -66,7 +63,6 @@ const grant = action<Model, { person: number; grants: boolean[] }>({
 	},
 });
 
-/** Asks the agent to search a collection, and does the same over the API as the person. */
 const read = action<Model, { person: number; collection: Collection }>({
 	name: "read",
 	input: fc.record({
@@ -91,10 +87,6 @@ const read = action<Model, { person: number; collection: Collection }>({
 	},
 });
 
-/**
- * Asks the agent to create a document, and checks the API would let the person do the same. Agent
- * writes also need read access to the collection, as every document write tool asks for it.
- */
 const create = action<Model, { person: number; collection: Collection }>({
 	name: "create",
 	input: fc.record({
@@ -115,7 +107,6 @@ const create = action<Model, { person: number; collection: Collection }>({
 			),
 		);
 		const tool = await lastToolStatus(chosen);
-		//* an empty body is refused for permission first, or for its missing title once allowed
 		const api = await chosen.session.request({
 			method: "POST",
 			path: `/api/v1/documents/${input.collection}`,

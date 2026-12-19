@@ -126,7 +126,6 @@ export const BrickBody: Component<BrickProps> = (props) => {
 	const fieldsByKey = createMemo(() => {
 		return new Map(props.brick.fields.map((field) => [field.key, field]));
 	});
-	//* Mount on first open and keep the content mounted.
 	const contentMounted = createMemo<boolean>(
 		(mounted = false) => mounted || props.open,
 	);
@@ -169,7 +168,6 @@ export const BrickBody: Component<BrickProps> = (props) => {
 		}
 	});
 
-	//* select the first visible tab when the active tab is missing or hidden by a condition
 	createEffect(
 		() => [allTabs(), getActiveTab()] as const,
 		([tabs, activeTab]) => {

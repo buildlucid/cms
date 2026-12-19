@@ -71,7 +71,6 @@ export class SqliteAdapter extends DatabaseAdapter {
 			},
 			defaults: {
 				timestamp: {
-					//* Match the ISO timestamps Lucid writes so text comparisons sort correctly.
 					now: "strftime('%Y-%m-%dT%H:%M:%fZ', 'now')",
 				},
 				boolean: {
@@ -106,7 +105,8 @@ export class SqliteAdapter extends DatabaseAdapter {
 				destroy: () => client.destroy(),
 			};
 		} catch (error) {
-			//* Kysely skips driver cleanup if onCreateConnection throws.
+			// oxlint-disable-next-line lucid/comments -- Kysely skips driver cleanup when onCreateConnection throws
+			// Kysely skips driver cleanup if onCreateConnection throws.
 			config.database.close();
 			throw error;
 		}
@@ -158,7 +158,6 @@ export class SqliteAdapter extends DatabaseAdapter {
 
 	/** Formats column defaults for schema migrations. */
 	formatDefaultValue(type: ColumnDataType, value: unknown): unknown {
-		//* SQLite requires parentheses around expression defaults.
 		if (type === "timestamp" && typeof value === "string") {
 			return sql.raw(`(${value})`);
 		}

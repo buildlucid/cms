@@ -457,7 +457,6 @@ describe("createLucidHost database ownership", () => {
 				runtimeContext,
 				databaseScope: "runtime",
 				adapterDefaults: { agentRunner },
-				//* commands' task servers run agent runs in place
 				adapterOverrides: overridden ? { agentRunner: null } : undefined,
 			});
 
@@ -851,7 +850,6 @@ describe("createLucidHost content role", () => {
 		const content = await createLucidHost({
 			definition: {
 				runtime,
-				// SQLite's equivalent of read-only database credentials.
 				db: new SqliteAdapter({
 					database,
 					onCreateConnection: async (connection) => {
@@ -1043,7 +1041,6 @@ describe("createLucidHost background work", () => {
 				propsPreserved: true,
 				exportsPreserved: true,
 			});
-			// The first request keeps shared HTTP registration alive independently of its own background work.
 			expect(platformContext.waitUntil).toHaveBeenCalledTimes(2);
 			expect(platformContext.waitUntil.mock.contexts).toEqual([
 				platformContext,

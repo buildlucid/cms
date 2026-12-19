@@ -52,7 +52,6 @@ const getRequestAccess = (
 		},
 	});
 	const open = read && data.request.status === "open";
-	//* super admins can always approve, including their own requests
 	const selfApproval =
 		data.user.superAdmin ||
 		data.request.created_by !== data.user.id ||
@@ -61,7 +60,6 @@ const getRequestAccess = (
 	return {
 		read,
 		edit: open && write,
-		//* people can always withdraw their own requests, even after losing the permission to change them
 		close: open && (write || data.request.created_by === data.user.id),
 		approve: open && can("review") && selfApproval,
 		complete: open && can(action),

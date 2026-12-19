@@ -63,10 +63,8 @@ const driveRun: ServiceFn<
 		}
 		return session.finish("completed");
 	};
-	//* A saved completion request survives recovery without executing more work.
 	if (checkpoint.finish) return completeRoutineRun();
 
-	//* Resolve live access per slice; tools also check their required permissions.
 	const access = await checkAgentAccess(context, {
 		userId: run.user_id,
 		agentKey: run.agent_key,
@@ -87,14 +85,12 @@ const driveRun: ServiceFn<
 				context.translate("server:agent.access.unavailable"),
 		);
 	}
-	//* Reload before each later model turn so requests use current memories.
 	const loadMemories = () =>
 		access.data.agent.features.memory.read
 			? getRunMemories(context, { userId: run.user_id })
 			: Promise.resolve({ error: undefined, data: undefined });
 	let memories = await loadMemories();
 	if (memories.error) return memories;
-	//* the first model turn uses what was just read
 	let memoriesFresh = true;
 
 	if (!checkpoint.selection || !checkpoint.model) {
@@ -110,7 +106,6 @@ const driveRun: ServiceFn<
 			);
 		}
 
-		//* the choice is saved with the model turn's first save, or whatever ends the slice first
 		checkpoint.selection = model.data.selection;
 		checkpoint.model = {
 			id: model.data.model.id,
@@ -121,7 +116,6 @@ const driveRun: ServiceFn<
 		checkpoint.measured = undefined;
 	}
 
-	//* resolved before each model turn, since trimmed context adds the history tool and steering can move the person to another screen
 	const resolve = () =>
 		resolveRunSetup(context, {
 			...access.data,
@@ -161,7 +155,6 @@ const driveRun: ServiceFn<
 				: await loadHistory(context, { run, checkpoint, setup });
 			if (history.error) return history;
 
-			//* steering is taken before each model request and before each tool
 			const steered = await consumeSteering(context, { checkpoint, session });
 			if (steered.error) return steered;
 			if (steered.data) continue;
@@ -187,7 +180,6 @@ const driveRun: ServiceFn<
 				);
 			}
 
-			//* the provider caps how many tools one request can offer
 			if (
 				checkpoint.model &&
 				setup.definitions.length > checkpoint.model.toolLimit
@@ -217,7 +209,6 @@ const driveRun: ServiceFn<
 			}
 
 			if (!checkpoint.calls.length) {
-				//* a chat answers a steer sent during its reply in a follow-up run, which people can't start in a sub-agent's chat
 				if (mode === "subagent") {
 					const steered = await consumeSteering(context, {
 						checkpoint,
@@ -227,7 +218,6 @@ const driveRun: ServiceFn<
 					if (steered.data) continue;
 				}
 
-				//* a reply doesn't end the run while the parent still has to hear from its sub-agents
 				const waiting = await addSubagentWait(context, {
 					run,
 					checkpoint,
@@ -238,8 +228,6 @@ const driveRun: ServiceFn<
 				if (waiting.data) continue;
 
 				if (mode !== "routine") return session.finish("completed");
-				//* Nudge routine runs to finish explicitly, up to the configured limit.
-				//* Keep the last reply when later routine nudges return no text.
 				const reply =
 					textFromParts(checkpoint.parts).trim() || checkpoint.reply;
 				checkpoint.reply = reply;
@@ -264,7 +252,6 @@ const driveRun: ServiceFn<
 			}
 		}
 
-		//* tools can save memories, so the next model turn reads them again
 		memoriesFresh = false;
 		while (checkpoint.cursor < checkpoint.calls.length) {
 			if (checkpoint.finish) return completeRoutineRun();

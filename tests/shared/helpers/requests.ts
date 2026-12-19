@@ -68,7 +68,6 @@ export const requestChange = (
 			type,
 			documents: documents.map((document) => ({
 				...document,
-				//* only a publish request has content to take from somewhere
 				source: type === "publish" ? (document.source ?? "latest") : undefined,
 			})),
 		},

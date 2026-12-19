@@ -30,5 +30,4 @@ export { default as settingsFormatter } from "./settings.js";
 export { default as translationsFormatter } from "./translations.js";
 export { default as userLoginsFormatter } from "./user-logins.js";
 export { default as userPermissionsFormatter } from "./user-permissions.js";
-// formatters
 export { default as usersFormatter } from "./users.js";

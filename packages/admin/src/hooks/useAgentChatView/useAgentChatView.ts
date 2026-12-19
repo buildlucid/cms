@@ -85,7 +85,6 @@ export const useAgentChatView = (props: {
 
 	// ----------------------------------------
 	// Functions
-	/** Answers the agent's pending question or confirmation, then returns focus to the chat box for inline ones. */
 	const respond = async (
 		interactionId: string,
 		response: Record<string, unknown>,

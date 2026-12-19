@@ -115,7 +115,6 @@ const mediaAltGenerate: ServiceFn<
 	}
 	const responseData = generateRes.data.json.data;
 
-	//* This feature is sync-mode only; this guard is proofing against a remote contract mismatch and should never run.
 	if (isCmsAiGenerateAcceptedData(responseData)) {
 		const errorMessage = context.translate(
 			"server:core.routes.ai.generate.error.message",

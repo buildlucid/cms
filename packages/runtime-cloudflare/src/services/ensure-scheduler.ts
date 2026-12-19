@@ -26,7 +26,6 @@ const ensureScheduler = (
 	const ensuring = getSchedulerObject(env)
 		.ensure()
 		.catch((error: unknown) => {
-			//* the isolate's next request tries again
 			ensured = false;
 			logger.error({
 				message: "The job scheduler couldn't be started",

@@ -38,7 +38,6 @@ const sendEmail: JobService<z.infer<typeof input>> = async ({
 	const StoredEmails = new EmailsRepository(context.db);
 	const Attempts = new EmailTransactionsRepository(context.db);
 
-	//* Skip redelivered jobs after the provider accepts this attempt.
 	const attemptRes = await Attempts.selectSingle({
 		select: ["delivery_status"],
 		where: [{ key: "id", operator: "=", value: input.transactionId }],
@@ -53,7 +52,6 @@ const sendEmail: JobService<z.infer<typeof input>> = async ({
 		return { error: undefined, data: undefined };
 	}
 
-	//* the worker delivers every stored email, including system ones hidden from people
 	const emailRes = await StoredEmails.selectSingleById({
 		id: input.emailId,
 		includeSystem: true,
@@ -154,7 +152,6 @@ const sendEmail: JobService<z.infer<typeof input>> = async ({
 				data: {
 					delivery_status: "failed",
 					message: context.translate.english(preSendError.message) ?? null,
-					//* Discard events for the previous attempt after resetting recipients.
 					external_message_id: null,
 					updated_at: new Date().toISOString(),
 				},
@@ -189,7 +186,6 @@ const sendEmail: JobService<z.infer<typeof input>> = async ({
 				}));
 		const cc = recipientsOf("cc");
 		const bcc = recipientsOf("bcc");
-		//* Load `html-to-text` on demand to keep it out of startup.
 		const { default: htmlToText } =
 			await import("../../../libs/email/html-to-text.js");
 
@@ -249,7 +245,6 @@ const sendEmail: JobService<z.infer<typeof input>> = async ({
 		cleanedData = cleanedDataRes.data;
 	}
 
-	//* Record individual refusals. Only `to` recipients determine the email status.
 	const rejections = new Map(
 		result.rejectedRecipients?.map((rejection) => [
 			rejection.email.toLowerCase(),
@@ -267,7 +262,6 @@ const sendEmail: JobService<z.infer<typeof input>> = async ({
 				),
 		) ?? result.deliveryStatus;
 
-	//* Commit the email status and send result together for delivery events.
 	await using tx = await startTransaction(context);
 	const Emails = new EmailsRepository(tx.context.db);
 	const EmailRecipients = new EmailRecipientsRepository(tx.context.db);
@@ -279,7 +273,6 @@ const sendEmail: JobService<z.infer<typeof input>> = async ({
 	});
 	if (newestRes.error) return newestRes;
 
-	//* Reset event ordering for the newest send.
 	if (newestRes.data) {
 		const recipientsUpdateRes = await EmailRecipients.updateMultiple({
 			where: [{ key: "email_id", operator: "=", value: emailRes.data.id }],

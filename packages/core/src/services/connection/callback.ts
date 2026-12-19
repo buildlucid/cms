@@ -401,6 +401,7 @@ const callback: ServiceFn<
 		};
 	}
 
+	// oxlint-disable-next-line lucid/comments -- claim before the first remote call so replays can't reuse the code
 	// Claim before the first remote request so concurrent callbacks and later
 	// replays can never exchange the same authorization code.
 	const claimed = await consumeConnectionPending(context, row);

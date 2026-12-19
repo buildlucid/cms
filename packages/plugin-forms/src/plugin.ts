@@ -27,7 +27,6 @@ const plugin = (given?: FormsPluginOptions): LucidPluginDefinition => {
 			emails: ["@lucidcms/forms/emails"],
 		},
 		checkCompatibility: ({ config }) => {
-			//* limits count in the KV store, and the default one counts nothing
 			if (options.rateLimit !== false && !config.kv?.adapter) {
 				logger.warn({
 					scope: PLUGIN_KEY,

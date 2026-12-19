@@ -14,7 +14,6 @@ const addReferencedFiles = async (props: {
 	files: Set<string>;
 }) => {
 	const pending = [...props.files].filter(isScript);
-	// Without scripts there's nothing to name other files, and the assets folder may not exist.
 	if (pending.length === 0) return;
 
 	const directory = path.join(props.outDir, props.assetsDir);

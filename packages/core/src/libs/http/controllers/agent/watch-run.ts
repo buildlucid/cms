@@ -49,7 +49,6 @@ const watchRunController = factory.createHandlers(
 		if (run.error) throw new LucidError(run.error);
 		c.header(constants.headers.agentRunId, run.data.id);
 
-		//* An agent runner executes runs, so it also holds their live events
 		const watch = context.agentRunner?.watch ?? agentServices.watchRun;
 
 		return streamEvents(c, (stream) =>

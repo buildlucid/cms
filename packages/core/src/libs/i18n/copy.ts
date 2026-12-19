@@ -131,17 +131,7 @@ export const translatableCopySchema = z.union([
 ]);
 
 /**
- * Normalizes copy authored in config into Lucid's internal descriptor shape.
- *
- * Plain strings become literal copy (`copy.literal`) so they flow through the
- * same translator pipeline as descriptors. Existing descriptors/literals and
- * nullish values pass through untouched.
- *
- * @example
- * ```ts
- * normalizeCopy("Posts"); // { type: "lucid.literal", value: "Posts" }
- * normalizeCopy(copy("admin:collections.posts.name")); // unchanged
- * ```
+ * Normalizes copy authored in config into a copy descriptor. Plain strings become literal copy.
  */
 export function normalizeCopy<T extends TranslatableCopy>(
 	value: T | string,
@@ -166,12 +156,8 @@ export function normalizeCopy(
 }
 
 /**
- * Schema for copy authored in config: accepts a plain string, a copy
- * descriptor, or a literal, and normalizes strings into literal copy.
- *
- * The static output is typed as {@link CopyInput} so processed config types stay
- * compatible with their authored counterparts; at runtime the value is always a
- * descriptor or literal.
+ * Schema for copy authored in config: a plain string, a copy descriptor or a literal. Strings are
+ * normalized into literal copy.
  */
 export const copyInputSchema = z
 	.union([z.string(), copyDescriptorSchema, literalCopySchema])
@@ -264,13 +250,6 @@ export const copy: CopyHelper = Object.assign(defineCopy, {
 
 /**
  * Checks whether a value is a Lucid admin/server copy descriptor.
- *
- * @example
- * ```ts
- * if (isCopyDescriptor(value)) {
- *   console.log(value.key);
- * }
- * ```
  */
 export const isCopyDescriptor = (value: unknown): value is CopyDescriptor =>
 	copyDescriptorSchema.safeParse(value).success;

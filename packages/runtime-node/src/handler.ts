@@ -32,7 +32,6 @@ export const createRequestHandler = (
 		>;
 	},
 ): NodeRequestHandler => {
-	/** Starts a host on first use, and again after a start that failed. */
 	const lazyHost = (adapterOverrides?: LucidAdapterOverrides) => {
 		let promise: Promise<LucidHost> | undefined;
 

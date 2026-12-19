@@ -1,11 +1,9 @@
 import { defineConfig } from "tsdown";
 
 export default defineConfig((options) => {
-	//* Watch mode emits declarations with code to catch changes to inlined types.
 	const watch = Boolean(options.watch);
 
 	return [
-		//* Share one declarations build so core source is loaded once.
 		{
 			entry: {
 				"browser/components": "src/exports/components.ts",
@@ -32,7 +30,6 @@ export default defineConfig((options) => {
 			platform: "browser",
 			target: "es2022",
 			minify: true,
-			//* Bundle dependencies for standalone preview scripts.
 			deps: { alwaysBundle: () => true },
 			dts: false,
 			clean: false,

@@ -122,7 +122,6 @@ describe("modifyTableQuery", async () => {
 		const existing = await inferTable();
 		assert(existing);
 
-		//* a new foreign key target can't be altered in place, so the column is rebuilt
 		const plan = generateMigrationPlan({
 			schemas: {
 				existing: [existing],

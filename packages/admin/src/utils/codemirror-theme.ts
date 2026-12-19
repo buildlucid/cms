@@ -6,7 +6,6 @@ import type { ResolvedTheme } from "@/store/themeStore/themeStore";
 
 export const EDITOR_MAX_HEIGHT = "24rem";
 
-/** Editor UI colors follow admin theme tokens. */
 const ui = {
 	activeLine: "color-mix(in oklab, var(--lucid-title) 4%, transparent)",
 	activeLineGutter: "color-mix(in oklab, var(--lucid-title) 6%, transparent)",
@@ -25,7 +24,6 @@ const ui = {
 	tooltip: "var(--lucid-popover)",
 };
 
-/** Syntax colors use a palette for each mode. */
 type SyntaxPalette = {
 	comment: string;
 	function: string;

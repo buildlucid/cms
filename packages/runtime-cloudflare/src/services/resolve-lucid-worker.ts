@@ -21,7 +21,6 @@ const resolveLucidWorker = async (
 		});
 	}
 
-	//* Lucid can only keep its own responses out of the cache, not the framework's pages
 	if (adapter.getOptions()?.cache) {
 		throw new LucidError({
 			message:
@@ -39,11 +38,9 @@ const resolveLucidWorker = async (
 		});
 	}
 
-	// Lucid's entry adds Lucid's events around the host's Worker, or a custom one named in its query.
 	const entrypoint = worker.entrypoint
 		? `${constants.HOSTED_WORKER_ENTRY}?${new URLSearchParams({ entry: worker.entrypoint })}`
 		: constants.HOSTED_WORKER_ENTRY;
-	// The host's adapter reads this file for its dev server and builds, which run under `NODE_ENV=production`.
 	const deploy = process.env.NODE_ENV === "production";
 	const lucid = createWorkerConfig({
 		name: worker.name,

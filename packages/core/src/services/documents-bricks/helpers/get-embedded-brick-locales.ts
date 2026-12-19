@@ -54,7 +54,6 @@ const getEmbeddedBrickLocales = (props: {
 			}
 		}
 	};
-	//* a brick held by more than one locale is shared, so each ref is revisited at most twice and cycles end
 	const hold = (ref: string, locale: string | null) => {
 		const previous = result.get(ref);
 		const next = previous === undefined || previous === locale ? locale : null;

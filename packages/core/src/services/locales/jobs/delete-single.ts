@@ -11,7 +11,6 @@ import { afterCommit } from "../../../utils/services/transactions/index.js";
 
 const input = z.object({ localeCode: z.string().min(1) });
 
-/** Purges an expired locale and its references. Rechecks removal under lock in case sync restored it. */
 const deleteLocale: JobService<z.infer<typeof input>> = async ({
 	context,
 	input,
@@ -82,7 +81,6 @@ export const deleteLocaleJob = defineJob({
 	key: "core:delete-locale",
 	version: 1,
 	input,
-	//* Roll back the purge if reference cleanup fails so it can retry.
 	transaction: true,
 	handler: async (args) => {
 		const result = await deleteLocale(args);

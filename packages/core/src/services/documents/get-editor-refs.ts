@@ -78,7 +78,6 @@ const getEditorRefs: ServiceFn<
 	for (const id of data.users) {
 		targets.push({ resource: "users", table: usersTable.name, value: id });
 	}
-	//* the email picker needs emails:read, so without it nothing is returned
 	if (
 		hasAccess({
 			user: data.user,
@@ -90,7 +89,6 @@ const getEditorRefs: ServiceFn<
 		}
 	}
 
-	//* passed targets are kept for restricted readers, and the reader trims related documents' hidden fields
 	const refsRes = await resolveDocumentRefs(context, {
 		collection: collectionRes.data,
 		collections: collectionsRes.data,
@@ -101,7 +99,6 @@ const getEditorRefs: ServiceFn<
 		refTargets: targets,
 		host: getBaseUrl(context),
 		reader: data.user,
-		//* library media with media:read, plus the user's own
 		mediaActor: { type: "user", user: data.user },
 	});
 	if (refsRes.error) return refsRes;

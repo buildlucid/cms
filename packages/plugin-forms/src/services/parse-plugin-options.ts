@@ -188,7 +188,6 @@ const parsePluginOptions = (
 			stores: submissions !== false,
 			locale,
 		});
-	//* resolving each one now checks it, so a broken definition fails when the config loads
 	const forms: FormSettings[] = [];
 	for (const definition of parsed.data.definitions) {
 		if (definitions.has(definition.key)) {

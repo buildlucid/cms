@@ -282,7 +282,6 @@ const documentRefsIncludeSchema = z.union([
 	]),
 ]);
 
-//* `fields.<key>` sorts for top-level fields are resolved later
 const documentSortKeySchema = z.union([
 	z.enum(["createdAt", "updatedAt", "order"]),
 	z.string().regex(/^fields\.[a-zA-Z0-9-_]+$/),
@@ -1139,15 +1138,10 @@ export const controllerSchemas = {
 				description: "The document ID",
 				example: 1,
 			}),
-			versionOrId: z
-				.union([
-					z.literal("latest"),
-					z.string().trim(), // version id or custom environment key
-				])
-				.meta({
-					description: "The document version, or a version ID",
-					example: "latest",
-				}),
+			versionOrId: z.union([z.literal("latest"), z.string().trim()]).meta({
+				description: "The document version, or a version ID",
+				example: "latest",
+			}),
 			collectionKey: z.string().trim().meta({
 				description: "The collection key",
 				example: "page",

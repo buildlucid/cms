@@ -23,7 +23,6 @@ const accountConnections = async (person: Person) =>
 		})
 	).body.data;
 
-/** Connects a new client for the person and returns its connection's ID and tokens. */
 const connect = async (
 	lucid: Lucid,
 	person: Person,
@@ -130,7 +129,6 @@ describe("managing OAuth connections", () => {
 		});
 		expect(listed.body.data.map((connection) => connection.id)).toEqual([id]);
 
-		//* the connection has to belong to the user named in the path
 		const misnamed = await manager.session.request({
 			method: "DELETE",
 			path: `/api/v1/users/${manager.id}/oauth-connections/${id}`,

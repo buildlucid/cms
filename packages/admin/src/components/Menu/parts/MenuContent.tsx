@@ -34,14 +34,14 @@ const MenuContent: Component<MenuContentProps> = (props) => (
 	</KobalteMenu.Portal>
 );
 
-/** Each opening owns its pending pointer and focus work until the portal closes. */
 const MenuPanel: Component<MenuContentProps> = (props) => {
 	// ----------------------------------------
 	// State & Hooks
 	const layer = useLayer();
 	let panel: HTMLElement | undefined;
 	let restoreFocus = false;
-	//* A quick reopen can reuse the panel during its exit animation.
+	// oxlint-disable-next-line lucid/comments -- quick reopen reuses the panel during its exit animation
+	// A quick reopen can reuse the panel during its exit animation.
 	const onReopen = new MutationObserver(() => {
 		if (!panel?.hasAttribute("data-expanded")) return;
 		restoreFocus = false;
@@ -56,8 +56,6 @@ const MenuPanel: Component<MenuContentProps> = (props) => {
 		return id ? document.getElementById(id) : null;
 	};
 	const onTab = (event: KeyboardEvent) => {
-		//* A searchable dialog owns its internal tab order. Menus resume native
-		//* tabbing beside their trigger, even when the item lives in another portal.
 		if (props.role === "dialog") return;
 		const button = trigger();
 		if (!button || button.closest('[inert], [aria-hidden="true"]')) return;
@@ -68,7 +66,6 @@ const MenuPanel: Component<MenuContentProps> = (props) => {
 	const focusTrigger = () => {
 		if (!panel || props.preserveFocus) return;
 		trigger()?.focus({ preventScroll: true });
-		//* A menu can still be waiting to focus its first item while it animates out.
 		panel.inert = true;
 	};
 	const onEscape = () => {
@@ -77,7 +74,6 @@ const MenuPanel: Component<MenuContentProps> = (props) => {
 
 	// ----------------------------------------
 	// Effects
-	//* Wait for the panel to close so deferred item focus cannot take focus back.
 	onCleanup(() => {
 		onReopen.disconnect();
 		if (restoreFocus) focusTrigger();
@@ -101,7 +97,6 @@ const MenuPanel: Component<MenuContentProps> = (props) => {
 				onPointerEnter={props.onPointerEnter}
 				onPointerLeave={props.onPointerLeave}
 				data-menu-content
-				//* Keep the portal in the accessibility tree when a drawer hides its siblings.
 				data-kb-top-layer
 				data-prevent-dialog-dismiss
 				class={classNames(

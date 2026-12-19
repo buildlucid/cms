@@ -9,11 +9,6 @@ import getStorageUsage from "../get-storage-usage.js";
 import { mediaNotificationKeys } from "../notifications/keys.js";
 import { storageThresholdReachedNotification } from "../notifications/storage-threshold-reached.js";
 
-/**
- * Compares media storage with its limit. Crossing a threshold notifies the
- * audience, climbing to a higher one notifies them again, and dropping below
- * the lowest resolves the notification.
- */
 const checkStorage: JobService = async ({ context }) => {
 	const storageLimit = context.config.media.limits.storageBytes;
 	if (storageLimit === false) return { error: undefined, data: undefined };

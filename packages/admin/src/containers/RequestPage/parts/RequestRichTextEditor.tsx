@@ -79,7 +79,8 @@ export const RequestRichTextEditor: Component<{
 		if (blocked() || props.submitting) return;
 		props.onSubmit();
 	};
-	//* ahead of the hard break extension, which also binds Mod-Enter
+	// oxlint-disable-next-line lucid/comments -- must run before hard break, which also binds Mod-Enter
+	// ahead of the hard break extension, which also binds Mod-Enter
 	const submitShortcut = Extension.create({
 		name: "requestRichTextSubmit",
 		priority: 1000,
@@ -97,7 +98,6 @@ export const RequestRichTextEditor: Component<{
 		const frame = requestAnimationFrame(() => {
 			form?.querySelector<HTMLElement>("[contenteditable=true]")?.focus();
 		});
-		//* The trigger remounts after the editor closes. Leave focus alone if the user tabbed away.
 		return () => {
 			cancelAnimationFrame(frame);
 			requestAnimationFrame(() => {
@@ -133,7 +133,6 @@ export const RequestRichTextEditor: Component<{
 				}
 			}}
 			onFocusIn={(event) => {
-				//* Tabbing back to a long draft can leave the caret below the mobile navigation.
 				if (
 					event.target instanceof HTMLElement &&
 					event.target.isContentEditable
@@ -146,7 +145,6 @@ export const RequestRichTextEditor: Component<{
 				}
 			}}
 			onFocusOut={(event) => {
-				//* The link editor lives in a portal. Opening or using it is still part of writing a comment.
 				const next = event.relatedTarget;
 				if (!event.currentTarget.contains(event.target)) return;
 				if (
@@ -159,7 +157,6 @@ export const RequestRichTextEditor: Component<{
 				props.onFocusLeave?.();
 			}}
 		>
-			{/* the form shows focus, so the field inside drops its own border and halo */}
 			<RichText
 				id={props.id}
 				name={props.id}

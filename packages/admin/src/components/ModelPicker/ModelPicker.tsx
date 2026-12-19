@@ -118,7 +118,6 @@ const ModelPicker: Component<{
 			<Popover.Portal>
 				<Popover.Content
 					aria-label={T()("ai.models.label")}
-					//* capped to the space Kobalte measures, so only the model list scrolls and the footer stays in view
 					class="flex w-72 max-w-[calc(100vw-2rem)] max-h-(--kb-popper-content-available-height) flex-col floating-panel focus:outline-hidden"
 					style={{ "z-index": layer() }}
 					onOpenAutoFocus={focusPanel}

@@ -9,12 +9,10 @@ import {
 	XMP_PROPERTIES,
 } from "./xmp";
 
-/** Keyword lists that may repeat tagged people's names. */
 const KEYWORDS =
 	/<(dc:subject|lr:hierarchicalSubject|digiKam:TagsList|MicrosoftPhoto:LastKeywordXMP|mediapro:CatalogSets)\b[^>]*>([\s\S]*?)<\/\1>/dg;
 const LIST_ITEM = /<rdf:li\b[^>]*>([^<]*)<\/rdf:li>/dg;
 
-/** Keywords naming someone tagged in the photo. */
 const findPersonKeywords = (
 	text: string,
 	people: ReadonlySet<string>,
@@ -33,7 +31,6 @@ const findPersonKeywords = (
 	});
 };
 
-/** Blanks text while preserving tags, including quoted values that contain `>`. */
 const blankText = (xmp: Uint8Array, [start, end]: Range): boolean => {
 	let changed = false;
 	let inTag = false;

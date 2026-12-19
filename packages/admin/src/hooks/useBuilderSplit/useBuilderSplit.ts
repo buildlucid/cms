@@ -44,7 +44,6 @@ export const useBuilderSplit = () => {
 		setWidth(clamped);
 		userPreferencesStore.setBuilderFieldsWidth(clamped);
 	};
-	/** Measures the row the fields and preview share. Pass it as the row's ref. */
 	const observe = (element: HTMLElement) => {
 		setRow(element);
 	};
@@ -56,7 +55,6 @@ export const useBuilderSplit = () => {
 		const handle = event.currentTarget;
 		const startX = event.clientX;
 		const startWidth = size();
-		//* right to left, the fields sit on the right, so dragging left widens them
 		const direction = interfaceDirection.isRtl() ? -1 : 1;
 		let pointerX = startX;
 		let frame = 0;

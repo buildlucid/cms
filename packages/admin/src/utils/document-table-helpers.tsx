@@ -191,7 +191,6 @@ const labelFieldTypes = new Set<CollectionLeafFieldConfig["type"]>([
 	"color",
 ]);
 
-/** Limits labels to scalar fields we can render without extra document fetches. */
 const isLabelField = (
 	field: CollectionFieldConfig,
 ): field is CollectionLeafFieldConfig => {
@@ -207,7 +206,6 @@ const isLabelField = (
 	return labelFieldTypes.has(field.type);
 };
 
-/** Returns direct label-capable fields; tabs are UI-only, nested fields are skipped. */
 const collectionDirectLabelFields = (collection?: Collection) => {
 	const fieldsRes: CollectionLeafFieldConfig[] = [];
 
@@ -377,7 +375,6 @@ export const getDocumentPreviewLabel = (props: {
 
 type DocumentFieldLike = DocumentField | InternalDocumentField;
 
-/** Guards mixed API field payloads before recursive label lookups. */
 const isDocumentField = (value: unknown): value is DocumentFieldLike => {
 	return (
 		isObjectRecord(value) &&
@@ -386,7 +383,6 @@ const isDocumentField = (value: unknown): value is DocumentFieldLike => {
 	);
 };
 
-/** Normalizes internal field arrays and ref field maps into one searchable list. */
 const getDocumentFields = (
 	document?: DocumentRef | InternalCollectionDocument,
 ): DocumentFieldLike[] => {
@@ -412,7 +408,6 @@ const getDocumentFields = (
 	});
 };
 
-/** Normalizes nested group fields so repeaters can be searched recursively. */
 const getGroupFields = (
 	groupFields:
 		| Record<string, DocumentField>
@@ -425,7 +420,6 @@ const getGroupFields = (
 	return Object.values(groupFields).filter(isDocumentField);
 };
 
-/** Finds a field by key across nested groups and applies the configured field type. */
 const findDocumentField = (props: {
 	fields: DocumentFieldLike[];
 	fieldKey: string;
@@ -453,7 +447,6 @@ const findDocumentField = (props: {
 	return undefined;
 };
 
-/** Reads localized values so labels match the active content locale. */
 const getDocumentFieldValue = (props: {
 	fieldConfig: CollectionLeafFieldConfig;
 	fieldData?: DocumentField | InternalDocumentField;

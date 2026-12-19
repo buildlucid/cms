@@ -19,7 +19,6 @@ const filterValueSchema = z.union([
 	z.array(z.boolean()),
 ]);
 
-/** A plain value, matched for equality, or a value with an operator. */
 const filterConditionSchema = z.union([
 	filterValueSchema,
 	z.strictObject({ value: filterValueSchema, operator: filterOperators }),

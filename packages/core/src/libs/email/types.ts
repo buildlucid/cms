@@ -32,7 +32,6 @@ export type BuiltInEmailTemplates = {
 	>;
 };
 
-/** Templates `toolkit.email.send` can use and the data each accepts, added by Lucid type generation from their Kiln `props`. */
 // oxlint-disable-next-line typescript/no-empty-object-type -- generated types augment this interface
 export interface EmailTemplates {}
 

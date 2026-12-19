@@ -15,7 +15,8 @@ export const updateMediaAgentTool = () =>
 		input: inputSchema,
 		output: outputSchema,
 		agent: {
-			//* library media needs `media:update`, checked by the handler, so people can update their own uploads without it
+			// oxlint-disable-next-line lucid/comments -- empty permissions is deliberate; access is checked in handler
+			// library media needs `media:update`, checked by the handler, so people can update their own uploads without it
 			permissions: [],
 			requiresConfirmation: true,
 			describe: ({ input }) =>

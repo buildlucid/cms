@@ -20,7 +20,6 @@ const execute: JobService<{
 }> = async ({ context, input, execution }) => {
 	const answer = input.answer && { ...input.answer, action: "submit" as const };
 
-	//* A runner owns execution, so the job only hands the run over, with an answer it checks first
 	const runner = context.agentRunner;
 	if (runner) {
 		if (answer) {
@@ -43,7 +42,6 @@ const execute: JobService<{
 		signal: execution.signal,
 		answer,
 	});
-	//* A conflict means another worker already owns or finished the run.
 	if (result.error && result.error.status !== 409) return result;
 
 	return { error: undefined, data: undefined };

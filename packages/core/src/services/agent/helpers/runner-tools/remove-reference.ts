@@ -29,7 +29,6 @@ const removeReference: RunnerToolInputHandler<
 	}
 
 	if (reference) {
-		//* limited to tool links, as a person may attach the resource after the lookup
 		const removed = await remove(context, {
 			conversationId: run.conversation_id,
 			referenceId: reference.id,

@@ -20,7 +20,6 @@ const rowSchema = z.object({
 	policy: z.string(),
 });
 
-/** Reads a column's stored JSON, or undefined when it isn't JSON. */
 const readJson = (value: string): unknown => {
 	try {
 		return JSON.parse(value);
@@ -31,7 +30,6 @@ const readJson = (value: string): unknown => {
 
 const choicesSchema = z.record(z.string(), z.boolean()).catch({});
 
-/** The parts of a record's policy snapshot the export names. */
 const policySchema = z
 	.object({
 		consentVersion: z.string(),
@@ -74,7 +72,6 @@ const exportRecords: ServiceFn<[{ days: number }], string> = async (
 			.orderBy("event_id")
 			.limit(EXPORT_PAGE_SIZE);
 		if (last !== null) {
-			//* records made in the same moment are told apart by their ID
 			query = query.where((eb) =>
 				eb.or([
 					eb("created_at", ">", last.createdAt),
@@ -140,7 +137,8 @@ const exportRecords: ServiceFn<[{ days: number }], string> = async (
 			...records.map((record) => [
 				...record.cells,
 				...columns.map((category) => {
-					//* own keys only, as a category named like `constructor` would otherwise read as chosen
+					// oxlint-disable-next-line lucid/comments -- inherited names like constructor would read as chosen
+					// own keys only, as a category named like `constructor` would otherwise read as chosen
 					if (!Object.hasOwn(record.choices, category)) return "";
 					return record.choices[category] ? "yes" : "no";
 				}),

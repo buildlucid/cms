@@ -60,13 +60,13 @@ export interface TranslateModalProps {
 	onSuccess?: () => void;
 }
 
-/** Adds up documents' status per locale. */
 const sumStatus = (statuses: TranslationStatus[][]) => {
 	const totals = new Map<string, TranslationStatus>();
 	for (const status of statuses.flat()) {
 		const total = totals.get(status.locale);
 		if (!total) {
-			//* query data is a store proxy, which structuredClone can't copy
+			// oxlint-disable-next-line lucid/comments -- structuredClone can't copy store proxies
+			// query data is a store proxy, which structuredClone can't copy
 			totals.set(status.locale, { ...status, words: { ...status.words } });
 			continue;
 		}
@@ -121,7 +121,6 @@ const TranslateModal: Component<TranslateModalProps> = (props) => {
 			0,
 		),
 	);
-	//* the words of source text translating into each locale sends, in the chosen mode
 	const localeWords = createMemo(
 		() =>
 			new Map(
@@ -221,7 +220,6 @@ const TranslateModal: Component<TranslateModalProps> = (props) => {
 					content: structuredClone(snapshot(editor.content())),
 				}
 			: undefined;
-		//* a failure shows in the modal through translate.errors
 		const response = await translate.action
 			.mutate({
 				collectionKey: collection.key,
@@ -264,7 +262,6 @@ const TranslateModal: Component<TranslateModalProps> = (props) => {
 					: T()("translations.requests.none"),
 				message: request ? T()("translations.requests.message") : undefined,
 				status: request ? "success" : "info",
-				//* one request opens on its proposal when it holds one document, several on the requests list
 				action: request
 					? {
 							label:
@@ -294,7 +291,6 @@ const TranslateModal: Component<TranslateModalProps> = (props) => {
 
 	// ----------------------------------------
 	// Effects
-	//* start with the locales that have something to translate, once their status loads
 	createEffect(
 		() => [props.open, status.data] as const,
 		([open, data]) => {

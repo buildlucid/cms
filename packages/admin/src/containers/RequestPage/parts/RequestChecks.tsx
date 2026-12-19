@@ -41,11 +41,9 @@ export const RequestChecks: Component<{
 	const failed = createMemo(
 		() => props.request.failure?.requestDocumentId === props.document.id,
 	);
-	//* blockers about the whole request, shown before the per-environment groups
 	const requestBlockers = createMemo(() =>
 		props.document.blockers.filter((blocker) => blocker.target === undefined),
 	);
-	//* the workflow stage can only be checked once the document itself is usable
 	const workflowCheckable = createMemo(
 		() =>
 			props.document.workflowStage !== null &&
@@ -58,7 +56,6 @@ export const RequestChecks: Component<{
 				].includes(blocker.code),
 			),
 	);
-	//* each environment's checks together: its blockers, workflow stage, then other publishes
 	const groups = createMemo(() =>
 		props.document.targets.map((target) => {
 			const blockers = props.document.blockers.filter(
@@ -70,7 +67,6 @@ export const RequestChecks: Component<{
 			return {
 				target,
 				label: getTargetLabel(props.collection, target.target),
-				//* workflow and acknowledgment blockers have their own rows
 				blockers: blockers.filter(
 					(blocker) =>
 						blocker.code !== "workflow" &&
@@ -98,7 +94,6 @@ export const RequestChecks: Component<{
 
 	// ----------------------------------------
 	// Functions
-	//* only proposals open side by side, as snapshots are fixed
 	const compareHref = (target: string) =>
 		props.document.source === "latest"
 			? `${getRequestRoute({ requestId: props.request.id, content: props.document })}?compare=${encodeURIComponent(target)}`

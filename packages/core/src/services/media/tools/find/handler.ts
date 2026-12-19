@@ -13,7 +13,6 @@ const findMedia: ServiceFn<
 	const localeRes = resolveMediaLocale(context, props.input.contentLocale);
 	if (localeRes.error) return localeRes;
 
-	//* binned media is never searched, whatever the filters ask for
 	const query = {
 		...props.input.query,
 		filter: {
@@ -22,7 +21,6 @@ const findMedia: ServiceFn<
 		},
 	} satisfies Parameters<typeof getMultiple>[1]["query"];
 
-	//* tools only search the media library, so personal files never reach agent or MCP results
 	const mediaRes = await getMultiple(context, {
 		query,
 		actor: { type: "content" },

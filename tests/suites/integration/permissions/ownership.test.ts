@@ -10,10 +10,6 @@ import { uniqueName } from "#shared/helpers/permissions";
 
 const UPLOADER = ["media:create", "media:update"];
 
-/**
- * The IDs of media a session can list, out of those given. The list shows library media unless
- * `ownership` asks for personal (`user`) media instead.
- */
 const listedOf = async (
 	session: Session,
 	ids: number[],
@@ -60,7 +56,6 @@ describe("media ownership", () => {
 		const libraryReader = await lucid.user({ permissions: ["media:read"] });
 		const readsAll = await lucid.user({ permissions: ["media:read-all"] });
 
-		//* the owner has no media:read, and still sees their own
 		expect(await listedOf(owner.session, [id], "user")).toEqual([id]);
 		expect(await getStatus(owner.session, id)).toBe(200);
 		expect(await listedOf(libraryReader.session, [id], "user")).toEqual([]);
@@ -90,7 +85,6 @@ describe("media ownership", () => {
 
 		expect(updated.status).toBeGreaterThanOrEqual(400);
 		const stored = await admin.request({ path: `/api/v1/media/${id}` });
-		//* a title is text, or text by locale on setups with locales
 		expect(JSON.stringify(stored.body)).toContain("Not yours");
 		expect(JSON.stringify(stored.body)).not.toContain("Changed");
 	});
@@ -121,7 +115,6 @@ describe("media ownership", () => {
 describe("other users' API keys", () => {
 	requires("harness:outbox");
 
-	/** Makes a key for a user as a session, returning the status and, when made, the key's ID. */
 	const createKey = async (session: Session, userId: number) => {
 		const name = uniqueName("Personal key");
 		const created = await session.request({
@@ -132,7 +125,6 @@ describe("other users' API keys", () => {
 		if (created.status !== 200) {
 			return { status: created.status, id: null };
 		}
-		//* the response only holds the key, so the ID comes from the user's list
 		const listed = await session.request<{
 			data: Array<{ id: number; name: string }>;
 		}>({ path: `/api/v1/users/${userId}/integrations` });
@@ -233,7 +225,6 @@ describe("other users' API keys", () => {
 describe("the user directory", () => {
 	requires("harness:outbox");
 
-	/** Each listed user's email by username, as a session sees them. */
 	const emailsSeenBy = async (session: Session, usernames: string[]) => {
 		const listed = await session.request<{
 			data: Array<{ username: string; email?: string }>;
@@ -278,7 +269,6 @@ describe("the user directory", () => {
 		});
 
 		expect(filtered.status).toBe(200);
-		//* had the filter applied, only the other user would be listed
 		expect(filtered.body.data.map((user) => user.username)).toContain(
 			viewer.credentials.username,
 		);

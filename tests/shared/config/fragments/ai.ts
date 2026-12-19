@@ -44,7 +44,6 @@ export const CODE_ROUTINE_TAGS = {
 /** The source `harness_generate` names, which its usage is recorded against. */
 export const TOOLKIT_SOURCE = "harness";
 
-/** What `harness_generate` asks a structured generation for. */
 const headlineSchema = z.object({
 	title: z.string().max(20),
 	tags: z.array(z.string()).optional(),
@@ -301,7 +300,6 @@ export const aiConfig = (
 			defineRoutine({
 				key: CODE_ROUTINES.briefing,
 				label: "Briefing",
-				//* a fixed script ID, so every process loading the config gives the same instructions
 				instructions: encodeScript({
 					id: CODE_ROUTINE_TAGS.briefing,
 					offset: 0,
@@ -331,7 +329,6 @@ export const aiConfig = (
 						finishRoutine("Digest done."),
 					],
 				}),
-				//* never due during a run, so it only runs when a test starts it early
 				schedule: { cron: "0 0 1 1 *", timezone: "UTC" },
 				toolSettings: { harness_write: { requiresConfirmation: false } },
 			}),

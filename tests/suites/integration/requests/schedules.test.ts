@@ -31,7 +31,6 @@ import {
 	requestTeam,
 } from "#shared/helpers/requests";
 
-/** Sets or, with null, removes when a request completes, returning the response. */
 const schedule = (session: Session, requestId: number, at: Date | null) =>
 	session.request({
 		method: "PATCH",
@@ -47,10 +46,8 @@ const readExecution = async (session: Session, requestId: number) => {
 	return read.body.data;
 };
 
-/** Schedules are kept to the minute, rounded up. */
 const toMinute = (date: Date) => Math.ceil(date.getTime() / 60_000) * 60_000;
 
-/** Opens a scheduled request to publish a new reviewed story to production, and approves it. */
 const scheduleStory = async (admin: Session, title: string, at: Date) => {
 	const id = await createThroughRequest(
 		admin,
@@ -73,7 +70,6 @@ const scheduleStory = async (admin: Session, title: string, at: Date) => {
 	return { id, requestId };
 };
 
-/** The job queued for a request, which must have one. */
 const jobOf = async (admin: Session, requestId: number) => {
 	const execution = await readExecution(admin, requestId);
 	if (!execution) {
@@ -83,16 +79,13 @@ const jobOf = async (admin: Session, requestId: number) => {
 };
 
 describe("scheduled requests", () => {
-	//* each request's job waits until its time, in the queue or for a scheduler tick
 	requires(`collection:${REVIEWED_STORY_KEY}`);
 
 	test(
 		"completes approved requests at their time, and never ones closed or changed since they were approved",
-		//* schedules are kept to the minute, so this waits for the next one
 		{ timeout: 120_000 },
 		async ({ lucid }) => {
 			const admin = await lucid.admin();
-			//* far enough ahead that a slow server still schedules all four before it passes
 			const at = new Date(Date.now() + 15_000);
 
 			const created = await openCreateRequest(admin, REVIEWED_STORY_KEY, {
@@ -117,7 +110,6 @@ describe("scheduled requests", () => {
 			expect(
 				(await requestAction(admin, closed.requestId, "close")).status,
 			).toBe(204);
-			//* refreshing each copy from edited latest changes what was approved
 			for (const { id, requestId } of [changed, reapproved]) {
 				const request = await readRequest(admin, requestId);
 				await saveDocument(
@@ -191,7 +183,6 @@ describe("scheduled requests", () => {
 		const moved = await jobOf(admin, requestId);
 		expect(moved.jobId).not.toBe(queued.jobId);
 		expect(Date.parse(moved.runAt ?? "")).toBe(toMinute(later));
-		//* changing when doesn't change what, so the approval stays
 		expect((await readRequest(admin, requestId)).approved).toBe(true);
 
 		expect((await schedule(admin, requestId, null)).status).toBe(204);

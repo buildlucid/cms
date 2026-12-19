@@ -111,7 +111,6 @@ export type DocumentEnvironmentStatus =
 
 export type DocumentFieldMap = Record<string, DocumentField>;
 
-/** Collection type registry populated by `lucidcms typegen`. */
 // oxlint-disable-next-line typescript/no-empty-object-type -- generated types merge into this interface via module augmentation.
 export interface Collections {}
 

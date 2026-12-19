@@ -40,7 +40,6 @@ export class TransactionOwner {
 				"Database transactions were still outstanding when their owner finished",
 			data: { count: this.pending.size },
 		});
-		//* Release open transactions alongside pending starts, which may be waiting for their connections.
 		await Promise.all(
 			Array.from(this.pending, async (pending) => {
 				const transaction = await pending.catch(() => undefined);

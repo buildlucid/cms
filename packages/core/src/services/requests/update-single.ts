@@ -77,7 +77,6 @@ const updateSingle: ServiceFn<
 			: undefined;
 	if (scheduleRes?.error) return scheduleRes;
 
-	//* only a changed schedule is saved, re-queued and recorded
 	const schedule =
 		scheduleRes?.data &&
 		(scheduleRes.data.scheduledAt !==

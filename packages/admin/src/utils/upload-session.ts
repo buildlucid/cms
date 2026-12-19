@@ -56,14 +56,9 @@ type ResolvedUploadSession = {
 	tusUploadUrl?: string;
 };
 
-/** Keys an unfinished upload by file, scope and metadata removal settings. */
 const fingerprint = (scope: string, file: File, removed: string[]) =>
 	`${STORAGE_PREFIX}:${scope}:${file.name}:${file.size}:${file.lastModified}:${removed.join(",")}`;
 
-/**
- * Reads cached sessions defensively because browser storage can be stale,
- * expired, or manually edited.
- */
 const getStoredSession = (key: string): StoredUploadSession | null => {
 	try {
 		const raw = localStorage.getItem(key);
@@ -80,12 +75,10 @@ const getStoredSession = (key: string): StoredUploadSession | null => {
 	}
 };
 
-/** Stores only the server identifiers needed to ask Lucid whether resume is valid. */
 const putStoredSession = (key: string, session: StoredUploadSession) => {
 	localStorage.setItem(key, JSON.stringify(session));
 };
 
-/** Normalizes upload failures into the admin error shape used by form flows. */
 const uploadError = (message: string, status = 500): ErrorResponse => ({
 	status,
 	name: T()("media.upload.error.title"),
@@ -98,10 +91,6 @@ const toUploadError = (error: unknown): ErrorResponse => {
 	return uploadError(T()("media.upload.error.description"));
 };
 
-/**
- * Uses XMLHttpRequest so uploads can report byte-level progress while still
- * supporting cancellation.
- */
 const uploadWithXhr = (props: {
 	url: string;
 	method?: "PUT" | "POST" | "PATCH";
@@ -174,10 +163,6 @@ const uploadWithXhr = (props: {
 	});
 };
 
-/**
- * Reads exposed response headers without triggering browser console errors when
- * storage CORS rules hide headers like ETag.
- */
 const getReadableResponseHeader = (xhr: XMLHttpRequest, headerName: string) => {
 	const normalizedHeaderName = headerName.toLowerCase();
 	const headerLine = xhr
@@ -202,7 +187,6 @@ const retryDelay = (ms: number, signal?: AbortSignal) =>
 		signal?.addEventListener("abort", cancel, { once: true });
 	});
 
-/** Retries transient upload failures with small backoffs before returning an error value. */
 const withRetries = async <T>(
 	fn: () => Promise<UploadResult<T>>,
 	signal?: AbortSignal,
@@ -220,10 +204,6 @@ const withRetries = async <T>(
 	};
 };
 
-/**
- * Reconciles a local resume pointer with the server before creating a new
- * session, keeping the server as the source of truth.
- */
 const getUploadSession = async (
 	storageKey: string,
 	start: StartUploadSession,
@@ -258,10 +238,6 @@ const getUploadSession = async (
 	return { session: created.data };
 };
 
-/**
- * Uploads only missing chunks, reconciles hidden ETags with the server, and
- * completes the session after every part is accounted for.
- */
 const uploadMultipart = async (
 	file: File,
 	session: MultipartUploadSession,
@@ -430,7 +406,6 @@ const uploadMultipart = async (
 	};
 };
 
-/** Uploads a direct HTTP request and only then marks its Lucid session complete. */
 const uploadHttp = async (
 	file: File,
 	session: Extract<UploadSessionResponse, { protocol: "http" }>,
@@ -474,9 +449,6 @@ const uploadHttp = async (
 	return { error: undefined, data: complete.data.key };
 };
 
-/**
- * Retries 409 while the provider registers the completed TUS upload.
- */
 const completeTusSession = async (
 	sessionId: string,
 	signal?: AbortSignal,
@@ -500,7 +472,6 @@ const completeTusSession = async (
 	}
 };
 
-/** Encodes metadata values using the UTF-8 base64 format required by TUS. */
 const encodeTusMetadata = (metadata: Record<string, string>) =>
 	Object.entries(metadata)
 		.map(([key, value]) => {
@@ -511,7 +482,6 @@ const encodeTusMetadata = (metadata: Record<string, string>) =>
 		})
 		.join(",");
 
-/** Creates a provider upload resource from its TUS creation endpoint. */
 const createTusUpload = async (
 	file: File,
 	session: TusUploadSession,
@@ -557,7 +527,6 @@ const createTusUpload = async (
 	return { error: undefined, data: uploadUrl };
 };
 
-/** Creates or resumes a TUS resource using the standard POST/HEAD/PATCH flow. */
 const uploadTus = async (
 	file: File,
 	session: TusUploadSession,
@@ -627,7 +596,6 @@ const uploadTus = async (
 		onProgress?.(100);
 		return { error: undefined, data: complete.data.key };
 	} catch (error) {
-		//* Discard the resume record after a permanent rejection.
 		if (error instanceof LucidError && error.errorRes.status === 400) {
 			localStorage.removeItem(storageKey);
 		}
@@ -641,7 +609,8 @@ export const uploadMediaFile = async (
 ): Promise<UploadResult<string>> => {
 	try {
 		props.onProgress?.(0);
-		//* Blanking preserves the file size used by `props.start`.
+		// oxlint-disable-next-line lucid/comments -- blanking must preserve the file size props.start uses
+		// Blanking preserves the file size used by `props.start`.
 		const settings = useAdminConfig().media.metadata;
 		const file = await removeMetadata(props.file, settings);
 		const storageKey = fingerprint(props.scope, file, removedKinds(settings));

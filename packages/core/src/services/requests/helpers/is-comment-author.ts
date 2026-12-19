@@ -20,7 +20,6 @@ const isCommentAuthor: ServiceFn<
 	if (comment.user_id !== data.user.id) {
 		return { error: undefined, data: false };
 	}
-	//* without an agent, a missing user could be the system or a deleted person, so neither is the author
 	if (comment.agent_run_id === null || data.agentRunId === undefined) {
 		return {
 			error: undefined,

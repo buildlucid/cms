@@ -45,7 +45,6 @@ const createMigrations = (options: {
 			});
 		},
 		destroy: async () => {
-			//* a test that timed out leaves its command running, which would outlive the run
 			await Promise.all([...running].map((command) => command.stop()));
 			for (const destroy of destroys) {
 				await destroy().catch(() => undefined);

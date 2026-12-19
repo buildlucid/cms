@@ -8,13 +8,11 @@ const READ_STORIES = `documents:${STORY_KEY}:read`;
 const restricted = (action: string) =>
 	`documents:${RESTRICTED_STORY_KEY}:${action}`;
 
-/** The links in the admin's main navigation, by name. */
 const navigationLinks = (page: Page) =>
 	page.getByRole("complementary").getByRole("navigation").getByRole("link");
 
 test.describe("what people see in the admin", () => {
 	requires("harness:outbox");
-	//* each test invites people, which takes a while when every lane runs at once
 	test.slow();
 
 	test("a user with no permissions sees only Home, and is sent home from pages they can't open", async ({
@@ -118,7 +116,6 @@ test.describe("what people see in the admin", () => {
 	}) => {
 		requires(`collection:${RESTRICTED_STORY_KEY}`);
 		const admin = await lucid.admin();
-		//* one each, as only one person can have a document open for editing
 		const create = () =>
 			createDocument(admin, RESTRICTED_STORY_KEY, {
 				fields: [
@@ -174,7 +171,6 @@ test.describe("what people see in the admin", () => {
 			path: `/api/v1/roles/${strongRole}`,
 		});
 		const page = await pageAs(manager.session);
-		//* the server is shared with other tests' users, so each step filters to its row
 		const openRow = async (filter: string, row: RegExp) => {
 			await page.goto(`/admin/users?${filter}`);
 			await page

@@ -33,7 +33,6 @@ const subagentsOf = async (session: Session, chatId: string) => {
 	return response.body.data.subagents;
 };
 
-/** The tool result the model was sent last for a tool. */
 const lastResult = async (
 	lucid: Parameters<typeof modelRequests>[0],
 	connection: string,
@@ -81,7 +80,6 @@ describe("sub-agents", () => {
 				await lastResult(lucid, connection, chat.id, "lucid_subagents_wait"),
 			),
 		).toContain("Found it.");
-		//* sub-agent chats stay out of the person's list
 		const listed = await admin.request<{ data: Array<{ id: string }> }>({
 			path: "/api/v1/agent/conversations",
 			query: { perPage: 100 },
@@ -145,7 +143,6 @@ describe("sub-agents", () => {
 		).toMatchObject({ error: expect.any(String) });
 		expect(await subagentsOf(admin, chat.id)).toEqual([]);
 
-		//* the helper can't start sub-agents of its own
 		const helperChat = await createChat(admin, { agentKey: HELPER_AGENT });
 		const helperRequest = await sendMessage(
 			admin,

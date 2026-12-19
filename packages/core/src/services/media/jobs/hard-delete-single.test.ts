@@ -7,7 +7,6 @@ import type { ServiceContext } from "../../../utils/services/types.js";
 import getTestConfig from "../../../utils/test-helpers/get-test-config.js";
 import { hardDeleteSingleMediaJob } from "./hard-delete-single.js";
 
-//* the test config has no storage adapter to delete files from
 const mocks = vi.hoisted(() => ({
 	permanentlyDeleteMedia: vi.fn(async () => ({
 		error: undefined,
@@ -66,7 +65,6 @@ test("deletes only media still in the bin past its retention when the job runs",
 	const binnedAgain = await insertMedia(new Date());
 	const alreadyDeleted = 2 ** 30;
 
-	//* the inline queue runs each job before enqueueing returns
 	for (const mediaId of [expired, restored, binnedAgain, alreadyDeleted]) {
 		const enqueued = await createToolkit(context).jobs.enqueueSingle({
 			job: hardDeleteSingleMediaJob,

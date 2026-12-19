@@ -13,7 +13,6 @@ const hasTextNode = (node: unknown): boolean => {
 		: false;
 };
 
-/** Whether a translated value has text, read the way the server reads it for each field type. */
 const hasTranslationText = (type: string, value: unknown) => {
 	if (type === "rich-text") return hasTextNode(value);
 	if (type === "link") {

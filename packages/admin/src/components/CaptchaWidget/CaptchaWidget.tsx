@@ -22,7 +22,6 @@ const CaptchaWidget: Component<{
 		const entry = resolveSlots(captchaSlots, { adapter: settings.adapter })[0];
 		if (!entry) return undefined;
 
-		//* a new object on each retry mounts the widget again
 		props.captcha.revision();
 		return { entry, settings };
 	});

@@ -140,7 +140,6 @@ export const DocumentSelectContent: Component<DocumentSelectContentProps> = (
 ) => {
 	// ----------------------------------------
 	// State & Hooks
-	//* A saved document can still be selected if its preview is missing.
 	const [selectedDocuments, setSelectedDocuments] = createSignal<
 		ReadonlyMap<string, PickedDocument>
 	>(() => {
@@ -161,8 +160,6 @@ export const DocumentSelectContent: Component<DocumentSelectContentProps> = (
 	const [filterPanelOpen, setFilterPanelOpen] = createSignal(false);
 	const pageBuilderState = usePageBuilderState();
 	const topbarSlot = children(() => props.topbarSlot);
-	//* collection key the filter schema was last built for - documents only
-	//* query once this matches, so stale filters never hit a new collection
 	const [filterSchemaContextKey, setFilterSchemaContextKey] =
 		createSignal<string>();
 	let previousActiveCollectionKey: string | undefined;
@@ -185,7 +182,6 @@ export const DocumentSelectContent: Component<DocumentSelectContentProps> = (
 	const allowedCollectionKeys = createMemo(() => props.collectionKeys ?? []);
 	const canReadCollection = (key: string) =>
 		userStore.get.hasPermission([getCollectionPermission(key, "read")]).all;
-	//* collections the user can't read stay selectable so the drawer can say why they're empty
 	const activeReadable = createMemo(() => {
 		const key = collectionKey();
 		return key !== undefined && canReadCollection(key);
@@ -314,8 +310,6 @@ export const DocumentSelectContent: Component<DocumentSelectContentProps> = (
 				id: () => activeCollection()?.documentId ?? undefined,
 				version: "latest",
 			},
-			//* single-document consumers (including variables) need the full field
-			//* payload; the endpoint only loads fields when refs or bricks are included
 			include: { refs: true },
 		},
 		enabled: () =>
@@ -442,7 +436,6 @@ export const DocumentSelectContent: Component<DocumentSelectContentProps> = (
 	createEffect(
 		() => {
 			const active = collectionKey();
-			//* Build filters only after the active collection's config loads.
 			return Boolean(
 				active &&
 				activeCollection()?.key === active &&
@@ -470,7 +463,6 @@ export const DocumentSelectContent: Component<DocumentSelectContentProps> = (
 
 	// ----------------------------------------
 	// Functions
-	/** Resets search and builds filters before enabling the documents query. */
 	const resetFilterSchema = () => {
 		const filterSchema = buildDocumentFilterSchema(getFilterFields());
 		const excludedId = excludedDocumentId();

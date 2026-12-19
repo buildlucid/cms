@@ -1,8 +1,6 @@
 import { createSignal } from "solid-js";
 import type { QueryStateStorageAdapter } from "./types";
 
-//* stores the serialized query state in a local signal - same canonical model
-//* and query-string behavior as URL mode, without touching browser history
 export const createMemoryStorageAdapter = (
 	initialSearch = "",
 ): QueryStateStorageAdapter => {

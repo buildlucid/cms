@@ -72,7 +72,6 @@ const runDueSchedules: ServiceFn<[scheduledAt: Date], undefined> = async (
 			job: binding.job,
 			payload: binding.schedule.input,
 			options: {
-				//* One durable job per occurrence, however often the tick runs
 				idempotencyKey: `${binding.key}:${scheduledFor}`,
 				trigger: {
 					type: "schedule",

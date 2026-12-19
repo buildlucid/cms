@@ -11,9 +11,7 @@ const SimpleBrick = defineBrick({
 		}),
 		field.relation("document", {
 			collection: "simple",
-			validation: {
-				// required: true,
-			},
+			validation: {},
 		}),
 		field.repeater("items", {
 			fields: [

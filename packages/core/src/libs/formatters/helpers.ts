@@ -6,6 +6,7 @@ export type ContentReadLocale = {
 	fallbackLocale: string | null;
 };
 
+// oxlint-disable-next-line lucid/comments -- SQLite timestamps are UTC but carry no zone
 /** SQLite CURRENT_TIMESTAMP output, eg. `2026-10-06 00:35:14`. UTC, but carries no zone. */
 const SQLITE_TIMESTAMP = /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}(\.\d+)?$/;
 

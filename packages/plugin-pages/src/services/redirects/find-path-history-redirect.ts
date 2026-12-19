@@ -11,7 +11,6 @@ import type { RedirectsConfig } from "../../types/types.js";
 import getPublishedVersion from "../../utils/get-published-version.js";
 import findCurrentPath from "./find-current-path.js";
 
-/** Pages that most recently used a path are checked first, and only this many. */
 const MAX_CANDIDATES = 10;
 
 /**
@@ -59,7 +58,6 @@ const findPathHistoryRedirect: ServiceFn<
 						row.environment
 				);
 			})
-			//* unlocalized paths cover every locale, so they compete with the visitor's on recency alone
 			.toSorted(
 				(a, b) =>
 					Number(b.locale === null || b.locale === data.lookup.locale) -

@@ -3,7 +3,6 @@ import renderBuildModule from "./render-build-module.js";
 import type { LucidViteProject } from "./types.js";
 
 const root = "/home/someone/site";
-// Only what the build module reads from the loaded project.
 const project = {
 	projectRoot: root,
 	configPath: `${root}/lucid.config.ts`,
@@ -29,7 +28,6 @@ test("a production build carries the project's migrations and seeds without the 
 	expect(resources).toBe(
 		`{ migrations: [{ path: "migrations/1751400000000-example.ts", load: () => import("${root}/migrations/1751400000000-example.ts") }], seeds: [{ path: "seeds/pages.ts", load: () => import("${root}/seeds/pages.ts") }] },`,
 	);
-	// Only imports name the files, which the bundler replaces.
 	expect(source.replaceAll(/(import\(|from )"[^"]+"/g, "")).not.toContain(root);
 	expect(source).not.toMatch(/\bdev:|@lucidcms\/core\/runtime|tasks\/index/);
 });

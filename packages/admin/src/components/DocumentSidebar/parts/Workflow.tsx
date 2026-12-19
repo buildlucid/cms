@@ -192,7 +192,6 @@ export const Workflow: Component<{
 
 	// ----------------------------------
 	// Effects
-	//* also re-syncs as refs and assignee options load, which name the assignees
 	createEffect(
 		() => {
 			workflowKey();

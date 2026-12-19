@@ -51,7 +51,6 @@ const getSubagentResults: ServiceFn<
 		: { error: undefined, data: [] };
 	if (replies.error) return replies;
 
-	//* each model turn is its own message, so the reply is the last one with text
 	const lastReply = new Map<string, string>();
 	for (const message of replies.data) {
 		const text = textFromParts(message.parts).trim();

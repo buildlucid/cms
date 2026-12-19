@@ -4,7 +4,6 @@ import { migrationSchema } from "../config/definition-schemas.js";
 import collectResourceModules from "../resources/collect-resource-modules.js";
 import type { ExternalMigration, MigrationDefinition } from "./types.js";
 
-//* a fixed width timestamp keeps lexicographic order in line with creation order
 const validateMigrationKey = (key: string, origin: string) => {
 	if (!constants.db.externalMigrationKeyRegex.test(key)) {
 		throw new LucidError({

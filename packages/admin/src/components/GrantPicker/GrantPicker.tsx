@@ -35,13 +35,11 @@ const sectionOrder: GrantSection[] = [
 	"general",
 ];
 
-/** Every grant in a group, including its subgroups'. */
 const groupGrants = (group: GrantGroup) => [
 	...group.grants,
 	...(group.subgroups ?? []).flatMap((subgroup) => subgroup.grants),
 ];
 
-//* collection, agent and deploy groups are keyed by core as `documents:{key}`, `agents:{key}` and `deploys:{key}`
 const getSection = (key: string): GrantSection => {
 	if (key.startsWith("documents:")) return "collections";
 	if (key.startsWith("agents:")) return "agents";
@@ -132,7 +130,6 @@ const GrantPicker: Component<{
 			}) || undefined,
 		disabled: grant.disabled,
 	});
-	//* a group only changes its own keys, so the rest of the value is kept as is
 	const changeGroup = (group: GrantGroup, keys: string[]) => {
 		const groupKeys = groupGrants(group).map((grant) => grant.key);
 		props.onChange([

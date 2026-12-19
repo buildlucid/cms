@@ -24,7 +24,6 @@ export function useDocumentOrderSave(props: {
 
 		saveInProgress = true;
 		try {
-			//* preserve each move so rapid reorders of different documents are saved
 			for (const update of updates) {
 				await props.save(update);
 			}

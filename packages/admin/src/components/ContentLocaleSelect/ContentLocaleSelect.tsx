@@ -69,7 +69,6 @@ const ContentLocaleSelect: Component<ContentLocaleSelectProps> = (props) => {
 	// ----------------------------------
 	// Functions
 	const stepLocale = (step: 1 | -1) => {
-		//* the global selector steps aside while a dialog is open, and a dialog's selector only answers inside one
 		const isModalSelector = props.value !== undefined;
 		if (isModalSelector !== inModal()) return;
 
@@ -93,7 +92,6 @@ const ContentLocaleSelect: Component<ContentLocaleSelectProps> = (props) => {
 
 	// ----------------------------------
 	// Effects
-	//* the global and a dialog's selector can both be mounted, and stepLocale picks between them
 	const hotkeyOptions = () =>
 		({ enabled: hasMultipleLocales(), conflictBehavior: "allow" }) as const;
 	createHotkey(shortcuts.nextLocale.hotkey, () => stepLocale(1), hotkeyOptions);

@@ -8,7 +8,6 @@ import formatDuration from "../../utils/format-duration.ts";
 import { readJson } from "../../utils/json.ts";
 import { paths } from "../../utils/paths.ts";
 
-/** Whether a process is still running. A process this user cannot signal still exists. */
 const isRunning = (pid: number): boolean => {
 	try {
 		process.kill(pid, 0);
@@ -18,11 +17,9 @@ const isRunning = (pid: number): boolean => {
 	}
 };
 
-/** The newest run that saved its state, with when it last did. */
 const findLatestStatus = async () => {
 	const runs = path.join(paths.output, "runs");
 	const ids = await readdir(runs).catch((): string[] => []);
-	//* run IDs start with their date and time, so names sort oldest to newest
 	for (const id of ids
 		.filter((name) => /^\d/.test(name))
 		.sort()
@@ -74,9 +71,7 @@ const statusCommand = async (options: { json: boolean }): Promise<number> => {
 	console.log(
 		renderStatus(state, {
 			width: process.stdout.columns ?? 120,
-			//* a snapshot is printed once, so it can be as tall as it needs
 			height: Number.POSITIVE_INFINITY,
-			//* a run that ended is shown as it was when it last saved
 			now: running ? Date.now() : (state.finishedAt ?? savedAt),
 		}),
 	);

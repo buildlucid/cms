@@ -52,7 +52,6 @@ const VoiceSelect: Component<{
 				: "ai.media.audio.generate.voice.preview.stop",
 		),
 	);
-	//* the selected voice stays listed, so the trigger keeps its label while searching
 	const filteredOptions = createMemo(() => {
 		const query = search().trim().toLocaleLowerCase();
 		return query
@@ -73,11 +72,9 @@ const VoiceSelect: Component<{
 			return tag;
 		}
 	}
-	/** Creates the shared preview element and registers playback to pause other audio. */
 	const previewAudio = () => {
 		const element = new Audio();
 		element.onplay = () => claimAudioPlayback(element);
-		//* Ignore delayed pause events after another preview starts playing.
 		element.onpause = () => {
 			if (element.paused) setPlaying(undefined);
 		};
@@ -94,7 +91,8 @@ const VoiceSelect: Component<{
 		const element = audio;
 		element.src = option.previewUrl;
 		setPlaying(option.value);
-		//* A rejected play must not clear a later preview that is already playing.
+		// oxlint-disable-next-line lucid/comments -- rejected play must not clear a later preview
+		// A rejected play must not clear a later preview that is already playing.
 		element.play().catch(() => {
 			if (element.paused) setPlaying(undefined);
 		});

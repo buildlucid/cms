@@ -8,7 +8,6 @@ const createPlaywrightLane = (
 	lane: Pick<Lane, "key" | "description">,
 ): Lane => ({
 	...lane,
-	//* a browser needs a real address to visit
 	modes: ["served"],
 	browser: true,
 	command: ({ filters, passthrough }) => ({
@@ -17,9 +16,10 @@ const createPlaywrightLane = (
 			"test",
 			"--config",
 			path.join(paths.harness, "lanes/playwright/playwright.config.ts"),
-			//* Playwright matches file filters as patterns against the absolute path, ignoring
-			//* case. Each one is escaped and tied to the lane's folder, so it cannot match a
-			//* folder above the repo
+			// oxlint-disable-next-line lucid/comments -- Playwright file filters are unanchored case-insensitive patterns
+			// Playwright matches file filters as patterns against the absolute path, ignoring
+			// case. Each one is escaped and tied to the lane's folder, so it cannot match a
+			// folder above the repo
 			...filters.files.map(
 				(file) =>
 					`${escapePattern(path.join(paths.suites, lane.key))}.*${escapePattern(file)}`,

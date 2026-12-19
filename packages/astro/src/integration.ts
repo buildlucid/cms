@@ -4,7 +4,6 @@ import constants from "./constants.js";
 import type { LucidLoggerConfig } from "./internal/logger.js";
 import type { LucidAstroOptions } from "./types.js";
 
-/** Loads the compiler only when Astro needs a production admin. */
 const buildProjectAdmin = async ({
 	configPath,
 	projectRoot,
@@ -29,7 +28,6 @@ const buildProjectAdmin = async ({
  * avoids duplicate request logs.
  */
 const lucidCms = (options: LucidAstroOptions = {}): AstroIntegration => {
-	/** Settles once the dev server's start-up migrations finish, with whether they completed. */
 	let ready: Promise<boolean> | undefined;
 
 	return {
@@ -53,15 +51,14 @@ const lucidCms = (options: LucidAstroOptions = {}): AstroIntegration => {
 					mode: command === "build" ? "production" : "development",
 					admin: command === "dev",
 					adminDocument: async () => (await getAdmin()).html,
+					// oxlint-disable-next-line lucid/comments -- adapter's server module is the ssr environment's index input
 					// Astro's adapter builds its server module as the `ssr` environment's `index` input.
 					serverEntry: { environment: "ssr", input: "index" },
-					// Astro's Cloudflare adapter runs this Worker unless the project names its own.
 					workerEntry: "@astrojs/cloudflare/entrypoints/server",
 				});
 				const api = findLucidViteApi(plugins);
 				ready = api.ready;
 
-				// Prerender, SSR and client builds share the same HTML and hashed files.
 				const getAdmin = () => (admin ??= buildProjectAdmin(api.project));
 
 				if (command === "dev") {
@@ -86,6 +83,7 @@ const lucidCms = (options: LucidAstroOptions = {}): AstroIntegration => {
 					});
 				}
 
+				// oxlint-disable-next-line lucid/comments -- Astro disables server minification when assembling its build
 				// Astro disables server minification when assembling its build. Restore it for
 				// the deployed Worker unless the project chose a minifier or opted out.
 				if (command === "build" && api.project.adapter.key === "cloudflare") {
@@ -107,7 +105,6 @@ const lucidCms = (options: LucidAstroOptions = {}): AstroIntegration => {
 
 				const mountPaths = [
 					...constants.mountPaths,
-					// Lucid's Vite plugin runs development tasks, such as migrations, through Astro's server.
 					...(command === "dev" ? [constants.taskPath] : []),
 				];
 
@@ -122,13 +119,11 @@ const lucidCms = (options: LucidAstroOptions = {}): AstroIntegration => {
 					});
 				}
 
-				// Its modules import `lucid:hosted`, which only the project's Vite app can serve.
 				const serverEnvironment = {
 					optimizeDeps: { exclude: [constants.integrationName] },
 				};
 
 				updateConfig({
-					// Avoid duplicate Lucid request logs, preserving custom project loggers.
 					...(command === "dev" &&
 						!config.logger && {
 							logger: {
@@ -139,15 +134,16 @@ const lucidCms = (options: LucidAstroOptions = {}): AstroIntegration => {
 					vite: {
 						environments: {
 							ssr: serverEnvironment,
-							// Builds prerender pages in their own environment, which may bundle Lucid too.
 							...(command === "build" && { prerender: serverEnvironment }),
 						},
+						// oxlint-disable-next-line lucid/comments -- Vite must bundle modules importing lucid:hosted
 						// Its modules import `lucid:hosted`, so Vite must bundle them rather than leave them to Node.
 						ssr: { noExternal: [constants.integrationName] },
 						plugins,
 					},
 				});
 			},
+			// oxlint-disable-next-line lucid/comments -- Astro prints ready after this hook, so migrations go first
 			// Astro prints that its server is ready after this hook, so migrations run first, with any prompts they need.
 			"astro:server:start": async ({ logger }) => {
 				if (ready && !(await ready)) {

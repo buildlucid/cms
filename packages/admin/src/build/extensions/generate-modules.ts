@@ -15,7 +15,6 @@ type ResolveModule = (
 	label: string,
 ) => Promise<string>;
 
-/** Resolves the module without executing it and adapts named exports for Solid lazy. */
 const componentEntry = async (
 	metadata: object,
 	reference: AdminComponentReference,
@@ -70,7 +69,6 @@ export const generateRegistry = async (
 		maintenance: [],
 	};
 	for (const { component, ...metadata } of admin.slots ?? []) {
-		//* Home widgets omit match rules; an empty match covers every context.
 		const match = ("match" in metadata ? metadata.match : undefined) ?? {};
 		slots[slotDefinitions[metadata.slot].surface].push(
 			await componentEntry(

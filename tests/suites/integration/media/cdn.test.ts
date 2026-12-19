@@ -15,7 +15,6 @@ describe("a CDN in front of the CMS", () => {
 		await database.cms(STEP, async (admin) => {
 			const kept = await uploadMedia(admin, { title: "Kept" });
 			const edited = await uploadMedia(admin, { title: "Edited" });
-			//* new files have nothing cached yet
 			expect(await readCdnPurges(database.uploads)).toEqual([]);
 
 			const { url } = await getMedia(admin, kept);

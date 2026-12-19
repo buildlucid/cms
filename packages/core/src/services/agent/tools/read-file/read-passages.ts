@@ -48,7 +48,6 @@ const readPassages = ({
 			output.nextOffset = end < text.length ? end : null;
 		}
 	} else {
-		//* any run of whitespace matches, so phrases wrapped across lines are still found
 		const pattern = new RegExp(
 			input.search
 				.split(/\s+/)
@@ -63,7 +62,6 @@ const readPassages = ({
 			match !== null;
 			match = pattern.exec(text)
 		) {
-			//* resume after the last passage, so the next match keeps its leading context
 			const last = output.passages.at(-1);
 			const resumeAt = last ? last.offset + last.text.length : match.index;
 			if (output.passages.length === FILE_SEARCH_PASSAGES || remaining === 0) {

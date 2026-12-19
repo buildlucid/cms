@@ -1,6 +1,5 @@
 import { defineConfig } from "cf/config";
 
-// Lucid adds its own entry, bindings, triggers and secrets on top of this, so only declare what Lucid doesn't manage.
 export default defineConfig({
 	worker: {
 		name: "lucid-cloudflare",

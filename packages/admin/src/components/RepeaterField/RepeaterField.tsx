@@ -69,7 +69,6 @@ export const RepeaterField: Component<RepeaterFieldProps> = (props) => {
 			props.groupRef || ""
 		}`;
 	});
-	//* locale-limited proposals keep the stored items, so they can't add, move or remove any
 	const disabled = createMemo(
 		() =>
 			!canAddGroup() ||
@@ -160,7 +159,6 @@ export const RepeaterField: Component<RepeaterFieldProps> = (props) => {
 						</Show>
 					</div>
 				</div>
-				{/* Repeater Body */}
 				<Switch>
 					<Match when={groups().length > 0}>
 						<DragDrop

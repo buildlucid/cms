@@ -31,7 +31,6 @@ const redirectSchema = z
 		"Enter a path on your website beginning with a slash, or a full address beginning with http:// or https://.",
 	);
 
-/** When the given field is set to one of the confirmation types. */
 const whenConfirmation = (type: keyof typeof confirmationTypes) => ({
 	all: [
 		{
@@ -76,7 +75,6 @@ const createFormsCollection = (
 		revisions: true,
 		publishing: builder.publishing,
 		preview: {
-			//* the page shows the fields, as each website draws the form its own way
 			mode: "illustration",
 			url: ({ locale }) => {
 				const page = new URL(routes.preview, features.url);
@@ -86,7 +84,6 @@ const createFormsCollection = (
 		},
 		bricks: {
 			builder: [...options.fieldTypes.values()]
-				//* files are kept with stored submissions, so file fields need the submissions collection
 				.filter(
 					(type) => options.submissions !== false || type.control !== "file",
 				)
@@ -231,7 +228,6 @@ const createFormsCollection = (
 								},
 								localized: true,
 							}),
-							//* the link opens a stored submission, so it needs the submissions collection
 							...(options.submissions === false
 								? []
 								: [
@@ -251,7 +247,6 @@ const createFormsCollection = (
 					}),
 				],
 			}),
-			//* nothing is stored and nobody is notified without the submissions collection
 			...(options.submissions === false
 				? []
 				: [

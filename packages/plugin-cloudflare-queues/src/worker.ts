@@ -3,7 +3,6 @@ import { consumeJob, logScopes } from "@lucidcms/core/extension";
 import { logger } from "@lucidcms/core/runtime";
 import { PLUGIN_KEY } from "./constants.js";
 
-/** Matches the message body the queue adapter publishes. */
 const isJobMessage = (body: unknown): body is { version: 1; jobId: string } =>
 	typeof body === "object" &&
 	body !== null &&

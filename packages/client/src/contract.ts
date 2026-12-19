@@ -6,11 +6,6 @@ export {
 } from "./utils/flatten-filters.js";
 
 /**
- * Shared preview contract for URL parameters, frame names, field markup and script locations. Used
- * by admin and core.
- */
-
-/**
  * Query parameters on preview URLs: the token, which alone marks a request as a preview so caches
  * keyed on the URL keep previews apart, and on the URLs the builder frames, its mark and the
  * admin's theme (`light` or `dark`), for pages that want to match it.

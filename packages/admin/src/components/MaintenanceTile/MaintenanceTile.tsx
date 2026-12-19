@@ -65,26 +65,17 @@ export interface MaintenanceTileProps {
  * ```tsx
  * import { Button, MaintenanceTile } from "@lucidcms/admin/components";
  * import { useTranslation } from "@lucidcms/admin/hooks";
- * import type { SlotComponent } from "@lucidcms/admin/types";
- * import type rebuildIndexSlot from "./config.js";
  *
- * const RebuildIndex: SlotComponent<typeof rebuildIndexSlot> = () => {
- * 	const { t } = useTranslation();
+ * const { t } = useTranslation();
  *
- * 	return (
- * 		<MaintenanceTile
- * 			icon="search"
- * 			title={t("plugin.search.rebuild.title")}
- * 			description={t("plugin.search.rebuild.description")}
- * 			status={t("plugin.search.rebuild.status", { count: 120 })}
- * 			action={
- * 				<Button size="sm" variant="outline" onClick={() => setOpen(true)}>
- * 					{t("plugin.search.rebuild.action")}
- * 				</Button>
- * 			}
- * 		/>
- * 	);
- * };
+ * return (
+ * 	<MaintenanceTile
+ * 		icon="search"
+ * 		title={t("plugin.search.rebuild.title")}
+ * 		description={t("plugin.search.rebuild.description")}
+ * 		action={<Button size="sm" onClick={rebuild}>{t("plugin.search.rebuild.action")}</Button>}
+ * 	/>
+ * );
  * ```
  */
 const MaintenanceTile: Component<MaintenanceTileProps> = (props) => {

@@ -89,7 +89,6 @@ const createPageRouter = (
 	const router = createRouter<SitePage>();
 	const pages: SitePage[] = [];
 	const claimed = new Map<string, string>();
-	// rou3 keeps the first match at a shared path, so catch-alls must come last.
 	const sorted = toRou3(tree).sort(
 		(a, b) => specificity(a.path) - specificity(b.path),
 	);

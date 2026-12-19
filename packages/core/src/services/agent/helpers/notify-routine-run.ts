@@ -47,7 +47,6 @@ const updateNotifications: ServiceFn<
 			return { error: undefined, data: undefined };
 		}
 
-		//* Event runs keep routine reports in the chat to avoid frequent notifications.
 		if (result.outcome === "done") {
 			const Messages = new AgentMessagesRepository(context.db);
 
@@ -97,7 +96,6 @@ const updateNotifications: ServiceFn<
 	};
 
 	if (result.status === "failed") {
-		//* a repeat failure points the open one at the latest run without telling people again
 		const notifyRes = await upsertNotification(context, {
 			definition: routineFailedNotification,
 			key: failedKey,

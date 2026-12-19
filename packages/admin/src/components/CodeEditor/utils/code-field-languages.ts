@@ -1,9 +1,5 @@
 import type { Extension } from "@codemirror/state";
 
-/**
- * Lazy loaders for CodeMirror language support. Each loader dynamically
- * imports its language package so the main bundle stays light.
- */
 const languageExtensionLoaders: Record<string, () => Promise<Extension>> = {
 	javascript: () =>
 		import("@codemirror/lang-javascript").then((m) => m.javascript()),

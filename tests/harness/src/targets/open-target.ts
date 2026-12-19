@@ -28,7 +28,6 @@ const openTarget = async (
 				log: path.join(context.paths.work, `cli-${randomUUID()}.log`),
 				running,
 			});
-	//* a test that timed out leaves its command running, which would outlive the run
 	const stopCommands = () =>
 		Promise.all([...running].map((command) => command.stop()));
 

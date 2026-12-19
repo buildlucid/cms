@@ -5,11 +5,9 @@ import runTaskCommand from "../services/run-task-command.js";
 import type { TaskServerOptions } from "../services/start-task-server.js";
 
 /**
- * A read-only preflight that reports what `migrate` would do and whether the
- * migration history is healthy. With `--check` it exits non-zero when
- * migrations are pending or executed Lucid migrations are missing from the
- * registered set, so it can gate CI and deploy pipelines. Retired plugin
- * migrations only warn.
+ * Reports what `migrate` would do and whether the migration history is healthy, without changing
+ * anything. With `--check` it exits non-zero when migrations are pending or missing, so it can gate
+ * CI and deploy pipelines.
  */
 const migrateStatusCommand = (
 	options?: { check?: boolean } & TaskServerOptions,

@@ -3,7 +3,6 @@ import formatNote from "./format-note.ts";
 import renderStatus from "./render-status.ts";
 import type { RunState, RunView } from "./types.ts";
 
-/** How often the status block redraws, which keeps its spinners and timers moving. */
 const FRAME_MS = 100;
 
 /**

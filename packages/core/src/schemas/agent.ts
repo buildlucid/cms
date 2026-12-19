@@ -490,7 +490,6 @@ const agentRoutineResponseSchema = z.object({
 	updatedAt: z.string().nullable(),
 });
 
-//* match the timezone support of local message formatting
 const timezoneSchema = z
 	.string()
 	.trim()

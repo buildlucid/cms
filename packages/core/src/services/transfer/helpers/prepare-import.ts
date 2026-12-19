@@ -11,7 +11,6 @@ import isPlainObject from "../../../utils/helpers/is-plain-object.js";
 import type { ServiceFn } from "../../../utils/services/types.js";
 import orderTransferEntries from "./order-entries.js";
 
-//* entries are checked by their resource later, so anything unreadable here is passed on as it is
 const uidSchema = z.object({ uid: z.string() });
 const refsSchema = z.object({ refs: transferRefsSchema });
 

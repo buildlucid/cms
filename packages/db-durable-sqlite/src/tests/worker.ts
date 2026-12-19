@@ -11,7 +11,6 @@ export class FullSqlite extends LucidSqlite {
 		const storage = this.ctx.storage.sql as SqlStorage & {
 			setMaxPageCountForTest(count: number): void;
 		};
-		//* SQLite never lowers the cap below the pages in use
 		storage.setMaxPageCountForTest(1);
 	}
 }
@@ -252,7 +251,6 @@ export default {
 				case "/full": {
 					const database = env.LUCID_DB as DurableObjectNamespace<FullSqlite>;
 					await database.getByName(pathname).fill();
-					//* Outside a transaction: local workerd aborts when a write fills the database inside one
 					const error = await insert(client, "x".repeat(100_000)).catch(
 						(error: unknown) => error,
 					);

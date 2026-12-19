@@ -37,7 +37,6 @@ export class TransactionScope {
 	};
 	private child?: TransactionScope;
 	private state: "open" | "closing" | Outcome = "open";
-	/** Set on the root once the transaction is in an unknown state, such as after a savepoint that couldn't roll back. */
 	// oxlint-disable-next-line no-unused-private-class-members -- read and set through this.root
 	private failed = false;
 
@@ -50,7 +49,6 @@ export class TransactionScope {
 		this.connection = this.parent?.connection ?? db;
 		if (this.parent) {
 			this.parent.assertAvailable();
-			//* Keep query plugins added to a copy of the parent client.
 			if (db !== this.parent.context.db) {
 				const inherited =
 					this.parent.context.db.kysely.getExecutor().plugins.length;
@@ -60,8 +58,6 @@ export class TransactionScope {
 			}
 			this.parent.child = this;
 		} else {
-			//* The root holds back the client's write listener until it commits, or may have
-			//* committed, so the listener never hears about writes a rollback undoes
 			const writes = db.findPlugin(QueryWritePlugin);
 			if (writes) {
 				let wrote = false;
@@ -77,7 +73,6 @@ export class TransactionScope {
 				this.callbacks.unknown.push(notify);
 			}
 		}
-		//* Only the innermost scope can issue queries on the shared connection.
 		const guarded = this.connection.withPlugin(
 			new QueryGuardPlugin(() => this.assertAvailable()),
 		);
@@ -136,6 +131,7 @@ export class TransactionScope {
 			this.parent.callbacks.committed.push(...this.callbacks.committed);
 			this.parent.callbacks.rolledBack.push(...this.callbacks.rolledBack);
 		} else {
+			// oxlint-disable-next-line lucid/comments -- only unconditional work is safe if a commit reply is lost
 			// Only unconditional work is safe if a commit reply was lost.
 			const callbacks = this.callbacks[outcome];
 			if (outcome === "rolledBack") callbacks.reverse();

@@ -15,7 +15,6 @@ const PickerActions: Component<{
 }> = (props) => {
 	// ----------------------------------------
 	// Functions
-	/** Keep keyboard focus at the same position, or on the picker when its last row goes. */
 	const remove = (button: HTMLButtonElement) => {
 		const group = button.closest("[data-picker-field]");
 		const index = group

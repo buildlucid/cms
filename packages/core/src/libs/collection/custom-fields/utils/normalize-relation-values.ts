@@ -20,9 +20,6 @@ export const clampRelationInputValue = (
 	return value.slice(0, 1);
 };
 
-/**
- * Extracts a finite numeric relation identifier from a raw array item.
- */
 const toNumber = (value: unknown): number | null => {
 	if (typeof value === "number" && Number.isFinite(value)) {
 		return value;

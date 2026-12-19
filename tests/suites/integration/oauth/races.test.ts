@@ -20,10 +20,6 @@ const RACERS = 6;
 const racers = <T>(send: () => Promise<T>) =>
 	Promise.all(Array.from({ length: RACERS }, send));
 
-/**
- * Starts client authorization and returns its consent request. Create the client before advancing
- * the clock to avoid invalidating the shared admin session.
- */
 const startSignIn = async (lucid: Lucid) => {
 	const person = await lucid.user({ permissions: [READ_STORIES] });
 	const client = await createOAuthClient(await lucid.admin());

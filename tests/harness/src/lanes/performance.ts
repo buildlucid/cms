@@ -6,10 +6,8 @@ const performanceLane: Lane = {
 	key: "performance",
 	description:
 		"Measurements of the project itself, such as how long a build or a migration takes.",
-	//* it measures the setup's folder, so no CMS or template database is prepared
 	modes: ["project"],
 	exclusive: true,
-	//* benchmarks that time migrations create empty databases of their own
 	database: true,
 	command: ({ filters, passthrough }) => ({
 		command: process.execPath,

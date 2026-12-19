@@ -12,10 +12,6 @@ import type { PluginOptions } from "./types.js";
 /** Keeps Lucid's tags apart from any others the pull zone's origin sends. */
 const toCacheTag = (tag: string) => `lucid-${tag}`;
 
-/**
- * Sends one purge request, for a tag or, without one, the whole pull zone. A tag purge matches the
- * tag as a whole word inside the response's `CDN-Tag` value, which Bunny keeps as one string.
- */
 const purgeRequest = async (options: PluginOptions, tag?: string) => {
 	const response = await fetch(
 		`${API_URL}/pullzone/${encodeURIComponent(String(options.pullZoneId))}/purgeCache`,
@@ -40,7 +36,6 @@ const purgeRequest = async (options: PluginOptions, tag?: string) => {
 	}
 };
 
-/** Purges each tag with its own request, as Bunny takes one tag at a time, or the whole pull zone past the limit. */
 const purgeTags = async (options: PluginOptions, tags: string[]) => {
 	if (tags.length > MAX_TAG_PURGES) {
 		await purgeRequest(options);
@@ -57,13 +52,12 @@ const bunnyCdnAdapter = (options: PluginOptions): CdnAdapterInstance => ({
 	key: ADAPTER_KEY,
 	url: `https://${options.hostname}`,
 	cache: {
-		//* spaces around every tag let a purge match it as a whole word, and the colons keep the
-		//* edge spaces from being trimmed
 		headers: (_context, policy) => ({
 			"CDN-Tag": `: ${policy.tags.map(toCacheTag).join(" ")} :`,
 		}),
 		purge: async (_context, { tags }) => {
-			//* a response still being sent during the purge can refill the cache, so it's purged again
+			// oxlint-disable-next-line lucid/comments -- in-flight responses can refill the cache after a purge
+			// a response still being sent during the purge can refill the cache, so it's purged again
 			const repeat = setTimeout(() => {
 				purgeTags(options, tags).catch((error: unknown) => {
 					logger.error({

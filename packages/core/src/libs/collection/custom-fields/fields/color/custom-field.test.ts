@@ -34,7 +34,6 @@ const ColorCollection = defineCollection({
 });
 
 test("successfully validate field - color", async () => {
-	// Standard
 	const standardValidate = validateField({
 		field: {
 			key: "standard_color",
@@ -54,7 +53,6 @@ test("successfully validate field - color", async () => {
 	});
 	expect(standardValidate).length(0);
 
-	// Required
 	const requiredValidate = validateField({
 		field: {
 			key: "required_color",
@@ -76,7 +74,6 @@ test("successfully validate field - color", async () => {
 });
 
 test("fail to validate field - color", async () => {
-	// Standard
 	const standardValidate = validateField({
 		field: {
 			key: "standard_color",
@@ -102,7 +99,6 @@ test("fail to validate field - color", async () => {
 		},
 	]);
 
-	// Required - empty value
 	const requiredEmptyValidate = validateField({
 		field: {
 			key: "required_color",
@@ -128,7 +124,6 @@ test("fail to validate field - color", async () => {
 		},
 	]);
 
-	// Required - null value
 	const requiredNullValidate = validateField({
 		field: {
 			key: "required_color",
@@ -154,7 +149,6 @@ test("fail to validate field - color", async () => {
 		},
 	]);
 
-	// Required - undefined value
 	const requiredUndefinedValidate = validateField({
 		field: {
 			key: "required_color",

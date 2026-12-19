@@ -21,7 +21,6 @@ import T from "@/translations";
 import { getAgentAccess } from "@/utils/agent-access";
 import AgentPanelActions from "./AgentPanelActions";
 
-//* above the page's fixed bars (36), below drawers (40) and modals (50) opened from the page
 const panelLayer = 39;
 
 /** How the panel peeks in from the right edge while closed. */
@@ -43,7 +42,6 @@ const AgentPanelContent: Component<{
 	// State & Hooks
 	const session = useAgentSession();
 	const chat = session.chat;
-	//* a chat with an agent kept out of the sidebar, eg. one opened on its page, stays there
 	const conversationId = createMemo(() => {
 		const agentKey = chat.data()?.agentKey;
 		return agentKey === undefined ||
@@ -58,7 +56,6 @@ const AgentPanelContent: Component<{
 	});
 	const [details, setDetails] = createSignal<HTMLElement>();
 	const [panel, setPanel] = createSignal<HTMLElement>();
-	//* opening slides it in, unless it was already showing as a peek, as when it's pinned
 	const opening = createMemo<{ revealed: boolean; slides: boolean }>(
 		(previous = { revealed: false, slides: false }) =>
 			props.peek
@@ -75,7 +72,6 @@ const AgentPanelContent: Component<{
 		},
 		{ defer: true },
 	);
-	//* Resolve the peek element on entry; the panel may have started open.
 	createEffect(
 		() => [panel(), props.peek] as const,
 		([element, peek]) => {
@@ -86,7 +82,6 @@ const AgentPanelContent: Component<{
 	// ----------------------------------------
 	// Render
 	return (
-		//* drawers, dialogs and menus opened from the panel stack above it while it floats
 		<LayerContext value={() => panelLayer}>
 			<AgentTranscriptContext
 				value={{
@@ -100,7 +95,6 @@ const AgentPanelContent: Component<{
 					ref={setPanel}
 					aria-label={T()("agent.panel.label")}
 					style={{ "z-index": panelLayer }}
-					//* hidden off the edge while peeking, so it can't be tabbed into
 					inert={props.peek !== undefined && !props.peek.revealed}
 					class={classNames(
 						"fixed flex",
@@ -111,8 +105,7 @@ const AgentPanelContent: Component<{
 										? "translate-x-0"
 										: "translate-x-full rtl:-translate-x-full",
 								)
-							: //* Only the docked panel shares the page gutters.
-								"inset-0 md:start-auto md:w-96 xl:sticky xl:h-dvh xl:w-agent-panel xl:py-4 xl:pe-4",
+							: "inset-0 md:start-auto md:w-96 xl:sticky xl:h-dvh xl:w-agent-panel xl:py-4 xl:pe-4",
 					)}
 					onPointerEnter={() => props.peek?.handlers.onPointerEnter()}
 					onPointerLeave={(event) => props.peek?.handlers.onPointerLeave(event)}
@@ -153,6 +146,7 @@ const AgentPanelContent: Component<{
 								/>
 							}
 						/>
+						{/* oxlint-disable-next-line lucid/comments -- chat box saves its draft under the chat ID on unmount */}
 						{/* keyed, as the chat box saves its draft under the chat's ID while it unmounts */}
 						<Show
 							when={conversationId()}

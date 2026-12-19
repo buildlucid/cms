@@ -39,7 +39,6 @@ import type { UiIntegration, UiRenderer } from "./ui/types.js";
 declare module "@lucidkiln/core" {
 	interface KilnFunctions {
 		/** Reads one document; use `document(...) ?? notFound()` to return a 404 when absent. */
-		// Written out so the collection key keeps the project's generated names; Kiln types each call from its collection.
 		document: RenderAware<
 			<Key extends CollectionDocumentKey>(
 				render: RenderInfo<SiteState>,
@@ -313,12 +312,9 @@ export type SitePluginOptions = {
 	/** Content locales the site renders, defaulting to every CMS locale. */
 	locales?: string[];
 	/**
-	 * Chooses a render's locale, such as by path prefix or cookie. The request's domain decides which locales are possible:
-	 * with a `siteUrl` record, those whose URL is on its host, with hosts the record doesn't name on the default locale's
-	 * domain; otherwise every site locale. A domain with one locale renders it without calling the option, so the option
-	 * only chooses between locales that share a domain, and returning one from another domain is an error. When omitted,
-	 * each domain renders its first locale in the order of `locales`, the default locale first. Static builds need every
-	 * site URL on one domain.
+	 * Chooses a render's locale, such as by path prefix or cookie. Called only when locales share a domain;
+	 * a domain with one locale renders it directly. When omitted, each domain renders its first locale.
+	 * Static builds need every site URL on one domain.
 	 */
 	locale?: (context: SiteLocaleContext) => string;
 	/** Default `Cache-Control` for SSR and ISR pages, overridable per page, and for 404 pages; prefer `s-maxage` over browser caching that cannot be purged. Previews always send `no-store` and are marked only by the `preview` query parameter, so caches must keep the query string in their key. */

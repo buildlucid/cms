@@ -27,7 +27,6 @@ export default class AgentDocumentReferencesRepository extends StaticRepository<
 	}) {
 		const now = new Date().toISOString();
 
-		// Pinned and unpinned links have separate unique indexes.
 		const queries = [false, true].flatMap((pinned) => {
 			const documents = props.documents.filter(
 				(document) => (document.versionId !== undefined) === pinned,

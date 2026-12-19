@@ -107,7 +107,6 @@ export const getPreviewRepeaters = (
 			brick === undefined ? { path } : { brick, path },
 		);
 
-/** Whether a field name's path, with "*" for items, matches a target's content path. */
 const matchesPath = (pattern: string[], path: PreviewTarget["path"]) =>
 	pattern.length === path.length &&
 	pattern.every((segment, index) =>

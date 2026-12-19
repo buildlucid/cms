@@ -33,7 +33,6 @@ const updateSingle: ServiceFn<
 	const existingPermissions = (roleRes.data.permissions ?? []).map(
 		(entry) => entry.permission,
 	);
-	//* editing any part of a role needs its current and new permissions
 	const heldRes = checkPermissionsHeld(context, {
 		auth: data.auth,
 		permissions: [...existingPermissions, ...(data.permissions ?? [])],

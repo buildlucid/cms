@@ -5,7 +5,6 @@ type StoredPendingMediaGeneration = Omit<
 	PendingMediaGeneration,
 	"settings" | "storageKey"
 > & {
-	//* source files can't be stored, so a resumed image only keeps its label
 	settings: MediaGenerationSettings & { source?: never };
 	expiresAt: number;
 };
@@ -22,7 +21,6 @@ export function getPendingMediaGenerationStorageKey(targetId?: string) {
 	return targetId ? `${pendingGenerationStoragePrefix}-${targetId}` : undefined;
 }
 
-/** Checks that restored session data has the minimum shape needed to resume. */
 function isStoredPendingGeneration(
 	value: unknown,
 ): value is StoredPendingMediaGeneration {

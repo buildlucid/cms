@@ -10,11 +10,8 @@ import { readEntries } from "./tiff";
 import type { Blank, MetadataSettings, Patch, ReadBytes } from "./types";
 import { findTaggedPeople } from "./xmp";
 
-/** JPEG metadata sits in segments of up to 64 KiB each, before the image data. */
 const HEAD_BYTES = 256 * 1024;
-/** A secondary image's own metadata follows its start marker. */
 const SECONDARY_HEAD_BYTES = 64 * 1024;
-/** Multi-picture files can list many images, but an HDR gain map is one of the first. */
 const MAX_SECONDARY_IMAGES = 4;
 
 const APP1 = 0xe1;
@@ -22,21 +19,17 @@ const APP2 = 0xe2;
 const APP13 = 0xed;
 const EXIF_HEADER = "Exif\0\0";
 const XMP_HEADER = "http://ns.adobe.com/xap/1.0/\0";
-/** Photoshop image resources, which hold IPTC-IIM. */
 const PHOTOSHOP_HEADER = "Photoshop 3.0\0";
 const MPF_HEADER = "MPF\0";
-/** The MPF tag listing each image's size and offset. */
 const MP_ENTRY_TAG = 0xb002;
 const MP_ENTRY_BYTES = 16;
 
-/** Samsung trailer tags for capture time, network country code and edit time zone. */
 const SAMSUNG_BLOCKS: Partial<Record<number, keyof MetadataSettings>> = {
 	0x0a01: "dateTaken",
 	0x0aa1: "location",
 	0x0e41: "dateTaken",
 };
 
-/** Metadata segments keyed by marker and payload prefix. */
 const BLANKERS: Array<{ marker: number; header: string; blank: Blank }> = [
 	{ marker: APP1, header: EXIF_HEADER, blank: blankExifMetadata },
 	{ marker: APP1, header: XMP_HEADER, blank: blankXmpMetadata },
@@ -49,7 +42,6 @@ type Segment = {
 	data: Uint8Array;
 };
 
-/** Reads JPEG metadata segments, using absolute file offsets. */
 const readSegments = (bytes: Uint8Array, offset: number): Segment[] => {
 	if (bytes[0] !== 0xff || bytes[1] !== 0xd8) return [];
 
@@ -57,14 +49,12 @@ const readSegments = (bytes: Uint8Array, offset: number): Segment[] => {
 	const segments: Segment[] = [];
 	let position = 2;
 	while (position + 4 <= bytes.length && view.getUint8(position) === 0xff) {
-		//* any number of 0xFF fill bytes may come before a marker
 		if (view.getUint8(position + 1) === 0xff) {
 			position++;
 			continue;
 		}
 
 		const marker = view.getUint8(position + 1);
-		//* start of scan, or end of image
 		if (marker === 0xda || marker === 0xd9) break;
 
 		const length = view.getUint16(position + 2);
@@ -82,9 +72,7 @@ const readSegments = (bytes: Uint8Array, offset: number): Segment[] => {
 	return segments;
 };
 
-/** Finds secondary JPEGs from MPF entries. */
 const readSecondaryImageOffsets = (segment: Segment): number[] => {
-	//* offsets count from the TIFF header after "MPF\0"
 	const tiff = segment.data.subarray(MPF_HEADER.length);
 	if (tiff.length < 8) return [];
 
@@ -97,19 +85,16 @@ const readSecondaryImageOffsets = (segment: Segment): number[] => {
 	).find((entry) => view.getUint16(entry, littleEndian) === MP_ENTRY_TAG);
 	if (entry === undefined) return [];
 
-	//* the entries' size, then their offset
 	const images = Math.min(
 		Math.floor(view.getUint32(entry + 4, littleEndian) / MP_ENTRY_BYTES),
 		MAX_SECONDARY_IMAGES + 1,
 	);
 	const entries = view.getUint32(entry + 8, littleEndian);
 	const offsets: number[] = [];
-	//* the first entry is the primary image
 	for (let image = 1; image < images; image++) {
 		const imageEntry = entries + image * MP_ENTRY_BYTES;
 		if (imageEntry + MP_ENTRY_BYTES > tiff.length) break;
 
-		//* attributes and size, then the offset
 		const offset = view.getUint32(imageEntry + 8, littleEndian);
 		if (offset > 0) offsets.push(segment.start + MPF_HEADER.length + offset);
 	}
@@ -117,11 +102,9 @@ const readSecondaryImageOffsets = (segment: Segment): number[] => {
 	return offsets;
 };
 
-/** Builds patches for selected EXIF, XMP and IPTC metadata. */
 const blankSegments = (
 	segments: Segment[],
 	settings: MetadataSettings,
-	/** Names of the people tagged in the photo, from its XMP. */
 	people: ReadonlySet<string>,
 ): Patch[] =>
 	segments.flatMap((segment) => {
@@ -137,7 +120,6 @@ const blankSegments = (
 			: [];
 	});
 
-/** Blanks selected Samsung trailer values with spaces. */
 const blankSamsungBlocks = async (
 	read: ReadBytes,
 	samsung: SamsungBlock[],
@@ -161,7 +143,6 @@ const blankSamsungBlocks = async (
 /** Finds metadata patches in JPEG segments, secondary images, Samsung trailers and Motion Photo videos. */
 const findJpegMetadata = async (
 	read: ReadBytes,
-	/** The file's size, as a Motion Photo's video sits at its end. */
 	size: number,
 	settings: MetadataSettings,
 ): Promise<Patch[]> => {

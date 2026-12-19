@@ -181,7 +181,6 @@ export const DeployRunsList: Component<{
 								icon: TbOutlineLetterT,
 							},
 						]}
-						//* background polls keep the rows still, so only new queries show loading
 						loading={runs.isLoading}
 						stale={runs.isPlaceholderData}
 						padding="sm"

@@ -37,7 +37,6 @@ describe("OAuth discovery", () => {
 			client_id_metadata_document_supported: true,
 		});
 		expect(metadata.scopes_supported).toContain(`documents:${STORY_KEY}:read`);
-		//* an empty token request is refused as a bad request, which only the real endpoint does
 		const token = await visitor.fetch(
 			new URL(metadata.token_endpoint).pathname,
 			{

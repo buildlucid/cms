@@ -23,7 +23,6 @@ describe("seeds that fail", { concurrent: true, timeout: 120_000 }, () => {
 			media: 0,
 			jobs: 0,
 		});
-		//* its image was stored, then moved when it was made public
 		expect(await findStorageDrift(database)).toEqual({
 			missing: [],
 			orphaned: [],

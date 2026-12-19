@@ -24,14 +24,12 @@ import {
 
 const entries = Object.entries(routes) as Array<[RouteKey, RouteEntry]>;
 
-/** Routes of one kind, typed by it. */
 const routesOf = <Kind extends RouteEntry["kind"]>(kind: Kind) =>
 	entries.filter(
 		(pair): pair is [RouteKey, Extract<RouteEntry, { kind: Kind }>] =>
 			pair[1].kind === kind,
 	);
 
-/** Routes that need a permission, grouped by what they need. */
 const byRequirement = [
 	...Map.groupBy(routesOf("permission"), ([, entry]) =>
 		JSON.stringify(entry.requirement),
@@ -41,13 +39,11 @@ const byRequirement = [
 	routes: group,
 }));
 
-/** Routes that sign the caller out. */
 const ENDS_SESSION: RouteKey[] = [
 	"POST /api/v1/account/revoke-refresh-tokens",
 	"POST /api/v1/auth/logout",
 ];
 
-/** Keeps the routes a setup serves, leaving out those of plugins it doesn't have. */
 const servedBy = <Entry extends RouteEntry>(
 	lucid: Lucid,
 	group: Array<[RouteKey, Entry]>,
@@ -58,10 +54,8 @@ const servedBy = <Entry extends RouteEntry>(
 			lucid.capabilities.includes(`plugin:${entry.plugin}`),
 	);
 
-/** Refusals that mean the caller lacks access, not that the request was wrong. */
 const REFUSED = [401, 403];
 
-/** Sends each route's request and lists those whose status breaks the rule, with what they gave. */
 const findBroken = async (
 	session: Session,
 	group: Array<[RouteKey, RouteEntry]>,
@@ -76,11 +70,9 @@ const findBroken = async (
 			);
 		}
 	}
-	//* one line per route, so a failure prints every one in full
 	return broken.join("\n");
 };
 
-/** One user for the whole file, whose role each test changes. */
 let shared:
 	| Promise<{ session: Session; roleId: number; all: string[] }>
 	| undefined;
@@ -146,7 +138,6 @@ describe("route access", () => {
 				entry.kind === "scope",
 		);
 
-		//* a GET that changes state also needs the CSRF token, so a visitor without one gets 403
 		expect(
 			await findBroken(visitor, signedIn, (status) => REFUSED.includes(status)),
 		).toBe("");
@@ -165,7 +156,6 @@ describe("route access", () => {
 			),
 		];
 
-		//* each of these signs the session out, so each gets a session of its own
 		for (const ending of signedIn.filter(([key]) =>
 			ENDS_SESSION.includes(key),
 		)) {
@@ -237,7 +227,6 @@ describe("route access", () => {
 		lucid,
 	}) => {
 		const admin = await lucid.admin();
-		/** Makes an API key with the scopes, and returns its bearer header. */
 		const createKey = async (scopes: string[]) => {
 			const created = await admin.request<{ data: { apiKey: string } }>({
 				method: "POST",
@@ -251,7 +240,6 @@ describe("route access", () => {
 
 		for (const [key, entry] of servedBy(lucid, routesOf("scope"))) {
 			const { method, path: routePath } = resolveRoute(key, entry);
-			//* every key holds a scope, so it is refused for the scope and not for having none
 			const other =
 				entry.scope === "locales:read" ? "media:read" : "locales:read";
 			const cases = [

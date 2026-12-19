@@ -35,10 +35,10 @@ export default class DurableSqliteConnection implements DatabaseConnection {
 		const target = this.#transaction
 			? (this.#savepoints.at(-1) ?? (await this.#transaction))
 			: this.#database;
+		// oxlint-disable-next-line lucid/comments -- RPC results hold their handle until disposed
 		// RPC results hold their handle until disposed. Their values are plain data, which outlive it.
 		using result = await target.query(sql, parameters.map(bindParameter));
 		const { rows, numAffectedRows, insertId }: QueryResult<unknown> = result;
-		// Kysely infers the row shape from the query. The RPC response only knows SQLite values.
 		// oxlint-disable-next-line typescript/consistent-type-assertions -- the row shape comes from the query, not the RPC response
 		return { rows, numAffectedRows, insertId } as QueryResult<R>;
 	}
@@ -68,7 +68,6 @@ export default class DurableSqliteConnection implements DatabaseConnection {
 			);
 		}
 
-		// A client can be destroyed while the object is waiting for another writer.
 		this.#transaction = this.#database.begin();
 		try {
 			await this.#transaction;
@@ -92,7 +91,6 @@ export default class DurableSqliteConnection implements DatabaseConnection {
 		};
 	}
 
-	/** A rollback also discards any nested savepoints. Committing requires the innermost handle. */
 	async #finishSavepoint(child: Transaction, action: "commit" | "rollback") {
 		const index = this.#savepoints.indexOf(child);
 		if (action === "rollback" && index === -1) return;
@@ -114,13 +112,11 @@ export default class DurableSqliteConnection implements DatabaseConnection {
 				child[Symbol.dispose]();
 			}
 		} catch (error) {
-			// An uncertain savepoint result makes the whole transaction unusable.
 			await this.close();
 			throw error;
 		}
 	}
 
-	/** Each nested storage transaction blocks calls to its parent until it finishes. */
 	async #rollbackSavepoints(depth: number) {
 		while (this.#savepoints.length > depth) {
 			const child = this.#savepoints.pop();

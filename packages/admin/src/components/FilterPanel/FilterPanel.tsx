@@ -34,14 +34,12 @@ import {
 import { formatFilterLabel } from "./utils/filter-fields";
 
 type RowRef =
-	//* top-level filter param - only exists in single-group mode
 	| { source: "top"; key: string }
 	| { source: "or"; groupIndex: number; conditionIndex: number }
 	| { source: "draft"; draftId: number };
 
 interface RowModel {
 	ref: RowRef;
-	/** rows sharing a tag are ANDed; tag changes render group labels */
 	groupTag: string;
 	fieldKey?: string;
 	operator?: string;
@@ -50,9 +48,7 @@ interface RowModel {
 
 interface DraftRow {
 	draftId: number;
-	/** group index the committed value joins; "new" starts its own OR group */
 	target: number | "new";
-	/** shared by draft rows that will become the same new OR group */
 	newGroupId?: number;
 	key?: string;
 	operator?: FilterOperator;
@@ -99,7 +95,6 @@ const identity = (ref: RowRef): string => {
 	return `draft:${ref.draftId}`;
 };
 
-/** Draft rows in the same pending OR group share one temporary group id. */
 const draftNewGroupId = (draft: DraftRow): number =>
 	draft.newGroupId ?? draft.draftId;
 
@@ -135,7 +130,6 @@ const FilterPanel: Component<FilterPanelProps> = (props) => {
 	const panelId = createUniqueId();
 	let nextDraftId = 0;
 	const [drafts, setDrafts] = createSignal<DraftRow[]>([]);
-	//* preserves insertion order as rows move between draft and URL state
 	const [rowOrder, setRowOrder] = createSignal<string[]>([]);
 
 	// ----------------------------------
@@ -154,7 +148,6 @@ const FilterPanel: Component<FilterPanelProps> = (props) => {
 	const singleMode = createMemo(
 		() => props.queryState.orFilterGroups().length === 0,
 	);
-	//* committed top-level conditions the section owns
 	const topConditions = createMemo<OrFilterCondition[]>(() => {
 		const result: OrFilterCondition[] = [];
 		for (const [key, state] of props.queryState.filterStates()) {
@@ -178,7 +171,6 @@ const FilterPanel: Component<FilterPanelProps> = (props) => {
 				group.some((condition) => fieldsByKey().has(condition.key)),
 			);
 	});
-	//* committed rows come from query state; drafts hold uncommitted edits
 	const rows = createMemo<RowModel[]>(() => {
 		const result: RowModel[] = [];
 		for (const condition of topConditions()) {
@@ -217,8 +209,6 @@ const FilterPanel: Component<FilterPanelProps> = (props) => {
 			});
 		}
 
-		//* stable sort - identities not in rowOrder (URL hydration) keep their
-		//* natural order at the end and get appended by the reconcile effect
 		const positions = new Map(rowOrder().map((id, index) => [id, index]));
 		return result
 			.map((row, index) => ({
@@ -230,8 +220,6 @@ const FilterPanel: Component<FilterPanelProps> = (props) => {
 			.map((entry) => entry.row);
 	});
 
-	//* key/operator pairs are unique inside a group. Reusing a numeric or date
-	//* field with a different operator enables bounded ranges.
 	const usedPredicatesByGroup = createMemo(() => {
 		const groups = new Map<string, Set<string>>();
 		for (const row of rows()) {
@@ -327,7 +315,6 @@ const FilterPanel: Component<FilterPanelProps> = (props) => {
 			return [...order.slice(0, index + 1), newId, ...order.slice(index + 1)];
 		});
 	};
-	/** Applies an identity rename map over the order list (null removes). */
 	const applyIdentityMap = (map: Map<string, string | null>) => {
 		setRowOrder((order) =>
 			order.flatMap((id) => {
@@ -395,7 +382,6 @@ const FilterPanel: Component<FilterPanelProps> = (props) => {
 		);
 	};
 
-	/** Retargets sibling drafts after their pending OR group first commits. */
 	const retargetNewDraftGroup = (
 		drafts: DraftRow[],
 		sourceDraft: DraftRow,
@@ -410,14 +396,12 @@ const FilterPanel: Component<FilterPanelProps> = (props) => {
 		});
 	};
 
-	/** Commits OR groups and demotes back to top-level params when possible. */
 	const applyGroups = (
 		nextGroups: OrFilterGroups,
 		identityMap: Map<string, string | null>,
 	) => {
 		if (nextGroups.length <= 1) {
 			const survivor = nextGroups[0] ?? [];
-			//* keep OR shape if a hand-written URL duplicates keys
 			const keys = new Set(survivor.map((condition) => condition.key));
 			if (keys.size === survivor.length) {
 				survivor.forEach((condition, index) => {
@@ -441,7 +425,6 @@ const FilterPanel: Component<FilterPanelProps> = (props) => {
 		});
 	};
 
-	/** Removes an OR condition, remapping identities and draft targets. */
 	const removeOrCondition = (groupIndex: number, conditionIndex: number) => {
 		const groups = orGroups();
 		const group = groups[groupIndex];
@@ -476,7 +459,6 @@ const FilterPanel: Component<FilterPanelProps> = (props) => {
 				)?.draftId;
 				return current.map((draft) => {
 					if (typeof draft.target !== "number") return draft;
-					//* drafts extending the removed group become one new group
 					if (draft.target === groupIndex) {
 						return {
 							...draft,
@@ -509,7 +491,6 @@ const FilterPanel: Component<FilterPanelProps> = (props) => {
 		props.queryState.setOrFilterGroups(groups);
 	};
 
-	/** Keeps an OR row visible when its value becomes empty and uncommittable. */
 	const demoteOrRowToDraft = (
 		groupIndex: number,
 		conditionIndex: number,
@@ -521,7 +502,6 @@ const FilterPanel: Component<FilterPanelProps> = (props) => {
 		removeOrCondition(groupIndex, conditionIndex);
 	};
 
-	/** Promotes top-level filters into OR groups when the first new group commits. */
 	const promoteWithNewGroup = (
 		newCondition: OrFilterCondition,
 		committedDraft: DraftRow,
@@ -564,7 +544,6 @@ const FilterPanel: Component<FilterPanelProps> = (props) => {
 				orFilterGroups: [group0, [newCondition]],
 			});
 		} else {
-			//* nothing to promote - a single group commits as top-level params
 			props.queryState.setParams({
 				filters: {
 					...clearedTopFilters(),
@@ -582,7 +561,6 @@ const FilterPanel: Component<FilterPanelProps> = (props) => {
 		if (row.ref.source === "draft") {
 			updateDraft(row.ref.draftId, { key: nextKey, operator, value: "" });
 			if (defaultValue !== undefined) {
-				//* the commit reads the draft's new key
 				flush();
 				commitDraftValue(row.ref.draftId, defaultValue);
 			}
@@ -590,7 +568,6 @@ const FilterPanel: Component<FilterPanelProps> = (props) => {
 		}
 		if (row.ref.source === "top") {
 			const oldKey = row.ref.key;
-			//* keep the new empty row visible with an explicit operator
 			props.queryState.setParams({
 				filters: {
 					[oldKey]: { value: undefined, operator: undefined },
@@ -655,7 +632,6 @@ const FilterPanel: Component<FilterPanelProps> = (props) => {
 				});
 				return;
 			}
-			//* base group condition (or first row entirely) - top-level param
 			props.queryState.setFilter(condition.key, {
 				value: condition.value,
 				operator: condition.operator,
@@ -740,7 +716,6 @@ const FilterPanel: Component<FilterPanelProps> = (props) => {
 		});
 	};
 	const applyPreset = (preset: FilterPreset) => {
-		//* read before the drafts clear, so it matches what the button shows
 		const active = isPresetActive(preset);
 		setDrafts([]);
 		setRowOrder([]);
@@ -752,7 +727,6 @@ const FilterPanel: Component<FilterPanelProps> = (props) => {
 		else props.queryState.resetFilters();
 	};
 
-	/** Group index a row's + action should extend. */
 	const addTargetForRow = (row: RowModel): number | "new" => {
 		if (row.ref.source === "top") return 0;
 		if (row.ref.source === "or") return row.ref.groupIndex;
@@ -764,7 +738,6 @@ const FilterPanel: Component<FilterPanelProps> = (props) => {
 		return 0;
 	};
 
-	/** Extends the row's current group, including pending OR groups. */
 	const handleAddRow = (row: RowModel, index: number) => {
 		const target = addTargetForRow(row);
 		let newGroupId: number | undefined;
@@ -790,12 +763,10 @@ const FilterPanel: Component<FilterPanelProps> = (props) => {
 	createEffect(
 		() => props.open,
 		(open) => {
-			//* opening an empty section seeds the first draft row
 			if (open && untrack(rows).length === 0) addDraft(0);
 			if (!open) setDrafts([]);
 		},
 	);
-	//* A condition added from quick search can take an untouched AND row.
 	createEffect(topConditions, (conditions) => {
 		const draft = untrack(drafts).find(
 			(row) => row.target === 0 && row.key === undefined,
@@ -809,7 +780,6 @@ const FilterPanel: Component<FilterPanelProps> = (props) => {
 		replaceIdentity(`draft:${draft.draftId}`, `top:${incoming.key}`);
 		removeDraft(draft.draftId);
 	});
-	//* canonicalize URL-only shapes the section does not commit itself
 	createEffect(
 		(): OrFilterGroups | undefined => {
 			if (!props.queryState.ready()) return undefined;
@@ -840,8 +810,6 @@ const FilterPanel: Component<FilterPanelProps> = (props) => {
 			if (groups) applyGroups(groups, new Map());
 		},
 	);
-	//* keeps the order list in sync - drops stale identities, appends rows that
-	//* appeared from URL hydration or navigation
 	createEffect(
 		() => {
 			const ids = rows().map((row) => identity(row.ref));
@@ -925,7 +893,6 @@ const FilterPanel: Component<FilterPanelProps> = (props) => {
 								<FilterRow
 									id={rowId(index)}
 									field={availableFieldForRow(row())}
-									//* query state is untyped, so it narrows on the way in
 									operator={row().operator as FilterOperator | undefined}
 									value={row().value}
 									fieldOptions={fieldOptionsForRow(row())}

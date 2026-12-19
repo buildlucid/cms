@@ -44,7 +44,6 @@ export default (options: FilesystemStorageAdapterOptions) => {
 				extension: props.extension,
 			});
 
-			//* the same ETag reads report, so a response sent while storing it stays valid
 			return { etag: createFileETag(await stat(targetPath)) };
 		} catch (e) {
 			if (e instanceof LucidError) throw e;

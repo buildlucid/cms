@@ -51,7 +51,6 @@ const publicAssetsPlugin = (files: ResourceFile[]): Plugin => {
 						new URL(request.url ?? "/", "http://lucid.local").pathname,
 					);
 				} catch {
-					// A malformed path names no public file.
 					return next();
 				}
 

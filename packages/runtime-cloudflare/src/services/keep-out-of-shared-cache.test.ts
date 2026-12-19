@@ -20,7 +20,6 @@ test("keeps GET responses out of Workers Cache unless Lucid marked them for it",
 			},
 		}),
 	);
-	//* marked by Lucid, then replaced by an extension that made it private
 	const replaced = keepOutOfSharedCache(
 		get,
 		new Response("{}", {
@@ -31,7 +30,6 @@ test("keeps GET responses out of Workers Cache unless Lucid marked them for it",
 			},
 		}),
 	);
-	//* cache headers Lucid didn't set, such as ones passed on from an upstream fetch
 	const forwarded = keepOutOfSharedCache(
 		get,
 		new Response("{}", {
@@ -42,7 +40,6 @@ test("keeps GET responses out of Workers Cache unless Lucid marked them for it",
 			},
 		}),
 	);
-	//* responses from `Response.redirect` have immutable headers
 	const redirect = keepOutOfSharedCache(
 		get,
 		Response.redirect("https://cms.example.com/admin", 302),

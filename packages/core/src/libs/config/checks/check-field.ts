@@ -8,8 +8,6 @@ import type CollectionDefinition from "../../collection/definitions/collection/i
 import { translate } from "../../i18n/index.js";
 import checkRichTextField from "./check-rich-text-field.js";
 
-// TODO: Handle this within the custom field class
-
 /** Validates custom-field config that depends on other registered resources. */
 const checkField = (
 	field: FieldConfig<FieldTypes>,

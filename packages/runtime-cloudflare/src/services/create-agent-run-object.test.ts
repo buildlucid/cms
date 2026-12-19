@@ -24,7 +24,6 @@ const answer = {
 	userId: 1,
 };
 
-/** Creates a run object over in-memory storage, where `deleteAll()` also clears the alarm as it does on Cloudflare. */
 const createObject = () => {
 	const storage = {
 		entries: new Map<string, unknown>(),
@@ -92,7 +91,6 @@ test("a start saved while a slice runs keeps its slice and alarm after that slic
 	const { object, storage } = createObject();
 	const next = { ...answer, interactionId: "next" };
 	vi.mocked(executeHostedAgentRun).mockImplementationOnce(async () => {
-		// The running alarm has fired, so an alarm left afterwards is the newer start's.
 		storage.alarm = null;
 		await object.start({ runId: "run", answer: next });
 	});

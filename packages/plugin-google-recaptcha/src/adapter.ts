@@ -61,7 +61,8 @@ const recaptchaCaptchaAdapter = (
 					signal: AbortSignal.timeout(VERIFY_TIMEOUT),
 				},
 			);
-			//* over quota returns 429, so tokens fail closed
+			// oxlint-disable-next-line lucid/comments -- over-quota 429 must fail closed
+			// over quota returns 429, so tokens fail closed
 			if (!response.ok) {
 				throw new LucidError({
 					message: `reCAPTCHA createAssessment responded with ${response.status}.`,
@@ -84,7 +85,6 @@ const recaptchaCaptchaAdapter = (
 				}
 			}
 
-			//* checkbox tokens may carry no action, so only score tokens must have one
 			const action = tokenProperties.action?.toLowerCase();
 			if (
 				(mode === "score" || action) &&

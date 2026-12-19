@@ -60,7 +60,6 @@ export const formatAiCredits = (value?: number | null) => {
 	});
 };
 
-//* typed against every usage feature, so a new feature cannot ship without a label
 const aiUsageFeatureLabels = {
 	"agent.chat": "ai.usage.features.agent.chat",
 	"agent.compact": "ai.usage.features.agent.compact",

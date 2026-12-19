@@ -28,7 +28,8 @@ const withResponseCleanup = async (
 		return cleaning;
 	};
 	const cancel = async (reason: unknown) => {
-		//* Canceling a tee can wait for its other branch, so start cleanup immediately.
+		// oxlint-disable-next-line lucid/comments -- canceling a tee can wait for the other branch
+		// Canceling a tee can wait for its other branch, so start cleanup immediately.
 		reader.cancel(reason).catch(() => {});
 		await runCleanup();
 	};

@@ -10,7 +10,6 @@ import { STORY_KEY } from "#shared/config/collections/story";
 import { createDocument } from "#shared/helpers/documents";
 import { openRequest } from "#shared/helpers/requests";
 
-/** Opens a request to publish this many new stories to staging. */
 const openRequestFor = async (admin: Session, stories: number) => {
 	const ids: number[] = [];
 	for (let index = 0; index < stories; index++) {
@@ -31,7 +30,6 @@ const openRequestFor = async (admin: Session, stories: number) => {
 	);
 };
 
-/** Checks that query counts do not grow per document a request holds, or per request listed. */
 describe("database queries per request", () => {
 	requires(`collection:${STORY_KEY}`);
 

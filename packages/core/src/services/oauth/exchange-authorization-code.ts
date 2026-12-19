@@ -89,7 +89,8 @@ const exchangeAuthorizationCode: ServiceFn<
 	});
 	if (consumeRes.error) return consumeRes;
 	if (!consumeRes.data) {
-		//* Another request used the code first. Revoke the grant in a separate transaction.
+		// oxlint-disable-next-line lucid/comments -- revocation must commit outside the rolled back transaction
+		// Another request used the code first. Revoke the grant in a separate transaction.
 		await tx.rollback();
 		return revokeGrant();
 	}

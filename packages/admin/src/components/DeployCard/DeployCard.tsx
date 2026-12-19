@@ -56,7 +56,6 @@ const DeployCard: Component<{
 			? summary().detail
 			: summary().label,
 	);
-	//* the lines under the headline, such as when it finished and who started it
 	const lines = createMemo(() => {
 		const deploy = props.deploy;
 		if (!deploy.enabled) {
@@ -94,7 +93,6 @@ const DeployCard: Component<{
 			getDeployRunSourceLabel(last),
 		];
 	});
-	//* only the run the panel describes, so a waiting or turned off deploy doesn't link an older one
 	const runUrl = createMemo(() => {
 		switch (summary().state) {
 			case "deploying":
@@ -116,7 +114,6 @@ const DeployCard: Component<{
 			? last.message
 			: null;
 	});
-	//* the menu needs a label even while the action is hidden
 	const cancelRunningLabel = createMemo(() => {
 		const run = props.deploy.runningRun;
 		return run

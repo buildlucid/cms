@@ -19,7 +19,6 @@ export const createListSearch = (
 				),
 		);
 	});
-	//* Never replace a comparison or change the meaning of an OR group.
 	const advanced = createMemo(() => {
 		const target = field();
 		if (!target) return false;
@@ -30,7 +29,6 @@ export const createListSearch = (
 			(filter?.operator !== undefined || !isFilterValueEmpty(filter?.value))
 		);
 	});
-	//* Exclude the condition already shown in the search field.
 	const count = createMemo(() => {
 		const groups = props.queryState.orFilterGroups();
 		if (groups.length) return groups.flat().length;

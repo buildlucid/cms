@@ -20,13 +20,8 @@ import type {
 import { toPortableJsonSchema } from "./portable-json-schema.js";
 import { registerSkills } from "./register-skills.js";
 
-/** Keeps text results small enough for a model's context. Images are bounded by their tools. */
 const MAX_TEXT_RESULT_BYTES = 64 * 1024;
 
-/**
- * Advertises a portable tool schema to MCP clients without letting the SDK parse
- * values. Tools validate their own input and output, so every transport parses once.
- */
 const advertiseSchema = (schema: ToolSchema): StandardSchemaWithJSON => {
 	const { jsonSchema } = schema["~standard"];
 
@@ -42,7 +37,6 @@ const advertiseSchema = (schema: ToolSchema): StandardSchemaWithJSON => {
 	};
 };
 
-/** Builds the MCP result, defaulting to the output as JSON text. */
 const toCallToolResult = (
 	context: ServiceContext,
 	result: McpToolResult<Record<string, JsonValue>>,

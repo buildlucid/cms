@@ -9,7 +9,6 @@ import { type Component, Loading, NoHydration } from "solid-js";
 
 const slot = (name: string, html: string) => ssr(clientSlot(name, html));
 
-//* Hydrated lazy components load in the browser because the site plugin supplies assets without a Solid manifest.
 const noAssets = () => null;
 
 /**
@@ -27,7 +26,6 @@ export default defineUiRenderer<Component<Record<string, unknown>>>({
 				),
 				...(children !== undefined && { children: slot("default", children) }),
 			});
-		// Wait for all boundaries. Match the client's `Loading` wrapper to align hydration keys.
 		const html = await renderToStream(
 			() =>
 				createComponent(Loading, {

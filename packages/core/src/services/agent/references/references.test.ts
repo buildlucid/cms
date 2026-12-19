@@ -1038,7 +1038,6 @@ test("managed links take over other links and only the toolkit can unlink them",
 			})
 		).error,
 	).toBeUndefined();
-	//* attaching again leaves the tool in charge
 	expect(
 		(await link(conversationId, [...references, attached])).error,
 	).toBeUndefined();
@@ -1144,7 +1143,6 @@ test("personal media is only linked and listed for its owner, and system media n
 		mediaId: await createMedia({ is_system: true }),
 	};
 
-	//* the owner needs no media permissions for their own upload
 	expect(
 		await callReferenceTool(
 			ownerChat,
@@ -1159,7 +1157,6 @@ test("personal media is only linked and listed for its owner, and system media n
 	});
 	expect(owned.data?.map((reference) => reference.type)).toEqual(["media"]);
 
-	//* a super admin can see every file in the library, but someone's personal file fails as a missing one does
 	const missing = await callReferenceTool(
 		adminChat,
 		runnerTools.registerReferences.key,
@@ -1186,7 +1183,6 @@ test("personal media is only linked and listed for its owner, and system media n
 		),
 	).toMatchObject({ failed: true });
 
-	//* links made before an ownership change stay hidden from anyone else
 	expect((await link(adminChat, [upload])).error).toBeUndefined();
 	const hidden = await list(context, {
 		conversationId: adminChat,
@@ -1481,7 +1477,6 @@ test("a references widget lists what tools newly linked since a call started, sk
 	expect(
 		(await toolLink([{ type: "media", mediaId: existing }])).error,
 	).toBeUndefined();
-	//* creation times have millisecond precision, so the call starts after the earlier link
 	await new Promise((resolve) => setTimeout(resolve, 2));
 	const since = new Date().toISOString();
 	expect(

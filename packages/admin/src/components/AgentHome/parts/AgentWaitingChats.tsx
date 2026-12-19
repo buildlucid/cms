@@ -16,7 +16,6 @@ const AgentWaitingChats: Component<{
 	// Queries
 	const waiting = useGetConversations({
 		queryParams: {
-			//* a chat waiting on its sub-agents needs nothing from the person yet
 			filters: {
 				status: "waiting",
 				waitingFor: "person",

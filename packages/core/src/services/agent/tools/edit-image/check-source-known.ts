@@ -73,7 +73,6 @@ const checkSourceKnown: ServiceFn<
 		return { error: undefined, data: undefined };
 	}
 
-	//* reattachment overwrites references, so check tool calls for prior analysis
 	const analyzed = await scanMessages(context, {
 		conversationId: execution.run.conversationId,
 		visit: (message) =>

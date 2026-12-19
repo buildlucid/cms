@@ -55,7 +55,6 @@ const optionsSchema = z.strictObject({
 								allow: oneOrMore(robotsPath).default([]),
 								disallow: oneOrMore(robotsPath).default([]),
 							})
-							//* robots.txt has no group without a rule: its user agents would join the next group's
 							.refine(
 								(rule) => rule.allow.length > 0 || rule.disallow.length > 0,
 								"Give each rule an allow or disallow path.",
@@ -114,7 +113,6 @@ const parsePluginOptions = (
 		}
 	}
 
-	//* IndexNow sends the pages the sitemap lists
 	if (sitemap === false && parsed.data.indexNow) {
 		throw new LucidError({
 			scope: PLUGIN_KEY,

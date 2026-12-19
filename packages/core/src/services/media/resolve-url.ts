@@ -34,7 +34,6 @@ const resolveUrl: ServiceFn<
 	});
 	if (mediaRes.error) return mediaRes;
 
-	//* media in the bin isn't shown on websites, so it has no URL to give
 	if (
 		!mediaRes.data ||
 		formatter.formatBoolean(mediaRes.data.is_deleted) ||

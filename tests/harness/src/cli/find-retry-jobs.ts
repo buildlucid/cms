@@ -5,10 +5,6 @@ import { readJson } from "../utils/json.ts";
 import { paths } from "../utils/paths.ts";
 import type { RetryJob } from "./types.ts";
 
-/**
- * The pattern that picks out one test by its describe blocks and name. Vitest joins them with
- * ` > ` and Playwright with spaces, so it matches either.
- */
 const toTestPattern = (test: TestRecord): string =>
 	[...test.groups, test.name].map(escapePattern).join(" (?:> )?");
 

@@ -133,7 +133,6 @@ const PreviousPathsContent: Component<{ onClose: () => void }> = (props) => {
 
 	// ----------------------------------
 	// Effects
-	//* nothing is left to show once the page's last path goes, however it went. `before` is undefined on the first run
 	createEffect(paths, (current, before) => {
 		if (before !== undefined && before.length > 0 && current.length === 0) {
 			untrack(() => props.onClose());

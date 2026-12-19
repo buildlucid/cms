@@ -7,6 +7,7 @@ import type { PublicFetch } from "@lucidcms/core/types";
 
 const nullBodyStatuses = new Set([204, 205, 304]);
 
+// oxlint-disable-next-line lucid/comments -- checked addresses are reused to prevent DNS rebinding
 /**
  * Rejects non-public DNS results and connects using the checked addresses to prevent DNS
  * rebinding.
@@ -34,7 +35,6 @@ const publicLookup: LookupFunction = (hostname, options, callback) => {
 
 /** Sends GET requests through Node's HTTP modules, refusing private addresses. */
 const fetchPublic: PublicFetch = async (url, init = {}) => {
-	//* IP literals bypass DNS lookup and need a separate check.
 	const hostname = url.hostname.replace(/^\[|\]$/g, "");
 	if (isIP(hostname) !== 0 && !isPublicAddress(hostname)) {
 		throw new TypeError(`${hostname} isn't a public address.`);
@@ -62,7 +62,6 @@ const fetchPublic: PublicFetch = async (url, init = {}) => {
 				const hasBody = !nullBodyStatuses.has(status);
 				if (!hasBody) response.resume();
 
-				//* Preserve backpressure while adapting the Node response.
 				const chunks = response[Symbol.asyncIterator]();
 				const body = new ReadableStream<Uint8Array>({
 					pull: async (controller) => {
@@ -78,7 +77,6 @@ const fetchPublic: PublicFetch = async (url, init = {}) => {
 					},
 				});
 
-				//* Destroy the response if its status is invalid for the Fetch API.
 				try {
 					resolve(
 						new Response(hasBody ? body : null, {

@@ -50,9 +50,6 @@ export type TooltipProps =
  * An element with a short hint that shows on hover or keyboard focus. It
  * renders the element itself, a button by default, so it takes the element's
  * own props. Use `as="a"` for links or `as="span"` for static text.
- * An icon-only trigger takes its name from the hint.
- * A disabled button falls back to the browser's `title`,
- * so a hint that explains why it's disabled still shows.
  *
  * @example
  * ```tsx
@@ -80,7 +77,6 @@ const Tooltip: Component<TooltipProps> = (props) => {
 
 	// ----------------------------------------
 	// Effects
-	//* a trigger with no text of its own, such as an icon button, takes the hint as its name
 	createEffect(
 		() => props.content,
 		(content) => {
@@ -111,7 +107,6 @@ const Tooltip: Component<TooltipProps> = (props) => {
 	// Render
 	const Trigger = () => {
 		const { cancelOpening } = useTooltipContext();
-		//* A quick click can finish before the hover delay. Cancel the pending hint when pressing.
 		const setTrigger = <E extends HTMLElement>(
 			element: E,
 			ref: JSX.HTMLAttributes<E>["ref"],
@@ -148,7 +143,6 @@ const Tooltip: Component<TooltipProps> = (props) => {
 			<KobalteTooltip.Trigger
 				as="button"
 				{...rest}
-				//* a forwarded type={undefined} must not turn this into a submit button
 				type={props.type ?? "button"}
 				title={disabled() ? props.content : undefined}
 				ref={(element) => setTrigger(element, props.ref)}
@@ -160,14 +154,12 @@ const Tooltip: Component<TooltipProps> = (props) => {
 		<KobalteTooltip
 			open={open()}
 			onOpenChange={(next) => {
-				//* A dialog restoring focus after a tap shouldn't leave a hint over the next control.
 				if (
 					next &&
 					trigger?.matches(":focus:not(:focus-visible):not(:hover)")
 				) {
 					return;
 				}
-				//* The hint may have disappeared during the hover delay.
 				setOpen(next && !!props.content);
 			}}
 			openDelay={400}

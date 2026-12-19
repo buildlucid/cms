@@ -10,7 +10,6 @@ import type { RunnerToolInputHandler } from "./types.js";
 const registerReferences: RunnerToolInputHandler<
 	typeof runnerTools.registerReferences
 > = async (context, { input, run, call, authority }) => {
-	//* requested documents become their create request first, so the request's access applies
 	const linked = await linkRequestedDocuments(context, {
 		references: input.references,
 	});
@@ -41,7 +40,6 @@ const registerReferences: RunnerToolInputHandler<
 		(reference) => !access.data.canRead(reference),
 	);
 	if (denied) {
-		//* other users' personal and system media reads as missing, so IDs cannot reveal it exists
 		const owner =
 			denied.type === "media"
 				? access.data.ownership.get(denied.mediaId)

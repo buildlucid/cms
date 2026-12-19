@@ -62,7 +62,6 @@ const landLocaleContent: ServiceFn<
 	]);
 	if (latestContentRes.error) return latestContentRes;
 	if (sourceContentRes.error) return sourceContentRes;
-	//* landing on anything else would write more than the request's locales
 	if (!latestContentRes.data || !sourceContentRes.data) {
 		return {
 			error: {

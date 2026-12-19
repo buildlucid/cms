@@ -21,7 +21,6 @@ export const startServer = async (build: LucidBuild) => {
 	try {
 		const { runtime } = build.host.definition;
 
-		// Resolved once so the host and the server options share an instance. Node entries only run node() builds.
 		const adapter = (await (typeof runtime === "function"
 			? runtime()
 			: runtime)) as NodeRuntimeAdapter;
@@ -62,7 +61,6 @@ export const startServer = async (build: LucidBuild) => {
 			hostname,
 		});
 
-		// Content deployments leave jobs to the primary deployment.
 		if (host.config.role !== "content") {
 			jobScheduler = createNodeJobScheduler({
 				createInvocation: () => host.createInvocation({ env }),
@@ -73,9 +71,7 @@ export const startServer = async (build: LucidBuild) => {
 			jobScheduler.start();
 		}
 
-		/** Prints a setup link to the console only while no account exists, keeping one that hasn't expired. */
 		const printSetupLink = async () => {
-			// Content deployments don't serve the admin, so their link would lead nowhere.
 			if (host.config.role === "content") return;
 
 			try {

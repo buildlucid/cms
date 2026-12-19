@@ -77,7 +77,6 @@ export default class AgentRoutinePendingRepository extends StaticRepository<"luc
 				"=",
 				this.dbAdapter.getDefault("boolean", "true"),
 			)
-			//* exclude routines with active runs before limiting the batch
 			.where((eb) =>
 				eb.not(
 					eb.exists(

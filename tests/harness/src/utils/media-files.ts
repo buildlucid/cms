@@ -59,7 +59,6 @@ export const files = {
 		const header = Buffer.alloc(13);
 		header.writeUInt32BE(width, 0);
 		header.writeUInt32BE(height, 4);
-		//* 8-bit RGB, no interlacing
 		header.set([8, 2, 0, 0, 0], 8);
 		const row = Buffer.alloc(1 + width * 3, options.shade ?? 90);
 		row[0] = 0;
@@ -69,7 +68,6 @@ export const files = {
 			bytes: Buffer.concat([
 				Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
 				pngChunk("IHDR", header),
-				//* BT.2020 primaries, the PQ (16) or HLG (18) transfer, RGB, full range
 				options.hdr
 					? pngChunk(
 							"cICP",

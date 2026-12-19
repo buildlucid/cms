@@ -44,7 +44,6 @@ const componentReference = z.union([
 
 const options = z.record(z.string(), jsonValueSchema.optional()).optional();
 
-// Registration is checked against the resolved access config in checkAdminRoutes.
 const permission = z.custom<Permission>(
 	(value) => typeof value === "string" && value.trim().length > 0,
 	"Use a permission key.",
@@ -93,7 +92,6 @@ const brickSlotMatch = z.strictObject({
 	kind: z.enum(["fixed", "builder", "embedded"]).optional(),
 });
 
-//* keyed by type, so a field type missing here fails the type check
 const fieldSlotType = z.enum({
 	text: "text",
 	textarea: "textarea",
@@ -113,7 +111,6 @@ const fieldSlotType = z.enum({
 	email: "email",
 } satisfies { [Type in ValueFieldType]: Type });
 
-//* keyed by section, so a section missing here fails the type check
 const documentSidebarSection = z.enum({
 	workflow: "workflow",
 	publishing: "publishing",
@@ -121,7 +118,6 @@ const documentSidebarSection = z.enum({
 	details: "details",
 } satisfies { [Section in DocumentSidebarSectionKey]: Section });
 
-//* keyed by item, so a toolbar item missing here fails the type check
 const previewToolbarItem = z.enum({
 	width: "width",
 	zoom: "zoom",
@@ -148,7 +144,6 @@ const homeCard = z
 		{ path: ["size"], message: "Pick a default size from the card's sizes." },
 	);
 
-//* keyed by icon, so an icon missing here fails the type check
 const navigationIcon = z.enum({
 	home: "home",
 	agent: "agent",

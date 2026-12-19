@@ -20,7 +20,8 @@ describe("document content", () => {
 		const admin = await lucid.admin();
 		const story = fullStory({
 			title: "Round trip",
-			//* Two nested rows per item put the last children in a separate insert.
+			// oxlint-disable-next-line lucid/comments -- item count chosen to force a split insert
+			// Two nested rows per item put the last children in a separate insert.
 			items: 251,
 			...(await createStoryTargets(admin)),
 		});
@@ -79,7 +80,6 @@ describe("document content", () => {
 					key: "items",
 					type: "repeater",
 					groups: [
-						//* three moves first, two is removed, and one loses its nested items
 						{ ...three, order: 0 },
 						{
 							...one,
@@ -101,7 +101,6 @@ describe("document content", () => {
 				},
 			],
 			bricks: [
-				//* the list moves above a new hero, and the first hero is removed
 				{ ...list, order: 0 },
 				{
 					...hero,

@@ -13,10 +13,6 @@ import detachDocuments from "../../requests/helpers/detach-documents.js";
 
 const input = z.object({ collectionKey: z.string().min(1) });
 
-/**
- * Purges an expired collection and its documents. Rechecks removal under lock in case sync restored
- * it.
- */
 const deleteCollection: JobService<z.infer<typeof input>> = async ({
 	context,
 	input,

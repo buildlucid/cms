@@ -17,7 +17,6 @@ export type NavigationGroup<TCollection = Collection> = {
 	items: NavigationItem<TCollection>[];
 };
 
-/** Keeps explicit orders first and preserves registration order for ties. */
 const compareOrder = (a: { order?: number }, b: { order?: number }) => {
 	if (a.order === b.order) return 0;
 	if (a.order === undefined) return 1;

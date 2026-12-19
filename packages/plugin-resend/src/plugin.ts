@@ -42,7 +42,8 @@ const plugin: LucidPlugin<PluginOptions> = (pluginOptions) => {
 
 								const emailPayload = {
 									from: `${email.from.name} <${email.from.email}>`,
-									//* Resend documents display names only for `from`, so recipients go as bare addresses
+									// oxlint-disable-next-line lucid/comments -- Resend only documents display names for from
+									// Resend documents display names only for `from`, so recipients go as bare addresses
 									to: email.to.map((recipient) => recipient.email),
 									subject: email.subject,
 									html: email.html,

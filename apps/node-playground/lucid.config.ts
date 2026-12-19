@@ -1,11 +1,5 @@
-// import { bunnyCdn } from "@lucidcms/bunny-cdn";
-// import { bunnyStream } from "@lucidcms/bunny-stream";
-// import { cloudflareQueues } from "@lucidcms/cloudflare-queues";
-// import { redis } from "@lucidcms/redis";
-// import { cloudflareKv } from "@lucidcms/cloudflare-kv";
 import { cookies } from "@lucidcms/cookies";
 import { defineConfig, lucidAgent, mcpTools } from "@lucidcms/core";
-// import { cloudflareTurnstile } from "@lucidcms/cloudflare-turnstile";
 import { filesystem } from "@lucidcms/filesystem";
 import { forms } from "@lucidcms/forms";
 import { githubAuth } from "@lucidcms/github-auth";
@@ -14,11 +8,9 @@ import { microsoftAuth } from "@lucidcms/microsoft-auth";
 import { node } from "@lucidcms/node";
 import { nodemailer } from "@lucidcms/nodemailer";
 import { pages } from "@lucidcms/pages";
-// import { resend } from "@lucidcms/resend";
 import { seo } from "@lucidcms/seo";
 import { sharp } from "@lucidcms/sharp";
 import { site } from "@lucidcms/site";
-// import { s3 } from "@lucidcms/s3";
 import { sqlite } from "@lucidcms/sqlite";
 import { sqliteKv } from "@lucidcms/sqlite-kv";
 import { typesense } from "@lucidcms/typesense";
@@ -67,7 +59,6 @@ export const env = z.object({
 	MICROSOFT_CLIENT_ID: z.string(),
 	MICROSOFT_CLIENT_SECRET: z.string(),
 	MICROSOFT_TENANT_ID: z.string(),
-	// REDIS_CONNECTION: z.string(),
 	TYPESENSE_HOST: z.string().min(1),
 	TYPESENSE_API_KEY: z.string().min(1),
 	BUNNY_STREAM_LIBRARY_ID: z.string().optional(),
@@ -85,41 +76,10 @@ export const env = z.object({
 export default defineConfig({
 	env: env,
 	runtime: node,
-	// runtime: node({
-	// 	server: {
-	// 		port: 1092,
-	// 	},
-	// }),
 	db: sqlite,
-	// db: postgres((env) => ({
-	// 		url: env?.DATABASE_URL as string,
-	// 		max: 5,
-	// 	})),
-	// db: libsql((env) => ({
-	// 		url: "libsql://lucid-cloudflare-willyallop.aws-eu-west-1.turso.io",
-	// 		authToken: env?.TURSO_AUTH_TOKEN as string,
-	// 	})),
 	config: (env) => ({
-		// logger: {
-		// 	level: "debug",
-		// },
 		url: "http://localhost:6543",
-		// role: "content",
-		auth: {
-			// password: {
-			// 	enabled: true,
-			// },
-			// magicLink: {
-			// 	enabled: true,
-			// },
-			// twoFactor: {
-			// 	enabled: true,
-			// 	required: "super-admins",
-			// },
-			// passkeys: {
-			// 	enabled: true,
-			// },
-		},
+		auth: {},
 		secrets: {
 			encryption: env.LUCID_ENCRYPTION_SECRET,
 			signing: env.LUCID_SIGNING_SECRET,
@@ -131,15 +91,7 @@ export default defineConfig({
 		},
 		ai: {
 			agents: [lucidAgent, assistantAgent, seoAgent],
-			// mediaGeneration: {
-			// 	image: { models: { default: "openai/gpt-image" } },
-			// 	audio: false,
-			// },
-			// altGeneration: false,
 		},
-		// email: {
-		// 	from: { email: "noreply@buildlucid.dev", name: "Build Lucid" },
-		// },
 		localization: {
 			locales: [
 				{
@@ -207,17 +159,7 @@ export default defineConfig({
 				enabled: true,
 			},
 		},
-		// media: {
-		// 	limits: { uploadBytesByType: { video: 5 * 1024 * 1024 * 1024 } },
-		// 	images: {
-		// 		presets: {
-		// 			card: { width: 800, height: 450, fit: "cover" },
-		// 			contained: { width: 800, height: 450, fit: "contain" },
-		// 		},
-		// 	},
-		// },
 		admin: {
-			// agentHomescreen: false,
 			slots: [
 				{
 					key: "playground-document-picker",
@@ -266,10 +208,6 @@ export default defineConfig({
 			sqliteKv(),
 			seo({ collections: [{ key: "page" }, { key: "settings" }] }),
 			workerQueues(),
-			// cloudflareTurnstile({
-			// 	siteKey: "1x00000000000000000000AA",
-			// 	secretKey: "1x0000000000000000000000000000000AA",
-			// }),
 			typesense({
 				host: env.TYPESENSE_HOST,
 				apiKey: env.TYPESENSE_API_KEY,
@@ -330,22 +268,7 @@ export default defineConfig({
 					},
 				],
 			}),
-			filesystem({
-				// uploadDir: "uploads",
-			}),
-			// bunnyStream({
-			// 	libraryId: env.BUNNY_STREAM_LIBRARY_ID ?? "",
-			// 	apiKey: env.BUNNY_STREAM_API_KEY ?? "",
-			// 	cdnHostname: env.BUNNY_STREAM_CDN_HOSTNAME ?? "",
-			// 	tokenAuthKey: env.BUNNY_STREAM_TOKEN_AUTH_KEY ?? "",
-			// 	readOnlyApiKey: env.BUNNY_STREAM_READ_ONLY_API_KEY,
-			// 	originals: true,
-			// }),
-			// bunnyCdn({
-			// 	hostname: env.BUNNY_CDN_HOSTNAME ?? "",
-			// 	pullZoneId: env.BUNNY_CDN_PULL_ZONE_ID ?? "",
-			// 	apiKey: env.BUNNY_CDN_API_KEY ?? "",
-			// }),
+			filesystem({}),
 			sharp(),
 			githubAuth({
 				clientId: env.GITHUB_CLIENT_ID,
@@ -422,9 +345,6 @@ export default defineConfig({
 			// 	secretAccessKey: env?.LUCID_S3_SECRET_KEY as string,
 			// }),
 		],
-		// build: {
-		// 	outDir: "out",
-		// },
 		brand: {
 			name: "Playground",
 		},

@@ -225,7 +225,6 @@ beforeAll(async () => {
 });
 afterAll(() => fixture.destroy());
 
-/** Starts a chat with a run, as the runner would before calling tools. */
 const startRun = async (principal: "user" | "system" = "user") => {
 	const runUserId = principal === "user" ? userId : null;
 	const conversation = await insertConversation(context, {
@@ -401,7 +400,6 @@ test("creates documents as create requests attributed to the run, then edits the
 	expect(references.data).toEqual([
 		expect.objectContaining({ type: "request", requestId, managed: true }),
 	]);
-	//* the requested document only exists in its request, so it is linked as the request
 	const registered = await register(context, {
 		conversationId: run.conversationId,
 		references: [
@@ -500,7 +498,6 @@ test("proposes updates in one request per chat and leaves latest unchanged", asy
 	const latest = await run.read({ documentId: documentId });
 	expect(latest.fields).toMatchObject({ title: "Hello" });
 
-	//* a proposal only opens inside its request, so it is linked as the request
 	const proposalVersion = await context.db.kysely
 		.selectFrom("lucid_request_documents")
 		.select("source_version_id")
@@ -558,7 +555,6 @@ test("reads one of a document's versions by ID, eg. one picked in its history", 
 	});
 	expect(read.fields).toMatchObject({ title: "Hello" });
 	expect(read.links.edit).toContain(`/revision/${documentId}/${revision.id}`);
-	//* a version ID only reaches its own document
 	await run.fail(getDocument, {
 		collectionKey: pages.key,
 		documentId: await createPage(),
@@ -595,7 +591,6 @@ test("direct updates write one locale and merge bricks and items by ref", async 
 	});
 	expect(updated).toMatchObject({ outcome: "applied", request: null });
 
-	//* what lucid_documents_get returns can be sent straight back, and a ref's key must match
 	const reread = await run.read({
 		documentId: documentId,
 		contentLocale: "fr",
@@ -646,7 +641,6 @@ test("direct updates write one locale and merge bricks and items by ref", async 
 		updated_by_run_id: run.runId,
 	});
 
-	// Content API reads leave out agent runs, so read before they're filled in.
 	const attributed = await getContentDocument(context, {
 		collectionKey: pages.key,
 		versionType: "latest",
@@ -806,7 +800,6 @@ test("describes tab fields by their stored paths with their instructions, explai
 	);
 	expect(fields.map((field) => field.path)).toEqual([["title"], ["title"]]);
 	expect(fields[1]?.description).toBe("The banner's heading");
-	//* keys may repeat across owners, so guidance must use the owning builder
 	expect(fields.map((field) => field.instructions)).toEqual([
 		undefined,
 		"Five words or fewer.",
@@ -1144,7 +1137,6 @@ test("refuses direct writes to a document someone holds in the editor, until the
 		holding: false,
 		holder: { self: true, user: { id: userId } },
 	});
-	//* holding needs the same access as saving, so people who can only read can't take over
 	const reader = {
 		...user,
 		superAdmin: false,
@@ -1156,7 +1148,6 @@ test("refuses direct writes to a document someone holds in the editor, until the
 	expect((await open("second", true)).data).toMatchObject({ holding: true });
 	expect((await open("first")).data).toMatchObject({ holding: false });
 
-	//* saves from the tab that was taken over are refused, before its next heartbeat shows it
 	const saveFrom = (tabId: string) =>
 		checkSaveHold(context, {
 			collectionKey: pages.key,
@@ -1182,12 +1173,10 @@ test("refuses direct writes to a document someone holds in the editor, until the
 	expect(
 		await run.fail(directDelete, { collectionKey: pages.key, documentId }),
 	).toContain("lucid_builder_update");
-	//* a request leaves latest alone, so it doesn't replace anything
 	expect(await run.write(update, change)).toMatchObject({
 		outcome: "requested",
 	});
 
-	//* a tab whose heartbeats lapsed can't save over a new holder, but takes a free hold back
 	await context.db.kysely
 		.updateTable("lucid_document_holds")
 		.set({ seen_at: new Date(0).toISOString() })
@@ -1213,7 +1202,6 @@ test("refuses direct writes to a document someone holds in the editor, until the
 		outcome: "applied",
 	});
 
-	//* saving replaced latest with a new version, which tabs still hold and take over
 	const saved = await readDocumentContent(context, {
 		collectionKey: pages.key,
 		id: documentId,
@@ -1282,7 +1270,6 @@ test("builder tools read unsaved content from the builder and hand changes back 
 		authority,
 		screen,
 	});
-	/** Prepares or resumes builder tools using the runner's interaction flow. */
 	const callBuilderTool = async (
 		key: string,
 		input: Record<string, unknown>,
@@ -1358,7 +1345,6 @@ test("builder tools read unsaved content from the builder and hand changes back 
 		validationErrors: [],
 	});
 
-	//* media outside the library applies, but is reported for the agent to fix
 	const change = {
 		fields: { title: "From the agent" },
 		bricks: [
@@ -1376,7 +1362,6 @@ test("builder tools read unsaved content from the builder and hand changes back 
 			response: readAnswer,
 		}),
 	);
-	//* only what changed goes back, keeping the French title the builder held
 	expect(apply).toMatchObject({
 		action: "update",
 		revision: 3,
@@ -1449,7 +1434,6 @@ test("builder tools read unsaved content from the builder and hand changes back 
 	});
 	expect(JSON.stringify(applied.data.output)).toContain("bricks.seo.image");
 
-	//* nothing was saved for the person
 	const after = await readDocumentContent(context, {
 		collectionKey: pages.key,
 		id: documentId,
@@ -1707,9 +1691,7 @@ test("embedded bricks follow the field holding them, for writes and refs", async
 		value: "Changed",
 	});
 
-	//* referencing a hidden brick from an open field would expose it
 	expect((await patch([setOpen("hidden-note")])).error?.status).toBe(400);
-	//* a locked brick referenced from an open field as well stays locked
 	expect((await patch([setOpen("locked-note")])).error).toBeUndefined();
 	expect((await patch([caption("locked-note")])).error?.status).toBe(403);
 	expect((await patch([caption("hidden-note")])).error?.status).toBe(400);
@@ -1724,7 +1706,6 @@ test("embedded bricks follow the field holding them, for writes and refs", async
 		).error?.status,
 	).toBe(403);
 
-	//* full-payload saves keep the stored content of both
 	const stored = await readDocumentContent(context, {
 		collectionKey: secrets.key,
 		id,
@@ -1816,7 +1797,6 @@ test("admin saves can't expose a hidden embedded brick by removing its holder an
 		id,
 	});
 	assert(stored.data, JSON.stringify(stored.error));
-	//* what the editor received, without the hidden row note and its brick
 	const readable = filterReadableContent(
 		getContentAccess(secrets, authUser),
 		stored.data.stored,
@@ -1875,7 +1855,6 @@ test("saves keep links in embedded bricks hidden by the field holding them", asy
 	assert(created.data, JSON.stringify(created.error));
 	const id = created.data.id;
 
-	//* can edit secret pages but can't read the page the hidden note links to
 	const authUser: LucidUser = {
 		...user,
 		superAdmin: false,

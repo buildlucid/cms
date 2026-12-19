@@ -212,7 +212,6 @@ export const executeManagedQuery = async <T>(
 			error instanceof QueryParameterLimitError
 				? "parameter-limit"
 				: adapter.classifyError?.(error);
-		//* A full database needs someone to free space, so it has its own event and message.
 		const storageFull = databaseCode === "storage-full";
 		logger.error({
 			error,

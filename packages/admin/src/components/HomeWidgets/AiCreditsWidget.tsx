@@ -14,7 +14,6 @@ import UsageCard from "./UsageCard";
 const AiCreditsWidget: Component<{ size: HomeWidgetSize }> = () => {
 	// ----------------------------------------
 	// Queries
-	//* Home is opened often, so a failed load shows here rather than as a toast
 	const credits = useGetCredits({ displayErrorToast: false });
 
 	// ----------------------------------------

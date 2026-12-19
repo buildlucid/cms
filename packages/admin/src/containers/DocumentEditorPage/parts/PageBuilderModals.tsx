@@ -124,7 +124,6 @@ export const PageBuilderModals: Component<{
 		props.hooks.uiState.setPublishTarget(null);
 		props.hooks.uiState.setPublishAction(null);
 	};
-	//* the version type rather than its ID, as each save of latest makes a new version
 	const editorIdentity = () => {
 		const document = props.hooks.state.document();
 		return `${props.hooks.state.collectionKey()}:${document?.id}:${document?.version}`;
@@ -298,7 +297,6 @@ export const PageBuilderModals: Component<{
 									fields: brickHelpers.getCollectionPseudoBrickFields(),
 								}),
 								identity: editorIdentity,
-								//* only into the collection, document and version the translation was made from
 								onFill: (changes, submitted) => {
 									if (submitted.identity !== editorIdentity()) return;
 									brickStore.get.applyTranslations(changes, submitted.content);
@@ -421,9 +419,7 @@ export const PageBuilderModals: Component<{
 									try {
 										await props.hooks.mutations.publishDocumentAction(target);
 										resetRequestState();
-									} catch {
-										//* the modal shows the publish error
-									}
+									} catch {}
 								},
 							}}
 						/>

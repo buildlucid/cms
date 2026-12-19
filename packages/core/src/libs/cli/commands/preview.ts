@@ -30,10 +30,8 @@ const previewCommand = async () => {
 	try {
 		const configPath = getConfigPath(process.cwd());
 
-		// A framework serves the project instead, so it fails before running migrations.
 		await assertNoHost(path.dirname(configPath));
 
-		// Use Vite's build default even though the task server starts first.
 		process.env.NODE_ENV ??= "production";
 		cliSpinner.start("Loading project");
 		const previewProject = await loadProject(configPath, "production");
@@ -43,14 +41,12 @@ const previewCommand = async () => {
 		let setupLink: string | undefined;
 		try {
 			migration = await runMigrateTask(tasks.run, { quiet: true });
-			// The task server closes before the build, so the link is created now and printed once the server starts.
 			if (migration.status === "complete") {
 				setupLink = await getSetupLink(tasks.run);
 			}
 		} finally {
 			await tasks.close();
 		}
-		// Exits as `lucidcms migrate` does: a failure or nobody to ask is an error, declining isn't.
 		if (migration.status !== "complete") {
 			cliSpinner.stop();
 			process.exit(
@@ -72,7 +68,8 @@ const previewCommand = async () => {
 					env: loaded.env,
 					runtimeContext: loaded.runtimeContext,
 					projectRoot: loaded.projectRoot,
-					//* the telemetry service still names this command `serve`
+					// oxlint-disable-next-line lucid/comments -- looks like a bug but telemetry still expects serve
+					// the telemetry service still names this command `serve`
 					command: "serve",
 					startedAt: commandStartedAt,
 				});
@@ -81,7 +78,6 @@ const previewCommand = async () => {
 
 		stage = "server_listen";
 		cliSpinner.start("Starting the server");
-		// The build just prepared the project.
 		server = await preview(
 			createViteConfig({
 				previewProject,

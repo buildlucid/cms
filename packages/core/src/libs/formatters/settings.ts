@@ -68,7 +68,6 @@ const formatSingle = (props: {
 		response.email = {
 			simulated: props.settings.emailSimulated,
 			templates: props.settings.emailTemplates,
-			//* unset env vars leave undefined fields, which JSON consumers such as tools reject
 			from: props.config.email?.from
 				? {
 						...(props.config.email.from.email !== undefined && {

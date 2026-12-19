@@ -77,7 +77,6 @@ export type AdminSlot = AdminSlotBase &
 					| { slot: FieldSlot; match?: FieldSlotMatch }
 					| MaintenanceSlotPlacement
 				))
-		//* captcha widgets render on public forms, where there is no user to check
 		| CaptchaSlotPlacement
 	);
 

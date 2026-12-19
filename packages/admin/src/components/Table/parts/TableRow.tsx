@@ -16,12 +16,10 @@ import { TableContext } from "@/components/Table/TableContext";
 import { adminLinkPath } from "@/utils/navigation";
 import { checkPermission } from "@/utils/permission-requirement";
 
-//* long enough that sweeping the pointer down a table doesn't preload every row
 const PRELOAD_DELAY_MS = 100;
 
 const isRowClick = (event: MouseEvent) => {
 	const { target, currentTarget } = event;
-	//* A portaled menu belongs to the row in Solid's event tree, but acts independently.
 	if (
 		event.defaultPrevented ||
 		!(target instanceof Element) ||
@@ -33,7 +31,6 @@ const isRowClick = (event: MouseEvent) => {
 	) {
 		return false;
 	}
-	//* Selecting text to copy it should not open the record.
 	const selection = window.getSelection();
 	return (
 		!selection ||

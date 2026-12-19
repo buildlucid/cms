@@ -7,14 +7,12 @@ import type { PreviewUpdateHandler } from "@lucidcms/types";
 export const createPreviewUpdates = (
 	targetWindow: Window,
 	handlers: () => PreviewUpdateHandler[],
-	/** Runs once the handlers have shown a revision. */
 	onRendered: () => void,
 ) => {
 	let running: AbortController | null = null;
 	let queued: number | null = null;
 
 	const run = async (revision: number) => {
-		//* the last handler may have gone while an earlier revision ran
 		const current = handlers();
 		if (current.length === 0) {
 			targetWindow.location.reload();

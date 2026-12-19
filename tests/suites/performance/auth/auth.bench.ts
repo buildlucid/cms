@@ -8,12 +8,9 @@ import {
 	type ServedCms,
 } from "#harness/performance";
 
-/** Logins take a password hash each, so fewer are timed than other requests. */
 const LOGINS = 10;
-/** Refreshes share the sign-in routes' limit of ten a minute per address, which KV setups enforce. */
 const REFRESHES = 8;
 const REQUESTS = 40;
-/** Logins for accounts that don't exist, sent at once while signed-in requests are timed. */
 const FLOOD = 16;
 
 const login = (session: ReturnType<ServedCms["session"]>) =>
@@ -23,10 +20,6 @@ const login = (session: ReturnType<ServedCms["session"]>) =>
 		body: { usernameOrEmail: ADMIN.username, password: ADMIN.password },
 	});
 
-/**
- * Measures sign-in, refresh and authenticated requests on the built server, including requests
- * during a flood of unknown-account logins to detect hashing contention.
- */
 benchmark<ServedCms>({
 	id: "auth",
 	warmups: 0,
@@ -40,7 +33,6 @@ benchmark<ServedCms>({
 			log: path.join(context.work, "auth-migrate.log"),
 		});
 		const server = await context.serve(database);
-		//* the first requests load code the timed ones would otherwise wait for
 		for (let warmup = 0; warmup < 3; warmup++) {
 			await login(server.session());
 			await server.admin.request({ path: "/api/v1/account" });

@@ -70,7 +70,6 @@ const dismissApproval: ServiceFn<
 	});
 	if (eventsRes.error) return eventsRes;
 
-	//* approvers hear their approval no longer counts, and reviewers get the request back on their list
 	for (const request of requestsRes.data ?? []) {
 		const notification = { requestId: request.id, title: request.title };
 		const dismissedRes = await sendNotification(context, {

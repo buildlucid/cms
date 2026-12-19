@@ -10,9 +10,6 @@ import {
 } from "./formatters.js";
 import type { ResolvedConsoleTransportOptions } from "./types.js";
 
-/**
- * Identifies successful admin bundles that add noise to normal development logs.
- */
 const isSuccessfulAdminAsset = (entry: LogEntry) => {
 	if (entry.event !== "http.request.completed") return false;
 

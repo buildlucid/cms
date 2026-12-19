@@ -76,13 +76,13 @@ export const NavigationMenu: Component<NavigationMenuProps> = (props) => {
 	};
 	const leave = (event: PointerEvent) => {
 		if (event.pointerType !== "mouse" || !hovering()) return;
-		//* A steep path can cross empty space below the last button on the rail.
 		closeSoon();
 		document.addEventListener("pointermove", crossGap);
 	};
 
-	//* Kobalte remembers the last keyboard opening strategy on subsequent hovers.
-	//* Choose the link only for an explicit keyboard open, including an already visible menu.
+	// oxlint-disable-next-line lucid/comments -- Kobalte remembers the last keyboard opening strategy
+	// Kobalte remembers the last keyboard opening strategy on subsequent hovers.
+	// Choose the link only for an explicit keyboard open, including an already visible menu.
 	const focusLink = () => {
 		if (!focusEdge || !panel) return;
 		const links = panel.querySelectorAll<HTMLElement>('[role="menuitem"]');
@@ -136,7 +136,6 @@ export const NavigationMenu: Component<NavigationMenuProps> = (props) => {
 				onPointerMove={enter}
 				onPointerLeave={leave}
 				onPointerDown={(event) => {
-					//* Clicking a preview keeps it open until dismissed.
 					pin = event.button === 0 && hovering();
 				}}
 				class={props.mobile ? "navigation-shortcut" : "navigation-item"}

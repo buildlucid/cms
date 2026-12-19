@@ -32,11 +32,9 @@ const statusLabels = {
 type Row = {
 	id: string;
 	label: string;
-	/** Nests brick fields under their brick while leaving document fields at the top level. */
 	nested: boolean;
 	status?: keyof typeof statusLabels;
 	locales: string[];
-	/** Where the row links to, unless it's gone or the builder can't show it. */
 	target?: BuilderFocus;
 };
 
@@ -53,12 +51,10 @@ const brickConfig = (
 	return configs?.find((config) => config.key === brick.key);
 };
 
-/** A field's label after the labels of the repeaters it sits in, eg. "Links › Label". */
 const fieldLabel = (configs: CollectionFieldConfig[], path: string[]) => {
 	const labels: string[] = [];
 	let scope = configs;
 	for (const [index, key] of path.entries()) {
-		//* repeater item refs sit between the field keys
 		if (index % 2 === 1) continue;
 		const config = flattenStructuralScopeConfigs(scope).find(
 			(field) => field.key === key,
@@ -145,12 +141,10 @@ const AgentBuilderChanges: Component<{
 	const visibleRows = createMemo(() =>
 		expanded() ? rows() : rows().slice(0, shownRows),
 	);
-	/** Reads the undo stack directly so each step sees the latest state. */
 	const isRunStep = () => {
 		const next = brickStore.edits.peekUndo();
 		return next?.source.type === "agent" && next.source.runId === props.runId;
 	};
-	/** Whether the next undo step is this run's, in the builder this tab shows for the document. */
 	const undoable = createMemo(() => {
 		const screen = session.screen.current();
 		if (!screen || !showsDocument(screen, props.data.document)) return false;
@@ -163,7 +157,6 @@ const AgentBuilderChanges: Component<{
 	const show = (row: Row) => {
 		if (row.target) session.screen.focus(props.data.document, row.target);
 	};
-	/** Undoes this run's latest consecutive steps, then reveals its first changed field or brick. */
 	const undo = () => {
 		if (!undoable()) return;
 		while (isRunStep()) {

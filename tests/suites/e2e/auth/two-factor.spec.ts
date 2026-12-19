@@ -17,7 +17,6 @@ test.describe("two-factor authentication", () => {
 		await page.goto("/admin/login");
 		await submitLogin(page, user.credentials);
 		await expect(page).toHaveURL(/\/admin\/two-factor/);
-		//* a full authenticator code sends itself
 		await page
 			.getByRole("textbox", { name: "Authenticator code" })
 			.fill(await app.code());
@@ -34,7 +33,6 @@ test.describe("two-factor authentication", () => {
 			.getByRole("textbox", { name: "Recovery code" })
 			.fill(recoveryCodes[0] ?? "");
 		await page.getByRole("button", { name: "Verify" }).click();
-		//* "Not now" earlier keeps the passkey prompt away from this browser for a while
 		await expect(page).toHaveURL(/\/admin$/);
 	});
 
@@ -69,7 +67,6 @@ test.describe("two-factor authentication", () => {
 		await expect(
 			page.getByRole("heading", { name: "Set up two-factor authentication" }),
 		).toBeVisible();
-		//* the key someone types in when they can't scan the QR code, shown in groups of four
 		const key = page.getByRole("button", { name: "Copy key" });
 		const app = createAuthenticatorApp(
 			((await key.textContent()) ?? "").replaceAll(/\s/g, ""),

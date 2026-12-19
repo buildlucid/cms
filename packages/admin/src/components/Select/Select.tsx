@@ -108,7 +108,6 @@ function Select<Option extends SelectOption = SelectOption>(
 ) {
 	// ----------------------------------------
 	// State & Hooks
-	//* the rest is aria-*, which goes on the trigger
 	const ariaProps = omit(
 		props,
 		"id",
@@ -148,7 +147,6 @@ function Select<Option extends SelectOption = SelectOption>(
 		if (props.value === undefined || props.value === "") return undefined;
 		return props.options.find((option) => option.value === props.value);
 	});
-	//* A menu button needs its visible text in the name for voice control.
 	const accessibleName = createMemo(() => {
 		const label = props["aria-label"] ?? props.label;
 		const value = selectedOption()?.label ?? placeholderText();

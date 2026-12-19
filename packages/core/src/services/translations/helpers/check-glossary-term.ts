@@ -28,7 +28,6 @@ const checkGlossaryTerm: ServiceFn<
 	});
 	if (termsRes.error) return termsRes;
 
-	//* terms match whatever their case, as translating finds them
 	const term = data.term.toLowerCase();
 	const duplicate = termsRes.data.some(
 		(entry) =>

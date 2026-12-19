@@ -80,7 +80,6 @@ const userWith = (permissions: Permission[]): LucidUser => ({
 const audioUser = () => userWith([Permissions.AiGenerateAudio]);
 const imageUser = () => userWith([Permissions.AiGenerateImages]);
 
-/** Records a pending audio generation and has Lucid report it finished. */
 const finishedAudio = async () => {
 	const requestId = randomUUID();
 	await storePendingGeneration(context, {
@@ -278,7 +277,6 @@ test("streaming forwards a byte range and reports the partial content", async ()
 	});
 });
 
-/** Configures image models against a catalog with default `b` and `c` replacing `retired`. */
 const withImageModels = (models: {
 	default?: string;
 	available?: string[];

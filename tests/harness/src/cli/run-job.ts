@@ -14,7 +14,6 @@ import { startCommand } from "../utils/run-command.ts";
 import describeTarget from "./describe-target.ts";
 import type { Job, RunOptions } from "./types.ts";
 
-/** What a job waits on before its runner can start, for each mode. */
 const PREPARING: Record<Mode, string> = {
 	host: "preparing the database",
 	served: "building and starting the server",
@@ -52,99 +51,88 @@ const runJob = async (options: {
 	const { target, capabilities } = await describeTarget(job.mode, environment);
 	observer.phase("waiting for its turn");
 
-	return options.slots(
-		async () => {
-			if (signal.aborted) {
-				throw new Error("The run was stopped before this lane started.");
-			}
+	return options.slots(async () => {
+		if (signal.aborted) {
+			throw new Error("The run was stopped before this lane started.");
+		}
 
-			const context: HarnessContext = {
-				runId: options.runId,
-				setup: job.setup,
-				lane: job.lane.key,
-				mode: job.mode,
-				capabilities: applyChanges(capabilities, { add: [`mode:${job.mode}`] }),
-				target,
-				seed: options.run.seed,
-				simulationRuns: options.run.simulationRuns,
-				performanceRuns: options.run.performanceRuns,
-				workers: options.run.workers,
-				cmsEnv: environment.cmsEnv,
-				paths: {
-					work: environment.work,
-					report: path.join(directory, `${name}.result.json`),
-					events,
-					outbox: environment.outbox,
-					ledger: environment.ledger,
-				},
-			};
-			await writeJson(contextPath, context);
+		const context: HarnessContext = {
+			runId: options.runId,
+			setup: job.setup,
+			lane: job.lane.key,
+			mode: job.mode,
+			capabilities: applyChanges(capabilities, { add: [`mode:${job.mode}`] }),
+			target,
+			seed: options.run.seed,
+			simulationRuns: options.run.simulationRuns,
+			performanceRuns: options.run.performanceRuns,
+			workers: options.run.workers,
+			cmsEnv: environment.cmsEnv,
+			paths: {
+				work: environment.work,
+				report: path.join(directory, `${name}.result.json`),
+				events,
+				outbox: environment.outbox,
+				ledger: environment.ledger,
+			},
+		};
+		await writeJson(contextPath, context);
 
-			//* started after the target is ready, so a server's build does not count as test time
-			const startedAt = Date.now();
-			observer.start(events);
-			const running = await startCommand({
-				...job.lane.command({
-					filters: job.filters,
-					passthrough: options.run.passthrough,
-				}),
-				cwd: paths.root,
-				env: { [CONTEXT_ENV]: contextPath },
-				output: options.live ? "inherit" : log,
-			});
-			let timedOut = false;
-			const timer = setTimeout(() => {
-				timedOut = true;
-				void running.stop();
-			}, options.run.jobTimeoutMs);
-			const exitCode = await running.exit.finally(() => clearTimeout(timer));
+		const startedAt = Date.now();
+		observer.start(events);
+		const running = await startCommand({
+			...job.lane.command({
+				filters: job.filters,
+				passthrough: options.run.passthrough,
+			}),
+			cwd: paths.root,
+			env: { [CONTEXT_ENV]: contextPath },
+			output: options.live ? "inherit" : log,
+		});
+		let timedOut = false;
+		const timer = setTimeout(() => {
+			timedOut = true;
+			void running.stop();
+		}, options.run.jobTimeoutMs);
+		const exitCode = await running.exit.finally(() => clearTimeout(timer));
 
-			const result = await readJson<LaneResult>(context.paths.report).catch(
-				(): LaneResult => ({
-					tests: [],
-					measurements: [],
-					errors: [
-						`The lane wrote no results and exited with code ${exitCode}.`,
-					],
-				}),
-			);
-			//* a runner can fail without any test failing, such as on a bad config
-			const failedSilently =
-				exitCode !== 0 &&
-				result.errors.length === 0 &&
-				result.tests.every((test) => test.status !== "failed");
-			const stoppedBecause = timedOut
-				? `The lane was stopped after ${formatDuration(options.run.jobTimeoutMs)}, its time limit. Raise it with --job-timeout.`
-				: signal.aborted
-					? "The lane was stopped because the run was canceled."
-					: undefined;
+		const result = await readJson<LaneResult>(context.paths.report).catch(
+			(): LaneResult => ({
+				tests: [],
+				measurements: [],
+				errors: [`The lane wrote no results and exited with code ${exitCode}.`],
+			}),
+		);
+		const failedSilently =
+			exitCode !== 0 &&
+			result.errors.length === 0 &&
+			result.tests.every((test) => test.status !== "failed");
+		const stoppedBecause = timedOut
+			? `The lane was stopped after ${formatDuration(options.run.jobTimeoutMs)}, its time limit. Raise it with --job-timeout.`
+			: signal.aborted
+				? "The lane was stopped because the run was canceled."
+				: undefined;
 
-			return {
-				...result,
-				//* a stopped runner's own errors only say that it was stopped
-				errors: stoppedBecause
-					? [stoppedBecause]
-					: failedSilently
-						? [`The lane exited with code ${exitCode}.`]
-						: result.errors,
-				setup: job.setup.name,
-				lane: job.lane.key,
-				mode: job.mode,
-				durationMs: Date.now() - startedAt,
-				log: options.live
-					? undefined
-					: path.relative(options.runDirectory, log),
-				filtered:
-					job.filters.files.length > 0 ||
-					job.filters.tests.length > 0 ||
-					options.run.passthrough.length > 0
-						? true
-						: undefined,
-			};
-		},
-		//* the longest lanes start first, so the run is not left waiting on one at the end
-		observer.previousMs ?? Number.MAX_SAFE_INTEGER,
-	);
+		return {
+			...result,
+			errors: stoppedBecause
+				? [stoppedBecause]
+				: failedSilently
+					? [`The lane exited with code ${exitCode}.`]
+					: result.errors,
+			setup: job.setup.name,
+			lane: job.lane.key,
+			mode: job.mode,
+			durationMs: Date.now() - startedAt,
+			log: options.live ? undefined : path.relative(options.runDirectory, log),
+			filtered:
+				job.filters.files.length > 0 ||
+				job.filters.tests.length > 0 ||
+				options.run.passthrough.length > 0
+					? true
+					: undefined,
+		};
+	}, observer.previousMs ?? Number.MAX_SAFE_INTEGER);
 };
 
 export default runJob;

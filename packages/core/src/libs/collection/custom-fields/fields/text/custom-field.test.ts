@@ -40,7 +40,6 @@ const TextCollection = defineCollection({
 });
 
 test("successfully validate field - text", async () => {
-	// Standard
 	const standardValidate = validateField({
 		field: {
 			key: "standard_text",
@@ -60,7 +59,6 @@ test("successfully validate field - text", async () => {
 	});
 	expect(standardValidate).length(0);
 
-	// Required
 	const requiredValidate = validateField({
 		field: {
 			key: "required_text",
@@ -80,7 +78,6 @@ test("successfully validate field - text", async () => {
 	});
 	expect(requiredValidate).length(0);
 
-	// Min length
 	const minLengthValidate = validateField({
 		field: {
 			key: "min_length_text",
@@ -102,7 +99,6 @@ test("successfully validate field - text", async () => {
 });
 
 test("fail to validate field - text", async () => {
-	// Standard
 	const standardValidate = validateField({
 		field: {
 			key: "standard_text",
@@ -128,7 +124,6 @@ test("fail to validate field - text", async () => {
 		},
 	]);
 
-	// Required
 	const requiredValidate = {
 		undefined: validateField({
 			field: {
@@ -206,7 +201,6 @@ test("fail to validate field - text", async () => {
 		],
 	});
 
-	// Min length
 	const minLengthValidate = validateField({
 		field: {
 			key: "min_length_text",

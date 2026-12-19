@@ -16,7 +16,6 @@ export default defineConfig({
 	clean: true,
 	metafile: true,
 	deps: {
-		// Workers provide `cloudflare:workers` at runtime.
 		neverBundle: ["cloudflare:workers"],
 	},
 });

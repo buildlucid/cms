@@ -27,7 +27,6 @@ export const buildAdmin = async (
 			emptyOutDir: true,
 			assetsDir: options.assetsDir,
 			chunkSizeWarningLimit: Infinity,
-			// The admin compiles with each build, which Rolldown's timing warnings would report though nobody can act on it.
 			rolldownOptions: { checks: { bundlerTimings: false } },
 		},
 	});
@@ -36,7 +35,6 @@ export const buildAdmin = async (
 		throw new Error("Expected a single admin build.");
 	}
 
-	// Keep just the files for the host's client build, releasing Vite's module graph.
 	const files = result.output.map((file) => ({
 		fileName: file.fileName,
 		source: file.type === "chunk" ? file.code : file.source,

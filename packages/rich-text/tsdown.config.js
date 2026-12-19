@@ -14,13 +14,10 @@ export default defineConfig({
 	clean: true,
 	metafile: true,
 	deps: {
-		// Inlined so its stylesheet parser can be swapped out, see src/utils/no-stylesheets.ts.
-		// Keep its htmlparser2 import external so rich text and email conversion share one parser.
 		alwaysBundle: ["linkedom"],
 		onlyBundle: false,
 	},
 	alias: {
-		// linkedom tries the native canvas package before its own shim, so go straight to the shim.
 		canvas: path.join(
 			path.dirname(require.resolve("linkedom/package.json")),
 			"commonjs/canvas-shim.cjs",

@@ -21,7 +21,6 @@ const checkSingleCollectionDocumentCount: ServiceFn<
 	],
 	undefined
 > = async (context, data) => {
-	//* early return if collection mode is multiple - no restrictions needed
 	if (data.collectionMode === "multiple") {
 		return {
 			error: undefined,
@@ -51,7 +50,6 @@ const checkSingleCollectionDocumentCount: ServiceFn<
 		);
 	if (existingDocumentRes.error) return existingDocumentRes;
 
-	//* check if there are documents besides the one being updated
 	const hasOtherDocuments = existingDocumentRes.data?.some(
 		(doc) => doc.id !== data.documentId,
 	);

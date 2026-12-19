@@ -33,7 +33,6 @@ export const RequestTargets: Component<{
 }> = (props) => {
 	// ----------------------------------------
 	// Memos
-	//* create and update requests always land in latest, so only publish and unpublish requests choose environments
 	const editable = createMemo(
 		() =>
 			(props.request.type === "publish" ||
@@ -41,7 +40,6 @@ export const RequestTargets: Component<{
 			props.request.status === "open" &&
 			props.request.permissions.edit,
 	);
-	//* locale-limited requests only land in latest
 	const available = createMemo(() =>
 		props.request.locales
 			? []
@@ -52,7 +50,6 @@ export const RequestTargets: Component<{
 	const localeNames = createMemo(() =>
 		props.request.locales?.map((code) => getLocaleLabel(code)),
 	);
-	//* a request always keeps at least one target
 	const removable = createMemo(
 		() => editable() && props.targets.selected().length > 1,
 	);

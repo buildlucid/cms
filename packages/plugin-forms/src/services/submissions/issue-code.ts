@@ -1,13 +1,11 @@
 import type { StandardSchemaV1 } from "@lucidcms/core/types";
 import type z from "zod";
 
-/** Shorter names for what a length, count or size limit applies to. */
 const limits = {
 	too_big: { string: "too_long", array: "too_many", set: "too_many" },
 	too_small: { string: "too_short", array: "too_few", set: "too_few" },
 } as const;
 
-/** Zod issues retain their string `code` through Standard Schema. */
 const isZodIssue = (
 	issue: StandardSchemaV1.Issue | undefined,
 ): issue is z.core.$ZodIssue =>

@@ -16,7 +16,7 @@ export interface TableSelection<TRow extends { id: TableRowId }> {
 
 /**
  * Holds a table's selected rows by ID, so the selection survives paging, filtering and sorting.
- * Create it in the component that owns the query, and pass it to `Table.Root` with the same rows as `data`.
+ * Pass it to `Table.Root` with the same rows as `data`.
  *
  * @example
  * ```tsx
@@ -31,8 +31,6 @@ export interface TableSelection<TRow extends { id: TableRowId }> {
  * 		rowCount={redirects.data?.data.length ?? 0}
  * 		data={redirects.data?.data}
  * 		selection={selection}
- * 		allowDelete={true}
- * 		onDeleteRows={(rows) => deleteRedirects(rows.map((row) => row.id))}
  * 		columns={columns}
  * 	>
  * 		...

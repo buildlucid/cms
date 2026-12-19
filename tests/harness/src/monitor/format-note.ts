@@ -8,7 +8,6 @@ import type { JobState, RunNote, RunState } from "./types.ts";
 
 const INDENT = "    ";
 
-/** What a finished lane's results came to, such as `71 passed · 3 n/a`. */
 const describeResult = (job: JobState): string => {
 	const { result } = job;
 	if (!result) {

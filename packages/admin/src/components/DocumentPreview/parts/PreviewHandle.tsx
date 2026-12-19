@@ -23,7 +23,6 @@ import type {
 import T from "@/translations";
 import { HANDLE_SIZE } from "../utils/preview-handles";
 
-//* how far the pointer moves before a press on the grip becomes a drag
 const DRAG_THRESHOLD = 4;
 
 const iconButtonClasses = getButtonClasses({
@@ -98,7 +97,6 @@ export const PreviewHandle: Component<{
 	};
 	const onPointerDown = (event: PointerEvent) => {
 		if (event.button !== 0) return;
-		//* a press that starts a drag shouldn't select text on the way
 		event.preventDefault();
 		grip?.setPointerCapture?.(event.pointerId);
 		press = { x: event.clientX, y: event.clientY, dragging: false };
@@ -137,7 +135,6 @@ export const PreviewHandle: Component<{
 				height: `${HANDLE_SIZE.height}px`,
 			}}
 		>
-			{/* pointer only: the menu moves it from the keyboard */}
 			<div
 				ref={grip}
 				class={classNames(

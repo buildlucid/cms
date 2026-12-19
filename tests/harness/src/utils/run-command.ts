@@ -22,29 +22,25 @@ export type RunningCommand = {
 	stop(): Promise<void>;
 };
 
-/** Every command this process started that is still running, so they can all be stopped at once. */
 const running = new Set<RunningCommand>();
 
-/** Reaper started on demand to clean up command groups when this process exits. */
 let reaper: ChildProcess | undefined;
 
-/** Sends process-group updates to the reaper. */
 const tellReaper = (message: ReaperMessage) => {
 	if (!reaper) {
 		reaper = spawn(
 			process.execPath,
 			[path.join(paths.harness, "utils/reap-process-groups.ts")],
 			{
-				//* Detach so the reaper survives termination of the parent process group.
+				// oxlint-disable-next-line lucid/comments -- reaper must survive its parent's process group ending
+				// Detach so the reaper survives termination of the parent process group.
 				detached: true,
 				stdio: ["ignore", "ignore", "ignore", "ipc"],
 			},
 		);
-		//* Let the parent exit while the reaper's IPC channel is open.
 		reaper.unref();
 		reaper.channel?.unref();
 	}
-	//* Normal cleanup still works if the reaper disconnects.
 	reaper.send(message, () => undefined);
 };
 
@@ -64,9 +60,7 @@ export const startCommand = async (
 	const child = spawn(options.command, options.args, {
 		cwd: options.cwd,
 		env: { ...process.env, ...options.env },
-		//* no input, as a command in its own process group may not read the terminal
 		stdio: ["ignore", log ? "pipe" : "inherit", log ? "pipe" : "inherit"],
-		//* its own process group, so stopping it also stops what it started, such as test workers
 		detached: true,
 	});
 	const group = child.pid;
@@ -79,12 +73,12 @@ export const startCommand = async (
 	}
 
 	let ending: Promise<void> | undefined;
-	/** Shares cleanup across stop, exit, and close. */
 	const end = () => {
 		ending ??= group ? endProcessGroup(group) : Promise.resolve();
 		return ending;
 	};
-	//* Start cleanup on exit because other group members can keep the output open.
+	// oxlint-disable-next-line lucid/comments -- other group members can keep output open past exit
+	// Start cleanup on exit because other group members can keep the output open.
 	child.once("exit", () => {
 		void end();
 	});
@@ -96,7 +90,6 @@ export const startCommand = async (
 			if (group) {
 				tellReaper({ type: "remove", group });
 			}
-			//* waits for the log to be written in full, as callers read it once the command ends
 			if (log) {
 				log.end(() => resolve(code ?? 1));
 			} else {

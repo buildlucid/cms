@@ -51,6 +51,7 @@ const writeBatch: ServiceFn<
 			const checked = await data.checkLease();
 			if (checked.error) return checked;
 
+			// oxlint-disable-next-line lucid/comments -- percent-encoding keeps filter operators out of owners
 			// Owners contain only percent-encoded identity components, never filter operators.
 			await data.client
 				.collections(data.collection)

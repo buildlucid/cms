@@ -9,7 +9,6 @@ export const createHostedLucid = (build: LucidBuild): CloudflareHostedLucid => {
 	const host = createWorkerHost(build);
 	const platforms = new AsyncLocalStorage<CloudflarePlatform>();
 
-	/** Prerendered pages have bindings without an active request. */
 	const resolvePlatform = (platform?: CloudflarePlatform) =>
 		platform ?? platforms.getStore() ?? { env: workerEnv };
 

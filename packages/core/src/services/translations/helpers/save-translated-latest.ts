@@ -12,7 +12,6 @@ import checkNotHeld from "../../document-editors/check-not-held.js";
 import readDocumentContent from "../../documents/helpers/read-document-content.js";
 import upsertSingle from "../../documents/upsert-single.js";
 
-/** Saves that land between reading latest and writing it are read again, up to this many times. */
 const attempts = 3;
 
 /**

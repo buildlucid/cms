@@ -17,7 +17,7 @@ import purgeSharedMediaCache from "./purge-shared-media-cache.js";
 
 /**
  * Permanently deletes owned descendants before their parent. Stored files go once the transaction
- * commits. See `strategies/delete.ts`.
+ * commits.
  */
 const permanentlyDeleteMedia: ServiceFn<
 	[
@@ -126,8 +126,6 @@ const permanentlyDeleteMedia: ServiceFn<
 			invalidateHttpCacheTags(context, [cacheKeys.http.tags.contentMedia]),
 		]);
 	}
-	//* purged for every caller, as the bin's expiry job doesn't notify the change, and those that
-	//* clear the API caches once themselves still need each file purged
 	await purgeSharedMediaCache(context, [data.id]);
 
 	const changed = await notifyChange(context, {

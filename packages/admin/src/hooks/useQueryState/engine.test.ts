@@ -390,8 +390,6 @@ describe("applyParams", () => {
 		const state = applyParams(defaultQueryState(schema), schema, {
 			filters: { author: "5", isDeleted: "1" },
 		});
-		//* a scalar programmatic value is wrapped into an array (type preserved);
-		//* numeric coercion only happens when parsing from the URL
 		expect(state.filters.author?.value).toEqual(["5"]);
 		expect(state.filters.isDeleted?.value).toBe(true);
 	});

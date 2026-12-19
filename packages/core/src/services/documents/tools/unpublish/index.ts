@@ -24,7 +24,6 @@ export const unpublishDocumentAgentTool = (
 		output: outputSchema,
 		agent: {
 			permissions: [],
-			//* Requests already receive review, so only direct writes need confirmation.
 			requiresConfirmation: options.direct
 				? ({ input, config }) => !unpublishRequested(config, input)
 				: false,

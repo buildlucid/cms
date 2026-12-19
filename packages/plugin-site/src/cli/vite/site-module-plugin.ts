@@ -12,7 +12,6 @@ import type { SiteViteContext } from "./types.js";
 /** The site's server module, whose exports reach runtime code as `pluginModules`. */
 export const SITE_MODULE_ID = "virtual:lucid/plugin-site";
 export const RESOLVED_SITE_MODULE_ID = `\0${SITE_MODULE_ID}`;
-/** Imports a template as its source, through a module that accepts its own updates. */
 const TEMPLATE_QUERY = "?lucid-site-template";
 
 /** Serves templates and UI components through Vite's server environment, listing all components in development and embedding client build data in production, with the site inside Vite's root. */
@@ -65,7 +64,6 @@ const siteModulePlugin = (context: SiteViteContext): Plugin => ({
 					templateQuery: TEMPLATE_QUERY,
 					components: await listSiteComponents(context),
 					renderers: renderers(),
-					// `import.meta.glob` patterns start from the Vite root.
 					componentGlobs: componentPatterns(context.extensions).map(
 						(pattern) => `/${context.prefix}${pattern}`,
 					),

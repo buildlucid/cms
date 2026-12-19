@@ -1,9 +1,5 @@
 /**
- * Field condition config and evaluator.
- *
- * This module must stay dependency free. The admin SPA bundles it directly
- * via the `@field-conditions` alias so the admin and the backend share the
- * same deterministic evaluation logic.
+ * Field condition config and evaluator. Must stay dependency free, as the admin bundles it directly.
  */
 
 export const fieldConditionOperators = [
@@ -87,6 +83,7 @@ export type FieldConditionTargetResolver = (
 	fieldKey: string,
 ) => FieldConditionTargetResolution;
 
+// oxlint-disable-next-line lucid/comments -- some adapters store checkbox values as 0/1
 /**
  * Compares two condition values. Booleans compare loosely against their
  * integer form as some adapters store checkbox values as 0/1.

@@ -5,7 +5,6 @@ import type { MigrationFn } from "../types.js";
 const Migration00000007: MigrationFn = (adapter: DatabaseAdapter) => {
 	return {
 		async up(db: Kysely<unknown>) {
-			// Collections
 			await db.schema
 				.createTable("lucid_collections")
 				.addColumn("key", adapter.getDataType("text"), (col) =>
@@ -30,7 +29,6 @@ const Migration00000007: MigrationFn = (adapter: DatabaseAdapter) => {
 				)
 				.execute();
 
-			// Shared features reference this identity instead of a collection-specific table.
 			await db.schema
 				.createTable("lucid_document_identities")
 				.addColumn("collection_key", adapter.getDataType("text"), (col) =>
@@ -39,7 +37,6 @@ const Migration00000007: MigrationFn = (adapter: DatabaseAdapter) => {
 				.addColumn("document_id", adapter.getDataType("integer"), (col) =>
 					col.notNull(),
 				)
-				// Portable identity that export files carry, so imports can match documents across sites.
 				.addColumn("uid", adapter.getDataType("text"), (col) =>
 					col.notNull().unique(),
 				)
@@ -78,7 +75,6 @@ const Migration00000007: MigrationFn = (adapter: DatabaseAdapter) => {
 				)
 				.execute();
 
-			// Reverse lookups retain embedded identities when their target is deleted.
 			await db.schema
 				.createTable("lucid_document_references")
 				.addColumn("generation", adapter.getDataType("text"), (col) =>
@@ -150,7 +146,6 @@ const Migration00000007: MigrationFn = (adapter: DatabaseAdapter) => {
 				.columns(["collection_key", "document_id"])
 				.execute();
 
-			// Migrations
 			await db.schema
 				.createTable("lucid_collection_migrations")
 				.addColumn("id", adapter.getDataType("primary"), (col) =>
@@ -271,7 +266,6 @@ const Migration00000007: MigrationFn = (adapter: DatabaseAdapter) => {
 				])
 				.execute();
 
-			//* requests and their documents reference each other, so this column is added once both tables exist
 			await db.schema
 				.alterTable("lucid_requests")
 				.addColumn(
@@ -454,7 +448,6 @@ const Migration00000007: MigrationFn = (adapter: DatabaseAdapter) => {
 				.addColumn("document_id", adapter.getDataType("integer"), (col) =>
 					col.notNull(),
 				)
-				//* null for latest, so its workflow stays put as new versions are saved
 				.addColumn("version_id", adapter.getDataType("integer"))
 				.addColumn("stage_key", adapter.getDataType("text"), (col) =>
 					col.notNull(),
@@ -563,7 +556,6 @@ const Migration00000007: MigrationFn = (adapter: DatabaseAdapter) => {
 				.columns(["workflow_id", "user_id"])
 				.execute();
 
-			//* one row per document version someone holds in the editor, so claiming it is a single atomic write
 			await db.schema
 				.createTable("lucid_document_holds")
 				.addColumn("id", adapter.getDataType("primary"), (col) =>
@@ -575,7 +567,6 @@ const Migration00000007: MigrationFn = (adapter: DatabaseAdapter) => {
 				.addColumn("document_id", adapter.getDataType("integer"), (col) =>
 					col.notNull(),
 				)
-				//* latest, or request:{id} for a request's proposal
 				.addColumn("target", adapter.getDataType("varchar", 64), (col) =>
 					col.notNull(),
 				)

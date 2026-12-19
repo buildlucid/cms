@@ -21,7 +21,6 @@ import type { PluginOptions } from "./types.js";
 const cloudflareR2StorageAdapter = (
 	options: PluginOptions,
 ): MediaStorageAdapterInstance<PluginOptions> => {
-	//* one signer per adapter instance, so each bucket signs with its own credentials
 	const httpClient = options.http
 		? new AwsClient({
 				accessKeyId: options.http.accessKeyId,

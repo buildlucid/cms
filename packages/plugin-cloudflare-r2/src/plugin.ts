@@ -35,7 +35,6 @@ const plugin = (pluginOptions?: PluginOptions): LucidPluginDefinition => {
 				return;
 			}
 
-			//* binding uploads pass through the Worker, so only the types stored here need to fit
 			const tooLarge = getAdapterUploadLimits(config, ADAPTER_KEY)
 				.filter((limit) => limit.bytes > DEFAULT_MAX_UPLOAD_SIZE)
 				.map((limit) => limit.type);

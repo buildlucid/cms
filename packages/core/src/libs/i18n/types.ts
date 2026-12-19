@@ -76,10 +76,6 @@ export type TranslatableCopy = CopyDescriptor | LiteralCopy;
 
 /**
  * Copy as authored in config: a plain string, a copy descriptor, or a literal.
- *
- * Strings are normalized into {@link LiteralCopy} via `normalizeCopy` before
- * they reach the runtime, so consumers only ever resolve descriptor/literal
- * objects.
  */
 export type CopyInput = string | TranslatableCopy;
 

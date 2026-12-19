@@ -30,14 +30,12 @@ const plugin: LucidPlugin<SeoPluginOptions> = (given) => {
 		toolkit: seoToolkit(options, indexNowJob),
 		hookEvents,
 		sources: { translations: ["@lucidcms/seo/translations"] },
-		//* routing is only final once every plugin has configured, so named sitemap collections are checked here
 		checkCompatibility: ({ config }) => {
 			if (options.sitemap === false) return;
 			const targets = resolveSitemapTargets(config, options);
 			if (targets.error) throw new LucidError(targets.error);
 
 			if (!options.indexNow) return;
-			//* sends follow one environment, so it must be known before anything is published
 			const environment = resolveSitemapEnvironment(
 				config.collections,
 				options.sitemap.environment,
@@ -78,7 +76,6 @@ const plugin: LucidPlugin<SeoPluginOptions> = (given) => {
 				registerIndexNow(draft, options, options.indexNow, indexNowJob);
 			}
 			if (options.sitemap !== false || options.robots !== false) {
-				//* optional, so projects without the site plugin start
 				draft.hooks.push({
 					service: "site",
 					event: "staticFiles",

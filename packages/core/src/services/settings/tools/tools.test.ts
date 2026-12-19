@@ -18,7 +18,6 @@ let operator: number;
 beforeAll(async () => {
 	const config = await fixture.getConfig();
 	context = createServiceContext({
-		//* an unset env var leaves the sender address undefined, which the tool must not return
 		config: {
 			...config,
 			email: { ...config.email, from: { name: "Support", email: undefined } },
@@ -32,7 +31,6 @@ beforeAll(async () => {
 	await fixture.migrate();
 	expect((await syncLocales(context)).error).toBeUndefined();
 
-	//* the system and MCP sections check the person's live permissions, so the role matters here
 	const user = await context.db.kysely
 		.insertInto("lucid_users")
 		.values({
@@ -103,7 +101,6 @@ test("reads every section by default and only the sections asked for", async () 
 		"site",
 		"system",
 	]);
-	//* the test context has no runtime adapter, so the runtime is unknown
 	expect(settings.system).toMatchObject({
 		runtime: null,
 		database: context.config.db.adapter,

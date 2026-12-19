@@ -71,7 +71,8 @@ const defineJob = <const Key extends string, Input extends JobPayload | null>(
 		[input: Input, execution: JobExecution],
 		undefined
 	> = async (context, input, execution) => {
-		//* Concurrent jobs share a worker connection pool. Clean up before recording the job's outcome.
+		// oxlint-disable-next-line lucid/comments -- concurrent jobs share a pool, so cleanup must precede outcome
+		// Concurrent jobs share a worker connection pool. Clean up before recording the job's outcome.
 		await using transactions = new TransactionOwner();
 		const jobContext = { ...context, [transactionOwner]: transactions };
 		try {
@@ -82,7 +83,6 @@ const defineJob = <const Key extends string, Input extends JobPayload | null>(
 				toolkit: createToolkit(jobContext),
 			});
 		} catch (error) {
-			//* a thrown LucidError is the handler reporting a failure; anything else is left for the consumer to log
 			if (error instanceof LucidError) {
 				return { error: { ...error.error }, data: undefined };
 			}

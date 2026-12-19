@@ -106,12 +106,9 @@ export interface AgentComposerProps {
 }
 
 /**
- * The message box for talking to the agent. It supports markdown formatting as
- * you type, shows a formatting pill when text is selected, and sends markdown.
- * Enter sends, or queues while the agent is busy; Mod + Enter steers; Shift +
- * Enter adds a line. It grows with its content, then scrolls. Files dropped on
- * it or picked from the add menu upload as the user's personal media and
- * attach once they finish.
+ * The message box for talking to the agent. It sends markdown. Enter sends, or
+ * queues while the agent is busy; Mod + Enter steers; Shift + Enter adds a
+ * line. Dropped or picked files upload and attach to the message.
  */
 const AgentComposer: Component<AgentComposerProps> = (props) => {
 	// ----------------------------------------
@@ -122,7 +119,6 @@ const AgentComposer: Component<AgentComposerProps> = (props) => {
 	let container: HTMLDivElement | undefined;
 	let fileInput: HTMLInputElement | undefined;
 	const [submitting, setSubmitting] = createSignal(false);
-	//* Seed the saved draft once. An effect handles key changes.
 	const draft = untrack(() => readDraft(props.draftKey));
 	const [references, setReferences] = createSignal(draft.references);
 	const uploads = useAgentUploads({
@@ -183,7 +179,6 @@ const AgentComposer: Component<AgentComposerProps> = (props) => {
 				),
 			),
 		);
-	//* the key is taken when the save is scheduled, so switching chats never mixes drafts
 	const saveDraft = debounce(writeDraft, 300);
 	const flushDraft = (key: string | undefined) => {
 		saveDraft.clear();
@@ -225,7 +220,6 @@ const AgentComposer: Component<AgentComposerProps> = (props) => {
 			references: references(),
 		};
 		setReferences([]);
-		//* cleared straight away, and restored if the message is not accepted
 		instance.commands.clearContent(true);
 		saveDraft.clear();
 		writeDraft(key, { text: "", references: [] });
@@ -259,8 +253,9 @@ const AgentComposer: Component<AgentComposerProps> = (props) => {
 
 	// ----------------------------------------
 	// Effects
-	//* created once on mount, which never re-runs; TipTap reads props such as the
-	//* placeholder while building, so a tracking scope would rebuild it on every change
+	// oxlint-disable-next-line lucid/comments -- TipTap reads props at build, so tracking would rebuild it
+	// created once on mount, which never re-runs; TipTap reads props such as the
+	// placeholder while building, so a tracking scope would rebuild it on every change
 	onSettled(() => {
 		const instance = new Editor({
 			element: container,
@@ -319,10 +314,8 @@ const AgentComposer: Component<AgentComposerProps> = (props) => {
 			},
 			focus: () => instance.commands.focus("end"),
 		});
-		//* a route can mount before it is shown, so focusing waits a frame for the box to be on screen
 		if (props.autofocus && window.matchMedia("(pointer: fine)").matches) {
 			const frame = requestAnimationFrame(() => {
-				//* Respect a control already in use, such as the Home view tabs.
 				if (document.activeElement === document.body) {
 					instance.commands.focus("end");
 				}
@@ -330,7 +323,6 @@ const AgentComposer: Component<AgentComposerProps> = (props) => {
 			return () => cancelAnimationFrame(frame);
 		}
 	});
-	//* Track the previous key in compute because the first deferred apply has none.
 	createEffect(
 		(last?: readonly [string | undefined, string | undefined]) =>
 			[props.draftKey, last?.[0]] as const,
@@ -355,7 +347,6 @@ const AgentComposer: Component<AgentComposerProps> = (props) => {
 		},
 		{ defer: true },
 	);
-	//* Redraw the placeholder and accessible name without rebuilding the editor or losing the draft.
 	createEffect(
 		() => [props.placeholder, label()] as const,
 		() => {
@@ -382,7 +373,6 @@ const AgentComposer: Component<AgentComposerProps> = (props) => {
 		},
 	);
 
-	//* A reload can interrupt a pending save without unmounting the composer.
 	const onPageHide = () => flushDraft(props.draftKey);
 	window.addEventListener("pagehide", onPageHide);
 	onCleanup(() => {
@@ -469,7 +459,6 @@ const AgentComposer: Component<AgentComposerProps> = (props) => {
 					data-screen={props.screen ? "" : undefined}
 					class={classnames(
 						"group/message mt-2 flex max-h-[min(40vh,20rem)] flex-col overflow-y-auto",
-						//* Round to whole lines on short screens so the first visible line isn't clipped.
 						"short:mb-2 short:min-h-6 short:max-h-[round(18dvh,1.5rem)]",
 						{
 							"min-h-16": props.variant === "new",
@@ -481,7 +470,6 @@ const AgentComposer: Component<AgentComposerProps> = (props) => {
 						},
 					)}
 				>
-					{/* Keep the fade sticky and ordered after TipTap's appended editor. */}
 					<div
 						aria-hidden="true"
 						class="pointer-events-none sticky bottom-0 z-1 order-last -mt-2.5 h-2.5 shrink-0 bg-linear-to-t from-input to-transparent short:hidden"

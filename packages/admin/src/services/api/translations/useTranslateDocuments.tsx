@@ -25,7 +25,6 @@ export interface Params {
 	};
 }
 
-//* the admin translates into requests or the editor, never straight to latest
 type Response = ResponseBody<
 	Exclude<TranslateDocumentsResponse, { delivery: "latest" }>
 >;

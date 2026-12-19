@@ -13,11 +13,7 @@ import { type ObservedResult, observeQuery } from "./observe-query";
 import { observerOptions } from "./observer-options";
 
 /**
- * TanStack Query's `useQuery`, read as plain values the way Query 5 read them.
- *
- * Query 6's Solid hook makes `data` an async read that suspends and holds rendering through every fetch, which
- * screens built on `isLoading` skeletons and `keepPreviousData` don't expect. This drives Query's own observer
- * instead: `data` is `undefined` until there's a result, the fetching flags flip as fetches start and land, and
+ * TanStack Query's `useQuery`, read as plain values. `data` is `undefined` until there's a result, and
  * `placeholderData: keepPreviousData` keeps the last result on screen while a new key loads.
  *
  * @example
@@ -30,8 +26,6 @@ import { observerOptions } from "./observer-options";
  * 	queryFn: () => fetchRedirects(page()),
  * 	placeholderData: keepPreviousData,
  * }));
- *
- * redirects.data?.items; // undefined until the first page arrives
  * ```
  */
 export const useQuery = <
@@ -48,7 +42,8 @@ export const useQuery = <
 		TQueryKey
 	>,
 	queryClient?: () => QueryClient,
-	//* written out, so declarations built on this hook can name Query's result type
+	// oxlint-disable-next-line lucid/comments -- declaration emit needs the explicit Query result type
+	// written out, so declarations built on this hook can name Query's result type
 ): ObservedResult<QueryObserverResult<TData, TError>> => {
 	const client = useQueryClient(queryClient?.());
 	const defaulted = createMemo(

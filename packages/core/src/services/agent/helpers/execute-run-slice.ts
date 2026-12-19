@@ -54,7 +54,6 @@ const executeRunSlice: ServiceFn<
 	if (session.error) return session;
 
 	try {
-		//* resolved once claimed, so a tick can't reopen it while the run still looks like it's waiting
 		if (run.status === "waiting") {
 			const resolved = await resolveNotification(context, {
 				definition: inputNeededNotification,
@@ -70,7 +69,8 @@ const executeRunSlice: ServiceFn<
 			}
 		}
 
-		//* the answer is saved and shown before the tool runs, so a retry never asks again
+		// oxlint-disable-next-line lucid/comments -- answer saved before the tool runs so a retry never re-asks
+		// the answer is saved and shown before the tool runs, so a retry never asks again
 		if (applied && checkpoint.pending) {
 			const saved = await session.data.save();
 			if (saved.error) return saved;
@@ -85,8 +85,9 @@ const executeRunSlice: ServiceFn<
 			driveRun(context, { run, checkpoint, session: session.data }),
 			session.data.abandoned.then(() => null),
 		]);
-		//* a step that ignored the session ending can't hold the slice. Interrupting releases the run's
-		//* token, so the step's late writes are refused, and recovery continues from the last save
+		// oxlint-disable-next-line lucid/comments -- interrupting releases the token so a stuck step's late writes are refused
+		// a step that ignored the session ending can't hold the slice. Interrupting releases the run's
+		// token, so the step's late writes are refused, and recovery continues from the last save
 		if (driven === null) {
 			logger.error({
 				message: "Agent run step was still going after its slice ended",
@@ -112,7 +113,6 @@ const executeRunSlice: ServiceFn<
 		);
 	} finally {
 		session.data.close();
-		//* Include the next run in replay so a returning chat follows the queue.
 		await continueQueue(context, {
 			conversationId: run.conversation_id,
 			emit: input.emit,

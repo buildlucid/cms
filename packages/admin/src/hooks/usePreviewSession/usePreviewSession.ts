@@ -22,22 +22,15 @@ import { LucidError } from "@/utils/error-handling";
 import spawnToast from "@/utils/spawn-toast";
 
 const DRAFT_DEBOUNCE_MS = 250;
-//* the first edit after a pause shows at once, the rest wait for editing to pause
 const DRAFT_IDLE_MS = 1000;
-//* sessions this close to expiring, or past half their lifetime when that's shorter, are replaced rather than updated
 const SESSION_RENEW_MS = 5 * 60 * 1000;
-//* keeps a clock ahead of the server's from replacing the session on every edit
 const SESSION_MIN_MS = 60 * 1000;
 
-/** The preview the frame shows, which the editor's unsaved content is written to. */
 type Session = {
 	url: string;
 	token: string;
-	/** When the session is replaced rather than updated, ahead of its expiry. */
 	renewAt: number;
-	/** Rises with every draft write and refresh. */
 	revision: number;
-	/** Whether the server may hold unsaved content for this session. */
 	hasDraft: boolean;
 };
 
@@ -101,10 +94,8 @@ export const usePreviewSession = (props: {
 		builderUrl.searchParams.set(previewParams.theme, themeStore.resolved());
 		return { url: builderUrl.toString(), expiresAt };
 	};
-	/** Changes whenever the editor's content or saved snapshot does. */
 	const editStamp = () =>
 		`${brickStore.get.contentRevision}:${brickStore.get.snapshotRevision}`;
-	/** Writes the editor's unsaved content to a session, or clears it once saved. Returns whether what the preview shows changed. */
 	const writeDraft = async (target: Session) => {
 		const documentId = document.documentId();
 		const versionId = document.draftVersionId();
@@ -120,7 +111,8 @@ export const usePreviewSession = (props: {
 		if (draft === null && !target.hasDraft) return false;
 
 		target.revision += 1;
-		//* a write whose response is lost may still have landed, so it's cleared later either way
+		// oxlint-disable-next-line lucid/comments -- a write with a lost response may still have landed
+		// a write whose response is lost may still have landed, so it's cleared later either way
 		if (draft !== null) target.hasDraft = true;
 		try {
 			await api.documents.updatePreviewDraftReq({
@@ -134,14 +126,12 @@ export const usePreviewSession = (props: {
 			target.hasDraft = draft !== null;
 			return true;
 		} catch (error) {
-			//* a session that's gone, eg. as its document's preview links were revoked, is replaced on the next sync
 			if (error instanceof LucidError && error.errorRes.status === 401) {
 				target.renewAt = 0;
 			}
 			return false;
 		}
 	};
-	/** Writes the latest content to the session and shows it, one sync at a time. */
 	const sync = async () => {
 		const target = session;
 		if (!target) return;
@@ -171,7 +161,6 @@ export const usePreviewSession = (props: {
 			}
 		}
 	};
-	/** Queues a sync, straight away after a pause in editing. `refresh` shows the content even when no draft changed, eg. after a save. */
 	const scheduleSync = (refresh = false) => {
 		if (refresh) refreshQueued = true;
 		const now = performance.now();
@@ -183,7 +172,6 @@ export const usePreviewSession = (props: {
 			idle ? 0 : DRAFT_DEBOUNCE_MS,
 		);
 	};
-	/** Makes a new session and loads it in the frame, keeping the scroll position when `preserveScroll`. */
 	const resolve = async (preserveScroll = false) => {
 		const current = ++resolveSequence;
 		if (document.documentId() === undefined) {
@@ -234,14 +222,12 @@ export const usePreviewSession = (props: {
 				revision: 0,
 				hasDraft: false,
 			};
-			//* unsaved content is written first so the page's first render shows it
 			const writtenAt = editStamp();
 			await writeDraft(next);
 			if (current !== resolveSequence) return;
 
 			session = next;
 			props.bridge.expectLoad(next.revision);
-			//* edits made while the first draft was written had no session to go to
 			if (editStamp() !== writtenAt) scheduleSync();
 			setFrameLoading(true);
 			props.bridge.queueScrollRestore(scrollState, persisted.url);
@@ -255,7 +241,6 @@ export const usePreviewSession = (props: {
 			setState("error");
 		}
 	};
-	/** Opens the saved content's preview in a new tab, which unsaved edits don't reach. */
 	const openInTab = async () => {
 		const previewWindow = window.open("about:blank", "_blank");
 		if (previewWindow) previewWindow.opener = null;
@@ -301,7 +286,6 @@ export const usePreviewSession = (props: {
 				props.preview.locale(),
 				routeKey(),
 				props.preview.restarts(),
-				//* the theme is in the page's URL, so a change loads it again in the new one
 				themeStore.resolved(),
 			] as const,
 		([open, collectionKey, documentId], previous) => {

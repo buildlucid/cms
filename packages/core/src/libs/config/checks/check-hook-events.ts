@@ -2,7 +2,6 @@ import isPlainObject from "../../../utils/helpers/is-plain-object.js";
 import { hookExecutionKinds } from "../../hooks/hook-map.js";
 import type { LucidPluginDefinition } from "../../plugins/types.js";
 
-//* service and event names match the core ones, such as documentWorkflows.afterUpdate
 const namePattern = /^[a-z][A-Za-z0-9]*$/;
 
 /** Validates plugin hook event definitions once, when Lucid processes config. */

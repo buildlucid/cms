@@ -113,7 +113,6 @@ const inviteSingle: ServiceFn<
 	});
 	if (newUserRes.error) return newUserRes;
 
-	// Email Invite
 	const expiresAt = new Date(
 		Date.now() + constants.userInviteTokenExpirationMinutes * 60_000,
 	).toISOString();
@@ -144,7 +143,6 @@ const inviteSingle: ServiceFn<
 	});
 	if (sendEmailRes.error) return sendEmailRes;
 
-	// Roles
 	if (data.roleIds === undefined || data.roleIds.length === 0) {
 		return {
 			error: undefined,

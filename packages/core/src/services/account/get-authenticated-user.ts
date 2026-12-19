@@ -80,7 +80,6 @@ const getAuthenticatedUser: ServiceFn<
 		data: usersFormatter.formatSingle({
 			user: {
 				...userRes.data,
-				//* Require a password change only when password sign-in is enabled and the user has a password.
 				triggered_password_reset:
 					context.config.auth.password.enabled &&
 					Boolean(userRes.data.password) &&

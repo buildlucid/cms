@@ -1,11 +1,5 @@
 import escapeHtml from "../utils/escape-html.js";
 
-/*
- * The links and scripts UI components and site functions write beside their markup, and moving them into the head of
- * a page rendered in one go. The tags are written and matched here alone, so the two always agree.
- */
-
-/** Marks what they add beside their markup, so whole pages can find it again. */
 const MARK = "data-client-component";
 
 /** A stylesheet or preload link a UI component or site function writes. */

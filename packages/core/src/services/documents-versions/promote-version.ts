@@ -73,7 +73,6 @@ const promoteVersion: ServiceFn<
 	const DocumentBricks = new DocumentBricksRepository(context.db);
 
 	// -------------------------------------------------------------------------------
-	// Initial data fetch and error checking
 	const collectionRes = await collections.getSingle(context, {
 		key: data.collectionKey,
 	});
@@ -154,7 +153,6 @@ const promoteVersion: ServiceFn<
 		};
 	}
 
-	// Additional error checks
 	if (versionRes.data.document_id !== data.documentId) {
 		return {
 			error: {
@@ -206,7 +204,6 @@ const promoteVersion: ServiceFn<
 	);
 	if (migrationIdRes.error) return migrationIdRes;
 
-	//* locale-limited promotions only write their locales, onto latest as it is now
 	let landed: Awaited<ReturnType<typeof landLocaleContent>>["data"];
 	if (data.locales && data.toVersionType === "latest") {
 		const landedRes = await landLocaleContent(context, {
@@ -220,7 +217,6 @@ const promoteVersion: ServiceFn<
 	}
 
 	//-------------------------------------------------------------------------------
-	// Mutate/create revisions and update the document
 	const shouldCreateRevision =
 		data.toVersionType === "latest" &&
 		collectionRes.data.getData.revisions.enabled &&
@@ -247,7 +243,6 @@ const promoteVersion: ServiceFn<
 								type: "revision",
 								collection_migration_id: migrationIdRes.data,
 								promoted_from: data.fromVersionId,
-								//* the replaced latest keeps its author, as when a save creates a revision
 							},
 						},
 						{
@@ -324,7 +319,6 @@ const promoteVersion: ServiceFn<
 	if (createVersionRes.error) return createVersionRes;
 
 	// -------------------------------------------------------------------------------
-	// Create new brick tale rows for the new version
 	const baseUrl = getBaseUrl(context);
 	const brickTables = aggregateBrickTables({
 		collection: collectionRes.data,
@@ -400,7 +394,6 @@ const promoteVersion: ServiceFn<
 	});
 	if (invalidateRes.error) return invalidateRes;
 
-	//* restores and alignments change latest, while requests land approved content
 	if (data.toVersionType === "latest" && data.requestId === undefined) {
 		const resetRes = await resetStage(context, {
 			collection: collectionRes.data,

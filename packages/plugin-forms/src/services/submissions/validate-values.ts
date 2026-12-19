@@ -45,7 +45,6 @@ const validateValues = async (
 			};
 			continue;
 		}
-		//* an unticked box can still be posted, as false
 		if (
 			formField.required &&
 			(parsed.value === false || isEmpty(parsed.value))

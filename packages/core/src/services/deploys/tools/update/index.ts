@@ -24,7 +24,6 @@ export const updateDeployAgentTool = () =>
 					{ data: { deploy: input.key } },
 				),
 		},
-		//* canceling calls the host first, then saves the result in its own transaction
 		handler: async ({ context, input, execution }) => {
 			const result = await updateDeploy(context, {
 				input,

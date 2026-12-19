@@ -10,7 +10,8 @@ export type { FieldRootProps } from "./parts/FieldRoot";
 
 /**
  * Adds a label, description and validation errors to a form control of your
- * own, matching the built in inputs.
+ * own, matching the built in inputs. In a field slot, pass the slot's `field`
+ * to `Field.Root` and the label, description and errors follow it.
  *
  * @example
  * ```tsx
@@ -27,19 +28,6 @@ export type { FieldRootProps } from "./parts/FieldRoot";
  * 		<Field.Error />
  * 	</Field.Root>
  * );
- * ```
- *
- * In a field slot, pass the slot's field instead. It sets the id, required
- * state and errors, the label and description default to the field's, and
- * the label shows the built-in input's markers.
- *
- * ```tsx
- * <Field.Root field={props.field}>
- * 	<Field.Label />
- * 	<BrandPalette id={props.field.id} value={props.field.value} />
- * 	<Field.Description />
- * 	<Field.Error />
- * </Field.Root>
  * ```
  */
 const Field = {

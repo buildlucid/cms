@@ -58,7 +58,6 @@ const BugReportModal: Component<{
 	const report = createMemo(() => diagnostics.report());
 	const preparing = createMemo(() => pendingBatches() > 0);
 	const sending = createMemo(() => submit.action.isPending);
-	//* Allow previously loaded diagnostics while refreshing.
 	const diagnosticsUnavailable = createMemo(
 		() =>
 			includeDiagnostics() === "include" &&
@@ -100,7 +99,6 @@ const BugReportModal: Component<{
 				setImageError(T()("bug.report.images.failed"));
 				continue;
 			}
-			//* base64 holds three bytes in every four characters
 			if ((prepared.data.length * 3) / 4 > constants.bugReports.maxImageBytes) {
 				setImageError(T()("bug.report.images.too.large"));
 				continue;
@@ -116,7 +114,6 @@ const BugReportModal: Component<{
 		}
 	};
 
-	//* Serialize batches so attachment limits include earlier additions.
 	const addImages = (files: File[]) => {
 		setPendingBatches((count) => count + 1);
 		imageQueue = imageQueue

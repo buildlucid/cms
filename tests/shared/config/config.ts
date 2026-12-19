@@ -96,12 +96,9 @@ export const harnessConfig = (
 			security: {
 				proxy: { header: CLIENT_ADDRESS_HEADER },
 			},
-			//* every response reports its database queries, which tests and benchmarks read with `countQueries`
 			serverTiming: true,
-			//* the route list it serves is how permission tests find routes they don't cover
 			docs: { enabled: true },
 		},
-		//* Lucid refuses magic links without an email adapter to send them
 		...authentication(env, {
 			magicLink: has("outbox"),
 			providers: has("identityProvider"),

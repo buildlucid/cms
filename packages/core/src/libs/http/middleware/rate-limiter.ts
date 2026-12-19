@@ -47,7 +47,6 @@ const resolveScope = async (
 	return typeof scope === "function" ? scope(c) : scope;
 };
 
-/** Keep authentication limits atomic without adding database writes to public reads and media streams. */
 const atomicScopes = new Set<string>([
 	constants.rateLimit.scopes.sensitive.scopeKey,
 	constants.rateLimit.scopes.twoFactor.scopeKey,
@@ -110,7 +109,6 @@ const rateLimiter = (options: RateLimitOptions) =>
 				default: {
 					const address = getClientAddress(c);
 					if (!address) {
-						//* without an address the request can't be counted, so the limiter refuses it
 						throw new LucidError({
 							type: "authorization",
 							code: "rate_limit",

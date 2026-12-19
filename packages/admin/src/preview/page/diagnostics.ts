@@ -4,7 +4,6 @@ import { isEditedTarget, readTarget } from "./targets.js";
 
 const logged = new Set<string>();
 
-/** Says something to whoever builds the page, once, in its own console. */
 const tell = (key: string, ...message: unknown[]) => {
 	if (logged.has(key)) return;
 	logged.add(key);

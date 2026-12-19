@@ -402,7 +402,6 @@ const RichTextVariableSelectDrawer: Component<{
 	);
 };
 
-/** The button for the first step disappears, so move focus to the selected field or the first choice. */
 const VariableFields: Component<{
 	options: RadioCardOption<string>[];
 	value?: string;

@@ -3,9 +3,7 @@ import blankXmpMetadata from "./blank-xmp-metadata";
 import { latin1, toView } from "./bytes";
 import type { Blank, MetadataSettings, Patch, ReadBytes } from "./types";
 
-/** "RIFF", the file's size, then "WEBP". */
 const HEADER_BYTES = 12;
-/** The chunks metadata is blanked in. */
 const BLANKERS: Partial<Record<string, Blank>> = {
 	EXIF: blankExifMetadata,
 	"XMP ": blankXmpMetadata,
@@ -19,7 +17,6 @@ const findWebpMetadata = async (
 ): Promise<Patch[]> => {
 	const patches: Patch[] = [];
 	let offset = HEADER_BYTES;
-	//* each chunk is its type, its data's little-endian size, then the data, padded to an even size
 	while (offset + 8 <= size) {
 		const header = await read(offset, 8);
 		const length = toView(header).getUint32(4, true);

@@ -23,7 +23,6 @@ const configs: CollectionFieldConfig[] = [
 	},
 ];
 
-/** A builder brick with a localized title, a price and one repeater item, but no image field yet. */
 const setup = (options?: { editableLocales?: string[] }) => {
 	const store = createBrickStore();
 	store.set((state) => {

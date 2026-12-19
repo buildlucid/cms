@@ -14,7 +14,6 @@ import createMigrations from "../../migrations/create-migrations.ts";
 import type { Migrations } from "../../migrations/types.ts";
 import type { Variant } from "../../setup/variants.ts";
 
-/** The setup's database driver in host mode, which is the only mode with migration databases. */
 const getHostDriver = () => {
 	const { target } = loadContext();
 	if (target.mode !== "host") {

@@ -28,7 +28,6 @@ const ToolbarControls: Component<{
 }> = (props) => {
 	// ----------------------------------------
 	// State & Hooks
-	//* Subscribe once to the editor. Only read formatting state for controls that are enabled.
 	const active = createEditorTransaction(
 		() => props.editor,
 		(editor) => editor,

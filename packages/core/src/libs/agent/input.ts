@@ -60,6 +60,7 @@ const attachmentAttributes = (reference: AgentReferenceSnapshot) => {
 	}
 };
 
+// oxlint-disable-next-line lucid/comments -- CMS content in labels must stay quoted to avoid injection
 /** Labels come from CMS content, so they stay quoted attribute values rather than message text. */
 const contextTag = (
 	name: string,
@@ -71,7 +72,6 @@ const contextTag = (
 		)
 		.join(" ")} />`;
 
-/** Formats local date and time, such as "Wednesday, 14 October 2026 at 10:12". */
 const localTime = (sentAt: string, timezone: string) => {
 	try {
 		return new Intl.DateTimeFormat("en-GB", {
@@ -141,8 +141,9 @@ const screenAttributes = (screen: AgentScreen) => {
 export const messageText = (parts: StoredAgentMessagePart[]) => {
 	const routine = parts.find((part) => part.type === "routine");
 	let text = textFromParts(parts);
-	//* framed as the routine's standing task, so wording like "every morning" is not read as a request to schedule it.
-	//* A routine run only repeats its instructions when they changed, see routineRequestParts
+	// oxlint-disable-next-line lucid/comments -- routine wording must not be read as a schedule request
+	// framed as the routine's standing task, so wording like "every morning" is not read as a request to schedule it.
+	// A routine run only repeats its instructions when they changed, see routineRequestParts
 	if (routine) {
 		text = routineRequest(routine.label, text);
 	}

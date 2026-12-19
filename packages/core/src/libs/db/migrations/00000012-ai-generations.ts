@@ -108,7 +108,6 @@ const Migration00000012: MigrationFn = (adapter: DatabaseAdapter) => {
 				.column("ai_generation_id")
 				.execute();
 
-			//* glossary terms and style notes every AI translation follows
 			await db.schema
 				.createTable("lucid_translation_glossary")
 				.addColumn("id", adapter.getDataType("primary"), (col) =>

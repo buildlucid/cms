@@ -78,7 +78,6 @@ test.each([404, 206])(
 test("stops downloading once attachments together pass Cloudflare's message limit", async () => {
 	const chunk = new Uint8Array(1024 * 1024);
 	const cancel = vi.fn();
-	/** A file of `size` MiB, read a chunk at a time. */
 	const createFile = (size: number) => {
 		let sent = 0;
 		return new ReadableStream<Uint8Array>({
@@ -101,7 +100,6 @@ test("stops downloading once attachments together pass Cloudflare's message limi
 			.mockResolvedValueOnce(new Response(createFile(15))),
 	);
 
-	//* each file is under the limit, but the second takes them past it
 	const result = await fetchAttachments([
 		{ type: "url", url: "https://example.com/one.zip", filename: "one.zip" },
 		{ type: "url", url: "https://example.com/two.zip", filename: "two.zip" },

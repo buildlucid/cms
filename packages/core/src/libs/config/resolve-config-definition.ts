@@ -145,8 +145,6 @@ export const resolveConfigDefinition = async (props: {
 		props.meta,
 	);
 
-	// Env loading is optional because some runtimes, such as Workers, already
-	// own request-time env loading and can pass it in directly.
 	const rawEnv =
 		props.env ??
 		(await props.loadEnv?.(adapter)) ??
@@ -154,8 +152,6 @@ export const resolveConfigDefinition = async (props: {
 
 	const envSchema = props.envSchema ?? definition.env;
 
-	// Reading the config in Node doesn't need every value, such as secrets only the deployed runtime has, so values the
-	// schema rejects stay raw there. The runtime validates the env before using it.
 	const shouldValidateEnvSchema = props.validateEnvSchema ?? true;
 	const env = shouldValidateEnvSchema
 		? parseEnv(rawEnv, envSchema)
@@ -168,13 +164,10 @@ export const resolveConfigDefinition = async (props: {
 
 	const db = await resolveDatabaseAdapter(wrappedDefinition.db, env);
 
-	// processConfig remains the shared source of truth for plugin init, merging
-	// and validation once the adapter/env/bootstrap layer has been resolved.
 	const config = await processConfig(rawConfig, {
 		...(props.processConfigOptions ?? {}),
 		configure: props.meta?.host
 			? (draft) => {
-					// A host renders the website on the CMS's own domain unless the project says otherwise.
 					draft.siteUrl ??= "/";
 					wrappedDefinition.configure?.(draft);
 				}

@@ -37,7 +37,8 @@ const getSitemapEntries: ServiceFn<
 	if (environmentRes.error) return environmentRes;
 	const environment = environmentRes.data;
 
-	//* concat rather than push(...), which runs out of stack on large collections
+	// oxlint-disable-next-line lucid/comments -- push(...) overflows the stack on large collections
+	// concat rather than push(...), which runs out of stack on large collections
 	let entries: SitemapEntry[] = [];
 	let excluded: SeoSitemapEntriesHookMeta["excluded"] = [];
 	for (const target of targetsRes.data) {

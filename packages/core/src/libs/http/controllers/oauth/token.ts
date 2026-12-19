@@ -166,7 +166,8 @@ const tokenController = factory.createHandlers(
 
 		const result =
 			parsed.data.grant_type === "authorization_code"
-				? //* the service owns its transaction so revoking a reused code's connection isn't rolled back
+				? // oxlint-disable-next-line lucid/comments -- service transaction keeps reuse revocation from rolling back
+					// the service owns its transaction so revoking a reused code's connection isn't rolled back
 					await handleServiceResult(
 						oauthServices.exchangeAuthorizationCode(context, {
 							code: parsed.data.code,
@@ -177,7 +178,8 @@ const tokenController = factory.createHandlers(
 						}),
 						{ defaultError: { type: "authorization" } },
 					)
-				: //* the service owns its transaction so reuse revocation isn't rolled back
+				: // oxlint-disable-next-line lucid/comments -- service transaction keeps reuse revocation from rolling back
+					// the service owns its transaction so reuse revocation isn't rolled back
 					await handleServiceResult(
 						oauthServices.refreshAccessToken(context, {
 							refreshToken: parsed.data.refresh_token,

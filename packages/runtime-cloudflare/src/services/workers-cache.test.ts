@@ -16,7 +16,6 @@ vi.mock("cloudflare:workers", () => workers);
 
 const { default: workersCache } = await import("./workers-cache.js");
 
-//* Workers Cache reads nothing from the context
 const context = {} as ServiceContext;
 
 beforeEach(() => {

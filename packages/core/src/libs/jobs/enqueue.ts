@@ -199,7 +199,6 @@ export const enqueueJobs = async <Definition extends AnyJobDefinition>(
 	const insert = await Jobs.createMultipleIdempotent(built.data.rows);
 	if (insert.error) return insert;
 
-	//* An idempotent insert can be a no-op, so the stored job owns the receipt
 	let receipts = built.data.receipts;
 	if (idempotencyKey.data) {
 		const stored = await Jobs.selectSingleByIdempotencyKey(idempotencyKey.data);

@@ -21,7 +21,6 @@ const LinkSelectModal: Component<LinkSelectModalProps> = (props) => {
 	// ------------------------------
 	// State
 	const id = createUniqueId();
-	//* each follows the selected link, and holds edits until it changes
 	const [getLabel, setLabel] = createSignal(
 		() => props.state.selectedLink?.label || "",
 	);

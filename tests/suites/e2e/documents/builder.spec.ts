@@ -242,7 +242,6 @@ test.describe("editing a document in the builder", () => {
 		const heading = page.locator('input[name="heading"]');
 		const hero = page.getByRole("button", { name: "Hero", exact: true });
 		const save = page.getByRole("button", { name: "Save", exact: true });
-		/** Resolves when the CMS has answered a change to this story. */
 		const answered = (path: string) =>
 			page.waitForResponse(
 				(response) =>

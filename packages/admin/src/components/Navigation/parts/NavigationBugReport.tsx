@@ -23,7 +23,6 @@ export const NavigationBugReport: Component = () => {
 	const label = createMemo(() =>
 		T()(connected() ? "bug.report.open" : "bug.report.unavailable"),
 	);
-	//* Load the dialog on first use.
 	const opened = createMemo<boolean>((was = false) => was || open());
 
 	// ----------------------------------------

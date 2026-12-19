@@ -15,28 +15,18 @@ import {
 } from "#shared/helpers/agent";
 import { connectSession } from "#shared/helpers/ai";
 
-/** How many runs each sample times for every metric. */
 const RUNS = 10;
-/** Exchanges in the long chat before it is timed, so each run loads that much history. */
 const HISTORY = 40;
 
 type Prepared = {
 	server: ServedCms;
-	/** A chat with `HISTORY` exchanges in it already. */
 	longChat: string;
 	destroy(): Promise<void>;
 };
 
-/** The middle value. */
 const median = (values: number[]) =>
 	values.toSorted((x, y) => x - y)[Math.floor((values.length - 1) / 2)] ?? 0;
 
-/**
- * Times what the CMS adds to an agent run, with Lucid's model answering at once from the harness's
- * fake: a one-turn reply, a run with two tool turns, and a reply in a chat with a long history.
- * Query counts come from a run started without a stream, which only counts the whole run where the
- * queue runs it inline.
- */
 benchmark<Prepared>({
 	id: "agent",
 	prepare: async (context) => {
@@ -85,7 +75,6 @@ benchmark<Prepared>({
 					reply("Done."),
 				),
 		};
-		/** Times `RUNS` runs, each to the end of its stream, and counts one run's queries. */
 		const measure = async (options: {
 			key: string;
 			label: string;

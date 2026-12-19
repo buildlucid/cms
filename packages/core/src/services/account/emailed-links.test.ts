@@ -70,7 +70,6 @@ const authFor = (id: number, email: string): LucidAuth => ({
 	authTime: Math.floor(Date.now() / 1000),
 });
 
-/** Ages reset links to test resend limits. */
 const ageResetLinks = (userId: number, ms: number) =>
 	context.db.kysely
 		.updateTable("lucid_user_tokens")
@@ -87,7 +86,6 @@ const expiresAt = () =>
 test("a later email change can't take the undo link from the old address", async () => {
 	const userId = await createUser("undo-old@test.local");
 
-	//* someone changed the email to their own address, and the undo link went to the old one
 	const [confirmRes, revertRes] = await Promise.all([
 		createUserToken(context, {
 			userId,
@@ -116,7 +114,6 @@ test("a later email change can't take the undo link from the old address", async
 		.execute();
 	await setEmail(userId, "undo-taken@test.local");
 
-	//* then changed it again, and confirmed that too
 	const changeRes = await requestEmailChange(context, {
 		auth: authFor(userId, "undo-taken@test.local"),
 		oldEmail: "undo-taken@test.local",

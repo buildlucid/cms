@@ -168,7 +168,6 @@ test("content changes queue for matching routines and start one run once they se
 		expect(recorded.error).toBeUndefined();
 	}
 
-	//* Runs in routine conversations do not queue further routine events.
 	const conversation = await insertConversation(context, {
 		agentKey: "seo",
 		userId,

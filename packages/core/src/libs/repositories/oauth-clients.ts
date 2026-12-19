@@ -23,7 +23,6 @@ export default class OAuthClientsRepository extends StaticRepository<"lucid_oaut
 		super(db, oauthClientsTable);
 	}
 
-	/** Builds the ordered redirect URI selection shared by OAuth client reads. */
 	private selectRedirectUris() {
 		return this.database.fn
 			.jsonArrayFrom(
@@ -40,7 +39,6 @@ export default class OAuthClientsRepository extends StaticRepository<"lucid_oaut
 			.as("redirect_uris");
 	}
 
-	/** Builds the shared OAuth client view used by single and multiple reads. */
 	private selectDetailed() {
 		return this.db
 			.selectFrom("lucid_oauth_clients")

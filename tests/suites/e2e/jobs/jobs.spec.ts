@@ -13,7 +13,6 @@ test.describe("jobs in the admin", () => {
 		const jobId = await enqueueProbe(lucid, { tag, steps: ["throw"] });
 		await waitForJob(lucid, jobId, "failed");
 
-		//* the address the job's failure notice links to
 		await page.goto(
 			`/admin/system/jobs?${new URLSearchParams({ "filter[jobId]": jobId })}`,
 		);

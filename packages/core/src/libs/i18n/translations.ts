@@ -20,15 +20,7 @@ export const coreTranslations: TranslationBundles = {
 };
 
 /**
- * Ensures a partial locale bundle always has admin and server scopes, keeping
- * any other scopes it has.
- *
- * @example
- * ```ts
- * const bundle = normalizeTranslationBundle({
- *   admin: { "collections.posts.name": "Posts" },
- * });
- * ```
+ * Ensures a partial locale bundle always has admin and server scopes, keeping any other scopes.
  */
 export const normalizeTranslationBundle = (
 	bundle: Partial<TranslationBundle> | undefined,
@@ -41,15 +33,7 @@ export const normalizeTranslationBundle = (
 };
 
 /**
- * Normalizes all locale bundles so every locale contains admin and server
- * scopes alongside any others.
- *
- * @example
- * ```ts
- * const translations = normalizeTranslationBundles({
- *   fr: { server: { "posts.not.found": "Article introuvable." } },
- * });
- * ```
+ * Ensures every locale bundle has admin and server scopes, keeping any other scopes.
  */
 export const normalizeTranslationBundles = (
 	bundles?: Record<string, Partial<TranslationBundle>>,
@@ -64,16 +48,7 @@ export const normalizeTranslationBundles = (
 };
 
 /**
- * Merges translation bundles in order, with later sources overriding earlier
- * ones.
- *
- * Use this in build tooling when combining generated, plugin, or project
- * translation bundles before creating a translation store.
- *
- * @example
- * ```ts
- * const translations = mergeTranslationBundles(coreTranslations, pluginTranslations);
- * ```
+ * Merges translation bundles in order, with later sources overriding earlier ones.
  */
 export const mergeTranslationBundles = (
 	...sources: Array<Record<string, Partial<TranslationBundle>> | undefined>

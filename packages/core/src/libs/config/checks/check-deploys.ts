@@ -3,7 +3,6 @@ import constants from "../../../constants/constants.js";
 import type { ResolvedLucidConfig } from "../../../types/config.js";
 import getHookKind from "../../hooks/get-hook-kind.js";
 
-//* keys appear in URLs and schedule keys, so they use the shared kebab-case key format
 const keyFormat = constants.formats.key;
 
 const isWholeSeconds = (value: number, min: number) =>

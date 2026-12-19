@@ -1,7 +1,8 @@
 import type { WorkerConfig } from "@cloudflare/config";
 
 /**
- * Wraps the host's Worker, or a custom `entrypoint`, with Lucid's plugin handlers, its agent run and job scheduler Durable Objects and its private task and scheduler services, adding queue triggers, bindings and secrets while preserving existing `cloudflare.config.ts` settings and bindings.
+ * Wraps the host's Worker, or a custom `entrypoint`, with Lucid's handlers, Durable Objects and services,
+ * keeping your existing `cloudflare.config.ts` settings and bindings.
  *
  * @example
  * ```ts
@@ -23,6 +24,7 @@ import type { WorkerConfig } from "@cloudflare/config";
 export const withLucid =
 	(worker: WorkerConfig, options?: { configPath?: string }) =>
 	async (): Promise<WorkerConfig> => {
+		// oxlint-disable-next-line lucid/comments -- Cloudflare's config loader denies Vite access to imported files
 		// Cloudflare's config loader denies Vite access to the files this module imports as it loads, which would include
 		// Lucid modules the Worker shares, so they load when the Worker's config resolves instead.
 		const { default: resolveLucidWorker } =

@@ -37,7 +37,6 @@ const AgentPreviewLightbox: Component<{
 		) {
 			return;
 		}
-		//* players and inputs, such as seek sliders, use arrow keys themselves
 		const target = event.target;
 		if (
 			target instanceof HTMLMediaElement ||
@@ -113,8 +112,6 @@ const AgentPreviewLightbox: Component<{
 							padding="none"
 							class="flex min-h-0 w-full flex-1 items-center justify-center *:pointer-events-auto"
 						>
-							{/* Only the media takes clicks so the space around it closes the preview. */}
-							{/* keyed, so players reload their sources when the item changes */}
 							<Show when={media()} keyed>
 								{(item) => (
 									<Switch>

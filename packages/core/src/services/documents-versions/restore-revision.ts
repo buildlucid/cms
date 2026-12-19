@@ -160,7 +160,6 @@ const restoreRevision: ServiceFn<
 		};
 	}
 
-	//* restoring replaces latest, so it needs the same access as saving it, unless the system restores it
 	if (
 		data.authUser &&
 		getLatestAccess(collectionRes.data, data.authUser) !== "direct"

@@ -18,20 +18,17 @@ import {
 
 const DOCUMENTS = `/api/v1/documents/${STORY_KEY}`;
 
-/** A small story and one with many more bricks and repeater items, in the same shape. */
 const sizes = {
 	small: { heroes: 1, items: 1 },
 	large: { heroes: 8, items: 20 },
 };
 
-/** Makes stories of both sizes that relate to the same page and user. */
 const storyMaker = async (admin: Session) => {
 	const targets = await createStoryTargets(admin);
 	return (size: keyof typeof sizes, marker = "unmarked") =>
 		fullStory({ title: size, marker, ...targets, ...sizes[size] });
 };
 
-/** Checks that query counts do not grow per brick, item or document. */
 describe("database queries per request", () => {
 	requires(`collection:${STORY_KEY}`);
 
@@ -93,7 +90,6 @@ describe("database queries per request", () => {
 			const response = await read(
 				`documents/${STORY_KEY}/single`,
 				{ version: "staging", "filter[id]": id, include: "bricks" },
-				//* reads past the response cache, which would answer without the database
 				{ "cache-control": "no-cache" },
 			);
 			expect(response.status).toBe(200);
@@ -105,8 +101,6 @@ describe("database queries per request", () => {
 		expect(await readContent("large")).toBe(small);
 	});
 
-	//* a write also dispatches jobs other requests left pending, so on a shared database its count
-	//* depends on what else is running. In host mode the file has its database to itself.
 	describe("writes", () => {
 		requires("mode:host");
 

@@ -1,8 +1,6 @@
 import { copy, translate } from "../../libs/i18n/index.js";
 import { LucidError } from "../errors/index.js";
 
-/** Fractional order keys are base-36 strings with room between neighbors. */
-
 const DIGITS = "0123456789abcdefghijklmnopqrstuvwxyz";
 
 const throwOrderError = (
@@ -20,7 +18,6 @@ const throwOrderError = (
 
 const isValidOrderKey = (key: string): boolean => {
 	if (key.length === 0) return false;
-	//* trailing zero keys cannot be split below
 	if (key.endsWith(DIGITS[0] as string)) return false;
 	for (const char of key) {
 		if (!DIGITS.includes(char)) return false;
@@ -28,7 +25,6 @@ const isValidOrderKey = (key: string): boolean => {
 	return true;
 };
 
-/** Returns a lexicographic midpoint between two bounds. */
 const midpoint = (a: string, b: string | null): string => {
 	if (b !== null && a >= b) {
 		throwOrderError("server:core.documents.order.fractional.bounds.invalid", {
@@ -38,7 +34,6 @@ const midpoint = (a: string, b: string | null): string => {
 	}
 
 	if (b !== null) {
-		//* split after the shared prefix
 		let prefixLength = 0;
 		while ((a.charAt(prefixLength) || DIGITS[0]) === b.charAt(prefixLength)) {
 			prefixLength++;
@@ -59,12 +54,10 @@ const midpoint = (a: string, b: string | null): string => {
 		return DIGITS.charAt(midDigit);
 	}
 
-	//* keep the upper prefix when first digits are adjacent
 	if (b !== null && b.length > 1) {
 		return b.slice(0, 1);
 	}
 
-	//* extend the lower bound when no midpoint exists at this depth
 	return DIGITS.charAt(digitA) + midpoint(a.slice(1), null);
 };
 

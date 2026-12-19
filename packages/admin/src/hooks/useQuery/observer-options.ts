@@ -12,9 +12,11 @@ export const observerOptions = <TArgs extends unknown[], TResult>(
 	_optimisticResults: "optimistic";
 	queryFn: QueryFn<TArgs, TResult>;
 } => ({
-	//* Report fetching from the first read after the key changes.
+	// oxlint-disable-next-line lucid/comments -- first read after a key change must report fetching
+	// Report fetching from the first read after the key changes.
 	_optimisticResults: "optimistic",
-	//* Keep query-function reads untracked when a fetch starts during computation.
+	// oxlint-disable-next-line lucid/comments -- query function reads must stay untracked
+	// Keep query-function reads untracked when a fetch starts during computation.
 	queryFn:
 		queryFn === undefined || queryFn === skipToken
 			? queryFn

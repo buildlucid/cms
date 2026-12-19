@@ -26,7 +26,6 @@ interface Chunk {
 	at: number;
 }
 
-/** Wraps fading text chunks with negative animation delays to preserve progress across renders. */
 const fadeChunks = (root: HTMLElement, chunks: Chunk[], now: number) => {
 	const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
 	const nodes: Text[] = [];
@@ -36,9 +35,7 @@ const fadeChunks = (root: HTMLElement, chunks: Chunk[], now: number) => {
 	for (const node of nodes) {
 		const start = offset;
 		offset += node.length;
-		//* Leave block-separating whitespace unwrapped to preserve spacing.
 		if (!node.data.trim()) continue;
-		//* Wrap from the end so earlier text offsets remain valid.
 		for (let index = chunks.length - 1; index >= 0; index--) {
 			const chunk = chunks[index];
 			if (!chunk) continue;
@@ -58,7 +55,6 @@ const fadeChunks = (root: HTMLElement, chunks: Chunk[], now: number) => {
 	}
 };
 
-/** Keeps code copy buttons fixed while their blocks scroll. */
 const wrapCodeBlocks = (root: HTMLElement) =>
 	Array.from(root.querySelectorAll("pre"), (pre) => {
 		const wrapper = document.createElement("div");
@@ -141,7 +137,6 @@ const AgentMarkdown: Component<{
 		if (chunks.length > 0) fadeChunks(element, chunks, now);
 		setCodeBlocks(wrapCodeBlocks(element));
 
-		//* Code and tables can overflow in a docked panel even if they fit in the full chat.
 		const blocks = element.querySelectorAll("pre, table");
 		if (!blocks.length) return;
 		const observer = new ResizeObserver((entries) => {

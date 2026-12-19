@@ -36,7 +36,6 @@ export type ProbeRequest = ProbeInput & {
 };
 
 const POLL_MS = 100;
-/** How often `waitForJob` runs a scheduler tick while it waits, as a runtime's timer would. */
 const TICK_EVERY_MS = 1_000;
 const TIMEOUT_MS = 20_000;
 
@@ -205,7 +204,6 @@ export const executions = async <Event extends LedgerEntry["event"]>(
 ): Promise<EntryFor<Event>[]> => {
 	const files = await readdir(lucid.ledger).catch((): string[] => []);
 	const entries: EntryFor<Event>[] = [];
-	//* file names start with when they were written, so they sort oldest first
 	for (const file of files.toSorted()) {
 		const entry = await readFile(path.join(lucid.ledger, file), "utf8")
 			.then((text) => JSON.parse(text) as EntryFor<Event>)

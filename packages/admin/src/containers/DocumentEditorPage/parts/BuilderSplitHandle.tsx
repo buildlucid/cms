@@ -10,7 +10,6 @@ import T from "@/translations";
 const BuilderSplitHandle: Component<{ split: UseBuilderSplit }> = (props) => {
 	// ----------------------------------------
 	// Effects
-	//* the preview can close mid-drag, eg. from its shortcut, taking the handle and its pointer listeners with it
 	onCleanup(() => props.split.endDrag());
 
 	// ----------------------------------------
@@ -29,7 +28,6 @@ const BuilderSplitHandle: Component<{ split: UseBuilderSplit }> = (props) => {
 			onPointerDown={(event) => props.split.onPointerDown(event)}
 			onKeyDown={(event) => props.split.onKeyDown(event)}
 			onDblClick={() => props.split.reset()}
-			//* Keep the viewport-height divider clear of the root scroll padding on keyboard focus.
 			class="group/handle relative z-20 flex w-px -scroll-mb-2 shrink-0 cursor-col-resize touch-none flex-col items-center justify-center bg-border outline-none"
 		>
 			<span aria-hidden="true" class="absolute inset-y-0 -inset-x-1.5" />

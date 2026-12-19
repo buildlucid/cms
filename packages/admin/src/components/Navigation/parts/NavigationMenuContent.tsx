@@ -95,12 +95,10 @@ export const NavigationMenuContent: Component<{
 				getAgentAccess().all.length > 0 || getAgentAccess().manageAllRoutines,
 		};
 	});
-	//* an open chat belongs to Chat, not History
 	const chatActive = createMemo(() => isActive("/admin/agent/chats"));
 
 	// ----------------------------------
 	// Effects
-	//* Reveal a deep link without scrolling the page behind the menu.
 	createEffect(
 		() => [location.pathname, groups(), props.compact] as const,
 		() => {
@@ -287,7 +285,6 @@ export const NavigationMenuContent: Component<{
 						</ul>
 					</Show>
 
-					{/* Collection and extension groups */}
 					<For each={groups()}>
 						{(group) => (
 							<NavigationSection
@@ -422,7 +419,6 @@ export const NavigationMenuContent: Component<{
 						</NavigationSection>
 					</Show>
 				</nav>
-				{/* Fades links into the pinned logo and account areas as they scroll */}
 				<div
 					aria-hidden="true"
 					class="pointer-events-none absolute inset-x-0 -top-px h-2 bg-linear-to-b from-sidebar to-transparent"

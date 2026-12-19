@@ -62,7 +62,6 @@ const saveMemory: ServiceFn<
 	const [kept, ...merged] = replaced.data;
 	const data = {
 		owner_user_id: input.scope === "shared" ? null : input.userId,
-		//* Keep each memory on one line in the agent's instructions.
 		content: input.content.replace(/\s+/g, " ").trim(),
 		updated_by: input.userId,
 		updated_by_run_id: input.runId ?? null,

@@ -24,7 +24,6 @@ beforeAll(async () => {
 					compatibilityDate: "2026-12-08",
 					compatibilityFlags: ["nodejs_compat"],
 					env: {
-						//* not LUCID_KV, so the entrypoint must take the name from its props
 						CACHE: { type: "kv" },
 						SERVICE: {
 							type: "worker",

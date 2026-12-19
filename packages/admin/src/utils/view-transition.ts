@@ -1,6 +1,5 @@
 import { prefersReducedMotion } from "./motion";
 
-/** Resolves once an element matching the selector is in the document, or when the timeout passes. */
 const rendered = (selector: string, timeout: number) =>
 	new Promise<void>((resolve) => {
 		if (document.querySelector(selector)) {
@@ -12,7 +11,8 @@ const rendered = (selector: string, timeout: number) =>
 			clearTimeout(timer);
 			resolve();
 		};
-		//* rendering is paused during the update, so animation frames never run to poll with
+		// oxlint-disable-next-line lucid/comments -- rendering pauses during the update, so no animation frames
+		// rendering is paused during the update, so animation frames never run to poll with
 		const observer = new MutationObserver(() => {
 			if (document.querySelector(selector)) done();
 		});
@@ -22,18 +22,9 @@ const rendered = (selector: string, timeout: number) =>
 
 /**
  * Runs an update, such as a navigation, inside a view transition, so elements
- * sharing a `view-transition-name` animate from their old place to their new
- * one. The browser holds the old page on screen until the update settles, so
- * this only waits until an element matching `ready` renders, or `timeout`
- * passes, never on the new page's data. Without support, or when the reader
- * prefers reduced motion, it just runs the update.
- *
- * @example
- * ```ts
- * startViewTransition(() => navigate(`/admin/agent/chats/${id}`), {
- * 	ready: "[data-agent-chat] .agent-composer-morph",
- * });
- * ```
+ * sharing a `view-transition-name` animate to their new place. It waits until
+ * an element matching `ready` renders, or `timeout` passes. Without support, or
+ * with reduced motion, it just runs the update.
  */
 export const startViewTransition = (
 	update: () => void,

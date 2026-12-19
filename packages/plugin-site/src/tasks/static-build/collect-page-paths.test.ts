@@ -13,7 +13,6 @@ import type { Site } from "../../site/create-site-loader.js";
 import type { SiteData } from "../../types.js";
 import collectPagePaths from "./collect-page-paths.js";
 
-/** A built site's data, so templates render as they would deployed. */
 const built: SiteData = {
 	kind: "build",
 	buildId: "test",
@@ -36,7 +35,6 @@ const toolkit = {
 	},
 } as unknown as Toolkit;
 
-/** A site of `templates`, with each page's exports read as `loadSite` reads them. */
 const createSite = async (templates: Record<string, string>) => {
 	const kiln = createSiteKiln({
 		config: siteConfig,

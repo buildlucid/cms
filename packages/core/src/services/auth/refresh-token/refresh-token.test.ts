@@ -34,7 +34,6 @@ beforeAll(async () => {
 	state.context = context;
 });
 
-/** Logs in and refreshes as the auth controllers do. */
 const app = new Hono<LucidHonoGeneric>()
 	.use(async (c, next) => {
 		c.set("config", context.config);
@@ -68,7 +67,6 @@ const createUser = async (username: string) => {
 	return user.id;
 };
 
-/** Reads the new refresh cookie, which follows the one clearing the old token. */
 const readRefreshCookie = (response: Response) => {
 	const cookie = response.headers
 		.getSetCookie()
@@ -115,7 +113,6 @@ test("a token another refresh used first ends all of the user's sessions", async
 	expect(otherRes.status).toBe(204);
 	const other = readRefreshCookie(otherRes);
 
-	//* the other request uses the token between this one's checks and its rotation
 	const consume = vi
 		.spyOn(UserTokensRepository.prototype, "consumeRefreshToken")
 		.mockResolvedValueOnce({ error: undefined, data: false });

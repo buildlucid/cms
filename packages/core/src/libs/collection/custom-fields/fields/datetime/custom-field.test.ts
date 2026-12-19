@@ -36,7 +36,6 @@ const DateTimeCollection = defineCollection({
 });
 
 test("successfully validate field - datetime", async () => {
-	// Standard with string value
 	const standardStringValidate = validateField({
 		field: {
 			key: "standard_datetime",
@@ -57,7 +56,6 @@ test("successfully validate field - datetime", async () => {
 	});
 	expect(standardStringValidate).length(0);
 
-	// Standard with number value
 	const standardNumberValidate = validateField({
 		field: {
 			key: "standard_datetime",
@@ -78,7 +76,6 @@ test("successfully validate field - datetime", async () => {
 	});
 	expect(standardNumberValidate).length(0);
 
-	// Standard with date value
 	const standardDateValidate = validateField({
 		field: {
 			key: "standard_datetime",
@@ -99,7 +96,6 @@ test("successfully validate field - datetime", async () => {
 	});
 	expect(standardDateValidate).length(0);
 
-	// Optional with empty value
 	const optionalEmptyValidate = validateField({
 		field: {
 			key: "standard_datetime",
@@ -120,7 +116,6 @@ test("successfully validate field - datetime", async () => {
 	});
 	expect(optionalEmptyValidate).length(0);
 
-	// Required
 	const requiredValidate = validateField({
 		field: {
 			key: "required_datetime",
@@ -143,7 +138,6 @@ test("successfully validate field - datetime", async () => {
 });
 
 test("fail to validate field - datetime", async () => {
-	// Standard with boolean value
 	const standardBooleanValidate = validateField({
 		field: {
 			key: "standard_datetime",
@@ -170,7 +164,6 @@ test("fail to validate field - datetime", async () => {
 		},
 	]);
 
-	// Standard with invalid string
 	const standardInvalidStringValidate = validateField({
 		field: {
 			key: "standard_datetime",
@@ -197,7 +190,6 @@ test("fail to validate field - datetime", async () => {
 		},
 	]);
 
-	// Standard with invalid date format
 	const standardInvalidDateValidate = validateField({
 		field: {
 			key: "standard_datetime",
@@ -224,7 +216,6 @@ test("fail to validate field - datetime", async () => {
 		},
 	]);
 
-	// Required with empty value
 	const requiredValidate = validateField({
 		field: {
 			key: "required_datetime",

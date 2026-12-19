@@ -29,7 +29,6 @@ const builderValidation = async (
 			? await resolveActorUser(context, { actor })
 			: undefined;
 
-	//* the editor never holds what the user can't see, so validate it as a save would store it
 	const content =
 		props.documentId === null
 			? undefined

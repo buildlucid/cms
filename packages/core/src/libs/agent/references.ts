@@ -40,7 +40,6 @@ export const attachmentKey = (reference: AgentReferenceInput) =>
 		? `${referenceKey(reference)}#${reference.focus.brick ?? ""}/${reference.focus.path.join("/")}`
 		: referenceKey(reference);
 
-/** Returns read permissions for a non-request reference. Requests follow `canReadRequest`. */
 const referenceReadPermissions = (
 	reference: Exclude<AgentReferenceInput, { type: "request" }>,
 ) => {

@@ -1,7 +1,6 @@
 import crypto from "node:crypto";
 import type { FakeConnection, FakeState } from "./state.ts";
 
-/** The scope a CMS asks Lucid's API for when it connects. */
 const CONNECTION_SCOPE = "cms";
 
 /** Query parameters a test adds to the sign-in address to refuse instead of approving. */
@@ -13,7 +12,6 @@ export const AUTHORIZE_PARAMS = {
 const oauthError = (status: number, error: string) =>
 	Response.json({ error }, { status });
 
-/** Reads Basic client credentials, which the CMS URL-encodes before joining. */
 const readClient = (state: FakeState, request: Request) => {
 	const header = request.headers.get("authorization") ?? "";
 	const encoded = /^Basic (.+)$/.exec(header)?.[1];
@@ -35,7 +33,6 @@ const readClient = (state: FakeState, request: Request) => {
  */
 const createOAuth = (state: FakeState, issuer: string) => {
 	const resource = `${issuer}/v1/cms`;
-	//* authorization codes work once, for the client and redirect they were made for
 	const codes = new Map<
 		string,
 		{ clientId: string; redirectUri: string; challenge: string }
@@ -81,7 +78,6 @@ const createOAuth = (state: FakeState, issuer: string) => {
 		);
 	};
 
-	/** Approves at once, as if the person signed in to Lucid and allowed the CMS. */
 	const authorize = (url: URL): Response => {
 		const params = url.searchParams;
 		const connection = state.client(params.get("client_id") ?? "");
@@ -133,7 +129,6 @@ const createOAuth = (state: FakeState, issuer: string) => {
 			) {
 				return oauthError(400, "invalid_grant");
 			}
-			//* connecting again after Lucid revoked the CMS starts a fresh grant
 			connection.revoked = false;
 			const refreshToken = crypto.randomBytes(24).toString("base64url");
 			state.refreshTokens.set(refreshToken, connection.id);
@@ -201,7 +196,6 @@ const createOAuth = (state: FakeState, issuer: string) => {
 		});
 	};
 
-	/** Answers an OAuth or connection request, or returns undefined for another path. */
 	return async (
 		request: Request,
 		path: string,

@@ -18,10 +18,10 @@ import { build, createServer } from "vite";
 import { expect, test } from "vitest";
 import { adminExtensionsPlugin } from "./plugin.js";
 
-/** Links both Solid runtime packages into the test project. */
 const linkSolid = async (nodeModules: string) => {
 	const require = createRequire(import.meta.url);
-	//* Resolve `@solidjs/web` alongside `solid-js` since it hides its package manifest.
+	// oxlint-disable-next-line lucid/comments -- @solidjs/web hides its package manifest from resolution
+	// Resolve `@solidjs/web` alongside `solid-js` since it hides its package manifest.
 	const installed = path.dirname(
 		path.dirname(require.resolve("solid-js/package.json")),
 	);
@@ -220,7 +220,6 @@ test.each(["lucid.config.js", "lucid.config.ts"])(
 				".nested-theme { color: blue; }",
 			);
 
-			// The nearest package wins; a separate package is available only at workspace level.
 			for (const [directory, marker] of [
 				[
 					path.join(projectRoot, "node_modules/local-plugin"),

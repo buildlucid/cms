@@ -2,7 +2,6 @@ import type { ServiceContext } from "@lucidcms/core/types";
 import { afterEach, expect, test, vi } from "vitest";
 import bunnyCdnAdapter from "./adapter.js";
 
-//* the adapter reads nothing from the context
 const context = {} as ServiceContext;
 
 const adapter = bunnyCdnAdapter({

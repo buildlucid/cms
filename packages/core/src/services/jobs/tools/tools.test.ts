@@ -56,7 +56,6 @@ beforeAll(async () => {
 });
 afterAll(() => fixture.destroy());
 
-/** Calls an agent tool for a person, with the run's permissions limited to the given ones. */
 const callAgent = (
 	tool: AgentToolDefinition,
 	input: unknown,

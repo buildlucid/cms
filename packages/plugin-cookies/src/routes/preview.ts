@@ -5,11 +5,6 @@ import { previewSchema } from "../schema/preview.js";
 import readPreviewSettings from "../services/preview/read-preview-settings.js";
 import renderPreviewPage from "../services/preview/render-preview-page.js";
 
-/**
- * Starts Lucid's preview script on the preview page, updating it in place as the settings change.
- * A file of its own, so the page works under a Content Security Policy that refuses inline
- * scripts.
- */
 const previewScript = `window[Symbol.for(${JSON.stringify(Symbol.keyFor(previewScripts.page.key))})]?.setup({handlers:new Set(),morph:true,serverMarkup:new WeakMap()});`;
 
 /**

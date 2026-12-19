@@ -44,7 +44,8 @@ const login: ServiceFn<
 
 	const magicLink = magicLinkRes.data;
 
-	//* each code entry is counted before comparing, so parallel guesses can't go over the limit
+	// oxlint-disable-next-line lucid/comments -- attempts counted before comparing so parallel guesses can't exceed limit
+	// each code entry is counted before comparing, so parallel guesses can't go over the limit
 	let credentialsMatch = magicLink !== undefined;
 	if (magicLink && "code" in data) {
 		const attemptRes = await UserTokens.incrementCodeAttempts({
@@ -95,7 +96,6 @@ const login: ServiceFn<
 		};
 	}
 
-	//* the email binding is checked again here, as the address may have changed since the lookup
 	const consumeRes = await UserTokens.consumeMagicLink({ id: magicLink.id });
 	if (consumeRes.error) return consumeRes;
 	if (!consumeRes.data) {

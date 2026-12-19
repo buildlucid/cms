@@ -81,7 +81,8 @@ export default class OptionsRepository extends StaticRepository<"lucid_options">
 						value_text: eb.ref("excluded.value_text"),
 						value_bool: eb.ref("excluded.value_bool"),
 					}))
-					//* qualified, as Postgres finds an unqualified column ambiguous with `excluded`
+					// oxlint-disable-next-line lucid/comments -- Postgres finds unqualified columns ambiguous with excluded
+					// qualified, as Postgres finds an unqualified column ambiguous with `excluded`
 					.where((eb) =>
 						eb.or([
 							eb("lucid_options.value_int", "is", null),

@@ -42,7 +42,6 @@ export type HomeWidget = {
 const can = (permission: Permission) =>
 	userStore.get.hasPermission([permission]).all;
 
-//* Gaps allow plugins between built-ins. The default plugin order is 0.
 const builtInWidgets: HomeWidget[] = [
 	{
 		key: "lucid.storage",
@@ -63,7 +62,6 @@ const builtInWidgets: HomeWidget[] = [
 		size: "md",
 		sizes: ["sm", "md"],
 		hidden: false,
-		//* credits come through the Lucid connection, so they need it live
 		available: () =>
 			can(Permissions.SettingsRead) &&
 			siteStore.get.hasAnyAiFeatureEnabled() &&
@@ -78,7 +76,6 @@ const builtInWidgets: HomeWidget[] = [
 		size: "lg",
 		sizes: ["md", "lg", "full"],
 		hidden: false,
-		//* any collection they can read and take part in: one they publish from, request new documents in, propose changes to or review
 		available: (context) =>
 			(context.collections ?? []).some(
 				(collection) =>

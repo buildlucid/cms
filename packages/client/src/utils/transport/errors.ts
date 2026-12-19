@@ -78,9 +78,6 @@ export const createParseError = (
 	cause,
 });
 
-/**
- * Separates abort failures from generic network failures so timeout and cancellation map cleanly.
- */
 const isAbortError = (error: unknown): error is Error =>
 	error instanceof Error && error.name === "AbortError";
 

@@ -71,7 +71,6 @@ const decodeBase32 = (value: string): Buffer => {
 	return Buffer.from(bytes.map((byte) => Number.parseInt(byte, 2)));
 };
 
-/** Works out an RFC 6238 code for one 30 second step, separately from the CMS's own code. */
 const codeForStep = (key: Buffer, step: number): string => {
 	const counter = Buffer.alloc(8);
 	counter.writeBigUInt64BE(BigInt(step));

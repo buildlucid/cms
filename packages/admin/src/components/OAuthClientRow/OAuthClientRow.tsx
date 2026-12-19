@@ -165,13 +165,11 @@ const OAuthClientRow: Component<{
 				/>
 			</article>
 
-			{/* Panels */}
 			<UpsertOAuthClientDrawer
 				id={() => props.client.id}
 				state={{ open: updateOpen(), setOpen: setUpdateOpen }}
 			/>
 
-			{/* Modals */}
 			<Modal.Confirm
 				open={deleteOpen()}
 				onOpenChange={setDeleteOpen}

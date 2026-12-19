@@ -16,7 +16,6 @@ const defineRoutine = <const Key extends string>(
 	instructions: dedent(options.instructions),
 	conversationMode: options.conversationMode ?? "new",
 	model: options.model,
-	//* unset settings are dropped so sync compares code and stored settings exactly
 	toolSettings: Object.fromEntries(
 		Object.entries(options.toolSettings ?? {}).map(
 			([toolKey, { requiresConfirmation }]) => [

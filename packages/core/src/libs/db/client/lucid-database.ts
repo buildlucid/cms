@@ -178,15 +178,16 @@ export default class LucidDatabase {
 	}
 
 	/**
-	 * Builds one statement per group of independent items. Finish with
-	 * `many()` to collect results or `run()` to discard them. Ordering and limits
-	 * apply per statement. Build each query with the supplied client and keep the
-	 * builder pure as it may run again with fewer items. Use the caller's
-	 * transaction when all groups must succeed together.
+	 * Builds one statement per group of independent items. Finish with `many()` to collect results or
+	 * `run()` to discard them. Keep the builder pure, as it may run again with fewer items. Use the
+	 * caller's transaction when all groups must succeed together.
 	 *
 	 * @example
-	 * await context.db.batch("jobs.clear", ids, (db, batch) =>
-	 *     db.deleteFrom("lucid_jobs").where("id", "in", batch),
+	 * await context.db.batch("plugin.events.clear", ids, (db, batch) =>
+	 * 	db
+	 * 		.$extendTables<{ plugin_events: EventRow }>()
+	 * 		.deleteFrom("plugin_events")
+	 * 		.where("id", "in", batch),
 	 * ).run();
 	 */
 	batch<Item, Output>(

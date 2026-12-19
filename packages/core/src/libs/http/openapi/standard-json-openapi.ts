@@ -29,13 +29,13 @@ const standardJsonOpenApi = (
 
 		const components: OpenAPIV3_1.ComponentsObject = {};
 		const schema = convertToOpenAPISchema(
-			//* The converter is typed for draft 07, but reads 2020-12 `$defs` too
+			// oxlint-disable-next-line lucid/comments -- converter is typed for draft 07 but reads 2020-12
+			// The converter is typed for draft 07, but reads 2020-12 `$defs` too
 			jsonSchema,
 			{ components },
 		);
 
 		return (
-			//* A root `$ref` is a valid schema in OpenAPI 3.1
 			uniqueComponentNames({
 				schema: schema,
 				components,

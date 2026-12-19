@@ -17,9 +17,7 @@ export const getButtonClasses = ({
 		"relative flex items-center justify-center text-center font-medium select-none focus-ring pressable aria-disabled:cursor-not-allowed aria-disabled:opacity-80",
 		{
 			"disabled:cursor-not-allowed": !loading,
-			//* Secondary buttons have disabled colors of their own. Loading buttons stay opaque under the pulse.
 			"disabled:opacity-50": !loading && variant !== "secondary",
-			// Variants
 			"forced-colors:border":
 				variant === "primary" ||
 				variant === "secondary" ||
@@ -43,7 +41,6 @@ export const getButtonClasses = ({
 			"text-icon not-disabled:hover:text-icon-hover not-disabled:hover:bg-background-hover data-expanded:bg-background-hover aria-pressed:text-primary aria-pressed:hover:text-primary-hover":
 				variant === "toolbar",
 
-			// Shape
 			"rounded-full": shape === "circle",
 			"rounded-md": shape !== "circle",
 			"icon-button": iconOnly,
@@ -52,7 +49,6 @@ export const getButtonClasses = ({
 			"gap-2": !iconOnly && (size === "md" || size === "lg"),
 			"shadow-raised": variant === "outline" || variant === "danger-outline",
 
-			// Sizes
 			"px-2 min-h-7 text-xs pointer-coarse:min-h-8": size === "xs" && !iconOnly,
 			"px-2.5 min-h-8 text-ui pointer-coarse:min-h-9":
 				size === "sm" && !iconOnly,

@@ -35,7 +35,6 @@ const ExpandableText: Component<ExpandableTextProps> = (props) => {
 		},
 	);
 	createEffect(lines, (count) => {
-		//* Measure the unclipped text, including after the font or available width changes.
 		const measure = () => {
 			const lineHeight = Number.parseFloat(
 				getComputedStyle(content).lineHeight,

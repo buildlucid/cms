@@ -91,7 +91,6 @@ class LucidError extends Error {
 		this.data = data;
 	}
 
-	/** Nests issues into field errors by path, keeping a library's issue code where it gives one. */
 	private static formatIssues(issues: readonly StandardSchemaV1.Issue[]) {
 		const result: ErrorResult = {};
 
@@ -108,7 +107,6 @@ class LucidError extends Error {
 					current = current[key] || (current[key] = {});
 				}
 			}
-			//* a later issue on the same path replaces the message, so its code must replace the code too
 			const code = issueCode(item);
 			if (code === undefined) {
 				delete current.code;

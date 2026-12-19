@@ -63,7 +63,6 @@ const mark = <TElement extends Element>(
 	return element;
 };
 
-/** Two feature-grid bricks, the first with two marked items holding marked titles, laid out top to bottom. */
 const renderPage = () => {
 	const first = mark(document.createElement("section"), brickTarget("a"), {
 		x: 0,
@@ -130,7 +129,6 @@ const pointer = (type: string, element: Element, init: PointerEventInit = {}) =>
 const frame = () =>
 	new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
 
-//* cleaned up after each test, so one failing early can't leave listeners for the next
 const installed: Array<() => void> = [];
 
 const install = (connected = true) => {
@@ -166,7 +164,6 @@ const install = (connected = true) => {
 
 const layer = () =>
 	document.querySelector(previewOverlayTagName)?.shadowRoot ?? null;
-/** Moves the pointer to the middle of an element, then waits for the layer to draw. */
 const hover = async (element: Element) => {
 	const rect = element.getBoundingClientRect();
 	pointer("pointermove", element, {
@@ -177,7 +174,6 @@ const hover = async (element: Element) => {
 	await frame();
 };
 
-/** Stub animations to record target positions in happy-dom. */
 const trackShifts = () => {
 	const shifts = new Map<Element, Keyframe | undefined>();
 	vi.spyOn(Element.prototype, "animate").mockImplementation(function (
@@ -283,7 +279,6 @@ describe("preview editing", () => {
 			path: ["items"],
 		});
 
-		//* leaving the page keeps what was under the pointer, so the builder can keep its controls
 		document.dispatchEvent(
 			new PointerEvent("pointerout", { bubbles: true, relatedTarget: null }),
 		);
@@ -333,13 +328,11 @@ describe("preview editing", () => {
 			"after",
 			brickTarget("b"),
 		);
-		//* it stays there at full strength until the page re-renders with the move
 		expect(shifts.get(first)).toEqual({
 			translate: "0px 400px",
 			opacity: "1",
 		});
 
-		//* dropping next to itself, or canceling, leaves it be
 		sendMove.mockClear();
 		editing.drag(brickTarget("b"), 20, 50);
 		editing.drag(brickTarget("b"), 20, second.getBoundingClientRect().y + 10);
@@ -494,12 +487,10 @@ describe("preview editing", () => {
 		);
 		expect(sendEdit).toHaveBeenCalledTimes(2);
 
-		//* an element holding more than text can't be typed into
 		click(second);
 		click(second);
 		expect(sendEdit).toHaveBeenLastCalledWith(titleTarget(1), null);
 
-		//* nothing is edited when the document can't be changed
 		sendEdit.mockClear();
 		editing.setEditing(editingFor(false));
 		click(first);
@@ -527,7 +518,6 @@ describe("preview editing", () => {
 			titleTarget(0),
 			"Faster setup",
 		);
-		//* clicks in the text move the caret rather than following the link around it
 		expect(click(text.parentElement ?? title).defaultPrevented).toBe(true);
 
 		title.dispatchEvent(
@@ -561,7 +551,6 @@ describe("preview editing", () => {
 		expect(sendInlineEnd).toHaveBeenLastCalledWith(titleTarget(0), true);
 		expect(text.data).toBe("Add a title");
 
-		//* turning edit mode off finishes typing, keeping it
 		editing.startInline(titleTarget(0), { multiline: true, clear: false });
 		editing.setEditing(null);
 		expect(sendInlineEnd).toHaveBeenLastCalledWith(titleTarget(0), false);
@@ -598,13 +587,11 @@ describe("preview editing", () => {
 		};
 		resize(800);
 
-		//* without zooming, a taller viewport is only a resize
 		resize(1000);
 		expect(scrollBy).not.toHaveBeenCalled();
 
 		editing.setZooming(true);
 		resize(2000);
-		//* the second brick's middle, 600px down, would be drawn at 1200px, so the page scrolls up by 600px
 		expect(scrollBy).toHaveBeenLastCalledWith({
 			top: -600,
 			behavior: "instant",
@@ -622,7 +609,6 @@ describe("preview editing", () => {
 		const box = (name: string) =>
 			layer()?.querySelector<HTMLElement>(`.${name}`) ?? null;
 
-		//* dropped on the second brick, the first takes its place, which moves up to make room
 		editing.showDragged(brickTarget("a"), {
 			anchor: brickTarget("b"),
 			place: "after",
@@ -640,7 +626,6 @@ describe("preview editing", () => {
 			opacity: "1",
 		});
 
-		//* once dropped it waits there for the page to re-render with the move
 		editing.showDragged(null, null);
 		await frame();
 		await frame();

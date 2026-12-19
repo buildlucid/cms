@@ -28,7 +28,6 @@ import {
 	requestTeam,
 } from "#shared/helpers/requests";
 
-/** Opens a create request for a story as the admin, which needs no review to create one directly. */
 const requestStory = (admin: Session, title: string) =>
 	openCreateRequest(admin, STORY_KEY, {
 		title: `Create ${title}`,

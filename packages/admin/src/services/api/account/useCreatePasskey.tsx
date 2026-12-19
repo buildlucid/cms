@@ -32,7 +32,6 @@ export const createPasskeyReq = (response: RegistrationResponseJSON) => {
 	});
 };
 
-/** Asks the browser to make a passkey for this account, then saves it. */
 const addPasskey = async () => {
 	const options = await createPasskeyOptionsReq();
 	const response = await startRegistration({ optionsJSON: options.data });

@@ -33,10 +33,6 @@ export type ComparisonOption = {
 	locale?: string;
 };
 
-/**
- * The view people picked from the view selector while comparing, per document.
- * Kept in memory so closing the comparison returns them to it.
- */
 const rememberedViews = new Map<string, string>();
 
 /**
@@ -92,7 +88,6 @@ export const useDocumentComparison = (props: {
 		if (!document) return [];
 
 		const options: ComparisonOption[] = [];
-		//* the same version in the default locale, to check translations against their source text
 		const localization = props.state.collection()?.localized;
 		if (
 			localization &&
@@ -181,12 +176,9 @@ export const useDocumentComparison = (props: {
 			selected()?.versionId !== null && selected()?.versionId !== undefined,
 		refetchOnWindowFocus: true,
 	});
-	//* only the selection on screen, never one pinned for a previous selection
 	const displayed = createMemo(() =>
 		pinnedKey() === selectionId() ? pinned() : undefined,
 	);
-	//* a newer publish or edit of the version on screen. The document's own
-	//* updatedAt isn't used, as saving any of its versions changes it
 	const changed = createMemo(() => {
 		const current = query.data?.data;
 		const displayedDocument = displayed()?.data;
@@ -207,7 +199,6 @@ export const useDocumentComparison = (props: {
 		setPinnedKey(undefined);
 		setSearch({ compare: key }, { replace: true });
 	};
-	/** Opens with the first other version that has content, leaving the source text until last unless it's preferred. */
 	const openFirst = () => {
 		const others = options().filter(
 			(option) =>
@@ -218,7 +209,6 @@ export const useDocumentComparison = (props: {
 			: (others.find((option) => option.key !== "source") ?? others[0]);
 		if (first) select(first.key);
 	};
-	/** Closes the comparison, returning to a view picked while comparing. */
 	const close = () => {
 		const remembered = rememberedViews.get(documentKey());
 		rememberedViews.delete(documentKey());
@@ -252,13 +242,11 @@ export const useDocumentComparison = (props: {
 
 	// ----------------------------------------
 	// Effects
-	//* narrow screens can't fit two columns, so the comparison closes instead of stacking
 	createEffect(wide, (isWide) => {
 		if (!isWide && typeof untrack(() => search.compare) === "string") {
 			untrack(() => select(undefined));
 		}
 	});
-	//* pins only data fetched since this selection opened, never a stale cached copy
 	createEffect(
 		() => {
 			const key = selectedKey();
@@ -284,7 +272,8 @@ export const useDocumentComparison = (props: {
 				setPinnedKey(undefined);
 				return;
 			}
-			//* a copy, as Query patches its own data in place when it refetches
+			// oxlint-disable-next-line lucid/comments -- Query patches its own data in place on refetch
+			// a copy, as Query patches its own data in place when it refetches
 			setPinned(snapshot(next.response));
 			setPinnedKey(next.id);
 		},
@@ -307,7 +296,6 @@ export const useDocumentComparison = (props: {
 			});
 		},
 	);
-	//* publication IDs can also arrive through a background update of the left document
 	createEffect(
 		() => selected()?.versionId,
 		() => {

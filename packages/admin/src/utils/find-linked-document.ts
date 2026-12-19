@@ -9,13 +9,11 @@ export type LinkedDocument = {
 	locale: string | null;
 };
 
-/** The website a link is on: its site URL's base path, and the locales it's for, or null when it implies none. */
 type LinkSite = {
 	base: string;
 	locales: string[] | null;
 };
 
-/** A link's decoded path; a malformed escape is kept as it's written. */
 const decodePath = (url: URL) => {
 	try {
 		return decodeURI(url.pathname);
@@ -24,10 +22,6 @@ const decodePath = (url: URL) => {
 	}
 };
 
-/**
- * Matches the link's origin and longest containing site base path, returning that URL's locales.
- * Unlocalized or unmatched sites imply no locale.
- */
 const findLinkSite = (props: {
 	url: URL;
 	path: string;
@@ -61,16 +55,11 @@ const findLinkSite = (props: {
 	return { base, locales: locales.length > 0 ? locales : null };
 };
 
-/** The route paths a link's path could be stored as below its website's base path: with or without a trailing slash. */
 const toRoutePaths = (path: string, base: string) => {
 	const route = path.slice(base.length).replace(/\/+$/, "") || "/";
 	return route === "/" ? ["/"] : [route, `${route}/`];
 };
 
-/**
- * The locale a document's route has one of the paths in, among `locales` when given. Null when
- * every locale shares its path; undefined when it doesn't have the path in those locales.
- */
 const findRouteLocale = (
 	document: InternalCollectionDocument,
 	paths: string[],
@@ -102,7 +91,6 @@ export const findLinkedDocument = async (props: {
 	const path = decodePath(props.url);
 	const site = findLinkSite({ ...props, path });
 	const paths = toRoutePaths(path, site.base);
-	//* filters match a path in any locale, and a path is at most one document's in each
 	const perPage = Math.max(Object.keys(props.siteUrls).length, 1);
 
 	const candidates = await Promise.all(

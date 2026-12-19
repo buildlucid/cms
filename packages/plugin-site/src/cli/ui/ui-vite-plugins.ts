@@ -38,7 +38,6 @@ const uiVitePlugins = async (props: {
 		load: {
 			filter: { id: CLIENT_COMPONENT_ID_PATTERN },
 			async handler(id) {
-				// The element imports whichever module it is told to, which Vite can't follow.
 				if (id === ELEMENT_ID) {
 					return (await readElementScript()).replace(
 						"import(",
@@ -50,7 +49,6 @@ const uiVitePlugins = async (props: {
 				const integration = props.integrations.match(name);
 				if (!integration) return;
 				return [
-					// Imports run in order, so the preamble runs before the component loads.
 					...(integration.preamble
 						? [`import ${JSON.stringify(integration.preamble)};`]
 						: []),
@@ -61,11 +59,9 @@ const uiVitePlugins = async (props: {
 			},
 		},
 	};
-	// Plugins match globs against absolute paths, so the site directory is joined on.
 	const root = props.root.split(path.sep).join("/");
 	const absolute = (globs: string[] | undefined) =>
 		globs?.map((glob) => path.posix.join(root, glob));
-	// Resolved from the site, as Vite resolves integrations' other modules, so it finds the project's own install.
 	const resolve = createRequire(path.join(props.root, "package.json")).resolve;
 	const own = await Promise.all(
 		props.integrations.list.map(async ({ vite, filter, extensions }) => {
@@ -73,11 +69,8 @@ const uiVitePlugins = async (props: {
 			const module: { default: UiVite } = await import(
 				pathToFileURL(resolve(vite)).href
 			);
-			// Typed loosely in the public options, so the site plugin's types don't need Vite installed.
 			return (await module.default(
 				{
-					// The project's Vite app holds other code too, such as the admin's own JSX, so integrations only compile
-					// the site's files.
 					include:
 						absolute(filter.include) ?? absolute(componentPatterns(extensions)),
 					exclude: absolute(filter.exclude),

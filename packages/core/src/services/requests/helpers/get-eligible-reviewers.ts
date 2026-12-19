@@ -17,12 +17,10 @@ const getEligibleReviewers: ServiceFn<
 	UserDisplay[]
 > = async (context, data) => {
 	const readersRes = await getRequestReaders(context, {
-		//* reviewing every collection already lets someone read the request
 		request: { ...data.request, reviewers: [] },
 		actions: ["review"],
 		ids: data.ids,
 		name: data.name,
-		//* one extra in case the creator is filtered out below
 		limit: data.limit === undefined ? undefined : data.limit + 1,
 	});
 	if (readersRes.error) return readersRes;

@@ -2,7 +2,6 @@ import isPlainObject from "../../../utils/helpers/is-plain-object.js";
 import findSchemaKeywords from "./find-schema-keywords.js";
 import referenceKeywords from "./reference-keywords.js";
 
-/** Keywords the converter reads as references or component names. */
 const keywords = new Set([...referenceKeywords, "$id", "$defs", "ref"]);
 
 /**
@@ -20,7 +19,6 @@ const isConvertibleJsonSchema = (
 			case "$defs":
 				return value === jsonSchema.$defs;
 			case "ref":
-				//* A property named `ref` holds a schema, not a component name
 				return typeof value !== "string";
 			case "$ref":
 				return (

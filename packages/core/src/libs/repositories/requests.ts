@@ -165,7 +165,6 @@ export default class RequestsRepository extends StaticRepository<"lucid_requests
 									),
 							);
 						},
-						//* open update and publish requests the user can edit that have room for the `collectionKey:documentId` document and don't hold it yet
 						addable: ({ eb, filter }) => {
 							const document = parseDocumentRefValue(filter.value);
 							if (!document) return sql<boolean>`1 = 0`;
@@ -176,7 +175,6 @@ export default class RequestsRepository extends StaticRepository<"lucid_requests
 									"=",
 									"lucid_requests.id",
 								);
-							//* the document being added, and every document already in the request, is in one of these collections
 							const within = (keys: string[] | null) =>
 								keys !== null && !keys.includes(document.collectionKey)
 									? sql<boolean>`1 = 0`
@@ -274,7 +272,6 @@ export default class RequestsRepository extends StaticRepository<"lucid_requests
 							);
 							return this.isTrue(filter.value) ? assigned : eb.not(assigned);
 						},
-						//* requests the user reviews or made, for their own to-do lists
 						involvesMe: ({ eb, filter }) => {
 							const involved = eb.or([
 								eb("lucid_requests.created_by", "=", props.access.userId),
@@ -663,7 +660,6 @@ export default class RequestsRepository extends StaticRepository<"lucid_requests
 		return exec.response;
 	}
 
-	/** The current revision still needs approval and this reviewer hasn't approved it. */
 	private pendingReview(
 		eb: ExpressionBuilder<LucidDb, "lucid_requests">,
 		userId: number | null,
@@ -744,7 +740,6 @@ export default class RequestsRepository extends StaticRepository<"lucid_requests
 			]),
 		]);
 	}
-	/** True when every document in the request belongs to one of the collections. Null allows any collection. */
 	private within(
 		eb: ExpressionBuilder<LucidDb, "lucid_requests">,
 		collectionKeys: string[] | null,

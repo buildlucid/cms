@@ -43,7 +43,6 @@ const getListedUrls: ServiceFn<
 	});
 	if (entriesRes.error) return entriesRes;
 
-	//* a URL listed twice keeps its newest known date, whatever order the entries come in
 	const listed = new Map<string, string | null>();
 	for (const entry of entriesRes.data) {
 		const known = listed.get(entry.url) ?? null;

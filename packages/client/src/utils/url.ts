@@ -2,9 +2,6 @@ import type { SortDirection } from "@lucidcms/types";
 import { CONTENT_BASE_PATH } from "../constants.js";
 import flattenFilters, { type FlatFilterCondition } from "./flatten-filters.js";
 
-/**
- * Keeps generic query serialization predictable by narrowing values to URL-safe primitives.
- */
 const isPrimitive = (
 	value: unknown,
 ): value is string | number | boolean | null | undefined =>
@@ -17,10 +14,6 @@ const isPrimitive = (
 const isRecord = (value: unknown): value is Record<string, unknown> =>
 	typeof value === "object" && value !== null && !Array.isArray(value);
 
-/**
- * Writes one condition as `filter[key:operator]`. Lists repeat the parameter for each value, so
- * values can contain commas, and null is sent as an empty value.
- */
 const appendCondition = (
 	params: URLSearchParams,
 	prefix: string,
@@ -45,7 +38,6 @@ const appendCondition = (
 	}
 };
 
-/** One filter object is sent as `filter[...]`; a list is sent as `filter[or][index][...]` groups, where any may match. */
 const appendFilters = (params: URLSearchParams, filter: unknown) => {
 	if (Array.isArray(filter)) {
 		for (const [index, group] of filter.filter(isRecord).entries()) {
@@ -62,9 +54,6 @@ const appendFilters = (params: URLSearchParams, filter: unknown) => {
 	}
 };
 
-/**
- * Converts structured sort descriptors into Lucid's comma-separated sort syntax.
- */
 const appendSort = (
 	params: URLSearchParams,
 	sort: Array<{
@@ -82,9 +71,6 @@ const appendSort = (
 	);
 };
 
-/**
- * Serializes include and exclude lists using Lucid's comma-separated query convention.
- */
 const appendList = (
 	params: URLSearchParams,
 	key: "include" | "exclude",

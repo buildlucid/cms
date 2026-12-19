@@ -6,7 +6,6 @@ import {
 	routes,
 } from "#shared/helpers/permissions";
 
-/** Routes that change something without a session, so a forged request has nothing to ride on. */
 const EXEMPT: Partial<Record<RouteKey, string>> = {
 	"POST /api/oauth/token": "OAuth clients send their own credentials.",
 	"POST /api/oauth/revoke": "OAuth clients send their own credentials.",
@@ -31,7 +30,6 @@ describe("cross-site request forgery", () => {
 	test("every route that changes something with a session refuses a request without the CSRF token", async ({
 		lucid,
 	}) => {
-		//* its own super admin, so a route that wrongly went ahead only changes this user
 		const { session } = await lucid.user({ superAdmin: true });
 		const changing = (
 			Object.entries(routes) as Array<[RouteKey, RouteEntry]>

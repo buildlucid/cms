@@ -16,10 +16,8 @@ const withConfigLoader = async <T>(
 	projectRoot: string,
 ): Promise<T> => {
 	const loader = createJiti(import.meta.url, {
-		//* transpiled files are reused across loads, keyed by a hash of their source so edits compile afresh
 		fsCache: true,
 		moduleCache: true,
-		// Cached CommonJS exports need the same default-import shape as native imports.
 		interopDefault: true,
 	});
 	const previous = new Set(Object.keys(loader.cache));
@@ -27,6 +25,7 @@ const withConfigLoader = async <T>(
 	nativeLoads.set(loader, files);
 	const revision = randomUUID();
 
+	// oxlint-disable-next-line lucid/comments -- jiti hands ESM to Node, whose cache differs from require.cache
 	// Jiti delegates .mjs and ESM .js to Node, whose cache is separate from require.cache.
 	const hooks = registerHooks({
 		resolve(specifier, context, nextResolve) {
@@ -67,6 +66,7 @@ const withConfigLoader = async <T>(
 		hooks.deregister();
 		nativeLoads.delete(loader);
 
+		// oxlint-disable-next-line lucid/comments -- native imports keep CommonJS cache entries after config loading
 		// Native imports can still depend on CommonJS cache entries after config loading.
 		// Reload project files while retaining installed dependencies and their shared exports.
 		for (const file of Object.keys(loader.cache)) {

@@ -14,10 +14,8 @@ import {
 	sendLogin,
 } from "#shared/helpers/auth";
 
-/** How many requests race for each one-time secret. Kept under the account's ten wrong codes an hour. */
 const RACERS = 6;
 
-/** Sends one request per new visitor at once, and returns the visitors with what each was answered. */
 const race = async (
 	lucid: Lucid,
 	send: (visitor: Session) => Promise<ApiResponse<unknown>>,
@@ -30,7 +28,6 @@ const race = async (
 	}));
 };
 
-/** Checks exactly one racer won, and only the winner is signed in when the secret signs people in. */
 const expectOneWinner = async (
 	results: Array<{ visitor: Session; ok: boolean }>,
 	options?: { signsIn: boolean },

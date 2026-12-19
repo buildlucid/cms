@@ -129,7 +129,6 @@ const RichText: Component<RichTextProps> = (props) => {
 		fullscreen: false,
 	}));
 
-	//* mentions are set up once, at mount
 	const mentionExtension =
 		untrack(() => props.mentions) !== undefined
 			? createMentionExtension(
@@ -153,7 +152,6 @@ const RichText: Component<RichTextProps> = (props) => {
 				? [...(props.extensions ?? []), mentionExtension]
 				: props.extensions;
 		},
-		//* the label and placeholder sit beside the editable area, so it is named directly
 		get aria(): JSX.AriaAttributes {
 			return {
 				"aria-label": props.label || props.placeholder || props.name,
@@ -214,6 +212,7 @@ const RichText: Component<RichTextProps> = (props) => {
 							{props.placeholder || T()("editor.rich.text.placeholder")}
 						</div>
 					</Show>
+					{/* oxlint-disable-next-line lucid/comments -- Firefox adds a tab stop on the scroller */}
 					{/* Firefox otherwise adds a tab stop on the scroller before the editable text. */}
 					<div
 						data-rich-text-control

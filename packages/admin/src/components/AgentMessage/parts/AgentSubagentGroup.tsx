@@ -81,7 +81,6 @@ const AgentSubagentGroup: Component<{
 	);
 };
 
-/** A sub-agent linking to its chat, laid out like a reference row. Shows its agent as the title when it can't be loaded. */
 const SubagentRow: Component<{
 	conversationId: string;
 	agentKey: string;

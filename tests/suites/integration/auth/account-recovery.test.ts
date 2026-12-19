@@ -35,7 +35,6 @@ const resetPassword = (session: Session, token: string) =>
 		body: { password: NEW_PASSWORD, passwordConfirmation: NEW_PASSWORD },
 	});
 
-/** Asks for a reset email for the user and returns the token from its link. */
 const resetToken = async (lucid: Lucid, email: string) => {
 	expect((await requestReset(lucid.session(), email)).status).toBe(200);
 	return linkToken(
@@ -146,7 +145,6 @@ describe("password resets", () => {
 	});
 
 	describe("on a CMS of its own", () => {
-		//* Simulate an account created through a login provider without a password.
 		requires("mode:host");
 
 		test("aren't asked of a user without a password", async ({ lucid }) => {
@@ -251,7 +249,6 @@ describe("email changes", () => {
 		lucid,
 	}) => {
 		const owner = await lucid.user();
-		//* someone with the owner's session moves the email to their own address and adds ways back in
 		const intruder = await signInAgain(lucid, owner.credentials);
 		const theirs = `intruder-${randomUUID()}@harness.test`;
 		expect((await changeEmail(intruder, theirs)).status).toBe(204);
@@ -312,7 +309,6 @@ describe("email changes", () => {
 	});
 });
 
-/** Signs the same user in on another device, as someone holding their password would. */
 const signInAgain = async (
 	lucid: Lucid,
 	credentials: { username: string; password: string },

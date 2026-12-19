@@ -42,7 +42,6 @@ const AgentMediaPreviewV1: Component<{
 			? value
 			: [];
 	});
-	//* audio plays in place, so the lightbox only steps through tiles
 	const readyItems = createMemo(() =>
 		mediaIds().flatMap((id) => {
 			const media = previews.data?.data.find((item) => item.id === id);
@@ -167,7 +166,6 @@ const AgentMediaPreviewV1: Component<{
 									when={media().type === "audio" && media().status === "ready"}
 									fallback={tile(media())}
 								>
-									{/* audio plays in place, so it shows as a player rather than a tile */}
 									<div class="group/actions flex w-full max-w-[25rem] min-w-0 items-center gap-2">
 										<AudioPill
 											src={media().url}

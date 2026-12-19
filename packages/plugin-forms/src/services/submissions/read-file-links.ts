@@ -21,7 +21,6 @@ const readFileLinks: ServiceFn<
 
 		const media = await toolkit.media.getSingle({ id: file.mediaId });
 		if (media.error) return media;
-		//* a hook may have made the upload private since, and a private file's address serves nothing
 		if (!media.data.public) continue;
 
 		links[file.field] = [

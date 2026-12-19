@@ -50,7 +50,6 @@ const generateMediaAlt: ServiceFn<
 	}
 > = async (context, props) => {
 	const { actor } = props;
-	//* checked before the image is read, as well as by the generation itself
 	const featureEnabledRes = await checkFeatureEnabled(context, {
 		feature: "altGeneration",
 	});

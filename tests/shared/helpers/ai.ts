@@ -27,7 +27,6 @@ export {
 const POLL_MS = 50;
 const TIMEOUT_MS = 15_000;
 
-/** Calls one of the fake Lucid API's control routes. */
 const control = async <Body>(
 	lucid: Pick<Lucid, "lucidApi">,
 	path: string,

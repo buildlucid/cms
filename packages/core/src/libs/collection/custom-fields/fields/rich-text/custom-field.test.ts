@@ -43,7 +43,6 @@ const RichTextCollection = defineCollection({
 });
 
 test("successfully validate field - rich text", async () => {
-	// Standard
 	const standardValidate = validateField({
 		field: {
 			key: "standard_rich_text",
@@ -67,7 +66,6 @@ test("successfully validate field - rich text", async () => {
 	});
 	expect(standardValidate).length(0);
 
-	// Required
 	const requiredValidate = validateField({
 		field: {
 			key: "required_rich_text",
@@ -126,7 +124,6 @@ test("successfully validate field - rich text", async () => {
 		expect(atomValidate).toHaveLength(0);
 	}
 
-	// Min length
 	const minLengthValidate = validateField({
 		field: {
 			key: "min_length_rich_text",
@@ -153,7 +150,6 @@ test("successfully validate field - rich text", async () => {
 });
 
 test("fail to validate field - rich text", async () => {
-	// Standard
 	const standardValidate = validateField({
 		field: {
 			key: "standard_rich_text",
@@ -180,7 +176,6 @@ test("fail to validate field - rich text", async () => {
 		},
 	]);
 
-	// Required
 	const requiredValidate = {
 		empty: validateField({
 			field: {
@@ -302,7 +297,6 @@ test("fail to validate field - rich text", async () => {
 		],
 	});
 
-	// Min length
 	const minLengthValidate = validateField({
 		field: {
 			key: "min_length_rich_text",

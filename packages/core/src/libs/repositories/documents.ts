@@ -43,7 +43,6 @@ import DynamicRepository from "./parents/dynamic-repository.js";
 import type { DynamicConfig, QueryProps } from "./types.js";
 
 export interface DocumentQueryResponse extends Select<LucidDocumentTable> {
-	// Target Version
 	version_id?: number | null;
 	version_type?: DocumentVersionType | null;
 	version_content_id?: string | null;
@@ -503,7 +502,6 @@ export default class DocumentsRepository extends DynamicRepository<LucidDocument
 									"=",
 									`${dynamicConfig.tableName}.id`,
 								);
-							//* latest's workflow has no version
 							return props.version === "latest"
 								? document.on("lucid_document_workflows.version_id", "is", null)
 								: document.onRef(
@@ -731,7 +729,6 @@ export default class DocumentsRepository extends DynamicRepository<LucidDocument
 							sorts: {
 								createdAt: `${dynamicConfig.tableName}.created_at`,
 								updatedAt: `${dynamicConfig.tableName}.updated_at`,
-								//* ignore manual order sort for non-orderable collections
 								...(props.collection.getData.orderable
 									? { order: `${dynamicConfig.tableName}.order` }
 									: {}),
@@ -749,7 +746,6 @@ export default class DocumentsRepository extends DynamicRepository<LucidDocument
 			let main = builtQueries.main;
 			const count = builtQueries.count;
 
-			//* keep custom field sorts stable when values are missing or duplicated
 			if (customFieldSorts.length > 0) {
 				main = main.orderBy(`${dynamicConfig.tableName}.id`, "asc");
 			}
@@ -1658,7 +1654,6 @@ export default class DocumentsRepository extends DynamicRepository<LucidDocument
 			return eb.and(filterConditions);
 		});
 	}
-	/** Open request IDs, or only those the user made or was asked to review. */
 	private openRequestIds(userId?: number) {
 		const query = this.db
 			.selectFrom("lucid_requests")

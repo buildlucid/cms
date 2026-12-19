@@ -35,7 +35,6 @@ const getListAccess = (
 		const any = collectionKeys(action);
 		return {
 			any,
-			//* the direct permission also covers people's own requests
 			own:
 				any === null
 					? null

@@ -85,7 +85,6 @@ type AddRefInput = {
 	};
 }[FieldRefResource];
 
-/** Initializes defaults before a new brick is ever expanded or saved. */
 const createBrickFields = (props: {
 	brickConfig: CollectionBrickConfig;
 	locales: string[];
@@ -309,7 +308,6 @@ export const createBrickStore = (idPrefix = "") => {
 			set((state) => {
 				const nextSnapshot = baseline ?? createBricksSnapshot(state.bricks);
 				cacheInitialSnapshots(nextSnapshot);
-				//* supplied snapshots may predate current edits, so leave step save status unchanged
 				if (!baseline) editStack.markSaved();
 				state.initialSnapshot = nextSnapshot;
 				state.snapshotRevision += 1;
@@ -351,7 +349,6 @@ export const createBrickStore = (idPrefix = "") => {
 						const field = brick
 							? brickHelpers.getFieldAtContentPath(brick.fields, change.path)
 							: undefined;
-						//* edited or checked while the translation was being made
 						const before = submittedField(change);
 						if (
 							!field ||
@@ -403,7 +400,6 @@ export const createBrickStore = (idPrefix = "") => {
 				});
 			});
 		},
-		// Bricks
 		/** Hydrates every brick from the document and collection config, then indexes fields for fast builder access. */
 		setBricks(document, collection) {
 			set((state) => {
@@ -563,7 +559,6 @@ export const createBrickStore = (idPrefix = "") => {
 				});
 			});
 		},
-		// Fields
 		/** Updates a localized or shared field only when its value changes, recording the step, then clears stale errors and schedules autosave. */
 		setFieldValue(params) {
 			set((state) => {
@@ -631,7 +626,6 @@ export const createBrickStore = (idPrefix = "") => {
 				const isNew = (fields: InternalDocumentField[]) =>
 					!fields.some((field) => field.key === newField.key);
 
-				// Field belongs on the brick level
 				if (params.ref === undefined) {
 					const fields = state.bricks[params.brickIndex].fields;
 					if (!isNew(fields)) return;
@@ -676,7 +670,6 @@ export const createBrickStore = (idPrefix = "") => {
 				rebuildBrickFieldIndex(state, params.brickIndex);
 			});
 		},
-		// Groups
 		/** Appends an initialized repeater group and refreshes field paths so nested fields stay fast to locate. */
 		addRepeaterGroup(params) {
 			let groupAdded = false;
@@ -931,16 +924,10 @@ export const createBrickStore = (idPrefix = "") => {
 		},
 	});
 
-	/** The store's draft, which the methods read and write through. */
 	type BrickStoreState = typeof get;
 
 	const brickFieldIndexes = new Map<string, BrickFieldIndex>();
 
-	/**
-	 * Advances only the dirty-state revisions affected by a mutation. Consumers
-	 * can then depend on a small scalar instead of tracking every field read made
-	 * while a deep comparison is calculated.
-	 */
 	const markDocumentChange = (
 		state: BrickStoreState,
 		props: { content?: boolean; structure?: boolean } = {},
@@ -950,7 +937,6 @@ export const createBrickStore = (idPrefix = "") => {
 		if (props.structure) state.structureRevision += 1;
 	};
 
-	/** Clears validation errors for one field, at brick level or inside a repeater group, keeping the rest. */
 	const clearErrors = (
 		state: BrickStoreState,
 		target: {
@@ -987,7 +973,6 @@ export const createBrickStore = (idPrefix = "") => {
 		state.brickErrors[brickErrorIndex].fields = nextFields;
 	};
 
-	/** Writes shared or localized values without recording undo steps, returning what they replaced on a change or nothing for missing or unchanged fields. */
 	const writeFieldValue = (
 		state: BrickStoreState,
 		props: {
@@ -995,7 +980,6 @@ export const createBrickStore = (idPrefix = "") => {
 			target: FieldEditTarget;
 			value: InternalDocumentField["value"];
 			clearFromItemIndex?: number;
-			/** Translation record to preserve, such as on undo. Editing normally clears it. */
 			source?: TranslationSource;
 		},
 	):
@@ -1036,7 +1020,6 @@ export const createBrickStore = (idPrefix = "") => {
 		if (locale !== undefined) {
 			if (!field.translations) field.translations = {};
 			field.translations[locale] = props.value;
-			//* an edited translation is the person's own, which saving records
 			if (field.translationSources || props.source) {
 				const { [locale]: _edited, ...sources } =
 					field.translationSources ?? {};
@@ -1060,7 +1043,6 @@ export const createBrickStore = (idPrefix = "") => {
 		return written;
 	};
 
-	/** Reconciles server bricks into the current ones, keeping open repeater groups, without recording undo steps. */
 	const writeSyncedBricks = (
 		state: BrickStoreState,
 		document?: Pick<InternalCollectionDocument, "bricks" | "fields">,
@@ -1102,7 +1084,6 @@ export const createBrickStore = (idPrefix = "") => {
 		rebuildAllBrickFieldIndexes(state);
 	};
 
-	/** Upserts one resource's references by stable identity. */
 	const writeRef = (state: BrickStoreState, input: AddRefInput) => {
 		if (input.resource === "documents") {
 			state.refs.documents = upsertRefs(
@@ -1149,7 +1130,6 @@ export const createBrickStore = (idPrefix = "") => {
 		);
 	};
 
-	/** Upserts every resource in a refs response. */
 	const writeRefs = (state: BrickStoreState, refs: Refs) => {
 		if (refs.documents) {
 			writeRef(state, { resource: "documents", ref: refs.documents });
@@ -1162,7 +1142,6 @@ export const createBrickStore = (idPrefix = "") => {
 	// ----------------------------------------
 	// Edits
 	const editStack = createEditStack();
-	//* edits made inside a batch are recorded as one step when it ends
 	let batchDepth = 0;
 	let batchBefore: BricksCapture | undefined;
 	const refRequests = createRefRequests({
@@ -1173,11 +1152,9 @@ export const createBrickStore = (idPrefix = "") => {
 
 	type BricksCapture = {
 		layout: BrickLayoutItem[];
-		/** Serializes fields to detect changes made by the undo step. */
 		fields: Map<string, string>;
 	};
 
-	/** Notes every brick's position, and the fields of one brick or all of them. */
 	const captureBricks = (
 		state: BrickStoreState,
 		brickIndex?: number,
@@ -1197,7 +1174,6 @@ export const createBrickStore = (idPrefix = "") => {
 		return { layout, fields };
 	};
 
-	/** Works out which bricks a step changed, added or removed, or nothing when it changed none. */
 	const diffBricks = (
 		before: BricksCapture,
 		after: BricksCapture,
@@ -1218,7 +1194,6 @@ export const createBrickStore = (idPrefix = "") => {
 				previous === undefined ? undefined : JSON.parse(previous);
 			const nextFields: InternalDocumentField[] | undefined =
 				next === undefined ? undefined : JSON.parse(next);
-			//* repeater items that only opened or closed changed no content
 			if (
 				previousFields &&
 				nextFields &&
@@ -1251,7 +1226,6 @@ export const createBrickStore = (idPrefix = "") => {
 		state.editRevision += 1;
 	};
 
-	/** Records the edits made since the batch began as one step, and stops collecting. */
 	const commitBatch = (state: BrickStoreState) => {
 		if (!batchBefore) return;
 		const change = diffBricks(batchBefore, captureBricks(state));
@@ -1270,7 +1244,6 @@ export const createBrickStore = (idPrefix = "") => {
 		state.editRevision += 1;
 	};
 
-	/** Records structural changes as one step, optionally comparing one brick, with user changes joining batches and agent changes staying separate for chat undo. */
 	const recordBricks = (
 		state: BrickStoreState,
 		props: { source?: EditSource; brickIndex?: number },
@@ -1281,7 +1254,6 @@ export const createBrickStore = (idPrefix = "") => {
 			mutate();
 			return;
 		}
-		//* what the batch collected so far goes first, and it carries on collecting after the agent's or translation's step
 		if (batching) commitBatch(state);
 
 		const before = captureBricks(state, props.brickIndex);
@@ -1298,7 +1270,6 @@ export const createBrickStore = (idPrefix = "") => {
 		if (batching) batchBefore = captureBricks(state);
 	};
 
-	/** Puts the bricks back as a step left them, keeping whichever bricks and groups are open now. */
 	const applyBricksState = (state: BrickStoreState, edit: BricksEditState) => {
 		const current = new Map(state.bricks.map((brick) => [brick.ref, brick]));
 		const next = edit.layout.map((item): BrickData => {
@@ -1321,7 +1292,6 @@ export const createBrickStore = (idPrefix = "") => {
 		rebuildAllBrickFieldIndexes(state);
 	};
 
-	/** Applies the side of a step that undoing or redoing it leads to. */
 	const applyEdit = (
 		state: BrickStoreState,
 		entry: EditEntry,
@@ -1355,7 +1325,6 @@ export const createBrickStore = (idPrefix = "") => {
 			if (!entry) return;
 
 			applyEdit(state, entry, direction);
-			//* redoing unsaved agent or translation edits requires review before autosave resumes
 			if (
 				direction === "redo" &&
 				entry.source.type !== "user" &&
@@ -1368,7 +1337,6 @@ export const createBrickStore = (idPrefix = "") => {
 		return entry;
 	};
 
-	/** Undo and redo for the pane's content, with steps the builder and the agent's tools record as they edit. */
 	const edits = {
 		/** Steps back and returns the step for the builder to show, or nothing when there is none or the pane is locked. */
 		undo: () => stepEdits("undo"),
@@ -1395,7 +1363,6 @@ export const createBrickStore = (idPrefix = "") => {
 		/** Holds the steps made until `endBatch`, which records them as one, eg. edits made in a drawer. */
 		beginBatch: () => {
 			if (batchDepth++ !== 0) return;
-			//* read through the draft, so edits made just before are part of the starting point
 			set((state) => {
 				batchBefore = captureBricks(state);
 			});
@@ -1425,10 +1392,6 @@ export const createBrickStore = (idPrefix = "") => {
 		}
 	};
 
-	/**
-	 * Returns a validated field path, lazily rebuilding the brick index when the
-	 * store was populated through a lower-level test or development helper.
-	 */
 	const getBrickFieldPath = (
 		state: BrickStoreState,
 		props: {
@@ -1465,14 +1428,12 @@ export const createBrickStore = (idPrefix = "") => {
 		typeof createBuilderBrickStructureSnapshot
 	> | null = null;
 
-	/** Drops saved baselines when the builder resets so dirty checks cannot reuse another document's state. */
 	const clearInitialSnapshotCaches = () => {
 		cachedInitialSnapshot = null;
 		cachedInitialContentSnapshot = null;
 		cachedInitialStructureSnapshot = null;
 	};
 
-	/** Precomputes each baseline representation once when a save completes. */
 	const cacheInitialSnapshots = (baseline: BrickSnapshot[]) => {
 		cachedInitialSnapshot = baseline;
 		cachedInitialContentSnapshot = createContentComparisonSnapshot(baseline);
@@ -1486,7 +1447,6 @@ export const createBrickStore = (idPrefix = "") => {
 		value: boolean;
 	}
 
-	/** Creates an invalidated comparison cache so the first read always computes the current dirty state. */
 	const createEmptyDirtyComparisonCache = (): DirtyComparisonCache => ({
 		revision: -1,
 		snapshotRevision: -1,
@@ -1497,7 +1457,6 @@ export const createBrickStore = (idPrefix = "") => {
 	const contentDirtyCache = createEmptyDirtyComparisonCache();
 	const structureDirtyCache = createEmptyDirtyComparisonCache();
 
-	/** Lazily restores derived saved baselines when callers provide the initial snapshot through lower-level store access. */
 	const ensureInitialSnapshotCaches = () => {
 		if (get.initialSnapshot === null) {
 			clearInitialSnapshotCaches();
@@ -1512,7 +1471,6 @@ export const createBrickStore = (idPrefix = "") => {
 		);
 	};
 
-	/** Compares the complete current builder state with its saved baseline for navigation and status indicators. */
 	const calculateDocumentMutated = (): boolean => {
 		ensureInitialSnapshotCaches();
 		if (cachedInitialSnapshot === null) {
@@ -1526,10 +1484,6 @@ export const createBrickStore = (idPrefix = "") => {
 		);
 	};
 
-	/**
-	 * Runs one deep document comparison per mutation revision, then shares the
-	 * result across the save button, navigation guard, autosave, and preview.
-	 */
 	const getDocumentMutated = (): boolean => {
 		const revision = get.documentRevision;
 		const snapshotRevision = get.snapshotRevision;
@@ -1546,7 +1500,6 @@ export const createBrickStore = (idPrefix = "") => {
 		return documentDirtyCache.value;
 	};
 
-	/** Detects unsaved content while ignoring UI-only repeater state. */
 	const getDocumentContentMutated = (): boolean => {
 		const hasInitialSnapshot = get.initialSnapshot !== null;
 		const revision = hasInitialSnapshot
@@ -1575,7 +1528,6 @@ export const createBrickStore = (idPrefix = "") => {
 		return contentDirtyCache.value;
 	};
 
-	/** Detects unsaved builder additions, removals, or order changes. */
 	const getBuilderBrickStructureMutated = (): boolean => {
 		const revision = get.structureRevision;
 		const snapshotRevision = get.snapshotRevision;

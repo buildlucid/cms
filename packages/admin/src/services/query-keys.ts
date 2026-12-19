@@ -3,16 +3,6 @@ import type { QueryBuilderProps } from "@/utils/query-builder";
 
 /**
  * Query keys for Lucid data, for invalidating and updating cached queries.
- *
- * @example
- * ```ts
- * import { useQueryClient } from "@tanstack/solid-query";
- * import { queryKeys } from "@lucidcms/admin/services";
- *
- * const client = useQueryClient();
- *
- * await client.invalidateQueries({ queryKey: queryKeys.media.all() });
- * ```
  */
 export const queryKeys = {
 	agent: {
@@ -30,7 +20,6 @@ export const queryKeys = {
 			["lucid", "agent", "conversations", id, "messages"] as const,
 		references: (id: string | undefined) =>
 			["lucid", "agent", "conversations", id, "references"] as const,
-		//* nested under references, so refreshing references refreshes previews too
 		mediaPreviews: (id: string | undefined) =>
 			[
 				"lucid",

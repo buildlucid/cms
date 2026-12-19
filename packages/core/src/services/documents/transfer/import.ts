@@ -83,7 +83,6 @@ const importDocument: ServiceFn<
 
 	const createRequested =
 		target.kind === "create" && requiresReview(collection, { type: "create" });
-	//* requests check create or create-request access, existing documents check latest access, and proposal edits check request access
 	const actorRes = await resolveDocumentActor(context, {
 		actor: props.actor,
 		collectionKey: collection.key,
@@ -91,9 +90,7 @@ const importDocument: ServiceFn<
 	});
 	if (actorRes.error) return actorRes;
 
-	//* checks report what saving would, so the request checks run here too
 	const user = actorRes.data.authUser ?? systemActor;
-	//* changes to existing documents are proposed, one update request per document, where the collection reviews updates or the person can only propose them
 	const latestAccess =
 		target.kind === "update" ? getLatestAccess(collection, user) : undefined;
 	const proposed = latestAccess === "request";
@@ -151,7 +148,6 @@ const importDocument: ServiceFn<
 	}
 
 	const access = getContentAccess(collection, actorRes.data.authUser);
-	//* restricted actors keep builder bricks they can't change, so the stored ones are needed
 	const currentRes =
 		target.kind !== "create" && access.restricted
 			? await readDocumentContent(context, {
@@ -206,7 +202,6 @@ const importDocument: ServiceFn<
 	}
 
 	const warnings = formatLeftOut(context, prepared.leftOut);
-	//* proposals that change nothing open no request, so they stay unchanged
 	const getStatus = (changed: boolean): TransferImportOutcome["status"] => {
 		if (requested && (!proposed || changed)) return "requested";
 		if (target.kind === "create") return "created";
@@ -214,7 +209,6 @@ const importDocument: ServiceFn<
 	};
 	if (props.dryRun) {
 		let changed = true;
-		//* links held back for entries in the same import would fail validation until those entries exist
 		if (!props.heldBack()) {
 			const checkRes = await checkTransferData(context, {
 				collection,
@@ -237,7 +231,6 @@ const importDocument: ServiceFn<
 		};
 	}
 
-	//* the document already exists, so nothing waits on it: its proposal is made once, when a later pass can make its links
 	if (proposed && target.kind === "update" && props.heldBack()) {
 		return {
 			error: undefined,

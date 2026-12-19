@@ -18,7 +18,6 @@ import runnerTools, {
 } from "./runner-tools.js";
 import type { ModelToolDefinition } from "./types.js";
 
-//* definitions are immutable, so each input schema only needs converting once
 const inputSchemas = new WeakMap<
 	ToolSchema,
 	{
@@ -36,10 +35,8 @@ const toInputSchema = (input: ToolSchema) => {
 	return entry;
 };
 
-//* The runner may add a wait to the model's reply when sub-agents are still working.
 const required = new Set([...runnerToolKeys, subagentWaitToolKey]);
 
-//* Keep common reads, the media picker and open-document operations a single call away where possible.
 const preferred = new Set([
 	"lucid_collections_list",
 	"lucid_collections_describe",
@@ -51,7 +48,6 @@ const preferred = new Set([
 	builderUpdateToolKey,
 ]);
 
-/** Avoid a discovery round trip for agents with a small catalog. */
 const discoveryThreshold = 6000;
 
 /** Lookup results enter the conversation as tool results, keeping the model's tool list stable. */
@@ -86,8 +82,6 @@ const getModelTools = (
 		}
 	}
 
-	//* Reserve lookup and execute before choosing which task tools fit. If even those
-	//* cannot fit, keep the original list for the runner's normal limit check.
 	const limit = props.toolLimit ?? Infinity;
 	let slots = limit - requiredCount - 2;
 	if (

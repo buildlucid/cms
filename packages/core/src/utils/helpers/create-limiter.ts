@@ -7,7 +7,8 @@ const createLimiter = (max: number) => {
 	const queue: Array<() => void> = [];
 
 	return async <T>(task: () => Promise<T>): Promise<T> => {
-		//* a finishing task hands its slot straight to the next one, so none can take it in between
+		// oxlint-disable-next-line lucid/comments -- slot handoff must be direct so no other task grabs it
+		// a finishing task hands its slot straight to the next one, so none can take it in between
 		if (active < max) active++;
 		else await new Promise<void>((resolve) => queue.push(resolve));
 

@@ -389,7 +389,6 @@ describe("document environment status counts", async () => {
 			.addColumn("content_id", "text", (column) => column.notNull())
 			.execute();
 
-		//* 4 is deleted and 5 only exists as a create request's proposal
 		await connection.client
 			.insertInto(documentTable)
 			.values([

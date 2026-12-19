@@ -29,7 +29,6 @@ const createPruneSubmissionsJob = (
 		handler: async ({ context }) => {
 			const result = await pruneSubmissions(context, { options, submissions });
 			if (result.error) throw new LucidError(result.error);
-			//* fails the job, so what was left behind shows up rather than passing quietly
 			if (result.data.failed > 0) {
 				throw new LucidError({
 					scope: PLUGIN_KEY,

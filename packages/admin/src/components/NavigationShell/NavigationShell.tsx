@@ -67,7 +67,6 @@ const NavigationShell: Component<{
 	const isLoading = createMemo(() => {
 		return locales.isLoading || connection.isLoading || settings.isLoading;
 	});
-	//* pages render once the stores are filled, so guards such as the agent's see real values
 	const loaded = createMemo(
 		() =>
 			locales.data !== undefined &&
@@ -75,7 +74,6 @@ const NavigationShell: Component<{
 			settings.data !== undefined,
 	);
 	const ready = () => loaded() && synced();
-	//* Mount AI modals on first open and keep them mounted for close animations.
 	const altGenerationOpened = createMemo<boolean>(
 		(was = false) => was || aiModalsStore.isOpen("mediaAltGeneration"),
 	);

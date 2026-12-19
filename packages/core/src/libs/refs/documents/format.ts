@@ -61,7 +61,6 @@ const formatDocumentRefs = (
 			id: document.document_id,
 			versionId: document.id,
 			collectionKey: targetCollectionKey,
-			//* the path and label only come from fields the reader can see
 			route: formatDocumentRoute({
 				collection,
 				documentId: document.document_id,

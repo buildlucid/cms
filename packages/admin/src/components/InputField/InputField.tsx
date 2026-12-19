@@ -108,7 +108,6 @@ export const InputField: Component<InputFieldProps> = (props) => {
 	);
 };
 
-/** Converts a number input value while preserving an empty field as null. */
 const parseNumberInputValue = (value: string): number | null => {
 	return value === "" ? null : Number(value);
 };

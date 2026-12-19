@@ -15,7 +15,6 @@ import validate from "../../middleware/validate.js";
 import openApi from "../../openapi/index.js";
 import createServiceContext from "../../utils/create-service-context.js";
 
-//* base64 grows images by a third, plus room for the message and diagnostics
 const MAX_BODY_BYTES =
 	Math.ceil(
 		(constants.bugReports.maxImages * constants.bugReports.maxImageBytes * 4) /

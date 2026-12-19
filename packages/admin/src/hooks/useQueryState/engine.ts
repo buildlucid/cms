@@ -26,7 +26,6 @@ const FILTER_DEFAULTS_CLEAR_PARAM = "filter[clear]";
 const OR_FILTER_CLEAR_PARAM = "filter[or]";
 const OWNED_PARAM_REGEX = /^(filter\[.*\]|sort|page|perPage)$/;
 
-//* filters set programmatically for keys outside the schema fall back to an inferred codec
 const inferCodec = (value: FilterValue): FilterCodec => {
 	if (Array.isArray(value)) return arrayFilter();
 	if (typeof value === "boolean") return booleanFilter();
@@ -61,7 +60,6 @@ const createFilterState = (
 	...(operatorExplicit ? { operatorExplicit } : {}),
 });
 
-/** Returns the canonical empty value for a filter codec. */
 const emptyFilterValue = (codec: FilterCodec): FilterValue => {
 	if (codec.type === "array") return codec.normalize([]);
 	if (codec.type === "text") return codec.normalize("");
@@ -82,7 +80,6 @@ const clearDefaultFilterState = (
 	),
 });
 
-/** Whether at least one non-empty schema default has been explicitly cleared. */
 const hasClearedFilterDefaults = (
 	state: QueryStateModel,
 	schema: QueryStateSchema,
@@ -100,7 +97,6 @@ const hasClearedFilterDefaults = (
 		);
 	});
 
-/** Keeps OR group normalization readable when empty groups are discarded. */
 const isOrFilterGroupEmpty = (group: OrFilterGroup): boolean =>
 	group.length === 0;
 
@@ -141,7 +137,6 @@ const filterValuesEqual = (a: FilterValue, b: FilterValue): boolean => {
 	return a === b;
 };
 
-/** Compares grouped OR filters without treating object identity as state changes. */
 const orFilterGroupsEqual = (
 	a: OrFilterGroup[],
 	b: OrFilterGroup[],
@@ -241,7 +236,6 @@ export const parseSearchIntoState = (
 			.filter((group) => group.length > 0);
 	}
 
-	//* a present sort param fully defines the sorts - absence means schema defaults
 	if (params.has("sort")) {
 		for (const key of Object.keys(state.sorts)) {
 			state.sorts[key] = undefined;
@@ -271,7 +265,6 @@ const serializeSorts = (sorts: QueryStateModel["sorts"]): string =>
 const filterParamKey = (key: string, operator: string | undefined): string =>
 	operator ? `filter[${key}:${operator}]` : `filter[${key}]`;
 
-/** Builds the nested query param key used by grouped OR filters. */
 const orFilterParamKey = (
 	groupIndex: number,
 	key: string,
@@ -351,7 +344,6 @@ export const stateToStorageSearch = (
 	return params.toString();
 };
 
-/** Adds a filter the codec doesn't count as empty to the API query. */
 const appendApiFilter = (
 	params: URLSearchParams,
 	name: (operator: string | undefined) => string,
@@ -369,7 +361,6 @@ const appendApiFilter = (
 	});
 };
 
-//* builds the API query string - identical for URL and memory modes
 export const buildQueryString = (
 	state: QueryStateModel,
 	schema: QueryStateSchema,
@@ -509,7 +500,6 @@ export const applyParams = (
 		}
 	}
 
-	//* pagination is replaced as a group - omitted fields reset to schema defaults
 	if (params.pagination) {
 		next.pagination = {
 			page:

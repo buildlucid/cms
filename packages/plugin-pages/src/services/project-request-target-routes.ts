@@ -83,9 +83,6 @@ const projectRequestTargetRoutes: ServiceFn<
 	const parentOf = (version: PageVersionFields) =>
 		version.rows.find((row) => row._parentPage !== null)?._parentPage ?? null;
 
-	//* environment ancestors are followed up to the nearest captured page, so a
-	//* completed rename reaches pages captured further down even when the pages
-	//* between them are not in the request
 	const externals = new Map<number, PageVersionFields>();
 	const requested = new Set<number>();
 	let pending = [
@@ -120,7 +117,6 @@ const projectRequestTargetRoutes: ServiceFn<
 		}
 	}
 
-	/** Whether a page's ancestry, followed through the environment, reaches a captured page. */
 	const reachesMember = (documentId: number | null, visited: number[]) => {
 		let current = documentId;
 		while (current !== null && !visited.includes(current)) {
@@ -139,7 +135,6 @@ const projectRequestTargetRoutes: ServiceFn<
 		versionIds: data.members.map((member) => member.versionId),
 	});
 	if (prefixesRes.error) {
-		//* a missing route segment value in the target affects every page read with it
 		const message = context.translate(
 			prefixesRes.error.message ??
 				copy("server:plugin.pages.route.segment.value.missing"),
@@ -159,11 +154,6 @@ const projectRequestTargetRoutes: ServiceFn<
 		};
 	}
 
-	/**
-	 * Builds a page's route in a locale for the completed page being projected,
-	 * following captured parents and environment parents above them, and
-	 * stopping at loops.
-	 */
 	const buildRoute = (
 		version: PageVersionFields,
 		locale: string | null,
@@ -174,7 +164,6 @@ const projectRequestTargetRoutes: ServiceFn<
 		if (!row?._slug) return null;
 		const isMember = memberFields.has(version.document_id);
 
-		//* an environment page with no captured page above it keeps its stored route
 		if (!isMember && !reachesMember(row._parentPage, [...visited])) {
 			return row._path ?? null;
 		}

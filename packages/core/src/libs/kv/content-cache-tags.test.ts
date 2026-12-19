@@ -2,7 +2,6 @@ import { describe, expect, test } from "vitest";
 import type CollectionDefinition from "../collection/definitions/collection/index.js";
 import contentCacheTags from "./content-cache-tags.js";
 
-//* only the key and environments are read
 const collections = [
 	{
 		key: "page",

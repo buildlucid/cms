@@ -54,12 +54,8 @@ const normalizeHostname = (hostname: string) =>
 	hostname.replace(/^\[|\]$/g, "").toLowerCase();
 
 /**
- * Returns true only for globally routable IPv4/IPv6 addresses.
- *
- * Nodemailer fetches remote attachments from the application runtime. This
- * check blocks SSRF targets such as loopback, private networks, link-local
- * metadata services, multicast, reserved/documentation ranges, and IPv4-mapped
- * IPv6 forms of those addresses.
+ * Returns true only for globally routable IPv4 and IPv6 addresses, blocking SSRF targets such as
+ * loopback, private, link-local and reserved ranges.
  */
 export const isPublicIpAddress = (address: string) => {
 	if (!ipaddr.isValid(address)) return false;
@@ -67,13 +63,10 @@ export const isPublicIpAddress = (address: string) => {
 	return ipaddr.process(address).range() === "unicast";
 };
 
+// oxlint-disable-next-line lucid/comments -- pinned address prevents DNS rebinding after validation
 /**
- * Resolves an attachment URL and returns an error value if any DNS answer points
- * at a non-public address.
- *
- * The returned address is later pinned into the HTTP request's lookup callback
- * so a hostname cannot resolve safely during validation and then resolve to an
- * internal address during the actual fetch.
+ * Resolves an attachment URL and returns an error value if any DNS answer points at a non-public address.
+ * The returned address is pinned for the fetch so the hostname cannot change after validation.
  */
 const resolvePublicAddress = async (
 	url: URL,
@@ -139,14 +132,6 @@ const parseAttachmentUrl = (url: string): Awaited<ServiceResponse<URL>> => {
 	}
 };
 
-/**
- * Fetches or preflights a remote URL attachment with the controls Nodemailer
- * does not apply for us: HTTP/S only, public DNS resolution, redirect
- * revalidation, request timeout, and a hard response size limit.
- *
- * The result is returned as a service response so attachment policy failures can
- * flow through the email adapter without throwing generic errors.
- */
 const fetchRemoteAttachment = async (
 	url: URL,
 	redirects = 0,
@@ -414,10 +399,6 @@ const fetchRemoteAttachment = async (
 	);
 };
 
-/**
- * Converts a stored Lucid attachment into the Nodemailer shape after fetching
- * the remote file through the guarded attachment fetcher.
- */
 const resolveNodemailerAttachment = async (
 	attachment: EmailAttachment,
 	options?: RemoteAttachmentsOptions,
@@ -445,12 +426,8 @@ const resolveNodemailerAttachment = async (
 };
 
 /**
- * Converts Lucid's stored URL attachment config into Nodemailer attachment
- * objects.
- *
- * This passes `content` so Nodemailer does not make its own outbound URL
- * request. Lucid owns remote fetching here so it can apply SSRF checks,
- * redirect revalidation, timeout handling, and a maximum response size.
+ * Converts stored URL attachment config into Nodemailer attachments, fetching remote files with SSRF
+ * checks, redirect revalidation, a timeout and a maximum response size.
  */
 export const resolveNodemailerAttachments = async (
 	attachments?: EmailAttachment[],

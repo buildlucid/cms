@@ -23,7 +23,6 @@ describe("streaming headers", () => {
 		});
 
 		expect(headers.get("X-Content-Type-Options")).toBe("nosniff");
-		//* names in any language stay valid headers
 		expect(headers.get("Content-Disposition")).toBe(
 			"inline; filename=\"__.png\"; filename*=UTF-8''%E5%86%99%E7%9C%9F.png",
 		);

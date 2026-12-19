@@ -11,14 +11,10 @@ import type { ServiceFn } from "../../utils/services/types.js";
 const MINUTE_MS = 60_000;
 
 /**
- * Returns when an agent tick step next acts, or `null` when none will. Input to recover and
- * interrupted runs count as now. A run waiting on a person counts only once its notification or
- * screen call timeout is due. Content changes count from when they settle while agents are
- * available, and otherwise only from when they expire. A run waiting on sub-agents counts once,
- * shortly after its latest sub-agent finished.
- * @remarks A finishing sub-agent resumes its parent and its write wakes the scheduler, but a tick in
- * a minute that already ran this schedule skips it. The one later check is the fallback for a resume
- * that failed, and counting it only once keeps a wait that stays stuck from ticking every minute.
+ * Returns when an agent tick step next acts, or `null` when none will.
+ * @remarks Input to recover and interrupted runs count as now. A run waiting on a person counts once
+ * its timeout is due, and a run waiting on sub-agents counts once, shortly after its latest
+ * sub-agent finished.
  */
 const getNextTickAt: ServiceFn<[], Date | null> = async (context) => {
 	const Inputs = new AgentInputsRepository(context.db);
@@ -40,7 +36,6 @@ const getNextTickAt: ServiceFn<[], Date | null> = async (context) => {
 	const available =
 		Number(work.connected) === 1 &&
 		isAiFeatureEnabled(context.config, "agents");
-	//* The schedule runs on whole minutes, so the check counts until the minute it falls in has come
 	let recheckAt: Date | null = null;
 	if (work.subagent_finished_at) {
 		const finishedAt = Date.parse(

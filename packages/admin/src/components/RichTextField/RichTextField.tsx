@@ -150,7 +150,6 @@ export const RichTextField: Component<RichTextFieldProps> = (props) => {
 		}
 		return [];
 	});
-	//* existing nodes still need every config for their labels
 	const insertableBrickConfigs = createMemo(() =>
 		embeddedBrickConfigs().filter(
 			(config) => resolveFieldAccess(config.permissions) === "editable",
@@ -159,7 +158,6 @@ export const RichTextField: Component<RichTextFieldProps> = (props) => {
 
 	// -------------------------------
 	// Functions
-	//* lookups that miss fetch the item, eg. one a field slot linked without its display data
 	const getMediaRef = (id: number): NonNullable<MediaRef> | undefined => {
 		brickStore.requestRefs({
 			collectionKey: fieldRenderState.collectionKey(),
@@ -390,7 +388,6 @@ export const RichTextField: Component<RichTextFieldProps> = (props) => {
 				pageBuilderModalsStore.open("embeddedBrickEdit", {
 					data: {
 						brickRef: ref,
-						//* each locale of a localized rich text holds its own bricks, and bricks inside a locked one stay locked
 						locale:
 							props.state.localized ||
 							fieldRenderState.contentLocales().length === 1

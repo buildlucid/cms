@@ -295,7 +295,7 @@ describe("brick table construction", () => {
 		expect(itemsTable.priority).toBe(1);
 		expect(nestedItemsTable.priority).toBe(2);
 
-		expect(fieldsTable.data).toHaveLength(3); // shared row plus two locales
+		expect(fieldsTable.data).toHaveLength(3);
 
 		const enField = fieldsTable.data.find((item) => item.locale === "en");
 		const frField = fieldsTable.data.find((item) => item.locale === "fr");
@@ -303,7 +303,7 @@ describe("brick table construction", () => {
 		expect(enField?._simpleHeading).toBe("Homepage");
 		expect(frField?._simpleHeading).toBe("Homepage FR");
 
-		expect(simpleBrickTable.data).toHaveLength(3); // shared row plus two locales
+		expect(simpleBrickTable.data).toHaveLength(3);
 
 		const enSimpleBrick = simpleBrickTable.data.find(
 			(item) => item.locale === null,
@@ -315,9 +315,8 @@ describe("brick table construction", () => {
 		expect(enSimpleBrick?._heading).toBe("I am the heading");
 		expect(frSimpleBrick?._heading).toBeNull();
 
-		expect(itemsTable.data).toHaveLength(6); // 2 items × 3 rows
+		expect(itemsTable.data).toHaveLength(6);
 
-		// get parent references for further testing
 		const firstItemEn = itemsTable.data.find(
 			(item) => item.locale === "en" && item.position === 0,
 		);
@@ -341,7 +340,7 @@ describe("brick table construction", () => {
 		expect(secondItemEn?.is_open).toBe(true);
 		expect(secondItemEn?._itemTitle).toBe("Title Two");
 
-		expect(nestedItemsTable.data).toHaveLength(12); // 4 nested items × 3 rows
+		expect(nestedItemsTable.data).toHaveLength(12);
 
 		const nestedItemsUnderFirst = nestedItemsTable.data.filter(
 			(item) => item.parent_id === firstItemParentRef,
@@ -350,9 +349,8 @@ describe("brick table construction", () => {
 			(item) => item.parent_id === secondItemParentRef,
 		);
 
-		//* parent ids are localized
-		expect(nestedItemsUnderFirst).toHaveLength(2); // 2 nested items × 1 locales
-		expect(nestedItemsUnderSecond).toHaveLength(2); // 2 nested items × 1 locales
+		expect(nestedItemsUnderFirst).toHaveLength(2);
+		expect(nestedItemsUnderSecond).toHaveLength(2);
 
 		const firstNestedItemEn = nestedItemsUnderFirst.find(
 			(item) => item.locale === "en" && item.position === 0,

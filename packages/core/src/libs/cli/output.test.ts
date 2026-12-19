@@ -2,7 +2,6 @@ import { expect, test, vi } from "vitest";
 import cliLogger from "./logger.js";
 import { type CliOutputStream, captureCliOutput } from "./output.js";
 
-/** Collects what a capture receives. */
 const createSink = () => {
 	const lines: Array<[CliOutputStream, string]> = [];
 	return {

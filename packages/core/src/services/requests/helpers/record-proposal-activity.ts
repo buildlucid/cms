@@ -38,7 +38,6 @@ const recordProposalActivity: ServiceFn<
 	const document = documentRes.data;
 	if (!document) return { error: undefined, data: undefined };
 
-	//* Record every edit before coalescing activity so each one resets the event quiet window.
 	const recordedRes = await recordRoutineEvent(context, {
 		event: "requests:updated",
 		subjects: [{ type: "request", requestId: document.request_id }],

@@ -44,7 +44,6 @@ describe("Cloudflare Send Email local binding", () => {
 		});
 		instances.push(miniflare);
 
-		//* the adapter runs in Node here, so capture its message and send it from the Worker
 		let message: unknown;
 		vi.stubGlobal(
 			"fetch",

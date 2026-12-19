@@ -18,7 +18,6 @@ const createLimiter = (limit: number) => {
 	): Promise<Result> => {
 		if (active >= limit) {
 			await new Promise<void>((start) => {
-				//* placed after every task of the same or higher priority
 				const index = waiting.findIndex((entry) => entry.priority < priority);
 				waiting.splice(index === -1 ? waiting.length : index, 0, {
 					priority,

@@ -15,7 +15,6 @@ const fetchDocument = async (lucid: Lucid) => {
 	return served.body;
 };
 
-/** Every operation in the document, keyed like `GET /api/v1/roles/{id}`. */
 const operations = (document: OpenApiDocument) =>
 	Object.entries(document.paths).flatMap(([path, item]) =>
 		Object.entries(item).map(
@@ -24,7 +23,6 @@ const operations = (document: OpenApiDocument) =>
 		),
 	);
 
-/** Every `$ref` value anywhere in the document. */
 const references = (value: unknown): string[] => {
 	if (Array.isArray(value)) return value.flatMap(references);
 	if (typeof value !== "object" || value === null) return [];
@@ -45,7 +43,8 @@ describe("OpenAPI document", () => {
 				(ref) => !names.some((name) => ref === `#/components/schemas/${name}`),
 			),
 		).toEqual([]);
-		//* Zod names unnamed recursive schemas `__schema0` in every conversion, so they're renamed
+		// oxlint-disable-next-line lucid/comments -- Zod emits __schema names for unnamed recursive schemas
+		// Zod names unnamed recursive schemas `__schema0` in every conversion, so they're renamed
 		expect(names.filter((name) => name.startsWith("__"))).toEqual([]);
 	});
 

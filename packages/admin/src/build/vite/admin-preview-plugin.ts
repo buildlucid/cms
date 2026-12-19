@@ -4,7 +4,6 @@ import { previewScripts } from "@lucidcms/client/contract";
 import type { Plugin } from "vite";
 import { adminRoot } from "../config.js";
 
-/** The scripts sites load from the CMS, built ahead of time as they run on sites rather than in the admin. */
 const scripts = [
 	{
 		path: previewScripts.page.path,

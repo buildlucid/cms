@@ -77,10 +77,6 @@ export interface ActionMenuProps {
 	class?: string;
 }
 
-/**
- * Shown actions in order. Groups left empty are dropped, and a group with one item left shows that
- * item in its place.
- */
 const getVisibleActions = (actions: ActionMenuItem[]): ActionMenuItem[] =>
 	actions
 		.filter((action) => action.show !== false)
@@ -172,7 +168,8 @@ const ActionMenu: Component<ActionMenuProps> = (props) => {
 	);
 };
 
-//* by position, as the actions are rebuilt whenever one changes, so an item's state updates in place rather than replacing it and losing focus
+// oxlint-disable-next-line lucid/comments -- positional keys keep focus when actions are rebuilt
+// by position, as the actions are rebuilt whenever one changes, so an item's state updates in place rather than replacing it and losing focus
 const ActionList: Component<{
 	actions: ActionMenuItem[];
 	onSelect: (_action: ActionMenuItem) => void;
@@ -234,7 +231,6 @@ const ActionItem: Component<{
 	action: ActionMenuItem;
 	onSelect: (_action: ActionMenuItem) => void;
 }> = (props) => {
-	//* unavailable items stay selectable so choosing them can show a toast
 	const refused = createMemo(
 		() =>
 			!checkPermission(props.action.permission).permitted ||

@@ -23,7 +23,6 @@ import { resetScheduler } from "#shared/helpers/jobs";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-//* its own file, as it moves the CMS's clock forward
 describe("submission retention", () => {
 	requires("plugin:forms", "plugin:harness-jobs", "mode:host");
 
@@ -57,7 +56,6 @@ describe("submission retention", () => {
 		const unlimited = contactAnswers();
 		await submitForm(lucid, CONTACT_FORM_KEY, unlimited);
 
-		//* a binned submission still holds its answers, so it goes when its time is up too
 		const inBin = await findSubmission(
 			await lucid.admin(),
 			binned.email,
@@ -71,7 +69,6 @@ describe("submission retention", () => {
 		});
 
 		advanceClock(4 * DAY_MS);
-		//* a new session, as the shared admin's tokens would be renewed in the future
 		const admin = lucid.session();
 		await login(admin, ADMIN);
 		const run = await admin.request<{ data: { jobId: string } }>({
@@ -99,7 +96,6 @@ describe("submission retention", () => {
 		});
 		expect(stillBinned.body.data).toEqual([]);
 		expect(await findSubmission(admin, long.email, long.key)).toBeDefined();
-		//* the contact form sets no retention, and neither does the plugin
 		expect(
 			await findSubmission(admin, unlimited.email as string),
 		).toBeDefined();

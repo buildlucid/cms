@@ -17,7 +17,6 @@ import {
 
 describe("notification emails", () => {
 	requires("plugin:harness-jobs", "harness:outbox");
-	//* it moves the CMS's clock forward
 	requires("mode:host");
 
 	test.afterEach(async ({ lucid }) => {

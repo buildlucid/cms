@@ -11,7 +11,8 @@ const getClientAddress = (c: LucidHonoContext): string | null => {
 		const forwarded = (
 			"header" in proxy
 				? c.req.header(proxy.header)
-				: //* visitors can write their own entries, but only to the left of the ones proxies add
+				: // oxlint-disable-next-line lucid/comments -- visitors can forge only entries left of proxy-added ones
+					// visitors can write their own entries, but only to the left of the ones proxies add
 					c.req.header("x-forwarded-for")?.split(",").at(-proxy.hops)
 		)?.trim();
 		if (forwarded && ipaddr.isValid(forwarded)) return forwarded;

@@ -18,14 +18,12 @@ type SerializedError = { message: string; stack?: string; cause?: unknown };
 const isError = (value: unknown): value is SerializedError =>
 	typeof value === "object" && value !== null && "message" in value;
 
-/** Formats an error with the chain of causes behind it, which is where a simulation's real failure sits. */
 const formatError = (error: SerializedError): string =>
 	[
 		error.stack ?? error.message,
 		...(isError(error.cause) ? [`Caused by: ${formatError(error.cause)}`] : []),
 	].join("\n");
 
-/** Maps a runner's own state to a report status. A test that never ran, such as after a failed hook, counts as failed. */
 const toStatus = (
 	state: string,
 	skipReason: string | undefined,
@@ -41,7 +39,6 @@ const toStatus = (
 	return "failed";
 };
 
-/** Lists the describe blocks around a test, outermost first. */
 const getGroups = (test: TestCase): string[] => {
 	const groups: string[] = [];
 	let parent = test.parent;
@@ -52,7 +49,6 @@ const getGroups = (test: TestCase): string[] => {
 	return groups;
 };
 
-/** A test file's path relative to the lane's folder, as reports and progress events name it. */
 const toFile = (module: TestModule): string =>
 	path.relative(path.join(paths.suites, loadContext().lane), module.moduleId);
 

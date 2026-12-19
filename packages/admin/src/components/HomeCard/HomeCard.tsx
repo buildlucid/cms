@@ -61,7 +61,6 @@ const HomeCard: Component<HomeCardProps> = (props) => {
 				props.class,
 			)}
 		>
-			{/* the title's line adds room of its own, so the top inset is less than the side one to look the same */}
 			<header class="flex items-center justify-between gap-3 px-4 pt-3 pb-2">
 				<div class="flex min-w-0 items-center gap-2">
 					<h2

@@ -379,7 +379,6 @@ type Embedded = {
 const documentKey = (collectionKey: unknown, id: unknown, version: unknown) =>
 	`${collectionKey}:${id}:${version}`;
 
-/** The version a source's related document in a collection is read in. */
 const relatedVersion = (
 	source: FillSource,
 	collectionKey: unknown,
@@ -428,7 +427,6 @@ const fillFields = (
 	embedded: Embedded | null,
 ) => {
 	const { localization, read } = collectionRead(source.collection, context);
-	//* Rich text reads the related documents in the versions this source reads them in.
 	const refs = {
 		...context.refs,
 		documents: context.refs.documents?.filter(
@@ -437,7 +435,6 @@ const fillFields = (
 				relatedVersion(source, document.collectionKey, context),
 		),
 	};
-	//* Referenced text, such as media alt text, is in the read's locale even when this collection doesn't have it.
 	const referenceRead: ContentReadLocale | null =
 		context.read.locale === null
 			? null
@@ -489,7 +486,6 @@ const fillFields = (
 	};
 
 	return mapContentFields(fields, builder.contentFieldTree, {
-		// Translations are picked or filled here, so the walk hands over the whole map.
 		translated: () => false,
 		map: (value, config) => {
 			if (
@@ -520,7 +516,6 @@ const fillFields = (
 	});
 };
 
-/** Resolves a related document through `depth`, returns its ID and collection beyond it, and returns null for unreadable targets within depth. */
 const relatedDocument = (
 	collectionKey: unknown,
 	id: unknown,

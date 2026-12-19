@@ -162,7 +162,6 @@ class MediaCustomField extends CustomField<"media"> {
 				continue;
 			}
 
-			// Check if value is in the options
 			if (this.config.validation?.extensions?.length) {
 				const extension = findMedia.file_extension;
 				if (!this.config.validation.extensions.includes(extension)) {
@@ -180,7 +179,6 @@ class MediaCustomField extends CustomField<"media"> {
 				}
 			}
 
-			// Check type
 			if (this.config.validation?.type) {
 				const type = findMedia.type;
 				if (!type) {
@@ -203,7 +201,6 @@ class MediaCustomField extends CustomField<"media"> {
 				}
 			}
 
-			// Check width
 			if (this.config.validation?.width && findMedia.type === "image") {
 				const width = findMedia.width;
 				if (!width) {
@@ -242,7 +239,6 @@ class MediaCustomField extends CustomField<"media"> {
 				}
 			}
 
-			// Check height
 			if (this.config.validation?.height && findMedia.type === "image") {
 				const height = findMedia.height;
 				if (!height) {

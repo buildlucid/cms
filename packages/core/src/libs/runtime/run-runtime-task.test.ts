@@ -32,7 +32,6 @@ const createHost = () => {
 	return { getHost: async () => host, destroy, registerExternalMigrations };
 };
 
-/** A project migration file, whose import the test watches. */
 const createMigration = () => {
 	const load = vi.fn(async () => ({}));
 	return {

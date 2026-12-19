@@ -9,9 +9,6 @@ import { collectionTableParts } from "./table-parts.js";
 
 const HASHED_TABLE_SUFFIX_REGEX = /_[0-9a-f]{8}$/;
 
-/**
- * Returns table configs for any custom field with the repeater or relation table mode
- */
 const customFieldTableConfigs = registeredFieldTypes.flatMap((fieldType) => {
 	const databaseConfig = registeredFields[fieldType].config.database;
 	if (!("separator" in databaseConfig) || !("tableType" in databaseConfig)) {

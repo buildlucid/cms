@@ -20,7 +20,8 @@ const startServer = async (options: {
 	const { setup } = options;
 	const launcher = getLauncher(setup.runtime);
 	const port = await getFreePort();
-	//* browsers only allow passkeys on a domain, and localhost counts as one
+	// oxlint-disable-next-line lucid/comments -- browsers only allow passkeys on domains, localhost counts
+	// browsers only allow passkeys on a domain, and localhost counts as one
 	const url = `http://localhost:${port}`;
 	const server = {
 		setup,
@@ -36,7 +37,6 @@ const startServer = async (options: {
 
 	try {
 		await waitForServer({ url, server: running, log: server.log });
-		//* a no-op when the template was already seeded
 		await ensureAdmin(
 			createSession({ url, transport: (request) => fetch(request) }),
 			() => readSetupLink(server.log),

@@ -16,7 +16,6 @@ export default defineMigration({
 				adapter.primaryKeyColumnBuilder(col),
 			)
 			.addColumn("url", text, (col) => col.notNull())
-			// Null when the page has no known last change.
 			.addColumn("last_modified", text)
 			.addColumn("listed", boolean, (col) => col.notNull())
 			.addColumn("pending", boolean, (col) => col.notNull())
@@ -46,7 +45,6 @@ export default defineMigration({
 			.addColumn("revision", integer, (col) => col.notNull())
 			.execute();
 
-		// The one row each mark bumps and each send records to.
 		await context.db.kysely
 			.$extendTables<IndexNowTables>()
 			.insertInto(indexNow.stateTable)

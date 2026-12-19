@@ -63,7 +63,6 @@ const defaultBreakpoints: Array<{
 		label: () => T()("preview.width.mobile"),
 	},
 ];
-//* how far the page zooms out while a brick is dragged, unless it's already smaller, and how long that takes
 const ZOOMED_OUT_SCALE = 0.5;
 const ZOOM_MS = 320;
 
@@ -137,7 +136,6 @@ export const PreviewCanvas: Component<{
 			? "fit"
 			: selection;
 	});
-	//* a breakpoint or custom width, or null while the page fills the canvas
 	const explicitWidth = createMemo(() => {
 		const selection = selectedWidth();
 		if (!props.resizable || selection === "fit") return null;
@@ -163,11 +161,9 @@ export const PreviewCanvas: Component<{
 	const layoutWidth = createMemo(() => {
 		return Math.min(maximumLayoutWidth(), requestedWidth());
 	});
-	//* zooming out keeps the page's layout width, so its breakpoints don't change while a brick is dragged
 	const targetScale = createMemo(() =>
 		props.zoomedOut?.() ? Math.min(zoomScale(), ZOOMED_OUT_SCALE) : zoomScale(),
 	);
-	//* the scale the page is drawn at, easing to the target as it zooms out or back in
 	const [displayScale, setDisplayScale] = createSignal(untrack(targetScale));
 	const visualWidth = createMemo(() => layoutWidth() * displayScale());
 
@@ -175,11 +171,9 @@ export const PreviewCanvas: Component<{
 	// Functions
 	const resizeViewport = (event: PointerEvent) => {
 		const direction = viewportResizeDirection === "right" ? 1 : -1;
-		//* the scale it started at, as fit zoom rescales while the width changes
 		const delta =
 			((event.clientX - viewportResizeStartX) * direction * 2) /
 			viewportResizeStartScale;
-		//* fit zoom shrinks any width to fit, so only the canvas limits other zooms
 		const maximumWidth =
 			zoom() === "fit" ? MAX_PREVIEW_WIDTH : Math.max(maximumLayoutWidth(), 1);
 		const minimumWidth = Math.min(MIN_PREVIEW_WIDTH, maximumWidth);
@@ -248,7 +242,6 @@ export const PreviewCanvas: Component<{
 	const setZooming = (next: boolean) => {
 		if (zooming === next) return;
 		zooming = next;
-		//* called from the zoom effect, so the parent's handler reads its state as a snapshot
 		untrack(() => props.onZoomingChange?.(next));
 	};
 	const stopZoom = () => {
@@ -300,7 +293,6 @@ export const PreviewCanvas: Component<{
 
 	// ----------------------------------
 	// Effects
-	//* zooming out or back in eases there; other changes, such as the canvas resizing, apply at once
 	createEffect(
 		() => [targetScale(), props.zoomedOut?.() === true] as const,
 		([target, zoomedOut], previous) => {
@@ -343,7 +335,6 @@ export const PreviewCanvas: Component<{
 	// Lifecycle
 	onSettled(() => {
 		if (!canvasRef) return;
-		//* The content box excludes the gutter where the resize handles live.
 		const observer = new ResizeObserver(([entry]) => {
 			setCanvasWidth(entry.contentRect.width);
 		});

@@ -52,7 +52,6 @@ const refreshVersionRoute: ServiceFn<
 	});
 	if (versionFieldsRes.error) return versionFieldsRes;
 	const rows = versionFieldsRes.data[0]?.rows;
-	//* a version without route fields has nothing to recompute
 	if (!rows) return { error: undefined, data: undefined };
 
 	const checkFieldsExistRes = checkFieldsExist({
@@ -135,7 +134,6 @@ const refreshVersionRoute: ServiceFn<
 	});
 	if (uniquenessRes.error) return uniquenessRes;
 
-	//* promoted and captured slugs are stored as typed, so normalize them like a save would
 	const updateSlugRes = await updateRouteFields(context, {
 		toolkit: data.toolkit,
 		collection: data.collection,

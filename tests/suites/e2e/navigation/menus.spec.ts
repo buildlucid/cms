@@ -81,7 +81,6 @@ test("tabbing out of a sidebar menu follows the trigger’s position on the page
 	await expect(menu).toBeHidden();
 	await expect(rail.getByRole("button", { name: /^Review/ })).toBeFocused();
 
-	//* Plugins can insert links after Collections. Compare with the closed menu.
 	await collections.press("Tab");
 	const next = await page.evaluateHandle(() => document.activeElement);
 	await collections.press("Enter");
@@ -113,7 +112,6 @@ test("hovering across collapsed sidebar groups previews one menu without moving 
 	await page.keyboard.press("Escape");
 	await expect(page.getByRole("menu")).toHaveCount(0);
 
-	//* The direct route to the last link crosses another group on the rail.
 	await rail.getByRole("button", { name: "Collections" }).hover();
 	const last = page
 		.getByRole("menu", { name: "Collections" })

@@ -16,17 +16,13 @@ const sharpDeliveryAdapter = (): MediaDeliveryAdapterInstance => ({
 	resolveFile: () => ({ type: "lucid" }),
 	processImage: async (_context, { stream, options, hdr }) => {
 		try {
-			// Defer sharp's native binding until needed.
 			const { default: sharp } = await import("sharp");
-			// Lucid stores the variants it makes, so libvips's cache of recent images rarely helps and
-			// only holds memory.
 			sharp.cache(false);
 
 			const input = Buffer.from(await new Response(stream).arrayBuffer());
 			const toneMap = hdr === "pq" || hdr === "hlg" ? hdr : null;
 			const sharpOptions = {
 				limitInputPixels: toneMap ? MAX_TONE_MAPPED_PIXELS : MAX_SOURCE_PIXELS,
-				//* Use the file's `nclx` or `cICP` transfer function for PQ and HLG.
 				ignoreIcc: toneMap !== null,
 			};
 			const metadata = await sharp(input, sharpOptions).metadata();
@@ -55,7 +51,6 @@ const sharpDeliveryAdapter = (): MediaDeliveryAdapterInstance => ({
 				: undefined;
 
 			const transform = sharp(input, sharpOptions).autoOrient();
-			//* Use Sharp's default quality when keeping the format.
 			const quality = options.format ? options.quality || 80 : undefined;
 
 			if (options.rotate) {
@@ -66,7 +61,8 @@ const sharpDeliveryAdapter = (): MediaDeliveryAdapterInstance => ({
 				transform.toFormat(options.format, { quality });
 			}
 
-			//* Preserve JPEG gain maps when resizing or cropping. Rotation can misalign them.
+			// oxlint-disable-next-line lucid/comments -- rotation can misalign JPEG gain maps
+			// Preserve JPEG gain maps when resizing or cropping. Rotation can misalign them.
 			if (
 				hdr === "gain-map" &&
 				metadata.format === "jpeg" &&
@@ -138,6 +134,7 @@ const sharpDeliveryAdapter = (): MediaDeliveryAdapterInstance => ({
 						quality,
 					})
 				: await transform.toBuffer({ resolveWithObject: true });
+			// oxlint-disable-next-line lucid/comments -- Sharp writes HEIF with AV1, which is AVIF
 			// Without a format Sharp keeps the original's. HEIF is written with its default AV1
 			// compression, which is AVIF.
 			const writtenFormat = info.format === "heif" ? "avif" : info.format;

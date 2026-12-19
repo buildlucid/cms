@@ -54,7 +54,6 @@ const formatMultiple = (props: {
 		for (const [position, rows] of rowsByBrickInstanceId.entries()) {
 			if (position === undefined || !rows || rows.length === 0) continue;
 
-			//* take the first row to get the brick metadata, open value is shared acdross locale rows for now
 			const firstRow = rows[0];
 			if (!firstRow) continue;
 			if (!firstRow.brick_type) continue;
@@ -129,7 +128,6 @@ const formatDocumentFields = (props: {
 	const rowsByPos = Map.groupBy(tableData, (item) => item.position);
 	const rowOne = rowsByPos.get(0);
 
-	//* there should always be no more than 1
 	if (!rowOne) return [];
 
 	return documentFieldsFormatter.formatMultiple(
@@ -160,31 +158,24 @@ const getBrickTreeRows = (props: {
 	bricksQuery: BrickQueryResponse | DocumentQueryResponse;
 	bricksSchema: Array<CollectionSchemaTable<LucidBrickTableName>>;
 	collectionKey: string;
-	brickKey: string | undefined; // document-fields type doesnt add a brick key,
+	brickKey: string | undefined;
 	treeFieldKey: string;
 	treeLevel: number;
 	/** Filters the response based on root IDs or parent IDs depending on tree depth. */
 	relationIds: number[];
 }): Select<LucidBricksTable>[] => {
 	const matchingSchema = props.bricksSchema.find((schema) => {
-		//* check if the collection key doesnt match
 		if (schema.key.collection !== props.collectionKey) return false;
-		//* match the brick key if provided
 		if (props.brickKey !== undefined && schema.key.brick !== props.brickKey) {
 			return false;
 		}
-		//* check if this schema belongs to a tree-table storage mode
 		if (!isTreeTableType(schema.type)) return false;
-		//* for document fields without a brick key
 		if (props.brickKey === undefined && schema.key.brick !== undefined) {
 			return false;
 		}
-		//* check if the tree field path exists
 		const treePath = schema.key.fieldPath;
 		if (!treePath || treePath.length === 0) return false;
-		//* ensure we're at the correct nesting level
 		if (treePath.length !== props.treeLevel + 1) return false;
-		//* check tree field key if it matches the last path segment
 		if (treePath[treePath.length - 1] !== props.treeFieldKey) return false;
 
 		return true;
@@ -195,13 +186,11 @@ const getBrickTreeRows = (props: {
 		if (!rows) return [];
 
 		if (props.treeLevel === 0) {
-			//* depth 0 tree tables are linked to the root brick/document-fields rows
 			return rows.filter(
 				(r) => r.brick_id && props.relationIds.includes(r.brick_id),
 			);
 		}
 
-		//* nested tree tables are linked by parent_id
 		return rows.filter(
 			(r) => r.parent_id && props.relationIds.includes(r.parent_id),
 		);

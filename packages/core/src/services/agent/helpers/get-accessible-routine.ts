@@ -76,7 +76,6 @@ const getAccessibleRoutine: ServiceFn<
 		return { error: undefined, data: { ...result.data, access: "owner" } };
 	}
 
-	//* global oversight also covers owners without current per-agent access
 	const user = await resolveUserAccess(context, { userId: input.userId });
 	if (user.error) return user;
 	if (!hasPermission(user.data, Permissions.AiManageAllRoutines)) {

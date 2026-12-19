@@ -23,7 +23,6 @@ describe("seed:new", { timeout: 120_000 }, () => {
 	test("refuses keys a project seed can't have", async ({ migrations }) => {
 		const database = await migrations.database();
 
-		//* a namespace is for plugins' seeds
 		for (const key of ["pages:example", "Starter Pages"]) {
 			const created = await database.cli(null, "seed:new", key);
 			expect(created.code, key).toBe(1);

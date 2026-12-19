@@ -34,14 +34,12 @@ export default defineFormFieldType({
 		}
 		const step = readNumber(formField.settings, "step");
 		if (step !== undefined && step > 0) {
-			//* counted as browsers count them: from the minimum, or else the default value, or else zero
 			const start = Number(formField.default ?? "");
 			const base =
 				min ?? (formField.default && Number.isFinite(start) ? start : 0);
 			number = number.refine(
 				(value) => {
 					const steps = (value - base) / step;
-					//* decimal steps don't divide exactly, by an amount that grows with the number
 					const tolerance = Math.max(
 						1e-9,
 						Math.abs(steps) * Number.EPSILON * 16,
@@ -55,7 +53,6 @@ export default defineFormFieldType({
 			);
 		}
 
-		//* forms post numbers as text
 		return z.preprocess(
 			(value) =>
 				typeof value === "string" && value.trim() !== ""

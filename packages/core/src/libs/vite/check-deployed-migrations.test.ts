@@ -3,7 +3,6 @@ import { captureCliOutput } from "../cli/output.js";
 import checkDeployedMigrations from "./check-deployed-migrations.js";
 import type { RuntimeTaskClient } from "./create-task-client.js";
 
-/** Checks a deployed database with the status it reports, collecting what the check prints. */
 const check = async (status: object) => {
 	const run = vi.fn(async () => status) as unknown as RuntimeTaskClient;
 	const lines: string[] = [];

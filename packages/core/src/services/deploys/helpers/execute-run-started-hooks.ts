@@ -46,7 +46,6 @@ const executeRunStartedHooks: ServiceFn<
 					runId: run.id,
 					source: run.source,
 					url: run.url,
-					//* starting runs always have started_at, so the fallback only narrows the type
 					startedAt: formatter.formatDate(run.started_at ?? run.created_at),
 				},
 			},

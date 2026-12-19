@@ -88,7 +88,6 @@ export const toolInteractionAnswer = (
 	if (!covered) return undefined;
 	if (pending.answer.action === "cancel") return pending.answer;
 
-	//* calls left out of the confirmed list were denied
 	const response = confirmationBatchResponseSchema.safeParse(
 		pending.answer.response,
 	);
@@ -147,7 +146,6 @@ export const answerInteraction = (
 			: {
 					...widget.interaction,
 					status: "answered",
-					//* a screen's answer carries unsaved content, which only the waiting tool reads
 					response:
 						widget.key === constants.agent.widgets.screen
 							? {}

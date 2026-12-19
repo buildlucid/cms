@@ -33,11 +33,9 @@ export type StaticBuild = {
 };
 
 const inputSchema = z.object({
-	/** The production client build's asset data, which pages link to. */
 	data: z.custom<BuiltSiteData>(
 		(value) => isRecord(value) && value.kind === "build",
 	),
-	/** Public file paths, which links may point to without a page. */
 	publicPaths: z.array(z.string()),
 });
 
@@ -59,7 +57,6 @@ const renderSite = (options: SitePluginOptionsInternal) =>
 			});
 			assertOneDomain(site.config);
 
-			// Static builds have no request, so the locale option only sees the path.
 			const state = (routePath: string): SiteState => ({
 				toolkit,
 				context,
@@ -75,7 +72,6 @@ const renderSite = (options: SitePluginOptionsInternal) =>
 				warnings.push({ message, details });
 			};
 
-			// Exports run before any page renders, so there is no request path.
 			const paths = await collectPagePaths({ site, state: state(""), warn });
 			const files: SiteStaticFile[] = [];
 			const failures: StaticBuild["failures"] = [];
@@ -132,7 +128,6 @@ const renderSite = (options: SitePluginOptionsInternal) =>
 					warn,
 				});
 
-				// Hooks run once every page rendered, so a hook's error can't hide failed pages.
 				const hooked = await hookEvents.execute(context, "staticFiles", {
 					meta: { environment: site.config.environment },
 					data: { files: [] },

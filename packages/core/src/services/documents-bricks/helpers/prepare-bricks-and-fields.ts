@@ -58,12 +58,10 @@ const processFields = (props: {
 			}));
 		}
 
-		// if collection uses translations and the field supports translations
 		if (
 			props.localization.enabled &&
 			isCollectionFieldLocalized(props.localization, cfInstance)
 		) {
-			// if processField.value is given only and no translations key - add the value to the translations object with the locale object key being the default locale
 			if (processedField.value !== undefined && !processedField.translations) {
 				processedField.translations = {
 					[props.localization.defaultLocale]: processedField.value,
@@ -71,7 +69,6 @@ const processFields = (props: {
 				processedField.value = undefined;
 			}
 		} else {
-			// if processField.translations is given, take the default locale translation value and set it as the processField.value
 			if (processedField.translations && processedField.value === undefined) {
 				const translationValue =
 					props.localization.defaultLocale === null
@@ -101,7 +98,6 @@ type EmbeddedRefBrick = {
 	fields?: EmbeddedRefField[];
 };
 
-/** Finds embedded-brick refs recursively in custom-field values and nested groups. */
 const getEmbeddedBrickRefsFromFields = (
 	fields: EmbeddedRefField[],
 ): Set<string> => {
@@ -207,7 +203,6 @@ const prepareBricksAndFields = (props: {
 		collection: props.collection,
 	});
 
-	// Process collection fields
 	const preparedFields = props.fields
 		? processFields({
 				fields: props.fields,
@@ -216,7 +211,6 @@ const prepareBricksAndFields = (props: {
 			})
 		: undefined;
 
-	// Process brick fields
 	const processedBricks = props.bricks
 		? props.bricks.map((brick) => {
 				const brickDefinition = props.collection.brickInstances.find(
@@ -224,7 +218,6 @@ const prepareBricksAndFields = (props: {
 				);
 				if (!brickDefinition || !brick.fields) return brick;
 
-				// Process fields for this brick
 				const processedFields = processFields({
 					fields: brick.fields,
 					customFields: getFieldSetState(brickDefinition).fields,

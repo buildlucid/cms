@@ -48,12 +48,10 @@ const advanceInputs: ServiceFn<
 
 	for (const item of pending.data) {
 		if (item.target_run_id) {
-			//* Active runs consume their own steering input.
 			if (item.target_run_id === conversation.active_run_id) continue;
 			const settled = await settleSteer(context, { input: item });
 			if (settled.error) return settled;
 		} else if (item.status === "claimed") {
-			//* Resume a claimed input if its run exists; otherwise claimNext can reclaim it.
 			const run = await Runs.selectSingle({
 				select: ["id"],
 				where: [{ key: "id", operator: "=", value: item.id }],
@@ -96,7 +94,6 @@ const advanceInputs: ServiceFn<
 	if (!claimed.data) return { error: undefined, data: { runId: null } };
 
 	const started = await start(claimed.data);
-	//* another run claimed the conversation first; the input waits behind it
 	if (started.error?.status === 409) {
 		return { error: undefined, data: { runId: null } };
 	}

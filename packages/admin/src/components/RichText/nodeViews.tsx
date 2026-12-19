@@ -28,14 +28,11 @@ import VariableNodeView from "./parts/VariableNodeView";
 import type { RichTextOptions } from "./types";
 import { getBrickPreviewFields } from "./utils/brick-preview-helpers";
 
-/**
- * Creates a Solid root under the editor's owner for a Tiptap node view. Tiptap may create it inside
- * an effect.
- */
 const renderNodeView = (owner: Owner | null, view: () => JSX.Element) =>
 	runWithOwner(owner, () =>
 		createRoot((dispose) => {
-			//* resolved, as dev builds wrap components so they return an accessor
+			// oxlint-disable-next-line lucid/comments -- dev builds wrap components so they return an accessor
+			// resolved, as dev builds wrap components so they return an accessor
 			const dom = children(view)();
 
 			if (!(dom instanceof HTMLElement)) {
@@ -45,7 +42,6 @@ const renderNodeView = (owner: Owner | null, view: () => JSX.Element) =>
 				);
 			}
 
-			//* Tiptap owns the root element's placement; Solid continues to own its subtree.
 			return { dom, destroy: dispose };
 		}),
 	);

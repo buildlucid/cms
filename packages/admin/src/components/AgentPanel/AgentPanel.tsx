@@ -16,7 +16,6 @@ import { shortcuts } from "@/utils/shortcuts";
 
 const AgentPanelContent = lazyPage(() => import("./parts/AgentPanelContent"));
 
-//* what the chat opens outside itself, such as its menus, model picker and dialogs, which pressing doesn't count as leaving it
 const FLOATING_SELECTOR =
 	"[data-popper-positioner], [data-kb-top-layer], [role='menu'], [role='listbox'], [role='dialog']";
 
@@ -35,12 +34,10 @@ const AgentPanel: Component = () => {
 		() => desktop() && session.panel.available() && !session.panel.open(),
 	);
 	const peek = useHoverReveal({ element: () => peekRef, enabled: canPeek });
-	//* its edge marker shows once the pointer heads for it
 	const nearEdge = usePointerNear({
 		element: () => edgeRef,
 		enabled: canPeek,
 	});
-	//* mounted once first revealed, so it slides out as well as in without loading the chat on every page
 	const peeked = createMemo<boolean>((was = false) => was || peek.revealed());
 
 	// ----------------------------------------
@@ -52,13 +49,11 @@ const AgentPanel: Component = () => {
 			enabled: session.panel.available(),
 		}),
 	);
-	//* the content-* variants and the panel's spacing token read this
 	createEffect(session.panel.visible, (visible) => {
 		document.documentElement.toggleAttribute("data-agent-panel", visible);
 	});
 	createEffect(peek.revealed, (revealed) => {
 		if (!revealed) return;
-		//* pressing anywhere else hides it, without a backdrop that clicks could land on as menus close
 		const onPointerDown = (event: PointerEvent) => {
 			const target = event.target;
 			if (
@@ -72,7 +67,6 @@ const AgentPanel: Component = () => {
 			peek.conceal();
 		};
 		const onKeyDown = (event: KeyboardEvent) => {
-			//* a menu, list or dialog opened from the chat closes on Escape first
 			if (
 				event.key !== "Escape" ||
 				event.defaultPrevented ||
@@ -96,7 +90,6 @@ const AgentPanel: Component = () => {
 	// Render
 	return (
 		<>
-			{/* one panel for both, so keeping a peeking chat open doesn't load it again */}
 			<Show when={session.panel.visible() || (canPeek() && peeked())}>
 				<AgentPanelContent
 					peek={

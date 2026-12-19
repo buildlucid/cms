@@ -31,7 +31,6 @@ export const verifyTwoFactorPasskeyReq = (
 	});
 };
 
-/** Asks the browser for one of the user's passkeys, then finishes the login's two-factor step with it. */
 const verifyWithPasskey = async () => {
 	const options = await twoFactorPasskeyOptionsReq();
 	const response = await startAuthentication({ optionsJSON: options.data });

@@ -4,10 +4,8 @@ import type { LogEntry } from "../logger/types.js";
 
 const logLevels = new Set(["error", "warn", "info", "debug"]);
 const transport = createConsoleTransport();
-/** Entries with a `dedupeKey` printed by this process, so a warning shows once per session rather than per restart. */
 const printed = new Set<string>();
 
-/** Checks a hot channel payload is a runtime log entry, which arrives as JSON. */
 const isLogEntry = (value: unknown): value is LogEntry =>
 	typeof value === "object" &&
 	value !== null &&

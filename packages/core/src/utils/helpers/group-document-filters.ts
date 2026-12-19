@@ -122,7 +122,6 @@ const getRelationFilterColumn = (
 	);
 };
 
-/** Relation custom-field tables also store the target's collection key. */
 const getRelationCollectionKeyColumn = (
 	schema: CollectionSchemaTable<LucidBrickTableName>,
 ): (CollectionSchemaColumn & { name: `_${string}` }) | null => {
@@ -168,14 +167,6 @@ const getRelationTableFilterColumn = (params: {
 	};
 };
 
-/**
- * Pushes relation-table filters, using an explicit `collectionKey:id` value or
- * the relation field's configured default collection. Filters for one table
- * share a single EXISTS subquery, so both conditions apply to the same row.
- * The filter's operator applies to the document id - the collection key is
- * always matched with `=`, so `!=` means "related to another document of
- * that collection".
- */
 const pushRelationTableFilter = (params: {
 	brickFiltersMap: Map<LucidBrickTableName, BrickFieldFilters[]>;
 	relationTableFilter: NonNullable<
@@ -239,7 +230,6 @@ const pushBrickFilter = (params: {
 	params.brickFiltersMap.set(params.table, filters);
 };
 
-/** Delegates field-specific filter coercion to the registered custom field. */
 const formatFieldFilterValue = (params: {
 	value: FilterValue;
 	operator?: FilterOperator;
@@ -251,8 +241,9 @@ const formatFieldFilterValue = (params: {
 	const fieldDefinition = fieldHooks[fieldType];
 	if (!fieldDefinition.formatFilterValue) return params.value;
 
-	//* formatters return null deliberately for invalid input so the filter
-	//* matches no rows - it must not fall back to the raw value
+	// oxlint-disable-next-line lucid/comments -- null deliberately matches no rows, never fall back to raw value
+	// formatters return null deliberately for invalid input so the filter
+	// matches no rows - it must not fall back to the raw value
 	return fieldDefinition.formatFilterValue({
 		value: params.value,
 		operator: params.operator,
@@ -268,7 +259,6 @@ const matchesStorageMode = (
 	return databaseConfig?.mode === mode;
 };
 
-/** Parses `fields.<field>` and `bricks.<brick>.<field>` filter keys. */
 const parseFieldFilterKey = (
 	key: string,
 ): { brickKey: string | undefined; fieldKey: string } | null => {
@@ -337,7 +327,6 @@ const groupDocumentFilterEntries = (
 			continue;
 		}
 
-		//* handle document core filters
 		if (validDocFilters.includes(key)) {
 			documentFilters.push({
 				key,
@@ -347,7 +336,6 @@ const groupDocumentFilterEntries = (
 			continue;
 		}
 
-		//* handle custom fields on the collection or one of its bricks
 		const fieldFilter = parseFieldFilterKey(key);
 		if (!fieldFilter) {
 			unknownKeys.push(key);

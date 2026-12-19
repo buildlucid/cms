@@ -87,7 +87,6 @@ const getMultiple: ServiceFn<
 	const bricksQueryRes = await DocumentBricks.selectMultipleByVersionId(
 		{
 			versionId: data.versionId,
-			//* drafts only need the version row, their rows are built below
 			bricksSchema: data.draft ? [] : selectedBricksTableSchema,
 		},
 		{

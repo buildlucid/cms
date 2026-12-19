@@ -7,13 +7,11 @@ import type { TaskServerOptions } from "../services/start-task-server.js";
 
 type UserCommandOptions = { yes?: boolean } & TaskServerOptions;
 
-/** Runs a change to a user in the runtime, after confirming unless `--yes` is passed. */
 const runUserCommand = (props: {
 	failure: string;
 	question: string;
 	success: string;
 	options?: UserCommandOptions;
-	/** Makes the change. A returned line is shown after the success message. */
 	change: (run: RuntimeTaskClient) => Promise<string | undefined>;
 }) =>
 	runTaskCommand(

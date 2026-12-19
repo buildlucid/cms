@@ -1,6 +1,5 @@
 import { createServer } from "node:net";
 
-/** Ports below every system's ephemeral range (from 32768 on Linux and 49152 on macOS). */
 const RANGE = { first: 20_000, last: 32_000 } as const;
 
 const ATTEMPTS = 50;

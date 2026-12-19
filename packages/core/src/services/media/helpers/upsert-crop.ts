@@ -173,7 +173,8 @@ const upsertCrop: ServiceFn<
 				validation: { enabled: true },
 			});
 	if (cropRes.error) {
-		//* the transaction rolls back failed database writes, but a newly stored file has to be deleted
+		// oxlint-disable-next-line lucid/comments -- transaction rollback doesn't delete the newly stored file
+		// the transaction rolls back failed database writes, but a newly stored file has to be deleted
 		if (!existingCropRes.data) {
 			const storage = await checkHasMediaStorage(context, {
 				adapterKey: file.storageAdapterKey,

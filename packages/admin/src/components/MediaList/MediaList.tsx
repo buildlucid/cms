@@ -173,7 +173,6 @@ export const MediaList: Component<{
 
 	// ----------------------------------
 	// Memos
-	/** Whether the panel's chat takes this media: what its agent allows, and only the person's own personal uploads. */
 	const canAddToChat = (item: Media) => {
 		const features = session.attachAgent()?.features;
 		if (!features || !session.panel.available()) return false;
@@ -189,7 +188,6 @@ export const MediaList: Component<{
 			canReadLibrary: userStore.get.hasPermission([Permissions.MediaRead]).all,
 		});
 	};
-	//* Chat and export work with eligible files from the current results.
 	const attachableMedia = createMemo(() =>
 		(media.data?.data ?? []).filter(
 			(item) => selection.isSelected(item) && canAddToChat(item),
@@ -327,7 +325,6 @@ export const MediaList: Component<{
 			media.isLoadingError || (isLibraryView() && props.folders.isLoadingError)
 		);
 	});
-	//* nothing has settled yet: a first load, or cards kept from the previous folder or filter
 	const isSettling = createMemo(
 		() =>
 			media.isLoading ||
@@ -418,7 +415,6 @@ export const MediaList: Component<{
 			onDrop: setPendingMove,
 		},
 	});
-	//* exports a card's file, or the selection when it's exported from the selection bar
 	const exportIds = createMemo(() => {
 		const selected = exportSelection();
 		if (selected) return selected;
@@ -428,7 +424,6 @@ export const MediaList: Component<{
 
 	// ----------------------------------------
 	// Effects
-	//* A selection survives paging and searches, but never crosses a folder, owner type or trash boundary.
 	createEffect(
 		() => [
 			props.state.showingDeleted(),
@@ -443,7 +438,6 @@ export const MediaList: Component<{
 	return (
 		<>
 			<div class="@container/library flex h-full min-w-0 flex-1 flex-col p-4 md:p-6">
-				{/* Folders */}
 				<Show when={showFoldersSection()}>
 					<MediaGridHeader
 						title={T()("common.folders")}
@@ -490,7 +484,6 @@ export const MediaList: Component<{
 					</ul>
 				</Show>
 
-				{/* Search applies to files. Keep the folders available even when no files match. */}
 				<QueryBoundary
 					class="flex-1"
 					error={isError()}
@@ -620,7 +613,6 @@ export const MediaList: Component<{
 				}}
 			/>
 
-			{/* Keep dialog focus scopes mounted across empty/result transitions. */}
 			<MoveToFolderModal
 				move={pendingMove()}
 				onClose={() => setPendingMove(undefined)}

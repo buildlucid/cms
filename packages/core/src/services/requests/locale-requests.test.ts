@@ -109,7 +109,6 @@ const save = async (
 	return saved.data;
 };
 
-/** Opens a request for one document limited to `locales`: an update request by default, or a publish request. */
 const openLocaleRequest = (props: {
 	documentId: number;
 	locales: string[];
@@ -169,7 +168,6 @@ test("a French request lands only French, keeping English edits made meanwhile w
 	const created = await openLocaleRequest({ documentId, locales: ["fr"] });
 	assert(created.data, JSON.stringify(created.error));
 
-	//* the proposal keeps only its French change, even when sent other edits
 	const edited = await updateVersion(context, {
 		collectionKey: collection.key,
 		documentId,
@@ -251,7 +249,6 @@ test("a locale-limited request only validates its own locales, so new locales tr
 		],
 	});
 	assert(saved.data, JSON.stringify(saved.error));
-	//* as if French and German were added after the page was written
 	const tables = await getTableNames(context, requiredCollection.key);
 	assert(tables.data, JSON.stringify(tables.error));
 	await context.db.kysely
@@ -313,7 +310,6 @@ test("refreshing a publish copy keeps latest's translation records as they are",
 	const document = request.data?.documents[0];
 	assert(document?.versionId, JSON.stringify(request.error));
 
-	//* French is retranslated, then English moves on, so French is out of date on latest
 	await save(documentId, { en: "Original", fr: "Nouveau" }, "page");
 	await save(documentId, { en: "Changed source", fr: "Nouveau" }, "page");
 	const latest = await readVersionContent(context, {

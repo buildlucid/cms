@@ -12,7 +12,6 @@ const parentAt = (value: unknown, path: PropertyKey[]) =>
 		return isPlainObject(current) ? current[segment] : undefined;
 	}, value);
 
-/** Zod's `invalid_union` collects issues by option. */
 const isUnionIssue = (
 	issue: StandardSchemaV1.Issue,
 ): issue is StandardSchemaV1.Issue & {
@@ -22,7 +21,6 @@ const isUnionIssue = (
 	"errors" in issue &&
 	Array.isArray(issue.errors);
 
-/** Finds rejected null properties. Examines only union options with no other validation errors. */
 const rejectedNulls = (
 	input: unknown,
 	issues: readonly StandardSchemaV1.Issue[],
@@ -62,7 +60,6 @@ const parseWithoutRejectedNulls = async <Output>(
 	const parsed = await validateSchema(schema, input);
 	if (!parsed.issues) return parsed;
 
-	//* Check each issue independently so other errors remain for validation.
 	const nulls = parsed.issues.flatMap(
 		(issue) => rejectedNulls(input, [issue]) ?? [],
 	);

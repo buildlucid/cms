@@ -9,7 +9,6 @@ import type {
 /** A field's keys and repeater item positions, as the builder has them. */
 type BuilderPath = Array<string | number>;
 
-/** Finds a data field's config, with the keys of the containers that nest it in content responses. */
 const findField = (
 	configs: CollectionFieldConfig[],
 	key: string,
@@ -22,7 +21,6 @@ const findField = (
 		) {
 			const nested = findField(config.fields, key);
 			if (!nested) continue;
-			//* tabs and inline containers leave their fields where they are
 			return config.type !== "tab" && config.output === "nested"
 				? { ...nested, containers: [config.key, ...nested.containers] }
 				: nested;
@@ -32,7 +30,6 @@ const findField = (
 	return null;
 };
 
-/** Turns a builder field path into the path content responses use, with section keys and items by ref. */
 const toContentPath = (
 	configs: CollectionFieldConfig[],
 	fields: InternalDocumentField[],

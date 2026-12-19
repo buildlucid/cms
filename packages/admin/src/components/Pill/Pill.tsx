@@ -107,14 +107,12 @@ const Pill: Component<PillProps> = (props) => {
 				"transition-colors focus-ring disabled:cursor-not-allowed disabled:opacity-50",
 			props.class,
 			{
-				// Sizes
 				"min-h-6 pointer-coarse:min-h-8": interactive(),
 				"min-h-5": !interactive() && props.size !== "xs",
 				"text-xs leading-4": props.size !== "xs",
 				"min-h-4.5": !interactive() && props.size === "xs",
 				"text-2xs leading-4": props.size === "xs",
 
-				// Variants
 				"bg-primary text-primary-foreground": variant() === "primary",
 				"border border-primary-low-border bg-primary-low text-primary-low-foreground":
 					variant() === "primary-subtle",
@@ -146,7 +144,6 @@ const Pill: Component<PillProps> = (props) => {
 				"border border-purple-low-border bg-purple-low text-purple-low-foreground":
 					variant() === "purple-subtle",
 
-				// Interactive
 				"hover:bg-primary-hover": interactive() && variant() === "primary",
 				"hover:border-primary": interactive() && variant() === "primary-subtle",
 				"hover:bg-secondary-hover": interactive() && variant() === "secondary",
@@ -159,7 +156,6 @@ const Pill: Component<PillProps> = (props) => {
 
 	// ----------------------------------------
 	// Render
-	//* the element is chosen once, as a pill doesn't switch between span and button
 	if (untrack(() => props.as) === "button") {
 		const buttonProps = rest as Omit<
 			PillButtonProps,

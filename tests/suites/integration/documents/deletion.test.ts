@@ -178,7 +178,6 @@ describe("single-document collections", () => {
 				body: { fields: [{ key: "siteName", type: "text", value: "Site" }] },
 			});
 
-		//* another test file may have made the one document on a shared database
 		const first = await create();
 		expect([201, 400]).toContain(first.status);
 		expect((await create()).status).toBe(400);

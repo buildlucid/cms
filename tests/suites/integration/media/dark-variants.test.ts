@@ -24,7 +24,6 @@ describe("dark mode images", () => {
 			fileName: file.name,
 			body: {
 				ownedImage: dark,
-				// Locale validation runs after the attachment has been registered.
 				title: [{ localeCode: "xx-missing", value: "Refused" }],
 			},
 		});

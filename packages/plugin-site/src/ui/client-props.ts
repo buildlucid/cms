@@ -17,7 +17,6 @@ export const readClient = (name: string, value: unknown): UiClient | null => {
 	);
 };
 
-/** A prop as JSON for the browser. Markup from templates becomes its HTML, and anything JSON can't hold fails. */
 const toJson = (name: string, value: unknown, path: string): unknown => {
 	if (
 		value === null ||

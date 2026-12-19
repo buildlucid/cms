@@ -55,7 +55,6 @@ const generateObject = <Schema extends StandardSchemaWithJson>(
 			schema: _schema,
 			...data
 		}): ServiceResponse<ToolkitAiGenerateObjectResult<Schema>> => {
-			//* Use the original schema to retain its inferred output type.
 			const { schema } = input;
 
 			let jsonSchema: Record<string, unknown>;
@@ -100,7 +99,6 @@ const generateObject = <Schema extends StandardSchemaWithJson>(
 					const reply = await validateSchema(outputSchema, output);
 					if (reply.issues) return reply;
 
-					//* Schema transforms can throw while validating the reply.
 					const object = await parseWithoutRejectedNulls(
 						schema,
 						reply.value.object,

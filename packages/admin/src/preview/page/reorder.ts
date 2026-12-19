@@ -2,7 +2,6 @@ import type { PreviewRect } from "../protocol/index.js";
 
 type Offset = { x: number; y: number };
 
-/** Whether rects follow one another along an axis, eg. a column of bricks or a row of cards, rather than wrapping. */
 const inLine = (rects: PreviewRect[], axis: "x" | "y") => {
 	const size = axis === "x" ? "width" : "height";
 	return rects.every((rect, index) => {
@@ -45,7 +44,6 @@ export const reorderOffsets = (
 
 	const size = axis === "x" ? "width" : "height";
 	const end = (rect: PreviewRect) => rect[axis] + rect[size];
-	//* moving later, it ends where the last one it passes ended; moving earlier, it starts where the first did
 	const shift =
 		step > 0 ? moved[axis] - neighbor[axis] : end(moved) - end(neighbor);
 	const landing =

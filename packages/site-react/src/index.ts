@@ -10,6 +10,5 @@ export const react = (filter: UiFilter = {}) =>
 		props: 'import("react").ComponentProps<typeof import($file).default>',
 		server: "@lucidcms/site-react/server",
 		client: "@lucidcms/site-react/client",
-		// Fast Refresh's runtime, which plugin-react serves in development and leaves empty in builds.
 		preamble: "@vitejs/plugin-react/preamble",
 	});

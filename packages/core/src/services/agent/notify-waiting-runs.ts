@@ -22,7 +22,6 @@ const notifyWaitingRuns: ServiceFn<[], number> = async (context) => {
 		waitingBefore: new Date(
 			Date.now() - constants.agent.inputNotifyDelayMs,
 		).toISOString(),
-		//* Screen calls are answered by the browser or expired by expireScreenCalls.
 		screen: false,
 		limit: constants.agent.batchSize,
 	});
@@ -48,7 +47,8 @@ const notifyWaitingRuns: ServiceFn<[], number> = async (context) => {
 		try {
 			await using tx = await startTransaction(context);
 			const Runs = new AgentRunsRepository(tx.context.db);
-			//* Mark first so overlapping ticks cannot both notify.
+			// oxlint-disable-next-line lucid/comments -- mark first so overlapping ticks can't both notify
+			// Mark first so overlapping ticks cannot both notify.
 			const marked = await Runs.markInputNotified({
 				runId: run.id,
 				executionVersion: run.execution_version,
@@ -58,7 +58,6 @@ const notifyWaitingRuns: ServiceFn<[], number> = async (context) => {
 				report(marked.error);
 				continue;
 			}
-			//* A run with nothing to ask should not be picked again.
 			if (!marked.data || !interaction || userId === null) {
 				await tx.commit();
 				continue;

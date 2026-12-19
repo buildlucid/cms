@@ -38,7 +38,6 @@ const serveBuilt = async (options: {
 	const server = await getLauncher(context.setup.runtime).start({
 		setup: context.setup,
 		env: {
-			//* the run's fakes, so a server a test starts never reaches Lucid's or a provider's servers
 			LUCID_CMS_INTERNAL_REMOTE_API_URL_OVERRIDE:
 				context.cmsEnv.LUCID_CMS_INTERNAL_REMOTE_API_URL_OVERRIDE,
 			HARNESS_IDP_URL: context.cmsEnv.HARNESS_IDP_URL,

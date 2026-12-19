@@ -55,7 +55,8 @@ const providerInitiateController = factory.createHandlers(
 		const auth = c.get("auth");
 		const context = createServiceContext(c);
 
-		//* a linked provider logs in without two-factor authentication, so linking one needs a recent login
+		// oxlint-disable-next-line lucid/comments -- linked providers skip two-factor, so linking needs a recent login
+		// a linked provider logs in without two-factor authentication, so linking one needs a recent login
 		if (actionType === constants.authState.actionTypes.authLink && auth) {
 			const recentRes = authServices.checks.checkRecentAuthentication(auth);
 			if (recentRes.error) throw new LucidError(recentRes.error);

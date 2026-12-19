@@ -142,7 +142,6 @@ const execute: ServiceFn<
 
 			if (request.type === "unpublish") {
 				for (const target of document.targets) {
-					//* approved while unpublished, as any later change would block completion
 					if (!state.versions.has(target.target)) continue;
 					unpublished.push({ document, target: target.target });
 				}
@@ -204,7 +203,6 @@ const execute: ServiceFn<
 			}
 		}
 
-		//* removals run together per collection and environment, so hooks see everything removed at once, eg. a parent page and its children
 		for (const documents of Map.groupBy(
 			deleted,
 			(document) => document.collection_key,
@@ -258,7 +256,6 @@ const execute: ServiceFn<
 				});
 				if (createdRes.error) return createdRes;
 			} else if (
-				//* locale-limited requests leave the rest of latest as it is, so latest keeps its own workflow
 				request.locales === null &&
 				document.targets.some((target) => target.target === "latest")
 			) {
@@ -361,7 +358,6 @@ const execute: ServiceFn<
 		});
 		if (updateRes.error) return updateRes;
 
-		//* proposal workflows go with their proposals, so their to-dos are cleared first
 		const resolveRes = await resolveRequestNotifications(context, { request });
 		if (resolveRes.error) return resolveRes;
 

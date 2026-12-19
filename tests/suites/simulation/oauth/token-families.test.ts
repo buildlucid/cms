@@ -23,7 +23,6 @@ const READ_STORIES = `documents:${STORY_KEY}:read`;
 const STORIES_PATH = `documents/${STORY_KEY}?version=latest`;
 const MAX_CONNECTIONS = 3;
 
-/** One connection's tokens: every refresh token it was given, oldest first, and the latest access token. */
 type Family = {
 	refreshTokens: string[];
 	accessToken: string;
@@ -65,10 +64,6 @@ const connect = action<Model, undefined>({
 	},
 });
 
-/**
- * Refreshes with one of a family's refresh tokens. Only the latest works, and only while the
- * family is live. Any older one ends the family, as it may have been stolen.
- */
 const refresh = action<Model, { family: number; token: number }>({
 	name: "refresh",
 	input: fc.record({ family: fc.nat(), token: fc.nat() }),
@@ -95,7 +90,6 @@ const refresh = action<Model, { family: number; token: number }>({
 	},
 });
 
-/** Revokes with any token the family was given, which ends it. */
 const revoke = action<
 	Model,
 	{ family: number; token: number; access: boolean }

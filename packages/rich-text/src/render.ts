@@ -50,11 +50,6 @@ const isDocumentReference = (value: unknown): value is DocumentRef =>
 	"id" in value &&
 	typeof value.id === "number";
 
-/**
- * Resolves a document node from the source document without duplicating the
- * referenced document in the rich-text JSON. The source document wins when a
- * node points to itself; other nodes resolve from its relation refs.
- */
 const resolveDocumentNodeTarget = <TDocument extends CollectionDocument>(
 	sourceDocument: TDocument | null,
 	refs: Refs | undefined,
@@ -85,7 +80,6 @@ const resolveDocumentNodeTarget = <TDocument extends CollectionDocument>(
 	return null;
 };
 
-/** Builds the node and mark mappings used by the static HTML renderer. */
 const createRenderMappings = <
 	TDocument extends CollectionDocument = CollectionDocument,
 >(props: {
@@ -150,8 +144,6 @@ const createRenderMappings = <
 				| "h6";
 			const nodeJson = node.toJSON() as RichTextJson;
 			const childHtml = childrenToHtml(children);
-			//* The runtime heading level selects the callback with the matching
-			//* literal element type.
 			const renderer = renderers?.[element] as
 				| RichTextElementRenderer<typeof element>
 				| undefined;
@@ -182,7 +174,6 @@ const createRenderMappings = <
 
 	nodeMapping[richTextNodeNames.document] = ({ node, children }) => {
 		const nodeJson = node.toJSON() as RichTextJson;
-		// Content API responses fill the document in; otherwise it comes from the source document's refs.
 		const document =
 			(node.attrs.document as RichTextRenderDocument<TDocument> | null) ??
 			resolveDocumentNodeTarget(
@@ -236,7 +227,6 @@ const createRenderMappings = <
 	nodeMapping[richTextNodeNames.embeddedBrick] = ({ node, children }) => {
 		const nodeJson = node.toJSON() as RichTextJson;
 		const ref = node.attrs.ref;
-		// Content API responses fill the brick in; otherwise it comes from the source document's bricks.
 		const brick =
 			(node.attrs.brick as RichTextRenderBrick<TDocument> | null) ??
 			(typeof ref === "string" ? (embeddedBricks.get(ref) ?? null) : null);

@@ -23,7 +23,8 @@ const removeSignInsSince: ServiceFn<
 	const Passkeys = new UserPasskeysRepository(context.db);
 	const AuthProviders = new UserAuthProvidersRepository(context.db);
 
-	//* compared here, as SQLite stores some times in a different text format to others
+	// oxlint-disable-next-line lucid/comments -- SQLite stores some times in a different text format
+	// compared here, as SQLite stores some times in a different text format to others
 	const since = Date.parse(formatter.formatDate(data.since));
 	const addedSince = (date: Date | string | null) =>
 		Date.parse(formatter.formatDate(date) ?? "") >= since;

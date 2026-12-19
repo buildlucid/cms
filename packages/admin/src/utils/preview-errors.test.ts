@@ -53,7 +53,6 @@ const bricks = [
 			{
 				key: "links",
 				type: "repeater",
-				//* stored out of order, so items are found by their order
 				groups: [group("second", 1), group("first", 0)],
 			} as unknown as InternalDocumentField,
 		],

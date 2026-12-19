@@ -130,7 +130,6 @@ export function useDocumentHistoryState() {
 		const loaded: DocumentVersion[] = [];
 		for (const page of revisionsQuery.data?.pages ?? []) {
 			for (const revision of page.data) {
-				//* A new revision can shift an already loaded item onto the next page.
 				if (seen.has(revision.id)) continue;
 				seen.add(revision.id);
 				loaded.push(revision);
@@ -146,7 +145,6 @@ export function useDocumentHistoryState() {
 			documentQuery.isLoading
 		);
 	});
-	//* Keep the page visible after a failed refresh.
 	const isSuccess = createMemo(() => {
 		return (
 			collectionQuery.data !== undefined &&
@@ -188,7 +186,6 @@ export function useDocumentHistoryState() {
 	const documentAccessError = createMemo(
 		() => documentQuery.isError && isInaccessibleError(documentQuery.error),
 	);
-	/** Access errors redirect. Other initial load failures show a retry. */
 	const isLoadingError = createMemo(
 		() =>
 			(collectionQuery.isLoadingError ||
@@ -317,7 +314,6 @@ export function useDocumentHistoryState() {
 		if (!permission || !item) return false;
 		if (item.type !== "revision") return false;
 		if (document()?.isDeleted) return false;
-		//* restoring saves latest or proposes it, so it's for people who can do either
 		return (
 			latestAccess() !== null && userStore.get.hasPermission([permission]).all
 		);
@@ -387,7 +383,6 @@ export function useDocumentHistoryState() {
 		if (!canRestoreSelectedItem()) return;
 		setRestoreRevisionOpen(true);
 	};
-	/** Restores the revision to latest, or opens the update request proposing it. */
 	const confirmRestoreRevision = async (
 		versionId: number,
 		request?: { title: string },

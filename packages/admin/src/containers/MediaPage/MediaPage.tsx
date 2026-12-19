@@ -112,9 +112,9 @@ const MediaPage: Component = () => {
 		return typeof value === "string" && value !== "" ? value : "library";
 	});
 	const folderIdFilter = createMemo(() => {
-		//* Only library media is scoped to the current folder.
 		if (showingDeleted() || ownership() !== "library") return undefined;
-		//* empty string does a IS NULL filter on this column
+		// oxlint-disable-next-line lucid/comments -- empty string filters IS NULL on this column
+		// empty string does a IS NULL filter on this column
 		const id = params.folderId;
 		if (!id) return "";
 
@@ -201,7 +201,6 @@ const MediaPage: Component = () => {
 			},
 		},
 	});
-	//* One response supplies the current path and the folder cards.
 	const folders = api.mediaFolders.useGetMultiple({
 		queryParams: {
 			filters: {
@@ -214,7 +213,8 @@ const MediaPage: Component = () => {
 
 	// ----------------------------------------
 	// Memos
-	//* Breadcrumb order depends on the database, and navigation can keep the previous result on screen.
+	// oxlint-disable-next-line lucid/comments -- breadcrumb order depends on the database
+	// Breadcrumb order depends on the database, and navigation can keep the previous result on screen.
 	const currentFolder = createMemo(() => {
 		const id = folderIdFilter();
 		return folders.data?.data.breadcrumbs.find((folder) => folder.id === id);

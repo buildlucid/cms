@@ -43,14 +43,10 @@ import {
 } from "./targets.js";
 
 const SCROLL_EDGE = 64;
-//* how long a highlight waits for its element, eg. a brick added in the builder
 const PENDING_HIGHLIGHT_MS = 4000;
 const FLASH_MS = 1600;
-//* how long after its last scroll event the page still counts as scrolling
 const SCROLL_SETTLE_MS = 150;
-//* how long after edit mode starts the page's markup is checked, once it has had time to render
 const CHECK_MARKUP_MS = 2000;
-//* how long after a drop zooming back in keeps where it was dropped in place
 const DROP_ANCHOR_MS = 1500;
 
 type PreviewEditingOptions = {
@@ -80,7 +76,6 @@ const kindOf = (marked: MarkedElement) => getPreviewTargetKind(marked.target);
 const sameElement = (a: MarkedElement | null, b: MarkedElement | null) =>
 	a !== null && b !== null && a.element === b.element;
 
-/** Rects for elements that take up space, so collapsed content isn't drawn over. */
 const visibleRect = (marked: MarkedElement | null): PreviewRect | null => {
 	if (!marked) return null;
 	const rect = rectOf(marked.element);
@@ -94,7 +89,6 @@ const roundRect = (rect: PreviewRect): PreviewRect => ({
 	height: Math.round(rect.height),
 });
 
-/** Whether a target is one of the repeaters edit mode lists, whose paths have "*" for items. */
 const isRepeater = (editing: PreviewEditing, target: PreviewTarget) =>
 	editing.repeaters.some(
 		(repeater) =>
@@ -130,14 +124,11 @@ export const installPreviewEditing = (options: PreviewEditingOptions) => {
 	let flashTimer: number | undefined;
 	let scrollFrame: number | undefined;
 	let ui: ReturnType<typeof buildUi> | null = null;
-	//* the field asked to be edited, with where it was clicked to put the caret there
 	let editRequest: {
 		marked: MarkedElement;
 		point: { x: number; y: number } | null;
 	} | null = null;
-	//* the field being typed into, whose target the builder knows it by
 	let typing: PreviewTarget | null = null;
-	//* while the builder zooms, the viewport's height changes, which scrolling makes up for
 	let zooming = false;
 	let viewportHeight = targetWindow.innerHeight;
 	let dropAnchor: { y: number; until: number } | null = null;
@@ -154,7 +145,6 @@ export const installPreviewEditing = (options: PreviewEditingOptions) => {
 			schedule();
 		},
 	});
-	//* names for elements in hover reports, which stay the same while the element does
 	const elementKeys = new WeakMap<Element, number>();
 	let nextElementKey = 0;
 
@@ -167,12 +157,10 @@ export const installPreviewEditing = (options: PreviewEditingOptions) => {
 		marked !== null &&
 		hasPreviewError(editing.errors, marked.target);
 	const schedule = () => ui?.layer.schedule();
-	//* elements moved aside to show where a drag would land, until the page re-renders or they move back
 	const shifts = createShifts(targetWindow, schedule);
 
 	// ----------------------------------------
 	// Layer
-	/** Everything drawn on the page, made the first time it's needed. */
 	function buildUi() {
 		const layer = createLayer(targetWindow, previewOverlayStyles, draw);
 		applyTheme(layer.host);
@@ -195,7 +183,8 @@ export const installPreviewEditing = (options: PreviewEditingOptions) => {
 		ui ??= buildUi();
 		return ui;
 	};
-	//* namespaced, as the host sits in the page, where its own styles could match a plain `data-theme`
+	// oxlint-disable-next-line lucid/comments -- page styles could match a plain data-theme
+	// namespaced, as the host sits in the page, where its own styles could match a plain `data-theme`
 	function applyTheme(host: HTMLElement) {
 		host.dataset.lucidTheme = editing?.theme ?? "dark";
 	}
@@ -211,7 +200,6 @@ export const installPreviewEditing = (options: PreviewEditingOptions) => {
 		return key;
 	};
 
-	/** Builder brick or item and its neighboring drop targets. */
 	const blockOf = (marked: MarkedElement | null): PreviewHoverBlock | null => {
 		const rect = visibleRect(marked);
 		if (!marked || !rect) return null;
@@ -233,7 +221,6 @@ export const installPreviewEditing = (options: PreviewEditingOptions) => {
 		};
 	};
 
-	/** Tells the builder what the pointer is over when that, or where it is, changed. Returns whether it did. */
 	const report = () => {
 		if (!editing || !options.isConnected()) return false;
 		const repeaterRect = visibleRect(repeater);
@@ -298,7 +285,6 @@ export const installPreviewEditing = (options: PreviewEditingOptions) => {
 			if (rect) moved = setBox(element, rect) || moved;
 		};
 
-		//* Alt hints work outside edit mode, for any document
 		for (const hint of hints) {
 			const rect = rectOf(hint.element);
 			place(
@@ -311,7 +297,6 @@ export const installPreviewEditing = (options: PreviewEditingOptions) => {
 			editing && field && !sameElement(field, selected) && !drag ? field : null;
 		const fieldRect = visibleRect(hovered);
 		place(ui.fill, fieldRect ? outlineOf(targetWindow, fieldRect) : null);
-		//* a repeater holding several items gets a light ring rather than a wash over all of them
 		ui.fill.classList.toggle(
 			"fill--container",
 			editing !== null &&
@@ -330,7 +315,6 @@ export const installPreviewEditing = (options: PreviewEditingOptions) => {
 		);
 		ui.selected.classList.toggle("selected--invalid", isInvalid(selected));
 		ui.selected.classList.toggle("selected--typing", isTyping(selected));
-		//* follows the dragged element as it moves to where it would land
 		const landingRect = drag ? visibleRect(drag.owner) : null;
 		place(
 			ui.landing,
@@ -342,7 +326,6 @@ export const installPreviewEditing = (options: PreviewEditingOptions) => {
 
 	// ----------------------------------------
 	// Selection
-	//* the user's own selection replaces one still waiting for its element
 	const select = (marked: MarkedElement | null) => {
 		pending = null;
 		selected = marked;
@@ -350,7 +333,6 @@ export const installPreviewEditing = (options: PreviewEditingOptions) => {
 		else options.sendDeselect();
 		schedule();
 	};
-	/** Selects an element the builder pointed out, scrolling to it and pulsing its ring. */
 	function showSelection(element: Element) {
 		const target = readTarget(element);
 		if (!target) return;
@@ -363,7 +345,6 @@ export const installPreviewEditing = (options: PreviewEditingOptions) => {
 		void parts.selected.offsetWidth;
 		parts.selected.classList.add("selected--pulse");
 		targetWindow.clearTimeout(flashTimer);
-		//* outside edit mode it's only a flash, as nothing else clears it
 		if (!editing) {
 			flashTimer = targetWindow.setTimeout(() => {
 				selected = null;
@@ -373,7 +354,6 @@ export const installPreviewEditing = (options: PreviewEditingOptions) => {
 		schedule();
 	}
 
-	/** Asks the builder to edit a selected field, which answers by starting typing on the page or opening it in its fields. */
 	const requestEdit = (
 		marked: MarkedElement,
 		point: { x: number; y: number } | null,
@@ -398,7 +378,6 @@ export const installPreviewEditing = (options: PreviewEditingOptions) => {
 
 	// ----------------------------------------
 	// Dragging
-	/** Starts a drag of a brick or item, measuring it and its siblings where the page has them. Null when it isn't on the page. */
 	const beginDrag = (
 		target: PreviewTarget,
 		source: Drag["source"],
@@ -408,7 +387,6 @@ export const installPreviewEditing = (options: PreviewEditingOptions) => {
 		);
 		if (!element) return null;
 		const owner = { element, target };
-		//* a drop still waiting for the page to re-render goes back, to measure where things are
 		shifts.settle();
 		stopDrag();
 		const list = siblingsOf(document, owner).map((marked) => {
@@ -435,7 +413,6 @@ export const installPreviewEditing = (options: PreviewEditingOptions) => {
 		};
 	};
 
-	/** Works out where the drag would land, showing it there when that changed. */
 	const follow = (current: Drag) => {
 		const slot = slotAt(targetWindow, current);
 		const changed =
@@ -513,14 +490,9 @@ export const installPreviewEditing = (options: PreviewEditingOptions) => {
 		getUi();
 		schedule();
 	};
-	//* bricks and items stay reported once the pointer leaves, so the builder can keep their controls while the pointer reaches them
 	const onPointerOut = (event: PointerEvent) => {
 		if (event.relatedTarget === null) clearHover();
 	};
-	/**
-	 * Zooming changes the viewport's height. Scrolling by as much keeps what's dragged under the
-	 * pointer, or what was dropped or selected where it's drawn, rather than drifting up or down.
-	 */
 	const onResize = () => {
 		const height = targetWindow.innerHeight;
 		const ratio = viewportHeight > 0 ? height / viewportHeight : 1;
@@ -541,7 +513,6 @@ export const installPreviewEditing = (options: PreviewEditingOptions) => {
 		targetWindow.scrollBy({ top: anchor * (1 - ratio), behavior: "instant" });
 		if (dropAnchor) dropAnchor.y = anchor * ratio;
 		if (drag) {
-			//* sizes tied to the viewport's height change too
 			measureDrag(targetWindow, drag);
 			shifts.showLanding(drag);
 			if (drag.source === "page") {
@@ -560,13 +531,11 @@ export const installPreviewEditing = (options: PreviewEditingOptions) => {
 	};
 	const onClick = (event: MouseEvent) => {
 		if (event.button !== 0) return;
-		//* Alt-click opens any document's field, plain clicks only the edited one's, and modified clicks still follow links
 		if (event.altKey) {
 			const [marked] = markedAlong(event.composedPath(), () => true);
 			if (!marked || !options.sendFocus(marked.target)) return;
 		} else if (editing && !event.ctrlKey && !event.metaKey && !event.shiftKey) {
 			const typed = inline.element();
-			//* clicks in the text being typed move its caret, without following a link around it
 			if (typed && event.composedPath().includes(typed)) {
 				event.preventDefault();
 				event.stopImmediatePropagation();
@@ -578,7 +547,6 @@ export const installPreviewEditing = (options: PreviewEditingOptions) => {
 				return;
 			}
 			pending = null;
-			//* a selected field clicked again is edited
 			if (
 				editing.editable &&
 				kindOf(marked) === "field" &&
@@ -611,7 +579,6 @@ export const installPreviewEditing = (options: PreviewEditingOptions) => {
 			select(null);
 			return;
 		}
-		//* Enter edits the selected field, unless something else on the page has focus, such as a button
 		const active = document.activeElement;
 		if (
 			event.key === "Enter" &&
@@ -628,7 +595,6 @@ export const installPreviewEditing = (options: PreviewEditingOptions) => {
 			requestEdit(selected, null);
 			return;
 		}
-		//* ⌥ and the arrow keys move the item or brick holding the selection
 		const offset =
 			event.key === "ArrowUp" || event.key === "ArrowLeft"
 				? -1
@@ -685,7 +651,6 @@ export const installPreviewEditing = (options: PreviewEditingOptions) => {
 	return {
 		/** Turns edit mode on for a document, or off with null. */
 		setEditing: (next: PreviewEditing | null) => {
-			//* errors change while editing, which leaves the rest as it is
 			const same =
 				editing !== null &&
 				next !== null &&
@@ -715,7 +680,6 @@ export const installPreviewEditing = (options: PreviewEditingOptions) => {
 				pending = null;
 			} else {
 				getUi();
-				//* pages that render on the client may still be adding their content
 				checkTimer = targetWindow.setTimeout(
 					() => checkEditMarkup(document, next),
 					CHECK_MARKUP_MS,
@@ -847,7 +811,6 @@ export const installPreviewEditing = (options: PreviewEditingOptions) => {
 			if (current?.source !== "page") return;
 			stopDrag();
 			dropAnchor = { y: current.y, until: performance.now() + DROP_ANCHOR_MS };
-			//* the page may have re-rendered during the drag, changing their targets
 			const owner = resolveMarked(document, current.owner);
 			const anchor = resolveMarked(document, current.slot?.anchor ?? null);
 			if (!drop || !current.slot || !owner || !anchor) {

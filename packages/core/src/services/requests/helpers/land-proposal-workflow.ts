@@ -11,13 +11,9 @@ import upsertNotification from "../../notifications/upsert.js";
 import type { RequestDocumentRecord } from "../types.js";
 
 /**
- * Called once a request lands its proposal in latest. The proposal's workflow
- * becomes latest's, keeping the approved stage and assignees, so latest's
- * stage always describes its content. Latest's previous workflow is removed
- * and its assignees' to-dos cleared, while the proposal's open to-dos are
- * pointed at the document instead of the completed request. A proposal
- * without a workflow leaves latest at the initial stage. Call before the
- * proposal is removed.
+ * Called once a request lands its proposal in latest. The proposal's workflow becomes latest's,
+ * keeping the approved stage and assignees, and latest's previous workflow is removed. A proposal
+ * without a workflow leaves latest at the initial stage. Call before the proposal is removed.
  */
 const landProposalWorkflow: ServiceFn<
 	[{ document: RequestDocumentRecord }],
@@ -101,7 +97,6 @@ const landProposalWorkflow: ServiceFn<
 	);
 	if (keys.size === 0) return { error: undefined, data: undefined };
 
-	//* only open to-dos are refreshed, as upserting would reopen resolved ones
 	const openRes = await Notifications.selectMultiple({
 		select: ["key", "data"],
 		where: [

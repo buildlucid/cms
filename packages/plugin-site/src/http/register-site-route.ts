@@ -48,11 +48,8 @@ const canStorePages = (context: ServiceContext) => {
 };
 
 /**
- * Serves the site's pages. `files` serves only file pages, such as `pages/sitemap.xml.kiln`, so they
- * answer before plugins' routes at the same path, and passes every other request on, including all
- * of them while the site fails to load. `pages` serves islands and every other page after all other
- * routes, and reports a site that fails to load. No page shares a path with a public file, which
- * development and builds report.
+ * Serves the site's pages. `files` serves only file pages, such as `pages/sitemap.xml.kiln`, ahead of
+ * plugins' routes. `pages` serves every other page after all other routes.
  */
 const registerSiteRoute =
 	(
@@ -98,7 +95,6 @@ const registerSiteRoute =
 					await next();
 					return;
 				}
-				// File pages end in their extension, so other paths needn't load the site.
 				if (serves === "files" && getContentType(path) === HTML_CONTENT_TYPE) {
 					await next();
 					return;
@@ -109,12 +105,10 @@ const registerSiteRoute =
 				try {
 					site = await getSite({ context });
 				} catch (error) {
-					// A site that can't load serves no file pages, and the pages route reports why.
 					if (serves === "files") {
 						await next();
 						return;
 					}
-					// Show site-loading failures, including invalid page exports, as development error pages.
 					if (!development) throw error;
 					logger.error({
 						scope: PLUGIN_KEY,
@@ -135,7 +129,6 @@ const registerSiteRoute =
 					return;
 				}
 
-				// The query string, such as a preview token, must survive the redirect.
 				const canonical = findCanonicalPath({
 					pathname,
 					router: site.router,
@@ -148,11 +141,9 @@ const registerSiteRoute =
 				const { preview } = previewResult;
 
 				const { locale, vary } = readRequestLocale(hono, site, path);
-				// Caches must keep a copy per value of whatever chose the locale.
 				if (vary.length > 0) {
 					hono.header("Vary", vary.join(", "), { append: true });
 				}
-				// Only pages rendered for each request read it: stored and static pages are shared, and previews match them.
 				const perRequest =
 					options.mode !== "static" &&
 					(match?.data.mode ?? options.mode) === "ssr";
@@ -169,7 +160,6 @@ const registerSiteRoute =
 					...createSiteMarkup(preview),
 					footerWritten: false,
 				});
-				// Previews keep the no-store header the toolkit set, and development skips caching so edits show.
 				const cacheable = !preview && !development;
 
 				try {
@@ -191,7 +181,6 @@ const registerSiteRoute =
 									signal,
 								}),
 							);
-							// Other requests for the page wait on this render, so it finishes even if its client leaves.
 							hono.get("ctx")?.waitUntil(rendering.catch(() => {}));
 							stored = await rendering;
 						}

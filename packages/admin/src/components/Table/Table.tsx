@@ -19,7 +19,6 @@ export type { TableColumn, TablePadding, TableVariant } from "./TableContext";
  *
  * @example
  * ```tsx
- * import { TbOutlineCalendar } from "solid-icons/tb";
  * import { Table } from "@lucidcms/admin/components";
  * import { useTranslation } from "@lucidcms/admin/hooks";
  *
@@ -30,24 +29,16 @@ export type { TableColumn, TablePadding, TableVariant } from "./TableContext";
  * 		id="redirects"
  * 		rowCount={redirects.data?.data.length ?? 0}
  * 		loading={redirects.isLoading}
- * 		stale={redirects.isPlaceholderData}
  * 		queryState={queryState}
  * 		columns={[
  * 			{ key: "from", label: t("redirects.from"), sortable: true },
- * 			{ key: "status", label: t("common.status") },
- * 			{ key: "createdAt", label: t("common.created.at"), icon: TbOutlineCalendar, sortable: true },
+ * 			{ key: "createdAt", label: t("common.created.at") },
  * 		]}
  * 	>
  * 		<For keyed={false} each={redirects.data?.data}>
  * 			{(redirect, index) => (
- * 				<Table.Row
- * 					index={index}
- * 					actions={[
- * 						{ type: "button", label: t("common.edit"), icon: "pen", onClick: () => edit(redirect().id) },
- * 					]}
- * 				>
+ * 				<Table.Row index={index}>
  * 					<Table.Text column="from" text={redirect().from} />
- * 					<Table.Pill column="status" dot text={redirect().status} />
  * 					<Table.Date column="createdAt" date={redirect().createdAt} />
  * 				</Table.Row>
  * 			)}

@@ -26,10 +26,8 @@ const lucidBuildPlugin = (
 	load: {
 		filter: { id: new RegExp(`^${RegExp.escape(resolvedModuleId)}$`) },
 		async handler() {
-			// A host may start a dev server during its build, such as Astro's, so the environment says which this is.
 			const dev = this.environment.mode === "dev";
 
-			// Task servers, including those Lucid's commands start through a host's config, print only runtime errors.
 			const taskServer =
 				dev && isTaskServer(this.environment.getTopLevelConfig().plugins);
 

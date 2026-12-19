@@ -189,7 +189,6 @@ describe(
 			expect(allowed.code, allowed.output).toBe(0);
 			await database.cms("article/retyped", async (admin) => {
 				const { fields } = await readArticle(admin, FIRST_ARTICLE_ID);
-				//* only the changed field is lost
 				expect(fields).toMatchObject({
 					title: "First article",
 					summary: "Written before the change",
@@ -237,7 +236,6 @@ describe(
 					name: "Schema Migration Required",
 				});
 			});
-			//* the command reads the database and the admin reads the stored snapshot, so the two must agree
 			const pending = await database.cli(
 				"article/added",
 				"migrate:status",
@@ -259,7 +257,6 @@ describe(
 		}) => {
 			const database = await migrations.database(migratedTo("article/base"));
 
-			//* a deployed server is still running when `lucidcms migrate` runs beside it
 			await database.cms("article/added", async (admin) => {
 				expect((await readMigrationStatus(admin)).requiresMigration).toBe(true);
 				expect((await postArticle(admin, FIRST_ARTICLE)).status).toBe(400);
@@ -293,7 +290,6 @@ describe(
 		test("leaves that collection untouched and completes when run again", async ({
 			migrations,
 		}) => {
-			//* a throwaway database shows the name of an index the migration is going to create
 			const reference = await migrations.database(migratedTo("everything"));
 			const blocked = (await reference.schema())
 				.filter((table) => table.name.includes(EVERYTHING_KEY))
@@ -304,7 +300,6 @@ describe(
 			}
 
 			const database = await migrations.database(migratedTo(null));
-			//* an index that already has that name makes the migration fail part-way through the collection
 			await database.query(async (kysely) => {
 				await sql`CREATE TABLE harness_blocker (id integer)`.execute(kysely);
 				await sql`CREATE INDEX ${sql.ref(blocked.name)} ON harness_blocker (id)`.execute(
@@ -323,7 +318,6 @@ describe(
 			expect(tables.filter((name) => name.includes(EVERYTHING_KEY))).toEqual(
 				[],
 			);
-			//* the collection before it had already finished, and stays usable
 			await database.cms("article/with-everything", async (admin) => {
 				expect((await readMigrationStatus(admin)).requiresMigration).toBe(
 					false,

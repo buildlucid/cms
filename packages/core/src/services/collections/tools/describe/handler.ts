@@ -20,7 +20,6 @@ import type {
 
 type Entry = z.output<typeof entrySchema>;
 
-/** Maps field guidance by keys unique within a collection or brick. */
 const getFieldInstructions = (builder: FieldSet) =>
 	new Map(
 		builder.flatFields.flatMap((field) =>
@@ -93,7 +92,6 @@ const describeCollection: ServiceFn<
 		for (const field of fieldConfigSchema.array().parse(fields)) {
 			const level = fieldAccess.get(field.key) ?? "editable";
 
-			//* tabs and inline groups only arrange the editor, so paths match the values lucid_documents_get returns
 			if (
 				Array.isArray(field.fields) &&
 				(field.type === "tab" || field.output === "inline")
@@ -126,7 +124,6 @@ const describeCollection: ServiceFn<
 				...(fieldInstructions && { instructions: fieldInstructions }),
 				localized: field.localized === true,
 				...(level === "locked" && { readOnly: true as const }),
-				// Omit unset constraints; undefined values are not valid tool output.
 				constraints: {
 					...(field.validation?.required != null && {
 						required: field.validation.required,

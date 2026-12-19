@@ -16,7 +16,6 @@ type UploadOptions = { public?: boolean };
 /** An upload session the browser sends the whole file to in one request, as the harness's storage gives. */
 type UploadSession = Extract<UploadSessionResponse, { protocol: "http" }>;
 
-/** Throws with the response's details when a step of an upload is refused. */
 const expectStatus = (
 	action: string,
 	response: { status: number; body: unknown },
@@ -135,7 +134,6 @@ export const uploadMedia = async (
 ): Promise<number> => {
 	const file = options.file ?? files.text(`${options.title}\n`);
 	const key = await uploadFile(session, file, {
-		//* personal media must be private
 		public: options.public ?? !options.owned,
 	});
 

@@ -5,8 +5,8 @@ import type { ResolvedIntegrations } from "./resolve-integrations.js";
 const RENDERS = new Set(["component", "include", "island"]);
 
 /**
- * The UI components templates name, by resolved name, with the integration that renders each, sorted by name. Only
- * written-out names are found, so one built from data, such as `"components/" ~ type ~ ".tsx"`, isn't bundled.
+ * Finds the UI components templates name, sorted by name, with the integration that renders each.
+ * Only written-out names are found.
  */
 const findUiComponents = async (
 	templates: Record<string, string>,

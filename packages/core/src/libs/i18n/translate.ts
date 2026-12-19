@@ -26,18 +26,8 @@ export const setProjectTranslations = (store: TranslationStore) => {
 };
 
 /**
- * Resolves the interface locale for server/admin copy.
- *
- * Explicit locale values win first, then the browser `Accept-Language` header,
- * then the configured interface default locale.
- *
- * @example
- * ```ts
- * const locale = resolveInterfaceLocale({
- *   config,
- *   acceptLanguage: request.headers.get("accept-language"),
- * });
- * ```
+ * Resolves the interface locale for server/admin copy: an explicit locale first, then the
+ * `Accept-Language` header, then the configured default.
  */
 export const resolveInterfaceLocale = (props: {
 	config: Pick<ResolvedLucidConfig, "translations">;
@@ -62,12 +52,9 @@ export const resolveInterfaceLocale = (props: {
 };
 
 /**
- * Resolves Lucid's translations in English, or `options.locale`. Before Lucid has started, such as
- * at build time or in the CLI, only core's translations are available; afterwards the project's
- * and plugins' are too, so errors and logs read as text.
- *
- * For request, service, lifecycle, and plugin code that should follow the project's locale, use
- * `createTranslator`.
+ * Resolves Lucid's translations in English, or `options.locale`. Outside a running Lucid, such as at
+ * build time or in the CLI, only core's translations are available. For request, service, hook and
+ * plugin code that should follow the project's locale, use `createTranslator`.
  *
  * @example
  * ```ts
@@ -106,11 +93,9 @@ export function translate(
 }
 
 /**
- * Creates a translator bound to a translation store and locale.
- *
- * Use this at request, service, adapter lifecycle, scheduler, and job boundaries when
- * text should respect project and plugin translation overrides. The returned
- * translator resolves prefixed keys or any value created with `copy`.
+ * Creates a translator bound to a translation store and locale. Use it where text should respect
+ * project and plugin translations. The translator resolves prefixed keys or any value created with
+ * `copy`.
  *
  * @example
  * ```ts
@@ -165,9 +150,6 @@ export const createTranslator = (props: {
 	});
 };
 
-/**
- * Parses an `Accept-Language` header into locale codes ordered by quality.
- */
 const parseAcceptLanguage = (header?: string | null) => {
 	if (!header) return [];
 

@@ -64,7 +64,6 @@ const beforeUpsertHandler =
 					(f) =>
 						f.key === constants.fields.parentPage.key && f.type === "relation",
 				),
-				//* Only needed to update translations/value; the value itself is unused.
 				path: data.fields?.find(
 					(f) => f.key === constants.fields.path.key && f.type === "text",
 				),
@@ -99,7 +98,6 @@ const beforeUpsertHandler =
 		}
 
 		// ----------------------------------------------------------------
-		// Build, validate and set path
 
 		const parentPageId = getParentPageId(parentPage);
 		const isDuplicate = meta.execution.origin.type === "duplicate";

@@ -4,7 +4,6 @@ import path from "node:path";
 import { paths } from "../utils/paths.ts";
 import type { SetupPlan } from "./types.ts";
 
-/** The newest change to any file in a folder, leaving out tests, which builds do not include. */
 const newestChange = async (directory: string): Promise<number> => {
 	let newest = 0;
 	for await (const entry of glob("**/*", {
@@ -20,7 +19,6 @@ const newestChange = async (directory: string): Promise<number> => {
 	return newest;
 };
 
-/** Lists the Lucid packages the tests use whose source changed after they were last built. */
 const findStaleBuilds = async (): Promise<string[]> => {
 	const manifest = JSON.parse(
 		await readFile(path.join(paths.root, "package.json"), "utf8"),
@@ -64,7 +62,6 @@ const checkBeforeRun = async (
 	const browser = plans.some((plan) =>
 		plan.jobs.some((job) => job.lane.browser),
 	);
-	//* loaded only when needed, as it takes a moment
 	if (
 		browser &&
 		!existsSync((await import("@playwright/test")).chromium.executablePath())

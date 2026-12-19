@@ -18,7 +18,6 @@ import type { ServiceFn } from "../../../utils/services/types.js";
 import getDocumentLabels from "../../documents/helpers/get-document-labels.js";
 import getMultipleMedia from "../../media/get-multiple.js";
 
-//* matches the admin's small thumbnail preset, so previews do not load full images
 const thumbnailUrl = (url: string, delivery: Media["delivery"]) => {
 	if (!delivery.supportsPresetQuery) return url;
 	const preview = new URL(url);
@@ -26,7 +25,6 @@ const thumbnailUrl = (url: string, delivery: Media["delivery"]) => {
 	return preview.toString();
 };
 
-/** An image's thumbnail, or a video's poster. */
 const previewUrl = (media: MediaListItem) => {
 	if (media.type === "image") {
 		return media.url ? thumbnailUrl(media.url, media.delivery) : undefined;
@@ -55,7 +53,6 @@ const describe: ServiceFn<
 			),
 		),
 	];
-	//* one lookup per document, however many of its bricks or fields are attached
 	const documents = new Map(
 		input.references
 			.filter((reference) => reference.type === "document")
@@ -186,7 +183,6 @@ const describe: ServiceFn<
 		});
 	}
 
-	//* deploys live in config, so one removed from it reads as missing
 	for (const reference of input.references) {
 		if (reference.type !== "deploy") continue;
 		const deploy = getDeploy(context.config, reference.deployKey);

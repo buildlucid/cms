@@ -44,7 +44,6 @@ type DocumentLocalization = {
 
 export const createDocumentLocalization = (
 	collection: Accessor<Collection | undefined>,
-	/** The locales a locale-limited request's proposal can change. Null when every locale can. Other locales can still be viewed. */
 	editableLocales: Accessor<string[] | null> = () => null,
 ): DocumentLocalization => {
 	const locales = createMemo(() =>
@@ -74,7 +73,6 @@ export const createDocumentLocalization = (
 	};
 };
 
-//* optional, as fields outside a document editor fall back to the admin's content locale
 const DocumentLocalizationContext = createContext<DocumentLocalization | null>(
 	null,
 );
@@ -103,7 +101,6 @@ export const DocumentLocalizationProvider: ParentComponent<{
 			untrack(() => contentLocaleStore.get.setContentLocale(next));
 		},
 	);
-	//* a locale-limited proposal opens in a locale it changes, once, so other locales can still be viewed
 	createEffect(
 		() => localization.editableLocales()?.join(",") ?? null,
 		() => {

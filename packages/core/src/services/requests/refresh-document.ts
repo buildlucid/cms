@@ -74,7 +74,6 @@ const refreshDocument: ServiceFn<
 		};
 	}
 
-	//* align checks the person can edit the request and replaces the copy in one write
 	const alignRes = await align(context, {
 		collectionKey: document.collection_key,
 		documentId: document.document_id,

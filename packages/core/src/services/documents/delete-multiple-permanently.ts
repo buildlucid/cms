@@ -100,7 +100,6 @@ const deleteMultiplePermanently: ServiceFn<
 		};
 	}
 
-	//* collections that review deletions only delete binned documents directly
 	if (
 		requiresReview(collectionRes.data, { type: "delete" }) &&
 		docsExistRes.data.some((doc) => !formatter.formatBoolean(doc.is_deleted))

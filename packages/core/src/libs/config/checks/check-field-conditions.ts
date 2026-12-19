@@ -28,10 +28,6 @@ function* getConditionRules(
 	}
 }
 
-/**
- * Returns the scope keys a field can resolve condition targets against:
- * its own tree scope followed by each ancestor repeater scope up to the root.
- */
 const ancestorScopeKeys = (
 	fields: Map<string, CustomField<FieldTypes>>,
 	field: CustomField<FieldTypes>,

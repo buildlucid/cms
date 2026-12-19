@@ -56,9 +56,6 @@ const findRelationTable = (props: {
 	return relationSchema?.name ?? null;
 };
 
-/**
- * Recursively collects relation tables that reference the deleted collection.
- */
 const collectReferenceTargets = (props: {
 	fields: RelationTargetFieldConfig[];
 	schemas: CollectionSchemaTable<LucidBrickTableName>[];
@@ -165,7 +162,6 @@ const nullifyRelationReferences: ServiceFn<
 		Map<number, { documentId: number; versionType: string }>
 	>();
 	const tableVersions = new Map<LucidBrickTableName, number[]>();
-	//* reads which versions reference the deleted documents, grouped by collection
 	const readAffected = async () => {
 		affected.clear();
 		tableVersions.clear();
@@ -224,7 +220,8 @@ const nullifyRelationReferences: ServiceFn<
 		claimedDocuments.set(collectionKey, new Set(ids));
 	}
 
-	//* a promotion may replace a live version while the document claim is pending
+	// oxlint-disable-next-line lucid/comments -- a promotion can replace a live version while the claim is pending
+	// a promotion may replace a live version while the document claim is pending
 	const claimedRes = await readAffected();
 	if (claimedRes.error) return claimedRes;
 
@@ -290,7 +287,6 @@ const nullifyRelationReferences: ServiceFn<
 			if (contentRes.error) return contentRes;
 		}
 
-		//* every request of these documents may link to the deleted documents, so all need approving again
 		const invalidateRes = await invalidateRequests(context, {
 			collectionKey,
 			documentIds: [

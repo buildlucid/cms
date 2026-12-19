@@ -32,7 +32,6 @@ export default class NotificationsRepository extends StaticRepository<"lucid_not
 				"lucid_notifications.id",
 			)
 			.where("lucid_notification_recipients.user_id", "=", props.userId)
-			//* without a status filter the inbox is shown
 			.$if(props.queryParams.filter?.status === undefined, (qb) =>
 				qb.where("lucid_notification_recipients.archived_at", "is", null),
 			);

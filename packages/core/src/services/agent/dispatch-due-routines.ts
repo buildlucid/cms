@@ -23,7 +23,6 @@ const dispatchDueRoutines: ServiceFn<[], number> = async (context) => {
 	if (due.error) return due;
 	if (!due.data.length) return { error: undefined, data: 0 };
 
-	//* Check site-wide availability once; claim occurrences even when access is unavailable.
 	const connection = await getAccessToken(context, {});
 	const enabled = await checkFeatureEnabled(context, { feature: "agents" });
 	const unavailable = connection.error ?? enabled.error;
@@ -48,7 +47,6 @@ const dispatchDueRoutines: ServiceFn<[], number> = async (context) => {
 		if (claim.error) return claim;
 		if (!claim.data) continue;
 
-		//* code routines act as the system, so only their agent needs to exist
 		const access = unavailable
 			? { error: unavailable }
 			: await checkAgentAccess(context, {

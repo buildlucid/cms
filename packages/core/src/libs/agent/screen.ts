@@ -67,7 +67,6 @@ export const agentScreenCallSchema = z.discriminatedUnion("action", [
 		revision: z.number().int().nonnegative(),
 		versionId: z.number().int().positive().nullable(),
 		content: agentBuilderContentChangesSchema,
-		//* Database-resolved references require only JSON shape validation.
 		refs: z.custom<Refs>(isJsonObject),
 		changes: z.array(agentBuilderChangeSchema),
 		validationErrors: z.array(z.string()),

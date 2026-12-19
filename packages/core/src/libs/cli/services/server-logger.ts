@@ -71,9 +71,6 @@ export const logServerReady = (props: {
 	});
 };
 
-/**
- * Logs server links, resolving the website URL for the default locale.
- */
 const logServerUrls = (props: {
 	url: string;
 	config: Pick<ResolvedLucidConfig, "siteUrl" | "localization">;

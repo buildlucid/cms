@@ -52,7 +52,6 @@ describe("reading a form", () => {
 		);
 		expect(JSON.stringify(read.body)).not.toContain(FORMS_TEAM_EMAIL);
 		expect(form).not.toHaveProperty("emails");
-		//* each field carries what its control needs, so websites never read its settings
 		expect(form.fields[2]?.options).toEqual([
 			{ label: "Sales", value: "sales" },
 			{ label: "Support", value: "support" },
@@ -222,7 +221,6 @@ describe("sending a form", () => {
 	test("sends a browser on another origin back to the page the form names, if it is on that site", async ({
 		lucid,
 	}) => {
-		//* browsers posting to another origin only say which site they came from
 		const post = (returnUrl: string) =>
 			lucid.session().fetch(`${formPath(CONTACT_FORM_KEY)}/submit`, {
 				method: "POST",
@@ -290,7 +288,6 @@ describe("a submission's emails", () => {
 			title: "Contact",
 			paragraphs: ["Katherine asked about Sales."],
 		});
-		//* replies to the team's copy go to the visitor
 		expect(team?.replyTo).toEqual([answers.email]);
 		expect(team?.data.rows).toContainEqual({
 			label: "Email",
@@ -299,7 +296,6 @@ describe("a submission's emails", () => {
 		});
 		const stored = await findSubmission(admin, answers.email as string);
 		expect(stored).toBeDefined();
-		//* the form's two, and the plugin's own
 		const submission = await readSubmission(admin, stored?.id ?? 0);
 		expect(submission.emails).toHaveLength(3);
 	});
@@ -333,7 +329,6 @@ describe("a submission's emails", () => {
 	test("use a form's own template when the project has one, without a link to a submission that isn't kept", async ({
 		lucid,
 	}) => {
-		//* told apart from other tests' calls by its number
 		const phone = `+44 ${Date.now()}`;
 
 		const sent = await submitForm(lucid, UNSTORED_FORM_KEY, { phone });
@@ -390,7 +385,6 @@ describe("a submission's emails", () => {
 		const one = `${key}-one@example.com`;
 		const two = `${key}-two@example.com`;
 
-		//* an answer holding two addresses is no address, so it can't widen who the email goes to
 		const many = await submitForm(lucid, key, { friend: `${one}, ${two}` });
 		expect(many.status).toBe(200);
 		const single = await submitForm(lucid, key, { friend: two });

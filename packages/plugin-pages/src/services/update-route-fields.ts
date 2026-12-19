@@ -121,7 +121,6 @@ const updateRouteFields: ServiceFn<
 						.filter((id) => !data.excludeDocumentIds?.includes(id)),
 				),
 			],
-			//* children follow their parent's path on the plugin's behalf
 			actor: { type: "system" },
 		});
 	} catch (_error) {

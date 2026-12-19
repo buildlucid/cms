@@ -50,7 +50,6 @@ const useGetMessages = (params: { id: Accessor<string | undefined> }) => {
 
 	// -----------------------------
 	// Refresh
-	/** Saves the streamed rows before fetching, so replies longer than one page cannot leave gaps. */
 	const refreshLatest = async (streamed?: AgentMessage[]) => {
 		const id = params.id();
 		if (!id) return;
@@ -83,7 +82,6 @@ const useGetMessages = (params: { id: Accessor<string | undefined> }) => {
 			.getQueryData<MessagePages>(key)
 			?.pages[0].data.at(-1)?.position;
 
-		//* a background run may have added more than a page while the chat was closed
 		let first = rows[0]?.position;
 		// oxlint-disable-next-line oxc/no-accumulating-spread -- only prepends the few pages a background run added
 		while (

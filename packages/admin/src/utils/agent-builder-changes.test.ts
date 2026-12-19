@@ -196,7 +196,6 @@ describe("changeTarget", () => {
 			contentLocale: "fr",
 		});
 		expect(changeTarget(change, field, "fr")?.contentLocale).toBeUndefined();
-		//* a fixed brick has no header to show
 		expect(changeTarget(change)).toBeUndefined();
 		expect(
 			changeTarget({ ...change, status: "removed" }, field, "en"),

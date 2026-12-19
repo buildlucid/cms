@@ -60,7 +60,6 @@ export const RequestPublishing: Component<{
 				</p>
 			</div>
 			<Show when={targets().length > 0}>
-				{/* the edge fades match the padding, so pills only fade once scrolled under them */}
 				<div class="relative mt-2.5">
 					<ul class="hide-scrollbar flex gap-2 overflow-x-auto px-4 md:px-6">
 						<For each={targets()}>

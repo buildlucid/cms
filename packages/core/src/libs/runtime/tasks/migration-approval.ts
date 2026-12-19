@@ -19,7 +19,6 @@ type MigrationApprovalInput = {
 	allowDestructive: boolean;
 };
 
-/** Combines collection and arbitrary database migration risk into one level. */
 const getEffectiveMigrationRisk = (
 	assessment: MigrationAssessment,
 	hasPendingDatabaseMigrations: boolean,

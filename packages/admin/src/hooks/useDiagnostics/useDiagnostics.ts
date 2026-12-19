@@ -46,7 +46,6 @@ export const useDiagnostics = (props?: { enabled?: () => boolean }) => {
 	});
 	const checks = api.diagnostics.useRunChecks({
 		onSuccess: (response) => {
-			//* keeps earlier results for checks this run didn't cover
 			setCheckResults((previous) => [
 				...previous.filter(
 					(result) => !response.data.some((next) => next.key === result.key),
@@ -58,7 +57,6 @@ export const useDiagnostics = (props?: { enabled?: () => boolean }) => {
 
 	// ----------------------------------------
 	// Memos
-	//* the response time stands in for the browser's clock when the server read its own
 	const clockSkew = createMemo(() => {
 		const server = diagnostics.data?.data.server;
 		if (!server) return null;

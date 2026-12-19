@@ -36,7 +36,6 @@ type SaveResponse = {
 	errors?: { fields?: Array<{ key: string }> };
 };
 
-/** Saves a story as a session, returning the response so a test can check a refusal. */
 const save = (session: Session, id: number, fields: FieldInput[]) =>
 	session.request<SaveResponse>({
 		method: "POST",
@@ -44,7 +43,6 @@ const save = (session: Session, id: number, fields: FieldInput[]) =>
 		body: { fields },
 	});
 
-/** The fields a refused save names, so a test can tell a refused link from a malformed one. */
 const refusedFields = (response: { body: SaveResponse }) =>
 	(response.body.errors?.fields ?? []).map((field) => field.key);
 
@@ -70,7 +68,6 @@ describe("linking to what you can't read", () => {
 			title("Linked"),
 			relation(pageId),
 		]);
-		//* to them the page doesn't exist, so it is refused as not found
 		expect(refused.status).toBe(400);
 		expect(refusedFields(refused)).toEqual(["relation"]);
 		expect((await readDocument(admin, STORY_KEY, id)).fields.relation).toEqual(
@@ -127,7 +124,6 @@ describe("linking to what you can't read", () => {
 			query: { include: "bricks,refs" },
 		});
 
-		//* agreed design: browsing needs the target's read permission, but seeing a link doesn't
 		expect(read.status).toBe(200);
 		expect(read.body.refs?.documents?.map((document) => document.id)).toEqual([
 			pageId,

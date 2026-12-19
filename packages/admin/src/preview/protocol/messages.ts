@@ -34,14 +34,12 @@ type MessageChecks<TMessages> = {
 
 const envelopeKeys = ["scope", "version", "type"] as const;
 
-/** Whether a message holds only its envelope and these keys. */
 const hasKeys = (message: Untrusted, ...keys: string[]) =>
 	hasOnlyKeys(message, [...envelopeKeys, ...keys]);
 
 const isRequestId = (value: unknown): value is string =>
 	isBoundedString(value, previewProtocolLimits.requestIdLength);
 
-/** A web address on the previewed site, within the protocol's limit. */
 const isPreviewHref = (value: unknown): value is string => {
 	if (!isBoundedString(value, previewProtocolLimits.pageKeyLength)) {
 		return false;
@@ -54,11 +52,9 @@ const isPreviewHref = (value: unknown): value is string => {
 	}
 };
 
-/** Revisions only rise within one preview, from zero. */
 const isRevision = (value: unknown): value is number =>
 	typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
 
-/** Bricks and repeater items can be dragged and moved; fields can't. */
 const isMovableTarget = (value: unknown): value is PreviewTarget =>
 	isPreviewTarget(value) && getPreviewTargetKind(value) !== "field";
 

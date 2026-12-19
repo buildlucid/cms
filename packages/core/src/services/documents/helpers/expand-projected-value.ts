@@ -17,7 +17,6 @@ const expandProjectedValue = (
 			if (shape.localized) {
 				const locales = isPlainObject(value) ? Object.entries(value) : [];
 				const [first] = shape.children.values();
-				//* JSON values are free-form, so only a single locale's value is accepted
 				if (
 					locales.length > 0 &&
 					first?.kind === "value" &&

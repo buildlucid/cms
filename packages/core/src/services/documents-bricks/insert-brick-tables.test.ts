@@ -156,7 +156,6 @@ test("large localized content survives parameter-bounded inserts and version cop
 		versionType: "latest",
 	});
 	assert(source.data, JSON.stringify(source.error));
-	//* saving records the French values as a person's translations, which copies keep
 	expect(
 		JSON.parse(
 			JSON.stringify(source.data.content, (key, value) =>

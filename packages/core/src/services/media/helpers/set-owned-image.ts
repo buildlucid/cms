@@ -83,6 +83,7 @@ const setOwnedImage: ServiceFn<
 				data: undefined,
 			};
 		}
+		// oxlint-disable-next-line lucid/comments -- lock ensures two parents can't attach the same upload
 		// Claim once, even when two parents try to attach the same upload.
 		const lock = await Media.lockForUpdate({ id });
 		if (lock.error) return lock;
@@ -102,8 +103,6 @@ const setOwnedImage: ServiceFn<
 		) {
 			return { error: { type: "basic", ...missing }, data: undefined };
 		}
-		// Editors can attach their own uploads. Taking someone else's file out of
-		// the library also requires permission to delete it.
 		if (
 			ownership.type === "library" &&
 			data.actor.type === "user" &&
@@ -137,7 +136,6 @@ const setOwnedImage: ServiceFn<
 				data: undefined,
 			};
 		}
-		// Attached images leave the library and are deleted with their parent.
 		const DocumentReferences = new DocumentReferencesRepository(context.db);
 		const Users = new UsersRepository(context.db);
 		const Shares = new MediaShareLinksRepository(context.db);

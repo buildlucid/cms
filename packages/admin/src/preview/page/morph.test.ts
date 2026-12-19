@@ -77,7 +77,6 @@ describe("preview page morphing", () => {
 	test("replaces unrecorded custom elements whole, then only when their server markup changes", () => {
 		document.body.innerHTML =
 			'<demo-island props="{&quot;title&quot;:&quot;A&quot;}"><p>Server</p></demo-island>';
-		//* stands in for a hydrated island rendering its own DOM
 		const hydrated = document.querySelector("demo-island");
 		if (hydrated) hydrated.innerHTML = "<p>Hydrated</p>";
 
@@ -166,7 +165,6 @@ describe("preview page morphing", () => {
 			'<demo-island props="{}"><template data-slot="default"><p>Slot</p></template></demo-island>';
 		recordServerMarkup(markup, document.body);
 		const island = document.querySelector("demo-island");
-		//* stands in for a client-only island replacing its templates as it renders
 		if (island) island.innerHTML = "<p>Rendered</p>";
 
 		morphDocument(

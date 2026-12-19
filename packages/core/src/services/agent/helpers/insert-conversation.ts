@@ -47,7 +47,6 @@ const insertConversation: ServiceFn<
 			confirmation_mode: input.routineId
 				? "tool-defaults"
 				: input.confirmationMode,
-			//* resolved when each run starts, so saving a chat never waits on the Lucid service
 			model_selection: input.modelSelection ?? null,
 			title: input.title ?? constants.agent.defaultTitle,
 			title_status:

@@ -4,7 +4,6 @@ import type { SendIndexNowJob } from "../../jobs/send-index-now.js";
 import resolveListedVersion from "../index-now/resolve-listed-version.js";
 import type { SeoPluginOptionsInternal } from "../parse-plugin-options.js";
 
-/** The version a change wrote to or removed from, or null for changes that aren't to one version. */
 const changedVersion = (change: DocumentChangeMetadata): string | null => {
 	switch (change.type) {
 		case "created":

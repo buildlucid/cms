@@ -4,7 +4,6 @@ import type { HttpProxyConfig } from "../../../types/config.js";
 import type { LucidHonoContext } from "../../../types/hono.js";
 import getClientAddress from "./get-client-address.js";
 
-/** Resolves the address for a request that reached Lucid's server from `10.0.0.1`. */
 const addressFor = async (
 	proxy: HttpProxyConfig | undefined,
 	headers: Record<string, string>,

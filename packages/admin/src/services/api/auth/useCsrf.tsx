@@ -8,6 +8,7 @@ export const csrfReq = async () => {
 		return csrfToken;
 	}
 
+	// oxlint-disable-next-line lucid/comments -- refreshing here would loop the bootstrap request
 	// This bootstrap request must never trigger a session refresh itself.
 	const response = await fetch("/api/v1/auth/csrf", {
 		credentials: "include",

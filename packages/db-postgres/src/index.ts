@@ -33,6 +33,7 @@ export class PostgresAdapter extends DatabaseAdapter {
 		| undefined;
 
 	readonly limits: DatabaseLimits = {
+		// oxlint-disable-next-line lucid/comments -- postgres.js rejects statements with 65,534 or more parameters
 		// postgres.js rejects statements with 65,534 or more bound values.
 		maxQueryParameters: 65_533,
 		maxIdentifierBytes: 63,
@@ -97,7 +98,6 @@ export class PostgresAdapter extends DatabaseAdapter {
 			);
 		}
 
-		//* Leave explicit URL and PG environment settings to postgres.js, including zero.
 		const params = new URLSearchParams(config.url.split("?", 2)[1]);
 		const timeout = (
 			key: "queue_timeout" | "connect_timeout" | "idle_timeout",
@@ -118,9 +118,7 @@ export class PostgresAdapter extends DatabaseAdapter {
 			queue_timeout,
 			connect_timeout,
 			idle_timeout,
-			//* Skip the array type lookup on each connection to avoid a round trip per Hyperdrive request.
 			fetch_types: false,
-			//* 64-bit integers, such as byte sizes and counts, are read as numbers, which stay exact to 8 PiB
 			types: {
 				bigint: {
 					to: 20,
@@ -130,7 +128,6 @@ export class PostgresAdapter extends DatabaseAdapter {
 				},
 			},
 			...postgresOptions,
-			//* sent on connect, so every pooled connection uses UTC
 			connection: { ...postgresOptions.connection, TimeZone: "UTC" },
 			onnotice: () => {},
 		});
@@ -145,7 +142,8 @@ export class PostgresAdapter extends DatabaseAdapter {
 				return { active: connections - idle, idle, waiting };
 			},
 			destroy: async () => {
-				//* Kysely skips unused drivers. End the pool first to bound the wait for outstanding leases.
+				// oxlint-disable-next-line lucid/comments -- Kysely skips unused drivers, so the pool must end first
+				// Kysely skips unused drivers. End the pool first to bound the wait for outstanding leases.
 				await pool.end({ timeout: 5 });
 				await client.destroy();
 			},
@@ -176,7 +174,6 @@ export class PostgresAdapter extends DatabaseAdapter {
 
 	/** Reads the current database's size. PostgreSQL has no size limit of its own. */
 	override async getStorageUsage(db: KyselyDb) {
-		//* The adapter reads 64-bit integers as numbers, unless the project overrides `types`
 		const { rows } = await sql<{ size: number | string }>`
 			SELECT pg_database_size(current_database()) AS size
 		`.execute(db);
@@ -199,7 +196,6 @@ export class PostgresAdapter extends DatabaseAdapter {
 		if (type === "text" && typeof value === "string") {
 			return sql.raw(`'${value}'`);
 		}
-		// Core migrations pass the generic type, while collection columns pass the column's own `timestamptz`.
 		if (
 			(type === "timestamp" || type === "timestamptz") &&
 			typeof value === "string"

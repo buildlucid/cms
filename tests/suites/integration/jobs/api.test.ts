@@ -142,7 +142,6 @@ describe("the job schedules API", () => {
 		expect(first.status).toBe(200);
 		const { jobId } = first.body.data;
 
-		//* its first attempt fails and waits an hour to retry, so it stays active
 		await expect
 			.poll(() => readJob(lucid, jobId), { timeout: 5_000 })
 			.toMatchObject({

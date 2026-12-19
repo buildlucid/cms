@@ -72,7 +72,6 @@ const formatDefinitions = (props: {
 
 	return {
 		enabled: isAiFeatureEnabled(props.config, "agents"),
-		//* only the agents the person may use in some way, so others' descriptions and tools stay private
 		agents: getAgents(props.config)
 			.filter((agent) => hasAgentPermission(grant, agent.key))
 			.map((agent) => {
@@ -285,7 +284,6 @@ const formatMessage = (props: {
 	position: props.message.position,
 	role: props.message.role,
 	parts: [
-		//* message context is only for the model
 		...props.message.parts.flatMap((part) =>
 			part.type === "context" ||
 			(part.type === "tool" && part.key === runnerTools.lookup.key)

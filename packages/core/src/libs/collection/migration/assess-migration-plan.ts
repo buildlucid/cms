@@ -23,7 +23,6 @@ const getHighestRisk = (reasons: MigrationRiskReason[]): MigrationRisk => {
 	}, "safe");
 };
 
-/** Assesses the constraints applied by a column added to an existing table. */
 const assessAddedColumn = (
 	plan: MigrationPlan,
 	table: TableMigration,
@@ -44,7 +43,6 @@ const assessAddedColumn = (
 	};
 };
 
-/** Assesses in-place changes to one existing column. */
 const assessModifiedColumn = (
 	plan: MigrationPlan,
 	table: TableMigration,
@@ -96,7 +94,6 @@ const assessModifiedColumn = (
 	return reasons;
 };
 
-/** Assesses all column operations while collapsing drop-and-add recreations. */
 const assessColumnOperations = (
 	plan: MigrationPlan,
 	table: TableMigration,
@@ -155,7 +152,6 @@ const assessColumnOperations = (
 	return reasons;
 };
 
-/** Assesses generated index additions and removals, including uniqueness. */
 const assessIndexOperations = (
 	plan: MigrationPlan,
 	table: TableMigration,
@@ -179,7 +175,6 @@ const assessIndexOperations = (
 	});
 };
 
-/** Assesses a table operation and its nested column and index operations. */
 const assessTable = (
 	plan: MigrationPlan,
 	table: TableMigration,

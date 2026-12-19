@@ -31,7 +31,6 @@ const cancelRunController = factory.createHandlers(
 		const { id } = c.req.valid("param");
 		const context = createServiceContext(c);
 
-		//* the service opens its own transaction once the host has answered
 		const result = await handleServiceResult(
 			deployServices.cancelRun(context, {
 				id: Number.parseInt(id, 10),

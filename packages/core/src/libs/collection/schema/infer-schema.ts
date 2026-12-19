@@ -17,7 +17,6 @@ const inferSchema = (
 	try {
 		const tables: Array<CollectionSchemaTable> = [];
 
-		//* document table
 		const documentTableRes = createDocumentTable({
 			collection: collection,
 			db: db,
@@ -25,7 +24,6 @@ const inferSchema = (
 		if (documentTableRes.error) return documentTableRes;
 		tables.push(documentTableRes.data.schema);
 
-		//* version table
 		const versionTableRes = createVersionsTable({
 			collection: collection,
 			db: db,
@@ -33,7 +31,6 @@ const inferSchema = (
 		if (versionTableRes.error) return versionTableRes;
 		tables.push(versionTableRes.data.schema);
 
-		//* field / storage-pattern tables
 		for (const brick of collection.brickInstances || []) {
 			const brickFieldsTableRes = createFieldTables({
 				collection: collection,
@@ -63,7 +60,6 @@ const inferSchema = (
 		tables.push(collectionFieldsTableRes.data.schema);
 		tables.push(...collectionFieldsTableRes.data.childTables);
 
-		//* because the same brick can exist on both the fixed and builder bricks list at the same time, we need to dedupe the schema.
 		const uniqueTableNames = new Set<string>();
 
 		return {

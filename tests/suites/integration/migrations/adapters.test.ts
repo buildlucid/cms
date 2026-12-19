@@ -13,7 +13,6 @@ describe("migrating a database", { concurrent: true, timeout: 120_000 }, () => {
 		const first = await database.cli("everything", "migrate", "--yes");
 		expect(first.code, first.output).toBe(0);
 
-		//* with no terminal and no flags, anything the planner still wants to change would fail here
 		const second = await database.cli("everything", "migrate");
 		expect(second.code, second.output).toBe(0);
 		expect(second.output).toContain("No migrations are required");
@@ -46,7 +45,6 @@ describe("migrating a database", { concurrent: true, timeout: 120_000 }, () => {
 		);
 		expect(status.code, status.output).toBe(0);
 
-		//* the first article is gone, so the next one takes its ID
 		const id = await database.cms("article/base", (admin) =>
 			createArticle(admin),
 		);

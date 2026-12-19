@@ -13,7 +13,6 @@ import usePreviousPaths from "../../hooks/use-previous-paths.js";
 import PreviousPathsDrawer from "../PreviousPathsDrawer/PreviousPathsDrawer.jsx";
 import type previousPathsSectionConfig from "./config.js";
 
-/** How many previous paths the sidebar lists, leaving the rest to the drawer. */
 const PREVIEW_COUNT = 3;
 
 /**
@@ -37,7 +36,6 @@ const PreviousPathsSection: SlotComponent<
 			.slice(0, PREVIEW_COUNT)
 			.map((path) => ({
 				path: path.path,
-				//* the language and, on latest, environment tell a path's rows apart
 				meta: [
 					path.locale?.toUpperCase(),
 					previous.showEnvironment()

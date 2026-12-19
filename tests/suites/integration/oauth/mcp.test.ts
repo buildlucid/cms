@@ -18,7 +18,6 @@ type RpcBody = {
 	};
 };
 
-/** Sends one JSON-RPC call to the MCP endpoint with a bearer token, as an MCP client would. */
 const rpc = async (
 	lucid: Lucid,
 	token: string | null,
@@ -49,7 +48,6 @@ const rpc = async (
 	};
 };
 
-/** Connects an MCP client for a new person who can read stories, with the scopes asked for. */
 const connectMcp = async (lucid: Lucid, scope: string) => {
 	const person = await lucid.user({ permissions: [READ_STORIES] });
 	return connectClient(lucid, {
@@ -121,7 +119,6 @@ describe("the MCP server with OAuth", () => {
 		expect(refused.challenge).toContain('scope="mcp:access"');
 		expect(tool.status).toBe(403);
 		expect(tool.challenge).toContain('error="insufficient_scope"');
-		//* the challenge names every scope the call needs, not just the missing one
 		expect(tool.challenge).toContain(`scope="mcp:access ${READ_STORIES}"`);
 	});
 });

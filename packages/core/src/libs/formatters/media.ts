@@ -160,10 +160,6 @@ export const toDeliveryFile = (
 	},
 });
 
-/**
- * Named sources use Lucid's CDN route so it can check access before redirecting.
- * Direct provider URLs are available only for public files.
- */
 const locate = (
 	file: MediaDeliveryFile,
 	location: MediaDeliveryLocation,
@@ -402,7 +398,6 @@ const formatMedia = (props: {
 	media: MediaPropsT;
 	options: MediaFormatterOptions;
 }): Media => {
-	//* binned media, and its owned images, are only seen by people who can browse the library
 	const options = formatter.formatBoolean(props.media.is_deleted)
 		? { ...props.options, binned: true }
 		: props.options;
@@ -640,7 +635,6 @@ const localizeMedia = <
 	media: TMedia,
 	read: ContentReadLocale,
 ): LocalizedMedia<TMedia> =>
-	// The runtime shape follows `LocalizedMedia`, which describes what `localizeText` maps.
 	localizeText(media, read) as LocalizedMedia<TMedia>;
 
 export default {

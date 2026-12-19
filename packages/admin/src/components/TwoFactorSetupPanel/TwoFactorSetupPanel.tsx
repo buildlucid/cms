@@ -97,7 +97,6 @@ const TwoFactorSetupPanel: Component<TwoFactorSetupPanelProps> = (props) => {
 								<TbOutlineCheck class="size-3.5 shrink-0 text-success" />
 							</Show>
 						</button>
-						{/* scanning doesn't work when the app is on the same phone */}
 						<a
 							href={props.setup?.uri}
 							class="mt-3 hidden items-center gap-1.5 text-sm font-medium text-subtitle hover:text-primary-hover transition-colors pointer-coarse:flex"

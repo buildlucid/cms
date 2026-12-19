@@ -83,7 +83,6 @@ const createRegistrationOptions: ServiceFn<
 		};
 	}
 
-	//* every passkey on the account shares one random handle, made the first time one is added
 	const userHandleRes = await Users.setPasskeyUserId({
 		id: data.userId,
 		passkeyUserId: isoBase64URL.fromBuffer(
@@ -125,7 +124,6 @@ const createRegistrationOptions: ServiceFn<
 			id: passkey.credential_id,
 			transports: passkey.transports ?? undefined,
 		})),
-		//* passkeys have to be offered without a username, and check who's holding the device
 		authenticatorSelection: {
 			residentKey: "required",
 			userVerification: "required",

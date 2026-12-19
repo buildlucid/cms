@@ -4,18 +4,14 @@ import userStore from "@/store/userStore/userStore";
 const STORAGE_KEY = "lucid_home_overview";
 
 type HomeMemory = {
-	/** Whose overview this was, as another person on the device may see different widgets. */
 	userId: number;
-	/** The widgets that were available, by key. */
 	widgets?: string[];
-	/** How many rows each widget's list held, by widget key. */
 	rows: Record<string, number>;
 };
 
 let memory: HomeMemory | undefined;
 let restored = false;
 
-//* storage can be blocked or hold something unexpected, and the memory is only a hint
 const restore = (): HomeMemory | undefined => {
 	const userId = userStore.get.user?.id;
 	if (userId === undefined) return undefined;

@@ -79,7 +79,6 @@ const saveDocument: ServiceFn<
 		};
 	}
 
-	//* code acting as the system has no user, and still creates
 	if (
 		data.documentId === undefined &&
 		data.userId !== null &&
@@ -168,7 +167,6 @@ const saveDocument: ServiceFn<
 	// ----------------------------------------------
 	// Data
 
-	//* append new orderable documents after the current last document
 	let order: string | undefined;
 	if (
 		data.documentId === undefined &&
@@ -197,7 +195,6 @@ const saveDocument: ServiceFn<
 							id: data.documentId,
 							collection_key: data.collectionKey,
 							collection_migration_id: migrationIdRes.data,
-							//* only applied on insert; reorders use documentServices.updateOrder
 							order: order ?? null,
 							create_request_id: createRequestId ?? null,
 							created_by: data.userId,
@@ -231,7 +228,6 @@ const saveDocument: ServiceFn<
 	}
 
 	// ----------------------------------------------
-	// Create and manage document versions
 	const createVersionRes = await createDocumentVersion(context, {
 		documentId: upsertDocRes.data.id,
 		action: data.documentId === undefined ? "create" : "update",
@@ -304,7 +300,6 @@ const saveDocument: ServiceFn<
 		});
 		if (publishedRes.error) return publishedRes;
 	}
-	//* requested documents stay out of content until their create request is completed
 	if (requested) {
 		return { error: undefined, data: upsertDocRes.data.id };
 	}

@@ -175,7 +175,6 @@ const UpsertRoleDrawer: Component<UpsertRolePanelProps> = (props) => {
 		return !updateData().changed;
 	});
 
-	// Mutation memos
 	const isCreating = createMemo(() => {
 		return createRole.action.isPending || updateRole.action.isPending;
 	});

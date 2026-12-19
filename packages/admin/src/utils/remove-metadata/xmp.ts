@@ -5,12 +5,9 @@ export type Range = [start: number, end: number];
 
 /** Non-capturing property patterns grouped by metadata kind. */
 export const XMP_PROPERTIES: Record<keyof MetadataSettings, string> = {
-	//* GPS and place names, including vendor-specific GPS namespaces.
 	location: String.raw`[\w.-]+:gps\w*|photoshop:(?:City|State|Country)|Iptc4xmpCore:(?:Location|CountryCode)|Iptc4xmpExt:(?:LocationCreated|LocationShown|LocationName|LocationId|City|Sublocation|ProvinceState|CountryName|CountryCode|WorldRegion)`,
 	serialNumbers: String.raw`aux:(?:SerialNumber|LensSerialNumber|OwnerName)|exifEX:(?:BodySerialNumber|LensSerialNumber|CameraOwnerName)`,
-	//* capture and edit dates, the GPS time kept with a location, and edit history times
 	dateTaken: String.raw`exif:(?:DateTimeOriginal|DateTimeDigitized|GPSTimeStamp)|tiff:DateTime|xmp:(?:CreateDate|ModifyDate|MetadataDate)|photoshop:DateCreated|stEvt:when`,
-	//* names in face regions, from Lightroom and Photos (MWG) and Windows, and IPTC's people
 	people: String.raw`mwg-rs:Name|MPReg:(?:PersonDisplayName|PersonEmailDigest|PersonLiveIdCID)|Iptc4xmpExt:(?:PersonInImage|PersonName|PersonId|PersonDescription)`,
 };
 
@@ -25,7 +22,6 @@ export const findXmpValues = (text: string, names: string): Range[] => {
 		"dgi",
 	);
 
-	//* both patterns hold the value in their second group
 	return [...text.matchAll(attribute), ...text.matchAll(element)].flatMap(
 		(match) => (match.indices?.[2] ? [match.indices[2]] : []),
 	);

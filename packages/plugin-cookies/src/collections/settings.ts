@@ -17,10 +17,8 @@ import {
 } from "../schema/settings.js";
 import type { ResolvedCookieOptions } from "../services/parse-plugin-options.js";
 
-/** A closed group of the messages that confirm a visitor's choice, as their defaults suit most sites. */
 const messages = (key: string, fields: ContentFieldNode[]) =>
 	field.collapsible(key, {
-		//* inline, so the messages stay top-level fields
 		output: "inline",
 		defaultOpen: false,
 		details: {
@@ -30,7 +28,6 @@ const messages = (key: string, fields: ContentFieldNode[]) =>
 		fields,
 	});
 
-/** A message that confirms a visitor's choice, with its default as the placeholder. */
 const message = (
 	key:
 		| "acceptedMessage"
@@ -78,7 +75,6 @@ const settingsCollection = (
 				"The website's cookie banner and preferences dialog, and the cookies it declares. Empty text fields use the defaults shown as their placeholders. The website's code reads category keys, so don't rename them, and the key `essential` marks cookies that are always active. Only raise `consentVersion` when the cookies or their purposes change, as it asks every returning visitor to choose again.",
 		},
 		preview: {
-			//* the page shows the wording, as each website draws the banner its own way
 			mode: "illustration",
 			url: ({ locale }) => {
 				const page = new URL(PREVIEW_PATH, features.url);
@@ -122,7 +118,6 @@ const settingsCollection = (
 						ui: { width: 6 },
 					}),
 					field.collapsible("bannerButtons", {
-						//* inline, so the labels stay top-level fields; closed, as the placeholders suit most sites
 						output: "inline",
 						defaultOpen: false,
 						details: { label: copy("admin:plugin.cookies.groups.buttons") },
@@ -181,7 +176,6 @@ const settingsCollection = (
 						validation: { schema: longTextSchema },
 					}),
 					field.collapsible("preferencesButtons", {
-						//* inline, so the labels stay top-level fields; closed, as the placeholders suit most sites
 						output: "inline",
 						defaultOpen: false,
 						details: { label: copy("admin:plugin.cookies.groups.buttons") },

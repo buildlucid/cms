@@ -1,7 +1,3 @@
-/**
- * Tracks command groups over IPC. Cleans up any remaining groups when the parent disconnects,
- * including after a forced exit.
- */
 import endProcessGroup from "./end-process-group.ts";
 
 /** Registers or clears a command group. */

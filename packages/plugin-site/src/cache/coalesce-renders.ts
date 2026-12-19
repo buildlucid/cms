@@ -19,6 +19,7 @@ const coalesceRenders = (
 		return existing.page;
 	}
 
+	// oxlint-disable-next-line lucid/comments -- Workers may stop a disconnected request before its timer fires
 	// Workers may stop a disconnected request before its timer fires.
 	for (const [runningKey, running] of inFlight) {
 		if (Date.now() - running.startedAt >= STORED_RENDER_TIMEOUT_MS) {

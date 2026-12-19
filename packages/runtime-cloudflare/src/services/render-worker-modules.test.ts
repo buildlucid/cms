@@ -73,7 +73,6 @@ test("checks queue routes after merging plugin bindings with project overrides",
 	expect(() => resolveWorkerArtifacts([handler], undefined, "primary")).toThrow(
 		'The "jobs" queue handler has no matching consumer',
 	);
-	// Content Workers can publish jobs but never consume them.
 	expect(() =>
 		resolveWorkerArtifacts([bindings], undefined, "content"),
 	).not.toThrow();

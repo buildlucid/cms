@@ -52,7 +52,6 @@ const findHostCli = async (
 				try {
 					packagePath = require.resolve(`${name}/package.json`);
 				} catch {
-					// Packages that don't export their `package.json` aren't hosts.
 					return undefined;
 				}
 

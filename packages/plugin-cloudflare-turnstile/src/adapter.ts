@@ -9,7 +9,6 @@ import {
 } from "./constants.js";
 import type { PluginOptions, TurnstileClientOptions } from "./types.js";
 
-/** Error codes for a missing or bad token, rather than a problem with our setup. */
 const INVALID_TOKEN_CODES = [
 	"missing-input-response",
 	"invalid-input-response",
@@ -74,13 +73,11 @@ const turnstileCaptchaAdapter = (
 				if (errors.every((code) => INVALID_TOKEN_CODES.includes(code))) {
 					return { success: false, reason: "invalid" };
 				}
-				//* bad secrets and internal errors are ours to fix, not the visitor's
 				throw new LucidError({
 					message: `Turnstile could not check the token: ${errors.join(", ")}.`,
 				});
 			}
 
-			//* Cloudflare's testing keys pass every token, without an action or real hostname
 			if (result.metadata?.result_with_testing_key) return { success: true };
 			if (result.action !== params.action) {
 				return { success: false, reason: "mismatch" };

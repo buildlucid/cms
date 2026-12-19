@@ -13,7 +13,6 @@ import {
 const paragraph = (text: string, attributes: HtmlAttributes = {}) =>
 	text ? `<p${writeAttributes(attributes)}>${escapeHtml(text)}</p>` : "";
 
-/** Essential categories are always on, so they show a label where others show a checkbox. */
 const renderCategory = (
 	category: CookieCategory,
 	{ settings, marks }: PreviewSettings,

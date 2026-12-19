@@ -44,7 +44,6 @@ const resolveRunSetup = (
 	},
 ) => {
 	const { agent, authority } = props;
-	//* sub-agents work for another agent, so they never get a screen and never ask the person
 	const subagent = props.mode === "subagent";
 	const screen =
 		props.screen && !subagent
@@ -68,7 +67,6 @@ const resolveRunSetup = (
 				tool.interaction.skippable ||
 				hiddenInteractionKeys.has(tool.interaction.key),
 		)
-		//* Hide memory tools when the user has no enabled, writable scope.
 		.filter((tool) => memoryScopes.length > 0 || !memoryToolKeys.has(tool.key));
 
 	const skills = agent.skills.filter((skill) =>
@@ -88,7 +86,8 @@ const resolveRunSetup = (
 		hasSkills: skills.length > 0,
 		hasHistory: props.hasHistory,
 	});
-	//* Runner controls first, then task tools in their configured order. Keep this stable between turns.
+	// oxlint-disable-next-line lucid/comments -- stable tool order keeps the provider prompt cache valid
+	// Runner controls first, then task tools in their configured order. Keep this stable between turns.
 	const orderedTools = [...runnerTools, ...tools];
 	const { definitions, deferred } = getModelTools(orderedTools, {
 		mode: props.mode,
@@ -106,7 +105,6 @@ const resolveRunSetup = (
 					label: tool.label,
 					describe: (input: Record<string, unknown>) =>
 						"describe" in tool ? tool.describe(input) : tool.label,
-					//* runner tools show widgets instead of versioned outputs
 					outputVersion:
 						"outputVersion" in tool ? tool.outputVersion : undefined,
 				},
@@ -116,7 +114,6 @@ const resolveRunSetup = (
 		deferred,
 		instructions: buildInstructions({
 			discovery: deferred.size > 0,
-			//* the prompt stays the same for everyone, so the label uses the default language
 			agent: {
 				label: context.translate.forLocale(
 					context.config.translations.defaultLocale,

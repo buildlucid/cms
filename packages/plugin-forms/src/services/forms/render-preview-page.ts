@@ -4,14 +4,9 @@ import escapeHtml from "../../shared/escape-html.js";
 import type { PreviewForm } from "./read-preview-form.js";
 import renderPreviewForm from "./render-preview-form.js";
 
-/** The preview's colors in the admin's dark theme. */
 const darkColors =
 	"color-scheme:dark;--title:oklch(93.5% 0 0);--body:oklch(74.5% 0 0);--muted:oklch(70.576% 0 0);--page:oklch(16% 0 0);--field:oklch(19.5% 0 0);--line:oklch(100% 0 0 / 0.075);--required:oklch(66.955% 0.19822 24.203);--button:oklch(92.191% 0 0);--button-text:oklch(20.463% 0 0)";
 
-/**
- * Preview-only styles for controls and the 12-column field grid, in the admin's own colors and
- * type scale. Dark with the admin's dark theme, or the device's when the page isn't given one.
- */
 const previewStyles = `
 :root{color-scheme:light;--title:oklch(16.5% 0.006 286);--body:oklch(39% 0.012 286);--muted:oklch(51% 0.012 286);--page:oklch(97.3% 0.002 286);--field:oklch(99.6% 0 0);--line:oklch(21% 0.006 286 / 0.15);--required:oklch(57.583% 0.20883 29.482);--button:oklch(20% 0.006 286);--button-text:oklch(99% 0 0)}
 :root[data-theme=dark]{${darkColors}}

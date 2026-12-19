@@ -21,7 +21,6 @@ const respond = (status: number, data?: unknown) =>
 const toolbarRoot = () =>
 	document.querySelector("lucid-preview-toolbar")?.shadowRoot ?? null;
 
-/** Waits for the toolbar's requests and renders to settle. */
 const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
 
 beforeEach(() => {

@@ -58,9 +58,7 @@ const createState = () => {
 	const agentRequests = new Map<string, FinishedAgentRequest>();
 	const generateRequests = new Map<string, GenerateRequest>();
 	const media = new Map<string, { bytes: Uint8Array; mimeType: string }>();
-	//* what the harness's tools did, by the tag a test gave them, so a test can count side effects
 	const effects = new Map<string, unknown[]>();
-	//* failed attempts of a script's turn, so `fail.times` counts across a run's retries
 	const attempts = new Map<string, number>();
 	const gates = new Map<
 		string,

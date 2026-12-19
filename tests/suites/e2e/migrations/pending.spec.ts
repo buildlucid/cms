@@ -10,10 +10,8 @@ import { ARTICLE_KEY } from "#shared/config/migrations/collections/article";
 type Server = { url: string; admin: Session };
 
 test.describe("a collection waiting for its migration", () => {
-	//* a schema step reaches the built server through its environment, which only Node setups read
 	requires("runtime:node");
 
-	/** The admin on a database that is one schema step behind its config. */
 	let server: Server;
 	let articleId: number;
 	let requestId: number;
@@ -75,8 +73,6 @@ test.describe("database migrations that have not run", () => {
 	test.beforeAll(async ({ migrations }) => {
 		const database = await migrations.database();
 		await database.cli("article/base", "migrate", "--yes");
-		//* the step adds a config migration and a plugin migration the database has not had. Its migration
-		//* file is not counted, as a build lists the files it was made with and steps are chosen after it.
 		server = await migrations.serve(database, "external");
 	});
 

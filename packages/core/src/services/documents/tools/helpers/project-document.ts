@@ -106,7 +106,6 @@ export const projectFieldMap = (
 	fieldTree: FieldConfig<FieldTypes>[],
 ): Record<string, unknown> =>
 	mapContentFields(fields, fieldTree, {
-		//* translations are picked per value below, so the walk hands over the whole map
 		translated: () => false,
 		map: (value, field) => {
 			const localized =

@@ -49,7 +49,6 @@ export const ViewSelector: Component<{
 	// Memos
 	const versionOptions = (type: "latest" | "environment" | "proposal") =>
 		props.options().filter((o) => o.type === type && o.hideInDropdown !== true);
-	//* request proposals sit below a separator, apart from latest and its targets
 	const versionGroups = createMemo(() => [
 		{
 			separator: false,
@@ -144,7 +143,6 @@ export const ViewSelector: Component<{
 	const label = () => (
 		<>
 			<StatusIndicator variant={currentStatusVariant()} />
-			{/* long names, eg. a request's proposal, stay on one line on narrow screens */}
 			<span
 				class="truncate text-start transition-colors group-hover:text-body"
 				title={currentOptionLabel()}

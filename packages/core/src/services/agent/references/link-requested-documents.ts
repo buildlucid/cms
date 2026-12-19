@@ -24,7 +24,6 @@ const linkRequestedDocuments: ServiceFn<
 
 	for (const [collectionKey, references] of documents) {
 		const tables = await getTableNames(context, collectionKey);
-		//* unknown collections are left for describe to report as missing
 		if (tables.error) continue;
 
 		const rows = await Documents.selectMultiple(
@@ -48,7 +47,6 @@ const linkRequestedDocuments: ServiceFn<
 		}
 	}
 
-	//* a proposal is the version a request edits from latest
 	const proposalIds = input.references.flatMap((reference) =>
 		reference.type === "document" && reference.versionId !== undefined
 			? [reference.versionId]

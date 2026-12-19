@@ -11,7 +11,6 @@ const runRoutine: ServiceFn<
 > = async (context, input) => {
 	const routine = await getAccessibleRoutine(context, input);
 	if (routine.error) return routine;
-	//* running routines requires owner access or permission to manage code routines
 	if (routine.data.access === "oversight") {
 		return {
 			data: undefined,

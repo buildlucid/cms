@@ -21,7 +21,6 @@ import type { IndexNowTables } from "./tables.js";
 
 const mocks = vi.hoisted(() => ({ getListedUrls: vi.fn() }));
 
-//* the listed pages come straight from the sitemap's services, which have their own tests
 vi.mock("./get-listed-urls.js", () => ({ default: mocks.getListedUrls }));
 
 const adapter = new SqliteAdapter({ database: ":memory:" });
@@ -40,7 +39,6 @@ const send = () =>
 		indexNow: { key: "test-key-1234", endpoint: "https://indexnow.test/send" },
 	});
 
-/** Lists these pages, keyed by URL with their `lastModified`, on the next mark. */
 const list = (pages: Record<string, string | null>) =>
 	mocks.getListedUrls.mockResolvedValueOnce({
 		error: undefined,
@@ -48,11 +46,9 @@ const list = (pages: Record<string, string | null>) =>
 	});
 
 const fetchMock = vi.fn<typeof fetch>();
-/** Each POST's body, in order. */
 const posted = () =>
 	fetchMock.mock.calls.map(([, init]) => JSON.parse(String(init?.body)));
 const postedUrls = () => posted().map((body) => body.urlList);
-/** The stored URL rows, with booleans read the same on every database. */
 const rows = async () => {
 	const stored = await db
 		.selectFrom(indexNow.urlsTable)
@@ -187,7 +183,6 @@ describe("sendChanges", () => {
 		expect(lost.error?.status).toBe(503);
 		expect((await getStatus(context)).data?.pending).toBe(1);
 
-		//* the page is deleted before the retry
 		list({});
 		await send();
 

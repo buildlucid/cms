@@ -25,7 +25,6 @@ const plugin: LucidPlugin<PluginOptions> = (pluginOptions) => {
 				});
 			}
 		},
-		//* core adds the pull zone to the Content Security Policy, as media URLs point at it
 		defaults: { cdn: { adapter: bunnyCdnAdapter(pluginOptions) } },
 	});
 };

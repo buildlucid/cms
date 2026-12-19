@@ -37,7 +37,6 @@ type Change<TAction extends PreviewStructureChange["action"]> = Extract<
 	{ action: TAction }
 >;
 
-/** Where `ref` goes in `refs` once taken out, to sit before or after `anchor`. */
 const positionNextTo = (
 	refs: string[],
 	ref: string,
@@ -73,7 +72,6 @@ export const usePreviewStructure = (props: {
 			status: "warning",
 		});
 	};
-	/** The undo step the change just made, once the store has applied it. */
 	const changed = () => {
 		flush();
 		return brickStore.get.editRevision;
@@ -152,7 +150,8 @@ export const usePreviewStructure = (props: {
 			locales: props.locales(),
 			order: change.place === "before" ? next.order : next.order + 1,
 		});
-		//* the builder looks the new brick up as it opens it
+		// oxlint-disable-next-line lucid/comments -- builder looks the brick up as it opens
+		// the builder looks the new brick up as it opens it
 		flush();
 		props.reveal({
 			collectionKey: props.collectionKey(),
@@ -163,7 +162,6 @@ export const usePreviewStructure = (props: {
 		return changed();
 	};
 
-	/** The repeater a target is, or is an item of, with its brick's place in the store. */
 	const findRepeater = (collection: Collection, target: PreviewTarget) => {
 		const found = findPreviewBrick({
 			target,
@@ -228,7 +226,8 @@ export const usePreviewStructure = (props: {
 				index: position,
 			});
 			if (ref) {
-				//* the builder looks the new item up as it opens it
+				// oxlint-disable-next-line lucid/comments -- builder looks the item up as it opens
+				// the builder looks the new item up as it opens it
 				flush();
 				props.reveal({
 					...target,
@@ -296,7 +295,6 @@ export const usePreviewStructure = (props: {
 			if (!target) return null;
 			return {
 				target,
-				//* Insert after a lower sibling or before a higher one to occupy its index.
 				landing: anchor
 					? { anchor, place: drag.over > drag.from ? "after" : "before" }
 					: null,
@@ -321,7 +319,6 @@ export const usePreviewStructure = (props: {
 			) {
 				return null;
 			}
-			//* page moves, eg. ⌥ and the arrow keys, reach here even when the controls are hidden
 			if (!props.canChange()) {
 				notify(T()("preview.structure.locales"));
 				return null;

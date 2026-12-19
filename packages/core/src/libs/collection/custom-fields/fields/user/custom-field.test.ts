@@ -41,7 +41,6 @@ const UserCollection = defineCollection({
 });
 
 test("successfully validate field - user", async () => {
-	// Standard
 	const standardValidate = validateField({
 		field: {
 			key: "standard_user",
@@ -54,10 +53,6 @@ test("successfully validate field - user", async () => {
 			user: [
 				{
 					id: 1,
-					// email: "test@test.com",
-					// first_name: copy("admin:tests.collections.collection.name", { defaultMessage: "Test" }),
-					// last_name: copy("admin:tests.collections.collection.name", { defaultMessage: "User" }),
-					// username: copy("admin:tests.collections.collection.name", { defaultMessage: "test-user" }),
 				},
 			],
 			relation: [],
@@ -69,7 +64,6 @@ test("successfully validate field - user", async () => {
 	});
 	expect(standardValidate).length(0);
 
-	// Required
 	const requiredValidate = validateField({
 		field: {
 			key: "required_user",
@@ -82,10 +76,6 @@ test("successfully validate field - user", async () => {
 			user: [
 				{
 					id: 1,
-					// email: "test@test.com",
-					// first_name: copy("admin:tests.collections.collection.name", { defaultMessage: "Test" }),
-					// last_name: copy("admin:tests.collections.collection.name", { defaultMessage: "User" }),
-					// username: copy("admin:tests.collections.collection.name", { defaultMessage: "test-user" }),
 				},
 			],
 			relation: [],
@@ -99,7 +89,6 @@ test("successfully validate field - user", async () => {
 });
 
 test("fail to validate field - user", async () => {
-	// Required
 	const requiredValidate = {
 		exists: validateField({
 			field: {

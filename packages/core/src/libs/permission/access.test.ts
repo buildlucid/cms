@@ -88,7 +88,6 @@ test("role grants put content and agents before administration and destructive a
 		"settings",
 		"reports",
 	]);
-	//* collection permissions sit in one subgroup per action, each pairing it with its request permission
 	expect(groups[0]?.permissions).toEqual([]);
 	expect(
 		groups[0]?.subgroups?.map((subgroup) => [

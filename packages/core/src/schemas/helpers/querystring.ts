@@ -52,7 +52,6 @@ export const queryString = {
 			z
 				.string()
 				.trim()
-				// .regex(/^-?[a-zA-Z0-9_]+(,-?[a-zA-Z0-9_]+)*$/)
 				.meta({
 					description:
 						"Orders results using comma-separated field names. Prefix with - for descending order.",

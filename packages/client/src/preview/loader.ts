@@ -27,7 +27,6 @@ const inactiveController = (): PreviewController => ({
 	cleanup: () => undefined,
 });
 
-/** The `preview` parameter in the page's URL, the only thing that marks a preview. */
 const readUrlToken = (targetWindow: Window) =>
 	new URL(targetWindow.location.href).searchParams.get(previewParams.token);
 

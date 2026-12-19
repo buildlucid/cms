@@ -37,7 +37,6 @@ const importEntryController = factory.createHandlers(
 		const context = createServiceContext(c);
 		const attachments = new Map(Object.entries(body.attachments ?? {}));
 
-		//* entries save in their own transactions, so a file downloaded from the source site holds none open
 		const resultRes = await handleServiceResult(
 			transferServices.importEntry(context, {
 				actor: { type: "user", userId: c.get("auth").id },

@@ -37,7 +37,6 @@ const disablePreviewLinkInteractions = (html: string) => {
 	return `${PREVIEW_DISABLE_LINKS_STYLE}${html}`;
 };
 
-/** Pins `prefers-color-scheme` queries to the preview setting. */
 const pinColorScheme = (html: string, colorScheme: EmailColorScheme) =>
 	html.replace(
 		/\(\s*prefers-color-scheme\s*:\s*(light|dark)\s*\)/gi,

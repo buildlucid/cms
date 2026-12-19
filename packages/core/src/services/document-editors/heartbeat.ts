@@ -35,7 +35,6 @@ const heartbeat: ServiceFn<
 	});
 	if (access.error) return access;
 
-	//* a tab that moved to another version of the document lets go of the last one
 	const Holds = new DocumentHoldsRepository(context.db);
 	const moved = await Holds.deleteMultiple({
 		where: [

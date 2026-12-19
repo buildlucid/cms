@@ -23,23 +23,15 @@ import resolveFieldAccess from "@/utils/resolve-field-access";
  * import type { SlotComponent } from "@lucidcms/admin/types";
  * import type productPickerSlot from "./config.js";
  *
- * //* the definition matches `fieldType: "json"`, so `props.field` is a JSON field
  * const ProductPicker: SlotComponent<typeof productPickerSlot> = (props) => {
- * 	// ----------------------------------------
- * 	// State & Hooks
  * 	const editor = useDocumentEditor();
  *
- * 	// ----------------------------------------
- * 	// Functions
  * 	const choose = (product: Product) =>
  * 		editor.batch(() => {
- * 			props.field.setValue({ id: product.id, sku: product.sku });
+ * 			props.field.setValue({ id: product.id });
  * 			props.fields.get("title", "text")?.setValue(product.name);
- * 			props.fields.get("price", "number")?.setValue(product.price);
  * 		});
  *
- * 	// ----------------------------------------
- * 	// Render
  * 	return <ProductSearch locale={editor.locale.current} onChoose={choose} />;
  * };
  * ```
@@ -54,7 +46,6 @@ export const useDocumentEditor = (): DocumentEditor => {
 
 	const store = useBrickStore();
 	const localization = useDocumentLocalization();
-	//* inside a field level, share its locale, which a brick drawer can set apart from the document's
 	const environment =
 		useFieldScope()?.environment ??
 		useFieldEnvironment({
@@ -72,7 +63,6 @@ export const useDocumentEditor = (): DocumentEditor => {
 		errors: () => store.get.fieldsErrors,
 		access: () => "editable",
 	});
-	//* handles are kept per brick, so ones a slot holds stay the same while the bricks change around them
 	let brickHandles = new Map<string, EditorBrick>();
 	const createBrick = (
 		brick: { key: string; ref: string; kind: "fixed" | "builder" },
@@ -93,7 +83,6 @@ export const useDocumentEditor = (): DocumentEditor => {
 					store.get.brickErrors.find(
 						(error) => error.key === brick.key && error.ref === brick.ref,
 					)?.fields,
-				//* a kept handle stops writing once its brick is removed
 				access: () =>
 					brickIndex() === -1
 						? "hidden"

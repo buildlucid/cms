@@ -13,7 +13,6 @@ vi.mock("./tasks/index.js", () => ({
 	default: { sync: { local: false, execute: runSync } },
 }));
 
-// Enough of a host for a task that doesn't connect to the database.
 const host = {
 	resolveEnv: () => ({}),
 	config: { db: {}, migrations: [] },
@@ -22,13 +21,11 @@ const resources = { migrations: [], seeds: [] };
 
 const getHost = async () => host;
 
-/** A deployment's task entry, answering through the production handler. */
 const createDeployment = (start = getHost) => ({
 	fetch: (request: Request) =>
 		handleRemoteTask({ request, getHost: start, resources }),
 });
 
-/** Runs a task in the deployment from a command, collecting what it prints. */
 const runFromCommand = async (
 	name: string,
 	deployment = createDeployment(),

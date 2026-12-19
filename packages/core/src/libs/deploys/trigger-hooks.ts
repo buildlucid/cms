@@ -16,7 +16,6 @@ const createDeployTriggerHooks = (
 ): AllHooks[] =>
 	deploys.flatMap((deploy) =>
 		deploy.triggers.map((trigger) => {
-			// The service and event pair the hook's payload with this `when`, as they do for hook handlers.
 			const when = trigger.when as TriggerWhen | undefined;
 
 			// oxlint-disable-next-line typescript/consistent-type-assertions -- the service and event pair is only known per trigger

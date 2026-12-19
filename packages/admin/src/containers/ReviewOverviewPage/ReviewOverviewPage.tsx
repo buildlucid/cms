@@ -67,7 +67,6 @@ const ReviewOverviewPage: Component = () => {
 			},
 		);
 	});
-	//* columns follow the order collections first configure each environment
 	const environments = createMemo(() => {
 		const columns = new Map<string, EnvironmentColumn>();
 		for (const row of rows()) {

@@ -48,7 +48,6 @@ const consumeSteering: ServiceFn<
 			skipped: true,
 			reason: "The person redirected this run before the tool started.",
 		};
-		//* a message ends a sub-agent wait without changing the plan, so the model isn't told it was redirected
 		const waitOutput = {
 			skipped: true,
 			reason:
@@ -62,7 +61,6 @@ const consumeSteering: ServiceFn<
 				output: call.name === subagentWaitToolKey ? waitOutput : output,
 			});
 
-			//* hidden interactions are only for their tool, so they leave the reply rather than stay in it dismissed
 			checkpoint.parts = checkpoint.parts.filter(
 				(part) =>
 					part.type !== "widget" ||
@@ -91,7 +89,6 @@ const consumeSteering: ServiceFn<
 		checkpoint.pending = undefined;
 		checkpoint.finish = undefined;
 
-		//* Save the old assistant message before appending user messages or rotating its ID.
 		const saved = await session.saveReply();
 		if (saved.error) return saved;
 
@@ -122,9 +119,9 @@ const consumeSteering: ServiceFn<
 			...(checkpoint.inputIds ?? []),
 			...fresh.map((input) => input.id),
 		];
-		//* builder tools follow the person to the screen their latest message came from
 		checkpoint.screen = fresh.at(-1)?.screen ?? undefined;
-		//* A parent agent's instructions cannot authorise another paid attempt.
+		// oxlint-disable-next-line lucid/comments -- security: parent agent instructions can't authorize paid attempts
+		// A parent agent's instructions cannot authorise another paid attempt.
 		if (fresh.some((input) => input.source === "person")) {
 			checkpoint.stoppedMedia = undefined;
 		}
@@ -139,7 +136,6 @@ const consumeSteering: ServiceFn<
 	);
 	if (acknowledged.error) return acknowledged;
 
-	//* the chat shows steered messages in the transcript and drops them from its queue
 	const stored = await AgentMessages.selectMultiple({
 		select: [
 			"id",

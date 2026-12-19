@@ -11,7 +11,6 @@ import { sendEmailJob } from "./send-email.js";
 const fixture = getTestConfig();
 
 let context: ServiceContext;
-/** Sends through an adapter that refuses Bob and Carol and sends to everyone else. */
 let refusingContext: ServiceContext;
 
 beforeAll(async () => {
@@ -21,7 +20,6 @@ beforeAll(async () => {
 		defaultLocale: "en",
 		bundles: { en: { admin: {}, server: {} } },
 	});
-	//* the worker renders the template before it sends, so give it one
 	const email = {
 		...config.email,
 		templates: { "system-alert": "<p>{{name}}</p>" },
@@ -97,7 +95,6 @@ const createSystemEmail = async (props: {
 	return email;
 };
 
-/** Stores a send of the email, scheduled unless an outcome is given. */
 const createSend = (
 	emailId: number,
 	outcome: {
@@ -121,7 +118,6 @@ const createSend = (
 		.returning("id")
 		.executeTakeFirstOrThrow();
 
-/** Returns recipient statuses in insertion order. */
 const readStatus = async (emailId: number) => {
 	const email = await context.db.kysely
 		.selectFrom("lucid_emails")
@@ -142,7 +138,6 @@ test("delivers system emails, which are hidden from people but not from the work
 	const email = await createSystemEmail({ status: "scheduled", attempts: 0 });
 	const transaction = await createSend(email.id);
 
-	//* the inline queue runs the job before enqueueing returns
 	const enqueued = await createToolkit(context).jobs.enqueueSingle({
 		job: sendEmailJob,
 		payload: { emailId: email.id, transactionId: transaction.id },

@@ -5,7 +5,6 @@ import {
 	resolveMigrationApproval,
 } from "./migration-approval.js";
 
-/** Builds the minimum assessment required to exercise approval policy. */
 const assessment = (
 	risk: MigrationAssessment["risk"],
 ): MigrationAssessment => ({

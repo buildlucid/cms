@@ -9,7 +9,6 @@ const siteAcceptPlugin = (context: SiteViteContext): Plugin => ({
 	enforce: "post",
 	applyToEnvironment: (environment) => environment.config.consumer === "server",
 	transform: {
-		// Site files without a query, as Vite's module IDs write them.
 		filter: {
 			id: new RegExp(`^${RegExp.escape(normalizePath(context.root))}/[^?]+$`),
 		},

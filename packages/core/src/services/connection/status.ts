@@ -15,7 +15,6 @@ const status: ServiceFn<[], ConnectionStatus> = async (context) => {
 		resolved.data,
 	);
 	const now = getUnixTimeSeconds();
-	//* Failed checks also count toward the refresh interval.
 	const lastChecked =
 		snapshot.errorKey === null
 			? snapshot.lastVerified

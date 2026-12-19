@@ -197,7 +197,6 @@ export default class JobsRepository extends StaticRepository<"lucid_jobs"> {
 								]),
 							)
 							.then(
-								//* without delayed delivery a job is sent once it is due
 								props.dueOnly
 									? eb
 											.case()
@@ -587,7 +586,6 @@ export default class JobsRepository extends StaticRepository<"lucid_jobs"> {
 				next_dispatch_at: null,
 				updated_at: props.now,
 			})
-			//* A matching attempt count skips jobs claimed during publish, such as an inline retry
 			.where((eb) =>
 				eb.or(
 					props.jobs.map((job) =>

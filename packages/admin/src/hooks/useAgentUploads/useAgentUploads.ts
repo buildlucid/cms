@@ -28,7 +28,6 @@ const useAgentUploads = (props: {
 
 	// ----------------------------------------
 	// Memos
-	//* failed uploads stay until removed, but don't hold up sending
 	const uploading = createMemo(() =>
 		uploads().some((upload) => upload.error === undefined),
 	);
@@ -64,7 +63,6 @@ const useAgentUploads = (props: {
 			onProgress: options.onProgress,
 			signal: options.signal,
 		});
-	/** Attempts to upload a video poster while allowing the video upload to succeed without one. */
 	const uploadPoster = async (
 		agentKey: string,
 		file: File,
@@ -104,7 +102,6 @@ const useAgentUploads = (props: {
 		try {
 			let key: string;
 			if (ai) {
-				//* Server-side copies of generated files have no upload progress.
 				const saved = await mediaSaveReq({
 					requestId: ai.aiGenerationRequestId,
 					public: false,
@@ -127,7 +124,6 @@ const useAgentUploads = (props: {
 				key = uploaded.data;
 			}
 
-			//* Upload the poster only after its video is stored.
 			const posterId =
 				helpers.getMediaType(file.type) === "video"
 					? await uploadPoster(agentKey, file, controller.signal)

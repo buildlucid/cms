@@ -49,8 +49,6 @@ export const adminExtensionsPlugin = (options: {
 					? path.resolve(configDirectory, source)
 					: source;
 
-				// Resolve from the host config, not the installed admin package or CWD.
-				// Vite follows package exports and node_modules at each ancestor level.
 				const resolved = await this.resolve(specifier, configPath, {
 					skipSelf: true,
 				});
@@ -67,8 +65,6 @@ export const adminExtensionsPlugin = (options: {
 				const id = await resolve(reference, label);
 				const file = id.split("?", 1)[0];
 
-				// Tailwind scans directories, not the component's import graph. Keep
-				// each source local to its component rather than widening to a common root.
 				if (path.isAbsolute(file)) {
 					componentDirectories.add(normalizePath(path.dirname(file)));
 				}
@@ -86,6 +82,7 @@ export const adminExtensionsPlugin = (options: {
 			filter: { id: /^\0virtual:lucid-admin(-assets)?$/ },
 			handler: (id) => (id === `\0${registryId}` ? registry : assets.code),
 		},
+		// oxlint-disable-next-line lucid/comments -- Tailwind must see the extended CSS entry before it runs
 		// Extend the real CSS entry before Tailwind runs. Imported files retain their
 		// own base paths for @source, nested imports, assets and Vite's watcher.
 		transform: {

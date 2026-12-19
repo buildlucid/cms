@@ -28,7 +28,6 @@ const runScheduler: ServiceFn<
 	[options?: { scheduledAt?: Date }],
 	undefined
 > = async (context, options = {}) => {
-	//* Content deployments leave jobs to the primary deployment.
 	if (context.config.role === "content") {
 		return { error: undefined, data: undefined };
 	}
@@ -85,7 +84,6 @@ const getNextRunAt: ServiceFn<
 	[options?: { scheduledAt?: Date }],
 	string | null
 > = async (context, options = {}) => {
-	//* Content deployments leave jobs to the primary deployment.
 	if (context.config.role === "content") {
 		return { error: undefined, data: null };
 	}

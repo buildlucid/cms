@@ -80,7 +80,6 @@ export const userTokensTable = defineCoreTable(
 			},
 		},
 		results: {
-			// user
 			user_email: {
 				schema: z.email(),
 			},

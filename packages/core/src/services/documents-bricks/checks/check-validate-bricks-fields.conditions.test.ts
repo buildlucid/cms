@@ -81,7 +81,6 @@ describe("condition-hidden fields skip validation", () => {
 		const errors = recursiveFieldValidate({
 			fields: [
 				{ key: "menuType", type: "select", value: "docs" },
-				//* invalid value that would fail text validation when visible
 				{ key: "externalUrl", type: "text", value: 123 },
 			],
 			instance: collection,
@@ -161,7 +160,6 @@ describe("hidden containers skip their subtree", () => {
 					groups: [
 						{
 							ref: "group-1",
-							//* missing required label and no errors expected
 							fields: [],
 						},
 					],
@@ -208,7 +206,6 @@ describe("ancestor fallback and per-group scoping", () => {
 				field.text("docNote", {
 					localized: false,
 					validation: { required: true },
-					//* resolves against the root scope via ancestor fallback
 					ui: { condition: showWhen("menuType", "docs") },
 				}),
 			],
@@ -275,8 +272,6 @@ describe("ancestor fallback and per-group scoping", () => {
 
 describe("same-tree scoping", () => {
 	test("brick conditions cannot resolve collection field keys", () => {
-		//* menuType only exists in the collection tree, so the show condition
-		//* stays unresolved and the brick field remains hidden
 		const brick = defineBrick({
 			key: "nav-item",
 			fields: [
@@ -405,7 +400,6 @@ describe("hidden sections and collapsibles skip their subtree", () => {
 		const errors = recursiveFieldValidate({
 			fields: [
 				{ key: "menuType", type: "select", value: "external" },
-				//* invalid value that would fail text validation when visible
 				{ key: "label", type: "text", value: 123 },
 			],
 			instance: collection,
@@ -636,7 +630,6 @@ describe("localized controllers evaluate per locale", () => {
 				{
 					key: "caption",
 					type: "text",
-					//* invalid values in both locales - only the visible locale errors
 					translations: { en: 123, fr: 456 },
 				},
 			],

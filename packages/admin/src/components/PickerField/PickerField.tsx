@@ -44,7 +44,6 @@ const PickerField: ParentComponent<PickerFieldContentProps> = (props) => {
 
 	// ----------------------------------------
 	// Memos
-	//* A locked field only shows its value. Keep actions in place while a save temporarily disables the form.
 	const showActions = () =>
 		access() !== "locked" &&
 		(props.multiple || props.empty) &&

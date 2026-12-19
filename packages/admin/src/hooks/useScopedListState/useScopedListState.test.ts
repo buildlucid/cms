@@ -34,7 +34,6 @@ test("rows kept from another record count as loading until its own arrive", () =
 	const { dispose, list, setQuery, setScope } = setup();
 	flush();
 
-	//* the record changes a moment before the query catches up
 	setScope("b");
 	flush();
 	setQuery((query) => {
@@ -45,7 +44,6 @@ test("rows kept from another record count as loading until its own arrive", () =
 	expect(list.loading()).toBe(true);
 	expect(list.stale()).toBe(false);
 
-	//* the record's own rows arrive
 	setQuery((query) => {
 		query.dataHash = "b-1";
 		query.isPlaceholderData = false;

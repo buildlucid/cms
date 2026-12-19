@@ -33,7 +33,6 @@ export const FieldLabelMarkers: Component<FieldLabelMarkersProps> = (props) => {
 
 	// ----------------------------------------
 	// Memos
-	//* language-only requests lock shared fields and other locales, which isn't about permissions
 	const lockReason = createMemo(() => {
 		const editable = documentLocalization.editableLocales();
 		if (editable === null) return T()("fields.permission.locked");

@@ -20,7 +20,6 @@ test("diagnostics counts documents across the registered collections", async ({
 	const { collections } = response.body.data.content;
 	for (const key of keys) {
 		const collection = collections.find((entry) => entry.key === key);
-		// Other tests may be writing to the same collections on a served Worker.
 		expect(collection?.documents).toBeGreaterThan(0);
 	}
 });

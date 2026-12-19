@@ -65,7 +65,6 @@ describe("serving media from the CDN", () => {
 		expect(part.status).toBe(206);
 		expect(part.headers.get("content-range")).toBe("bytes 2-5/10");
 		expect(await part.text()).toBe("2345");
-		//* a range that runs past the end is read up to the last byte
 		expect(overrun.status).toBe(206);
 		expect(overrun.headers.get("content-range")).toBe("bytes 6-9/10");
 		expect(await overrun.text()).toBe("6789");
@@ -212,7 +211,6 @@ describe("media in the bin", () => {
 		const restored = await fetchCdn(lucid.session(), url);
 
 		expect(binned.status).toBe(404);
-		//* the bin shows previews to people who can browse it, and shared caches never keep them
 		expect(preview.status).toBe(200);
 		expect(preview.headers.get("cache-control")).toMatch(/^private/);
 		expect(restored.status).toBe(200);

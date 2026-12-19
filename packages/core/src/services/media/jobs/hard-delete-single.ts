@@ -7,10 +7,6 @@ import permanentlyDeleteMedia from "../helpers/permanently-delete-media.js";
 
 const input = z.object({ mediaId: z.number().int().positive() });
 
-/**
- * Permanently deletes media left in the bin past its retention. Checks again under the row's lock,
- * as it may have been restored, binned again or deleted since the job was queued.
- */
 const hardDeleteSingleMedia: JobService<z.infer<typeof input>> = async ({
 	context,
 	input,
@@ -52,7 +48,8 @@ export const hardDeleteSingleMediaJob = defineJob({
 	key: "core:delete-media",
 	version: 1,
 	input,
-	//* holds the row's lock until the delete commits, so a restore waits for it or is seen by it
+	// oxlint-disable-next-line lucid/comments -- lock held until delete commits so restores wait or are seen
+	// holds the row's lock until the delete commits, so a restore waits for it or is seen by it
 	transaction: true,
 	handler: async (args) => {
 		const result = await hardDeleteSingleMedia(args);

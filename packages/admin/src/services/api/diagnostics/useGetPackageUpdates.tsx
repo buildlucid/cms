@@ -4,7 +4,6 @@ import { queryKeys } from "@/services/query-keys";
 import type { QueryHook } from "@/types/utils";
 import request from "@/utils/request";
 
-//* npm's answer is cached on the server too, so the sidebar and diagnostics page share one request an hour
 const STALE_TIME = 60 * 60 * 1000;
 
 const useGetPackageUpdates = (params?: QueryHook<Record<string, never>>) => {

@@ -184,15 +184,10 @@ export type AgentScreenCall =
 
 /** Why a screen could not answer a tool call. */
 export type AgentScreenUnavailableReason =
-	/** The screen was closed, or it did not answer in time. */
 	| "closed"
-	/** The person moved to another screen. */
 	| "moved"
-	/** The document can't be edited, eg. someone else holds it. */
 	| "locked"
-	/** The content changed since it was read, so the update was not applied. */
 	| "changed"
-	/** The field or brick to focus wasn't found. */
 	| "missing";
 
 /** A screen's answer to a tool call. */
@@ -608,9 +603,7 @@ export type AgentToolSummary = Omit<
 export type AgentMessagePart =
 	| { type: "text"; text: string }
 	| { type: "reference"; reference: AgentReferenceSnapshot }
-	/** The admin screen the message was sent from. */
 	| { type: "screen"; screen: AgentScreen }
-	/** Starts a routine run. The instructions stay here for display, and a text part repeats them only when the agent needs them. */
 	| {
 			type: "routine";
 			label: string;
@@ -620,7 +613,6 @@ export type AgentMessagePart =
 			events?: AgentRoutineEventSubject[];
 	  }
 	| AgentRunResultPart
-	/** Sent by the agent that started this sub-agent, rather than the person. */
 	| { type: "parent"; agentKey: string; conversationId: string }
 	| AgentToolSummary
 	| AgentWidgetPart;
@@ -857,11 +849,8 @@ export type AgentStreamEvent =
 	| ({ messageId: string } & Extract<AgentMessagePart, { type: "tool" }>)
 	| ({ messageId: string } & Extract<AgentMessagePart, { type: "widget" }>)
 	| ({ messageId: string } & AgentRunResultPart)
-	/** A saved reply, sent when watching a run that is executing elsewhere. */
 	| { type: "message"; message: AgentMessage }
-	/** The conversation's pending input after it changed. */
 	| { type: "inputs"; inputs: AgentInput[]; queuePaused: boolean }
 	| { type: "finish"; runId: string; status: AgentRunStatus }
-	/** The run a queued message started once this one finished. */
 	| { type: "next"; runId: string }
 	| { type: "error"; message: string };

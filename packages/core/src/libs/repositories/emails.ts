@@ -297,7 +297,6 @@ export default class EmailsRepository extends StaticRepository<"lucid_emails"> {
 
 		return { error: undefined, data: undefined };
 	}
-	/** Includes emails with any matching recipient and excludes them on any exclusion match. */
 	private recipientCondition(
 		eb: ExpressionBuilder<LucidDb, "lucid_emails">,
 		filter: QueryParamFilterCondition,

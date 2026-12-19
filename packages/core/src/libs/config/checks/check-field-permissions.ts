@@ -4,7 +4,6 @@ import { getFieldSetState } from "../../collection/definitions/fields/index.js";
 import getFieldAccess from "../../collection/field-access/get-field-access.js";
 import logger from "../../logger/index.js";
 
-/** Resolves access for someone with no permissions, which shows every restriction. */
 const unprivileged = { superAdmin: false, permissions: [] };
 
 const checkFields = (

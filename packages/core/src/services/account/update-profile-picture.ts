@@ -82,7 +82,6 @@ const updateProfilePicture: ServiceFn<
 	});
 	if (userRes.error) return userRes;
 
-	//* a picture moved to the media library stays there, so a new one is created instead
 	const existingRes = await ownedProfilePicture(context, {
 		mediaId: userRes.data.profile_picture_media_id,
 		userId: data.targetUserId,

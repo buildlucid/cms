@@ -25,7 +25,6 @@ const notifyDependants: ServiceFn<
 > = async (context, data) => {
 	if (data.ids.length === 0) return { error: undefined, data: undefined };
 
-	//* document meta shows its authors without storing them as references
 	if (data.resource === "users") {
 		await invalidateHttpCacheTags(context, [cacheKeys.http.tags.contentUsers]);
 	}
@@ -54,7 +53,6 @@ const notifyDependants: ServiceFn<
 			if (visited.has(key)) continue;
 			visited.add(key);
 
-			// The originating change already notified these documents.
 			const isRoot =
 				data.resource === "documents" &&
 				data.collectionKey === collectionKey &&
@@ -70,7 +68,6 @@ const notifyDependants: ServiceFn<
 			}
 			group.ids.push(documentId);
 
-			// Combine queued targets that share a table and publication perspective.
 			const queueKey = JSON.stringify([table, version]);
 			let next = queued.get(queueKey);
 			if (!next) {
@@ -88,7 +85,6 @@ const notifyDependants: ServiceFn<
 		}
 	}
 
-	// Discover the complete chain before invoking subscribers.
 	for (const group of notifications.values()) {
 		await invalidateContentDocumentCache(
 			context,

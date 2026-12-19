@@ -50,7 +50,6 @@ const defineConfig = <TEnv extends StandardSchemaV1 | undefined = undefined>(
 ): LucidConfigDefinition => {
 	return {
 		...definition,
-		//* Lucid parses the environment with `env` before calling `config`, which the stored definition's wider type can't express
 		config: (env) =>
 			definition.config(env as Parameters<typeof definition.config>[0]),
 	};

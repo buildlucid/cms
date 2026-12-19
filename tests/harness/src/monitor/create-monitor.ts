@@ -12,9 +12,7 @@ import createLiveView from "./create-live-view.ts";
 import createPlainView from "./create-plain-view.ts";
 import type { JobState, RunState } from "./types.ts";
 
-/** How often running jobs' events files are read. */
 const POLL_MS = 250;
-/** How often `status.json` is written while the run goes on. */
 const STATUS_MS = 2000;
 
 export const STATUS_FILE = "status.json";
@@ -102,7 +100,6 @@ const createMonitor = (options: {
 			() => undefined,
 		);
 
-	//* polls run one after another, and the timer only adds one when none is waiting
 	let polling = Promise.resolve();
 	let waiting = false;
 	const pollTimer = setInterval(() => {
@@ -115,10 +112,8 @@ const createMonitor = (options: {
 				waiting = false;
 				return poll();
 			})
-			//* progress is only for display, so a failed read waits for the next poll
 			.catch(() => undefined);
 	}, POLL_MS);
-	//* the timers only read and save, so they never keep the process alive
 	const statusTimer = setInterval(writeStatus, STATUS_MS);
 	pollTimer.unref();
 	statusTimer.unref();
@@ -161,7 +156,6 @@ const createMonitor = (options: {
 					readers.set(job.key, createProgressReader(events));
 				},
 				finish: (report) => {
-					//* events written just before the runner exited are read first
 					polling = polling
 						.then(poll)
 						.catch(() => undefined)

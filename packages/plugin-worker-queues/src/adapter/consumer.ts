@@ -34,7 +34,6 @@ const MAX_POLL_INTERVAL = 30_000;
 const POLL_INTERVAL_INC = 1_000;
 const DEFAULT_MAX_CONCURRENT_JOBS = 5;
 const DEFAULT_BATCH_SIZE = 10;
-/** The longest delay a timer can wait for. A wake-up due later sets another timer when it fires. */
 const MAX_TIMER_MS = 2_147_483_647;
 
 const options = workerData.options as WorkerQueuesAdapterOptions;
@@ -47,7 +46,6 @@ const MAX_CONCURRENT_JOBS =
 	options.maxConcurrentJobs ?? DEFAULT_MAX_CONCURRENT_JOBS;
 const BATCH_SIZE = options.batchSize ?? DEFAULT_BATCH_SIZE;
 
-/** Loads source config in development and compiled config in production. */
 const getConfig = async (): Promise<{
 	config: ResolvedLucidConfig;
 	translationStore: TranslationStore;
@@ -102,7 +100,6 @@ const getConfig = async (): Promise<{
 	}
 };
 
-/** Lets the host apply its logging colors, filtering and configured transport. */
 const forwardLogsToParent = async (level: LogLevel = "info") => {
 	const port = parentPort;
 	if (!port) return;
@@ -163,11 +160,9 @@ const startConsumer = async () => {
 		let pollPromise: Promise<void> | undefined;
 		let pollRequested = false;
 		let wakeTimeout: ReturnType<typeof setTimeout> | undefined;
-		/** When published jobs that weren't due yet become due. */
 		const wakeTimes = new Set<number>();
 		let shuttingDown = false;
 		let shutdownPromise: Promise<void> | undefined;
-		//* polls again as each job ends, so a free slot takes the next job straight away
 		const pool = createJobPool({
 			maxConcurrentJobs: MAX_CONCURRENT_JOBS,
 			batchSize: BATCH_SIZE,
@@ -207,7 +202,6 @@ const startConsumer = async () => {
 			void shutdown({ exitCode: 0 });
 		});
 
-		/** Starts ready jobs in the pool's free slots, without waiting for them to finish. */
 		const poll = (): Promise<void> => {
 			if (pollPromise) {
 				pollRequested = true;
@@ -235,14 +229,12 @@ const startConsumer = async () => {
 						data: { jobs: jobsResult.data.started },
 					});
 
-					// Slow polling down while there is nothing new to start.
 					if (jobsResult.data.started === 0) {
 						pollInterval = Math.min(
 							pollInterval + POLL_INTERVAL_INC,
 							MAX_POLL_INTERVAL,
 						);
 					} else {
-						// Return to fast polling as soon as work appears.
 						pollInterval = MIN_POLL_INTERVAL;
 					}
 				} catch (error) {
@@ -286,7 +278,6 @@ const startConsumer = async () => {
 
 			void poll();
 		};
-		/** Sets a timer for the next time a published job becomes due, dropping times that have passed. */
 		const scheduleWake = () => {
 			clearTimeout(wakeTimeout);
 			const now = Date.now();
@@ -306,10 +297,6 @@ const startConsumer = async () => {
 			);
 		};
 
-		/**
-		 * Polls now for published jobs that are due, and again as each of the rest becomes due, as the
-		 * idle poll may be up to 30 seconds away.
-		 */
 		const wakeFor = (availableAt: readonly string[]) => {
 			const now = Date.now();
 			const times = availableAt.map((value) => Date.parse(value));

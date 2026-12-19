@@ -4,7 +4,6 @@ import { PLUGIN_KEY } from "../../constants.js";
 import propTypes from "../../content/prop-types.js";
 import normalizeVitePath from "../../utils/normalize-vite-path.js";
 
-/** Function names whose paths the build collects: entries for `vite()` and single files for `viteAsset()`. */
 const kinds = new Map<string, "entries" | "files">([
 	["vite", "entries"],
 	["viteAsset", "files"],

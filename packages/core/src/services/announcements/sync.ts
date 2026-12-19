@@ -18,7 +18,6 @@ const definitions = {
 	security: securityAlertNotification,
 };
 
-/** Links may only open Lucid's site or the Lucid GitHub organization. Returns the normalized link, or null for any other. */
 const getLucidUrl = (value: string) => {
 	if (!URL.canParse(value)) return null;
 
@@ -56,7 +55,6 @@ const syncAnnouncements: ServiceFn<[], undefined> = async (context) => {
 				accessToken: token?.data.accessToken ?? null,
 			});
 	if (remote.error) {
-		//* a rejected token revokes the connection, as it does for other Lucid requests
 		if (token?.data) {
 			await handleRemoteError(context, remote.error, token.data.grantEncrypted);
 		}

@@ -4,11 +4,10 @@ import { LucidError } from "../../utils/errors/index.js";
 import type { LucidHost } from "./create-lucid-host.js";
 
 /**
- * Creates a setup link for the first account through its own invocation of `host`, for runtimes
- * to print when they start, with the hours until it expires. Keeps a token that hasn't expired,
- * resolving to `kept`, so a restart, or another instance starting at the same time, doesn't break a
- * link someone may be using. Print a link to the console only, never to structured logs, as whoever
- * opens it becomes the super admin.
+ * Creates a setup link for the first account, for runtimes to print when they start, with the hours
+ * until it expires. Keeps a token that hasn't expired, resolving to `kept`, so a restart or another
+ * instance doesn't break a link in use. Print it to the console only, never to structured logs, as
+ * whoever opens it becomes the super admin.
  */
 const createSetupLink = async (
 	host: LucidHost,

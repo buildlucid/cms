@@ -155,7 +155,6 @@ describe("processImage", () => {
 				upload: vi.fn(),
 			},
 		});
-		//* like an adapter that stops reading once the input is over its size limit
 		mocks.optimizeImage.mockImplementationOnce(async (_context, { stream }) => {
 			const reader = stream.getReader();
 			await reader.read();
@@ -519,7 +518,6 @@ describe("processImage", () => {
 			vi.resetAllMocks();
 		});
 
-		/** Runs processImage for an image that is resized but not stored. */
 		const runProcessImage = async (props: {
 			sourceEtag: string;
 			ifNoneMatch?: string;
@@ -627,7 +625,6 @@ describe("processImage", () => {
 	});
 
 	describe("stored variants", () => {
-		//* each test runs a day after the last, so a write pause an earlier failed upload started has ended
 		let day = 0;
 		beforeEach(() => {
 			vi.useFakeTimers({ toFake: ["Date"] });
@@ -642,7 +639,6 @@ describe("processImage", () => {
 		const processKey = "media/processed.webp";
 		const size = Buffer.from("processed-image").length;
 
-		/** Runs processImage for a variant that is resized and stored, after storage didn't have it. */
 		const runStored = async (
 			props: {
 				fileMissing?: boolean;
@@ -723,7 +719,6 @@ describe("processImage", () => {
 			return { upload };
 		};
 
-		/** The claim time this request recorded, which identifies its record. */
 		const claimedAt = () => mocks.createIfMissing.mock.calls[0]?.[0].createdAt;
 
 		const refunds = () =>

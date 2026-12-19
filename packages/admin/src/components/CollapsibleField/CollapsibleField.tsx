@@ -42,7 +42,6 @@ export const CollapsibleField: Component<CollapsibleFieldProps> = (props) => {
 	// -------------------------------
 	// State & Hooks
 	const fieldRenderState = useFieldRenderState();
-	//* The config default only seeds the saved open state.
 	const [getOpen, setOpen] = createSignal<boolean>(
 		untrack(() => props.fieldConfig.defaultOpen === true),
 	);
@@ -110,7 +109,6 @@ export const CollapsibleField: Component<CollapsibleFieldProps> = (props) => {
 		}),
 	);
 
-	//* Mount on first open and keep the children mounted.
 	const childrenMounted = createMemo<boolean>(
 		(mounted = false) => mounted || getOpen(),
 	);

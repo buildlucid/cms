@@ -24,7 +24,6 @@ import {
 import updateAvailable from "../services/update-available.js";
 import cliSpinner from "../spinner.js";
 
-/** The spinner's startup step, as a deployed database, under `--remote`, only has its migrations checked. */
 const migrationStep = (api: LucidViteApi) =>
 	api.deployedDatabase ? "Checking migrations" : "Running migrations";
 
@@ -46,16 +45,11 @@ const devCommand = async (options?: {
 	let server: ViteDevServer | undefined;
 	let telemetryReporter: CommandTelemetryReporter | undefined;
 	let changedFile: string | undefined;
-	/** File edits wait for the previous restart, including its migrations. */
 	let pendingChanges: Promise<void> | undefined;
-	/** Vite's in-place server replacement, including restarts requested by plugins. */
 	let restarting: Promise<void> | undefined;
 	let closing = false;
-	/** Startup restarts share the initial banner until the server is ready. */
 	let started = false;
 
-	// A save can emit several events, so restarts wait briefly for them to settle, and edits made during a restart lead
-	// to one more restart with the latest files.
 	const requestRestart = (file: string) => {
 		if (closing) return;
 
@@ -84,6 +78,7 @@ const devCommand = async (options?: {
 		if (closing) process.exit(130);
 		closing = true;
 
+		// oxlint-disable-next-line lucid/comments -- order matters: closing the new server cancels the migration prompt
 		// Wait for Vite to swap servers. Closing the new one cancels any pending migration prompt.
 		await restarting?.catch(() => undefined);
 		cliSpinner.stop();
@@ -91,6 +86,7 @@ const devCommand = async (options?: {
 		process.exit(0);
 	};
 
+	// oxlint-disable-next-line lucid/comments -- runtimes like Miniflare exit early on stop signals
 	/** Gives `shutdown` sole control of stop signals to prevent early exits from runtimes such as Miniflare, whose cleanup still runs through server closure and process exit hooks. */
 	const ownShutdownSignals = () => {
 		for (const signal of ["SIGINT", "SIGTERM", "SIGHUP"] as const) {
@@ -99,15 +95,14 @@ const devCommand = async (options?: {
 		}
 	};
 
-	/** Set up on every server Vite creates, so restarts it or other plugins start get the same treatment. */
 	const cliPlugin: Plugin = {
 		name: "lucid:cli-dev",
-		// Show the runtime startup message after project loading only for the first server, preserving restart messages.
 		configResolved(config) {
 			if (!server) {
 				cliSpinner.start(findLucidViteApi(config.plugins).startMessage);
 			}
 		},
+		// oxlint-disable-next-line lucid/comments -- framework plugins would reload the page against the old server
 		// Leave config edits to restart before framework plugins can reload the page against the old server.
 		hotUpdate: {
 			order: "pre",
@@ -147,12 +142,12 @@ const devCommand = async (options?: {
 				}
 
 				try {
-					// Refresh Lucid's plugins in Vite's shared config, keeping the original tunnel.
 					const { plugins = [] } = createViteConfig({
 						configPath: api.project.configPath,
 						mode: "development",
 						remote: options?.remote,
 					});
+					// oxlint-disable-next-line lucid/comments -- unobserved plugin rejections would crash before Vite reads them
 					// Observe plugin rejections until Vite reads the plugins.
 					void Promise.allSettled(
 						plugins.filter((plugin) => plugin instanceof Promise),
@@ -169,7 +164,6 @@ const devCommand = async (options?: {
 				ownShutdownSignals();
 				if (!started || closing) return;
 
-				// Vite replaces the running server in place only when the new config loads successfully.
 				const next = findLucidViteApi(created.config.plugins);
 				if (next === api) {
 					cliSpinner.stop();
@@ -208,7 +202,6 @@ const devCommand = async (options?: {
 		});
 		inlineConfig.plugins = [...(inlineConfig.plugins ?? []), cliPlugin];
 
-		// Runtime logs from starting up follow the banner rather than interrupting it.
 		startLoggerBuffering();
 		cliSpinner.start("Loading project");
 		server = await createServer(inlineConfig);
@@ -230,7 +223,6 @@ const devCommand = async (options?: {
 
 		await server.listen();
 		cliSpinner.start(migrationStep(findLucidViteApi(server.config.plugins)));
-		// Await the active server's migrations. A replaced server settles `ready` when it closes.
 		let api: LucidViteApi;
 		let migrated: boolean;
 		let awaited: Promise<void> | undefined;
@@ -247,8 +239,6 @@ const devCommand = async (options?: {
 		started = true;
 
 		const url = getServerUrl(server.resolvedUrls, server.httpServer.address());
-		// Only this first banner creates a setup link, so restarts leave the printed one working. A deployed database
-		// gets its link from `lucidcms users:setup-link --remote`, which uses the deployed site's URL.
 		const setupLink =
 			migrated && !api.deployedDatabase
 				? await getSetupLink(

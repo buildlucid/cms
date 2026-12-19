@@ -41,7 +41,6 @@ export const FieldRenderStateProvider: ParentComponent<
 > = (props) => {
 	// ----------------------------------------
 	// State & Hooks
-	//* forwards each call, so props given as getters are read where they're used
 	const value: FieldRenderStateContextValue = {
 		brickOrder: () => props.brickOrder(),
 		brickIndex: () => props.brickIndex(),

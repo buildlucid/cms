@@ -17,7 +17,6 @@ const useGetTwoFactorChallenge = (params: QueryHook<QueryParams>) => {
 			request<ResponseBody<TwoFactorChallenge>>({
 				url: "/api/v1/auth/two-factor",
 				method: "GET",
-				//* the page shows a timed out state instead
 				displayErrorToast: false,
 			}),
 		retry: 0,

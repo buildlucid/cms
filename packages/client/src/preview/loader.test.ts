@@ -8,7 +8,6 @@ const pageScriptKey = previewScripts.page.key;
 const toolbarScriptKey = previewScripts.toolbar.key;
 const token = "a".repeat(43);
 
-/** Puts the CMS's toolbar script on the page, as if it had loaded. */
 const withToolbarScript = () => {
 	const runtime = { setDocument: vi.fn(), exit: vi.fn(), cleanup: vi.fn() };
 	const setup = vi.fn(() => runtime);
@@ -16,7 +15,6 @@ const withToolbarScript = () => {
 	return { runtime, setup };
 };
 
-/** Puts the page in the builder's preview frame, with the CMS's page script already loaded. */
 const inPreviewFrame = () => {
 	window.name = "lucid-preview";
 	Object.defineProperty(window, "top", { value: null, configurable: true });

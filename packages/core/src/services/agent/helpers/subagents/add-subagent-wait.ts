@@ -37,12 +37,10 @@ const addSubagentWait: ServiceFn<
 		return { error: undefined, data: false };
 	}
 
-	//* the wait tool picks every sub-agent the parent hasn't heard from when none are named
 	const call = { id: randomUUID(), name: subagentWaitToolKey, input: {} };
 	const part = toolCallPart(call, setup);
 	checkpoint.calls.push(call);
 	checkpoint.parts.push(part);
-	//* the call joins the model's reply, so later turns see that it waited
 	const reply = checkpoint.messages.at(-1);
 	if (reply?.role === "assistant") reply.toolCalls = checkpoint.calls;
 

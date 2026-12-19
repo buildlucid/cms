@@ -20,7 +20,6 @@ type SelectExpression<O> = AliasableExpression<O> & {
 	toOperationNode(): SelectQueryNode;
 };
 
-/** Reuses one transformed subquery tree across dialect helper inspection and SQL. */
 const withCachedNode = <O extends object>(
 	node: SelectQueryNode,
 ): SelectExpression<O> =>

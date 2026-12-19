@@ -54,7 +54,6 @@ export const GroupBody: Component<GroupBodyProps> = (props) => {
 	const brickStore = useBrickStore();
 	const fieldRenderState = useFieldRenderState();
 	const localization = useDocumentLocalization();
-	//* the repeater's own access, which its items' fields can only narrow
 	const repeaterAccess = useFieldAccess();
 	const fieldEnvironment = useFieldEnvironment({
 		contentLocale: fieldRenderState.contentLocale,
@@ -89,7 +88,6 @@ export const GroupBody: Component<GroupBodyProps> = (props) => {
 		...(props.conditionScopes?.() ?? []),
 	]);
 	const groupOpen = createMemo(() => group()?.open === true);
-	//* Keep each entry's controls mounted after its first expansion.
 	const childrenMounted = createMemo<boolean>(
 		(mounted = false) => mounted || groupOpen(),
 	);

@@ -9,9 +9,7 @@ import formatLane from "./format-lane.ts";
 import type { JobState, JobStatus, RunState } from "./types.ts";
 
 const SPINNER = ["⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏"];
-/** A running lane that has reported nothing for this long says so, as it may be stuck. */
 const QUIET_MS = 30_000;
-/** Busy lanes come first, so a block cut to the terminal's height shows them. */
 const ORDER: Record<JobStatus, number> = {
 	running: 0,
 	preparing: 1,
@@ -33,10 +31,6 @@ const spin = (now: number): string =>
 const describeTestIn = (test: { file: string; name: string }) =>
 	describeTest(test.file, test.name.split(" > "));
 
-/**
- * What follows a running lane's time: that it has gone quiet and the oldest test it is running,
- * or how far a long test that reports progress has got.
- */
 const describeRunning = (job: JobState, now: number): string | undefined => {
 	const oldest = job.running.toSorted((a, b) => a.startedAt - b.startedAt);
 	if (job.activeAt !== undefined && now - job.activeAt > QUIET_MS) {
@@ -53,7 +47,6 @@ const describeRunning = (job: JobState, now: number): string | undefined => {
 		: undefined;
 };
 
-/** A row in the status block, cut to the terminal's width. */
 const renderRow = (
 	state: RunState,
 	job: JobState,
@@ -104,14 +97,14 @@ const renderRow = (
  */
 const renderStatus = (state: RunState, frame: Frame): string => {
 	const { now } = frame;
-	//* a line as wide as the terminal makes some terminals wrap it, so the block keeps one column free
+	// oxlint-disable-next-line lucid/comments -- full-width lines make some terminals wrap and break the block
+	// a line as wide as the terminal makes some terminals wrap it, so the block keeps one column free
 	const width = Math.max(20, frame.width - 1);
 	const unfinished = state.jobs
 		.filter((job) => job.finishedAt === undefined)
 		.toSorted((a, b) => ORDER[a.status] - ORDER[b.status]);
 	const rows = unfinished.map((job) => renderRow(state, job, now, width));
 
-	//* the rule and the summary take two lines, and one stays free for the cursor
 	const room = Math.max(1, frame.height - 3);
 	const shown =
 		rows.length > room

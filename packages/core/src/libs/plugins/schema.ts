@@ -17,7 +17,6 @@ const packageNameSchema = z
 
 export const PluginDefinitionSchema: z.ZodType<LucidPluginDefinition> =
 	z.strictObject({
-		// Keys appear in folder and URL paths, such as `.lucid/plugins/<key>`.
 		key: packageNameSchema,
 		package: z
 			.strictObject({

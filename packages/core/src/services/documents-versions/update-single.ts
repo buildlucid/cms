@@ -133,7 +133,6 @@ const updateSingle: ServiceFn<
 	});
 	if (previousRes.error) return previousRes;
 
-	//* proposals of locale-limited requests only change those locales, so everything else stays as stored
 	const requestLocales = updateContextRes.data.request?.locales ?? null;
 	const content =
 		requestLocales !== null && previousRes.data
@@ -155,7 +154,8 @@ const updateSingle: ServiceFn<
 		origin: data.origin ?? { type: "standard" },
 	};
 
-	//* an exact copy already went through beforeUpsert when its content was saved, and transforms would change it
+	// oxlint-disable-next-line lucid/comments -- transforms would alter an exact copy that already ran hooks
+	// an exact copy already went through beforeUpsert when its content was saved, and transforms would change it
 	const hookResponse = data.exact
 		? {
 				error: undefined,
@@ -214,7 +214,6 @@ const updateSingle: ServiceFn<
 	});
 	if (deleteBricksRes.error) return deleteBricksRes;
 
-	// Save bricks for the new version
 	const createMultipleBricks = await createDocumentBricks(context, {
 		versionId: data.versionId,
 		documentId: data.documentId,
@@ -227,7 +226,6 @@ const updateSingle: ServiceFn<
 	});
 	if (createMultipleBricks.error) return createMultipleBricks;
 
-	// Fire afterUpsert hook, including for exact copies, as the version's content still changed
 	const hookAfterRes = await executeHooks(
 		context,
 		{

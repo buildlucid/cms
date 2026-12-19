@@ -5,7 +5,6 @@ import { copy } from "../../../i18n/index.js";
 import { getLucidRemoteClient } from "../../client.js";
 import { lucidRemotePaths } from "../../constants.js";
 
-//* balances can include fractions of a credit held for requests in progress
 const credits = z
 	.string()
 	.regex(/^(0|[1-9]\d*)(\.\d+)?$/)

@@ -31,7 +31,6 @@ test("lets a site on latest draw and send an unpublished form, which the public 
 				logger: { level: "silent" },
 				plugins: [
 					forms({
-						//* websites are given production, so latest holds what isn't published yet
 						builder: {
 							publishing: {
 								environments: [{ key: "production", label: "Production" }],
@@ -100,11 +99,9 @@ test("lets a site on latest draw and send an unpublished form, which the public 
 				}),
 			});
 
-		//* websites can't read it: it isn't in production, and latest isn't theirs to ask for
 		expect((await read("")).status).toBe(404);
 		expect((await read("?version=latest")).status).toBe(400);
 
-		//* the server draws it, and only the form it drew can be sent to latest
 		const drawn = await toolkit.forms?.getSingle({
 			key: "draft",
 			version: "latest",

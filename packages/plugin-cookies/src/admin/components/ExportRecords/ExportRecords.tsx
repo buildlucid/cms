@@ -12,7 +12,6 @@ import { EXPORT_PATH } from "../../../constants.js";
 import parseExport from "../../utils/parse-export.js";
 import type exportRecordsConfig from "./config.js";
 
-/** Shorter periods offered beside everything that is kept. */
 const PERIODS = [7, 30, 90];
 
 /** Downloads the decisions visitors made in a chosen period as a CSV file. */
@@ -53,7 +52,6 @@ const ExportRecords: SlotComponent<ReturnType<typeof exportRecordsConfig>> = (
 				displayErrorToast: true,
 			}),
 		onSuccess: (data) => {
-			//* the byte order mark makes spreadsheets read the file as UTF-8
 			const url = URL.createObjectURL(
 				new Blob([`﻿${data.csv}`], { type: "text/csv;charset=utf-8" }),
 			);
@@ -61,7 +59,8 @@ const ExportRecords: SlotComponent<ReturnType<typeof exportRecordsConfig>> = (
 			link.href = url;
 			link.download = data.fileName;
 			link.click();
-			//* some browsers cancel the download if the URL goes before it starts
+			// oxlint-disable-next-line lucid/comments -- some browsers cancel the download if the URL is revoked early
+			// some browsers cancel the download if the URL goes before it starts
 			window.setTimeout(() => URL.revokeObjectURL(url));
 		},
 	}));

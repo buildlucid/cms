@@ -27,11 +27,9 @@ const listSiteDomains = (
 	];
 	for (const code of others) {
 		const hosts = hostsOf(code);
-		// A URL's own host comes first, and locales without a site URL have none, so they share one.
 		const domain = domains.find((item) => item.hosts[0] === hosts[0]);
 		if (domain) {
 			domain.locales.push(code);
-			// Locales on one host can differ in scheme, so each adds the hosts its own URL answers to.
 			domain.hosts = [...new Set([...domain.hosts, ...hosts])];
 		} else {
 			domains.push({ hosts, locales: [code] });

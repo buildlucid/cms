@@ -13,7 +13,6 @@ export const magicLinkLoginReq = (params: Params) => {
 		url: "/api/v1/auth/magic-link/login",
 		csrf: true,
 		method: "POST",
-		//* A manually entered code has a form to show errors in.
 		displayErrorToast: "token" in params,
 		body: params,
 	});
@@ -40,7 +39,6 @@ const useMagicLinkLogin = (props?: UseMagicLinkLoginProps) => {
 						title: T()("toasts.common.login.success.title"),
 					},
 		onSuccess: (res) => {
-			//* a two-factor step means there's no session until it's done
 			if (res.data.twoFactor) {
 				const params = new URLSearchParams(location.search);
 				params.delete("token");

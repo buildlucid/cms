@@ -28,9 +28,6 @@ const toSafeTableName = (name: string, limit: number | null) => {
 	const hash = crc32Hex(name);
 	const segments = name.split(constants.db.nameSeparator);
 	const suffix = `_${hash}`;
-	// Keep the first sections stable. For relation tables this preserves:
-	// lucid_document__{collection}__{scope}__{relation-separator}
-	// and only hashes what's after it.
 	if (segments.length > 4) {
 		const stablePrefix = segments.slice(0, 4).join(constants.db.nameSeparator);
 		const candidate = `${stablePrefix}${suffix}`;
@@ -42,8 +39,6 @@ const toSafeTableName = (name: string, limit: number | null) => {
 		}
 	}
 
-	// Otherwise keep as much of the start as fits. Brick tables still have three sections, as
-	// collection keys leave room for part of the brick key.
 	const maxPrefixBytes = effectiveLimit - byteLength(suffix);
 	let truncated = "";
 	for (const char of name) {
@@ -53,7 +48,6 @@ const toSafeTableName = (name: string, limit: number | null) => {
 	}
 
 	return {
-		//* trailing underscores are dropped so the hash never reads as another section
 		name: `${truncated.replace(/_+$/, "")}${suffix}`,
 		rawName: name,
 	};

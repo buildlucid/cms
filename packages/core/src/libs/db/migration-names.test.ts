@@ -24,7 +24,6 @@ const constraints = sources.flatMap((source) =>
 	),
 );
 
-//* Postgres cuts longer identifiers short, so two long names could clash
 test("core index and constraint names fit the Postgres name limit", () => {
 	for (const { name } of [...indexes, ...constraints]) {
 		expect(Buffer.byteLength(name), name).toBeLessThanOrEqual(

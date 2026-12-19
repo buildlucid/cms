@@ -149,7 +149,6 @@ test("groups requests into sessions and links chats only for their owner", async
 	const imageSessionId = randomUUID();
 	const imageRequestId = await storeImage(imageSessionId, "4");
 	await storeImage(imageSessionId, "4");
-	//* without a session id, a request is a session of its own
 	await storeImage(undefined, "1");
 
 	const owned = await getSessions(context, {
@@ -162,7 +161,6 @@ test("groups requests into sessions and links chats only for their owner", async
 			expect.objectContaining({
 				type: "agent",
 				id: conversation.data.id,
-				//* the first message names the chat
 				conversation: {
 					id: conversation.data.id,
 					title: "Test",

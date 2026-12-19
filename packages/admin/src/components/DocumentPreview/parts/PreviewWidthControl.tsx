@@ -13,7 +13,6 @@ import type {
 	PreviewWidthSelection,
 } from "./PreviewCanvas";
 
-/** Collections name their own breakpoints, so choose the device by width. */
 const widthIcon = (width?: number) => {
 	if (width === undefined) return <TbOutlineArrowsHorizontal size={14} />;
 	if (width >= 1024) return <TbOutlineDeviceDesktop size={14} />;

@@ -89,7 +89,6 @@ const importMedia: ServiceFn<
 		};
 	}
 
-	// Finish remote reads before opening a transaction for the pair.
 	const primary = await readFile(context, props, entry);
 	if (primary.error) return primary;
 	const variant = dark ? await readFile(context, props, dark) : undefined;
@@ -112,7 +111,6 @@ const importMedia: ServiceFn<
 	if (folderRes.error) return folderRes;
 
 	const { defaultLocale, locales } = context.config.localization;
-	//* unassigned text fills the default locale, and text in locales this site doesn't have is left out
 	const text = (field: keyof MediaEntry["text"]) => {
 		const values = entry.text[field] ?? [];
 		if (defaultLocale === null) {
@@ -225,7 +223,6 @@ const readFile: ServiceFn<
 		return { error: undefined, data: source ?? null };
 	}
 
-	// Keep the exported name even when the reader supplies a different one.
 	let file: MediaUploadFile;
 	if (source) {
 		const body = source.file;

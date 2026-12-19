@@ -5,7 +5,6 @@ import type {
 
 type DraftCheckField = DocumentVersionCheckResponse["fields"][number];
 
-/** Converts check response fields into builder-store field objects. */
 const normalizeDraftCheckField = (
 	field: DraftCheckField,
 ): InternalDocumentField => {
@@ -26,7 +25,6 @@ const normalizeDraftCheckField = (
 	};
 };
 
-/** Merges normalized check fields while preserving untouched repeater groups. */
 const mergeNormalizedDraftCheckFields = (
 	fields: Array<InternalDocumentField>,
 	nextFields: Array<InternalDocumentField>,

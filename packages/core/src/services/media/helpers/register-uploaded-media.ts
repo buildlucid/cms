@@ -67,7 +67,6 @@ const registerUploadedMedia: ServiceFn<
 	const ownerUserId = data.ownerUserId ?? null;
 	const isSystem = data.isSystem ?? false;
 
-	//* people can't publish or file personal media, only internal code can, such as for profile pictures
 	if (
 		data.actor.type === "user" &&
 		ownerUserId !== null &&
@@ -213,7 +212,6 @@ const registerUploadedMedia: ServiceFn<
 		mediaId: mediaRes.data.id,
 	});
 
-	//* unknown locales are refused here, rather than failing on the foreign key
 	const localesRes = await localeServices.checks.checkLocalesExist(context, {
 		localeCodes: translations.flatMap((translation) =>
 			translation.locale_code === null ? [] : [translation.locale_code],
@@ -293,7 +291,6 @@ const registerUploadedMedia: ServiceFn<
 	});
 	if (changed.error) return changed;
 
-	//* Routine events cover library uploads, excluding personal and system media.
 	if (ownerUserId === null && !isSystem) {
 		const recorded = await recordRoutineEvent(context, {
 			event: "media:created",

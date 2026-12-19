@@ -23,12 +23,10 @@ import {
 
 const ARTICLE = "article";
 
-/** An article's title in English and French. */
 const titled = (translations: { en: string; fr: string }) => ({
 	fields: [{ key: "title", type: "text", translations }],
 });
 
-/** Latest's title in each locale. */
 const latestTitle = async (session: Session, id: number) => {
 	const read = await session.request<{
 		data: { fields: Array<{ key: string; translations?: object }> };
@@ -72,7 +70,6 @@ describe("requests limited to some locales", () => {
 		).toBe(200);
 		expect((await approve(admin, requestId)).status).toBe(204);
 
-		//* English isn't the request's, so changing it keeps the approval
 		await saveDocument(
 			admin,
 			ARTICLE,

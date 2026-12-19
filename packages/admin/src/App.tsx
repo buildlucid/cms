@@ -11,11 +11,9 @@ import spawnToast from "@/utils/spawn-toast";
 import { LucidError } from "./utils/error-handling";
 
 const App: Component = () => {
-	//* queries whose last refresh failed, so one that keeps failing is only reported once
 	const failedRefreshes = new Set<string>();
 	const queryClient = new QueryClient({
 		queryCache: new QueryCache({
-			//* Retained data hides refresh errors, so report them with a toast.
 			onError: (error, query) => {
 				if (query.state.data === undefined) return;
 				if (failedRefreshes.has(query.queryHash)) return;

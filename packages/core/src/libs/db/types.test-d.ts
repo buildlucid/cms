@@ -1,7 +1,6 @@
 import type { Kysely } from "kysely";
 import type { LucidDb } from "../../exports/types.js";
 
-// Public augmentation must also work when LucidDb inherits dynamic table keys.
 declare module "../../exports/types.js" {
 	interface LucidDb {
 		plugin_type_contract_notes: { id: number; message: string };

@@ -46,9 +46,7 @@ const startTaskServer = async (
 		previewProject?.project.configPath ?? getConfigPath(process.cwd());
 	const mode = previewProject ? "production" : "development";
 
-	// Callers stop the spinner once they've run their tasks.
 	if (!previewProject) cliSpinner.start("Loading project");
-	// A framework serving the project configures the runtime, such as its local state, so tasks run through its config.
 	const hostCli = previewProject
 		? undefined
 		: await findHostCli(path.dirname(configPath));
@@ -56,7 +54,6 @@ const startTaskServer = async (
 		? {
 				...(await hostCli.viteConfig({ configPath, remote: options?.remote })),
 				configFile: false as const,
-				// Lucid's logger leaves out Vite's routine messages, but keeps tasks' output, which runtimes may log through it.
 				customLogger: createViteLogger(),
 			}
 		: createViteConfig({
@@ -69,13 +66,11 @@ const startTaskServer = async (
 
 	const server = await createServer({
 		...config,
-		// Names this server, which `isTaskServer` finds, so Lucid's plugin skips preparing the project and has the runtime
-		// print only errors and run jobs inline rather than starting the configured queue, and runtimes can bind what only
-		// tasks use, such as a deployment's task entry.
 		plugins: [
 			...(config.plugins ?? []),
 			{
 				name: constants.dev.taskServerPlugin,
+				// oxlint-disable-next-line lucid/comments -- Vite merges plugin include lists, so emptying must come last
 				// Tasks run in server environments, so the client's dependencies, such as the admin's, aren't optimized.
 				// Plugins' `include` lists merge into one, so it's emptied after them.
 				configEnvironment: {
@@ -89,7 +84,6 @@ const startTaskServer = async (
 						};
 					},
 				},
-				// The project has loaded by now, and the runtime's server environment starts next.
 				configResolved: (resolved) => {
 					cliSpinner.start(findLucidViteApi(resolved.plugins).startMessage);
 				},
@@ -98,6 +92,7 @@ const startTaskServer = async (
 		mode,
 		clearScreen: false,
 		cacheDir: path.join(config.cacheDir ?? "node_modules/.vite", "lucid-tasks"),
+		// oxlint-disable-next-line lucid/comments -- runtime sends logs over the hot channel, so HMR must stay on
 		// HMR stays on without a socket or watcher, so the runtime can send its logs over the hot channel.
 		server: {
 			...config.server,

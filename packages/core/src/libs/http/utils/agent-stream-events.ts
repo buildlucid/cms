@@ -41,8 +41,9 @@ const streamEvents = (
 					await stream.writeSSE({ data, id }).catch(() => disconnect.abort());
 				},
 			});
-			//* a server failure, such as a lost database connection, ends the stream without an error so the client
-			//* reconnects, since the run itself may still recover
+			// oxlint-disable-next-line lucid/comments -- ending without an error makes the client reconnect deliberately
+			// a server failure, such as a lost database connection, ends the stream without an error so the client
+			// reconnects, since the run itself may still recover
 			if (
 				result.error &&
 				(result.error.status ?? 500) < 500 &&
@@ -58,7 +59,8 @@ const streamEvents = (
 			clearInterval(ping);
 		}
 	});
-	//* streamSSE sets its own cache header, so this replaces it afterwards
+	// oxlint-disable-next-line lucid/comments -- streamSSE sets its own cache header, so override afterwards
+	// streamSSE sets its own cache header, so this replaces it afterwards
 	response.headers.set("Cache-Control", "no-cache, no-transform");
 
 	return response;
@@ -70,7 +72,6 @@ export const streamRun = async (
 	context: ServiceContext,
 	input: AgentRunStart,
 ) => {
-	//* an answer is checked before the run starts, so a refused one is an HTTP error wherever the run executes
 	const checked = input.answer
 		? await resolveSliceStart(context, input)
 		: undefined;

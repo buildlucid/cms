@@ -25,7 +25,6 @@ const revokeToken: ServiceFn<
 > = async (context, input) => {
 	let grantId: number | undefined;
 
-	//* access tokens are signed JWTs, refresh tokens opaque
 	if (input.token.includes(".")) {
 		try {
 			const claims = oauthAccessTokenClaimsSchema.safeParse(
@@ -38,9 +37,7 @@ const revokeToken: ServiceFn<
 			if (claims.success && claims.data.client_id === input.clientId) {
 				grantId = claims.data.grant_id;
 			}
-		} catch {
-			//* an expired or forged access token has nothing left to revoke
-		}
+		} catch {}
 	} else {
 		const RefreshTokens = new OAuthRefreshTokensRepository(context.db);
 		const tokenRes = await RefreshTokens.selectSingle({

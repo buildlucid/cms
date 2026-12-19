@@ -179,7 +179,6 @@ describe("draft validation after reverting edits", () => {
 		await vi.advanceTimersByTimeAsync(1000);
 		expect(check).not.toHaveBeenCalled();
 
-		//* Autosave waits for the saved version to load.
 		setVersionId(2);
 		setIsSaving(false);
 		flush();

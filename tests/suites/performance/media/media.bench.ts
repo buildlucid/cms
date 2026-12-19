@@ -16,43 +16,31 @@ import {
 	uploadMedia,
 } from "#shared/helpers/media";
 
-/** How many images the CMS holds while it is timed. */
 const IMAGES = 200;
-/** How many requests each sample times for every metric. */
 const REQUESTS = 20;
-/** How many images are uploaded at once while the CMS is filled. */
 const SEED_CONCURRENCY = 4;
 
 const preset = `?preset=${IMAGE_PRESET.name}`;
 
 type Prepared = {
 	server: ServedCms;
-	/** Each image's path under `/cdn`. */
 	paths: string[];
-	/** Counts samples, so uploads are named apart. */
 	samples: number;
 	destroy(): Promise<void>;
 };
 
-/** Times `REQUESTS` requests, as every metric here does. */
 const measure = (
 	options: Omit<Parameters<typeof measureRequests>[0], "requests">,
 ) => measureRequests({ ...options, requests: REQUESTS });
 
-/** Sends a CDN request as a new visitor, as each website visitor is, and reads the whole file. */
 const fetchFile = async (server: ServedCms, pathname: string) => {
 	const response = await server.session().fetch(pathname);
 	await response.arrayBuffer();
 	return { status: response.status, body: null, headers: response.headers };
 };
 
-/**
- * Benchmarks CDN originals and variants, library listings and uploads against the built server
- * with a few hundred images.
- */
 benchmark<Prepared>({
 	id: "media",
-	//* filling the CMS warms its uploads, and `prepare` warms its reads, so no sample is thrown away
 	warmups: 0,
 	prepare: async (context) => {
 		const database = await context.database();
@@ -122,7 +110,6 @@ benchmark<Prepared>({
 			})),
 		};
 
-		//* variants are made again from nothing, so every sample times the same work
 		const cleared = await admin.request({
 			method: "DELETE",
 			path: "/api/v1/media/processed",

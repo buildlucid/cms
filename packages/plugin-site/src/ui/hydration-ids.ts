@@ -1,8 +1,5 @@
-/*
- * The ids Vite serves UI components' browser modules under, shared by the CLI's Vite plugin and runtime code.
- */
-
 const PREFIX = "/@client-component/";
+// oxlint-disable-next-line lucid/comments -- a path segment stops .vue and .svelte plugins transforming it
 // A path segment, not an extension, so plugins for `.vue` or `.svelte` files leave the module alone.
 const SUFFIX = "/hydrate.js";
 

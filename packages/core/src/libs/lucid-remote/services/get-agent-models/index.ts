@@ -6,7 +6,6 @@ import { copy } from "../../../i18n/index.js";
 import { getLucidRemoteClient } from "../../client.js";
 import { lucidRemotePaths } from "../../constants.js";
 
-//* Open strings accept new reasoning efforts without a CMS update.
 const effort = z.string().nullable();
 const responseSchema = z.object({
 	data: z.object({

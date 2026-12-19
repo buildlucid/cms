@@ -8,7 +8,6 @@ describe("lucidcms jobs:run", { timeout: 120_000 }, () => {
 	}) => {
 		const database = await migrations.database(migratedTo(null));
 
-		//* nothing could answer a prompt, so it has to be told what to run
 		const unnamed = await database.cli(null, "jobs:run");
 		expect(unnamed.code, unnamed.output).toBe(1);
 		const available = unnamed.output

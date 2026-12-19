@@ -6,7 +6,6 @@ import type {
 import type { ServiceContext } from "../../utils/services/types.js";
 import resolve from "./resolve.js";
 
-/** A resolver answering from a fixed path map. */
 const resolverFrom =
 	(redirects: Record<string, ResolvedRedirect>): RedirectResolver =>
 	async (_context, lookup) =>

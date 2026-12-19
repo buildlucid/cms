@@ -72,7 +72,6 @@ const findPageAtPath: ServiceFn<
 					data.path,
 				)
 				.where((eb) => {
-					//* translated rows left from when paths were localized aren't live
 					if (!target.localized) return eb("f.locale", "is", null);
 
 					const explicitDefault = eb

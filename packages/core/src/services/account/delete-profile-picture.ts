@@ -63,7 +63,6 @@ const deleteProfilePicture: ServiceFn<
 		};
 	}
 
-	//* a picture moved to the media library is only unlinked
 	const ownedRes = await ownedProfilePicture(context, {
 		mediaId: userRes.data.profile_picture_media_id,
 		userId: data.targetUserId,

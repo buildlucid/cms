@@ -1,5 +1,6 @@
 import { LucidError, logger } from "@lucidcms/core/runtime";
 import type { SharedCache } from "@lucidcms/core/types";
+// oxlint-disable-next-line lucid/comments -- workerd builds without Workers Cache don't export cache
 // A namespace import, as workerd builds without Workers Cache don't export `cache`.
 import * as workers from "cloudflare:workers";
 import {
@@ -7,7 +8,6 @@ import {
 	SHARED_CACHE_MARK_HEADER,
 } from "./shared-cache-mark.js";
 
-/** Repeats the purge to catch in-flight responses and retry a rejected first purge. */
 const REPEAT_PURGE_MS = 10_000;
 
 /** Keeps Lucid's tags apart from any the Worker's own responses use. Cloudflare compares tags case-insensitively. */
@@ -35,7 +35,8 @@ const workersCache: SharedCache = {
 		[SHARED_CACHE_MARK_HEADER]: getSharedCacheMark(),
 	}),
 	purge: async (_context, { tags }) => {
-		//* queued before the first purge, so it still runs when that one is refused
+		// oxlint-disable-next-line lucid/comments -- must be queued before the first purge, which may be refused
+		// queued before the first purge, so it still runs when that one is refused
 		workers.waitUntil?.(
 			new Promise((resolve) => setTimeout(resolve, REPEAT_PURGE_MS))
 				.then(() => purgeTags(tags))

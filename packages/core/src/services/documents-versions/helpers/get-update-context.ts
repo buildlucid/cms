@@ -22,13 +22,12 @@ import checkLatestAccess from "./check-latest-access.js";
 export type UpdatePurpose = "content" | "align" | "workflow" | "draft";
 
 /**
- * Checks that latest or a request proposal can be changed and reads what the change needs.
- * - `content` saves content. Latest needs update access in a collection that doesn't review
- *   updates, and only create and update request proposals take content.
- * - `align` replaces content with another version. Latest is checked as for `content`, and a
- *   publish request's copy of latest can be refreshed too.
- * - `workflow` moves the workflow stage, which collections never review.
- * - `draft` checks or previews unsaved content, which people proposing changes to latest do too.
+ * Checks that latest or a request proposal can be changed and reads what the change needs, for one
+ * of four purposes:
+ * - `content` saves content.
+ * - `align` replaces content with another version.
+ * - `workflow` moves the workflow stage.
+ * - `draft` checks or previews unsaved content.
  */
 const getUpdateContext: ServiceFn<
 	[

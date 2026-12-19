@@ -90,7 +90,6 @@ const FormattingToolbar: Component<{
 	);
 	onSettled(() => {
 		sync();
-		//* Options and controls supplied in the end slot can change while the editor stays mounted.
 		const observer = new MutationObserver(sync);
 		observer.observe(root, {
 			childList: true,

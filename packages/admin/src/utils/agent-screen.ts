@@ -1,6 +1,5 @@
 import type { AgentScreen } from "@types";
 
-//* matches the server's limit, so a long document label never stops a message sending
 const labelLength = 200;
 
 /** Shortens a label for a screen, eg. a document's, to the length the server takes. */

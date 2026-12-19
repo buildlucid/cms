@@ -96,7 +96,6 @@ export const formsPlugin = (options: { localized?: boolean } = {}) =>
 		definitions: [contact, callback, application],
 		builder: {
 			localized: options.localized ?? false,
-			//* websites get latest unless they ask for production, so most tests need not publish
 			publishing: {
 				environments: [{ key: "production", label: "Production" }],
 			},
@@ -110,6 +109,5 @@ export const formsPlugin = (options: { localized?: boolean } = {}) =>
 				submissionLink: true,
 			},
 		],
-		//* tests post from many visitors, each with their own address
 		rateLimit: { limit: 5, windowMs: 60_000 },
 	});

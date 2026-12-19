@@ -35,7 +35,6 @@ import {
 } from "@/utils/builder-reveal";
 import { tabId } from "@/utils/tab-id";
 
-/** Restores editor state omitted by the save shape, preserving unchanged fields and their resources from the store so they do not count as edits. */
 const toInternalField = (
 	field: DocumentVersionCheckField & Pick<InternalDocumentField, "resource">,
 	groupRef?: string,
@@ -71,7 +70,6 @@ const toInternalContent = (content: AgentBuilderContent) => ({
 	})),
 });
 
-/** The builder's content in the shape the admin saves. */
 const currentContent = (): AgentBuilderContent =>
 	structuredClone(
 		snapshot({
@@ -87,7 +85,6 @@ const contentKeys = () =>
 		),
 	);
 
-/** Turns an agent's field path, of field keys and repeater item refs, into a builder field path. */
 const previewPath = (path: string[]): BuilderFieldPath =>
 	path.map((segment, index) => (index % 2 === 1 ? { ref: segment } : segment));
 
@@ -109,7 +106,6 @@ export const useBuilderTools = (props: {
 	// ----------------------------------------
 	// State & Hooks
 	const session = useAgentSession();
-	//* the content each read handed out, so an update built from it applies only where the builder still matches it
 	let lastRead: { revision: number; keys: BuilderContentKeys } | undefined;
 
 	// ----------------------------------------
@@ -152,7 +148,6 @@ export const useBuilderTools = (props: {
 	): AgentScreenResponse => {
 		if (!props.editable()) return { status: "unavailable", reason: "locked" };
 
-		//* the person can keep editing while the agent works, but not what the update changes, or load another version
 		if (
 			lastRead?.revision !== call.revision ||
 			(props.versionId() ?? null) !== call.versionId ||

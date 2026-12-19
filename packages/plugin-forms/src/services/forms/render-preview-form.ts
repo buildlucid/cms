@@ -3,7 +3,6 @@ import writeAttributes from "../../shared/write-attributes.js";
 import type { FormField } from "../../types.js";
 import type { PreviewForm } from "./read-preview-form.js";
 
-/** Renders editor preview controls without submission limits. */
 const renderControl = (formField: FormField, id: string): string => {
 	switch (formField.control) {
 		case "checkbox":
@@ -41,7 +40,6 @@ const renderControl = (formField: FormField, id: string): string => {
 	}
 };
 
-/** Renders a field with editable label and description. Hidden fields render only the input. */
 const renderField = (
 	formField: FormField,
 	formKey: string,

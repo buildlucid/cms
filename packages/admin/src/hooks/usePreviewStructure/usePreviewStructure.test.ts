@@ -202,7 +202,6 @@ describe("structure changes from the preview", () => {
 		flush();
 		expect(bricks()).toEqual(["a", "b", "c"]);
 
-		//* an older removal's undo leaves a later change alone
 		const again = structure.handle(brick("a"), { action: "remove" });
 		structure.handle(brick("b"), {
 			action: "add",

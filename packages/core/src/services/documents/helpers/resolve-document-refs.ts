@@ -79,7 +79,6 @@ const resolveDocumentRefs: ServiceFn<
 		addRefTarget(targetsRes.data, target);
 	}
 
-	//* readers see user emails and email recipients only with the matching read permission; trusted callers pass no reader
 	const readerCan = (permission: string) =>
 		data.reader === undefined ||
 		data.reader.superAdmin ||

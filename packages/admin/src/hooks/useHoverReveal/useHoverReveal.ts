@@ -1,9 +1,7 @@
 import { type Accessor, createEffect, createSignal, onCleanup } from "solid-js";
 
-//* resting on it waits a moment, so passing the pointer across doesn't flash it open
 const REVEAL_DELAY = 80;
 const CONCEAL_DELAY = 250;
-//* an open menu renders outside the element and a select's list outside the page, so leaving for either keeps it open, as does keyboard focus inside
 const HOLD_OPEN_SELECTOR =
 	"[aria-haspopup][aria-expanded='true'], :focus-visible, select:focus";
 
@@ -41,7 +39,6 @@ export const useHoverReveal = (options: {
 		if (options.element()?.querySelector(HOLD_OPEN_SELECTOR)) return;
 		clearTimeout(timer);
 		timer = setTimeout(() => {
-			//* it can slide in under a resting pointer without an event, which the hover state still sees
 			if (options.element()?.matches(":hover")) return;
 			setRevealed(false);
 		}, CONCEAL_DELAY);
@@ -64,7 +61,6 @@ export const useHoverReveal = (options: {
 				if (revealed()) reveal();
 				else revealSoon();
 			},
-			//* a tap ends by leaving, so touch keeps it open until focus moves elsewhere
 			onPointerLeave: (event: PointerEvent) => {
 				if (!enabled() || event.pointerType === "touch") return;
 				concealSoon();

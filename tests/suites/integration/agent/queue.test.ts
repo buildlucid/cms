@@ -18,7 +18,6 @@ import {
 	waitAtGate,
 } from "#shared/helpers/ai";
 
-/** The text of each saved message, in order. */
 const transcript = async (
 	session: Parameters<typeof getMessages>[0],
 	chatId: string,
@@ -108,7 +107,6 @@ describe("a chat's queue", () => {
 		expect(
 			toolCallsOf(await getMessages(admin, chat.id)).map((tool) => tool.status),
 		).toEqual(["skipped"]);
-		//* the steer joined the same run rather than starting its own
 		expect((await getChat(admin, chat.id)).latestRun?.id).toBe(runId);
 		const last = (await modelRequests(lucid, connection, chat.id)).at(-1);
 		expect(JSON.stringify(last?.messages)).toContain("Change of plan");

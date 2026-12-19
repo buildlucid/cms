@@ -48,7 +48,8 @@ export const getRequestAgentTool = (options: CollectionToolOptions = {}) =>
 		output: outputSchema,
 		readOnly: true,
 		agent: {
-			//* request services only show people the requests they're involved in
+			// oxlint-disable-next-line lucid/comments -- empty permissions is deliberate; services scope to involvement
+			// request services only show people the requests they're involved in
 			permissions: [],
 			parallelSafe: true,
 		},

@@ -67,9 +67,7 @@ const formatResponse = async (response: Response) => {
 	let body: unknown = text;
 	try {
 		body = JSON.parse(text);
-	} catch {
-		// Non-JSON responses stay as text.
-	}
+	} catch {}
 
 	const headers = Object.fromEntries(
 		RESPONSE_HEADERS.flatMap((key) => {
@@ -123,7 +121,6 @@ export default function Integrations(props: {
 			...items,
 		]);
 
-	/** Runs an action with its button marked busy, logging what it throws. */
 	const run = async (
 		name: string,
 		failure: string,
@@ -190,7 +187,6 @@ export default function Integrations(props: {
 			location.assign(url);
 		});
 
-	/** Finishes the flow when Lucid redirects back here with `code` or `error`. */
 	const handleCallback = async () => {
 		const parameters = new URLSearchParams(location.search);
 		if (!parameters.has("code") && !parameters.has("error")) return;

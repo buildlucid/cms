@@ -108,7 +108,6 @@ const AgentMessage: Component<AgentMessageProps> = (props) => {
 	const hasText = createMemo(() =>
 		props.message.parts.some((part) => part.type === "text" && part.text),
 	);
-	//* saved details are what was sent; current details add previews when the resource still exists
 	const attachments = createMemo(() =>
 		props.message.parts.flatMap((part) =>
 			part.type === "reference"
@@ -123,7 +122,6 @@ const AgentMessage: Component<AgentMessageProps> = (props) => {
 				: [],
 		),
 	);
-	//* a message that ends in a row, such as a tool call, carries on in the next turn, so it has no timestamp
 	const endsInText = createMemo(() => {
 		const last = props.message.parts.findLast(
 			(part) => layoutOf(part) !== "hidden",
@@ -143,7 +141,6 @@ const AgentMessage: Component<AgentMessageProps> = (props) => {
 				mediaSettingsWidgets.has(part.key) &&
 				part.interaction?.toolCallId === toolCallId,
 		);
-	/** Finds the running media tool whose placeholder follows this part, preferring its settings widget. */
 	const generatingMediaAfter = (index: number) => {
 		const part = props.message.parts[index];
 		const callId =
@@ -246,9 +243,9 @@ const AgentMessage: Component<AgentMessageProps> = (props) => {
 					<div class="flex w-full flex-col gap-6 [&>[data-layout=row]+[data-layout=row]]:-mt-5 [&>[data-references]+[data-references]]:-mt-3">
 						<For each={props.message.parts}>
 							{(part, index) => {
-								//* read once, so only parts that mount mid-stream animate in
 								const live = untrack(() => props.live);
-								//* cleared once it has played, as hiding and showing an element replays its animation
+								// oxlint-disable-next-line lucid/comments -- hiding and showing an element replays its animation
+								// cleared once it has played, as hiding and showing an element replays its animation
 								const [entering, setEntering] = createSignal(
 									live === true && part.type === "widget",
 								);
@@ -272,6 +269,7 @@ const AgentMessage: Component<AgentMessageProps> = (props) => {
 													}
 												}}
 											>
+												{/* oxlint-disable-next-line lucid/comments -- swapping animations on one element replays the entrance */}
 												{/* the shimmer animates its own element, as swapping animations on one element replays the entrance each time the shimmer stops */}
 												<div
 													class={classnames("flex flex-col", {

@@ -64,7 +64,6 @@ const createUser = async (
 	return { id: user.id, email: `${username}@test.local` };
 };
 
-/** Sends a magic link and returns the code and token from the email. */
 const sendAndRead = async (email: string) => {
 	const res = await send(context, { email });
 	expect(res.error).toBeUndefined();
@@ -77,7 +76,6 @@ const sendAndRead = async (email: string) => {
 	};
 };
 
-/** Moves a user's magic links into the past, so the resend window has passed. */
 const ageMagicLinks = (userId: number) =>
 	context.db.kysely
 		.updateTable("lucid_user_tokens")
@@ -268,7 +266,6 @@ test("a link can't be used up once its address is no longer the account's email"
 	});
 	if (!magicLink.data) throw new Error("magic link not found");
 
-	//* the address changes between the lookup and using the link up
 	await context.db.kysely
 		.updateTable("lucid_users")
 		.set({ email: "ml-consume-binding-new@test.local" })

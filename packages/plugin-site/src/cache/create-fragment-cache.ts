@@ -10,14 +10,12 @@ type Fragment = { value: string; tokens: Record<string, string> };
 
 /** Kiln's fragment store, shared by every request the site serves, which reads KV with the context of the render's request. */
 const createFragmentCache = (): KilnCache<SiteState> => {
-	// Tokens at cache misses prevent saving fragments rendered across a content change or cache clear.
 	const guards = [
 		contentCacheTags.documents,
 		contentCacheTags.media,
 		contentCacheTags.users,
 		STORE_CACHE_TAG,
 	];
-	//* Track cache misses per request to isolate overlapping renders.
 	const misses = new WeakMap<ServiceContext, Map<string, string>>();
 	const missesOf = (context: ServiceContext) => {
 		const existing = misses.get(context);
@@ -55,7 +53,6 @@ const createFragmentCache = (): KilnCache<SiteState> => {
 			const seen = missed.get(key);
 			missed.delete(key);
 
-			// Read afresh rather than from the request's memo, which would always match what the miss saw.
 			const tokens = await getCacheTagTokens(context, [...guards, ...tags]);
 			if (seen === undefined || guardToken(tokens) !== seen) return;
 
@@ -63,7 +60,6 @@ const createFragmentCache = (): KilnCache<SiteState> => {
 				key: storeKeys.fragment(key),
 				value: {
 					value,
-					// Include the shared tag so clearing the site also invalidates fragments.
 					tokens: Object.fromEntries(
 						[...tags, STORE_CACHE_TAG].map((tag) => [tag, tokens[tag] ?? ""]),
 					),

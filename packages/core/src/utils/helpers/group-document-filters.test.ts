@@ -10,7 +10,6 @@ import groupDocumentFilters, {
 	groupDocumentFilterConditions,
 } from "./group-document-filters.js";
 
-// Mock the prefixGeneratedColName function
 vi.mock(
 	"../../libs/collection/helpers/prefix-generated-column-name.js",
 	() => ({
@@ -19,7 +18,6 @@ vi.mock(
 );
 
 describe("groupDocumentFilters", () => {
-	// Sample schema that matches the provided example
 	const sampleSchema: CollectionSchemaTable<LucidBrickTableName>[] = [
 		{
 			name: "lucid_document__simple__simple",
@@ -824,8 +822,6 @@ describe("groupDocumentFilters", () => {
 
 		const result = groupDocumentFilters(sampleSchema, filters);
 
-		//* user tables have no _collection_key - value falls through and the
-		//* integer formatter nulls it so the filter matches no rows
 		expect(result.brickFilters).toEqual([
 			{
 				table: "lucid_document__simple__fld__author",
@@ -848,8 +844,6 @@ describe("groupDocumentFilters", () => {
 
 		const result = groupDocumentFilters(sampleSchema, filters);
 
-		//* invalid collection key casing - falls back to the plain id filter,
-		//* where integer coercion nulls the value
 		expect(result.brickFilters).toEqual([
 			{
 				table: "lucid_document__simple__fld__rel__relatedDocument",
@@ -1011,7 +1005,6 @@ describe("groupDocumentFilters", () => {
 
 		expect(result.brickFilters).toHaveLength(4);
 
-		// Find each filter by table name
 		const docFieldsFilter = result.brickFilters.find(
 			(f) => f.table === "lucid_document__simple__fld",
 		);

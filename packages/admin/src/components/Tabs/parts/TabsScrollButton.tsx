@@ -38,7 +38,6 @@ export const TabsScrollButton: Component<{
 									],
 						]
 					: [
-							//* Cover the edges of the scroller, including the extra space around each focus ring.
 							"inset-y-0 from-[var(--tabs-surface,var(--color-background))] [--edge:calc(var(--tabs-inset,0px)_-_0.375rem)]",
 							props.edge === "start" ? "inset-s-(--edge)" : "inset-e-(--edge)",
 						],

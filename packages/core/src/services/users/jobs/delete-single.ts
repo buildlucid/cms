@@ -11,11 +11,6 @@ import deleteOwnedMedia from "../helpers/delete-owned-media.js";
 
 const input = z.object({ id: z.number().int().positive() });
 
-/**
- * Permanently deletes a user left in the bin past its retention, with their personal media. Checks
- * again under the user's lock, as they may have been restored, binned again or deleted since the
- * job was queued.
- */
 const deleteUser: JobService<z.infer<typeof input>> = async ({
 	context,
 	input,
@@ -90,7 +85,8 @@ export const deleteUserJob = defineJob({
 	key: "core:delete-user",
 	version: 1,
 	input,
-	//* holds the user's lock until the delete commits, so a restore waits for it or is seen by it
+	// oxlint-disable-next-line lucid/comments -- holding the lock makes a restore wait for the delete
+	// holds the user's lock until the delete commits, so a restore waits for it or is seen by it
 	transaction: true,
 	handler: async (args) => {
 		const result = await deleteUser(args);

@@ -15,7 +15,6 @@ vi.mock("./tasks/index.js", () => ({
 
 const dev = { token: "task-token" };
 const resources = { migrations: [], seeds: [] };
-// Enough of a host for a task that doesn't connect to the database.
 const host = {
 	resolveEnv: () => ({}),
 	config: { db: {}, migrations: [] },

@@ -2,7 +2,6 @@ import { type Accessor, createMemo, createSignal, onCleanup } from "solid-js";
 
 type Point = { x: number; y: number };
 
-//* how close the pointer comes before, eg., an edge's reveal bar shows
 const NEAR_DISTANCE = 96;
 
 /** Checks whether the pointer is within `distance` pixels of an element. */
@@ -25,7 +24,6 @@ export const usePointerNear = (options: {
 		if (event.pointerType === "touch") return;
 		setDocumentPointer({ x: event.clientX, y: event.clientY });
 	};
-	//* leaving for a frame or out of the window, the document stops seeing it
 	const onPointerOut = (event: PointerEvent) => {
 		if (event.relatedTarget === null) setDocumentPointer(null);
 	};

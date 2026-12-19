@@ -97,13 +97,11 @@ describe("section and collapsible builder support", () => {
 			],
 		});
 
-		//* full tree keeps the section nested inside the repeater
 		const repeater = instance.fieldTree[0] as FieldConfig<"repeater">;
 		expect(repeater.fields.map((f) => f.key)).toEqual(["title", "meta"]);
 		const section = repeater.fields[1] as FieldConfig<"section">;
 		expect(section.fields.map((f) => f.key)).toEqual(["caption"]);
 
-		//* persisted tree keeps all children directly under the repeater
 		const persistedRepeater = instance
 			.persistedFieldTree[0] as FieldConfig<"repeater">;
 		expect(persistedRepeater.fields.map((f) => f.key)).toEqual([
@@ -111,7 +109,6 @@ describe("section and collapsible builder support", () => {
 			"caption",
 		]);
 
-		//* both children share the repeater's storage scope
 		expect(getFieldSetState(instance).fields.get("title")?.treeParent).toBe(
 			"items",
 		);
@@ -139,7 +136,6 @@ describe("section and collapsible builder support", () => {
 		const repeater = section.fields[0] as FieldConfig<"repeater">;
 		expect(repeater.fields.map((f) => f.key)).toEqual(["image"]);
 
-		//* caption belongs to the section, not the repeater
 		expect(
 			getFieldSetState(instance).fields.get("caption")?.treeParent,
 		).toBeNull();

@@ -12,14 +12,12 @@ import { isSignedIn, refreshSession, sendLogin } from "#shared/helpers/auth";
 const cookieValue = (session: Session, name: string) =>
 	session.cookies().find((cookie) => cookie.name === name)?.value;
 
-/** A new browser holding a copy of another session's refresh token, as a thief would. */
 const withRefreshToken = (lucid: Lucid, token: string | undefined) => {
 	const copy = lucid.session();
 	copy.setCookie({ name: "_refresh", value: token ?? "" });
 	return copy;
 };
 
-/** Signs the same user in on a second device. */
 const signInAgain = async (
 	lucid: Lucid,
 	credentials: { username: string; password: string },
@@ -41,12 +39,10 @@ describe("sessions", () => {
 
 		const cookies = login.headers.getSetCookie();
 		for (const name of ["_access", "_refresh"]) {
-			//* a login clears any cookie it replaces first, so the one it sets comes last
 			const cookie = cookies.findLast((value) => value.startsWith(`${name}=`));
 			expect(cookie, name).toMatch(/; HttpOnly/i);
 			expect(cookie, name).toMatch(/; SameSite=Strict/i);
 			expect(cookie, name).toMatch(/; Path=\//i);
-			//* the CMS is served over HTTP here, and marks cookies Secure only on HTTPS
 			expect(cookie, name).not.toMatch(/; Secure/i);
 		}
 	});
@@ -64,7 +60,6 @@ describe("sessions", () => {
 		const replayed = await refreshSession(withRefreshToken(lucid, stolen));
 		expect(replayed.status).toBe(401);
 
-		//* the user's own refreshed session and their other device end with it
 		expect((await refreshSession(user.session)).status).toBe(401);
 		expect((await refreshSession(otherDevice)).status).toBe(401);
 	});
@@ -98,11 +93,9 @@ describe("sessions", () => {
 		});
 		expect(revoked.status).toBe(204);
 		expect(await isSignedIn(user.session)).toBe(false);
-		//* before its access token expires, as well as at its next refresh
 		expect(await isSignedIn(otherDevice)).toBe(false);
 		expect((await refreshSession(otherDevice)).status).toBe(401);
 
-		//* a new login works straight after
 		expect(await isSignedIn(await signInAgain(lucid, user.credentials))).toBe(
 			true,
 		);
@@ -114,7 +107,6 @@ describe("sessions", () => {
 		const admin = await lucid.admin();
 		const locked = await lucid.user();
 		const deleted = await lucid.user();
-		//* a signed-in request first, so setups with a KV store have the user's access cached
 		expect(await isSignedIn(locked.session)).toBe(true);
 		expect(await isSignedIn(deleted.session)).toBe(true);
 
@@ -148,13 +140,11 @@ describe("sessions over time", () => {
 	}) => {
 		const user = await lucid.user();
 
-		//* access tokens last five minutes
 		advanceClock(6 * 60_000);
 		expect(await isSignedIn(user.session)).toBe(false);
 		expect((await refreshSession(user.session)).ok).toBe(true);
 		expect(await isSignedIn(user.session)).toBe(true);
 
-		//* refresh tokens last seven days
 		advanceClock(8 * 24 * 60 * 60_000);
 		expect((await refreshSession(user.session)).status).toBe(401);
 		expect(await isSignedIn(user.session)).toBe(false);

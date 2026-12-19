@@ -28,7 +28,6 @@ import {
 const reviewed = (action: string) =>
 	`documents:${REVIEWED_STORY_KEY}:${action}`;
 
-/** Opens a request for one reviewed story, returning the response so a test can check a refusal. */
 const openRequest = (
 	session: Session,
 	type: "publish" | "unpublish" | "delete",
@@ -39,14 +38,12 @@ const openRequest = (
 		{ collectionKey: REVIEWED_STORY_KEY, documentId, targets },
 	]);
 
-/** Opens a create request for a new reviewed story, returning the response. */
 const requestCreate = (session: Session, title: string) =>
 	requestCreation(session, REVIEWED_STORY_KEY, {
 		title: `Create ${title}`,
 		...titled(title),
 	});
 
-/** Creates a reviewed story the only way it allows: through an approved create request. */
 const createReviewedStory = async (admin: Session, title: string) => {
 	const { id, requestId } = await openCreateRequest(admin, REVIEWED_STORY_KEY, {
 		title: `Create ${title}`,
@@ -88,7 +85,6 @@ describe("document permissions", () => {
 				path: `${path}/${id}`,
 				body: titled("Changed"),
 			}),
-			//* the version route only needs read, as request proposals use it, so latest is checked inside
 			saveVersion: await session.request({
 				method: "PATCH",
 				path: `${path}/${id}/${versionId}`,
@@ -355,7 +351,6 @@ describe("document permissions", () => {
 		expect(copied.status).toBe(200);
 		expect(copied.body.data.requestId).toBeNull();
 
-		//* collections that review new documents only take copies through create requests
 		expect(
 			(await duplicate(creator.session, REVIEWED_STORY_KEY, reviewedId)).status,
 		).toBe(403);

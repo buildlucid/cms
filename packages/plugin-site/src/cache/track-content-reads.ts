@@ -11,11 +11,11 @@ const trackContentReads = async (toolkit: Toolkit, context: ServiceContext) => {
 		for (const tag of tags) tracked.add(tag);
 		await readCacheTagTokens(context, tags);
 	};
+	// oxlint-disable-next-line lucid/comments -- order matters: read before render so clears mark pages stale
 	// Read before the render, so a clear while it runs still makes the page stale.
 	await track(STORE_CACHE_TAG);
 
 	const trackToolkit = <T extends Toolkit>(source: T): T => {
-		// Media and related documents a read includes rotate its tag through their references.
 		const documents: Toolkit["documents"] = {
 			...source.documents,
 			getSingle: async (input) => {
@@ -43,7 +43,6 @@ const trackContentReads = async (toolkit: Toolkit, context: ServiceContext) => {
 		};
 		const media: Toolkit["media"] = {
 			...source.media,
-			// Media includes other media, such as active crops and video posters, so any media change makes the read stale.
 			getSingle: async (input) => {
 				await track(contentCacheTags.media);
 				return source.media.getSingle(input);

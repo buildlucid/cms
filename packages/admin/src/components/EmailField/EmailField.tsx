@@ -50,7 +50,6 @@ export const EmailField: Component<EmailFieldProps> = (props) => {
 			}) ?? undefined
 		);
 	});
-	//* follows the stored value, and holds a pick until the store catches up
 	const [getValue, setValue] = createSignal(fieldValue);
 	const fieldRef = createMemo(() => {
 		return brickHelpers.getFieldRefs({
@@ -68,7 +67,6 @@ export const EmailField: Component<EmailFieldProps> = (props) => {
 
 	// -------------------------------
 	// Effects
-	//* values written without display data, eg. by a field slot, fetch what's missing
 	createEffect(
 		() => ({
 			collectionKey: fieldRenderState.collectionKey(),

@@ -53,7 +53,6 @@ const createLink = async (token: string, password: string) => {
 		.execute();
 };
 
-/** Checks a session as the stream and download routes do. */
 const opens = async (token: string, sessionCookie?: string) => {
 	const [authorizeRes, accessRes] = await Promise.all([
 		authorizeShare(context, {
@@ -88,7 +87,6 @@ test("password links only open with the session their password gives, until the 
 	expect(session).toMatch(/^\d+\.[\w-]+$/);
 	expect(await opens(token, session)).toBe(true);
 
-	//* moving the expiry breaks the signature
 	const [expiresAt, signature] = session?.split(".") ?? [];
 	expect(await opens(token, `${Number(expiresAt) + 60}.${signature}`)).toBe(
 		false,

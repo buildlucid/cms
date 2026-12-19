@@ -31,7 +31,6 @@ const fullDate = (date: string) =>
 const UsageFigure: Component<{ data: AiUsageChart }> = (props) => {
 	// ----------------------------------
 	// Memos
-	//* The metric picker requests one daily series at a time.
 	const series = createMemo(() => props.data.series[0]);
 	const metric = createMemo(() => series()?.metric ?? "credits");
 	const label = createMemo(() =>

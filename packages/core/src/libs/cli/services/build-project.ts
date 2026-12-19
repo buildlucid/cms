@@ -7,7 +7,6 @@ import cliSpinner from "../spinner.js";
 import createViteConfig, { type ProjectSource } from "./create-vite-config.js";
 import measureOutput from "./measure-output.js";
 
-/** Counts the project's collections, bricks and fields for the build summary, counting shared bricks once. */
 const summarize = (project: LucidViteProject) => {
 	let fields = 0;
 	const collections = new Set<string>();
@@ -43,7 +42,6 @@ const buildProject = async (
 	const preview = "previewProject" in source;
 	const elapsed = cliLogger.startTimer();
 
-	// The result badge ends the spinner unless the build is a step; callers stop it on failure.
 	if (!silent) cliSpinner.start("Loading project");
 	const builder = await createBuilder(
 		createViteConfig({

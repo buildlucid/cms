@@ -6,19 +6,16 @@ type UseUserPreferenceProps<T> = {
 	value: Accessor<T | undefined>;
 };
 
-/** Resolves either a static or reactive default value. */
 const resolveDefaultValue = <T>(value: T | Accessor<T>): T => {
 	return typeof value === "function" ? (value as Accessor<T>)() : value;
 };
 
 /** Creates a reactive preference accessor with a fallback for unset values. */
 export const useUserPreference = <T>(props: UseUserPreferenceProps<T>) => {
-	//* follows the stored preference, and holds a local update until it changes
 	const [value, setValue] = createSignal<T>(
 		() => props.value() ?? resolveDefaultValue(props.defaultValue),
 	);
 
-	/** Updates local state and persists the preference. */
 	const updateValue = (nextValue: T) => {
 		setValue(() => nextValue);
 		props.setValue(nextValue);

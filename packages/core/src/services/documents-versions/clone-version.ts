@@ -145,7 +145,6 @@ const cloneVersion: ServiceFn<
 	if (newVersionRes.error) return newVersionRes;
 
 	const baseUrl = getBaseUrl(context);
-	//* copies stored values as they are, without display defaults filling empty translations
 	const brickTables = aggregateBrickTables({
 		collection: collectionRes.data,
 		documentId: data.documentId,

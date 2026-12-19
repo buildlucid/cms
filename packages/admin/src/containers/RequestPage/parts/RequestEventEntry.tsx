@@ -45,7 +45,6 @@ export const RequestEventEntry: Component<{
 				T()("common.unknown")
 			: T()("requests.activity.system"),
 	);
-	//* grouped requests say which document an event is about
 	const withDocument = (label: string) => {
 		if (props.documentId === undefined) return label;
 		const collection = helpers.getLocaleValue({

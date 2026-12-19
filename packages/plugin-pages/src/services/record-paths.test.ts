@@ -28,7 +28,6 @@ const values = [
 	{ documentId: 1, versionId: 2, values: new Map([[null, "/about"]]) },
 ];
 
-//* any database use fails, so these only pass when nothing is recorded
 const context = {
 	config: { collections: [page] },
 	get db(): never {

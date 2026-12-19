@@ -26,17 +26,12 @@ import { setRolePermissions } from "#shared/helpers/permissions";
 
 const READ_STORIES = `documents:${STORY_KEY}:read`;
 
-/**
- * Scopes the simulation hands out, each with a content API read that needs only it, and the
- * permission a person needs for their own credentials to use it.
- */
 const PROBES = {
 	[READ_STORIES]: {
 		path: `documents/${STORY_KEY}?version=latest`,
 		permission: READ_STORIES,
 	},
 	"media:read": { path: "media", permission: "media:read" },
-	//* anyone may read locales
 	"locales:read": { path: "locales", permission: null },
 } as const;
 
@@ -52,7 +47,6 @@ type Person = {
 	roleId: number;
 	session: Session;
 	credentials: { username: string; password: string };
-	/** The permissions their role holds. */
 	held: Set<string>;
 	locked: boolean;
 };
@@ -61,17 +55,14 @@ type Kind = "siteKey" | "personalKey" | "personalOAuth" | "siteOAuth";
 
 type Credential = {
 	kind: Kind;
-	/** The integration's or connection's ID. */
 	id: number;
 	token: string;
 	scopes: Set<Scope>;
-	/** Index of the person it acts for, or null for the whole site. */
 	owner: number | null;
 	live: boolean;
 };
 
 type Model = {
-	/** A super admin made at the start, who makes site keys and site connections. */
 	manager: Session | null;
 	client: OAuthClient | null;
 	people: Person[];
@@ -83,7 +74,6 @@ type Context = SimulationContext<Model>;
 const scopeSet = fc.subarray(SCOPES);
 const permissionSet = fc.subarray(PERMISSIONS);
 
-/** Whether the person's permissions let their own credentials use the scope. */
 const allows = (person: Person, scope: Scope) => {
 	const permission = PROBES[scope].permission;
 	return permission === null || person.held.has(permission);
@@ -145,7 +135,6 @@ const toggleLock = action<Model, number>({
 		});
 		expect(updated.status).toBe(204);
 		person.locked = !person.locked;
-		//* locking ends their sessions, so once unlocked they sign in again
 		if (!person.locked) {
 			person.session = lucid.session();
 			await login(person.session, person.credentials);
@@ -178,7 +167,6 @@ const createPersonalKey = action<Model, { person: number; scopes: Scope[] }>({
 	when: (model) => hasRoom(model) && hasActivePerson(model),
 	run: async ({ model, input }) => {
 		const person = pick(activePeople(model), input.person);
-		//* a key can only hold scopes its owner holds when it's made
 		const scopes = input.scopes.filter((scope) => allows(person, scope));
 		const { id, apiKey } = await createApiKey(person.session, "personal", {
 			scopes,
@@ -206,7 +194,6 @@ const connectPerson = action<Model, { person: number; scopes: Scope[] }>({
 		const { client } = manager(model);
 		const granted = input.scopes.filter((scope) => allows(person, scope));
 		if (granted.length === 0) {
-			//* nothing the person could give, so consent is refused
 			const started = await authorize(person.session, {
 				client,
 				scope: input.scopes.join(" "),
@@ -259,7 +246,6 @@ const connectSite = action<Model, Scope[]>({
 	},
 });
 
-/** Ends a credential as an admin would: disabling a key, or revoking a connection. */
 const endCredential = action<Model, number>({
 	name: "endCredential",
 	input: fc.nat(),
@@ -285,7 +271,6 @@ const endCredential = action<Model, number>({
 	},
 });
 
-/** Gives a key a new secret, which leaves the old one dead. */
 const regenerateKey = action<Model, number>({
 	name: "regenerateKey",
 	input: fc.nat(),
@@ -315,7 +300,6 @@ const regenerateKey = action<Model, number>({
 	},
 });
 
-/** The status a credential should get for a read that needs the scope. */
 const expectedStatus = (model: Model, credential: Credential, scope: Scope) => {
 	const owner =
 		credential.owner === null ? null : model.people[credential.owner];

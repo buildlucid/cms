@@ -1,7 +1,6 @@
 import { createMiddleware } from "hono/factory";
 import type { ResolvedLucidConfig } from "../../../types/config.js";
 
-/** A configured header's value: `true` asks for the standard one, `false` leaves it out. */
 const headerValue = (
 	configured: boolean | string | undefined,
 	standard: string,

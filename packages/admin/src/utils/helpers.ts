@@ -29,7 +29,6 @@ const deepMerge = (obj1: GenericObject, obj2: GenericObject): GenericObject => {
 };
 
 // ---------------------------------------------
-// Returns any updated values in obj2 compared to obj1
 const deepDiff = <T extends GenericObject>(obj1: T, obj2: T): Partial<T> => {
 	const result: Partial<T> = {};
 
@@ -61,7 +60,6 @@ const deepDiff = <T extends GenericObject>(obj1: T, obj2: T): Partial<T> => {
 		}
 	}
 
-	// go through obj2 and find keys that are not in obj1
 	for (const key in obj2) {
 		if (Object.hasOwn(obj2, key) && !Object.hasOwn(obj1, key)) {
 			result[key] = obj2[key];
@@ -80,13 +78,10 @@ const updateData = <T extends GenericObject>(obj1: T, obj2: T) => {
 };
 
 // ---------------------------------------------
-// Resolve signals and return the value
 const resolveValue = <T>(value: Accessor<T> | T): T =>
 	typeof value === "function" ? (value as Accessor<T>)() : value;
 
 // ---------------------------------------------
-// Bytes to human readable format, in steps of 1024. `decimal` steps in 1000s instead, the units
-// providers give database limits in, so Cloudflare's 10 GB limit reads as 10 GB, not 9.3 GB.
 const bytesToSize = (
 	bytes?: number | null,
 	options?: { decimal?: boolean },
@@ -108,7 +103,6 @@ const formatMediaFolderSummary = (folderCount: number, mediaCount: number) =>
 	`${T()("media.folders.count", { count: folderCount })} · ${T()("media.files.count", { count: mediaCount })}`;
 
 // ---------------------------------------------
-// Format media duration as a compact timecode
 const formatMediaDuration = (duration?: number | null): string | null => {
 	if (
 		duration === undefined ||
@@ -129,7 +123,6 @@ const formatMediaDuration = (duration?: number | null): string | null => {
 };
 
 // ---------------------------------------------
-// Get media type from mime type
 const getMediaType = (mimeType?: string): Media["type"] => {
 	if (!mimeType) return "unknown";
 	const normalizedMimeType = mimeType.toLowerCase().split(";")[0]?.trim();
@@ -159,7 +152,6 @@ const getMediaType = (mimeType?: string): Media["type"] => {
 };
 
 // ---------------------------------------------
-// Format file name as a readable title
 const formatFileNameTitle = (fileName?: string | null): string => {
 	if (!fileName) return "";
 	const normalized = fileName.split(/[\\/]/).pop()?.trim() ?? "";

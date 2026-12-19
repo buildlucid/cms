@@ -85,7 +85,6 @@ const recordRoutineEvent: ServiceFn<
 
 		const run = await AgentRuns.selectConversationKind(input.agentRunId);
 		if (run.error) return run;
-		//* a sub-agent's changes count as its parent chat's
 		if (
 			run.data &&
 			(run.data.kind !== "chat" ||
@@ -141,13 +140,11 @@ const recordRoutineEvent: ServiceFn<
 	const now = new Date().toISOString();
 	const fields = facts.fields ?? [];
 	const subjects = input.subjects.map(pendingSubject);
-	//* Each subject queues one row per matching routine.
 	const subjectBatchSize = Math.max(
 		1,
 		Math.floor(constants.db.batchSize / routineIds.length),
 	);
 	for (const batch of batches(subjects, subjectBatchSize)) {
-		//* Merge prior and current field names for repeated events.
 		const waiting = await AgentRoutinePending.selectMultiple({
 			select: ["routine_id", "subject_key", "fields"],
 			where: [

@@ -77,7 +77,6 @@ const AgentReferenceMenu: Component<{
 		() =>
 			props.features?.documents.attach === true && collectionKeys().length > 0,
 	);
-	//* request search only finds the requests someone can read
 	const canRequests = createMemo(
 		() => props.features?.requests.attach === true,
 	);

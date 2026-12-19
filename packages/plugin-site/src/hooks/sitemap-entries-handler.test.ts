@@ -41,7 +41,6 @@ const templates: Record<string, string> = {
 	"pages/_404.kiln": "Missing",
 };
 
-/** A service context whose built site has the given templates. */
 const createContext = (
 	pages: Record<string, string>,
 	siteConfig: ResolvedLucidConfig = config,
@@ -68,7 +67,6 @@ const createContext = (
 	} as unknown as ServiceContext;
 };
 
-/** Every language version of a page, with `x-default` on the given locale's. */
 const versions = (path: string, locales: string[], fallback: string) => [
 	...locales.map((locale) => ({
 		hreflang: locale,
@@ -77,7 +75,6 @@ const versions = (path: string, locales: string[], fallback: string) => [
 	{ hreflang: "x-default", url: `https://example.com/${fallback}${path}` },
 ];
 
-/** Entries as the SEO plugin lists them: a document in three languages, one in two and an unlocalized page. */
 const listed = (): SitemapEntryInput[] => [
 	...["en", "fr", "de"].map((locale) => ({
 		path: `/${locale}/guide`,
@@ -160,7 +157,6 @@ describe("sitemapEntriesHandler", () => {
 				"pages/fr/[slug].kiln": "{% export sitemap = false %}Page",
 				"pages/private.kiln": "Private",
 			},
-			// A noindex document at /private, and one at /about in a locale the site doesn't have.
 			excluded: [
 				{ path: "/private", locale: "en" },
 				{ path: "/about", locale: "de" },
@@ -203,7 +199,6 @@ describe("sitemapEntriesHandler", () => {
 
 		expect(paths).not.toContain("/café/");
 		expect(paths).not.toContain("/über/");
-		// A malformed percent sequence matches no page, rather than failing the sitemap.
 		expect(paths).toContain("/100%/");
 	});
 
@@ -258,13 +253,11 @@ describe("sitemapEntriesHandler", () => {
 			{ path: "/en/offers/spring/", locale: "en", ...offer },
 			{ path: "/fr/offers/printemps/", locale: "fr", ...offer },
 		]);
-		// Several paths in one locale can't be paired, so tags get no links.
 		expect(entries.filter((entry) => entry.path.startsWith("/tags/"))).toEqual([
 			{ path: "/tags/listed/" },
 			{ path: "/tags/red/", locale: "en" },
 			{ path: "/tags/blue/", locale: "en" },
 		]);
-		// Pages with route parameters stay out unless they opt in.
 		expect(entries.map((entry) => entry.path)).not.toContain("/blog/");
 	});
 
@@ -304,9 +297,7 @@ describe("sitemapEntriesHandler with a domain per locale", () => {
 			getData: { publishing: { environments: [] } },
 		})),
 	} as unknown as ResolvedLucidConfig;
-	// Every CMS locale and no locale option, so each request's domain picks its locale.
 	const domainOptions = { ...options, locales: undefined, locale: undefined };
-	// One document per collection, at these paths.
 	const routes: Record<string, Record<string, string>> = {
 		offer: { en: "/offers/spring", fr: "/offers/printemps" },
 		page: { en: "/spring", fr: "/printemps", de: "/de/fruehling" },
@@ -353,7 +344,6 @@ describe("sitemapEntriesHandler with a domain per locale", () => {
 		const contact = linked({ en: "/contact/", fr: "/contact/" });
 		const offer = linked({ en: "/offers/spring/", fr: "/offers/printemps/" });
 
-		// Without the de locale each domain has one locale, so the locale option is never asked.
 		for (const siteOptions of [
 			{ ...domainOptions, locales: ["en", "fr"] },
 			{ ...domainOptions, locales: ["en", "fr"], locale: () => "en" },
@@ -374,7 +364,6 @@ describe("sitemapEntriesHandler with a domain per locale", () => {
 			);
 
 			expect(entries).toEqual([
-				// Documents are listed once per domain already, and de is not one of the site's locales.
 				{ path: "/about/", url: "https://example.com/about/", locale: "en" },
 				{ path: "/about/", url: "https://example.fr/about/", locale: "fr" },
 				{ path: "/contact/", locale: "en", alternates: contact },
@@ -386,7 +375,6 @@ describe("sitemapEntriesHandler with a domain per locale", () => {
 	});
 
 	test("lists the documents of every locale on a domain, with a locale option choosing between locales that share one", async () => {
-		// The en and de locales share example.com by path prefix, and fr has example.fr to itself.
 		const entries = await runDomainHook(
 			[],
 			{
@@ -447,7 +435,6 @@ describe("sitemapEntriesHandler with a domain per locale", () => {
 			[],
 			{ "pages/contact.kiln": "Contact", "pages/team.kiln": "Team" },
 			[
-				// A noindex English document at /contact, and a noindex one every locale shares at /team.
 				{ path: "/contact", locale: "en" },
 				{ path: "/team", locale: null },
 			],

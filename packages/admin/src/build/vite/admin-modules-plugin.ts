@@ -2,7 +2,6 @@ import { normalizePath, type Plugin } from "vite";
 import { adminAliases, adminRoot } from "../config.js";
 
 const cleanId = (id: string) => id.split("?", 1)[0] ?? id;
-/** The admin's folder as Vite's module IDs write it, with forward slashes on every platform. */
 const adminDirectory = `${normalizePath(adminRoot)}/`;
 
 /** Replaces an admin alias at the start of a specifier, or returns undefined when none matches. */
@@ -32,6 +31,7 @@ const createAdminModules = () => {
 		async resolveId(source, importer, options) {
 			if (!importer || !isAdminModule(importer)) return;
 
+			// oxlint-disable-next-line lucid/comments -- Vite resolves ssr from the environment, so forward options
 			// Vite resolves `ssr` from the environment. Forward the options individually.
 			const resolved = await this.resolve(
 				resolveAdminAlias(source) ?? source,
@@ -47,6 +47,7 @@ const createAdminModules = () => {
 
 			return resolved;
 		},
+		// oxlint-disable-next-line lucid/comments -- Vite fallback map for the icon pack adds 11 MB
 		// The icon pack ships plain JS. Vite's fallback map for it adds 11 MB to the first page load.
 		transform: {
 			filter: { id: /\/solid-icons\/tb\/index\.js(?:\?|$)/ },

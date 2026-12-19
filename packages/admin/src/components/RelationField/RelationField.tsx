@@ -52,7 +52,6 @@ export const RelationField: Component<RelationFieldProps> = (props) => {
 			contentLocale: fieldRenderState.contentLocale(),
 		});
 	});
-	//* follows the stored value, and holds a selection until the store catches up
 	const [getValue, setValue] = createSignal(fieldValue);
 	const fieldRef = createMemo(() => {
 		return brickHelpers.getFieldRefs({
@@ -81,7 +80,6 @@ export const RelationField: Component<RelationFieldProps> = (props) => {
 
 	// -------------------------------
 	// Effects
-	//* values written without display data, eg. by a field slot, fetch what's missing
 	createEffect(
 		() => ({
 			collectionKey: fieldRenderState.collectionKey(),

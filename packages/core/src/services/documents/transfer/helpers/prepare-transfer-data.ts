@@ -49,7 +49,6 @@ const prepareTransferData = (props: {
 		locales: [],
 	};
 
-	//* empty values, eg. defaults of fields this site removed, are left out without a warning
 	const hasContent = (value: unknown): boolean => {
 		if (value === null || value === undefined || value === "") return false;
 		if (Array.isArray(value)) return value.some(hasContent);
@@ -57,7 +56,6 @@ const prepareTransferData = (props: {
 		return true;
 	};
 	type BrickShape = Extract<DocumentShape, { kind: "bricks" }>;
-	/** Whether an incoming brick is fitted, kept as stored, or left out because this site or the actor doesn't allow it. */
 	const brickFate = (
 		shape: BrickShape,
 		allowedShape: BrickShape,
@@ -78,7 +76,6 @@ const prepareTransferData = (props: {
 		) {
 			return "fit";
 		}
-		//* bricks the actor can't change can only move, so they keep their stored content
 		return allowedFields && brick.ref !== undefined && storedRefs.has(brick.ref)
 			? "stored"
 			: "restricted";
@@ -98,7 +95,6 @@ const prepareTransferData = (props: {
 				)
 			: [];
 
-	//* rich text can't keep links to embedded bricks that are left out, unless storage keeps them
 	const embeddedShape = full.children.get("bricks");
 	const allowedEmbeddedShape = allowed.children.get("bricks");
 	const embedded =
@@ -217,7 +213,6 @@ const prepareTransferData = (props: {
 			];
 		});
 
-		//* stored bricks the actor can't remove go back where they were, and embedded ones stay for the rich text holding them
 		const kept = new Set(fitted.map((brick) => brick.ref));
 		for (const [index, brick] of current.entries()) {
 			if (kept.has(brick.ref)) continue;
@@ -238,7 +233,6 @@ const prepareTransferData = (props: {
 		allowedShape: DocumentShape,
 		input: unknown,
 		path: string,
-		/** True for one locale's value inside a localized field. */
 		inLocale: boolean,
 	): unknown => {
 		switch (shape.kind) {
@@ -252,8 +246,6 @@ const prepareTransferData = (props: {
 					first?.kind === "value"
 						? sourceLocalized(first.owner, first.field.key)
 						: undefined;
-				//* the source site didn't localize this field, so its value fills the default locale.
-				//* Files without localization details are only wrapped when the value can't be per locale.
 				const value =
 					first !== undefined &&
 					defaultLocale !== null &&
@@ -267,7 +259,6 @@ const prepareTransferData = (props: {
 					if (hasContent(input)) leftOut.restricted.push(path);
 					return undefined;
 				}
-				//* the source site localized this field, so keep the default locale's value
 				const value =
 					!inLocale &&
 					isPlainObject(input) &&

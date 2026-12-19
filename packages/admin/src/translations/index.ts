@@ -9,7 +9,6 @@ import {
 	runWithOwner,
 	untrack,
 } from "solid-js";
-// locales
 import en from "./en";
 
 const FALLBACK_LOCALE = "en";
@@ -56,9 +55,7 @@ const getStoredLocale = () => {
 const persistLocale = (locale: string) => {
 	try {
 		localStorage.setItem(INTERFACE_LOCALE_KEY, locale);
-	} catch (_err) {
-		// Ignore storage errors; the active session can still use the locale.
-	}
+	} catch (_err) {}
 };
 
 const storedLocale = getStoredLocale();
@@ -86,7 +83,8 @@ void i18next.init({
 	fallbackLng: FALLBACK_LOCALE,
 	keySeparator: false,
 	nsSeparator: false,
-	//* Solid escapes rendered text, so escaping here would show entities like &#x2F;
+	// oxlint-disable-next-line lucid/comments -- Solid already escapes rendered text
+	// Solid escapes rendered text, so escaping here would show entities like &#x2F;
 	interpolation: { escapeValue: false },
 });
 
@@ -98,7 +96,8 @@ const syncDocumentLocale = (locale: string, direction: InterfaceDirection) => {
 	document.documentElement.dir = direction;
 };
 
-//* unowned, so the memos last as long as the module, whatever evaluates it
+// oxlint-disable-next-line lucid/comments -- owned memos would be disposed with their caller
+// unowned, so the memos last as long as the module, whatever evaluates it
 const { getDirection, T } = runWithOwner(null, () =>
 	createRoot(() => {
 		const getDirection = createMemo<InterfaceDirection>(() => {
@@ -199,7 +198,6 @@ let initialLoad:
 export const initAdminTranslations = async (locale?: string) => {
 	if (untrack(getReady)) return true;
 	const preferredLocale = locale ?? getStoredLocale();
-	// An initial request can fail before the session refreshes, so let the shell retry it.
 	if (initialLoad?.locale === preferredLocale && (await initialLoad.request)) {
 		return true;
 	}
@@ -233,9 +231,6 @@ export const translateAdminCopy = (
 ) => {
 	getTranslationVersion();
 
-	// Literal copy is already written text (a string authored in config), so it
-	// is interpolated directly rather than looked up as a translation key.
-	// Braces without a value stay as written.
 	if (copy.type === "lucid.literal") {
 		const values = { ...(copy.values ?? {}), ...(options?.values ?? {}) };
 		return copy.value.replace(

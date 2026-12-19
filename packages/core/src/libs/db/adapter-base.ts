@@ -157,7 +157,6 @@ export default abstract class DatabaseAdapter {
 		const dataType = this.config.dataTypes[type];
 		if (typeof dataType !== "function") return dataType;
 
-		// Column definitions store the arguments separately from the type that selects the factory.
 		return (dataType as (...args: unknown[]) => ColumnDataType)(...args);
 	}
 
@@ -250,9 +249,7 @@ export default abstract class DatabaseAdapter {
 				SELECT name FROM ${sql.table(constants.db.migrationTable)} ORDER BY ${sql.ref("timestamp")}, name
 			`.execute(db);
 			executed = executedMigrations.rows.map((row) => row.name);
-		} catch {
-			// The migration table does not exist before the first migration.
-		}
+		} catch {}
 
 		const executedNames = new Set(executed);
 		const registeredNames = new Set(registered);
@@ -280,8 +277,9 @@ export default abstract class DatabaseAdapter {
 
 		const migrator = await this.createMigrator(connection);
 		if (this.config.migrationTransactionScope === "migration") {
-			//* Lucid's migrations sort first, so these steps run only Lucid's. If a concurrent run finished them, a step that
-			//* reaches a project migration fails without a service context instead of running it early
+			// oxlint-disable-next-line lucid/comments -- migration order means a concurrent run could reach project migrations
+			// Lucid's migrations sort first, so these steps run only Lucid's. If a concurrent run finished them, a step that
+			// reaches a project migration fails without a service context instead of running it early
 			await this.migrateEach(migrator, status.pendingCore.length);
 			return;
 		}
@@ -329,6 +327,7 @@ export default abstract class DatabaseAdapter {
 		);
 	}
 
+	// oxlint-disable-next-line lucid/comments -- one migrateUp per call stops concurrent runs migrating down
 	/**
 	 * Runs pending migrations one Kysely call at a time, so each commits with its history row in its own transaction. Each
 	 * `migrateUp` picks the next pending migration under the migration lock, so a concurrent run never makes it migrate down.
@@ -341,7 +340,6 @@ export default abstract class DatabaseAdapter {
 		}
 	}
 
-	/** Checks for missing core migrations even when no new migrations are pending. */
 	private assertMigrationHistory(status: DatabaseMigrationStatus) {
 		if (status.missing.length === 0) return;
 
@@ -350,7 +348,6 @@ export default abstract class DatabaseAdapter {
 		});
 	}
 
-	/** Logs each migration and reports the original failure to the caller. */
 	private handleMigrationResult({ error, results }: MigrationResultSet) {
 		if (results) {
 			for (const result of results) {
@@ -399,7 +396,6 @@ export default abstract class DatabaseAdapter {
 		}
 	}
 
-	/** Core migration definitions keyed in their fixed execution order. */
 	private get coreMigrations(): Record<string, Migration> {
 		return {
 			"00000001-locales": Migration00000001(this),

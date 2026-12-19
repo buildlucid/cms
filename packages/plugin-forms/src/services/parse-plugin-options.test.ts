@@ -197,7 +197,6 @@ describe("forms plugin options", () => {
 			schema: () => z.string(),
 		});
 
-		//* only a number's range is checked, as here the two count different things
 		expect(() =>
 			parsePluginOptions({
 				fieldTypes: [essay],
@@ -246,7 +245,6 @@ describe("forms plugin options", () => {
 			],
 			emails: [{ subject: "Nouveau" }],
 		});
-		//* a locale the text doesn't have falls back to the default one's
 		expect(read("de")?.submitLabel).toBe("Send");
 		expect(options.readCodeForm("missing", {})).toBeNull();
 	});

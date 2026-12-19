@@ -22,7 +22,6 @@ const useDeleteConversation = (props?: { onSuccess?: () => void }) => {
 			queryKeys.notifications.summary(),
 		],
 		onSuccess: (_response, params) => {
-			//* drop it before the list refetches so it is not requested again
 			queryClient.removeQueries({
 				queryKey: queryKeys.agent.conversation(params.id),
 			});

@@ -46,7 +46,6 @@ const getNextReconcileAt: ServiceFn<
 	if (obsolete.error) return obsolete;
 	if (obsolete.data) return { error: undefined, data: now };
 
-	//* a lease still held when it expires means its owner stopped, and the next run rebuilds
 	const due = [
 		state.data.lock_token !== null && state.data.lock_until
 			? Date.parse(state.data.lock_until)

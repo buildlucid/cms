@@ -165,7 +165,6 @@ describe("routines", () => {
 
 			const [call] = toolCallsOf(await getMessages(admin, conversationId));
 			expect(call).toMatchObject({ key: "harness_write", status: "failed" });
-			//* every setup's code routines write under the same tag, so only this run's count
 			const effects = await readEffects<{ runId: string }>(
 				lucid,
 				CODE_ROUTINE_TAGS.briefing,
@@ -173,7 +172,6 @@ describe("routines", () => {
 			expect(effects.filter((effect) => effect.runId === runId)).toEqual([]);
 			const [request] = await modelRequests(lucid, connection, conversationId);
 			expect(request?.actor).toEqual({ type: "system" });
-			//* a system run has nobody to ask, so it isn't offered the question tool
 			expect(request?.tools).not.toContain("lucid_user_ask");
 		});
 
@@ -201,7 +199,6 @@ describe("routines", () => {
 	});
 
 	describe("on their own", () => {
-		//* these move the CMS's clock, which only host mode shares with the test
 		requires("mode:host");
 
 		test("runs on its schedule once it is due", async ({ lucid }) => {
@@ -236,7 +233,6 @@ describe("routines", () => {
 			await createDocument(admin, BRIEF_KEY, briefInput("First brief"));
 			await createDocument(admin, BRIEF_KEY, briefInput("Second brief"));
 
-			//* changes wait for a quiet minute, so nearby ones share a run
 			await runAgentTick(lucid);
 			expect(await routineRuns(admin, routine.id)).toEqual([]);
 			advanceClock(MINUTE + 1_000);

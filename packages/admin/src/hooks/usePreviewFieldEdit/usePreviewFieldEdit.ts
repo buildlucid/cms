@@ -26,7 +26,6 @@ export type PreviewFieldEdit =
 	| { mode: "builder" }
 	| { mode: "none" };
 
-/** A field being typed into on the page, found by refs so edits around it don't lose it. */
 type InlineSession = {
 	target: PreviewTarget;
 	brickRef: string;
@@ -34,7 +33,6 @@ type InlineSession = {
 	repeaterKey?: string;
 	config: PreviewEditableField["config"];
 	locale: string;
-	/** Its value before typing, which canceling puts back. */
 	before: FieldValue;
 };
 
@@ -53,7 +51,6 @@ export const usePreviewFieldEdit = (props: {
 	const brickStore = useBrickStore();
 	let session: InlineSession | null = null;
 
-	/** The field a target shows, when it's in the document being edited. */
 	const resolve = (target: PreviewTarget) => {
 		const collection = props.collection();
 		if (
@@ -69,12 +66,10 @@ export const usePreviewFieldEdit = (props: {
 			bricks: brickStore.get.bricks,
 		});
 	};
-	/** The content language a target's field is edited in: the page's, when the document has it. */
 	const localeOf = (target: PreviewTarget) =>
 		target.locale && props.locales().includes(target.locale)
 			? target.locale
 			: (contentLocaleStore.get.contentLocale ?? "");
-	/** Writes a value to the session's field, wherever its brick now is. */
 	const write = (current: InlineSession, value: FieldValue) => {
 		const brickIndex = brickStore.get.bricks.findIndex(
 			(brick) => brick.ref === current.brickRef,
@@ -125,15 +120,12 @@ export const usePreviewFieldEdit = (props: {
 				contentLocale: locale,
 			});
 			const shown = typeof before === "string" ? toShownText(before) : "";
-			//* an empty field's element shows the site's placeholder, if anything
 			const empty = shown === "";
 			if (!inline || text === null || (!empty && toShownText(text) !== shown)) {
 				return { mode: "builder" };
 			}
 
-			//* typing that's left running ends first, so its step is recorded on its own
 			if (session) brickStore.edits.endBatch();
-			//* fields of bricks the builder hasn't shown yet are made as it would, before typing's step starts
 			if (!field.fields.some((item) => item.key === field.config.key)) {
 				brickStore.get.addField({
 					brickIndex: field.brickIndex,

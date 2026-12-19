@@ -50,7 +50,8 @@ const OAuthConnectionRow: Component<{
 		() => props.connection.name !== props.connection.clientName,
 	);
 	const clientHostname = createMemo(() => {
-		//* Use the client ID's origin; metadata can claim any website.
+		// oxlint-disable-next-line lucid/comments -- security: metadata can claim any website, use client ID origin
+		// Use the client ID's origin; metadata can claim any website.
 		if (URL.canParse(props.connection.clientId)) {
 			return new URL(props.connection.clientId).hostname;
 		}

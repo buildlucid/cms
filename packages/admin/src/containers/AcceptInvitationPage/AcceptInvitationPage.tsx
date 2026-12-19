@@ -63,7 +63,6 @@ const AcceptInvitationPage: Component = () => {
 		queryParams: {},
 		enabled: () => token() !== null,
 	});
-	//* pages with captcha forms wait for its settings, so the widget's space is there from the first paint
 	const captchaSettings = api.captcha.useGetSettings();
 	const initiateProvider = api.auth.useInitiateProvider();
 	const acceptWithPasskey = api.auth.useAcceptInvitationPasskey();
@@ -88,7 +87,6 @@ const AcceptInvitationPage: Component = () => {
 	const passwordEnabled = createMemo(
 		() => providers.data?.data.disablePassword === false,
 	);
-	//* without password login, magic link users accept with a single button
 	const passwordless = createMemo(
 		() => !passwordEnabled() && providers.data?.data.magicLink === true,
 	);

@@ -27,7 +27,6 @@ const patchSingle = <K extends string>(
 				collectionKey: data.collectionKey,
 				id: data.id,
 				requestId,
-				//* proposals check update or update-request access themselves
 				action: request === undefined ? "update" : "read",
 			});
 			if (versionRes.error) return versionRes;

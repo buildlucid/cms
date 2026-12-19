@@ -23,7 +23,6 @@ const login = (session: Session, body: object) =>
 		body,
 	});
 
-/** Sends a magic link to a new user and returns them with its email. */
 const userWithLink = async (lucid: Lucid) => {
 	const user = await lucid.user();
 	expect((await send(lucid.session(), user.credentials.email)).status).toBe(
@@ -45,7 +44,6 @@ describe("magic links", () => {
 		const { credentials, email } = await userWithLink(lucid);
 		const token = linkToken(email, "loginLink");
 
-		//* the emailed link opens a page that checks it, so email scanners can't spend it
 		for (let check = 0; check < 2; check++) {
 			const checked = await lucid
 				.session()

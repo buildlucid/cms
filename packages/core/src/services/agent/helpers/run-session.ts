@@ -86,7 +86,6 @@ const openRunSession = async (
 	const token = randomUUID();
 	const executionVersion = run.execution_version + 1;
 	let replyRevision = 0;
-	//* tool outputs are the only assistant URL source, so keys only change when a call settles
 	const registeredCalls = new Set<string>();
 
 	const claim = await runs.claimExecution({
@@ -97,7 +96,6 @@ const openRunSession = async (
 		leaseExpiresAt: leaseExpiry(),
 	});
 	if (claim.error) return claim;
-	//* another worker, or a cancellation, took the run
 	if (!claim.data) {
 		return {
 			data: undefined,
@@ -111,7 +109,6 @@ const openRunSession = async (
 	}
 
 	const lease = new AbortController();
-	//* the slice's hard limit, kept apart from the lease so a step that stops at it can still hand the run back
 	const overrun = new AbortController();
 	const overrunTimer = setTimeout(
 		() => overrun.abort(),
@@ -145,8 +142,6 @@ const openRunSession = async (
 		}
 	}, constants.agent.heartbeatMs);
 
-	//* once the session ends its lease lapses, so another worker can recover the run, and a step
-	//* that ignores the signal has until then to finish
 	const abandoned = Promise.withResolvers<void>();
 	let abandonTimer: ReturnType<typeof setTimeout> | undefined;
 	const onSessionEnd = () => {
@@ -254,7 +249,6 @@ const openRunSession = async (
 				});
 				if (references.error) return references;
 
-				//* only the person a run acts for can steer it
 				const sent = await messageContext(tx.context, {
 					userId: run.user_id,
 					timezone: input.timezone,
@@ -353,7 +347,6 @@ const openRunSession = async (
 				status: Exclude<AgentRunStatus, "queued" | "running" | "canceled">,
 				errorMessage?: string,
 			): ServiceResponse<{ status: AgentRunStatus }> => {
-				//* a failed run pauses its queue for the person to decide, but a sub-agent's queue only holds its parent's messages, which carry on
 				if (status === "failed" && checkpoint.mode !== "subagent") {
 					const AgentConversations = new AgentConversationsRepository(
 						context.db,
@@ -378,7 +371,6 @@ const openRunSession = async (
 					}
 				}
 
-				//* Settle unfinished calls with the run error so the UI stops waiting.
 				const abandoned =
 					status === "failed"
 						? checkpoint.calls
@@ -404,9 +396,9 @@ const openRunSession = async (
 							? { status, ...checkpoint.finish }
 							: undefined;
 
-				//* Save the status, release and hooks together before checking the wait.
 				await using tx = await startTransaction(context);
-				//* Save the reply before changing run status, while reply writes are still allowed.
+				// oxlint-disable-next-line lucid/comments -- order matters: reply must save before run status changes
+				// Save the reply before changing run status, while reply writes are still allowed.
 				if (abandoned.length) {
 					const reply = await saveReply(tx.context);
 					if (reply.error) return reply;
@@ -455,7 +447,6 @@ const openRunSession = async (
 				if (isTerminalRunStatus(status)) {
 					await executeRunFinishedHooks(tx.context, { runId: run.id });
 
-					//* a sub-agent tells its parent it's done. Other runs stop their sub-agents, since nothing would hear their results
 					if (checkpoint.mode === "subagent") {
 						await wakeParent(tx.context, {
 							conversationId: run.conversation_id,
@@ -470,7 +461,6 @@ const openRunSession = async (
 
 				await tx.commit();
 
-				//* a sub-agent that finished as this run settled into its wait saw it still working, so the run checks once its wait is saved
 				if (
 					status === "waiting" &&
 					checkpoint.pending?.widget.key ===
@@ -484,7 +474,6 @@ const openRunSession = async (
 						? await enqueueRun(context, { runId: run.id, userId: run.user_id })
 						: undefined;
 					const failed = over.error ?? queued?.error;
-					//* the wait is saved, so the agent tick resumes it if this check can't
 					if (failed) {
 						logger.error({
 							error: failed,

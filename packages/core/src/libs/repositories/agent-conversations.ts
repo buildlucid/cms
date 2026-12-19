@@ -43,7 +43,6 @@ export default class AgentConversationsRepository extends StaticRepository<"luci
 			)
 			.where((eb) =>
 				eb.and([
-					//* sub-agent chats open from their parent chat, so they stay out of chat lists
 					eb("lucid_agent_conversations.parent_conversation_id", "is", null),
 					eb.or([
 						eb("lucid_agent_conversations.user_id", "=", props.userId),

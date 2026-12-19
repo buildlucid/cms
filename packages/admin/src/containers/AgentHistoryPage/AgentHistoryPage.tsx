@@ -27,7 +27,6 @@ const AgentHistoryPage: Component = () => {
 		() => `${T()("routes.agent.history")} · ${T()("routes.agent.title")}`,
 	);
 	const queryClient = useQueryClient();
-	//* the agent home's search link opens this page with the filters showing
 	const location = useLocation<{ filtersOpen?: boolean }>();
 	const [filtersOpen, setFiltersOpen] = createSignal(
 		untrack(() => location.state?.filtersOpen === true),

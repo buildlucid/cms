@@ -42,7 +42,6 @@ const buildDraftTables = (params: {
 	const rows: Record<LucidBrickTableName, Select<LucidBricksTable>[]> = {};
 	for (const schema of params.bricksSchema) rows[schema.name] = [];
 
-	//* relation rows are never parents, so any ID that can't clash with the negative refs will do
 	let relationRowId = 0;
 	for (const table of tables) {
 		const tableRows = rows[table.table];

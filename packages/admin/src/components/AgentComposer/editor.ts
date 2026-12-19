@@ -8,11 +8,6 @@ export type ComposerKeyHandlers = {
 	editLast: () => boolean;
 };
 
-/**
- * Enter sends, except in a code block where it adds a line. Shift + Enter starts
- * a new paragraph or list item, so markdown shortcuts such as `- ` work on the
- * next line. It runs before the list keymap, so lists never swallow Enter.
- */
 const composerKeys = (handlers: ComposerKeyHandlers) =>
 	Extension.create({
 		name: "composerKeys",
@@ -34,7 +29,6 @@ const composerKeys = (handlers: ComposerKeyHandlers) =>
 						() => commands.splitListItem("listItem"),
 						() => commands.splitBlock(),
 					]),
-				//* both, rather than Mod, so ⌘ and Ctrl work on every platform
 				"Meta-Enter": steer,
 				"Ctrl-Enter": steer,
 				ArrowUp: ({ editor }) => isBlank(editor) && handlers.editLast(),

@@ -4,7 +4,6 @@ const tagPattern = /<\s*(\/?)\s*([a-zA-Z][\w:-]*)([^>]*)>/g;
 const attributePattern =
 	/([^\s=/"'>]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+)))?/g;
 
-/** The tags in HTML with their attributes, sorted, so translated HTML can be checked against its source in any order. */
 const listTags = (html: string): string[] =>
 	[...html.matchAll(tagPattern)]
 		.map(([, closing, name, attributes]) => {

@@ -16,7 +16,6 @@ const registerRobots = (
 		label: copy("admin:plugin.seo.access.robots.label"),
 		scopes: {
 			[robots.scope]: {
-				//* robots.txt only says what crawlers may fetch from the site
 				userPermission: null,
 				label: copy("admin:plugin.seo.access.robots.read"),
 			},

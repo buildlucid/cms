@@ -84,12 +84,10 @@ const EmbeddedBrickEditDrawer: Component<{
 
 	// ----------------------------------------
 	// Effects
-	//* Group drawer edits into one undo step unless canceled.
 	createEffect(
 		() => (props.state.open ? brick() : undefined),
 		(openBrick) => {
 			if (!openBrick || capturedBrickRef === openBrick.ref) return;
-			//* Finish the current undo step before switching bricks.
 			if (capturedBrickRef !== undefined) brickStore.edits.endBatch();
 			fieldSnapshot = structuredClone(snapshot(openBrick.fields ?? []));
 			capturedBrickRef = openBrick.ref;

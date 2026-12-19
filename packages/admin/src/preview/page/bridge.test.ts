@@ -180,7 +180,6 @@ describe("preview page bridge announcements", () => {
 		handlers.add(() => undefined);
 		bridge.handlersChanged();
 		bridge.handlersChanged();
-		//* tearing down without leaving the page hands updates back to the builder
 		bridge.cleanup();
 
 		expect(postMessage.mock.calls).toEqual([
@@ -223,7 +222,8 @@ describe("preview page bridge announcements", () => {
 				data: createPreviewMessage({ type: "connect" }),
 			}),
 		);
-		//* happy-dom ignores `persisted` in PageTransitionEvent's options
+		// oxlint-disable-next-line lucid/comments -- happy-dom ignores persisted in PageTransitionEvent
+		// happy-dom ignores `persisted` in PageTransitionEvent's options
 		const transition = (type: string) =>
 			Object.assign(new Event(type), { persisted: true });
 		window.dispatchEvent(transition("pagehide"));

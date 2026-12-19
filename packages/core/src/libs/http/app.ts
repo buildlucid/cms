@@ -61,6 +61,7 @@ const createInvocationBindings = (
 		invocation.env ?? null,
 	) as HttpInvocationBindings;
 	if (requestBindings) {
+		// oxlint-disable-next-line lucid/comments -- Node request state lives in descriptors that spread would lose
 		// Node bindings expose request state such as `socket` through descriptors,
 		// so preserve them rather than flattening values with object spread.
 		Object.defineProperties(
@@ -104,7 +105,6 @@ const createApp = async (props: {
 			}),
 		)
 		.use((c, next) => requestIdStorage.run(c.get("requestId"), next))
-		//* before extensions, so a response one sends early still gets it
 		.use(defaultCacheControl);
 
 	await register("beforeMiddleware");
@@ -176,7 +176,6 @@ const createApp = async (props: {
 				const error = translateErrorData(err.error, translate);
 				const status = error.status ?? 500;
 
-				//* an error with no status was not written as a response, so it is unexpected here
 				if (error.status === undefined) {
 					logger.error({
 						error: err,
@@ -269,7 +268,6 @@ const createApp = async (props: {
 			Scalar({
 				url: `${constants.paths.api}/openapi`,
 				pageTitle: "Lucid CMS API",
-				//* pinned, so a new Scalar release can't change the docs without an update here
 				bundle:
 					"https://cdn.jsdelivr.net/npm/@scalar/api-reference@1.78.0/esm.js",
 				theme: "saturn",

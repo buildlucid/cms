@@ -37,7 +37,6 @@ const video: MediaPropsT = {
 	deleted_by: null,
 };
 
-//* a video platform that gives its own playlist URL and a signed one through Lucid
 const delivery = combineMediaDelivery(passthroughMediaDeliveryAdapter(), [
 	{
 		key: "video",

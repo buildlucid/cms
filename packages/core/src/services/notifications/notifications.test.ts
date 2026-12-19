@@ -105,7 +105,6 @@ const emailsTo = async (userId: number) =>
 			.where("lucid_users.id", "=", userId)
 			.execute()
 	).length;
-/** Runs the scheduled email job as if `minutesLater` minutes had passed. */
 const sweep = async (minutesLater = 0, on = context) => {
 	vi.useFakeTimers({ toFake: ["Date"] });
 	try {
@@ -269,7 +268,6 @@ test("an upsert keeps the audience in step and emails people it adds", async () 
 	assert(first.data?.id, JSON.stringify(first.error));
 	const id = first.data.id;
 
-	//* no fingerprint keeps the stored one, so adding someone stays quiet for everyone else
 	expect((await failed([reviewer, bystander])).error).toBeUndefined();
 	expect((await row(id)).fingerprint).toBe("job-1");
 	const before = [await emailsTo(reviewer), await emailsTo(bystander)];
@@ -288,7 +286,6 @@ test("an upsert keeps the audience in step and emails people it adds", async () 
 		before.map((count) => count + 1),
 	);
 
-	//* people who leave the audience are dropped rather than told again
 	expect((await failed([bystander], "job-2")).error).toBeUndefined();
 	expect((await row(id)).fingerprint).toBe("job-2");
 	expect((await recipients(id)).map((recipient) => recipient.user_id)).toEqual([
@@ -394,7 +391,6 @@ test("email preferences only list the types people could receive", async () => {
 });
 
 test("delayed emails only reach people who haven't read the notification or opted out", async () => {
-	//* sends whatever earlier tests left due, so only this notification's emails are counted
 	await sweep(reviewDelay + 1);
 	const optOut = await updatePreferences(context, {
 		userId: bystander,
@@ -598,7 +594,6 @@ test("a failed recipient batch rolls back the notification so a keyed retry reac
 					service: "notifications",
 					event: "beforeSend",
 					handler: ({ data }) => {
-						//* Only the last batch references a missing user.
 						data.recipients[constants.db.batchSize] = -1;
 					},
 				},

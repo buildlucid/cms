@@ -19,7 +19,6 @@ import {
 const reviewed = (action: string) =>
 	`documents:${REVIEWED_STORY_KEY}:${action}`;
 
-/** The IDs of the requests a session can list. */
 const listedRequests = async (session: Session) => {
 	const listed = await session.request<{ data: Array<{ id: number }> }>({
 		path: "/api/v1/requests",
@@ -29,7 +28,6 @@ const listedRequests = async (session: Session) => {
 	return listed.body.data.map((request) => request.id);
 };
 
-/** Whether a session can list and read a request, which always agree. */
 const sees = async (session: Session, requestId: number) => {
 	const listed = (await listedRequests(session)).includes(requestId);
 	const read = await session.request({ path: `/api/v1/requests/${requestId}` });
@@ -84,7 +82,6 @@ describe("request access without requests:read", () => {
 		expect(await sees(reader.session, created.requestId)).toBe(false);
 		expect(await sees(reader.session, published)).toBe(false);
 
-		//* the requester edits their own proposal, and the reviewer can approve it
 		expect(
 			(await readRequest(requester.session, created.requestId)).permissions,
 		).toMatchObject({ edit: true, approve: false });
@@ -92,7 +89,6 @@ describe("request access without requests:read", () => {
 			204,
 		);
 
-		//* requested documents are listed for the people who can read their requests
 		const pending = { "filter[pending]": 1 };
 		expect(
 			await listDocumentIds(requester.session, REVIEWED_STORY_KEY, pending),
@@ -115,7 +111,6 @@ describe("request access without requests:read", () => {
 			...titled("Assigned"),
 		});
 
-		//* a reviewer always reads it, so take review away to show the assignment alone is enough
 		await setRolePermissions(admin, assignee.roleId ?? 0, [reviewed("read")]);
 		expect(await sees(assignee.session, requestId)).toBe(true);
 	});

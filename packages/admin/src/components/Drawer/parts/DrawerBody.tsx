@@ -22,7 +22,6 @@ export const DrawerBody: Component<DrawerBodyProps> = (props) => {
 		<div
 			data-drawer-body
 			class={classNames(
-				//* isolate keeps content z-indexes, like media previews, beneath the sticky footer
 				"grow isolate",
 				props.stack && "drawer-stack",
 				{

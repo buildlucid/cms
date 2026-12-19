@@ -3,7 +3,6 @@ import { STORY_KEY } from "#shared/config/collections/story";
 import { createDocument } from "#shared/helpers/documents";
 import { mcpRpc } from "#shared/helpers/mcp";
 
-/** Makes a site API key with the scopes, and returns its bearer header value. */
 const createKey = async (lucid: Lucid, scopes: string[]) => {
 	const created = await (
 		await lucid.admin()
@@ -62,7 +61,6 @@ describe("the MCP server", () => {
 			});
 
 		const without = await find(await createKey(lucid, ["mcp:access"]));
-		//* an API key is told the scope it lacks; OAuth clients also get a challenge header
 		expect(without.status).toBe(403);
 		expect(JSON.stringify(without.body)).toContain(
 			`documents:${STORY_KEY}:read`,

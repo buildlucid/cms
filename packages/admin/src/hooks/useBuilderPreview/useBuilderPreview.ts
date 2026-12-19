@@ -46,10 +46,8 @@ export const useBuilderPreview = (props: {
 	// ----------------------------------
 	// State & Hooks
 	const brickStore = useBrickStore();
-	//* the preview's scroll position, kept while another version of the document loads
 	let captureScroll: (() => Promise<PreviewScrollState | null>) | undefined;
 	let pendingScroll: PreviewScrollState | null = null;
-	//* rises when the preview has to start again, eg. once its session was revoked
 	const [restarts, setRestarts] = createSignal(0);
 	const document = {
 		collectionKey: props.collectionKey,
@@ -102,7 +100,6 @@ export const useBuilderPreview = (props: {
 			: "navigable",
 	);
 	const locale = createMemo(() => props.locale() ?? undefined);
-	//* the latest save, so the autosave refetch doesn't refresh the preview twice
 	const saveStamp = createMemo(() => {
 		const saved = props.document();
 		const autoSave = props.autoSaveMetadata();
@@ -131,7 +128,6 @@ export const useBuilderPreview = (props: {
 				locale: locale(),
 			});
 		},
-		//* it reads the bricks, which change with every edit, so only new paths count as a change
 		{ equals: (a, b) => JSON.stringify(a) === JSON.stringify(b) },
 	);
 	const agent = usePreviewAgent({

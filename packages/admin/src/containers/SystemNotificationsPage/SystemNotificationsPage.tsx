@@ -18,7 +18,6 @@ const SystemNotificationsPage: Component = () => {
 	// ----------------------------------------
 	// Queries
 	const types = api.notifications.useGetTypes();
-	//* role recipients only show for people who can read roles
 	const roles = api.roles.useGetMultiple({
 		queryParams: {
 			include: { permissions: false },
@@ -58,7 +57,6 @@ const SystemNotificationsPage: Component = () => {
 					}
 					class="flex-1 h-full p-4 md:p-6"
 				>
-					{/* by position, so rows keep their open role pickers across refetches */}
 					<For keyed={false} each={groups()}>
 						{(group) => (
 							<InfoRow.Root

@@ -22,7 +22,6 @@ const checkPasswordRules: ServiceFn<
 	);
 
 	if (result.issues) {
-		//* Use a fallback message when the schema gives no issues.
 		const issue = result.issues[0];
 		return {
 			error: {

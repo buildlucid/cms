@@ -1,6 +1,5 @@
 import { bindings, defineConfig } from "cf/config";
 
-// Lucid adds its own entry, bindings, triggers and secrets on top of this.
 export default defineConfig({
 	worker: {
 		name: "lucid-harness-cloudflare-postgres",

@@ -74,7 +74,6 @@ const AuthenticatedRoutes: ParentComponent = (props) => {
 		<Show
 			when={authenticatedUser.isSuccess && translationsInitialized()}
 			fallback={
-				//* sketches the navigation shell. Translations may not be ready, so FullPageLoading carries the only label
 				<div class="grid min-h-screen grid-cols-1 md:grid-cols-main-layout">
 					<aside
 						class={classNames(

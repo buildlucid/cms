@@ -8,10 +8,9 @@ import { JobsRepository } from "../repositories/index.js";
 import { consumeJob } from "./consume/index.js";
 
 /**
- * Keeps up to `maxConcurrentJobs` jobs running for a transport that polls the database, such as
- * the worker queue. Each `fill` starts ready jobs in the free slots and returns without waiting
- * for them, so a slow job never holds up the jobs behind it. `onSettled` runs as each job ends,
- * which is the transport's cue to fill the slot again.
+ * Keeps up to `maxConcurrentJobs` jobs running for a transport that polls the database. Each `fill`
+ * starts ready jobs in the free slots without waiting for them. `onSettled` runs as each job ends,
+ * which is the cue to fill the slot again.
  *
  * @example
  * const pool = createJobPool({ maxConcurrentJobs: 5, batchSize: 10, onSettled: poll });
@@ -25,7 +24,6 @@ export const createJobPool = (props: {
 }) => {
 	const running = new Set<Promise<void>>();
 
-	/** Consumes one job in its own slot, freeing the slot whatever happens. */
 	const start = (context: ServiceContext, jobId: string) => {
 		const run = consumeJob(context, { jobId })
 			.then(() => undefined)

@@ -14,7 +14,6 @@ vi.mock("@/services/api/media/uploadSessionRequests", () => ({
 
 import { uploadMediaFile } from "./upload-session";
 
-/** Stores a TUS upload the provider already holds in full, so the next upload only completes it. */
 const storeFinishedTusUpload = () => {
 	localStorage.setItem(
 		"lucid-upload-session:media:video.mp4:3:1:location,serialNumbers,people",

@@ -27,16 +27,13 @@ const toForm: ServiceFn<
 		`${routes.contentPrefix}${routes.content}/${form.key}/submit`,
 		context.config.url,
 	);
-	//* sent with the same locale it was read in, so its message, emails and stored labels match what the visitor saw
 	if (data.locale !== undefined) action.searchParams.set("locale", data.locale);
-	//* and from the same environment, which its submission records
 	if (
 		data.version !== undefined &&
 		form.source === "collection" &&
 		builder !== false
 	) {
 		action.searchParams.set("version", data.version);
-		//* a version websites aren't given, such as a site on latest, is only sent with proof server code read it
 		if (!isPublicVersion(builder, data.version)) {
 			action.searchParams.set(
 				"token",
@@ -59,7 +56,6 @@ const toForm: ServiceFn<
 		data: {
 			key: form.key,
 			label: form.label,
-			//* so websites can check files against the limit the server checks them against
 			fields: form.fields.map((formField) =>
 				formField.control === "file"
 					? {

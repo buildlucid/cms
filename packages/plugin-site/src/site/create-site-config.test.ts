@@ -5,7 +5,6 @@ import resolvePathLocale from "./resolve-path-locale.js";
 
 const config = {
 	url: "https://cms.example.com",
-	// The de locale has no URL of its own, so it shares en's domain.
 	siteUrl: { en: "/", fr: "https://example.fr" },
 	localization: {
 		locales: [{ code: "en" }, { code: "fr" }, { code: "de" }],
@@ -14,7 +13,6 @@ const config = {
 	collections: [],
 } as unknown as ResolvedLucidConfig;
 
-/** The locale a request to `href` renders in. */
 const requestLocale = (
 	siteConfig: ReturnType<typeof createSiteConfig>,
 	href: string,
@@ -39,7 +37,6 @@ describe("createSiteConfig", () => {
 			expect(requestLocale(siteConfig, "https://example.fr/a-propos")).toBe(
 				"fr",
 			);
-			// A proxy that ends TLS can pass the request on as http with the https port on the host.
 			expect(requestLocale(siteConfig, "http://example.fr:443/a-propos")).toBe(
 				"fr",
 			);
@@ -66,9 +63,7 @@ describe("createSiteConfig", () => {
 		expect(requestLocale(siteConfig, "https://other.example/de/ueber")).toBe(
 			"de",
 		);
-		// The fr locale has its domain to itself, so the option isn't asked.
 		expect(requestLocale(siteConfig, "https://example.fr/de/ueber")).toBe("fr");
-		// Without the option, a shared domain renders its first locale.
 		expect(
 			requestLocale(
 				createSiteConfig(config, {}, null),
@@ -91,7 +86,6 @@ describe("createSiteConfig", () => {
 			null,
 		);
 
-		// The fr URL answers to port 80 and the de URL to port 443.
 		expect(requestLocale(siteConfig, "http://example.fr:443/de/ueber")).toBe(
 			"de",
 		);

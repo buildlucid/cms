@@ -64,10 +64,8 @@ const submitInput: ServiceFn<
 	const Inputs = new AgentInputsRepository(context.db);
 	const Conversations = new AgentConversationsRepository(context.db);
 
-	//* input IDs become run and message IDs, so reject unrelated collisions
 	const used = await Inputs.selectIdUse(input.inputId);
 	if (used.error) return used;
-	//* the same input sent again, which must match what was stored
 	const resent = formatter.formatBoolean(used.data?.input);
 	if (
 		!resent &&
@@ -84,7 +82,6 @@ const submitInput: ServiceFn<
 		};
 	}
 
-	//* a stale target is queued rather than injected into another run
 	let targetRunId: string | null = null;
 	if (
 		input.delivery.kind === "steer" &&
@@ -97,7 +94,6 @@ const submitInput: ServiceFn<
 		if (actsFor.error) return actsFor;
 		if (actsFor.data) targetRunId = input.delivery.targetRunId;
 	}
-	//* sub-agents work for the chat that started them, so people can only redirect one while it runs
 	if (owned.data.parent_conversation_id && !targetRunId) {
 		return {
 			data: undefined,
@@ -123,7 +119,6 @@ const submitInput: ServiceFn<
 			});
 	if (submitted?.error) return submitted;
 
-	//* a retry, or a copy that saved first, must repeat the original submission
 	if (!submitted?.data) {
 		const receipt = await Inputs.selectSingle({
 			select: ["conversation_id", "user_id", "text", "references", "screen"],

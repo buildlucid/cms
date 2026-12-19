@@ -108,7 +108,6 @@ const updateRoutine: ServiceFn<
 
 	const scheduleChanged =
 		input.schedule !== undefined || input.enabled !== undefined;
-	//* Discard pending changes when disabling the routine or changing its event subscriptions.
 	const clearPending =
 		!enabled ||
 		(input.events !== undefined &&

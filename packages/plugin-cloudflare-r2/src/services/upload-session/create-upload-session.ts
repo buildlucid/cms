@@ -25,7 +25,6 @@ export const createUploadSession = (
 	return async (_context, props) => {
 		try {
 			if (!pluginOptions.http) {
-				//* binding uploads pass through the Worker, which can't take more
 				if (props.size > DEFAULT_MAX_UPLOAD_SIZE) {
 					throw new LucidError({
 						type: "plugin",

@@ -36,7 +36,6 @@ import {
 const createStory = (admin: Session, collectionKey: string, title: string) =>
 	createThroughRequest(admin, collectionKey, titled(title));
 
-/** Saves latest directly, returning the response so a test can check a refusal. */
 const saveLatest = (
 	session: Session,
 	collectionKey: string,
@@ -49,7 +48,6 @@ const saveLatest = (
 		body: titled(title),
 	});
 
-/** The open update requests holding a document. */
 const openUpdateRequests = async (
 	session: Session,
 	collectionKey: string,
@@ -76,7 +74,6 @@ describe("update requests", () => {
 		const admin = await lucid.admin();
 		const id = await createStory(admin, PROPOSED_STORY_KEY, "Install");
 
-		//* the collection reviews updates, so even people who can update latest propose instead
 		expect(
 			(await saveLatest(admin, PROPOSED_STORY_KEY, id, "Saved directly"))
 				.status,
@@ -360,7 +357,6 @@ describe("update requests between people", () => {
 		const otherContributor = await lucid.user({
 			permissions: contributorPermissions(PROPOSED_STORY_KEY),
 		});
-		//* approving needs review alone, while completing an update request needs update
 		const approver = await lucid.user({
 			permissions: [
 				`documents:${PROPOSED_STORY_KEY}:read`,
@@ -372,7 +368,6 @@ describe("update requests between people", () => {
 		});
 		const id = await createStory(admin, PROPOSED_STORY_KEY, "Getting started");
 
-		//* reading isn't enough to propose changes, or to align latest through a request
 		const reader = await lucid.user({
 			permissions: [`documents:${PROPOSED_STORY_KEY}:read`],
 		});
@@ -430,7 +425,6 @@ describe("update requests between people", () => {
 				)
 			).status,
 		).toBe(200);
-		//* other contributors can't see someone else's request, so its proposal isn't found
 		expect(
 			(
 				await editProposal(
@@ -473,7 +467,6 @@ describe("update requests between people", () => {
 		);
 		expect((await readRequest(admin, requestId)).type).toBe("update");
 
-		//* editors still save directly, which the contributor's request then asks to acknowledge
 		await saveDocument(
 			admin,
 			REVIEWED_STORY_KEY,

@@ -8,7 +8,6 @@ import { type Component, omit, Show } from "solid-js";
 import type { ButtonProps } from "@/components/Button/Button";
 import { getButtonClasses } from "@/components/Button/classes";
 
-//* Kobalte's own props win where they're typed narrower than the button's, eg. no attribute-removing `false`
 export type MenuTriggerProps = Omit<
 	JSX.ButtonHTMLAttributes<HTMLButtonElement>,
 	keyof DropdownMenuTriggerProps

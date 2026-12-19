@@ -26,7 +26,6 @@ const getMultiple: ServiceFn<
 		user: data.authUser,
 		requiredPermissions: [Permissions.UsersRead],
 	});
-	//* without users:read people find each other by name, so email filters and sorts can't reveal addresses
 	const { email: _email, ...filter } = data.query.filter ?? {};
 	const query = canReadEmails
 		? data.query

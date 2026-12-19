@@ -61,9 +61,7 @@ export interface ModalConfirmProps {
 export const ModalConfirm: Component<ModalConfirmProps> = (props) => {
 	// ----------------------------------------
 	// State & Hooks
-	//* resolved once, so conditional content only shows a body when it renders something
 	const body = children(() => props.children);
-	//* A caller can clear its target as soon as the dialog starts closing.
 	const content = createMemo<
 		Pick<
 			ModalConfirmProps,

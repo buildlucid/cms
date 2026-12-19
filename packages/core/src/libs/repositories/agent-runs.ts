@@ -319,7 +319,8 @@ export default class AgentRunsRepository extends StaticRepository<"lucid_agent_r
 						eb
 							.selectFrom("lucid_agent_inputs")
 							.select(found)
-							//* literals let SQLite match the partial index, which a bound IN list can't
+							// oxlint-disable-next-line lucid/comments -- SQLite only matches the partial index with literals
+							// literals let SQLite match the partial index, which a bound IN list can't
 							.where(
 								"status",
 								"in",
@@ -369,10 +370,8 @@ export default class AgentRunsRepository extends StaticRepository<"lucid_agent_r
 		};
 	}
 	/**
-	 * Returns the earliest times the agent tick's timed steps count from: running leases, interrupted
-	 * and queued runs, waits not yet notified (screen calls apart), due routines, content changes of
-	 * idle routines and of any routine, and agent usage on the current connection. Also returns when
-	 * the latest sub-agent of a run waiting on its sub-agents finished.
+	 * Returns the earliest times the agent tick's timed steps count from, and when the latest sub-agent
+	 * of a run waiting on its sub-agents finished.
 	 * @remarks The caller adds each step's delay. `connected` tells whether the connection is set up.
 	 */
 	async selectNextTickWork() {
@@ -395,7 +394,6 @@ export default class AgentRunsRepository extends StaticRepository<"lucid_agent_r
 					.selectFrom("lucid_remote_connections")
 					.select("lucid_remote_connections.id")
 					.where("lucid_remote_connections.status", "=", "connected");
-				//* each idle routine's changes settle when its latest arrives, or wait from its first
 				const changes = eb
 					.selectFrom("lucid_agent_routine_pending")
 					.innerJoin(

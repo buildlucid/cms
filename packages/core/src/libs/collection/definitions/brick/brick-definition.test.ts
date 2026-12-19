@@ -38,7 +38,6 @@ test("shared field groups are spread into a brick", async () => {
 	const otherBrick = defineBrick({ key: "other", fields: sharedFields });
 
 	expect(getFieldSetState(baseBrick).fields.size).toBe(2);
-	//* each brick owns its field instances, so one group can go in many places
 	expect(getFieldSetState(baseBrick).fields.get("shared_text")).not.toBe(
 		getFieldSetState(otherBrick).fields.get("shared_text"),
 	);

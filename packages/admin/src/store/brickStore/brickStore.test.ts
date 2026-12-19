@@ -10,7 +10,6 @@ const titleConfig: CollectionLeafFieldConfig = {
 	localized: true,
 };
 
-/** A store holding one builder brick with a localized title and a repeater of links. */
 const createStore = () => {
 	const store = createBrickStore();
 	store.set((state) => {

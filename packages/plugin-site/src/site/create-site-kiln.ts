@@ -36,7 +36,6 @@ import mergeKilnEntries, { type KilnEntryKind } from "./merge-kiln-entries.js";
 type Callables = Record<string, KilnCallable<SiteState>>;
 type SiteEntries = Omit<SiteExtension, "name">;
 
-/** Gives `defineSiteFunction` callables this Kiln's reads; anything else passes through. */
 const bindSiteFunctions = (callables: Callables, reads: SiteReadFunctions) =>
 	Object.fromEntries(
 		Object.entries(callables).map(([name, callable]) => {
@@ -77,7 +76,6 @@ const createSiteKiln = (props: {
 	} satisfies KilnFunctions;
 
 	const kiln = props.options.kiln ?? {};
-	// What extensions may register sets the entry type, and built-ins must fit it.
 	const merge = <Value>(
 		kind: KilnEntryKind,
 		pick: (source: SiteEntries) => Record<string, Value> | undefined,
@@ -98,9 +96,7 @@ const createSiteKiln = (props: {
 		cache: props.cache,
 		cacheNamespace: props.cacheNamespace,
 		timeZone: kiln.timeZone,
-		// Enables dump() while developing.
 		debug: props.data?.kind === "dev",
-		// Each render sets `locale` to its own; the default here lets checks and types know it.
 		globals: merge("global", (source) => source.globals, {
 			locale: props.config.defaultLocale,
 		}),
@@ -116,7 +112,6 @@ const createSiteKiln = (props: {
 			merge("test", (source) => source.tests),
 			reads,
 		),
-		// Spread so the Document and Brick checks Kiln requires stay visible to its types.
 		types: {
 			...propTypes,
 			...merge("type", (source) => source.types, propTypes),

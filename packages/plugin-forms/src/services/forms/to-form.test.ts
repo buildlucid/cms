@@ -48,7 +48,6 @@ test("posts a form back to the version it was read from, with a token when websi
 	expect(published.get("version")).toBe("production");
 	expect(published.has("token")).toBe(false);
 
-	//* a site on latest shows unpublished forms, which only post with proof server code read them
 	const latest = await action("latest");
 	const token = latest.get("token") ?? "";
 	expect(

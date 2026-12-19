@@ -7,7 +7,8 @@ import type {
 	QueryStateStorageAdapter,
 } from "./types";
 
-//* navigates with the full search string, as setSearchParams drops empty params
+// oxlint-disable-next-line lucid/comments -- setSearchParams drops empty params
+// navigates with the full search string, as setSearchParams drops empty params
 const createUrlStorageAdapter = (): QueryStateStorageAdapter => {
 	const location = useLocation();
 	const navigate = useNavigate();

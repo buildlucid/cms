@@ -73,7 +73,8 @@ const readCollectionForm: ServiceFn<
 		(environment) => environment.key,
 	);
 	const version = data.version ?? data.builder.version;
-	//* so a public read can't reach unpublished forms in latest
+	// oxlint-disable-next-line lucid/comments -- public reads must not reach unpublished forms
+	// so a public read can't reach unpublished forms in latest
 	if (data.publicOnly && !isPublicVersion(data.builder, version)) {
 		return {
 			error: {
@@ -91,9 +92,7 @@ const readCollectionForm: ServiceFn<
 	const documentRes = await data.documents.getSingle({
 		collectionKey: FORMS_COLLECTION_KEY,
 		version,
-		//* a locale makes the read return each field's one value, the default locale's when none is asked for
 		locale: data.locale ?? defaultLocale,
-		//* translations left empty read as the default locale's, so a half-translated form keeps its labels
 		fallbackLocale: defaultLocale,
 		filter: { fields: { [formFields.key]: data.key } },
 		include: ["bricks"],
@@ -108,7 +107,6 @@ const readCollectionForm: ServiceFn<
 
 	const formFieldList = document.bricks.flatMap((brick) => {
 		const formField = readBrickField(data.options.fieldTypes, brick);
-		//* saves refuse repeated keys, so this only guards documents written around them
 		if (formField === null || keys.has(formField.key)) return [];
 		keys.add(formField.key);
 		return [formField];
@@ -130,7 +128,6 @@ const readCollectionForm: ServiceFn<
 			confirmation:
 				fields[formFields.confirmationType] === confirmationTypes.redirect &&
 				redirectUrl !== null &&
-				//* saves refuse other addresses, so this only guards documents written around them
 				isSafeRedirect(redirectUrl)
 					? { type: "redirect", url: redirectUrl }
 					: {
@@ -139,7 +136,6 @@ const readCollectionForm: ServiceFn<
 								trimmedText(fields[formFields.confirmationMessage]) ??
 								formDefaults.confirmationMessage,
 						},
-			//* unticked boxes read as false, and forms saved before a setting existed as null
 			environment: environments.includes(version) ? version : null,
 			store: fields[formFields.store] !== false,
 			retentionDays:

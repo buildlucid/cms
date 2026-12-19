@@ -11,16 +11,13 @@ export type Box = {
 	end: number;
 };
 
-/** Maximum boxes to scan at each level. */
 const MAX_FILE_BOXES = 64;
 
-/** Reads a box header within `end`. A zero size extends to `end`. */
 const readBox = (bytes: Uint8Array, offset: number, end: number) => {
 	if (offset + 8 > bytes.length) return null;
 
 	const view = toView(bytes);
 	const compactSize = view.getUint32(offset);
-	//* a size of 1 means a 64-bit size follows the type
 	const headerSize = compactSize === 1 ? 16 : 8;
 	if (offset + headerSize > bytes.length) return null;
 

@@ -1,6 +1,5 @@
 import type { EmailDeliveryStatus } from "./types.js";
 
-/** Status precedence, with delivery problems first. */
 const precedence: EmailDeliveryStatus[] = [
 	"failed",
 	"bounced",

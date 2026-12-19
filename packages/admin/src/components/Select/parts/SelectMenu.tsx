@@ -17,7 +17,6 @@ const SelectMenu: Component<{
 	const setupMenu = (panel: HTMLElement) => {
 		if (!props.search) return;
 		const search = () => panel.querySelector("input");
-		//* Kobalte first focuses the panel or a row. On touch, wait for a tap to open the keyboard.
 		if (window.matchMedia("(pointer: fine)").matches) {
 			panel.addEventListener(
 				"focusin",
@@ -46,8 +45,6 @@ const SelectMenu: Component<{
 				);
 
 				if (event.key === "Tab") {
-					//* Use native tab order inside the search controls, then continue from the
-					//* trigger because the menu is portaled to the end of the document.
 					if (!inOptions) {
 						const canGoBack = event.target !== input;
 						const canGoForward =

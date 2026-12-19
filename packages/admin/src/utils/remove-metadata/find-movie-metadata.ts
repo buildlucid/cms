@@ -3,27 +3,17 @@ import { type Box, readBoxes, readFileBoxes } from "./boxes";
 import { blankRange, latin1, toView } from "./bytes";
 import type { MetadataSettings, Patch, ReadBytes } from "./types";
 
-/** Read limit for user data, metadata and header boxes. */
 const MAX_BOX_BYTES = 4 * 1024 * 1024;
-/** The start of Apple's metadata keys for where a video was recorded. */
 const APPLE_LOCATION_KEY = "com.apple.quicktime.location.";
-/** Apple's metadata key for when a video was recorded. */
 const APPLE_DATE_KEY = "com.apple.quicktime.creationdate";
-/** The QuickTime user data box holding a location as ISO 6709 text. */
 const LOCATION_BOX = "©xyz";
-/** The QuickTime user data box holding a recording date. */
 const DATE_BOX = "©day";
-/** The 3GPP user data box holding a location's name and coordinates. */
 const LOCI_BOX = "loci";
-/** The `data` box type for UTF-8 text. */
 const TEXT_TYPE = 1;
-/** Adobe's top-level XMP box UUID. */
 const XMP_UUID = "be7acfcb97a942e89c71999491e3afac";
 
-/** The names in a `keys` box, which `ilst` items refer to by their 1-based position. */
 const readKeys = (bytes: Uint8Array, keys: Box): string[] => {
 	const view = toView(bytes);
-	//* version and flags, then the entry count
 	let position = keys.start + 4;
 	if (position + 4 > keys.end) return [];
 
@@ -32,7 +22,6 @@ const readKeys = (bytes: Uint8Array, keys: Box): string[] => {
 	const names: string[] = [];
 	for (let index = 0; index < count; index++) {
 		if (position + 8 > keys.end) break;
-		//* each entry is its size, a namespace, then the name
 		const size = view.getUint32(position);
 		if (size < 8 || position + size > keys.end) break;
 
@@ -43,19 +32,16 @@ const readKeys = (bytes: Uint8Array, keys: Box): string[] => {
 	return names;
 };
 
-/** Checks whether an item matches the removal settings by box type or Apple key. */
 const isRemoved = (settings: MetadataSettings, type: string, key?: string) =>
 	(settings.location === "remove" &&
 		(type === LOCATION_BOX || key?.startsWith(APPLE_LOCATION_KEY) === true)) ||
 	(settings.dateTaken === "remove" &&
 		(type === DATE_BOX || key === APPLE_DATE_KEY));
 
-/** Blanks `data` values with spaces for text and zeros for other types. */
 const blankItemValues = (bytes: Uint8Array, item: Box): boolean => {
 	const view = toView(bytes);
 	let changed = false;
 	for (const data of readBoxes(bytes, item.start, item.end)) {
-		//* a type, then a locale, then the value
 		const value = data.start + 8;
 		if (data.type !== "data" || value >= data.end) continue;
 
@@ -68,7 +54,6 @@ const blankItemValues = (bytes: Uint8Array, item: Box): boolean => {
 	return changed;
 };
 
-/** Blanks selected `ilst` items by Apple key or box type. */
 const blankMetadata = (
 	bytes: Uint8Array,
 	meta: Box,
@@ -76,7 +61,8 @@ const blankMetadata = (
 ): boolean => {
 	const view = toView(bytes);
 	let start = meta.start;
-	//* MP4's meta has a version and flags where QuickTime's doesn't, and no child box has a size of 0
+	// oxlint-disable-next-line lucid/comments -- MP4 meta box has version and flags, QuickTime's doesn't
+	// MP4's meta has a version and flags where QuickTime's doesn't, and no child box has a size of 0
 	if (start + 4 <= meta.end && view.getUint32(start) === 0) start += 4;
 
 	const children = readBoxes(bytes, start, meta.end);
@@ -87,7 +73,6 @@ const blankMetadata = (
 
 	let changed = false;
 	for (const item of readBoxes(bytes, ilst.start, ilst.end)) {
-		//* items keyed through a `keys` box use its position as their type
 		const key = keys[view.getUint32(item.offset + 4) - 1];
 		if (isRemoved(settings, item.type, key) && blankItemValues(bytes, item)) {
 			changed = true;
@@ -97,12 +82,10 @@ const blankMetadata = (
 	return changed;
 };
 
-/** Blanks QuickTime text entries, one per language. */
 const blankUserDataText = (bytes: Uint8Array, box: Box): boolean => {
 	const view = toView(bytes);
 	let changed = false;
 	let position = box.start;
-	//* each entry is a 2-byte length and a language, then the text, which is cut at the box's end
 	while (position + 4 < box.end) {
 		const text = position + 4;
 		const end = Math.min(text + view.getUint16(position), box.end);
@@ -113,7 +96,6 @@ const blankUserDataText = (bytes: Uint8Array, box: Box): boolean => {
 	return changed;
 };
 
-/** Blanks selected text, location and XMP metadata inside `udta`. */
 const blankUserData = (
 	bytes: Uint8Array,
 	udta: Box,
@@ -128,7 +110,8 @@ const blankUserData = (
 					changed = true;
 				}
 				break;
-			//* Replace `loci` with a `free` box so zeroed coordinates don't read as 0,0.
+			// oxlint-disable-next-line lucid/comments -- zeroed coordinates would read as 0,0
+			// Replace `loci` with a `free` box so zeroed coordinates don't read as 0,0.
 			case LOCI_BOX:
 				if (settings.location === "remove") {
 					bytes.set(new TextEncoder().encode("free"), box.offset + 4);
@@ -150,7 +133,6 @@ const blankUserData = (
 	return changed;
 };
 
-/** Blanks XMP after the Adobe box's UUID. */
 const blankXmpBox = (
 	bytes: Uint8Array,
 	box: Box,
@@ -166,15 +148,12 @@ const blankXmpBox = (
 	);
 };
 
-/** Zeroes the creation and modification times in an mvhd, tkhd or mdhd box. */
 const blankTimes = (bytes: Uint8Array, box: Box): boolean => {
-	//* version and flags, then two times of 4 bytes, or 8 from version 1
 	const start = box.start + 4;
 	const end = start + (bytes[start - 4] === 1 ? 16 : 8);
 	return end <= box.end && blankRange(bytes, 0, start, end);
 };
 
-/** Finds the movie, track and media headers without reading their payloads. */
 const findTimedBoxes = async (
 	read: ReadBytes,
 	moovChildren: Box[],
@@ -197,7 +176,6 @@ const findTimedBoxes = async (
 	);
 };
 
-/** Reads a small box and returns a patch if blanking changed it. */
 const patchBox = async (
 	read: ReadBytes,
 	box: Box,

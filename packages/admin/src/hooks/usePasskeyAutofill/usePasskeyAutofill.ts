@@ -13,7 +13,6 @@ import {
 import usePasskeyLogin from "@/services/api/auth/usePasskeyLogin";
 import { LucidError } from "@/utils/error-handling";
 
-/** Retries only cancellations and expired or unknown credentials, avoiding persistent error loops. */
 const canRestart = (error: unknown, signal: AbortSignal) => {
 	if (signal.aborted) return true;
 	if (error instanceof WebAuthnError) {
@@ -55,7 +54,8 @@ export const usePasskeyAutofill = (props: {
 			.mutate({ autofill: true, signal: controller.signal })
 			.catch((error: unknown) => {
 				if (disposed || attempt !== controller) return;
-				//* Both writes land in one flush, so the effect doesn't restart before stopped is set.
+				// oxlint-disable-next-line lucid/comments -- effect would restart before stopped is set
+				// Both writes land in one flush, so the effect doesn't restart before stopped is set.
 				setRunning(false);
 				if (!canRestart(error, controller.signal)) setStopped(true);
 			});
@@ -69,7 +69,6 @@ export const usePasskeyAutofill = (props: {
 		});
 	});
 
-	//* Abort pending autofill before another prompt opens.
 	createEffect(
 		() => props.paused(),
 		(paused) => {

@@ -33,7 +33,6 @@ const warnUnbuiltPages = async (props: {
 		const version = props.site.config.siteVersion(collectionKey);
 		if (version === null) continue;
 
-		// A check must never fail a build whose pages are already written, such as when a collection the site never reads errors.
 		let paths: string[];
 		try {
 			paths = await listDocumentPaths(

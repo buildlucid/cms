@@ -34,9 +34,9 @@ export const observeQuery = <
 ) => {
 	// ----------------------------------------
 	// State & Hooks
-	//* Observer notifications can arrive during Solid computation.
+	// oxlint-disable-next-line lucid/comments -- Query notifications can arrive during Solid computation
+	// Observer notifications can arrive during Solid computation.
 	const [version, setVersion] = createSignal(0, { ownedWrite: true });
-	//* Track the last real result key for placeholder data, including updates Solid batches.
 	let lastResultHash: string | undefined;
 
 	// ----------------------------------------
@@ -44,7 +44,8 @@ export const observeQuery = <
 	const view = createMemo((): ObservedResult<TResult> => {
 		version();
 		const current = options();
-		//* Read the result for the new options before the observer switches.
+		// oxlint-disable-next-line lucid/comments -- options must be read before the observer switches
+		// Read the result for the new options before the observer switches.
 		const result = observer.getOptimisticResult(current);
 		if (result.data !== undefined && !result.isPlaceholderData) {
 			lastResultHash = current.queryHash;

@@ -92,7 +92,6 @@ const recordFailure: ServiceFn<
 	});
 	if (eventsRes.error) return eventsRes;
 
-	//* each attempt has its own job, so a later failure refreshes the message and tells people again
 	const notifyRes = await upsertNotification(context, {
 		definition: failedNotification,
 		key: requestNotificationKeys.failed(data.id),

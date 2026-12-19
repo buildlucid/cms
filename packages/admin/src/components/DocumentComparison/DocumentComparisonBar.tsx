@@ -25,7 +25,6 @@ const DocumentComparisonBar: Component<{
 	const leftOptions = createMemo(() =>
 		props.comparison.options().filter((option) => option.editable),
 	);
-	//* columns swap when each one's version can also open in the other
 	const swappable = createMemo(
 		() =>
 			leftOptions().some(
@@ -59,7 +58,6 @@ const DocumentComparisonBar: Component<{
 					otherValue={props.leftKey}
 					swappable={swappable()}
 					onSelect={(option) => {
-						//* swapping from the right opens its version on the left
 						const current = props.comparison.selected();
 						if (option.key === props.leftKey && current) {
 							props.onSelectLeft(current);

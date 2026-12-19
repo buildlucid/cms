@@ -110,7 +110,6 @@ export const fieldTypes = [
 export type FieldTypes = (typeof fieldTypes)[number];
 
 // -----------------------------------------------
-// Shared field configuration and registry metadata
 export type SharedFieldConfig = {
 	key: string;
 	type: FieldTypes;

@@ -129,7 +129,6 @@ const getAccessToken: ServiceFn<
 		};
 	}
 
-	//* each write applies only while the grant this refresh started from is stored
 	const attempt = await persistLucidRemoteConnectionState(
 		context,
 		row.id,
@@ -188,7 +187,6 @@ const getAccessToken: ServiceFn<
 			accessToken: refresh.data.accessToken,
 			lucidRemoteConnectionId: row.id,
 			refreshed: true,
-			//* Keep the original grant as a write guard if this refresh lost the race.
 			grantEncrypted: stored.data?.grant_encrypted ?? row.grant_encrypted,
 		},
 	};

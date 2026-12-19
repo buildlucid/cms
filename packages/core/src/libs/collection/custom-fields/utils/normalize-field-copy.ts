@@ -2,7 +2,6 @@ import { normalizeCopy } from "../../../i18n/index.js";
 import type { AdminCopyInput } from "../../../i18n/types.js";
 import type { FieldConfig, FieldTypes } from "../types.js";
 
-/** Copy-bearing keys that may appear on a field config's `details` object. */
 const detailCopyKeys = ["label", "description", "placeholder", "true", "false"];
 
 /** Normalizes existing field and option copy to literals in place. */

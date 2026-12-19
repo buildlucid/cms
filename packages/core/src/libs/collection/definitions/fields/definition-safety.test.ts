@@ -248,7 +248,6 @@ describe("field placement", () => {
 		const before = builder.fieldTree;
 		builder.insertFields([field.text("lead")], { at: "start" });
 		builder.insertFields([field.text("summary")], { before: "rows" });
-		//* after a container means after the fields inside it
 		builder.insertFields([field.text("footer")], { after: "rows" });
 		builder.insertFields([field.text("path")], { after: "section" });
 		builder.insertFields([field.text("last")]);

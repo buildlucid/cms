@@ -11,7 +11,8 @@ const wordError = (
 	messages: Readonly<Record<string, LocalizedText>>,
 	locale: FormLocale,
 ): string => {
-	//* own keys only, as a code like `constructor` would otherwise read the prototype
+	// oxlint-disable-next-line lucid/comments -- inherited names like constructor must not read as messages
+	// own keys only, as a code like `constructor` would otherwise read the prototype
 	const own = Object.hasOwn(messages, error.code)
 		? messages[error.code]
 		: undefined;

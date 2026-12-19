@@ -13,11 +13,6 @@ import readPreviewForm from "../services/forms/read-preview-form.js";
 import renderPreviewPage from "../services/forms/render-preview-page.js";
 import type { FormsPluginOptionsInternal } from "../services/parse-plugin-options.js";
 
-/**
- * Starts Lucid's preview script on the preview page, updating the form in place as it changes,
- * and keeps the form from being sent. A file of its own, so the page works under a Content
- * Security Policy that refuses inline scripts.
- */
 const previewScript = `
 window[Symbol.for(${JSON.stringify(Symbol.keyFor(previewScripts.page.key))})]?.setup({handlers:new Set(),morph:true,serverMarkup:new WeakMap()});
 addEventListener("submit",function(event){event.preventDefault()});
@@ -105,7 +100,8 @@ const builderRoutes = (options: FormsPluginOptionsInternal) => [
 				dataSchema: controllerSchemas.pluginEmails.response,
 			}),
 		},
-		//* read here rather than sent with the admin's scripts, which are served before anyone signs in
+		// oxlint-disable-next-line lucid/comments -- admin scripts are served before sign in
+		// read here rather than sent with the admin's scripts, which are served before anyone signs in
 		handler: async ({ hono }) =>
 			hono.json(
 				formatApiResponse(hono, {

@@ -4,7 +4,6 @@ import describeRun from "./describe-run.ts";
 import formatNote from "./format-note.ts";
 import type { RunState, RunView } from "./types.ts";
 
-/** How often a line says the run is still going, when nothing else has been printed. */
 const HEARTBEAT_MS = 30_000;
 
 /**

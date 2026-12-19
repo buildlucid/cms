@@ -17,9 +17,10 @@ const startSavepoint = async (context: ServiceContext) => {
 				try {
 					await savepoint.rollback();
 				} catch (error) {
-					//* The failure that led here stays the one reported. SQLite can end the whole transaction
-					//* after errors such as a full database, so the transaction around the savepoint is in an
-					//* unknown state, and later queries could run outside it: nothing may use or commit it again
+					// oxlint-disable-next-line lucid/comments -- SQLite may end the transaction, so it must never be reused
+					// The failure that led here stays the one reported. SQLite can end the whole transaction
+					// after errors such as a full database, so the transaction around the savepoint is in an
+					// unknown state, and later queries could run outside it: nothing may use or commit it again
 					scope.fail();
 					logger.error({
 						error,
@@ -45,9 +46,10 @@ const startRoot = async (context: ServiceContext) => {
 				try {
 					await transaction.rollback().execute();
 				} catch (error) {
-					//* Kysely releases the connection either way and nothing was committed, so the failure that
-					//* led here stays the one reported. SQLite ends a transaction itself after errors such as a
-					//* full database, which fails the rollback.
+					// oxlint-disable-next-line lucid/comments -- SQLite ends the transaction itself, which fails the rollback
+					// Kysely releases the connection either way and nothing was committed, so the failure that
+					// led here stays the one reported. SQLite ends a transaction itself after errors such as a
+					// full database, which fails the rollback.
 					logger.error({
 						error,
 						event: "db.transaction.rollback.failed",
@@ -93,7 +95,6 @@ const openTransaction = async (
 		await scope.settle("committed");
 	};
 
-	//* Cleanup waits for a commit or rollback that has already started.
 	let closing: Promise<void> | undefined;
 	const finish = async (operation: () => Promise<void>) => {
 		closing = operation();

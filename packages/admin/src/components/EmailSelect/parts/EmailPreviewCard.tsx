@@ -22,7 +22,6 @@ import T from "@/translations";
 import dateHelpers from "@/utils/date-helpers";
 import { buildSafeEmailHtml } from "@/utils/emails";
 
-/** Emails are designed around this width, so narrower cards scale the render down rather than reflowing it. */
 const EMAIL_LAYOUT_WIDTH = 600;
 const PREVIEW_HEIGHT = 224;
 

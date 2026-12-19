@@ -21,7 +21,6 @@ export type MediaDimensionValidation = NonNullable<
 
 // ------------------------------------
 // Modal Configuration Registry
-// Define new modal types here - the rest is inferred automatically
 // ------------------------------------
 
 export type ModalRegistry = {
@@ -121,7 +120,6 @@ export type ModalRegistry = {
 };
 
 // ------------------------------------
-// Derived Types (automatically inferred from registry)
 // ------------------------------------
 
 export type ModalType = keyof ModalRegistry;
@@ -132,7 +130,6 @@ export type ModalState<K extends ModalType> = {
 	onCallback: (result: ModalRegistry[K]["result"]) => void;
 };
 
-// Discriminated union of all possible modal states
 export type AnyModalState = {
 	[K in ModalType]: ModalState<K>;
 }[ModalType];

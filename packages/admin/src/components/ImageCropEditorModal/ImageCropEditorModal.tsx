@@ -164,6 +164,7 @@ const ImageCropEditorModal: Component<{
 		}
 
 		const canvasRect = canvas.getBoundingClientRect();
+		// oxlint-disable-next-line lucid/comments -- DOM rects include the modal's opening scale animation
 		// DOM rectangles include the modal's opening scale animation, while
 		// Cropper.js selection coordinates use the canvas's local layout space.
 		const scaleX = canvasRect.width / canvas.offsetWidth;
@@ -452,7 +453,8 @@ const ImageCropEditorModal: Component<{
 				if (existingCrop) {
 					setRotation(existingCrop.rotation);
 					setSkew("x", existingCrop.skewX);
-					//* setSkew reads both axes, so the x write has to land first
+					// oxlint-disable-next-line lucid/comments -- setSkew reads both axes, so the x write must land first
+					// setSkew reads both axes, so the x write has to land first
 					flush();
 					setSkew("y", existingCrop.skewY);
 					await waitForAnimationFrame();

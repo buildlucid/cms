@@ -111,7 +111,6 @@ const insertEmail = async ({
 	const email = await context.db.kysely
 		.insertInto("lucid_emails")
 		.values({
-			//* the default local sender, which isn't a public email address
 			from_address: "noreply@localhost",
 			from_name: "Lucid",
 			subject: "Welcome",
@@ -124,7 +123,6 @@ const insertEmail = async ({
 			is_system: 0,
 			current_status: "sent",
 			attempt_count: 1,
-			//* inside the resend window, so lucid_emails_resend can send it again
 			created_at: new Date().toISOString(),
 			...values,
 		})
@@ -148,7 +146,6 @@ const insertEmail = async ({
 	return email.id;
 };
 
-/** Calls an agent tool for a person, with the run's permissions limited to the given ones. */
 const callAgent = (
 	userId: number,
 	tool: AgentToolDefinition,
@@ -264,7 +261,6 @@ test("reads one email with redacted data and its latest delivery attempts, rende
 	expect(
 		await callAgent(support, agentTools.emails.get(), { emailId: 999_999 }),
 	).toMatchObject({ type: "failed" });
-	//* system emails stay hidden from single reads too, so listings and reads agree
 	expect(
 		await callAgent(support, agentTools.emails.get(), { emailId: system }),
 	).toMatchObject({ type: "failed" });

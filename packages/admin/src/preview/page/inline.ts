@@ -1,7 +1,6 @@
 import { keepAttribute } from "@lucidcms/client/contract";
 import { previewProtocolLimits, toShownText } from "../protocol/index.js";
 
-//* attributes typing changes on the element, put back as they were once it ends
 const borrowedAttributes = [
 	"contenteditable",
 	"spellcheck",
@@ -12,12 +11,9 @@ const borrowedAttributes = [
 type InlineSession = {
 	element: HTMLElement;
 	multiline: boolean;
-	/** The element's children before typing, which the page's framework still holds. */
 	nodes: ChildNode[];
-	/** Its text nodes with their text before typing. */
 	texts: Array<{ node: Text; data: string }>;
 	attributes: Array<{ name: string; value: string | null }>;
-	/** The text last sent, so edits that change nothing aren't. */
 	sent: string;
 	cleanup: () => void;
 };
@@ -44,7 +40,6 @@ export const readPlainText = (element: Element): string | null => {
 	return text;
 };
 
-/** Text typed into an element, with line breaks for `<br>`s and the blocks browsers add on Enter. */
 const readTypedText = (parent: Node): string => {
 	let text = "";
 	for (const node of parent.childNodes) {
@@ -60,7 +55,6 @@ const readTypedText = (parent: Node): string => {
 	return text;
 };
 
-/** A field's value from what was typed: one line with spaces collapsed, or lines with their breaks kept. */
 const toValue = (text: string, multiline: boolean) => {
 	const value = multiline
 		? text.replace(/ /g, " ").replace(/\r\n?/g, "\n").trim()
@@ -68,7 +62,6 @@ const toValue = (text: string, multiline: boolean) => {
 	return value.slice(0, previewProtocolLimits.text);
 };
 
-/** Turns on typing, plain text only where the browser supports it. */
 const makeEditable = (element: HTMLElement) => {
 	try {
 		element.contentEditable = "plaintext-only";
@@ -80,7 +73,6 @@ const makeEditable = (element: HTMLElement) => {
 	}
 };
 
-/** Puts the caret at a point in the element, or at its end. */
 const placeCaret = (
 	targetWindow: Window,
 	element: HTMLElement,
@@ -130,7 +122,6 @@ export const createInlineEditing = (options: InlineEditingOptions) => {
 		if (!canceled && value !== current.sent) options.onInput(value);
 		element.replaceChildren(...current.nodes);
 		for (const { node, data } of current.texts) node.data = data;
-		//* one text node shows the new text until the page re-renders, which writes the same
 		const [only] = current.texts;
 		if (!canceled && only && current.texts.length === 1) only.node.data = value;
 		for (const { name, value: attribute } of current.attributes) {
@@ -176,7 +167,6 @@ export const createInlineEditing = (options: InlineEditingOptions) => {
 
 			makeEditable(element);
 			element.spellcheck = true;
-			//* morphing the page leaves it alone, and the builder's outline stands in for the browser's
 			element.setAttribute(keepAttribute, "");
 			element.style.setProperty("outline", "none", "important");
 			element.style.setProperty("cursor", "text", "important");
@@ -208,7 +198,6 @@ export const createInlineEditing = (options: InlineEditingOptions) => {
 				current.sent = value;
 				options.onInput(value);
 			};
-			//* pasted text arrives as plain text, on one line unless the field has several
 			const onPaste = (event: ClipboardEvent) => {
 				event.preventDefault();
 				const text = event.clipboardData?.getData("text/plain") ?? "";
@@ -218,7 +207,8 @@ export const createInlineEditing = (options: InlineEditingOptions) => {
 					props.multiline ? text : text.replace(/\s+/g, " "),
 				);
 			};
-			//* drops are blocked, as they could bring in markup
+			// oxlint-disable-next-line lucid/comments -- dropped content could bring in markup
+			// drops are blocked, as they could bring in markup
 			const onDrop = (event: DragEvent) => {
 				event.preventDefault();
 			};

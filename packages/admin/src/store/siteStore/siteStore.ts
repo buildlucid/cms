@@ -52,7 +52,6 @@ const [get, set] = createStore<SiteStoreT>({
 	getSiteUrl(locale) {
 		return (locale ? this.siteUrls[locale] : undefined) ?? this.siteUrl;
 	},
-	//* Use config when organization access is unknown. Lucid still checks remote requests.
 	isAiFeatureEnabled(feature) {
 		const accessFeature = aiFeatureAccess[feature];
 		const access = this.connection?.ai?.features;
@@ -63,7 +62,6 @@ const [get, set] = createStore<SiteStoreT>({
 			(!access || access.includes(accessFeature))
 		);
 	},
-	//* site-wide AI usage remains visible when features are hidden
 	hasAnyAiFeatureEnabled() {
 		const { features } = this.ai;
 		return (

@@ -12,15 +12,12 @@ import { HARNESS_JOB_ROUTES } from "#shared/config/fragments/jobs";
 
 const REQUESTS = 20;
 const MINUTE_MS = 60_000;
-/** A minute far enough ahead that the server's own timer never reaches it while this runs. */
 const FIRST_MINUTE = Date.UTC(2031, 0, 1);
 
 type Prepared = ServedCms & {
-	/** The next minute to tick at, so each tick of `tick.minute` finds the every-minute schedules due. */
 	minute: number;
 };
 
-/** The value at the middle of the sorted values. */
 const median = (values: number[]) =>
 	values.toSorted((x, y) => x - y)[Math.floor((values.length - 1) / 2)] ?? 0;
 
@@ -31,7 +28,6 @@ const tick = (server: ServedCms, at: number) =>
 		body: { scheduledAt: new Date(at).toISOString() },
 	});
 
-/** Waits until no job is queued or running, so the next tick's schedules don't skip an active run. */
 const waitForIdle = async (server: ServedCms) => {
 	for (let attempt = 0; attempt < 200; attempt++) {
 		const active = await server.admin.request<{ data: Job[] }>({
@@ -46,10 +42,6 @@ const waitForIdle = async (server: ServedCms) => {
 	throw new Error("Jobs were still running after 10 seconds.");
 };
 
-/**
- * Benchmarks due and idle scheduler ticks and job enqueueing on the built server. Inline queues
- * include execution queries in request counts.
- */
 benchmark<Prepared>({
 	id: "jobs",
 	warmups: 0,
@@ -71,7 +63,6 @@ benchmark<Prepared>({
 				await database.destroy();
 			},
 		};
-		//* the first ticks load code the timed ones would otherwise wait for
 		for (let warmup = 0; warmup < 3; warmup++) {
 			await tick(server, prepared.minute);
 			prepared.minute += MINUTE_MS;

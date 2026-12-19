@@ -19,7 +19,6 @@ const RequestTableRow: Component<{
 }> = (props) => {
 	// ----------------------------------------
 	// Memos
-	//* language-only requests, eg. translations, say which languages they change
 	const localeNames = createMemo(() =>
 		props.request.locales?.map((code) => getLocaleLabel(code)),
 	);

@@ -29,7 +29,6 @@ const AgentPanelActions: Component<{
 }> = (props) => {
 	// ----------------------------------------
 	// Queries
-	//* only chats with agents offered in the sidebar open here
 	const recent = api.agent.useGetConversations({
 		queryParams: {
 			filters: {
@@ -146,7 +145,6 @@ const AgentPanelActions: Component<{
 				shape="square"
 				variant="toolbar"
 				aria-label={T()("agent.panel.close")}
-				//* while peeking, the shortcut keeps it open rather than closing it
 				tooltip={
 					props.onPin
 						? T()("agent.panel.close")

@@ -34,7 +34,6 @@ const mediaStreamController = factory.createHandlers(
 		const mediaRes = await handleServiceResult(
 			aiServices.mediaStream(context, {
 				storageKey: key,
-				//* only simple byte ranges are forwarded, which is what players send to seek
 				range: c.req.header("range")?.match(/^bytes=\d+-\d*$/)?.[0],
 				signal: c.req.raw.signal,
 				user: c.get("auth"),

@@ -27,8 +27,7 @@ export interface InfoRowContentProps {
 
 /**
  * A settings section, with a title and description on the left and content
- * cards on the right. The heading stays in view alongside long sections
- * and stacks above the cards in narrow layouts.
+ * cards on the right.
  *
  * @example
  * ```tsx
@@ -99,7 +98,8 @@ const InfoRowRoot: Component<InfoRowRootProps> = (props) => {
 const InfoRowContent: Component<InfoRowContentProps> = (props) => {
 	// ----------------------------------------
 	// State & Hooks
-	//* resolved once, as reading `props.children` twice would create the content twice
+	// oxlint-disable-next-line lucid/comments -- reading children twice would create the content twice
+	// resolved once, as reading `props.children` twice would create the content twice
 	const content = children(() => props.children);
 	const actions = children(() => props.actions);
 
@@ -167,7 +167,8 @@ export interface InfoRowItemProps {
 const InfoRowItem: Component<InfoRowItemProps> = (props) => {
 	// ----------------------------------------
 	// State & Hooks
-	//* resolved once, as reading `props.children` twice would create the content twice
+	// oxlint-disable-next-line lucid/comments -- reading children twice would create the content twice
+	// resolved once, as reading `props.children` twice would create the content twice
 	const content = children(() => props.children);
 	const actions = children(() => props.actions);
 

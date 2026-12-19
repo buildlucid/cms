@@ -32,7 +32,6 @@ const updateOrder: ServiceFn<
 	// ----------------------------------------------
 	// Checks
 
-	//* check collection
 	const collectionRes = await collections.getSingle(context, {
 		key: data.collectionKey,
 	});
@@ -50,7 +49,6 @@ const updateOrder: ServiceFn<
 		};
 	}
 
-	//* validate neighbor ids
 	if (
 		data.previousDocumentId === data.documentId ||
 		data.nextDocumentId === data.documentId ||
@@ -71,7 +69,6 @@ const updateOrder: ServiceFn<
 	const tableNamesRes = await getTableNames(context, data.collectionKey);
 	if (tableNamesRes.error) return tableNamesRes;
 
-	//* check moved and neighbor documents
 	const documentAccessRes = await checkDocumentAccess(context, {
 		collectionKey: data.collectionKey,
 		ids: [
@@ -109,7 +106,6 @@ const updateOrder: ServiceFn<
 	const previousKey = orderKeyForId(data.previousDocumentId);
 	const nextKey = orderKeyForId(data.nextDocumentId);
 
-	//* append when stored bounds cannot be split
 	const order = generateKeyBetween(
 		previousKey,
 		previousKey !== null && nextKey !== null && previousKey >= nextKey

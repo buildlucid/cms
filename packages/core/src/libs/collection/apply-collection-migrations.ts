@@ -19,7 +19,6 @@ type CollectionMigrationBatch = {
 	};
 };
 
-/** Saves a collection's schema with its table changes. */
 const applyBatch: ServiceFn<[CollectionMigrationBatch], undefined> = async (
 	context,
 	data,

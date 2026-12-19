@@ -115,9 +115,7 @@ export const JsonField: Component<JsonFieldProps> = (props) => {
 						value: parsedValue,
 						contentLocale: fieldRenderState.contentLocale(),
 					});
-				} catch {
-					// store retains last valid JSON
-				}
+				} catch {}
 			}}
 			name={props.state.fieldConfig.key}
 			label={helpers.getLocaleValue({

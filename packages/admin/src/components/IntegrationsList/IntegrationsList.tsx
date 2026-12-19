@@ -110,7 +110,6 @@ export const IntegrationsList: Component<{
 	return (
 		<div class="flex-1 h-full p-4 md:p-6">
 			<Show when={canReadIntegrations()}>
-				{/* API key integrations */}
 				<InfoRow.Root
 					title={T()("integrations.api.keys.title")}
 					description={T()("integrations.api.keys.description")}
@@ -127,9 +126,7 @@ export const IntegrationsList: Component<{
 						) : undefined
 					}
 				>
-					{/* the query toolbar sits above the card, which holds only the table and pagination */}
 					<div class="flex flex-col gap-3">
-						{/* nothing to filter until there are integrations or filters are set */}
 						<Show when={showToolbar()}>
 							<QueryToolbar
 								queryState={props.state.searchParams}
@@ -311,7 +308,6 @@ export const IntegrationsList: Component<{
 					</div>
 				</InfoRow.Root>
 
-				{/* OAuth applications */}
 				<OAuthClientsList
 					createPermission={Permissions.IntegrationsCreate}
 					canUpdate={
@@ -326,7 +322,6 @@ export const IntegrationsList: Component<{
 					}
 				/>
 
-				{/* OAuth connections */}
 				<InfoRow.Root
 					title={T()("oauth.connections.manage.title")}
 					description={T()("oauth.connections.manage.description")}
@@ -348,7 +343,6 @@ export const IntegrationsList: Component<{
 				</InfoRow.Root>
 			</Show>
 
-			{/* Panels & Modals */}
 			<DeleteIntegrationModal
 				id={rowTarget.getTargetId}
 				services={api.integrations}

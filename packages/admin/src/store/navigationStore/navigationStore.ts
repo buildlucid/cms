@@ -1,7 +1,6 @@
 import { createSignal } from "solid-js";
 import userPreferencesStore from "@/store/userPreferencesStore/userPreferencesStore";
 
-//* Preview always uses the rail without overwriting the browser's saved sidebar size.
 const [previewing, setPreviewing] = createSignal(false);
 const collapsed = () =>
 	previewing() ||

@@ -33,7 +33,6 @@ export const RequestHeaderActions: Component<{
 	const approvalCompletes = createMemo(
 		() => getApprovalsAfter(props.request) >= props.request.requiredApprovals,
 	);
-	//* an earlier approval can approve again once the request needs fewer
 	const canApprove = createMemo(
 		() =>
 			!props.request.approved &&

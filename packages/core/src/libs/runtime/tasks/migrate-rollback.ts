@@ -16,14 +16,12 @@ const migrateRollbackTask = defineRuntimeTask({
 		const { config } = context.host;
 		const database = await context.connect();
 
-		//* missing Lucid migrations would fail the rollback midway, so surface them upfront
 		const status = await config.db.getMigrationStatus(database.client);
 		if (status.missing.length > 0) {
 			return { status: "missing", migrations: status.missing } as const;
 		}
 		if (status.executed.length === 0) return { status: "none" } as const;
 
-		//* rollbacks happen in execution order, which can diverge from name order with external migrations
 		const executed = (
 			await (await config.db.createMigrator(database)).getMigrations()
 		)
@@ -41,7 +39,8 @@ const migrateRollbackTask = defineRuntimeTask({
 				return { status: "protected", migration: migration.name } as const;
 			}
 
-			//* retired migrations have nothing to undo, and removing them would rerun them if their plugin comes back
+			// oxlint-disable-next-line lucid/comments -- removing retired migrations would rerun them if the plugin returns
+			// retired migrations have nothing to undo, and removing them would rerun them if their plugin comes back
 			if (status.retired.includes(migration.name)) {
 				return { status: "retired", migration: migration.name } as const;
 			}

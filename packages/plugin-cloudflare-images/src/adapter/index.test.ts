@@ -69,7 +69,6 @@ const processImage = async (props?: {
 	}).processImage;
 
 	if (!processImage) throw new Error("Expected image processing support");
-	//* core turns the adapter's outcome into a service result, so the tests read it the same way
 	try {
 		return {
 			error: undefined,

@@ -109,7 +109,6 @@ export const buildRequestHeaders = async (input: {
 	const baseHeaders = await resolveHeaders(input.baseHeaders);
 	const headers = mergeHeaders(baseHeaders, input.requestHeaders);
 
-	//* text responses can be any format, so they keep an accept header the caller set
 	if (input.responseType !== "text") {
 		headers.set(ACCEPT_HEADER, JSON_CONTENT_TYPE);
 	} else if (!headers.has(ACCEPT_HEADER)) {

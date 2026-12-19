@@ -159,7 +159,6 @@ const acceptInvitation: ServiceFn<
 			invitation_accepted: true,
 			updated_at: now,
 		},
-		//* the user is checked again here, as they may have been locked or deleted since the first look
 		where: [
 			{
 				key: "id",

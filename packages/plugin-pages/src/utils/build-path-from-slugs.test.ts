@@ -72,8 +72,7 @@ test("should prepend topLevelPath to path if it exists", async () => {
 		targetLocale: "en",
 		currentDescendant: descendants[2] as PageVersionFields,
 		descendants: descendants,
-		topLevelPath:
-			"//top-level" /* double slashes to test that they are removed */,
+		topLevelPath: "//top-level",
 	});
 
 	expect(testPath).toBe("/top-level/grandparent/parent/test");

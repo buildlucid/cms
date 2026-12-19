@@ -15,7 +15,6 @@ type SearchHit = {
 	path?: string;
 };
 
-/** Fetches matching published pages. Route errors go to `Errored`. */
 const fetchHits = async (query: string, locale: string) => {
 	const url = new URL("/api/v1/content/e/site-search", location.origin);
 	url.search = new URLSearchParams({ query, locale }).toString();
@@ -39,7 +38,6 @@ export default function Search(props: {
 	};
 }) {
 	const [query, setQuery] = createSignal("");
-	//* Skip empty searches to keep server rendering synchronous.
 	const results = createMemo(() => {
 		const value = query();
 		return value ? fetchHits(value, props.locale) : undefined;

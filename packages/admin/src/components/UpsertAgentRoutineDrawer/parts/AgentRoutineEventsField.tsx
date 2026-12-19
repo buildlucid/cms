@@ -42,7 +42,6 @@ const AgentRoutineEventsField: Component<{
 			label: routineEventLabel(event),
 		})),
 	);
-	//* offer collections the current user can read
 	const collectionOptions = createMemo(() =>
 		(collections.data?.data ?? [])
 			.filter(
@@ -91,7 +90,6 @@ const AgentRoutineEventsField: Component<{
 		values: readonly string[] | undefined,
 	) =>
 		options.filter((option) => values?.some((value) => value === option.value));
-	//* retain unavailable saved collections so editing preserves their filters
 	const collectionOptionsFor = (draft: RoutineEventDraft) => [
 		...collectionOptions(),
 		...(draft.filter.collections ?? [])
@@ -114,7 +112,6 @@ const AgentRoutineEventsField: Component<{
 			/>
 			<Show when={props.value.length > 0}>
 				<ul class="mb-3 flex flex-col gap-2">
-					{/* index by position to preserve inputs, focus and menus while editing */}
 					<For keyed={false} each={props.value}>
 						{(draft, index) => (
 							<li class="group/actions flex items-center gap-3 rounded-md border border-border bg-card p-3">
@@ -230,7 +227,6 @@ const AgentRoutineEventsField: Component<{
 										/>
 									</Show>
 								</div>
-								{/* keep row actions visible for coarse pointers */}
 								<Button
 									type="button"
 									variant="danger-ghost"

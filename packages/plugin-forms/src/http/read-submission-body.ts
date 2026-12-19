@@ -13,7 +13,6 @@ type SubmissionBody = {
 	returnUrl: string | null;
 };
 
-/** Enforces the size limit from Content-Length or bytes read. */
 const limitBody = async (hono: LucidHonoContext, maxSize: number) => {
 	const tooLarge = new LucidError({
 		type: "basic",
@@ -22,8 +21,9 @@ const limitBody = async (hono: LucidHonoContext, maxSize: number) => {
 	});
 	const length = hono.req.header("content-length");
 
-	//* checked before Hono's limit, which opens the body: a Node server then can't skip the unread
-	//* rest, and resets the connection
+	// oxlint-disable-next-line lucid/comments -- Hono's limit opens the body, making Node reset the connection
+	// checked before Hono's limit, which opens the body: a Node server then can't skip the unread
+	// rest, and resets the connection
 	if (
 		length !== undefined &&
 		hono.req.header("transfer-encoding") === undefined &&
@@ -53,7 +53,6 @@ const readSubmissionBody = async (
 ): Promise<SubmissionBody> => {
 	const values: Record<string, unknown> = {};
 	const files: Record<string, File[]> = {};
-	//* the media type alone, as parameters such as a boundary can hold any text
 	const mediaType = (hono.req.header("content-type") ?? "")
 		.split(";", 1)[0]
 		?.trim()
@@ -103,7 +102,6 @@ const readSubmissionBody = async (
 				files[name] = posted;
 				continue;
 			}
-			//* fields posted more than once, such as a group of checkboxes, arrive as a list
 			values[name] = value;
 		}
 	}

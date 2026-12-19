@@ -132,7 +132,8 @@ const createSingle: ServiceFn<
 	});
 	if (syncMediaRes.error) return syncMediaRes;
 
-	//* the transaction rolls back failed database writes, but the stored file has to be deleted
+	// oxlint-disable-next-line lucid/comments -- transaction rollback doesn't delete the already stored file
+	// the transaction rolls back failed database writes, but the stored file has to be deleted
 	let registered = false;
 	try {
 		const owned =

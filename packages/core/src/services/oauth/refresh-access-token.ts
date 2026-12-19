@@ -47,7 +47,6 @@ const refreshAccessToken: ServiceFn<
 	}
 
 	const token = tokenRes.data;
-	//* each connection has one token family, so ending the connection also ends the access tokens it issued
 	const revokeGrant = async (): ServiceResponse<OAuthTokenResponse> => {
 		const revokeRes = await revokeConnection(context, { id: token.grant_id });
 		if (revokeRes.error) return revokeRes;
@@ -90,7 +89,8 @@ const refreshAccessToken: ServiceFn<
 	});
 	if (consumeRes.error) return consumeRes;
 	if (!consumeRes.data) {
-		//* Another request used the token first. Revoke the grant in a separate transaction.
+		// oxlint-disable-next-line lucid/comments -- revocation must commit outside the rolled back transaction
+		// Another request used the token first. Revoke the grant in a separate transaction.
 		await tx.rollback();
 		return revokeGrant();
 	}

@@ -6,7 +6,6 @@ import buildApp from "./build-app.js";
 import listResolvedPaths from "./list-resolved-paths.js";
 import type { LucidPluginProps, LucidViteApi } from "./types.js";
 
-/** Lucid's core package, as Vite's module IDs write it. */
 const coreDirectory = `${normalizePath(getCorePackageRoot())}/`;
 
 /** Lucid's generated files and common database names excluded from watching and serving, alongside adapter files and plugin additions such as uploads. */
@@ -47,8 +46,6 @@ const lucidConfigPlugin = (
 		devLinks: props.devLinks,
 		tunnelUrl: props.tunnelUrl,
 	},
-	// Lucid's toolkit imports its services on demand, so builds that bundle Lucid's core, such as Astro's, would warn that
-	// some of those imports can't split into their own chunks. Projects can't act on that, so it's left out.
 	onLog(_level, log) {
 		if (
 			log.code === "INEFFECTIVE_DYNAMIC_IMPORT" &&
@@ -59,7 +56,6 @@ const lucidConfigPlugin = (
 		}
 	},
 	config: async (userConfig) => {
-		// The database adapter's own files, whatever they're called, and those SQLite names after them, such as `-wal`.
 		const databaseFiles = (
 			await props.project.config.db.localFiles(props.project.env)
 		)
@@ -67,8 +63,10 @@ const lucidConfigPlugin = (
 			.flatMap((file) => [normalizePath(file), `${normalizePath(file)}-*`]);
 		const ignored = [...lucidFiles, ...databaseFiles];
 		const server = {
+			// oxlint-disable-next-line lucid/comments -- Vite's merge replaces a null watch, which disables the watcher
 			// Vite's merge replaces a `null` watch, which task servers set to turn the watcher off, so it's left alone.
 			watch: userConfig.server?.watch === null ? undefined : { ignored },
+			// oxlint-disable-next-line lucid/comments -- setting deny replaces Vite's defaults, a security guard
 			// Vite serves project files before Lucid's routes and permissions, so Lucid's data stays out of reach.
 			// Setting `deny` replaces Vite's defaults, so they're kept.
 			fs: { deny: [...viteDeniedFiles, ...ignored] },
@@ -82,18 +80,15 @@ const lucidConfigPlugin = (
 			appType: "custom",
 			publicDir: false,
 			builder: {
-				// Each environment would otherwise resolve the Vite config again, loading the Lucid project each time.
 				sharedConfigBuild: true,
 				buildApp,
 			},
-			// Suppress build warnings from bundling the admin with each project.
 			build: {
 				chunkSizeWarningLimit: Number.POSITIVE_INFINITY,
 				rolldownOptions: { checks: { bundlerTimings: false } },
 			},
 			server: {
 				...server,
-				// Limit dev file access to imported or explicitly registered modules.
 				fs: { ...server.fs, strict: "extended", allow: [] },
 				port,
 				host,

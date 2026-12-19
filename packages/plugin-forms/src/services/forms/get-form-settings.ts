@@ -68,7 +68,6 @@ const getFormSettings: ServiceFn<
 
 	return {
 		error: undefined,
-		//* in the locale the form itself was read in, which the forms collection decides
 		data: applyOptions(
 			built.data,
 			options,

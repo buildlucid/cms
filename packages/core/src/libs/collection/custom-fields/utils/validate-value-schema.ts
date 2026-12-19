@@ -18,7 +18,6 @@ const validateValueSchema = (
 		};
 	}
 
-	//* Zod's pretty errors span lines, with each path indented under its message
 	const message = tidyZodError(response.error)
 		.replace(/\n/g, " ")
 		.trim()

@@ -121,7 +121,6 @@ describe("the agent tick's next work", () => {
 				.where("id", "=", runId)
 				.execute();
 
-		//* a queued run is recovered once it goes stale
 		expect(await nextTickAt()).toBe(
 			Date.parse(updatedAt) + constants.agent.staleQueuedMs,
 		);
@@ -177,7 +176,6 @@ describe("the agent tick's next work", () => {
 			Date.parse(finishedAt) + constants.agent.subagents.waitRecheckMs;
 		expect(await nextTickAt()).toBe(Math.ceil(recheckAt / 60_000) * 60_000);
 
-		//* once that minute has come, a wait that stays stuck asks for no more ticks
 		await context.db.kysely
 			.updateTable("lucid_agent_runs")
 			.set({ updated_at: new Date(Date.now() - 5 * 60_000).toISOString() })
@@ -220,7 +218,6 @@ describe("the agent tick's next work", () => {
 			})
 			.execute();
 
-		//* without a connection the changes wait, so only their expiry counts
 		expect(await nextTickAt()).toBe(
 			Date.parse(changedAt) + constants.agent.routineEvents.expiryMs,
 		);
@@ -263,7 +260,6 @@ describe("the agent tick's check", () => {
 		});
 		expect(await hasWork()).toBe(true);
 
-		//* starting it moves the routine to its next occurrence and leaves a queued run
 		expect(await dispatchDueRoutines(context)).toMatchObject({ data: 1 });
 		expect(await hasWork()).toBe(true);
 

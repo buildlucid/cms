@@ -23,7 +23,6 @@ const fetchAttachments = async (
 		let responseType: string | null = null;
 		try {
 			const response = await fetch(attachment.url, { signal });
-			//* Reject partial downloads.
 			if (!response.ok || response.status === 206 || !response.body) {
 				await response.body?.cancel().catch(() => undefined);
 				return {
@@ -44,9 +43,7 @@ const fetchAttachments = async (
 				maxBytes: MAX_ATTACHMENT_BYTES - totalBytes,
 				signal,
 			});
-		} catch {
-			//* Report fetch and timeout errors below.
-		}
+		} catch {}
 
 		if (body?.type === "too-large") {
 			return {
@@ -77,7 +74,6 @@ const fetchAttachments = async (
 		}
 		totalBytes += body.bytes.byteLength;
 
-		//* Infer missing or generic MIME types from the filename.
 		const metadataRes = await getFileMetadata({
 			mimeType: responseType,
 			fileName: attachment.filename,

@@ -234,7 +234,6 @@ describe("unassigned content locales", () => {
 			de: "",
 			fr: "Hallo",
 		});
-		// An explicit empty row must override the inherited source, including relations.
 		const latest = versionIds[0];
 		const original = await context.db.kysely
 			.selectFrom(names.data.documentFields)
@@ -394,7 +393,6 @@ describe("unassigned content locales", () => {
 			).data?.title,
 		).toEqual({ de: "Zweite" });
 
-		// A cleared default value must not resurrect the unassigned text.
 		const clearedResults = await Promise.all([
 			translations.upsertSingle({
 				data: {

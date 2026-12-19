@@ -14,7 +14,6 @@ const schedule = (
 	missed,
 });
 
-/** Whether a schedule is due at a minute, as a tick on that minute would find it. */
 const dueAt = (cron: string, minute: string) =>
 	getDueScheduleOccurrence({
 		schedule: schedule("skip", cron),
@@ -61,10 +60,8 @@ describe("getDueScheduleOccurrence", () => {
 	});
 
 	test("runs once on a day the clocks skip or repeat its time", () => {
-		//* 01:30 doesn't exist when London's clocks go forward, so it runs at the first minute after
 		expect(dueAt("30 1 * * *", "2031-03-30T01:00:00Z")).toBeDefined();
 		expect(dueAt("30 1 * * *", "2031-03-30T01:30:00Z")).toBeUndefined();
-		//* 01:30 happens twice when they go back, and only the first counts
 		expect(dueAt("30 1 * * *", "2031-10-26T00:30:00Z")).toBeDefined();
 		expect(dueAt("30 1 * * *", "2031-10-26T01:30:00Z")).toBeUndefined();
 	});

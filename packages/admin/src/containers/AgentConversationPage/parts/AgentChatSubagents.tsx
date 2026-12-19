@@ -19,7 +19,6 @@ const AgentChatSubagents: Component<{
 
 	// ----------------------------------------
 	// Queries & Mutations
-	//* shares the chat's query, which keeps it up to date while sub-agents work
 	const subagents = api.agent.useGetSubagents({
 		id: () => props.conversationId,
 	});
@@ -80,7 +79,6 @@ const AgentChatSubagents: Component<{
 	);
 };
 
-/** A sub-agent's chat, with its agent and how its latest run is going beneath its title. */
 const SubagentRow: Component<{
 	subagent: AgentSubagent;
 }> = (props) => {

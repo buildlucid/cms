@@ -1,4 +1,3 @@
-/** How many lines of an error a terminal shows. */
 const MAX_LINES = 6;
 
 /** Keeps an error's message and causes but drops stack frames, so it stays short in a terminal. */

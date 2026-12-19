@@ -16,20 +16,8 @@ interface ListQuery {
 
 /**
  * How a list that belongs to one record should show its query, such as a
- * drawer of one user's logins or one collection's documents.
- *
- * A list query keeps its previous rows while the next ones load, which suits a
- * page, sort or filter change: the rows stay, dimmed, as `stale`. When the
- * record itself changes, the kept rows belong to another record, so they count
- * as `loading` and are never shown.
- *
- * @example
- * ```tsx
- * const logins = api.userLogins.useGetMultiple({ ... });
- * const list = useScopedListState(logins, () => props.userId);
- *
- * return <Table.Root loading={list.loading()} stale={list.stale()} />;
- * ```
+ * drawer of one user's logins. Rows kept from the previous page, sort or filter
+ * count as `stale`, and rows kept from another record count as `loading`.
  */
 const useScopedListState = (query: ListQuery, scope: Accessor<unknown>) => {
 	// ----------------------------------------
@@ -41,7 +29,6 @@ const useScopedListState = (query: ListQuery, scope: Accessor<unknown>) => {
 
 	// ----------------------------------------
 	// Memos
-	//* kept rows count as this record's only when they're the rows that last settled for it
 	const inScope = createMemo(() => {
 		const current = settled();
 		return (
@@ -64,8 +51,6 @@ const useScopedListState = (query: ListQuery, scope: Accessor<unknown>) => {
 				: undefined,
 		(next) => {
 			if (!next) return;
-			//* the same rows are already settled. That includes the moment a scope
-			//* changes before its query does, when the rows are still the old record's
 			if (untrack(settled)?.hash === next.hash) return;
 
 			setSettled(next);

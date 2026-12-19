@@ -1,4 +1,4 @@
-/** Builds the admin editor path from `packages/admin/src/Router.tsx`, including the version ID for revisions. */
+/** Builds the admin editor path for a document, including the version ID for revisions. */
 const getEditPath = (
 	collectionKey: string,
 	version: string,

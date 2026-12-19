@@ -13,7 +13,6 @@ export type EnvironmentCounts = Pick<
 	"inSync" | "outOfSync" | "unpublished"
 >;
 
-/** Reserve the link arrow's space in totals so counts wrap and align with the rows above. */
 const StatusCount: Component<{ href?: string; label: string }> = (props) => (
 	<Show
 		when={props.href}

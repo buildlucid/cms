@@ -80,7 +80,6 @@ export const createMentionExtension = (
 							},
 							onKeyDown: ({ event, view }) => {
 								if (event.key === "Escape") {
-									//* closes the menu without reaching forms or modals around the editor
 									event.stopPropagation();
 									exitSuggestion(view, mentionPluginKey);
 									return true;

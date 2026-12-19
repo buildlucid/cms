@@ -7,7 +7,6 @@ export const solid = (filter: UiFilter = {}) =>
 		extensions: [".jsx", ".tsx"],
 		...filter,
 		vite: "@lucidcms/site-solid/vite",
-		// Solid components are plain functions, and this reads their props whichever JSX settings check it.
 		props: "Parameters<typeof import($file).default>[0]",
 		server: "@lucidcms/site-solid/server",
 		client: "@lucidcms/site-solid/client",

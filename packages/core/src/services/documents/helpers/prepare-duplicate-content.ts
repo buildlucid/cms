@@ -12,7 +12,6 @@ const prepareFields = (fields: InternalDocumentField[]): FieldInputSchema[] => {
 	const preparedFields: FieldInputSchema[] = [];
 
 	for (const field of fields) {
-		//* response types also include non-persisted layout fields
 		if (isStorageMode(registeredFields[field.type].config.database, "ignore")) {
 			continue;
 		}

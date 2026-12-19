@@ -159,7 +159,6 @@ const allowsNull = (schema: unknown): boolean =>
 		(Array.isArray(schema.type) && schema.type.includes("null")) ||
 		(Array.isArray(schema.anyOf) && schema.anyOf.some(allowsNull)));
 
-/** Paths of optional properties that also take null. */
 const optionalNullable = (schema: unknown, path = ""): string[] => {
 	if (Array.isArray(schema)) {
 		return schema.flatMap((item) => optionalNullable(item, path));
@@ -181,7 +180,6 @@ const optionalNullable = (schema: unknown, path = ""): string[] => {
 	];
 };
 
-//* models fill every optional key that takes null with null, so null can't also mean "clear it"
 test("agent tool inputs never take null in an optional field", () => {
 	const tools = [
 		...defineAgent(options).tools,

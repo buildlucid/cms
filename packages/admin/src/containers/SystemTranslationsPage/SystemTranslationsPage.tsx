@@ -30,7 +30,6 @@ const SystemTranslationsPage: Component = () => {
 	// ----------------------------------------
 	// State & Hooks
 	usePageTitle(() => T()("routes.system.translations.title"));
-	//* what a modal shows is kept while it closes, so its text doesn't empty mid-animation
 	const [termOpen, setTermOpen] = createSignal(false);
 	const [editingTerm, setEditingTerm] = createSignal<TranslationGlossaryTerm>();
 	const [removeOpen, setRemoveOpen] = createSignal(false);

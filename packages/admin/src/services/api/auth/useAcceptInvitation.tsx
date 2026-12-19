@@ -38,7 +38,6 @@ const useAcceptInvitation = (props?: UseAcceptInvitationProps) => {
 	return serviceHelpers.useMutationWrapper<Params, ResponseBody<LoginResult>>({
 		mutationFn: acceptInvitationReq,
 		onSuccess: (res, params) => {
-			//* accepting without a password logs the user in, after any two-factor step
 			if (params.body.password !== undefined) {
 				navigate("/admin/login");
 			} else if (res.data.twoFactor) {

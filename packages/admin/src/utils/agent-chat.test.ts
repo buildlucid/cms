@@ -419,7 +419,6 @@ describe("awaitsDelivery", () => {
 				latestRun: run("completed"),
 			}),
 		).toBe(true);
-		//* a stream follows a working run, and a paused queue waits for the user
 		expect(
 			awaitsDelivery({ inputs, queuePaused: false, latestRun: run("running") }),
 		).toBe(false);
@@ -430,7 +429,6 @@ describe("awaitsDelivery", () => {
 				latestRun: run("completed"),
 			}),
 		).toBe(false);
-		//* a waiting run only continues when it is steered
 		expect(
 			awaitsDelivery({ inputs, queuePaused: false, latestRun: run("waiting") }),
 		).toBe(false);

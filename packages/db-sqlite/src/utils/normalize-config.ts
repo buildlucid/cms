@@ -5,7 +5,6 @@ import cacheStatements from "./cache-statements.js";
 
 export const DEFAULT_SQLITE_DATABASE = "./db.sqlite";
 
-//* Each Kysely client serializes its own queries, so two clients must never use the same handle.
 const activeDatabases = new WeakSet<SqliteDatabase>();
 
 /** Lucid owns the databases it opens by path or factory. Callers own handles they pass directly. */

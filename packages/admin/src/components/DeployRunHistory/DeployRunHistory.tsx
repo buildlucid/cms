@@ -21,7 +21,6 @@ const colors: Record<DeployTone, string> = {
 	muted: "bg-muted/40",
 };
 
-/** A run's color, or a faint slot when there's no run. */
 const barClasses = (run: DeployRun | null) =>
 	classNames(
 		"rounded-full",
@@ -29,7 +28,6 @@ const barClasses = (run: DeployRun | null) =>
 		{ "opacity-60": run?.status === "triggered" },
 	);
 
-/** "Succeeded · 3 Nov 2026, 14:02 · 1m 52s", for screen readers and a segment's tooltip. */
 const describeRun = (run: DeployRun) =>
 	[
 		getDeployRunStatusLabel(run.status),

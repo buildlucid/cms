@@ -26,7 +26,6 @@ describe("getUpdateStatus", () => {
 				coreVersion: "0.20.0-alpha.3",
 			}),
 		).toBe("available");
-		//* like npm, a prerelease core only meets ranges that name a prerelease of the same version
 		expect(
 			getUpdateStatus({
 				installed: "2.3.0",

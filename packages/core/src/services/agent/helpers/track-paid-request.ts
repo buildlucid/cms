@@ -11,11 +11,9 @@ import storePendingUsage from "./store-pending-usage.js";
 import storeUsage, { type PaidRequestRecord } from "./store-usage.js";
 
 /**
- * Runs one paid Lucid request for an agent run and keeps its usage
- * recoverable. `send` calls `start` with the connection it uses before
- * anything can be charged, which records the request as pending. A success
- * stores its usage. A failure asks the Lucid service what was charged, unless
- * the worker stopped, in which case background reconciliation settles it.
+ * Runs one paid Lucid request for an agent run and keeps its usage recoverable. `send` calls `start`
+ * before anything can be charged, which records the request as pending. A success stores its usage.
+ * A failure asks the Lucid service what was charged.
  */
 const trackPaidRequest = async <
 	Data extends {

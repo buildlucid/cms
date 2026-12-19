@@ -78,7 +78,6 @@ const resolveSliceStart: ServiceFn<
 
 	const { pending, answered } = checkpoint;
 
-	//* a steer replaces the answer a waiting run needs, and dismisses its question
 	const Inputs = new AgentInputsRepository(context.db);
 	const pendingInputs = pending
 		? await Inputs.selectDeliverable(run.conversation_id)
@@ -87,7 +86,6 @@ const resolveSliceStart: ServiceFn<
 
 	const steering =
 		pendingInputs?.data.some((item) => item.target_run_id === run.id) ?? false;
-	//* a retry can resubmit the answer the run already saved, even once its tool has run, so it carries on without it
 	const submitted =
 		input.answer &&
 		answered?.interactionId === input.answer.interactionId &&
@@ -96,7 +94,6 @@ const resolveSliceStart: ServiceFn<
 			? undefined
 			: input.answer;
 
-	//* nobody answers a sub-agent wait: resuming it is the answer, and the tool checks its sub-agents again
 	if (
 		pending &&
 		!pending.answer &&

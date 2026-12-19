@@ -106,7 +106,6 @@ const ColorPicker: Component<ColorPickerProps> = (props) => {
 					aria-label={T()("fields.color.picker.open")}
 					onClick={() => pickerRef?.click()}
 				/>
-				{/* the native picker is what the swatch opens, so it stays out of the tab order */}
 				<input
 					ref={pickerRef}
 					type="color"

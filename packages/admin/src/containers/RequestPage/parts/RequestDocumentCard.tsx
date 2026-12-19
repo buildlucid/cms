@@ -25,7 +25,6 @@ import { RequestOverviewRow } from "./RequestOverviewRow";
 import { RequestTargets } from "./RequestTargets";
 import { RequestWorkflowStage } from "./RequestWorkflowStage";
 
-/** The label for each request type's targets row. Delete requests show their own row instead. */
 const targetLabelKeys = {
 	create: "requests.targets.create",
 	update: "requests.targets.update",
@@ -58,7 +57,6 @@ export const RequestDocumentCard: Component<{
 				fallback: props.document.collectionKey,
 			}) || props.document.collectionKey,
 	);
-	//* create and update requests' proposals are edited, while a publish request's copy of latest is only refreshed
 	const canEdit = createMemo(
 		() =>
 			changesContent(props.request.type) &&
@@ -75,7 +73,6 @@ export const RequestDocumentCard: Component<{
 			props.document.versionId !== null &&
 			props.document.permissions.edit,
 	);
-	//* proposals and copies of latest open side by side with latest, to see what changes
 	const compareHref = createMemo(() =>
 		props.document.source === "latest" && props.document.versionId !== null
 			? `${getRequestRoute({ requestId: props.request.id, content: props.document })}?compare=latest`
@@ -91,7 +88,6 @@ export const RequestDocumentCard: Component<{
 	const contentLabel = createMemo(() =>
 		canEdit() ? T()("requests.document.edit") : T()("requests.document.view"),
 	);
-	//* unpublish and delete requests capture no content, so they link to the document itself
 	const contentHref = createMemo(() =>
 		props.document.source === null
 			? getDocumentRoute("edit", {

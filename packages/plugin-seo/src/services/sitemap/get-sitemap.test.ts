@@ -37,7 +37,6 @@ const entry = (path: string, file: string): SitemapEntry => ({
 	file,
 });
 
-/** A collection's pages as the document query returns them. */
 const listed = (
 	entries: SitemapEntry[],
 	excluded: Array<Pick<SitemapEntry, "path" | "locale">> = [],
@@ -46,7 +45,6 @@ const listed = (
 	data: { entries, excluded },
 });
 
-/** The parts of a service context the sitemap reads when its documents come from the mock. */
 const createContext = (
 	hooks: AllHooks[],
 	collections: CollectionDefinition[] = [routed("page"), routed("post")],
@@ -216,7 +214,6 @@ describe("sitemap", () => {
 				"https://example.com/news/launch",
 				"https://example.com/search",
 			]);
-			//* the hook runs once a read, over every origin's pages
 			expect(hooked).toEqual([
 				[
 					"https://example.com/about",
@@ -336,7 +333,6 @@ describe("sitemap", () => {
 				data.entries.push({ path: "/contact" });
 			},
 		});
-		//* SEO collections without routing list no documents
 		const sitemap = createSitemapToolkit(
 			createContext(
 				[hook],

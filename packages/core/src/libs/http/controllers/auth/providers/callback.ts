@@ -190,7 +190,6 @@ const providerCallbackController = factory.createHandlers(
 					);
 				}
 
-				//* Defer the session and final redirect until the two-factor step completes.
 				if (challengeRes.data) {
 					const redirect = new URL(callbackAuthRes.data.redirectUrl);
 					const twoFactorUrl = new URL(

@@ -146,7 +146,6 @@ const DiagnosticsRoute: RouteComponent = () => {
 												description="Upload something in the media library to see it here."
 											/>
 										}
-										// Pagination hides when empty, so let the empty/error state fill the card's padding
 										class={
 											media.isError || media.data?.data.length === 0
 												? "-mb-4 border-t border-border"

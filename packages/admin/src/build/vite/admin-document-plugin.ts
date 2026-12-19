@@ -29,10 +29,8 @@ const iconKeys = ["ico", "svg", "appleTouch"] as const satisfies ReadonlyArray<
 	keyof AdminDocumentIcons
 >;
 
-/** Preloads the Latin file of the interface font, which holds every weight, to prevent fallback-font layout shifts. */
 const preloadedFonts = /\/geist-latin-[^/]+\.woff2$/;
 
-/** Collects the chunks an entry loads statically, so the document can preload them and link their CSS. */
 const collectStaticChunks = (
 	bundle: Rolldown.OutputBundle,
 	entry: Rolldown.OutputChunk,
@@ -80,7 +78,6 @@ const adminDocumentPlugin = (props: {
 				(output): output is Rolldown.OutputChunk =>
 					output.type === "chunk" &&
 					output.isEntry &&
-					// Module IDs use forward slashes, including on Windows.
 					output.facadeModuleId === normalizePath(adminEntry),
 			);
 			if (!entry) {

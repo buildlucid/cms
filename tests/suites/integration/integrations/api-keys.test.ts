@@ -16,7 +16,6 @@ import { uniqueName } from "#shared/helpers/permissions";
 const READ_STORIES = `documents:${STORY_KEY}:read`;
 const STORIES_PATH = `documents/${STORY_KEY}?version=latest`;
 
-/** Makes a site API key as the session. */
 const createKey = (
 	session: Session,
 	body: { scopes: string[]; expiry?: string; enabled?: boolean },

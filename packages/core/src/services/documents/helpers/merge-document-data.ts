@@ -227,7 +227,6 @@ export const mergeItems = (
 		};
 	}
 
-	//* locked builder bricks can move but not be removed; embedded bricks follow their rich text
 	const removed =
 		shape.kind === "bricks" && !shape.embedded
 			? currentItems.find(

@@ -160,7 +160,6 @@ const startSubagent = {
 	input: { agentKey: helper.key, task: "Find the pages that need work." },
 };
 
-/** A lead chat with a queued run acting for the test user. */
 const startParent = async () => {
 	const conversation = await insertConversation(context, {
 		agentKey: lead.key,
@@ -184,7 +183,6 @@ const subagentsOf = async (conversationId: string) => {
 	if (subagents.error) throw new LucidError(subagents.error);
 	return subagents.data;
 };
-/** The chat's first sub-agent, with its latest run, which each test starts one of. */
 const firstSubagent = async (conversationId: string) => {
 	const [subagent] = await subagentsOf(conversationId);
 	if (!subagent?.latest_run_id) throw new Error("No sub-agent was started.");
@@ -212,7 +210,6 @@ const activeRunOf = async (conversationId: string) => {
 	return conversation.data?.active_run_id ?? null;
 };
 
-/** Calls a sub-agent tool as the parent run would, mid-slice. */
 const callAsParent = async (
 	parent: { conversationId: string; runId: string },
 	tool: AgentToolDefinition,
@@ -354,7 +351,6 @@ test("a parent waits for its sub-agent and carries on with the sub-agent's reply
 			},
 		}),
 	);
-	//* the wait delivered the result, so the parent's last reply ended its run
 	expect((await runOf(childRunId))?.parent_notified_at).not.toBeNull();
 });
 
@@ -459,7 +455,6 @@ test("people can only steer a sub-agent while it works", async () => {
 		});
 
 	expect((await send({ kind: "queue" })).error?.status).toBe(409);
-	//* it keeps the confirmation mode its parent gave it
 	expect(
 		(
 			await updateConversation(context, {
@@ -650,7 +645,6 @@ test("a parent only steers a sub-agent run acting for the same person, and a ret
 		data: { output: { delivery: "steer" } },
 	});
 
-	//* the sub-agent's run acting for someone else gets the message once it ends
 	await context.db.kysely
 		.updateTable("lucid_agent_runs")
 		.set({ user_id: otherUserId })
@@ -677,7 +671,6 @@ test("a parent recovered mid-wait still waits on its sub-agents", async () => {
 		input: {},
 	});
 	await executeRun(context, { runId: parent.runId });
-	//* as if the worker crashed after saving the wait
 	await context.db.kysely
 		.updateTable("lucid_agent_runs")
 		.set({ status: "interrupted", waiting_for: null })

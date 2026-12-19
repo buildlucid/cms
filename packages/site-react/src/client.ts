@@ -24,7 +24,6 @@ const hydrateComponent: UiHydrate<ComponentType<Record<string, unknown>>> = (
 		return () => root.unmount();
 	}
 	const root = createRoot(element, { identifierPrefix: id });
-	// The fallback is gone already, so render before the browser paints.
 	flushSync(() => root.render(app));
 	return () => root.unmount();
 };

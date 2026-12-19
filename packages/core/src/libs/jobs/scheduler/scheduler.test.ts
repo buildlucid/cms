@@ -174,7 +174,6 @@ describe("job schedules", () => {
 					key: "every-minute",
 					cron: "* * * * *",
 					input: {},
-					//* the pull adapter never runs its jobs, which would skip the next minute as an overlap
 					overlap: "allow",
 					when: ({ scheduledFor }) => {
 						const decision = decisions[checked.length];
@@ -453,14 +452,12 @@ describe("the scheduler's next run time", () => {
 			return next.data;
 		};
 
-		//* later work wakes at the first occurrence from then, earlier work at the next occurrence
 		expect(await nextRunAt(() => new Date("2026-08-30T09:40:30.000Z"))).toBe(
 			"2026-08-30T09:41:00.000Z",
 		);
 		expect(await nextRunAt(() => new Date("2026-08-30T09:00:00.000Z"))).toBe(
 			"2026-08-30T09:16:00.000Z",
 		);
-		//* no work leaves the hourly schedule, and a hint that throws counts as none given
 		expect(await nextRunAt(() => null)).toBe("2026-08-30T10:00:00.000Z");
 		expect(
 			await nextRunAt(() => {

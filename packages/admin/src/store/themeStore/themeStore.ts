@@ -68,7 +68,8 @@ export const createThemeController = (options: ThemeControllerOptions = {}) => {
 		resolveTheme(getThemePreference(), mediaQuery?.matches ?? false),
 	);
 
-	//* takes the preference, as reading the signal straight after a write returns the old one until the next flush
+	// oxlint-disable-next-line lucid/comments -- signal reads return the old value until the next flush
+	// takes the preference, as reading the signal straight after a write returns the old one until the next flush
 	const syncTheme = (preference: ThemePreference) => {
 		const resolved = resolveTheme(preference, mediaQuery?.matches ?? false);
 		applyTheme(themeDocument, resolved);
@@ -109,9 +110,7 @@ export const createThemeController = (options: ThemeControllerOptions = {}) => {
 				} else {
 					storage?.setItem(THEME_STORAGE_KEY, preference);
 				}
-			} catch {
-				// The active session can still use the selected appearance.
-			}
+			} catch {}
 			syncTheme(preference);
 		},
 		reload: reloadStoredPreference,

@@ -21,7 +21,6 @@ const captureLucidCli = async (options: {
 		command: path.join(paths.bin, "lucidcms"),
 		args: options.args,
 		cwd: options.setup.directory,
-		//* CI stops the CLI drawing spinners into the log
 		env: { ...options.env, CI: "true" },
 		output: options.log,
 	});

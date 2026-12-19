@@ -55,7 +55,6 @@ const DocumentCollection = defineCollection({
 });
 
 test("successfully validate field - relation", async () => {
-	// Standard
 	const standardValidate = validateField({
 		field: {
 			key: "standard_doc",
@@ -80,7 +79,6 @@ test("successfully validate field - relation", async () => {
 	});
 	expect(standardValidate).length(0);
 
-	// Required
 	const requiredValidate = validateField({
 		field: {
 			key: "required_doc",
@@ -107,7 +105,6 @@ test("successfully validate field - relation", async () => {
 });
 
 test("fail to validate field - relation", async () => {
-	// Required - relation target not found
 	const requiredExistsValidate = validateField({
 		field: {
 			key: "required_doc",
@@ -134,7 +131,6 @@ test("fail to validate field - relation", async () => {
 		},
 	]);
 
-	// Required - null value
 	const requiredNullValidate = validateField({
 		field: {
 			key: "required_doc",
@@ -160,7 +156,6 @@ test("fail to validate field - relation", async () => {
 		},
 	]);
 
-	// Wrong collection
 	const wrongCollectionValidate = validateField({
 		field: {
 			key: "wrong_collection",

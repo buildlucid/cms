@@ -127,7 +127,6 @@ const RequestPage: Component = () => {
 	// ----------------------------------------
 	// Effects
 	usePageTitle(() => storedRequest()?.title);
-	//* the agent knows which request is open. Its fields save straight away, so there's nothing unsaved for builder tools
 	useAgentScreen(() => {
 		const data = storedRequest();
 		return data

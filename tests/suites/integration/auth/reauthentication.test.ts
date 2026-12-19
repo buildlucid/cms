@@ -10,7 +10,6 @@ import {
 import { PROVIDERS } from "#shared/config/fragments/auth";
 import { addPasskey, enableTwoFactor } from "#shared/helpers/auth";
 
-/** Longer than the ten minutes a login counts as recent for. */
 const LATER = 11 * 60_000;
 
 type Change = {
@@ -19,7 +18,6 @@ type Change = {
 	body?: unknown;
 };
 
-/** Each change that adds a way into the account, or acts as it, as a stolen session would want. */
 const GATED: Record<string, Change> = {
 	"adding a passkey": {
 		method: "POST",
@@ -52,7 +50,6 @@ const GATED: Record<string, Change> = {
 	},
 };
 
-/** The changes the CMS refuses until the user confirms it's them. */
 const refusedChanges = async (session: Session) => {
 	const refused: string[] = [];
 	for (const [name, change] of Object.entries(GATED)) {
@@ -64,7 +61,6 @@ const refusedChanges = async (session: Session) => {
 	return refused;
 };
 
-/** Lets the login grow old. Refreshing keeps the session, but not how recent its login was. */
 const ageLogin = async (session: Session, elapsed = LATER) => {
 	advanceClock(elapsed);
 	const refreshed = await session.request({
@@ -89,7 +85,6 @@ describe("confirming it's you", () => {
 	}) => {
 		const { session } = await lucid.user();
 		const { app } = await enableTwoFactor(session);
-		//* setting up and confirming the app used two of the ten attempts
 		for (let attempt = 0; attempt < 8; attempt++) {
 			const wrong = await reauthenticate(session, { code: app.wrongCode() });
 			expect(wrong.status).toBe(401);
@@ -120,7 +115,6 @@ describe("confirming it's you", () => {
 		const user = await lucid.user({ superAdmin: true });
 		const { app } = await enableTwoFactor(user.session);
 		const passkey = await addPasskey(user.session, lucid.url);
-		//* replacing an app takes a code from the current one instead
 		const gated = Object.keys(GATED).filter(
 			(name) => name !== "setting up an authenticator app",
 		);

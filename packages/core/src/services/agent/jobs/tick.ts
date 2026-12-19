@@ -16,13 +16,11 @@ import recoverInputs from "../recover-inputs.js";
 import recoverRuns from "../recover-runs.js";
 import resumeSubagentWaits from "../resume-subagent-waits.js";
 
-/** Recovers agent work, dispatches routines, expires screen calls, resumes finished sub-agent waits, notifies waiting users and reconciles usage. */
 const tick: JobService = async ({ context }) => {
 	if (getAgents(context.config).length === 0) {
 		return { error: undefined, data: undefined };
 	}
 
-	//* log returned service errors and continue with later steps
 	for (const step of [
 		recoverInputs,
 		recoverRuns,

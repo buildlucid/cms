@@ -78,7 +78,6 @@ interface CreateUpdateMediaPanelProps {
 	};
 }
 
-/** All three image editors start from the original file, even when previewing a crop. */
 const storedFile = (media: Media | MediaDarkVariant) => {
 	const file = {
 		status: media.status,
@@ -229,7 +228,6 @@ const CreateUpdateMediaDrawer: Component<CreateUpdateMediaPanelProps> = (
 
 	// ---------------------------------
 	// Memos
-	//* Polls return new objects even when the file state is unchanged.
 	const loadedMediaId = createMemo(() => media.data?.data.id);
 	const loadedFileState = createMemo(
 		() => {
@@ -243,7 +241,6 @@ const CreateUpdateMediaDrawer: Component<CreateUpdateMediaPanelProps> = (
 		},
 		{ equals: (a, b) => JSON.stringify(a) === JSON.stringify(b) },
 	);
-	//* personal and system media stays private and out of folders
 	const isLibraryMedia = createMemo(() =>
 		panelMode() === "create"
 			? !createMedia.state.owned()
@@ -331,7 +328,6 @@ const CreateUpdateMediaDrawer: Component<CreateUpdateMediaPanelProps> = (
 			return file;
 		}
 
-		//* Capture frames from ready videos served directly by Lucid.
 		const stored = media.data?.data;
 		if (
 			stored?.type === "video" &&
@@ -477,7 +473,6 @@ const CreateUpdateMediaDrawer: Component<CreateUpdateMediaPanelProps> = (
 		if (props.id !== undefined) tabs.push("meta");
 		return tabs;
 	});
-	//* Fall back to details when the selected tab is hidden.
 	const [activeTab, setActiveTab] = createSignal<MediaDrawerTab>(
 		(current = "details") =>
 			visibleTabs().includes(current) ? current : "details",
@@ -492,7 +487,6 @@ const CreateUpdateMediaDrawer: Component<CreateUpdateMediaPanelProps> = (
 		}
 	});
 
-	// Compare pending edits without changing which file the compact controls edit.
 	const previewScheme = () => (hasOwnedImage() ? scheme() : "light");
 	const compareImage = createMemo(() => {
 		if (activeTab() !== "dark") return;
@@ -648,7 +642,6 @@ const CreateUpdateMediaDrawer: Component<CreateUpdateMediaPanelProps> = (
 				isError: foldersHierarchy.isError,
 			};
 		}
-		//* a failed background poll keeps showing the media it already has
 		return {
 			isLoading:
 				media.isLoading ||
@@ -721,7 +714,6 @@ const CreateUpdateMediaDrawer: Component<CreateUpdateMediaPanelProps> = (
 			if (captureId === posterCaptureId) setPosterSnapshotLoading(false);
 		}
 	}
-	/** Stage changed files only. The parent request saves the image and its crop together. */
 	async function prepareOwnedImage(): Promise<{
 		ownedImage?: MediaOwnedImageInput | null;
 	} | null> {
@@ -817,7 +809,6 @@ const CreateUpdateMediaDrawer: Component<CreateUpdateMediaPanelProps> = (
 
 	// ---------------------------------
 	// Effects
-	// A new file type changes what the second upload represents.
 	createEffect(currentMediaType, (type, previous) => {
 		if (previous && type !== previous && panelMode() === "create") {
 			OwnedFile.reset();
@@ -883,7 +874,6 @@ const CreateUpdateMediaDrawer: Component<CreateUpdateMediaPanelProps> = (
 	);
 
 	createEffect(
-		// Wait for the opening refresh. Later polls must leave unsaved edits intact.
 		() =>
 			[
 				props.state.open,
@@ -938,7 +928,6 @@ const CreateUpdateMediaDrawer: Component<CreateUpdateMediaPanelProps> = (
 			});
 		},
 	);
-	//* Refresh the preview when processing status or playback sources change.
 	createEffect(
 		loadedFileState,
 		(state) => {
@@ -1067,7 +1056,6 @@ const CreateUpdateMediaDrawer: Component<CreateUpdateMediaPanelProps> = (
 											<span class="ps-1 text-ui text-muted">
 												{T()("media.dark.preview")}
 											</span>
-											{/* Offset the tab track's border to match the Details toolbar. */}
 											<Tabs.Root
 												size="xs"
 												class="-my-px"

@@ -61,7 +61,6 @@ const useMediaGenerationSession = (props: {
 	const [idempotencyKey, setIdempotencyKey] = createSignal(crypto.randomUUID());
 
 	let generationId = 0;
-	//* Keep one session ID across attempts until the modal is cleared.
 	let sessionId = crypto.randomUUID();
 	let abortController: AbortController | undefined;
 
@@ -159,7 +158,8 @@ const useMediaGenerationSession = (props: {
 	): Promise<MediaImageGenerateBody["image"]> {
 		if (!currentSource) return undefined;
 
-		//* Inline image data lets Lucid read sources served behind CMS authentication.
+		// oxlint-disable-next-line lucid/comments -- authenticated sources need inline image data
+		// Inline image data lets Lucid read sources served behind CMS authentication.
 		const prepared = await prepareAiImage(currentSource.image, {
 			maxEdge: 1536,
 			quality: 0.9,
@@ -290,7 +290,6 @@ const useMediaGenerationSession = (props: {
 			});
 		}
 	}
-	/** Shows a stored pending generation, waiting for people to resume or discard it. */
 	function restorePendingGeneration(pending: PendingMediaGeneration) {
 		syncGenerationId(pending.id);
 		setPendingGeneration(pending);
@@ -316,7 +315,6 @@ const useMediaGenerationSession = (props: {
 		setResumablePendingGenerationId(undefined);
 		if (selectedGenerationId() === pending.id) selectLatestGeneration();
 	}
-	/** Sends a generation to Lucid and polls for it until it finishes. */
 	const generate = async (
 		settings: MediaGenerationSettings,
 		requestTarget = props.target(),
@@ -431,7 +429,6 @@ const useMediaGenerationSession = (props: {
 			}
 		}
 	};
-	/** Downloads and applies the selected generation, resolving `true` on success. */
 	const accept = async (requestTarget = props.target()) => {
 		const generation = selectedGeneration();
 		if (!generation || !requestTarget) return false;

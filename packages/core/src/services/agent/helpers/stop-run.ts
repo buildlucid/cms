@@ -47,9 +47,7 @@ const stopRun: ServiceFn<
 	});
 	if (released.error) return released;
 
-	//* a run that had already stopped was told about then
 	if (canceled.data) {
-		//* a parent's message still on its way would otherwise start a stopped sub-agent again
 		const discarded = await AgentInputs.discardFromParent(input.conversationId);
 		if (discarded.error) return discarded;
 

@@ -12,10 +12,8 @@ export const isContentRouteDefinition = (
 	"type" in route && route.type === "content-route";
 
 /**
- * Defines a custom route beneath `/api/v1/content/e` with explicit external
- * access rules. Add it to `config.http.routes`.
- * JSON responses use the `{ data }` envelope from `formatApiResponse`, which
- * `client.routes.request()` in `@lucidcms/client` reads.
+ * Defines a custom route beneath `/api/v1/content/e` with explicit external access rules. Add it to
+ * `config.http.routes`. JSON responses use the `{ data }` envelope from `formatApiResponse`.
  *
  * @example
  * ```ts

@@ -5,12 +5,9 @@ import type { TestStatus } from "../report/types.ts";
  * joined by ` > `; benchmarks use their IDs as test names.
  */
 export type ProgressEventBody =
-	/** How many test files the runner found. */
 	| { type: "files"; total: number }
-	/** A file's tests are known. */
 	| { type: "collected"; file: string; tests: number }
 	| { type: "test-start"; file: string; name: string }
-	/** How far a long test has got, such as a simulation's sequences or a benchmark's samples. */
 	| {
 			type: "test-progress";
 			file: string;

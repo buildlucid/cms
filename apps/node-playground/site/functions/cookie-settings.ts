@@ -14,7 +14,6 @@ const cookieSettings = defineSiteFunction(
 	}): Promise<CookieSettings | null> => {
 		if (preview !== null || !toolkit.cookies) return null;
 
-		//* so stored pages are drawn again when editors change the settings
 		tagCache(contentCacheTags.collection("cookie-settings"));
 		const read = await toolkit.cookies.getSettings(
 			{ locale, version: version("cookie-settings") ?? undefined },

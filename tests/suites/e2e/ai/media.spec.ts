@@ -12,7 +12,6 @@ test.describe("AI media generation", () => {
 	test("generates an image from the library and uploads it", async ({
 		page,
 	}) => {
-		//* the admin first checks on a generation after 20 seconds, as real images take about that long
 		test.setTimeout(60_000);
 		const name = `Harbor ${crypto.randomUUID().slice(0, 8)}`;
 
@@ -27,7 +26,6 @@ test.describe("AI media generation", () => {
 		await generate.getByRole("button", { name: "Use selected" }).click();
 		await expect(generate).toBeHidden();
 
-		//* the generated image waits in the upload form, like a file the person picked
 		const upload = page.getByRole("dialog", { name: "Upload media" });
 		await expect(
 			upload.getByRole("button", { name: "Origin, AI generated" }),
@@ -59,7 +57,6 @@ test.describe("AI media generation", () => {
 		const edit = page.getByRole("dialog", { name: "Update media" });
 		await edit.getByRole("button", { name: "Generate alt text" }).click();
 		const generate = page.getByRole("dialog", { name: "Generate alt text" });
-		//* an image without alt text gets a first draft at once
 		await expect(
 			generate.getByRole("button", { name: /^Generation 1/ }),
 		).toBeVisible();

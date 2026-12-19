@@ -2,7 +2,7 @@
  * Page outlines use the admin theme's green for selection and drop targets, and red for errors.
  * The builder draws controls.
  */
-export const previewOverlayStyles = /* css */ `
+export const previewOverlayStyles = `
 :host {
 	all: initial;
 	position: fixed;

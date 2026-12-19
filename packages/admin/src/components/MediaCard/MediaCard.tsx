@@ -61,7 +61,6 @@ export const MediaCardLoading: Component = () => {
 const MediaCard: Component<MediaCardProps> = (props) => {
 	// ----------------------------------------
 	// State & Hooks
-	//* The checkbox reports its value without the pointer or key that changed it.
 	let extendSelection = false;
 	const [copied, copy] = createCopy(() => props.media.url);
 
@@ -221,7 +220,6 @@ const MediaCard: Component<MediaCardProps> = (props) => {
 					contentLocale={props.contentLocale}
 				/>
 			</div>
-			{/* Content */}
 			<div class="flex items-start gap-1 pt-2 group-data-dragging:px-2">
 				<div class="min-w-0 flex-1">
 					<h3 class="mb-0.5 text-sm font-medium">

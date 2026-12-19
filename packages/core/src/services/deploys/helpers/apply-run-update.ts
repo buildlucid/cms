@@ -61,7 +61,6 @@ const applyRunUpdate: ServiceFn<
 			external_id: data.update.externalId,
 		}),
 		...(data.update.url !== undefined && { url: data.update.url }),
-		//* a finished run's message describes how it finished, replacing any earlier one
 		...((finished || data.update.message !== undefined) && {
 			message: data.update.message ?? null,
 		}),
@@ -100,7 +99,6 @@ const applyRunUpdate: ServiceFn<
 		if (refreshed.data) return { error: undefined, data: undefined };
 	}
 
-	//* a run can time out while its start job waits on the host, so keep the host's ID for later results
 	if (!updated.data && status === "running" && data.update.externalId) {
 		const kept = await DeployRuns.updateSingle({
 			data: {
@@ -125,7 +123,6 @@ const applyRunUpdate: ServiceFn<
 		actor: data.actor,
 	});
 
-	//* a late result for an older run leaves the newer run's notification alone
 	const newer = await DeployRuns.selectNewerReached({
 		deployKey: data.deploy.key,
 		id: data.runId,

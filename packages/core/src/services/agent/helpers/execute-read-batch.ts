@@ -92,13 +92,11 @@ const executeReadBatch: ServiceFn<
 			messageId: checkpoint.messageId,
 			emit: session.emit,
 		});
-		//* Parallel read batches cannot pause for interactions.
 		return outcome.kind === "result"
 			? outcome
 			: toolFailure(context.translate("server:agent.tool.unavailable"));
 	};
 
-	//* reads run together, so each records the references linked since the batch started that the reply does not show yet
 	const linked = {
 		conversationId: run.conversation_id,
 		since: new Date().toISOString(),
@@ -124,7 +122,6 @@ const executeReadBatch: ServiceFn<
 			thrown = completed;
 			continue;
 		}
-		//* Leave failed reads retryable after abort while persisting successful results.
 		if (session.signal.aborted && completed.outcome.failed) continue;
 
 		const saved = await recordToolResult(context, {

@@ -42,7 +42,6 @@ const EnvironmentTable: Component<{
 	// ----------------------------------------
 	// Render
 	return (
-		//* the table's last row border sits under the card's own border
 		<div class="overflow-hidden rounded-md border border-border bg-card">
 			<Table.Root
 				id="review.environments"

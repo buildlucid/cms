@@ -61,7 +61,6 @@ const clamp = (value: number, min: number, max: number) =>
 const Slider: Component<SliderProps> = (props) => {
 	// ----------------------------------------
 	// State & Hooks
-	//* what's typed into a number field until it commits, so other attribute updates don't put the old value back
 	const [draft, setDraft] = createSignal<{ index: number; text: string }>();
 
 	// ----------------------------------------
@@ -123,7 +122,6 @@ const Slider: Component<SliderProps> = (props) => {
 				setDraft({ index, text: event.currentTarget.value });
 			}}
 			onChange={(event) => {
-				//* an empty or invalid entry is NaN, which keeps the saved value
 				updateValue(index, event.currentTarget.valueAsNumber);
 				setDraft(undefined);
 			}}

@@ -11,7 +11,8 @@ import T from "@/translations";
 import { LucidError } from "@/utils/error-handling";
 import { tabId } from "@/utils/tab-id";
 
-//* the server forgets a tab 90 seconds after its last heartbeat, and hidden tabs may slow timers to once a minute
+// oxlint-disable-next-line lucid/comments -- server timeout and throttled hidden timers set interval
+// the server forgets a tab 90 seconds after its last heartbeat, and hidden tabs may slow timers to once a minute
 const heartbeatMs = 30_000;
 
 /** Tracks this tab with 30-second heartbeats so only the document or proposal holder can edit, releasing its hold when the editor closes. */
@@ -27,7 +28,6 @@ export const useDocumentEditors = (props: {
 	const [editors, setEditors] = createSignal<DocumentEditors>();
 	const [takingOver, setTakingOver] = createSignal(false);
 	const [takeOverError, setTakeOverError] = createSignal<string>();
-	//* the hold the person closed the notice for, so it shows again when someone else takes hold
 	const [dismissed, setDismissed] = createSignal<string>();
 
 	// ----------------------------------------
@@ -57,7 +57,6 @@ export const useDocumentEditors = (props: {
 
 	// ----------------------------------------
 	// Functions
-	/** Sends a heartbeat, ignores responses after navigation, and returns any error. */
 	const send = async (takeOver = false) => {
 		const current = location();
 		if (!current) return undefined;
@@ -73,7 +72,6 @@ export const useDocumentEditors = (props: {
 			return error;
 		}
 	};
-	/** Takes over the document, reopening the notice with an explanation if the attempt fails. */
 	const takeOver = async () => {
 		setTakingOver(true);
 		setTakeOverError(undefined);
@@ -99,13 +97,11 @@ export const useDocumentEditors = (props: {
 
 		let timer: ReturnType<typeof setTimeout> | undefined;
 		let stopped = false;
-		//* send returns errors, so release can await this without a rejection handler.
 		let inFlight: Promise<unknown> = Promise.resolve();
 		const heartbeat = () => {
 			inFlight = send();
 			return inFlight;
 		};
-		//* a failed heartbeat keeps the last answer and tries again next time
 		const beat = async () => {
 			await heartbeat();
 			if (!stopped) timer = setTimeout(beat, heartbeatMs);
@@ -113,7 +109,6 @@ export const useDocumentEditors = (props: {
 		const release = () => {
 			void api.documents.deleteEditorReq(current).catch(() => undefined);
 		};
-		//* Check immediately when a hidden tab becomes visible.
 		const visible = () => {
 			if (document.visibilityState === "visible") void heartbeat();
 		};
@@ -126,7 +121,8 @@ export const useDocumentEditors = (props: {
 			clearTimeout(timer);
 			window.removeEventListener("pagehide", release);
 			document.removeEventListener("visibilitychange", visible);
-			//* Wait for pending heartbeats so they can't reacquire the lock after release.
+			// oxlint-disable-next-line lucid/comments -- in-flight heartbeats could reacquire the lock after release
+			// Wait for pending heartbeats so they can't reacquire the lock after release.
 			void inFlight.then(release);
 		};
 	});

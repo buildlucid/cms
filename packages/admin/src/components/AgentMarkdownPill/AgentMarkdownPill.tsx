@@ -40,7 +40,6 @@ const AgentMarkdownPill: Component<{
 				keepOpen={headingMenuOpen()}
 				onDismiss={() => setHeadingMenuOpen(false)}
 			>
-				{/* The Markdown schema supports headings up to level four. */}
 				<ToolbarControls
 					editor={props.editor}
 					features={features}

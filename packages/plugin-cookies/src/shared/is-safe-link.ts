@@ -1,6 +1,6 @@
-/** An origin no website has, to read a path against. */
 const PLACEHOLDER = "https://website.invalid";
 
+// oxlint-disable-next-line lucid/comments -- browsers strip control characters and treat backslashes as slashes
 /** Browsers drop control characters such as tabs from addresses, and read backslashes as slashes. */
 const isUnsafeCharacter = (character: string) => {
 	const code = character.charCodeAt(0);

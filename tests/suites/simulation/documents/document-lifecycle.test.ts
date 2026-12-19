@@ -28,24 +28,20 @@ const ENVIRONMENTS = ["staging", "production"] as const;
 
 type Environment = (typeof ENVIRONMENTS)[number];
 
-/** What one story should hold. Content is the word it was written from. */
 type Story = {
 	latest: string;
 	published: Partial<Record<Environment, string>>;
-	/** The content each save or restore replaced, which the CMS keeps as revisions. */
 	revisions: string[];
 	binned: boolean;
 };
 
 type Model = {
 	stories: Map<number, Story>;
-	/** Reads the content API. Made on first use, as each sequence has a new CMS. */
 	reader: ContentReader | null;
 };
 
 type Context = SimulationContext<Model>;
 
-/** A story written from one word: a title, as many items as the word has letters, and a brick. */
 const written = (word: string) =>
 	({
 		fields: [
@@ -73,7 +69,6 @@ const written = (word: string) =>
 
 const word = fc.stringMatching(/^[a-z]{1,4}$/);
 
-/** Picks one of the stories that pass `filter`, whichever IDs they have. */
 const pick = (
 	model: Model,
 	index: number,
@@ -142,7 +137,6 @@ const publishStory = action<Model, { story: number; environment: Environment }>(
 				body: { environment: input.environment },
 			});
 
-			//* production only takes content that staging already holds
 			const allowed =
 				input.environment === "staging" ||
 				story.published.staging === story.latest;
@@ -196,7 +190,6 @@ const restoreRevision = action<Model, { story: number; revision: number }>({
 			path: `${DOCUMENTS}/${id}/revisions`,
 			query: { perPage: 100 },
 		});
-		//* IDs rise with each revision, so sorting them gives the order the model kept them in
 		const revisionIds = revisions.body.data
 			.map((revision) => revision.id)
 			.toSorted((a, b) => a - b);

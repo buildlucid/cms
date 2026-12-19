@@ -23,7 +23,6 @@ const state = vi.hoisted(() => ({
 vi.mock("../../../libs/http/utils/create-service-context.js", () => ({
 	default: () => state.context,
 }));
-//* the endpoint's own checks for the token are under test, not its CSRF and rate limits
 vi.mock("../../../libs/http/middleware/validate-csrf.js", () => ({
 	default: () => async (_c: unknown, next: () => Promise<void>) => next(),
 }));
@@ -49,7 +48,6 @@ beforeAll(async () => {
 	state.context = context;
 });
 
-//* every test starts before the first account exists
 beforeEach(async () => {
 	await context.db.kysely.deleteFrom("lucid_users").execute();
 	await context.db.kysely
@@ -76,14 +74,12 @@ const account = {
 	password: "First-account-password-1!",
 };
 
-/** Reads the token from a created setup link. */
 const readToken = (linkRes: Awaited<ReturnType<typeof createLink>>) => {
 	expect(linkRes.error).toBeUndefined();
 	const link = linkRes.data?.status === "created" ? linkRes.data.link : "";
 	return new URL(link).searchParams.get("token") ?? "";
 };
 
-/** Creates a setup link and returns the token from it. */
 const createToken = async () => readToken(await createLink(context));
 
 const countUsers = async () => {

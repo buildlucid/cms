@@ -33,7 +33,6 @@ import {
 	setTargets,
 } from "#shared/helpers/requests";
 
-/** A reviewed story in one request, with the given targets. */
 const reviewed = (documentId: number, targets: string[]) => [
 	{ collectionKey: REVIEWED_STORY_KEY, documentId, targets },
 ];
@@ -62,7 +61,6 @@ describe("publish requests", () => {
 		);
 		expect((await approve(admin, requestId)).status).toBe(204);
 
-		//* latest isn't a target, so editing it keeps the approval
 		await saveDocument(admin, REVIEWED_STORY_KEY, id, titled("Edited later"));
 		expect((await readRequest(admin, requestId)).approved).toBe(true);
 		await completeRequest(admin, requestId);
@@ -90,7 +88,6 @@ describe("publish requests", () => {
 		const approved = await readRequest(admin, requestId);
 		const document = onlyDocument(approved);
 
-		//* publish requests move content, so their copy changes only by refreshing it from latest
 		expect(
 			(await editProposal(admin, document, titled("Edited copy"))).status,
 		).toBe(403);
@@ -123,7 +120,6 @@ describe("publish requests", () => {
 	}) => {
 		const admin = await lucid.admin();
 		const id = await createStory(admin, "Contested");
-		//* staging needs no review, so it can also be published to directly
 		const requestId = await openRequest(
 			admin,
 			"publish",
@@ -151,7 +147,6 @@ describe("publish requests", () => {
 		).toBe(204);
 		expect((await approve(admin, requestId)).status).toBe(204);
 
-		//* a change to a target after approval withdraws the approval, so it is acknowledged again
 		await publishDocument(admin, REVIEWED_STORY_KEY, id, "staging");
 		const flagged = await readRequest(admin, requestId);
 		expect(flagged.approved).toBe(false);

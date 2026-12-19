@@ -75,7 +75,6 @@ export const SelectField: Component<SelectFieldProps> = (props) => {
 					key: props.state.fieldConfig.key,
 					ref: props.state.groupRef,
 					repeaterKey: props.state.repeaterKey,
-					// store uses null, Select uses undefined for "clear"
 					value: value === undefined ? null : value,
 					contentLocale: fieldRenderState.contentLocale(),
 				});

@@ -21,7 +21,6 @@ const RequestPublishDraft: Component<{
 }> = (props) => {
 	// ----------------------------------------
 	// Memos
-	//* Environment sources require saved content before creating a request.
 	const sources = createMemo(() => [
 		{ value: "latest", label: T()("requests.source.latest") },
 		...(props.collection?.publishing.environments ?? [])

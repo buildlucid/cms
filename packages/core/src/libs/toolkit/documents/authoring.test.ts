@@ -89,7 +89,6 @@ const collection = defineCollection({
 	],
 });
 
-//* every change to latest goes through an update request
 const reviewedCollection = defineCollection({
 	key: "reviewed-authoring",
 	mode: "multiple",
@@ -478,7 +477,6 @@ describe("document authoring toolkit", () => {
 		});
 		expect(retained.data?.data.fields?.body).toEqual(body);
 
-		// An existing missing node is allowed; a new document cannot introduce that target.
 		const invalid = await toolkit.documents.createSingle({
 			collectionKey: collection.key,
 			actor,
@@ -577,7 +575,6 @@ describe("document authoring toolkit", () => {
 		expect(created.data.version.type).toBe("proposal");
 		const target = { collectionKey: collection.key, id: created.data.id };
 
-		//* the requested document has no latest version until the request completes
 		expect((await toolkit.documents.getEditable(target)).error?.status).toBe(
 			404,
 		);
@@ -660,7 +657,6 @@ describe("document authoring toolkit", () => {
 				.fields.title,
 		).toMatchObject({ en: "Proposed" });
 
-		//* nothing to change opens no request
 		const unchanged = await toolkit.documents.patchSingle({
 			...target,
 			actor,
@@ -918,7 +914,6 @@ describe("document authoring toolkit", () => {
 			data: { fields: { featured: true } },
 		});
 		assert(changed.data, JSON.stringify(changed.error));
-		//* saving keeps a revision, so the edit lands on the new latest version
 		const current = await readDocumentContent(context, target);
 		assert(current.data);
 		const save = (baseContentId: string) =>
@@ -1087,10 +1082,8 @@ describe("document authoring toolkit", () => {
 					actor,
 					data: { fields: { featured: true } },
 				});
-				//* a reported failure keeps its status; anything else becomes a 500
 				expect(failed.error?.status).toBe(failure === "unexpected" ? 500 : 400);
 
-				//* The caller can handle the failure and still commit its own work.
 				await tx.commit();
 			} finally {
 				context.config.hooks = hooks;

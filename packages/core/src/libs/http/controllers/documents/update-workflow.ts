@@ -31,7 +31,6 @@ const updateWorkflowController = factory.createHandlers(
 	authenticate(),
 	validate("json", controllerSchemas.updateWorkflow.body),
 	validate("param", controllerSchemas.updateWorkflow.params),
-	//* latest's stage needs update and a proposal's needs edit access to its request, which the service checks
 	collectionPermissions("read"),
 	async (c) => {
 		const { collectionKey, id } = c.req.valid("param");

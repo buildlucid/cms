@@ -94,7 +94,6 @@ const RequestSelectContent: Component<{
 	// ----------------------------------------
 	// State & Hooks
 	const [selected, setSelected] = createSignal<number[]>([]);
-	//* picked requests, kept so they still come back after changing page
 	const picked = new Map<number, RequestSummary>();
 	const searchParams = useQueryState({
 		mode: "memory",

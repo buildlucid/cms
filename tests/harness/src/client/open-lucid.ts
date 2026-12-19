@@ -88,7 +88,6 @@ const openLucid = async (
 ): Promise<Lucid> => {
 	const target = await openTarget(context, options);
 	const variant = options?.variant;
-	//* fails at once, saying what to do, rather than timing out on an email that never comes
 	const needs = (capability: Capability, helper: string) => {
 		if (!context.capabilities.includes(capability)) {
 			throw new Error(
@@ -101,7 +100,6 @@ const openLucid = async (
 	let admin: Promise<Session> | undefined;
 	const signInAdmin = () => {
 		admin ??= (async () => {
-			//* the admin carries on past expired access tokens, as tests act through it
 			const signedIn = createSession({
 				url: target.url,
 				transport: target.transport,

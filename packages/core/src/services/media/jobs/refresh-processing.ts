@@ -9,10 +9,6 @@ import handleServiceResult from "../../../utils/services/handle-service-result.j
 import type { ServiceContext } from "../../../utils/services/types.js";
 import refreshFile from "../refresh-file.js";
 
-/**
- * Polls the least recently checked processing files in separate transactions.
- * Files still processing at their deadline are marked failed.
- */
 const refreshProcessing: JobService = async ({ context }) => {
 	if (context.mediaStorage.length === 0) {
 		return { error: undefined, data: undefined };
@@ -33,7 +29,6 @@ const refreshProcessing: JobService = async ({ context }) => {
 				actor: { type: "system" },
 			}),
 		);
-		//* recorded whatever the answer, so a file that keeps erroring doesn't hold up the rest
 		const checked = await Media.updateSingle({
 			where: [
 				{ key: "key", operator: "=", value: media.key },
@@ -62,7 +57,6 @@ const refreshProcessing: JobService = async ({ context }) => {
 	return { error: undefined, data: undefined };
 };
 
-/** Whether any file is still processing with a configured storage adapter. */
 const hasProcessing = async (context: ServiceContext) => {
 	const Media = new MediaRepository(context.db);
 
@@ -84,7 +78,6 @@ export const refreshProcessingMediaJob = defineJob({
 			timezone: "UTC",
 			input: null,
 			when: ({ context }) => hasProcessing(context),
-			//* processing files are polled each occurrence; an upload starting one wakes the scheduler
 			nextWorkAt: async ({ context, after }) =>
 				(await hasProcessing(context)) ? new Date(after) : null,
 		},

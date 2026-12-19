@@ -56,8 +56,7 @@ export type FieldNode<T extends FieldTypes = FieldTypes> = {
 		readonly key: string;
 	} & (Type extends ContainerFieldType
 		? { readonly options: FieldNodeOptions<Type> }
-		: //* fields with required settings, such as a relation's collection, need options
-			Record<never, never> extends FieldOptions<Type>
+		: Record<never, never> extends FieldOptions<Type>
 			? { readonly options?: FieldNodeOptions<Type> }
 			: { readonly options: FieldNodeOptions<Type> });
 }[T];

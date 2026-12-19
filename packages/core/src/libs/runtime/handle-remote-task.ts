@@ -8,12 +8,10 @@ import type { TaskStreamLine } from "./task-stream.js";
 import type { EnvironmentVariables, LucidBuildResources } from "./types.js";
 
 /**
- * Runs a runtime task in the deployment that handles requests, with its own code, config and
- * secrets, for a runtime's private task entry that only Lucid's commands reach. Streams the lines
- * the task prints through `cliLogger` as they happen, then its result or error, as
- * newline-delimited JSON for `runRemoteTask` to read. Answers anything but a `POST` to a task path
- * with a 404. A request from another Lucid version runs nothing and starts nothing, and every
- * response names this version so the caller can say what to deploy.
+ * Runs a runtime task in the deployment that handles requests, for a runtime's private task entry.
+ * Streams the task's output, then its result or error, as newline-delimited JSON for
+ * `runRemoteTask` to read. Anything but a `POST` to a task path gets a 404, and a request from
+ * another Lucid version runs nothing.
  */
 const handleRemoteTask = async (props: {
 	request: Request;
@@ -48,7 +46,6 @@ const handleRemoteTask = async (props: {
 	const encoder = new TextEncoder();
 	const { readable, writable } = new TransformStream<Uint8Array, Uint8Array>();
 	const writer = writable.getWriter();
-	//* a caller that left reads nothing more, so its lines are dropped while the task carries on
 	const send = (line: TaskStreamLine) =>
 		writer
 			.write(encoder.encode(`${JSON.stringify(line)}\n`))

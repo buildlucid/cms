@@ -72,16 +72,12 @@ const importFile: ServiceFn<
 		const resultRes = await importItem(item, data.mode);
 		if (resultRes.error) return resultRes;
 
-		//* an entry that failed on links held back is tried again, so links to it are held back too
 		if (resultRes.data.status === "failed" && resultRes.data.retry) {
 			pending.add(item);
 		}
 		results.push(resultRes.data);
 	}
 
-	//* held back links are made once what they point to exists. Passes repeat while they
-	//* unlock more entries, then a last pass makes what it can and reports the rest missing.
-	//* how each entry was first created in this import, by any pass
 	const created = results.map((result) =>
 		result.status === "created" || result.status === "requested"
 			? result.status
@@ -102,7 +98,6 @@ const importFile: ServiceFn<
 			if (!previous) continue;
 
 			pending.delete(item);
-			//* entries created in this import are completed even when skipping what was already here
 			const createdAs = created[index];
 			const resultRes = await importItem(
 				item,
@@ -125,7 +120,6 @@ const importFile: ServiceFn<
 			) {
 				created[index] = next.status;
 			}
-			//* an entry created in this import stays created when a later pass adds its links
 			results[index] =
 				next.status !== "failed" && createdAs
 					? { ...next, status: createdAs }
@@ -139,7 +133,6 @@ const importFile: ServiceFn<
 		}
 	}
 
-	//* every pass has run, so nothing is left to retry
 	return {
 		error: undefined,
 		data: { items: results.map((result) => ({ ...result, retry: false })) },

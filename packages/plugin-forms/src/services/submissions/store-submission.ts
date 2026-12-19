@@ -54,7 +54,6 @@ const storeSubmission: ServiceFn<
 					[submissionFields.summary]: summary,
 					[submissionFields.form]: form.key,
 					[submissionFields.status]: "new",
-					//* left out for collections without environments, which have no such field
 					...(form.environment === null
 						? {}
 						: { [submissionFields.environment]: form.environment }),
@@ -81,7 +80,6 @@ const storeSubmission: ServiceFn<
 		if (linked.error) return linked;
 	}
 
-	//* queued once the submission has an ID, which their link to it needs
 	const emailsRes = await sendEmails(context, {
 		form,
 		answers,

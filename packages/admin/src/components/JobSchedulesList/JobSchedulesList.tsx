@@ -76,9 +76,7 @@ export const JobSchedulesList: Component = () => {
 	// Render
 	return (
 		<>
-			{/* the query toolbar sits above the card, which holds only the table and pagination */}
 			<div class="flex flex-col gap-3">
-				{/* nothing to filter until there are rows or filters are set */}
 				<Show when={showToolbar()}>
 					<QueryToolbar
 						queryState={searchParams}

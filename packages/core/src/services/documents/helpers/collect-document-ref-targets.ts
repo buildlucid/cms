@@ -29,7 +29,6 @@ const collectDocumentRefTargets = (props: {
 			addUserId(userIds, document.updated_by);
 			addRunId(runIds, document.created_by_run_id);
 			addRunId(runIds, document.updated_by_run_id);
-			//* the version read, which may be an older revision than any listed below
 			addUserId(userIds, document.version_created_by);
 			addRunId(runIds, document.version_created_by_run_id);
 			for (const version of document.versions ?? []) {

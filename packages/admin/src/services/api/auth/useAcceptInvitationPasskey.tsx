@@ -34,7 +34,6 @@ export const acceptInvitationPasskeyReq = (
 	});
 };
 
-/** Asks the browser to make a passkey, then accepts the invitation with it instead of a password. */
 const acceptWithPasskey = async (params: Params) => {
 	const options = await invitationPasskeyOptionsReq(params);
 	const response = await startRegistration({ optionsJSON: options.data });
@@ -53,7 +52,6 @@ const useAcceptInvitationPasskey = () => {
 			title: T()("toasts.common.login.success.title"),
 		}),
 		getErrorToast: (error) => getPasskeyErrorToast(error, "add"),
-		//* the new passkey logs the user in, and they don't need asking to add one
 		onSuccess: () => {
 			queryClient.clear();
 			navigate("/admin");

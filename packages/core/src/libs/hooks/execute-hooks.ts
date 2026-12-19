@@ -19,7 +19,8 @@ import type {
 	TransformHookData,
 } from "./types.js";
 
-//* plugin transform events can carry Maps and Sets, which Immer only drafts with this enabled
+// oxlint-disable-next-line lucid/comments -- Immer only drafts Maps and Sets with this enabled
+// plugin transform events can carry Maps and Sets, which Immer only drafts with this enabled
 enableMapSet();
 
 type HookArguments<
@@ -54,13 +55,9 @@ const getOrderedHooks = <
 				hook.service === options.service && hook.event === options.event,
 		)
 		.sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
-		.map(
-			// The service and event check selects the matching handler signature.
-			(hook) => hook.handler as unknown as MatchingHookHandler<S, E>,
-		);
+		.map((hook) => hook.handler as unknown as MatchingHookHandler<S, E>);
 };
 
-/** Runs effects in order. With onError, each hook can fail independently. */
 const executeEffectHooks = async <
 	S extends keyof HookServiceHandlers,
 	E extends keyof HookServiceHandlers[S],
@@ -102,10 +99,6 @@ const executeEffectHooks = async <
 	};
 };
 
-/**
- * Passes a fresh data draft to each hook. Hooks can mutate the draft or return
- * replacement data, which becomes the next hook's input.
- */
 const executeTransformHooks = async <
 	S extends keyof HookServiceHandlers,
 	E extends keyof HookServiceHandlers[S],
@@ -173,7 +166,6 @@ const executeHooks = async <
 		};
 	}
 
-	//* The runtime hook kind determines the return type, but TypeScript can't narrow the generic event.
 	if (executionKind === "transform") {
 		const args = { ...payload, context, toolkit: createToolkit(context) };
 		return executeTransformHooks(hooks, args) as ServiceResponse<

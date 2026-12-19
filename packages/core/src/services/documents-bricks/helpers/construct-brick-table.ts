@@ -45,7 +45,7 @@ export type ConstructBrickTableParams = {
 	priority?: number;
 	parentId?: Map<string | null, number> | null;
 	parentIdRef?: Map<string | null, number>;
-	brickIdByLocale?: Map<string | null, number>; // Track brick_id_refs by locale
+	brickIdByLocale?: Map<string | null, number>;
 	collection: CollectionDefinition;
 	documentId: number;
 	versionId: number;
@@ -97,9 +97,6 @@ type FieldModeHandler = {
 	buildChildTables?: (context: FieldModeHandlerContext) => ChildTableBuild[];
 };
 
-/**
- * Resolves the builder that owns the current target fields.
- */
 const getFieldOwner = (
 	params: ConstructBrickTableParams,
 ): CollectionDefinition | BrickDefinition | null => {
@@ -275,9 +272,6 @@ const fieldModeHandlers: Record<FieldDatabaseMode, FieldModeHandler> = {
 	},
 };
 
-/**
- * Builds one insert row per localized relation value for relation-table fields.
- */
 const constructRelationTableRows = (
 	params: ConstructBrickTableParams,
 ): Array<Partial<Insert<LucidBricksTable>>> => {
@@ -321,10 +315,6 @@ const constructRelationTableRows = (
 	return rows;
 };
 
-/**
- * Generate a key for mapping brick to table names.
- * Stops us from doing duplicate work generating table names.
- */
 const genTableMapKey = (params: {
 	brickKey?: string;
 	fieldPath?: Array<string>;
@@ -450,7 +440,6 @@ const constructBrickTable = (
 			baseRowData.brick_instance_id = brickInstanceId;
 		}
 
-		//* generate brick_id_ref for each brick by locale
 		if (params.type === "brick" || params.type === "document-fields") {
 			const localeSpecificBrickRef = params.createTempRelationId();
 			baseRowData.brick_id_ref = localeSpecificBrickRef;

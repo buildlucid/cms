@@ -36,7 +36,6 @@ const resetStage: ServiceFn<
 		return { error: undefined, data: undefined };
 	}
 
-	//* latest's workflow has no version
 	const workflowVersionId =
 		data.versionType === "latest" ? null : data.versionId;
 	const workflowRes = await Workflows.selectSingleDetailed({
@@ -46,7 +45,6 @@ const resetStage: ServiceFn<
 	});
 	if (workflowRes.error) return workflowRes;
 
-	//* missing workflow rows behave as the initial stage
 	const currentStage = resolveEffectiveWorkflowStage({
 		collection: data.collection,
 		stageKey: workflowRes.data?.stage_key,

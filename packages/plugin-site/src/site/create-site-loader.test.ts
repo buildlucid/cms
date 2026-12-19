@@ -20,7 +20,6 @@ const options: SitePluginOptionsInternal = {
 	static: { outDir: "dist-site" },
 };
 
-/** A development site module whose index template reads `source.index`. */
 const devModule = (
 	source: { index: string },
 	revision = "1",

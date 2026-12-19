@@ -33,14 +33,12 @@ const NotificationTableRow: Component<NotificationTableRowProps> = (props) => {
 	// Memos
 	const unread = createMemo(() => isNotificationUnread(props.notification));
 	const archived = createMemo(() => props.notification.archivedAt !== null);
-	//* unread shows as a bolder title with a dot after it, so only the states that say more get a pill
 	const state = createMemo(() => {
 		const key = getNotificationState(props.notification);
 		return key === "attention" || key === "resolved"
 			? notificationStates[key]
 			: undefined;
 	});
-	//* Open external links explicitly; row navigation handles admin routes.
 	const adminHref = createMemo(() =>
 		props.notification.href &&
 		!isExternalNotificationHref(props.notification.href)

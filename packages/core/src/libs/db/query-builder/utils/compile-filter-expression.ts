@@ -25,7 +25,6 @@ const TEXT_FILTER_OPERATORS: Partial<
 	"not-ends-with": "ends-with",
 };
 
-/** Maps public hyphenated operators to Kysely's SQL operator tokens. */
 const comparisonOperator = (
 	operator: FilterOperator,
 ): ComparisonOperatorExpression => {
@@ -58,7 +57,6 @@ const compileFilterExpression = <DB, Table extends keyof DB>(params: {
 		);
 	}
 
-	//* textMatch takes an expression, so resolve column names and factories first
 	const { reference, eb } = params;
 	let column: OperationNodeSource;
 	if (typeof reference === "string") column = sql.ref(reference);

@@ -29,7 +29,6 @@ import {
 } from "@/utils/agent-references";
 import { isMediaSelectData } from "@/utils/agent-tools";
 
-//* only these types have a MIME family the file picker can filter by
 const acceptedFamilies: ReadonlySet<MediaType> = new Set([
 	"image",
 	"video",

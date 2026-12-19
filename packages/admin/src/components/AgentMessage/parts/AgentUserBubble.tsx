@@ -25,7 +25,6 @@ const AgentUserBubble: Component<{
 
 	// ----------------------------------------
 	// Effects
-	//* observes the unclipped content, so the toggle follows the panel's width
 	onSettled(() => {
 		const element = content;
 		if (!element) return;
@@ -50,7 +49,6 @@ const AgentUserBubble: Component<{
 			<div
 				id={id}
 				onFocusIn={(event) => {
-					//* Don't leave keyboard focus inside the clipped part of a long message.
 					if (
 						!expandable() ||
 						expanded() ||

@@ -1,6 +1,5 @@
 type ScriptLocation = { path: string; key: symbol };
 
-/** Whether a value on `window` is a script this client knows how to start. */
 const isScript = <TScript extends { version: 1 }>(
 	value: unknown,
 ): value is TScript =>

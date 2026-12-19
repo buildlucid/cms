@@ -1,15 +1,16 @@
 import { builtAssets } from "@lucidcms/core/runtime";
 
+// oxlint-disable-next-line lucid/comments -- Cloudflare replaces rules with the same path
 // Built files sit directly in `/_assets/`, so a placeholder matches them all. Unlike `/_assets/*`, it doesn't replace a
 // project's own `/_assets/*` rule, which Cloudflare does for rules with the same path.
 const RULE = `${builtAssets.path}:asset`;
+// oxlint-disable-next-line lucid/comments -- Cloudflare would combine Cache-Control from earlier rules
 // `!` drops Cache-Control from earlier rules, such as `/*`, which Cloudflare would otherwise combine with ours.
 const HEADERS = [
 	"  ! Cache-Control",
 	`  Cache-Control: ${builtAssets.cacheControl}`,
 ];
 
-/** Cloudflare reads any line starting with a path or URL as a rule, however it's indented. */
 const isRule = (line: string) => /^(\/|https?:\/\/)/.test(line.trim());
 
 /** Appends or replaces the assets' caching rule as the final `_headers` rule, preserving the project's other rules. */

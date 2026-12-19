@@ -32,7 +32,6 @@ const CheckboxControl: Component<
 		"required",
 		"disabled",
 		"class",
-		//* passed on below, as the input only takes strings for these
 		"aria-label",
 		"aria-labelledby",
 		"aria-describedby",
@@ -97,7 +96,6 @@ const CheckboxControl: Component<
 					class={classnames(
 						"inline-flex size-4 min-w-4 items-center justify-center rounded-sm border transition-colors",
 						{
-							//* stretches the hit area over the whole box, so any part of it toggles
 							"after:absolute after:inset-0 after:content-['']": boxed(),
 							"relative after:absolute after:-inset-1.5": !boxed(),
 							"cursor-pointer hover:border-body": !props.disabled,

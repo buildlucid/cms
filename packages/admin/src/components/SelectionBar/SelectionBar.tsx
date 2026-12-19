@@ -104,7 +104,6 @@ const SelectionBar: Component<{
 
 	// ----------------------------------------
 	// Effects
-	//* Measure the actual space beside the sidebar and the docked agent.
 	onSettled(() => {
 		if (!bar || typeof ResizeObserver === "undefined") return;
 		const observer = new ResizeObserver(([entry]) => {

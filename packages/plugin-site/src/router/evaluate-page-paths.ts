@@ -11,7 +11,6 @@ import getRouteParams from "./get-route-params.js";
 
 const MAX_PROBLEMS = 20;
 
-/** One entry of a page's `paths` export as a URL that routes back to that page with the same values. */
 const toPagePath = (
 	site: Site,
 	page: SitePage,

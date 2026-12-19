@@ -20,10 +20,10 @@ export const builderUpdateAgentTool = () =>
 			"Change the document the person has open in the document builder, sending only what changes, in the shape lucid_documents_update takes. Read it with lucid_builder_read first and reuse its refs. Before writing new copy, check lucid_collections_describe for the collection's writing instructions. Changes show in the builder as unsaved edits for them to review and save, so nothing is saved for them. Returns any validation errors the changed content has, so fix those before finishing. It is refused when they edited the same fields or bricks while it applied, so read it again and retry.",
 		input: inputSchema,
 		output: outputSchema,
-		//* Record unsaved edits as writes; users review them before saving, so confirmation is optional by default.
 		readOnly: false,
 		agent: {
-			//* collection read access is checked against the open screen when the call runs
+			// oxlint-disable-next-line lucid/comments -- empty permissions is deliberate; access is checked in handler
+			// collection read access is checked against the open screen when the call runs
 			permissions: [],
 			available: ({ screen }) => screen === "document",
 			interaction: {

@@ -294,7 +294,6 @@ const FilePreviewScreen: Component<FilePreviewScreenProps> = (props) => {
 	// State
 	const [renderNativeMedia, setRenderNativeMedia] = createSignal(false);
 	const narrow = useMediaQuery("(width < 40rem)");
-	// Keep the image toolbar on one row when switching between Details and Dark mode.
 	const compact = () => narrow() && props.data.type === "image";
 	const { isReady, hdrUrl, showHdr, Menu } = useFilePreviewOptions(() => ({
 		file: props.data,

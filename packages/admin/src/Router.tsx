@@ -36,7 +36,6 @@ type LazyRoute = {
 	preload: () => Promise<unknown>;
 };
 
-// Routes
 const ComponentsRoute = lazyPage(
 	() => import("@/containers/ComponentLibraryPage/ComponentLibraryPage"),
 );
@@ -195,7 +194,6 @@ const extensionRoute = (
 ): RouteDefinition => ({
 	path: route.path.slice("/admin".length),
 	component: () => {
-		//* the navigation label names the page until the page sets a title of its own
 		usePageTitle(() =>
 			helpers.getLocaleValue({ value: route.navigation?.label }),
 		);
@@ -216,7 +214,6 @@ const extensionRoute = (
 const AppRouter = createRouter({
 	preloadLinks: intentPreload(),
 	routes: [
-		// Authenticated
 		{
 			component: AuthenticatedRoutes,
 			children: [
@@ -228,7 +225,6 @@ const AppRouter = createRouter({
 							path: "/",
 							component: HomeRoute,
 						},
-						// Agent
 						{
 							path: "/agent",
 							preload: preloadRoutes(AgentRoute),
@@ -243,7 +239,6 @@ const AppRouter = createRouter({
 							path: "/agent/chats/:conversationId",
 							preload: ({ params, location }) => {
 								void AgentConversationRoute.preload();
-								//* Skip prefetching chats that have yet to be saved.
 								if (location.state) return;
 
 								const queryClient = useQueryClient();
@@ -282,7 +277,6 @@ const AppRouter = createRouter({
 						...extensionRoutes
 							.filter((route) => route.shell === "navigation")
 							.map(extensionRoute),
-						// Collections
 						{
 							path: "/collections/:collectionKey",
 							preload: preloadRoutes(CollectionsDocumentsListRoute),
@@ -292,7 +286,6 @@ const AppRouter = createRouter({
 								</CollectionGuard>
 							),
 						},
-						// Page builder
 						{
 							path: "/collections/:collectionKey/latest/create",
 							preload: preloadRoutes(CollectionDocumentPageBuilderRoute),
@@ -340,7 +333,6 @@ const AppRouter = createRouter({
 								</CollectionGuard>
 							),
 						},
-						// Media
 						{
 							path: "/media",
 							preload: preloadRoutes(MediaListRoute),
@@ -359,7 +351,6 @@ const AppRouter = createRouter({
 								</PermissionGuard>
 							),
 						},
-						// Users
 						{
 							path: "/users",
 							preload: preloadRoutes(UsersListRoute),
@@ -369,7 +360,6 @@ const AppRouter = createRouter({
 								</PermissionGuard>
 							),
 						},
-						// Roles
 						{
 							path: "/roles",
 							preload: preloadRoutes(RolesListRoute),
@@ -379,7 +369,6 @@ const AppRouter = createRouter({
 								</PermissionGuard>
 							),
 						},
-						// Emails
 						{
 							path: "/emails",
 							preload: preloadRoutes(EmailListRoute),
@@ -409,7 +398,6 @@ const AppRouter = createRouter({
 							preload: preloadRequestRoute(RequestProposalRoute),
 							component: () => <RequestProposalRoute />,
 						},
-						// System
 						{
 							path: "/system",
 							preload: preloadRoutes(SystemIndexRoute),
@@ -503,7 +491,6 @@ const AppRouter = createRouter({
 						},
 					],
 				},
-				// Authenticated OAuth
 				{
 					path: "/admin",
 					component: OAuthRoutes,
@@ -527,7 +514,6 @@ const AppRouter = createRouter({
 				},
 			],
 		},
-		// Public extensions work both with and without a session.
 		{
 			path: "/admin",
 			component: BareShell,
@@ -535,7 +521,6 @@ const AppRouter = createRouter({
 				.filter((route) => route.shell === "none" && route.access === "public")
 				.map(extensionRoute),
 		},
-		// Non authenticated
 		{
 			path: "/admin",
 			component: AuthRoutes,

@@ -42,10 +42,8 @@ const loadHistory: ServiceFn<
 	let tokens = contextTokens(checkpoint, setup);
 
 	for (const saved of history.data) {
-		//* a saved message loads whole, so a call is never separated from its result
 		const { messages, truncated } = historyMessage(saved);
 		const size = estimateTokens(messages);
-		//* the first message always loads, so compaction has something to summarize
 		if (tokens + size > budget && checkpoint.messages.length > 1) {
 			return { error: undefined, data: true };
 		}
@@ -59,7 +57,6 @@ const loadHistory: ServiceFn<
 	if (history.data.length < contextLimits.historyBatch) {
 		checkpoint.historyAfter = undefined;
 		if (checkpoint.extraContext) {
-			//* shares the request's source so compaction keeps them together
 			checkpoint.messages.push({
 				role: "user",
 				sourceId: run.id,

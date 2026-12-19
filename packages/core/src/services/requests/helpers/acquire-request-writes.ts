@@ -60,7 +60,6 @@ const acquireRequestWrites: ServiceFn<
 	const lockRes = await lockRequest(context, { id: data.id });
 	if (lockRes.error) return lockRes;
 
-	//* reread once claimed, so callers see the revision no one else can now change
 	const requestRes = await loadRequest(context, data);
 	if (requestRes.error) return requestRes;
 

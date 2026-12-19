@@ -19,7 +19,6 @@ const getAgentActors: ServiceFn<
 	const attributionsRes = await AgentAttributions.selectMultipleByRun(runIds);
 	if (attributionsRes.error) return attributionsRes;
 
-	//* disabled agents keep their label, so past work still reads the same
 	const definitions = context.config.ai.agents;
 	return {
 		error: undefined,

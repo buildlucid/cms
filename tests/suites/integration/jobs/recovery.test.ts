@@ -18,16 +18,10 @@ import {
 	waitForJob,
 } from "#shared/helpers/jobs";
 
-/** Past the minute a lease lasts without being renewed. */
 const LEASE_EXPIRED_MS = 61_000;
 
-/**
- * Long enough to move the clock and tick while the job still runs. The clock only moves `Date`,
- * so the lease expires without anyone waiting, and the hang ends soon after.
- */
 const HANG_MS = 5_000;
 
-/** Starts a hanging attempt without waiting for it, as an inline queue holds the request until it ends. */
 const startHanging = (
 	lucid: Parameters<typeof tick>[0],
 	request: Parameters<typeof enqueueProbe>[1],
@@ -39,10 +33,8 @@ const startHanging = (
 
 describe("recovering jobs whose lease expired", () => {
 	requires("plugin:harness-jobs");
-	//* it moves the CMS's clock past the lease
 	requires("mode:host");
 
-	//* a tick after the clock moved leaves the scheduler's cursor ahead of the real clock
 	test.afterEach(async ({ lucid }) => {
 		await resetScheduler(lucid);
 	});
@@ -63,7 +55,6 @@ describe("recovering jobs whose lease expired", () => {
 		const job = await waitForJob(lucid, jobId, "completed");
 		expect(job.attempts).toBe(2);
 
-		//* the first attempt finishing late leaves the job as the second left it
 		await waitForExecution(
 			lucid,
 			{ tag, event: "finished-hanging" },
@@ -88,7 +79,6 @@ describe("recovering jobs whose lease expired", () => {
 			"hang" as const,
 		];
 		const enqueued = startHanging(lucid, { tag, steps, hangMs: HANG_MS });
-		//* retries on an inline queue wait for a tick, which runs the hanging attempt and waits for it
 		const ticking = setInterval(() => {
 			tick(lucid).catch(() => undefined);
 		}, 300);

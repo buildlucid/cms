@@ -34,23 +34,21 @@ export type { DrawerTitleProps } from "./parts/DrawerTitle";
  *
  * @example
  * ```tsx
- * import { Button, Drawer, Input } from "@lucidcms/admin/components";
+ * import { Button, Drawer } from "@lucidcms/admin/components";
  * import { useTranslation } from "@lucidcms/admin/hooks";
  *
  * const { t } = useTranslation();
  *
  * return (
- * 	<Drawer.Root open={open()} onOpenChange={setOpen} loading={redirect.isLoading}>
+ * 	<Drawer.Root open={open()} onOpenChange={setOpen}>
  * 		<Drawer.Header>
  * 			<Drawer.Title>{t("redirects.edit.title")}</Drawer.Title>
  * 		</Drawer.Header>
  * 		<Drawer.Form onSubmit={save}>
- * 			<Drawer.Body>
- * 				<Input id="to" name="to" type="text" label={t("redirects.to")} value={to()} onChange={setTo} />
- * 			</Drawer.Body>
+ * 			<Drawer.Body>...</Drawer.Body>
  * 			<Drawer.Footer>
  * 				<Drawer.Actions>
- * 					<Button type="submit" loading={update.isPending}>{t("common.save")}</Button>
+ * 					<Button type="submit">{t("common.save")}</Button>
  * 				</Drawer.Actions>
  * 			</Drawer.Footer>
  * 		</Drawer.Form>

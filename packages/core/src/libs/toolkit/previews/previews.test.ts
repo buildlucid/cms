@@ -21,7 +21,6 @@ describe("previews.getState", () => {
 	let token: string;
 	let expiredToken: string;
 
-	/** Adds a navigable preview session of the page and returns its token. */
 	const createSession = async (expires: string) => {
 		const sessionToken = randomBytes(32).toString("base64url");
 		await context.db.kysely
@@ -38,7 +37,6 @@ describe("previews.getState", () => {
 		return sessionToken;
 	};
 
-	/** Reads a URL's preview state, recording the response headers it sets. */
 	const read = async (url: string) => {
 		const headers: Record<string, string> = {};
 		const result = await getState(context, {

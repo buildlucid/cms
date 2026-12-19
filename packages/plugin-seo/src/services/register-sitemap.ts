@@ -16,7 +16,6 @@ const registerSitemap = (
 		label: copy("admin:plugin.seo.access.sitemap.label"),
 		scopes: {
 			[sitemap.scope]: {
-				//* sitemaps only list what the site already shows
 				userPermission: null,
 				label: copy("admin:plugin.seo.access.sitemap.read"),
 			},

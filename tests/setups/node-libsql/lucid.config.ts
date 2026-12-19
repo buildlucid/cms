@@ -21,9 +21,7 @@ export default defineConfig({
 		nodeHarnessConfig(env, {
 			sources: { emails: [FORMS_EMAIL_TEMPLATES] },
 			plugins: [
-				//* every test database keeps its own keys in the one KV file, so no cached response is shared
 				sqliteKv({ prefix: env.HARNESS_DATABASE_URL }),
-				//* with the KV store, so the forms and consent recording rate limits count
 				formsPlugin(),
 				cookiesPlugin(),
 			],

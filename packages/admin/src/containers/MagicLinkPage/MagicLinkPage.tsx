@@ -37,7 +37,6 @@ const MagicLinkPage: Component = () => {
 		displayErrorToast: false,
 		queryParams: {},
 	});
-	//* pages with captcha forms wait for its settings, so the widget's space is there from the first paint
 	const captchaSettings = api.captcha.useGetSettings();
 
 	// ----------------------------------------

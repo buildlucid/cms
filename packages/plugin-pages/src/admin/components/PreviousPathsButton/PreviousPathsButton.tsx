@@ -29,7 +29,6 @@ const PreviousPathsButton: Component = () => {
 	// Render
 	return (
 		<Show when={previous.saved()}>
-			{/* as tall as the path line; `before` widens the touch target */}
 			<button
 				type="button"
 				class="relative ms-auto flex h-5 shrink-0 items-center gap-1 rounded-md px-0.5 text-xs text-muted transition-colors hover:text-subtitle focus-ring before:absolute before:-inset-1 before:rounded-md before:content-['']"

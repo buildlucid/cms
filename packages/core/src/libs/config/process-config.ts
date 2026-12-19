@@ -81,7 +81,6 @@ const processConfig = async (
 		...options,
 		resolvedDb: options.resolvedDb,
 	});
-	//* the config's and plugins' own definitions, before Lucid adds its core ones in reserved areas
 	const customDefinitions = {
 		access: configRes.access,
 		jobs: configRes.jobs,
@@ -132,7 +131,6 @@ const processConfig = async (
 		notifications: notificationDefinitions,
 		transfers: transferDefinitions,
 		hooks: [
-			//* optional hooks subscribe to plugins that may not be configured, so ones without a registered event are left out
 			...configRes.hooks.filter(
 				(hook) =>
 					!hook.optional ||
@@ -144,30 +142,24 @@ const processConfig = async (
 	};
 
 	if (!options?.skipValidation) {
-		// validate config
 		configRes = ConfigSchema.parse(configRes);
 
 		checkAdminSlots(configRes);
 		checkAdminRoutes(configRes);
 		checkCaptcha(configRes);
 
-		// plugin hook events, before the hooks and deploy triggers that use them
 		checkHookEvents(configRes.plugins);
 		checkDeploys(configRes);
 		checkHooks(configRes);
 		checkMagicLink(configRes);
 		checkTwoFactor(configRes);
 
-		// project and plugin keys outside Lucid's areas
 		checkReservedKeys(customDefinitions);
 
-		// job definitions
 		await checkJobDefinitions(configRes.jobs);
 
-		// plugin toolkit definitions
 		checkToolkitDefinitions(configRes.plugins);
 
-		// transfer definitions
 		checkTransferDefinitions(configRes.transfers);
 
 		checkAgentDefinitions(configRes);
@@ -176,18 +168,14 @@ const processConfig = async (
 		checkSkillDefinitions(configRes);
 		checkNotificationDefinitions(configRes);
 
-		// custom content routes
 		checkContentRoutes(configRes);
 
-		// i18n checks
 		checkLocales(configRes.localization);
 		checkLocales(configRes.translations);
 		checkSiteUrl(configRes);
 
-		// create / check job registry
 		getJobRegistry(configRes);
 
-		// collection checks
 		checkDuplicateBuilderKeys(
 			"collections",
 			configRes.collections.map((c) => c.getData.key),

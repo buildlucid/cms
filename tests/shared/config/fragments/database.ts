@@ -80,7 +80,6 @@ const probes = {
 			)
 			.run();
 		await bulk.rollback();
-		//* the outer transaction must still accept queries after the failed write
 		const remaining = await counters(outer.context, key);
 		await outer.rollback();
 

@@ -41,7 +41,6 @@ const recordToolResult: ServiceFn<
 		changes,
 	});
 
-	//* a grouped confirmation stays pending until every call it covers has a receipt
 	const confirmations = checkpoint.pending?.widget.interaction.confirmations;
 	const confirmationsSettled =
 		!confirmations ||

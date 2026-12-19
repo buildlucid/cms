@@ -44,7 +44,6 @@ const CodeBlock: Component<CodeBlockProps> = (props) => {
 		EditorState.readOnly.of(true),
 		EditorView.editable.of(false),
 		lineNumbers(),
-		//* the block sets the size, in place of the editor's own height cap
 		Prec.highest(
 			EditorView.theme({ "&": { height: "100%", maxHeight: "none" } }),
 		),
@@ -64,7 +63,6 @@ const CodeBlock: Component<CodeBlockProps> = (props) => {
 
 	// ----------------------------------------
 	// Effects
-	//* sets the document once the view mounts, and replaces it as the value changes
 	createEditorControlledValue(editorView, () => props.value);
 
 	// ----------------------------------------
@@ -77,7 +75,6 @@ const CodeBlock: Component<CodeBlockProps> = (props) => {
 				props.class,
 			)}
 		>
-			{/* fills a block given a height, and scrolls once the code outgrows a max height */}
 			<div ref={ref} class="scrollbar min-h-0 flex-1 overflow-auto" />
 			<Show when={props.copy !== false}>
 				<div class="absolute end-2 top-2 opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100 pointer-coarse:opacity-100">

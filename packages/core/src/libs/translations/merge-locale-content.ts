@@ -6,7 +6,6 @@ import listContentFields, {
 	contentFieldId,
 } from "./list-content-fields.js";
 
-/** The embedded bricks the content's values point at, in any locale. */
 const referencedEmbeddedBricks = (
 	collection: CollectionDefinition,
 	content: ContentInput,
@@ -68,7 +67,6 @@ const mergeLocaleContent = <T extends ContentInput>(props: {
 		}
 	}
 
-	//* embedded bricks can hold further embedded bricks, so keep going until none are missing
 	const sourceBricks = new Map(
 		(props.source.bricks ?? [])
 			.filter((brick) => brick.type === "embedded")

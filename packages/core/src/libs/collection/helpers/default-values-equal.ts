@@ -5,20 +5,16 @@ const defaultValuesEqual = (
 	newDefault: unknown,
 	existingDefault: unknown,
 ): boolean => {
-	//* direct equality
 	if (newDefault === existingDefault) return true;
 
-	//* null/undefined cases
 	if (newDefault == null || existingDefault == null) {
 		return newDefault === existingDefault;
 	}
 
-	//* handle NaN
 	if (typeof newDefault === "number" && typeof existingDefault === "number") {
 		if (Number.isNaN(newDefault) && Number.isNaN(existingDefault)) return true;
 	}
 
-	//* handle arrays
 	if (Array.isArray(newDefault) && Array.isArray(existingDefault)) {
 		if (newDefault.length !== existingDefault.length) return false;
 		return newDefault.every((val, index) =>
@@ -26,7 +22,6 @@ const defaultValuesEqual = (
 		);
 	}
 
-	//* handle objects
 	if (
 		typeof newDefault === "object" &&
 		typeof existingDefault === "object" &&
@@ -47,7 +42,6 @@ const defaultValuesEqual = (
 		);
 	}
 
-	//* fallback - noot directly comparalbe or differnt types
 	return false;
 };
 

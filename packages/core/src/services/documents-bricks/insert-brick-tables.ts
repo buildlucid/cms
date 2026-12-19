@@ -37,20 +37,16 @@ const insertBrickTables: ServiceFn<
 			continue;
 		}
 
-		// update parent and brick IDs using the mappings before inserting
 		for (const row of table.data) {
 			if (
 				"parent_id_ref" in row &&
 				typeof row.parent_id_ref === "number" &&
 				row.parent_id_ref < 0
 			) {
-				// try primary mapping first
 				const mappedId = idMapping[row.parent_id_ref];
 				if (mappedId) {
 					row.parent_id = mappedId;
-				}
-				// fall back to parent_id mapping if available
-				else if (
+				} else if (
 					"parent_id" in row &&
 					typeof row.parent_id === "number" &&
 					row.parent_id < 0 &&
@@ -60,7 +56,6 @@ const insertBrickTables: ServiceFn<
 				}
 			}
 
-			// relation tables use parent_id directly as their transient parent ref.
 			if (
 				"parent_id" in row &&
 				typeof row.parent_id === "number" &&
@@ -75,7 +70,6 @@ const insertBrickTables: ServiceFn<
 				typeof row.brick_id === "number" &&
 				row.brick_id < 0
 			) {
-				// Look up the actual brick ID from the mapping
 				const mappedBrickId = idMapping[row.brick_id];
 				if (mappedBrickId) row.brick_id = mappedBrickId;
 			}

@@ -10,7 +10,6 @@ type BrickSnapshotSource = {
 
 export type BrickSnapshot = BrickSnapshotSource;
 
-/** Clones persisted brick data so later mutations cannot alter the saved baseline. */
 const createBrickSnapshot = (brick: BrickSnapshotSource): BrickSnapshot => ({
 	ref: brick.ref,
 	key: brick.key,

@@ -32,7 +32,6 @@ import { startServer } from "@lucidcms/node/entry";
 startServer(build);
 `;
 
-/** Adapts a request handler to Connect middleware, for Vite's dev and preview servers. */
 const createMiddleware = (
 	getHandler: () => Promise<NodeRequestHandler>,
 ): Connect.NextHandleFunction => {
@@ -41,12 +40,12 @@ const createMiddleware = (
 			const response = await (
 				await getHandler()
 			).handle(request, requestBindings);
+			// oxlint-disable-next-line lucid/comments -- Vite preview compression holds writeHead back
 			// Vite's preview compression holds `writeHead` back, so Hono flushing a streamed body's headers would send 200.
 			requestBindings.outgoing.statusCode = response.status;
 			return response;
 		},
 		{
-			// Lucid starts on the first request, so a failed start, such as a config error, would otherwise be an empty 500 with nothing logged.
 			errorHandler: (error) => {
 				logger.error({
 					error,
@@ -74,7 +73,6 @@ const nodeVite: RuntimeViteIntegration<NodeRuntimeAdapter> = {
 		let reloading: Promise<void> | undefined;
 		let previewScheduler: ReturnType<typeof createNodeJobScheduler> | undefined;
 
-		// Config edits replace the whole server. Plugin modules update in place on the loaded build.
 		const getHandler = (load: () => Promise<LucidBuild>, compiled: boolean) => {
 			handler ??= load()
 				.then((build) => createRequestHandler(build, { compiled }))
@@ -91,6 +89,7 @@ const nodeVite: RuntimeViteIntegration<NodeRuntimeAdapter> = {
 			await current?.destroy();
 		};
 
+		// oxlint-disable-next-line lucid/comments -- Vite clears module cache after reload listeners return
 		// Vite clears its module cache after reload listeners return. Let it proceed while requests wait for cleanup.
 		const onFullReload = () => {
 			reloading ??= closeHandler()
@@ -115,7 +114,6 @@ const nodeVite: RuntimeViteIntegration<NodeRuntimeAdapter> = {
 						ssr: {
 							build: {
 								outDir: path.resolve(project.config.build.outDir),
-								// The client builds first, into a folder inside this one, so `buildApp` empties the output instead.
 								emptyOutDir: false,
 								rolldownOptions: {
 									input: {
@@ -128,8 +126,6 @@ const nodeVite: RuntimeViteIntegration<NodeRuntimeAdapter> = {
 						},
 					},
 				}),
-				// Packages load from `node_modules`, so Lucid's core is shared with the handler that serves the build. It's set
-				// here, after Vite merges plugins' `ssr.external` lists into the environment, as a list would replace `true`.
 				configEnvironment(name, config) {
 					if (name !== "ssr") return;
 
@@ -168,13 +164,11 @@ const nodeVite: RuntimeViteIntegration<NodeRuntimeAdapter> = {
 							default: LucidBuild;
 							hot: ModuleRunnerImportMeta["hot"];
 						}>(serverEntryId);
-						// Vite can replace all SSR modules without restarting the server, for example after a tsconfig edit.
 						imported.hot?.off("vite:beforeFullReload", onFullReload);
 						imported.hot?.on("vite:beforeFullReload", onFullReload);
 						return imported.default;
 					};
 
-					// Runs after Vite's own middleware, so client modules and assets are served first.
 					return () => {
 						server.middlewares.use(
 							createMiddleware(async () => {
@@ -184,7 +178,6 @@ const nodeVite: RuntimeViteIntegration<NodeRuntimeAdapter> = {
 						);
 					};
 				},
-				// The host releases its connections when the dev server closes or restarts.
 				async closeServer() {
 					await reloading;
 					await closeHandler();
@@ -202,7 +195,6 @@ const nodeVite: RuntimeViteIntegration<NodeRuntimeAdapter> = {
 					};
 					const getPreviewHandler = () => getHandler(loadBuild, true);
 
-					//* runs scheduled jobs as the built server does, starting Lucid on the first tick if no request has yet
 					if (project.config.role !== "content") {
 						previewScheduler = createNodeJobScheduler({
 							createInvocation: async () =>
@@ -211,12 +203,10 @@ const nodeVite: RuntimeViteIntegration<NodeRuntimeAdapter> = {
 						previewScheduler.start();
 					}
 
-					// Runs after Vite serves the client output, so only other requests reach Lucid.
 					return () => {
 						server.middlewares.use(createMiddleware(getPreviewHandler));
 					};
 				},
-				// Closing waits for scheduled jobs in progress and the host's cleanup, such as its queue, so commands can exit once it resolves.
 				async closePreviewServer() {
 					await previewScheduler?.destroy();
 					previewScheduler = undefined;
@@ -225,7 +215,6 @@ const nodeVite: RuntimeViteIntegration<NodeRuntimeAdapter> = {
 			},
 			{
 				name: "lucid:runtime-node-precompress",
-				// Wait for both admin and site assets before compressing.
 				buildApp: {
 					order: "post",
 					handler: () =>
@@ -250,7 +239,6 @@ const nodeVite: RuntimeViteIntegration<NodeRuntimeAdapter> = {
 						return;
 					}
 
-					// Share Node's copy of core unless the host wants Vite to transform it.
 					const canExternalize = createFilter(undefined, resolve?.noExternal, {
 						resolve: false,
 					});
@@ -273,7 +261,6 @@ const nodeVite: RuntimeViteIntegration<NodeRuntimeAdapter> = {
 				{
 					name: "lucid:runtime-node-hosted",
 					apply: "build",
-					// Runs after the host's config sets its server input.
 					configEnvironment: {
 						order: "post",
 						handler(name, config) {
@@ -310,7 +297,6 @@ const nodeVite: RuntimeViteIntegration<NodeRuntimeAdapter> = {
 							const entry = new URLSearchParams(id.split("?")[1]).get("entry");
 							if (!entry) return;
 
-							// Node servers start from their named exports, such as `startServer`, which the wrapper keeps.
 							return `import lucid from "${hostedModuleId}";
 import { createNodeJobScheduler } from "@lucidcms/node";
 

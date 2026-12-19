@@ -86,11 +86,9 @@ const TwoFactorSetupModal: Component<TwoFactorSetupModalProps> = (props) => {
 	// Render
 	return (
 		<Modal.Root
-			//* setup starts as it opens, which can ask the user to confirm it's them, so it steps aside for that modal
 			open={props.state.open && !reauthenticationStore.isOpen()}
 			onOpenChange={props.state.setOpen}
 			role={step() === "codes" ? "alertdialog" : undefined}
-			//* closing mid-request could lose a used code's result or the new recovery codes
 			dismissible={
 				step() !== "codes" &&
 				!start.action.isPending &&

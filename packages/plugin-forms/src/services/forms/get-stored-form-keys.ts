@@ -50,7 +50,6 @@ const getStoredFormKeys: ServiceFn<
 				string | null
 			>`${sql.ref(`f.${prefixGeneratedColName(formFields.key)}`)}`.as("key"),
 		])
-		//* the key isn't translated, so it is on the row every locale shares
 		.where("f.locale", "is", null);
 	query =
 		"versionId" in data.where

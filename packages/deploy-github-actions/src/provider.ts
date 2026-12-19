@@ -6,10 +6,8 @@ import runUpdate from "./utils/run-update.js";
 import verifySignature from "./utils/verify-signature.js";
 
 /**
- * A deploy provider that dispatches a GitHub Actions workflow. Lucid polls the workflow run for its
- * status, or takes it from GitHub's workflow run webhooks when `webhookSecret` is set, checking
- * once more before a run times out in case a webhook went missing. Canceling a run in the admin
- * cancels the workflow run.
+ * A deploy provider that dispatches a GitHub Actions workflow and tracks its run. Set `webhookSecret`
+ * to take status from GitHub's workflow run webhooks. Canceling a deploy in the admin cancels the run.
  *
  * @example
  * defineDeploy({
@@ -46,7 +44,6 @@ const githubActions = (
 				},
 			});
 
-			//* GitHub Enterprise Server versions without run details answer 204 with no body
 			const details: unknown =
 				response.status === 204
 					? null

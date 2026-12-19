@@ -1,7 +1,6 @@
 import type CollectionDefinition from "../collection/definitions/collection/index.js";
 import cacheKeys from "./cache-keys.js";
 
-/** Columns every save writes to its document, whichever version it saves to. */
 const sharedColumns = /\bupdated(?:At|By)\b/;
 
 /** Store these tokens with cached output; a changed token invalidates that output. */

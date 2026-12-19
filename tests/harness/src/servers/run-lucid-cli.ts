@@ -12,7 +12,6 @@ const runLucidCli = async (
 		command: path.join(paths.bin, "lucidcms"),
 		args,
 		cwd: options.setup.directory,
-		//* CI stops the CLI drawing spinners into the log
 		env: { ...options.env, CI: "true" },
 		output: options.log,
 	});

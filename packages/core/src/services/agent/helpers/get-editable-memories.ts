@@ -41,7 +41,6 @@ const getEditableMemories: ServiceFn<
 				(memory.owner_user_id === null && input.canManageShared));
 		return allowed ? [memory] : [];
 	});
-	//* Missing or inaccessible reviewed memories produce a conflict.
 	if (editable.length !== ids.length && !input.reviewed) {
 		return {
 			data: undefined,

@@ -17,9 +17,6 @@ type Output = {
 const currentDir = path.dirname(fileURLToPath(import.meta.url));
 const packageDir = path.resolve(currentDir, "..");
 const templatesDir = path.join(packageDir, "templates");
-/**
- * Shared MJML includes. The light palette and logo must stay readable in clients that invert colors.
- */
 const partialsDir = path.join(templatesDir, "partials");
 const coreDir = path.resolve(packageDir, "../core");
 const coreTemplatesDir = path.join(coreDir, "templates");
@@ -43,13 +40,11 @@ const readTemplateFiles = async () => {
 const renderTemplate = async (file: string): Promise<RenderedTemplate> => {
 	const inputPath = path.join(templatesDir, file);
 	const source = await readFile(inputPath, "utf-8");
-	// Kiln needs `props` before any output, so it moves from the top of the MJML to the top of the compiled HTML.
 	const props = source.match(propsTag)?.[0] ?? "";
 	const result = await mjml2html(source.slice(props.length), {
 		filePath: inputPath,
 		ignoreIncludes: false,
 		includePath: partialsDir,
-		//* Skip MJML's external font links.
 		fonts: {},
 	});
 	const errors = result.errors ?? [];
@@ -66,7 +61,6 @@ const renderTemplate = async (file: string): Promise<RenderedTemplate> => {
 	};
 };
 
-/** Where each template is written, by name, from `outputs.json`. Templates it doesn't list go to core. */
 const readOutputDirs = async (): Promise<Record<string, string>> => {
 	const { $comment: _, ...dirs }: Record<string, string> = JSON.parse(
 		await readFile(path.join(packageDir, "outputs.json"), "utf-8"),
@@ -84,7 +78,6 @@ const run = async () => {
 	const renderedTemplates = await Promise.all(
 		(await readTemplateFiles()).map(renderTemplate),
 	);
-	//* core's types only describe the templates core ships
 	const coreTemplates = renderedTemplates.filter(
 		(template) => outputDirs[template.name] === undefined,
 	);

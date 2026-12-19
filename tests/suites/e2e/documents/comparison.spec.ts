@@ -13,14 +13,12 @@ test.describe("side by side", () => {
 		const created = await openCreateRequest(await lucid.admin(), GUIDE, {
 			fields: [],
 		});
-		//* side by side needs room for both columns
 		await page.setViewportSize({ width: 1440, height: 900 });
 		await page.goto(
 			`/admin/requests/${created.requestId}/content/${GUIDE}/${created.id}`,
 		);
 		const views = page.getByRole("tablist", { name: "Beside the fields" });
 
-		//* the default locale has nothing to compare with yet, so the option stays in place but off
 		await expect(
 			views.getByRole("tab", { name: "Nothing to compare with yet" }),
 		).toBeDisabled();

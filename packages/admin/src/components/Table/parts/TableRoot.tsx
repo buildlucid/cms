@@ -76,9 +76,7 @@ export interface TableRootProps<
 }
 
 const tableScrollPositions = new Map<string, number>();
-/** Header height including its border, reserved above loading rows. */
 const HEADER_HEIGHT = 41;
-//* only one table can own the shared selection bar
 const [selectionOwner, setSelectionOwner] = createSignal<symbol>();
 
 /** The table, which holds its columns, rows and shared state. */
@@ -108,7 +106,6 @@ const TableRoot = <TRow extends { id: TableRowId }>(
 	// ----------------------------------------
 	// Memos
 	const canScroll = () => scrollable() && !props.loading;
-	//* Control columns stay visible, including a drawer's row selector.
 	const canHideColumn = (column: TableColumn) =>
 		!!column.label && !column.hideLabel;
 	const hiddenColumnKeys = createMemo(() => {
@@ -116,7 +113,6 @@ const TableRoot = <TRow extends { id: TableRowId }>(
 		for (const column of props.columns) {
 			if (!canHideColumn(column)) hidden.delete(column.key);
 		}
-		//* A saved preference can hide every field when the columns change between views.
 		const fields = props.columns.filter(canHideColumn);
 		if (fields[0] && fields.every((field) => hidden.has(field.key))) {
 			hidden.delete(fields[0].key);
@@ -171,7 +167,6 @@ const TableRoot = <TRow extends { id: TableRowId }>(
 
 	// ----------------------------------------
 	// Callbacks
-	//* the header checkbox only covers the current page
 	const onSelectChange = () => {
 		if (props.loading) return;
 		props.selection?.set(props.data ?? [], !allSelected());
@@ -210,7 +205,6 @@ const TableRoot = <TRow extends { id: TableRowId }>(
 			setDragIndex(null);
 			setDropTargetIndex(null);
 			void props.onReorder?.(from, to);
-			//* the view transition captures the DOM when this returns
 			flush();
 		};
 
@@ -268,7 +262,6 @@ const TableRoot = <TRow extends { id: TableRowId }>(
 	);
 	const selectedCount = createMemo(() => props.selection?.count() ?? 0);
 	const loadingRowHeight = createMemo(() => readRowHeight(props.id));
-	//* enough rows to fill the screen, as the table clips the ones that don't fit
 	const loadingRowCount = createMemo(() =>
 		Math.ceil(window.innerHeight / loadingRowHeight()),
 	);
@@ -300,8 +293,6 @@ const TableRoot = <TRow extends { id: TableRowId }>(
 			restoreScrollPosition(id);
 		},
 	);
-	//* loading rows match the height real rows had, so the lines don't move when
-	//* data lands. Watched for size, as cells can fill in after their rows render
 	onSettled(() => {
 		if (!bodyRef || !overflowRef) return;
 
@@ -330,7 +321,6 @@ const TableRoot = <TRow extends { id: TableRowId }>(
 	createEffect(selectedCount, (count) => {
 		if (count > 0) setSelectionOwner(selectionKey);
 	});
-	//* Another table can take ownership. A remount can reclaim its saved selection.
 	createEffect(
 		() => {
 			const owner = selectionOwner();
@@ -350,7 +340,6 @@ const TableRoot = <TRow extends { id: TableRowId }>(
 	// Render
 	return (
 		<TableContext value={context}>
-			{/* Table */}
 			<div
 				data-table
 				data-more-columns={moreColumns() && !props.loading ? "true" : undefined}
@@ -363,7 +352,6 @@ const TableRoot = <TRow extends { id: TableRowId }>(
 					"w-full scrollbar focus-ring-inset",
 					{
 						"overflow-x-auto": !props.loading,
-						//* fills the room its parent has and clips the loading rows, which sit out of flow
 						"relative flex-1 basis-0 overflow-hidden": props.loading,
 						"bg-card": props.variant === "contained",
 					},
@@ -376,7 +364,6 @@ const TableRoot = <TRow extends { id: TableRowId }>(
 				}}
 				ref={overflowRef}
 				onFocusIn={({ target }) => {
-					//* Browsers can leave a focused cell behind the pinned actions if it is partly visible.
 					if (!canScroll() || !(target instanceof HTMLElement)) return;
 					if (
 						!target.matches(":focus-visible") ||
@@ -440,7 +427,6 @@ const TableRoot = <TRow extends { id: TableRowId }>(
 								<TableColumnToggle
 									columns={toggleableColumns()}
 									onlyVisible={onlyVisibleColumn()}
-									//* Menu items need the open panel's context. Don't build them to check for a slot.
 									renderMenuItems={
 										"menuItems" in props ? () => props.menuItems : undefined
 									}

@@ -42,7 +42,8 @@ export const useUpdateMedia = (id: Accessor<number | undefined>) => {
 			crop?: PendingCrop | null;
 		},
 	): Promise<boolean> => {
-		//* callers often set fields just before saving, and reads only show those writes once they're flushed
+		// oxlint-disable-next-line lucid/comments -- reads only show writes after a flush
+		// callers often set fields just before saving, and reads only show those writes once they're flushed
 		flush();
 		const mediaId = id();
 		if (!mediaId) return false;

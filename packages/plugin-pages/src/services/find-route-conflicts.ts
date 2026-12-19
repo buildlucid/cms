@@ -89,7 +89,6 @@ const getExistingRouteItems: ServiceFn<
 			context.config.db.getDefault("boolean", "false"),
 		);
 
-	// An explicit row, including a cleared value, supersedes the inherited row.
 	if (!includesUnassigned) {
 		query = query.where((eb) => {
 			const assignedRow = eb

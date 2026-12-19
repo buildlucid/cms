@@ -86,7 +86,6 @@ const getChallenge = async (
 			userId: challenge.user_id,
 			authMethod: challenge.auth_method ?? "password",
 			step: step,
-			//* setting up offers either, while verifying offers what the user has
 			methods:
 				step === "verify"
 					? { app: hasApp, passkey: passkeysRes.data }

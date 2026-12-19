@@ -8,7 +8,6 @@ export type LucidLoggerConfig = {
 };
 
 const colorCodes = new RegExp(`${String.fromCharCode(27)}\\[[0-9;]*m`, "g");
-/** Astro's development request line, such as `[403] POST /api/v1/auth 1ms`, capturing its path. */
 const requestLine = /^\[\d{3}\] (?:\(rewrite\) )?(?:[A-Z]+ )?(\/\S*)/;
 
 /** Filters duplicate Lucid request logs and forwards other messages to Astro's console. */

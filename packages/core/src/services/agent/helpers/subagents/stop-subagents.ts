@@ -17,7 +17,6 @@ const stopSubagents: ServiceFn<
 	if (subagents.error) return subagents;
 
 	for (const subagent of subagents.data) {
-		//* a finished sub-agent can still have its parent's message on the way, which would start it again
 		if (!subagent.active_run_id) {
 			const discarded = await Inputs.discardFromParent(subagent.id);
 			if (discarded.error) return discarded;

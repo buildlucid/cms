@@ -9,7 +9,6 @@ import Tooltip from "@/components/Tooltip/Tooltip";
 import type { QueryStateResponse } from "@/hooks/useQueryState/useQueryState";
 import T from "@/translations";
 
-//* A page and its open drawer can both have filters. Return to the one that owns this query.
 const triggers = new WeakMap<QueryStateResponse, HTMLButtonElement>();
 
 export const focusFilterToggle = (state: QueryStateResponse) => {

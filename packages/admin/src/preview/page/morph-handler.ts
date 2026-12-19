@@ -2,7 +2,6 @@ import type { PreviewUpdateHandler } from "@lucidcms/types";
 import { morphDocument } from "./morph.js";
 import type { ServerMarkup } from "./server-markup.js";
 
-/** Parses a page, attaching declarative shadow roots where the browser can. */
 const parsePage = (html: string) =>
 	typeof Document.parseHTMLUnsafe === "function"
 		? Document.parseHTMLUnsafe(html)

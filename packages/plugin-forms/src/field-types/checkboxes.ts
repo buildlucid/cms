@@ -16,7 +16,6 @@ export default defineFormFieldType({
 			(option) => option.value,
 		);
 
-		//* a form with one box ticked posts a single value
 		return z.preprocess(
 			(value) => (typeof value === "string" ? [value] : value),
 			z

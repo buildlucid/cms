@@ -34,12 +34,8 @@ export type LucidWorkerConfig = Omit<ParsedWorkerConfig, "exports"> & {
 type QueueTrigger = Extract<WorkerTriggers[number], { type: "queue" }>;
 
 /**
- * Adds Lucid's Worker settings without overriding declared settings. `--remote` connects remote
- * resources and leaves the job scheduler to the deployed Worker: it binds that Worker's scheduler
- * service, so writes wake it, and binds a command's task server to its task service. Content
- * Workers omit the job scheduler and Lucid's private services, and reject Lucid queue consumers
- * and caching. They bind only the primary Worker's scheduler, when they name it in
- * `primaryWorker`: the scheduler itself once deployed, or its scheduler service under `--remote`.
+ * Adds Lucid's Worker settings without overriding declared settings. Content Workers omit the job
+ * scheduler and Lucid's private services; `primaryWorker` names the Worker whose scheduler they wake.
  */
 const createWorkerConfig = (props: {
 	name: string;
@@ -65,7 +61,6 @@ const createWorkerConfig = (props: {
 	/** The Worker is a command's task server, which `--remote` binds to the deployed Worker's task service. */
 	taskServer?: boolean;
 }): LucidWorkerConfig => {
-	//* Media writes cannot purge a separate content Worker's cache.
 	if (props.options?.cache && props.role === "content") {
 		throw new LucidError({
 			message:
@@ -81,7 +76,6 @@ const createWorkerConfig = (props: {
 	const triggers: WorkerTriggers = [];
 	const queueRoutes: Record<string, string> = {};
 
-	/** Adds a queue consumer unless the Worker runs no jobs or declares the same consumer itself. */
 	const addQueueTrigger = (trigger: QueueTrigger) => {
 		if (props.role === "content") return;
 
@@ -133,7 +127,6 @@ const createWorkerConfig = (props: {
 		queueRoutes[name] = route;
 	};
 
-	/** Adds a binding unless the Worker declares it, when `--remote` still connects its declaration of a Lucid resource. */
 	const addBinding = (name: string, binding: WorkerEnv[string]) => {
 		const declared = workerEnv[name];
 		if (!(name in workerEnv)) {
@@ -154,7 +147,6 @@ const createWorkerConfig = (props: {
 	for (const name of props.secrets) addBinding(name, { type: "secret" });
 	addBinding(constants.ASSETS_BINDING, { type: "assets" });
 
-	//* Always declare the agent run Durable Object so removing agents never requires a deleted export.
 	const exports: LucidExports = {};
 	addBinding(AGENT_RUNS_BINDING, {
 		type: "durable-object",
@@ -165,15 +157,9 @@ const createWorkerConfig = (props: {
 		exports[AGENT_RUN_EXPORT] = { type: "durable-object", storage: "sqlite" };
 	}
 
-	//* Content Workers leave jobs to the primary Worker, and `--remote` leaves them to the deployed
-	//* one, so local code never ticks against its resources. Under `--remote`, writes wake the
-	//* deployed scheduler through its Worker's private scheduler service. A deployed content Worker
-	//* that names its primary binds the primary's scheduler without exporting one, so its writes
-	//* wake it. Locally the primary Worker usually isn't running, so the binding would only fail
 	const schedulerWorker =
 		props.role === "content" ? props.options?.primaryWorker : props.name;
 	if (props.remote) {
-		//* a scheduler the Worker declares itself would run locally, against the deployed resources
 		if (
 			SCHEDULER_BINDING in workerEnv ||
 			props.worker?.exports?.[SCHEDULER_EXPORT]
@@ -207,9 +193,6 @@ const createWorkerConfig = (props: {
 		});
 	}
 
-	//* Commands with `--remote` run built-in tasks in the deployed Worker, with its code, config and
-	//* secrets, through its private task service. Content Workers leave tasks and jobs to the
-	//* primary Worker, so they export neither private service
 	if (props.role !== "content") {
 		if (props.remote && props.taskServer) {
 			addBinding(TASKS_BINDING, {
@@ -229,6 +212,7 @@ const createWorkerConfig = (props: {
 	for (const object of props.options?.durableObjects ?? []) {
 		const { binding, exportName, worker, service } = object;
 		if (props.remote) {
+			// oxlint-disable-next-line lucid/comments -- only service bindings reach a deployed Durable Object locally
 			// Only service bindings can reach a deployed Durable Object from local workerd.
 			if (!service || binding in workerEnv) {
 				throw new LucidError({
@@ -260,8 +244,6 @@ const createWorkerConfig = (props: {
 	if (bindings.kv) {
 		const { binding, namespaceId, service } = bindings.kv;
 		const declared = workerEnv[binding];
-		//* KV bindings name a namespace only by ID, so `--remote` reaches one that only the deployed Worker knows,
-		//* such as one `cf deploy` created, through that Worker's entrypoint
 		if (
 			props.remote &&
 			service &&
@@ -334,7 +316,6 @@ const createWorkerConfig = (props: {
 		});
 	}
 
-	//* Check for binding and secret name collisions after both have been merged.
 	if (props.role !== "content" && Object.keys(queueRoutes).length > 0) {
 		if (
 			constants.QUEUE_ROUTES_BINDING in workerEnv ||
@@ -354,7 +335,8 @@ const createWorkerConfig = (props: {
 		...(props.options?.worker?.compatibilityFlags ?? []),
 		...(props.worker?.compatibilityFlags ?? []),
 	];
-	//* a request's invocation also ends when its client leaves, on dates before this is the default
+	// oxlint-disable-next-line lucid/comments -- older compatibility dates don't end invocations when clients leave
+	// a request's invocation also ends when its client leaves, on dates before this is the default
 	const requestSignal =
 		props.compatibilityDate < REQUEST_SIGNAL_DEFAULT_DATE &&
 		!declaredFlags.includes("disable_request_signal");

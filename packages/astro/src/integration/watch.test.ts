@@ -8,7 +8,6 @@ const email = path.resolve("emails/welcome.kiln");
 const logo = path.resolve("public/logo.svg");
 const dependency = path.resolve("public/theme.json");
 
-/** Astro listens for changes to the config while Vite receives the underlying watcher events. */
 const watch = async (migrated = true, failRestart = false) => {
 	let started = false;
 	const plugin = createResourceWatchPlugin({

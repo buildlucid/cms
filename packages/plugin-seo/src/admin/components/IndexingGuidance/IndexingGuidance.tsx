@@ -17,7 +17,6 @@ const IndexingGuidance: SlotComponent<
 	// State & Hooks
 	const { t } = useTranslation();
 	const editor = useDocumentEditor();
-	//* the sitemap lists a path every locale shares once, on the default locale's site
 	const siteUrl = useSiteUrl(() =>
 		editor.route?.localized ? editor.locale.current : null,
 	);
@@ -25,12 +24,10 @@ const IndexingGuidance: SlotComponent<
 	// ----------------------------------
 	// Memos
 	const noindex = () => props.field.value === "noindex";
-	//* a path every locale shares is listed by the default locale's SEO values, which other locales can't see here
 	const readsListedValues = () =>
 		props.field.config.localized !== true ||
 		editor.route?.localized === true ||
 		editor.locale.current === editor.locale.default;
-	//* matches the sitemap's rules: noindex pages and canonical URLs pointing away from the page's listed URL are left out
 	const unlisted = createMemo(() => {
 		if (!props.options.sitemap || !editor.route || !readsListedValues()) {
 			return false;

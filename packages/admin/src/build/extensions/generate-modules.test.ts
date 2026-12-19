@@ -38,7 +38,6 @@ test("loads named exports and names the module when an export is missing", async
 			async () => panel,
 		);
 		const registry = path.join(root, "registry.js");
-		// Swap Solid's lazy for the raw loader so the test can await it.
 		await writeFile(
 			registry,
 			code.replace(

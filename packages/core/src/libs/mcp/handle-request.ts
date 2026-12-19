@@ -47,9 +47,7 @@ export const handleMcpRequest = async (args: {
 
 		try {
 			parsedBody = JSON.parse(body.text);
-		} catch {
-			//* Leave invalid JSON to the SDK's protocol error handling.
-		}
+		} catch {}
 
 		const toolCall = toolCallSchema.safeParse(parsedBody);
 		if (
@@ -64,7 +62,6 @@ export const handleMcpRequest = async (args: {
 			);
 
 			if (tool) {
-				//* Parses the raw arguments here only to challenge for input-dependent scopes.
 				const preparation = await tool[toolDefinitionInternal].prepareInput(
 					toolCall.data.params.arguments ?? {},
 				);

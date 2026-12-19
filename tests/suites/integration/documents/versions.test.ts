@@ -13,7 +13,6 @@ import {
 	titled,
 } from "#shared/helpers/documents";
 
-/** Lists a story's revisions, newest first. */
 const listRevisions = async (admin: Session, id: number) => {
 	const revisions = await admin.request<{
 		data: Array<{ id: number; contentId: string }>;
@@ -67,7 +66,6 @@ describe("document versions", () => {
 			path: `/api/v1/documents/${STORY_KEY}/${id}/${original?.id}/restore-revision`,
 		});
 
-		//* restoring to latest answers with no request, as only proposing a revision opens one
 		expect(restored.status).toBe(200);
 		expect(restored.body).toMatchObject({ data: { requestId: null } });
 		expect((await readDocument(admin, STORY_KEY, id)).fields.title).toBe(

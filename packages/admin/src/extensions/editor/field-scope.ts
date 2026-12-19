@@ -43,7 +43,6 @@ export type FieldLevel = {
 
 type FoundField = { config: CollectionDataFieldConfig; access: FieldAccess };
 
-/** Finds a field through tabs, sections and collapsibles, narrowing access by each one it passes. */
 const findField = (
 	configs: CollectionFieldConfig[],
 	key: string,
@@ -65,7 +64,6 @@ const findField = (
 	return undefined;
 };
 
-/** Builds a field handle whose properties read the store, so it stays current. */
 const createEditorField = (
 	environment: FieldEnvironment,
 	level: FieldLevel,
@@ -73,7 +71,6 @@ const createEditorField = (
 ): EditorField => {
 	const { config } = found;
 	const { store } = environment;
-	//* resolved on each read, so kept handles follow permission changes
 	const access = () =>
 		findField(level.configs(), config.key, level.access())?.access ?? "hidden";
 	const data = () => level.fields().find((field) => field.key === config.key);
@@ -147,7 +144,6 @@ const createEditorField = (
 						groupRef: group.ref,
 						repeaterKey: config.key,
 						configs: () => config.fields,
-						//* found by ref on each read, as undo and reloads replace the item objects
 						fields: () =>
 							data()?.groups?.find((item) => item.ref === group.ref)?.fields ??
 							[],
@@ -175,7 +171,6 @@ const createEditorField = (
 			),
 		);
 
-	//* only linked field types have refs; their types leave the property out on the rest
 	const refs = () => {
 		if (!("resource" in config)) return undefined;
 		const collectionKey = environment.collectionKey();
@@ -244,7 +239,6 @@ const createEditorField = (
 			}
 
 			const brickIndex = level.brickIndex();
-			//* fields in tabs or repeater items that haven't opened yet may not exist
 			if (!data()) {
 				store.get.addField({
 					brickIndex,
@@ -266,7 +260,6 @@ const createEditorField = (
 		},
 	};
 
-	//* type, config and value come from the same config, which TypeScript can't correlate across the union
 	return field as EditorField;
 };
 

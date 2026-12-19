@@ -67,7 +67,6 @@ const processWork: ServiceFn<
 		});
 		if (records.error) return records;
 
-		// A replacement may use a different schema. Keep writes on that generation until cutover.
 		const target =
 			data.state.building_collection ?? data.state.active_collection;
 		if (target === null) {

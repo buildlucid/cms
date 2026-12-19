@@ -56,7 +56,6 @@ const startRoutineRun: ServiceFn<
 	if (active.error) return active;
 	if (active.data) return { error: undefined, data: null };
 
-	//* All triggers consume waiting changes, but event runs require at least one.
 	const events = await claimRoutineEvents(context, {
 		routineId: routine.data.id,
 		userId: routine.data.user_id,
@@ -65,7 +64,6 @@ const startRoutineRun: ServiceFn<
 	if (input.trigger === "event" && events.data.length === 0) {
 		return { error: undefined, data: null };
 	}
-	//* the claimed changes are dropped with the run, like changes for a routine its user can't run
 	const available = await checkRoutineRequirements(context, {
 		agentKey: routine.data.agent_key,
 		key: routine.data.key,
@@ -117,7 +115,6 @@ const startRoutineRun: ServiceFn<
 			events: events.data,
 		},
 		context: summary,
-		//* event-only routines have no schedule timezone, so context defaults to UTC
 		timezone: routine.data.timezone,
 	});
 	if (run.error) return run;

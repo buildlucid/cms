@@ -74,7 +74,6 @@ const updateMe: ServiceFn<
 	});
 	if (getUserRes.error) return getUserRes;
 
-	//* This route also edits the profile. A required password change must stand alone.
 	if (
 		context.config.auth.password.enabled &&
 		getUserRes.data.password &&
@@ -98,7 +97,6 @@ const updateMe: ServiceFn<
 	const emailChanged =
 		normalizedEmail !== undefined && normalizedEmail !== getUserRes.data.email;
 
-	//* the new address can reset the password, so it needs a recent login
 	if (emailChanged) {
 		const recentRes = checkRecentAuthentication(data.auth);
 		if (recentRes.error) return recentRes;

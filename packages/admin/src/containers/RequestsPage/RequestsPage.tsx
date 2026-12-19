@@ -65,7 +65,6 @@ const RequestsPage: Component = () => {
 				type: textFilter(),
 				title: textFilter(),
 				status: textFilter({ defaultValue: "open" }),
-				//* no default, so clearing it shows completed and closed requests too
 				approval: textFilter(),
 				scheduled: booleanFilter(),
 				failed: booleanFilter(),

@@ -45,10 +45,8 @@ export default (adapterOptions: FilesystemStorageAdapterOptions) => {
 				};
 			}
 
-			//* handle range requests
 			if (props.range) {
 				const start = props.range.start;
-				//* a range may run past the end, which is read as up to the last byte
 				const end = Math.min(props.range.end ?? totalSize - 1, totalSize - 1);
 				if (start >= totalSize || start > end) {
 					throw new LucidError({
@@ -70,7 +68,6 @@ export default (adapterOptions: FilesystemStorageAdapterOptions) => {
 					range: { start, end },
 				};
 			}
-			//* normal streaming (no range)
 			const body = createReadStream(targetPath);
 			return {
 				contentLength: totalSize,

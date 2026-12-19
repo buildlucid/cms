@@ -25,7 +25,6 @@ const syncLocales: ServiceFn<[], undefined> = async (
 
 	const localeCodesFromDb = localesRes.data.map((locale) => locale.code);
 
-	// Get locale codes that are in the config but not in the database
 	const missingLocales = localeCodes.filter(
 		(locale) => !localeCodesFromDb.includes(locale),
 	);
@@ -36,7 +35,6 @@ const syncLocales: ServiceFn<[], undefined> = async (
 		});
 	}
 
-	// Get locale codes that are in the database but not in the config
 	const localesToDelete = localesRes.data.filter(
 		(locale) =>
 			localeCodes.length > 0 &&
@@ -58,7 +56,6 @@ const syncLocales: ServiceFn<[], undefined> = async (
 		retentionDays: context.config.retention.removedLocales,
 	});
 
-	// Get locals that are in the database as is_deleted but in the config
 	const unDeletedLocales = localesRes.data.filter(
 		(locale) =>
 			formatter.formatBoolean(locale.is_deleted) &&

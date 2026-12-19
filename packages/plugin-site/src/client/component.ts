@@ -1,4 +1,3 @@
-/** Loads UI modules according to `<client-component>`'s `client` attribute, hydrating with server-rendered props and slots or replacing the fallback for `client="only"`. */
 type HydrateModule = {
 	default: (
 		element: HTMLElement,
@@ -11,7 +10,6 @@ type HydrateModule = {
 const hasBox = (element: Element) =>
 	getComputedStyle(element).display !== "contents";
 
-/** Finds boxes to observe through descendants without boxes, such as `<client-slot>`, using the nearest boxed ancestor when the component contains only text. */
 const boxesOf = (element: HTMLElement): Element[] => {
 	const boxes: Element[] = [];
 	const visit = (parent: Element) => {
@@ -27,7 +25,6 @@ const boxesOf = (element: HTMLElement): Element[] => {
 	return [around ?? document.documentElement];
 };
 
-/** Runs `start` once the element's `client` condition is met. */
 const when = (element: HTMLElement, start: () => void) => {
 	switch (element.getAttribute("client")) {
 		case "idle":
@@ -54,7 +51,6 @@ const when = (element: HTMLElement, start: () => void) => {
 	}
 };
 
-/** The slots the server rendered for this element, skipping those of components inside it. */
 const slotsOf = (element: HTMLElement) => {
 	const slots: Record<string, Element> = {};
 	for (const slot of element.querySelectorAll("client-slot")) {
@@ -65,7 +61,6 @@ const slotsOf = (element: HTMLElement) => {
 	return slots;
 };
 
-/** For a component that renders only in the browser: its slots from their templates, then an empty element. */
 const takeTemplateSlots = (element: HTMLElement) => {
 	const slots: Record<string, Element> = {};
 	for (const template of element.querySelectorAll(
@@ -113,7 +108,6 @@ class ClientComponent extends HTMLElement {
 		});
 	}
 
-	//* moved elements reconnect straight away, so only ones still detached afterwards unmount, eg. islands a preview update replaced
 	disconnectedCallback() {
 		queueMicrotask(() => {
 			if (this.isConnected || this.#removed) return;

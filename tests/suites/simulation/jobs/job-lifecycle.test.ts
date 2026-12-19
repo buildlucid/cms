@@ -27,12 +27,7 @@ import {
 } from "#shared/helpers/jobs";
 
 const MAX_JOBS = 6;
-/** A minute and a second, so every dispatch retry and first job retry is due after it. */
 const MINUTE_MS = 61_000;
-/**
- * When a delayed job is due. It sits between ticks of `aMinutePasses`, half a minute from the
- * nearest, so whether it is due only depends on how many minutes passed, not how fast the setup is.
- */
 const DELAY_MS = 3.5 * 60_000;
 const SETTLE_ROUNDS = 10;
 
@@ -41,11 +36,8 @@ type ModelJob = {
 	tag: string;
 	steps: ProbeStep[];
 	transaction: boolean;
-	/** When it may first run, on the CMS's clock. */
 	runAt: number;
-	/** The status it finished with, once an invariant saw it finish. */
 	finished?: JobStatus;
-	/** How many attempts had started when it was canceled before running again. */
 	startedWhenCanceled?: number;
 };
 
@@ -55,29 +47,21 @@ type Context = SimulationContext<Model>;
 
 const FINISHED: readonly JobStatus[] = ["completed", "failed", "canceled"];
 
-/** The simulation's jobs as the CMS has them, by job ID. */
 const readJobs = async ({ admin }: Context) => {
 	const response = await admin.request<{ data: Job[] }>({
 		path: "/api/v1/jobs",
-		//* the job key filter matches by containing, so this finds both slow probes
 		query: { "filter[jobKey]": PROBE_JOBS.slow, perPage: 100 },
 	});
 	expect(response.status).toBe(200);
 	return new Map(response.body.data.map((job) => [job.jobId, job]));
 };
 
-/** The attempts a job's ledger says started, oldest first. */
 const startedAttempts = ({ lucid }: Context, job: ModelJob) =>
 	executions(lucid, { tag: job.tag, event: "started" });
 
-/** The step a probe takes on an attempt: the matching one, or the last for any after. */
 const stepFor = (job: ModelJob, attempt: number) =>
 	job.steps[Math.min(attempt, job.steps.length) - 1];
 
-/**
- * Delivers one message as a push queue would. A delivery the job wasn't ready for goes back on
- * the queue, as the consumer asks; duplicates of a delivery that ran are dropped.
- */
 const deliverMessage = async (
 	context: Context,
 	message: QueueDeliveryMessage,
@@ -158,10 +142,6 @@ const deliver = action<Model, { pick: number; times: number }>({
 	},
 });
 
-/**
- * The queue loses a message it accepted, as Cloudflare Queues does once a message runs out of
- * retries. Only the scheduler can send the job again.
- */
 const loseMessage = action<Model, number>({
 	name: "loseMessage",
 	input: fc.nat(),
@@ -193,7 +173,6 @@ const refusePublishes = action<Model, number>({
 	},
 });
 
-/** A minute passes and the scheduler ticks, recovering work and resending refused publishes. */
 const aMinutePasses = action<Model>({
 	name: "aMinutePasses",
 	run: async ({ lucid }) => {
@@ -283,8 +262,6 @@ describe("job lifecycle", () => {
 	simulation("jobs run as their steps say, however the queue delivers them", {
 		model: (): Model => ({ queue: createManualQueue(), jobs: [] }),
 		adapters: (_random, _cms, model) => ({ queue: model.queue.adapter }),
-		//* only the simulation's jobs reach the queue, so every setup sees the same messages
-		//* straight into the database, as pausing each one over the API meets its rate limit
 		setup: async ({ admin, lucid }) => {
 			const schedules = await admin.request<{ data: { key: string }[] }>({
 				path: "/api/v1/jobs/schedules",
@@ -313,14 +290,12 @@ describe("job lifecycle", () => {
 			aMinutePasses,
 		],
 		invariants,
-		//* once the queue works again and time passes, every job finishes
 		settle: async (context) => {
 			const { model, lucid } = context;
 			model.queue.refuse(0);
 			for (let round = 0; round < SETTLE_ROUNDS; round++) {
 				advanceClock(5 * MINUTE_MS);
 				await tick(lucid);
-				//* what these deliveries publish waits for the next round
 				for (let count = model.queue.pending.length; count > 0; count--) {
 					const message = model.queue.take(0);
 					if (message) {

@@ -16,7 +16,8 @@ describe("pages plugin", () => {
 		const collectionKey = "landing-page";
 		const prefix = randomUUID();
 		const documents = [];
-		//* At 50 pages the request's version and document IDs alone fill 100 bindings.
+		// oxlint-disable-next-line lucid/comments -- relies on the database bind-parameter limit being exceeded
+		// At 50 pages the request's version and document IDs alone fill 100 bindings.
 		for (let index = 0; index < 50; index++) {
 			const documentId = await createDocument(admin, collectionKey, {
 				fields: [

@@ -40,20 +40,15 @@ const DOCUMENTS = `/api/v1/documents/${TEAM_STORY_KEY}`;
 const ENVIRONMENTS = ["staging", "production"] as const;
 
 type Environment = (typeof ENVIRONMENTS)[number];
-/** Where a request lands content: latest for create and update requests, or an environment. */
 type Target = Environment | "latest";
 
-/** Who acts: the author, who updates latest but asks for every other change, or one of the two reviewers. */
 const PEOPLE = ["author", "reviewer", "secondReviewer"] as const;
 type Person = (typeof PEOPLE)[number];
 
-/** What one team story should hold. Content is the word it was written from. */
 type Story = {
-	/** False while it only exists as its create request's proposal. */
 	created: boolean;
 	latest: string;
 	published: Partial<Record<Environment, string>>;
-	/** Stands for latest's and each environment's version, which every save or publish replaces. Null when unpublished. */
 	versions: Record<Target, number | null>;
 	binned: boolean;
 };
@@ -65,15 +60,12 @@ type Request = {
 	requestDocumentId: number;
 	by: Person;
 	status: "open" | "completed" | "closed";
-	/** What a create, update or publish request would write. */
 	proposal: string | null;
 	targets: Target[];
 	approvals: Set<Person>;
 	approved: boolean;
 	openComments: number;
-	/** Targets that changed since the request was made, which stay changed. */
 	changed: Set<Target>;
-	/** The target version each acknowledgment was for. */
 	acknowledged: Map<Target, number | null>;
 };
 
@@ -81,23 +73,19 @@ type Model = {
 	people: Partial<Record<Person, { id: number; session: Session }>>;
 	stories: Map<number, Story>;
 	requests: Request[];
-	/** Hands out the version numbers in `Story.versions`. */
 	nextVersion: number;
 };
 
 type Context = SimulationContext<Model>;
 
-/** Two approvals from people other than whoever asked, as team stories need. */
 const REQUIRED_APPROVALS = 2;
 
 const word = fc.stringMatching(/^[a-z]{1,4}$/);
 const reviewer = fc.constantFrom<Person>("reviewer", "secondReviewer");
-//* the author asks for most changes, as a reviewer's own request has only one other reviewer to approve it
 const opener = fc.oneof(
 	{ arbitrary: fc.constant<Person>("author"), weight: 3 },
 	{ arbitrary: reviewer, weight: 1 },
 );
-//* reviewers do most approving and completing, and the author tries now and then
 const actor = fc.oneof(
 	{ arbitrary: reviewer, weight: 4 },
 	{ arbitrary: fc.constant<Person>("author"), weight: 1 },
@@ -111,7 +99,6 @@ const sessionOf = (model: Model, who: Person) => {
 	return found.session;
 };
 
-/** Picks one of the items that pass `filter`, however many there are. */
 const pick = <Item>(
 	items: Iterable<Item>,
 	index: number,
@@ -127,9 +114,7 @@ const pick = <Item>(
 	return picked;
 };
 
-/** Requests from the newest, so small choices keep working on the same few. */
 const newestFirst = (model: Model) => model.requests.toReversed();
-/** Mostly the newest requests, so their approvals add up. */
 const recent = fc.nat({ max: 3 });
 
 const some =
@@ -150,34 +135,22 @@ const storyOf = (model: Model, request: Request) => {
 };
 
 const live = ([, story]: [number, Story]) => story.created && !story.binned;
-/** The environments a publish or unpublish request targets, which never include latest. */
 const environmentsOf = (request: Request) =>
 	request.targets.filter(
 		(target): target is Environment => target !== "latest",
 	);
 const open = (request: Request) => request.status === "open";
-//* only create and update requests' proposals take edits, as publish requests copy latest read only
 const writable = (request: Request) =>
 	open(request) && (request.type === "create" || request.type === "update");
 
-/**
- * Whether someone can see a request. Reviewers review every story, while the author sees the
- * requests they made and every update request, which their update permission lets them complete.
- */
 const canRead = (request: Request, who: Person) =>
 	who !== "author" || request.type === "update" || request.by === "author";
 
-/**
- * Whether someone may change a request, as the CMS's `edit` permission says. For these people it
- * matches `canRead`, so anyone refused can't see the request either and gets "not found".
- */
 const canWrite = canRead;
 
-/** Whether someone may complete a request: the author can only complete updates, which they can make. */
 const canComplete = (request: Request, who: Person) =>
 	who !== "author" || request.type === "update";
 
-/** Why the model expects a request can't be approved. Only open requests have blockers. */
 const blockersOf = (
 	model: Model,
 	request: Request,
@@ -205,7 +178,6 @@ const blockersOf = (
 	return codes.toSorted();
 };
 
-/** Withdraws an open request's approvals, as any change to what it would do does. */
 const dismiss = (request: Request) => {
 	if (open(request)) {
 		request.approvals.clear();
@@ -213,7 +185,6 @@ const dismiss = (request: Request) => {
 	}
 };
 
-/** Records latest or an environment changing under every other request for the story. */
 const changeTarget = (
 	model: Model,
 	documentId: number,
@@ -267,7 +238,6 @@ const unpublishFrom = (
 	changeTarget(model, documentId, environment, by);
 };
 
-/** Adds an opened request to the model, reading the ID of its document in the request. */
 const track = async (
 	context: Context,
 	request: Omit<
@@ -359,7 +329,6 @@ const openPublish = action<
 	run: async (context) => {
 		const { model, input } = context;
 		const [documentId, story] = pick(model.stories, input.story, live);
-		//* production needs staging first, so it is always asked for with it
 		const targets: Target[] = input.production
 			? ["staging", "production"]
 			: ["staging"];
@@ -456,7 +425,6 @@ const editRequestProposal = action<Model, { request: number; word: string }>({
 	},
 });
 
-/** Approves a request as someone, checking the CMS answers as the model expects. */
 const approveAs = async (model: Model, request: Request, by: Person) => {
 	const expected = !canRead(request, by)
 		? 404
@@ -468,7 +436,6 @@ const approveAs = async (model: Model, request: Request, by: Person) => {
 				? 409
 				: 204;
 
-	//* reviewers read every request, so the token comes from one even when `by` can't see it
 	const token = (await readRequest(sessionOf(model, "reviewer"), request.id))
 		.reviewToken;
 	const approved = await approve(sessionOf(model, by), request.id, token);
@@ -493,7 +460,6 @@ const approveRequest = action<Model, { request: number; by: Person }>({
 	},
 });
 
-/** A reviewer who could approve the request now: not whoever asked, and not one who already did. */
 const nextApprover = (model: Model, request: Request) =>
 	open(request) && !request.approved && blockersOf(model, request).length === 0
 		? (["reviewer", "secondReviewer"] as const).find(
@@ -501,7 +467,6 @@ const nextApprover = (model: Model, request: Request) =>
 			)
 		: undefined;
 
-/** Approves a request that is ready for it, so sequences reach approval more often than chance would. */
 const approveReady = action<Model, number>({
 	name: "approveReady",
 	input: recent,
@@ -545,7 +510,6 @@ const withdrawApproval = action<Model, { request: number; by: Person }>({
 	},
 });
 
-/** Completes a request as someone, checking the CMS answers and applies it as the model expects. */
 const completeAs = async (model: Model, request: Request, by: Person) => {
 	const expected = !canRead(request, by)
 		? 404
@@ -621,7 +585,6 @@ const completeRequest = action<Model, { request: number; by: Person }>({
 
 const approvedAndOpen = (request: Request) => open(request) && request.approved;
 
-/** Completes an approved request as a reviewer, so sequences reach completion more often than chance would. */
 const completeApproved = action<Model, number>({
 	name: "completeApproved",
 	input: recent,
@@ -818,7 +781,6 @@ const saveLatest = action<Model, { story: number; word: string }>({
 			documentId,
 			titled(input.word),
 		);
-		//* requests copied latest when they were made, so they keep their own proposals, but those landing in latest are told
 		story.latest = input.word;
 		story.versions.latest = model.nextVersion++;
 		changeTarget(model, documentId, "latest");
@@ -972,7 +934,6 @@ describe("request lifecycle", () => {
 					}),
 				};
 				model.people = people;
-				//* every sequence starts with a story, so it reaches publishing sooner
 				const id = await createWithTeam(
 					people,
 					TEAM_STORY_KEY,
@@ -990,7 +951,6 @@ describe("request lifecycle", () => {
 					binned: false,
 				});
 			},
-			//* actions that move a request on are repeated, so approvals add up faster than changes withdraw them
 			actions: [
 				openCreate,
 				openUpdate,

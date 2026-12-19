@@ -86,7 +86,6 @@ const getMultipleWithRefs: ContentDocumentsGetMultipleWithRefsService = async <
 	let versionId = versionTargetRes.data.versionId;
 	let preview: PreviewSessionCollectionTarget | undefined;
 
-	//* Preview tokens may override the explicit version for this collection.
 	if (data.preview !== undefined) {
 		const previewRes = await authorizePreview(context, {
 			token: data.preview,
@@ -95,7 +94,6 @@ const getMultipleWithRefs: ContentDocumentsGetMultipleWithRefsService = async <
 			versionId,
 		});
 		if (previewRes.error) return previewRes;
-		//* Entry targets cannot enumerate the previewed collection; auxiliary targets can.
 		if (
 			previewRes.data.mode === "scoped" &&
 			previewRes.data.target === "entry"
@@ -172,7 +170,6 @@ const getMultipleWithRefs: ContentDocumentsGetMultipleWithRefsService = async <
 		...data.query,
 		filter: {
 			...data.query.filter,
-			//* Always exclude deleted documents from content reads.
 			isDeleted: {
 				value: context.config.db.getDefault("boolean", "false"),
 			},
@@ -260,7 +257,6 @@ const getMultipleWithRefs: ContentDocumentsGetMultipleWithRefsService = async <
 
 	const storedRows = documentsRes.data?.[0] ?? [];
 
-	//* the builder preview's unsaved edits replace its entry document's stored fields, though filters and sorting still match what's saved
 	const entryRow = preview
 		? storedRows.find((row) => row.id === preview.entry.documentId)
 		: undefined;

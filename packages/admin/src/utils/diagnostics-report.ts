@@ -42,7 +42,6 @@ const section = (title: string, lines: string[]) =>
 /** Describes how far apart the server and browser clocks are, such as `In sync` or `Server 2m 5s ahead`. */
 export const describeClockSkew = (seconds: number | null) => {
 	if (seconds === null) return "-";
-	//* a few seconds is request latency, not a wrong clock
 	if (Math.abs(seconds) < 5) return "In sync";
 
 	const total = Math.abs(seconds);

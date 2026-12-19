@@ -18,7 +18,6 @@ const checkRuns: ServiceFn<[], undefined> = async (context) => {
 	if (running.error) return running;
 
 	for (const run of running.data ?? []) {
-		//* webhooks replace polling, with one last check before the run times out
 		const deploy = getDeploy(context.config, run.deploy_key);
 		if (!deploy || deploy.provider.webhook) continue;
 

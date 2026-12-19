@@ -133,7 +133,6 @@ const createLucidHost = async (
 					processConfigOptions: { skipValidation: true },
 				});
 
-	//* a server only reports on external migrations, so it needs their keys and not their code
 	resolved.config.db.registerKnownExternalMigrations([
 		...resolved.config.migrations.map((migration) => migration.key),
 		...("meta" in options ? (options.meta?.migrationFiles ?? []) : []),
@@ -250,7 +249,6 @@ const createLucidHost = async (
 		}
 	};
 
-	/** Connections share table metadata, but each has its own bound query client. */
 	const openDatabase = async (env?: EnvironmentVariables) => {
 		tableRegistry ??= createLucidTableRegistry({
 			adapter: resolved.config.db,
@@ -273,7 +271,6 @@ const createLucidHost = async (
 		}
 	};
 
-	/** The host or invocation that owns this scope shares one opening attempt across callers. */
 	const createDatabaseScope = (env?: EnvironmentVariables) => {
 		let pending: ReturnType<typeof openDatabase> | undefined;
 		return {
@@ -285,7 +282,6 @@ const createLucidHost = async (
 				return pending;
 			},
 			destroy: async () => {
-				// The caller already received any error opening the connection.
 				const opened = await pending?.catch(() => undefined);
 				if (opened) await closeDatabase(opened.database);
 			},
@@ -323,7 +319,6 @@ const createLucidHost = async (
 			const transactions = new TransactionOwner();
 
 			const getDatabase = () => {
-				//* host destruction waits for this invocation's background work, so only its own state is checked
 				if (invocationDestroyed) {
 					throw new LucidError({
 						message: destroyed
@@ -361,7 +356,6 @@ const createLucidHost = async (
 				return context;
 			};
 
-			/** Tracks work that outlives a response, so destroy waits for it before releasing resources. */
 			const waitUntil = (
 				promise: Promise<unknown>,
 				platformContext: ReturnType<typeof parseExecutionContext>,
@@ -408,6 +402,7 @@ const createLucidHost = async (
 							app = undefined;
 							throw error;
 						});
+						// oxlint-disable-next-line lucid/comments -- setup must finish even if the first client disconnects
 						// Shared setup must finish even if the first client disconnects. The request reports failures.
 						platformContext?.waitUntil(Promise.allSettled([app]));
 					}

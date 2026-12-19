@@ -1,7 +1,6 @@
 import type Database from "better-sqlite3";
 import type { SqliteDatabase } from "kysely";
 
-/** Bounds cache growth from queries with varying list lengths. */
 const STATEMENT_LIMIT = 500;
 
 /**
@@ -17,7 +16,6 @@ const cacheStatements = (database: Database.Database): SqliteDatabase => {
 			if (cached?.busy) return database.prepare(sql);
 
 			if (cached) {
-				//* re-inserted, so the least recently used statement is the first evicted
 				statements.delete(sql);
 				statements.set(sql, cached);
 				return cached;

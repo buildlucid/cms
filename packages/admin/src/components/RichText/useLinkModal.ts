@@ -60,7 +60,6 @@ const useLinkModal = (config: {
 		});
 		setIsOpen(true);
 	};
-	/** Selects the captured text again once the modal has handed focus back. */
 	const chainAtLink = () => {
 		let chain = config.editor().chain();
 		if (range) chain = chain.setTextSelection(range);
@@ -96,7 +95,6 @@ const useLinkModal = (config: {
 							rel,
 						};
 
-			//* Changing only the destination should keep the formatting of the selected text.
 			if (
 				range &&
 				range.from !== range.to &&

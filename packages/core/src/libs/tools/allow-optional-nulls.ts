@@ -2,7 +2,6 @@ import isPlainObject from "../../utils/helpers/is-plain-object.js";
 
 type JsonSchema = Record<string, unknown>;
 
-/** Keywords whose values are maps of named subschemas. */
 const schemaMapKeywords = new Set([
 	"$defs",
 	"definitions",
@@ -11,7 +10,6 @@ const schemaMapKeywords = new Set([
 	"dependentSchemas",
 ]);
 
-/** Keywords whose values are data rather than schemas. */
 const dataKeywords = new Set(["const", "default", "enum", "examples"]);
 
 const acceptsNull = (schema: JsonSchema): boolean =>

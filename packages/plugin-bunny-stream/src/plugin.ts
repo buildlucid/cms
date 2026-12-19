@@ -41,7 +41,6 @@ const plugin: LucidPlugin<PluginOptions> = (pluginOptions) => {
 			media: { storageAdapters: [bunnyStreamStorageAdapter(pluginOptions)] },
 		},
 		configure: (draft) => {
-			//* the admin uploads to Bunny, plays videos from the library's CDN, and hls.js plays them from a blob URL
 			const cdn = `https://${pluginOptions.cdnHostname}`;
 			addContentSecurityPolicySources(draft, {
 				connectSrc: [cdn, API_URL],

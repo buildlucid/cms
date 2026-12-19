@@ -10,7 +10,6 @@ import {
 import type { Session } from "#harness/vitest";
 import { uniqueName } from "#shared/helpers/permissions";
 
-/** Permissions managers may hold some of, and try to hand out. */
 const CONTENT = [
 	"documents:story:read",
 	"documents:story:update",
@@ -19,7 +18,6 @@ const CONTENT = [
 	"settings:update",
 ] as const;
 
-/** Permissions that let someone manage roles and users. Managers hold a random share of them. */
 const MANAGING = [
 	"roles:create",
 	"roles:update",
@@ -43,7 +41,6 @@ type Context = SimulationContext<Model>;
 
 const contentPermissions = fc.subarray([...CONTENT]);
 const managingPermissions = fc.subarray([...MANAGING]);
-/** Indexes into whatever exists when the action runs, so sequences still shrink. */
 const index = fc.nat();
 const indexes = fc.uniqueArray(fc.nat(), { maxLength: 3 });
 
@@ -57,7 +54,6 @@ const at = <Item>(items: Item[], choice: number): Item => {
 	return item;
 };
 
-/** What a user holds now: everything any of their roles holds. */
 const heldBy = (model: Model, user: User) =>
 	new Set(
 		[...user.roles].flatMap((roleId) => [...(model.roles.get(roleId) ?? [])]),
@@ -140,7 +136,6 @@ const managerUpdatesRole = action<
 			body: { permissions: input.permissions },
 		});
 
-		//* both what the role holds and what it would hold must be the manager's to give
 		const allowed =
 			held.has("roles:update") &&
 			holdsAll(held, current) &&
@@ -200,7 +195,6 @@ const managerSetsRoles = action<
 			body: { roleIds },
 		});
 
-		//* only the roles given or taken away are checked, so others can stay on the user
 		const changed = [
 			...roleIds.filter((roleId) => !target.roles.has(roleId)),
 			...[...target.roles].filter((roleId) => !roleIds.includes(roleId)),

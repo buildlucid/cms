@@ -30,9 +30,7 @@ const AgentModelPicker: Component<{
 	});
 
 	const [open, setOpen] = createSignal(false);
-	//* choices made while open are kept here and saved on close, so the chat's model changes once
 	const [draft, setDraft] = createSignal<AiModelSelection>();
-	//* shown on the trigger until the saved value arrives, so it does not flick back while saving
 	const [committed, setCommitted] = createSignal<AiModelSelection>();
 
 	// ----------------------------------------
@@ -50,7 +48,6 @@ const AgentModelPicker: Component<{
 		const current = draft();
 		return current ? resolveModelSelection(catalog(), current) : saved();
 	});
-	//* only the first load, so background refreshes do not show a spinner
 	const loading = createMemo(() => query.isFetching && !query.isSuccess);
 	const efforts = createMemo(() => shown().model?.reasoningEfforts ?? []);
 	const effortIndex = createMemo(() => {

@@ -17,18 +17,15 @@ import type { SiteViteContext, SiteVitePluginApi } from "./types.js";
 
 /** The name of the plugin whose `api` hands `site:build` the client build's output. */
 export const SITE_CLIENT_BUILD_PLUGIN_NAME = "lucid:site-client-build";
-/** Inlines component stylesheets up to this string length to avoid an extra request. */
 const INLINE_STYLES_LIMIT = 4096;
 /** An empty entry for client builds with no other input, such as `site:build` for a site without scripts or styles. */
 const EMPTY_ENTRY_ID = "virtual:lucid/site-empty-entry";
 const RESOLVED_EMPTY_ENTRY_ID = `\0${EMPTY_ENTRY_ID}`;
 
-/** Whether a build's input lists no entries, as an array or a record. */
 const isEmptyInput = (input: Rolldown.InputOptions["input"]) =>
 	input === undefined ||
 	(typeof input !== "string" && Object.keys(input).length === 0);
 
-/** A hydration chunk's browser files: the chunks it imports, directly or not, and their stylesheets. */
 const assetsOf = (
 	bundle: Rolldown.OutputBundle,
 	chunk: Rolldown.OutputChunk,
@@ -70,7 +67,6 @@ const siteClientBuildPlugin = (
 		components: Map<string, string>;
 	} | null = null;
 	let builtUi: BuiltUi | null = null;
-	/** The emitted `<client-component>` script, until the bundle names it. */
 	let elementScript: string | null = null;
 
 	return {
@@ -82,7 +78,6 @@ const siteClientBuildPlugin = (
 			if (name !== "client") return;
 
 			const templates = await readTemplates(context.root);
-			// Checked as the config resolves, so a build stops before it builds or site:build writes anything.
 			assertNoPublicConflicts(
 				createPageRouter(Object.keys(templates)).pages,
 				context.publicFiles,
@@ -102,7 +97,6 @@ const siteClientBuildPlugin = (
 				},
 			};
 		},
-		// Rolldown needs an entry, though the site's files may all be emitted ones or there may be none.
 		options(inputOptions) {
 			if (!isEmptyInput(inputOptions.input)) return;
 			return { ...inputOptions, input: [EMPTY_ENTRY_ID] };
@@ -118,7 +112,6 @@ const siteClientBuildPlugin = (
 		async buildStart() {
 			if (!analysis) return;
 
-			// Emitted with their source path, so the manifest lists them for viteAsset().
 			for (const file of analysis.files) {
 				this.emitFile({
 					type: "asset",
@@ -128,7 +121,6 @@ const siteClientBuildPlugin = (
 				});
 			}
 
-			// The browser imports hydration modules itself, so they keep their exports, and the component's name.
 			for (const name of analysis.components.keys()) {
 				this.emitFile({
 					type: "chunk",
@@ -138,6 +130,7 @@ const siteClientBuildPlugin = (
 				});
 			}
 
+			// oxlint-disable-next-line lucid/comments -- as a chunk Vite adds a preload helper doubling its size
 			// The element's script is built already, so it is copied as is with a hashed name. As a chunk, Vite would
 			// wrap its import() in a preload helper twice its size.
 			if (analysis.components.size > 0) {
@@ -149,7 +142,6 @@ const siteClientBuildPlugin = (
 			}
 		},
 		generateBundle(_options, bundle) {
-			// Removed before Vite writes its manifest, which would otherwise list it.
 			for (const [fileName, output] of Object.entries(bundle)) {
 				if (
 					output.type === "chunk" &&
@@ -196,7 +188,6 @@ const siteClientBuildPlugin = (
 		writeBundle() {
 			if (!analysis) return;
 
-			// Vite exposes the manifest in memory even when disk output is disabled.
 			const manifest: Record<string, ViteManifestChunk> | undefined =
 				this.environment.mode === "build"
 					? this.environment.manifest

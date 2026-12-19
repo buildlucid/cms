@@ -53,7 +53,6 @@ test("serves only files pages import or plugins register, and never the database
 		expect(await status("lucid.config.ts")).toBe(403);
 		expect(await status("page.txt")).toBe(403);
 
-		// Registered files are served, though deny rules still win.
 		for (const file of ["page.txt", "cms.sqlite3", ".env"]) {
 			server.environments.client.addSafeModule(
 				normalizePath(path.join(root, file)),
@@ -64,7 +63,6 @@ test("serves only files pages import or plugins register, and never the database
 		expect(await status("cms.sqlite3-wal")).toBe(403);
 		expect(await status(".env")).toBe(403);
 
-		// Setting `deny` replaces Vite's defaults, so the plugin's copy of them must keep up with Vite.
 		const defaults = await resolveConfig(
 			{ root, configFile: false, logLevel: "silent" },
 			"serve",

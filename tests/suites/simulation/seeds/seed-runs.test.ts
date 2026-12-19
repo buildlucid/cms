@@ -11,7 +11,6 @@ import { SEEDED, SEEDS } from "#shared/config/seeds/seeds";
 import { readSeeded } from "#shared/config/seeds/state";
 import { findStorageDrift } from "#shared/helpers/media";
 
-/** One `lucidcms seed` command: a seed by name, or `--all` on the working or failing seeds. */
 type Command =
 	| { kind: "one"; name: (typeof NAMED)[number] }
 	| { kind: "all"; failing: boolean };
@@ -26,7 +25,6 @@ const NAMED = [
 	SEEDS.ignoresErrors,
 ] as const;
 
-/** The working seeds in the order `--all` runs them, before the failing seeds' step reaches `harness:fails`. */
 const ALL = [
 	SEEDS.file,
 	SEEDS.plugin,
@@ -42,11 +40,9 @@ type Model = {
 	records: Record<string, number>;
 	stories: number;
 	media: number;
-	/** Whether each seed that makes content once has made it. */
 	made: Set<string>;
 };
 
-/** What one seed that succeeds adds, given what the database already has. */
 const ran = (model: Model, name: string) => {
 	model.records[name] = (model.records[name] ?? 0) + 1;
 	if (name === SEEDS.job) {
@@ -69,7 +65,6 @@ const ran = (model: Model, name: string) => {
 	}
 };
 
-/** Applies a command to the model, and returns the exit code it should end with. */
 const apply = (model: Model, command: Command): number => {
 	if (command.kind === "all") {
 		for (const name of command.failing ? BEFORE_FAILING : ALL) {
@@ -87,7 +82,6 @@ const apply = (model: Model, command: Command): number => {
 const commandArgs = (command: Command) =>
 	command.kind === "all" ? ["--all"] : [command.name];
 
-/** The failing seeds' step registers every seed, so only `--all` on the working ones needs another. */
 const commandStep = (command: Command) =>
 	command.kind === "all" && !command.failing ? "seeds" : "seeds/failing";
 

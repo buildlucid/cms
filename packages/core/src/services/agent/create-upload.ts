@@ -36,7 +36,6 @@ const createUpload: ServiceFn<
 	});
 	if (access.error) return access;
 
-	//* chat uploads can't adopt library images, which would move them out of the library
 	if (input.posterId !== undefined) {
 		const Media = new MediaRepository(context.db);
 		const posterRes = await Media.selectSingle({

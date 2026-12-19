@@ -3,7 +3,6 @@ import { expect, type Page, requires, test } from "#harness/playwright";
 import { PROBE_SCHEDULES } from "#shared/config/fragments/jobs";
 import { cancelJob } from "#shared/helpers/jobs";
 
-/** Filters the schedules list, the page's first table, down to one schedule by its own key. */
 const showSchedule = async (page: Page, name: string) => {
 	await page.goto("/admin/system/jobs");
 	await page.getByRole("button", { name: "Filter" }).first().click();
@@ -20,7 +19,6 @@ const showSchedule = async (page: Page, name: string) => {
 	return row;
 };
 
-/** Picks an action from a row's options menu. */
 const chooseAction = async (
 	page: Page,
 	row: ReturnType<Page["getByRole"]>,
@@ -75,7 +73,6 @@ test.describe("job schedules in the admin", () => {
 			.filter({ hasText: "harness:scheduled-probe" });
 		await expect(run.first()).toBeVisible();
 
-		//* its first attempt fails and would retry an hour later, so the run is canceled
 		const admin = await lucid.admin();
 		const queued = await admin.request<{ data: Job[] }>({
 			path: "/api/v1/jobs",

@@ -49,7 +49,6 @@ test("hands back changed fields and bricks whole, listing what changed down to r
 		removed: ["c"],
 		order: ["b", "a", "d"],
 	});
-	//* "b" shifted only because "a" moved after it, so only "a" moved
 	expect(result.changes).toEqual([
 		{
 			brick: null,

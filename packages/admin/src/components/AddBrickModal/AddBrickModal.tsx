@@ -41,7 +41,6 @@ const AddBrickModal: Component<{
 			description: helpers.getLocaleValue({ value: brick.details.description }),
 		})),
 	);
-	//* Keep the cards aligned in collections where only some bricks have thumbnails.
 	const showPreviews = createMemo(() =>
 		props.bricks.some((brick) => brick.thumbnail),
 	);
@@ -58,7 +57,6 @@ const AddBrickModal: Component<{
 	// ----------------------------------------
 	// Functions
 	const search = (value: string) => {
-		//* Keep the centred dialog in place as the results shrink.
 		if (!query() && results) setResultsHeight(getComputedStyle(results).height);
 		results?.scrollTo(0, 0);
 		setQuery(value);

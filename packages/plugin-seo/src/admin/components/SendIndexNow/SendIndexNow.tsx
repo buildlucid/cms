@@ -23,7 +23,6 @@ import type sendIndexNowConfig from "./config.js";
 
 const statusQueryKey = ["seo", "index-now", "status"];
 const WATCH_REFETCH_MS = 5000;
-/** How long after queuing a send to keep checking its progress. */
 const QUEUED_WATCH_MS = 60_000;
 
 /** Sends the sitemap's changed pages to IndexNow from the Operations page, showing the last send. */
@@ -46,8 +45,6 @@ const SendIndexNow: SlotComponent<
 		queryFn: () =>
 			request({ url: indexNow.statusRoute, parse: parseIndexNowStatus }),
 		enabled: permissions.can(Permissions.SettingsRead),
-		//* sends run in the background, so check back for a while after queuing one. Stops once the
-		//* pending pages it marked are sent, when time is up, or when the status can't be read.
 		refetchInterval: (query) => {
 			if (query.state.status === "error" || Date.now() >= watchUntil) {
 				return false;

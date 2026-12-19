@@ -35,11 +35,9 @@ export const controllerSchemas = {
 		query,
 		response: undefined,
 	} satisfies RouteSchema,
-	//* the body is JSON or a posted form, so the route reads it itself
 	submit: {
 		body: undefined,
 		params,
-		//* forms server code read from a version websites aren't given post with a token
 		query: query.extend({ token: z.string().optional() }),
 		response: undefined,
 	} satisfies RouteSchema,

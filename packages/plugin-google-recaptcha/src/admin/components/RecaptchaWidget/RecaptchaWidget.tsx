@@ -27,7 +27,6 @@ declare global {
 	}
 }
 
-/** Score keys place a badge on the page, which only shows while a protected form is open. */
 const setBadgeVisible = (visible: boolean) => {
 	const badge = document.querySelector<HTMLElement>(".grecaptcha-badge");
 	if (badge) badge.style.visibility = visible ? "visible" : "hidden";
@@ -80,7 +79,6 @@ const RecaptchaWidget: Component<
 	};
 	const mount = async () => {
 		const { siteKey, mode } = props.client;
-		//* enterprise.js downloads the rest of the SDK before it's ready
 		await loadScript(
 			mode === "score"
 				? `${SCRIPT_URL}?render=${encodeURIComponent(siteKey)}`
@@ -114,7 +112,6 @@ const RecaptchaWidget: Component<
 			disposed = true;
 			tokens.reset();
 			setBadgeVisible(false);
-			//* Google asks for checkbox widgets to be reset before removal
 			if (widgetId !== undefined) {
 				window.grecaptcha?.enterprise?.reset(widgetId);
 			}

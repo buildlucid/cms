@@ -8,7 +8,6 @@ const isEmpty = (value: FilterState["value"]) =>
 	value === "" ||
 	(Array.isArray(value) && value.length === 0);
 
-/** Whether a path passes one condition. Empty conditions pass everything. */
 const matches = (path: PreviousPath, condition: FilterCondition) => {
 	if (isEmpty(condition.value)) return true;
 

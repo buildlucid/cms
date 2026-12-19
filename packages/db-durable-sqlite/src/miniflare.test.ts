@@ -49,7 +49,6 @@ beforeAll(async () => {
 				config: {
 					name: "full",
 					compatibilityDate: "2026-12-08",
-					//* setMaxPageCountForTest is only exposed with the experimental flag
 					compatibilityFlags: ["nodejs_compat", "experimental"],
 					env: {
 						LUCID_DB: {

@@ -41,7 +41,6 @@ type MappedFilterOrCondition<DB, Table extends keyof DB> =
 			condition: NonNullable<ReturnType<typeof conditionFromFilter<DB, Table>>>;
 	  };
 
-/** Maps public filter keys to table expressions, ignoring unknown keys. */
 const conditionFromFilter = <DB, Table extends keyof DB>(
 	key: string,
 	filter: FilterObject,
@@ -171,7 +170,6 @@ const queryBuilder = <DB, Table extends keyof DB, O>(
 		.filter((group) => group.length > 0);
 
 	if (mappedFilterOrGroups.length > 0) {
-		/** Applies OR groups as a single ANDed predicate on the current query. */
 		const applyFilterOr = <Output>(qb: SelectQueryBuilder<DB, Table, Output>) =>
 			qb.where((eb) => {
 				const groupExpressions: OperandExpression<SqlBool>[] = [];

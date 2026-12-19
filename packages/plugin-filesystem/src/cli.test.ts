@@ -7,7 +7,6 @@ import filesystemCli from "./cli.js";
 const toGlob = (directory: string) =>
 	`${directory.split(path.sep).join("/")}/**`;
 
-/** Returns the config the plugin's Vite plugin adds on top of `userConfig`. */
 const resolvePluginConfig = async (
 	uploadDir: string,
 	projectRoot: string,
@@ -44,7 +43,6 @@ test("keeps the upload directory away from the dev server by its configured and 
 
 		const uploads = expect.arrayContaining([
 			toGlob(path.join(linkedProject, "linked-media")),
-			// Vite resolves a symlinked root, but not the request path inside it.
 			toGlob(path.join(await realpath(realProject), "linked-media")),
 			toGlob(await realpath(media)),
 		]);

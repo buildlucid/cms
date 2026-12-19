@@ -40,7 +40,6 @@ describe("generateKeyBetween", () => {
 			expect(mid > lower).toBe(true);
 			expect(mid < upper).toBe(true);
 			expect(isFractionalOrderKey(mid)).toBe(true);
-			//* alternate which bound moves to bisect in both directions
 			if (i % 2 === 0) upper = mid;
 			else lower = mid;
 		}

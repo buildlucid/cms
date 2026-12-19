@@ -36,7 +36,6 @@ export const DrawerHeader: Component<DrawerHeaderProps> = (props) => {
 			)}
 		>
 			{props.children}
-			{/* Positioned on a wrapper: the button is relative for its own tap target. */}
 			<div
 				class={classNames("absolute inset-e-0", {
 					"top-4": padding() === "sm",

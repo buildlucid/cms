@@ -24,14 +24,12 @@ const isTransferFile = (value: unknown): value is TransferFile =>
 const serializeTransferFile = (file: TransferFile) =>
 	JSON.stringify(file, null, "\t");
 
-//* entries from uploaded files may be malformed, so names are checked rather than assumed
 const fileExtension = (fileName: unknown) => {
 	if (typeof fileName !== "string") return "bin";
 	const extension = fileName.split(".").at(-1);
 	return extension && extension !== fileName ? extension.toLowerCase() : "bin";
 };
 
-/** Downloads a media file from this site's CDN path, with the admin session for private files. */
 const fetchSiteFile = async (url: string) => {
 	try {
 		const { pathname } = new URL(url);
@@ -76,7 +74,6 @@ const createTransferArchive = async (
 			return undefined;
 		}
 
-		//* files are mostly compressed already, so they're stored as they are
 		bundled[path] = [bytes, { level: 0 }];
 		return path;
 	};
@@ -136,7 +133,6 @@ export const readTransferUpload = async (
 	upload: File,
 ): Promise<TransferUpload> => {
 	const bytes = new Uint8Array(await upload.arrayBuffer());
-	//* zip files start with "PK"
 	const isZip = bytes[0] === 0x50 && bytes[1] === 0x4b;
 
 	const entries = isZip

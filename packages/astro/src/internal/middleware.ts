@@ -6,7 +6,6 @@ import {
 	hasRequestInvocation,
 } from "./request-invocation.js";
 
-/** Astro's Cloudflare context keeps cleanup running after disconnect via `waitUntil`. */
 type CloudflareLocals = {
 	cfContext?: { waitUntil(promise: Promise<unknown>): void };
 };
@@ -19,7 +18,6 @@ export const onRequest = defineMiddleware(async (context, next) => {
 	try {
 		const response = await next();
 
-		// Streaming HTML can still start an invocation from a nested component.
 		const contentType = response.headers.get("content-type") ?? "";
 		const page =
 			contentType.startsWith("text/html") &&
@@ -29,6 +27,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
 		const { cfContext } = context.locals as CloudflareLocals;
 		return await withResponseCleanup(
 			response,
+			// oxlint-disable-next-line lucid/comments -- Astro's error page can replace the response and share locals
 			// A response without a body may still be replaced by Astro's error page, which shares the locals.
 			() =>
 				response.body
@@ -40,6 +39,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
 			},
 		);
 	} catch (error) {
+		// oxlint-disable-next-line lucid/comments -- Astro may still render an error page for the request
 		// Astro may still render an error page for this request, so it isn't marked finished.
 		await destroyRequestInvocation(context.locals);
 		throw error;

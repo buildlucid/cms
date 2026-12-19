@@ -34,7 +34,6 @@ const resumeParent: ServiceFn<[{ conversationId: string }], undefined> = async (
 		where: [{ key: "id", operator: "=", value: parentId }],
 	});
 	if (parent.error) return parent;
-	//* sub-agents stop when their parent's run ends, so an idle parent has nothing to hear
 	if (!parent.data?.active_run_id) {
 		return { error: undefined, data: undefined };
 	}
@@ -44,7 +43,6 @@ const resumeParent: ServiceFn<[{ conversationId: string }], undefined> = async (
 		where: [{ key: "id", operator: "=", value: parent.data.active_run_id }],
 	});
 	if (run.error) return run;
-	//* a parent that's still working picks the result up when it next waits or ends its reply
 	if (run.data?.status !== "waiting" || run.data.waiting_for !== "subagents") {
 		return { error: undefined, data: undefined };
 	}

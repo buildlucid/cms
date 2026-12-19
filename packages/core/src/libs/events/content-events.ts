@@ -9,10 +9,6 @@ import type {
 	RequestType,
 } from "../../types/response.js";
 
-/* Content events for saved subscriptions such as routines. Code uses hooks. */
-
-/* Keep events and filters additive, with omitted filters unrestricted, for saved subscriptions. */
-
 const collectionsSchema = z.array(z.string().trim().min(1)).min(1).max(100);
 const requestTypesSchema = z.array(requestTypeSchema).min(1);
 const mediaTypesSchema = z.array(mediaTypeSchema).min(1);

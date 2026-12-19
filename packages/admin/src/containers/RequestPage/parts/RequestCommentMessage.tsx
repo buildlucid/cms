@@ -74,8 +74,6 @@ export const RequestCommentMessage: Component<{
 			body: { body: value },
 		});
 	};
-	//* editing ends when focus leaves without changes, or with Escape. Both
-	//* sides are editor JSON, and the saved one is a store proxy, so compare text
 	const closeIfUnchanged = () => {
 		if (JSON.stringify(body()) === JSON.stringify(props.message.body)) {
 			setEditing(false);

@@ -109,7 +109,6 @@ test("leaves the scheduler's own writes and the jobs it runs in process unwoken"
 });
 
 test("wakes the scheduler after a runtime task's writes, which keep the host's runtime context", async () => {
-	//* enough of a host for a task's service context
 	const host = {
 		config: context.config,
 		translationStore,

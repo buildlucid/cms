@@ -92,7 +92,6 @@ describe("sitemap document entries", () => {
 				locale: "fr",
 				alternates: about,
 			},
-			//* a page with one listed language has nothing to link to
 			{ url: "https://example.com/en/team", alternates: [] },
 		]);
 	});
@@ -101,14 +100,12 @@ describe("sitemap document entries", () => {
 		const { entries, excluded } = build(
 			[
 				row({ documentId: 1, locale: "en", path: "/about" }),
-				//* canonical to its own domain's URL, so it stays
 				row({
 					documentId: 1,
 					locale: "fr",
 					path: "/a-propos",
 					canonicalUrl: "https://example.fr/a-propos",
 				}),
-				//* canonical to the same path on the default domain, which is elsewhere for fr
 				row({
 					documentId: 2,
 					locale: "fr",
@@ -128,7 +125,6 @@ describe("sitemap document entries", () => {
 			{ url: "https://example.com/about", alternates: about },
 			{ url: "https://example.fr/a-propos", alternates: about },
 		]);
-		//* with its locale, so hooks leave it out on the French domain only
 		expect(excluded).toEqual([{ path: "/team", locale: "fr" }]);
 	});
 });

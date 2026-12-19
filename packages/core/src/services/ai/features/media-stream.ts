@@ -26,7 +26,6 @@ const mediaStream: ServiceFn<
 	],
 	GeneratedMedia
 > = async (context, props) => {
-	//* Treat MP3 and WAV storage keys as audio when checking feature access.
 	const type: MediaGenerationType = /\.(mp3|wav)$/.test(props.storageKey)
 		? "audio"
 		: "image";

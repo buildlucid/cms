@@ -129,7 +129,6 @@ const startRun: ServiceFn<
 	const latest = await compactions.selectLatest(input.conversationId);
 	if (latest.error) return latest;
 
-	//* attachments are linked first, so the message saves the details the agent sees
 	const messageParts = async (): ServiceResponse<StoredAgentMessagePart[]> => {
 		const sent = await messageContext(context, {
 			userId: input.userId,
@@ -178,7 +177,6 @@ const startRun: ServiceFn<
 		};
 	};
 
-	/** Saves the input message, returning its position when this call saved it. */
 	const appendMessage = async (): ServiceResponse<number | undefined> => {
 		const parts = await messageParts();
 		if (parts.error) return parts;
@@ -192,7 +190,6 @@ const startRun: ServiceFn<
 		});
 		if (appended.error) return appended;
 
-		//* a retry keeps the first message, so its changed text cannot add URLs
 		if (!appended.data) return { error: undefined, data: undefined };
 
 		const registered = await registerUrlKeys(context, {
@@ -228,7 +225,6 @@ const startRun: ServiceFn<
 
 		return { error: undefined, data: { runId: existing.data.id } };
 	}
-	//* retry and compaction IDs must not consume IDs reserved by queued inputs
 	if (input.purpose) {
 		const taken = await inputs.selectSingle({
 			select: ["id"],
@@ -252,12 +248,10 @@ const startRun: ServiceFn<
 			conversationId: input.conversationId,
 			runId: input.runId,
 			updatedAt: now,
-			//* paused user-input queues still allow retries, compaction and routine runs
 			allowPaused: input.purpose !== undefined || input.routine !== undefined,
 		});
 	let claim = await claimRun();
 	if (claim.error) return claim;
-	//* a run that ended without letting go of the chat is released, then the claim tried again
 	if (!claim.data) {
 		const repaired = await conversations.releaseFinishedClaims({
 			conversationId: input.conversationId,
@@ -284,7 +278,6 @@ const startRun: ServiceFn<
 		};
 	}
 
-	//* Routine chat replies also inherit the routine's tool settings.
 	const routineTools = await getRoutineTools(
 		context,
 		routineId ? [routineId] : [],
@@ -311,7 +304,6 @@ const startRun: ServiceFn<
 			extraContext: input.context,
 			screen: input.screen,
 			purpose: input.purpose === "compact" ? "compact" : undefined,
-			//* Leave routine model selection unresolved until run setup.
 			selection: input.routine ? undefined : (modelSelection ?? undefined),
 			trimmed: latest.data ? true : undefined,
 			nudges: 0,
@@ -351,7 +343,6 @@ const startRun: ServiceFn<
 		if (appended.error) return appended;
 		position = appended.data;
 	}
-	//* a chat's first message names it until its title is generated
 	if (!input.routine && position === 1) {
 		const titled = await conversations.updateProvisionalTitle({
 			conversationId: input.conversationId,

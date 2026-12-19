@@ -34,7 +34,6 @@ const expireScreenCalls: ServiceFn<[], number> = async (context) => {
 
 		await using tx = await startTransaction(context);
 		const Runs = new AgentRunsRepository(tx.context.db);
-		//* Skip runs whose execution version changed after selection.
 		const marked = await Runs.markInputNotified({
 			runId: run.id,
 			executionVersion: run.execution_version,

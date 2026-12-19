@@ -17,14 +17,12 @@ const createLucidApi = (issuer: string) => {
 	const agent = createAgent(state);
 	const generate = createGenerate(state);
 
-	/** Routes that need a connection's access token. */
 	const api = async (
 		request: Request,
 		connection: FakeConnection,
 		parts: string[],
 	): Promise<Response> => {
 		const url = new URL(request.url);
-		//* `/v1/cms/ai/<area>/<id>`, where a file's storage key may hold encoded slashes
 		const [, , , area, ...ids] = parts;
 		const id = ids.length ? decodeURIComponent(ids.join("/")) : undefined;
 
@@ -69,7 +67,6 @@ const createLucidApi = (issuer: string) => {
 		return remoteError(404, "not_found");
 	};
 
-	/** Routes only the harness calls, to see and change what the fake does for a connection. */
 	const control = async (
 		request: Request,
 		parts: string[],
@@ -117,7 +114,6 @@ const createLucidApi = (issuer: string) => {
 		return Response.json(state.view(connection));
 	};
 
-	/** Answers a request whose path is from the API's root, such as `/v1/oauth/register`. */
 	return async (request: Request, path: string): Promise<Response> => {
 		const parts = path.split("/").filter(Boolean);
 		if (parts[0] === "harness") {

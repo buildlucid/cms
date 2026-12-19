@@ -125,18 +125,12 @@ export const readStream = async (
 	};
 };
 
-/** How many times a stream that stopped early is followed again, as the admin does. */
 const RECONNECTS = 5;
 
-/**
- * Resumes interrupted streams from the last event with increasing delays, covering queue handoffs
- * and connection loss. Returns non-streamed responses unchanged.
- */
 const followRun = async (
 	session: Session,
 	stream: RunStream,
 ): Promise<RunStream> => {
-	//* a copy, so what the first stream said stays as it was
 	const followed: RunStream = { ...stream, events: [...stream.events] };
 	for (
 		let attempt = 0;
@@ -164,10 +158,6 @@ const followRun = async (
 	return followed;
 };
 
-/**
- * Sends a JSON request that answers with a run's event stream, and reads it until the run
- * finishes, following it again if the stream stops early.
- */
 const streamRequest = async (
 	session: Session,
 	path: string,
@@ -384,7 +374,6 @@ export const toolCallsOf = (messages: AgentMessage[]) =>
 /** The agent tick's schedule, which recovers runs, starts routines and settles usage. */
 export const AGENT_TICK = "core:tick-agents/automatic";
 
-/** A user per CMS who runs the agent tick, so ticks never use up the admin's rate limits. */
 const tickers = new WeakMap<Lucid, Promise<Session>>();
 
 const ticker = (lucid: Lucid) => {
@@ -411,12 +400,10 @@ export const runAgentTick = async (lucid: Lucid): Promise<void> => {
 			path: "/api/v1/jobs/schedules/trigger",
 			body: { scheduleKey: AGENT_TICK },
 		});
-		//* a limited user, or one whose session ran out after the clock moved, is replaced
 		if (triggered.status === 429 || triggered.status === 401) {
 			tickers.delete(lucid);
 			continue;
 		}
-		//* the runtime's own tick is running, so this one waits for it to end
 		if (triggered.status === 409) {
 			await sleep(250);
 			continue;

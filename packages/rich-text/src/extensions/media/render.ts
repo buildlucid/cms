@@ -65,7 +65,6 @@ const renderVideo = (
 				"data-lucid-rich-text-poster-placeholder",
 			)
 		: "";
-	//* browsers play the first source they can, so the original comes last
 	const sources = [
 		...media.sources.filter(
 			(source) => source.src !== media.src && isAllowedUri(source.src),

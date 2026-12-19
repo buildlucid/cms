@@ -6,9 +6,7 @@ import zlib from "node:zlib";
 const brotliCompress = promisify(zlib.brotliCompress);
 const gzip = promisify(zlib.gzip);
 
-/** Text formats worth compressing. Images, fonts and media are compressed already. */
 const COMPRESSIBLE_FILE = /\.(?:m?js|css|html|svg|json|txt|xml|webmanifest)$/;
-/** Below this, a compressed copy saves too little to be worth serving. */
 const MIN_BYTES = 1024;
 
 /** Writes Brotli and gzip copies of client assets for the static server. */
@@ -17,7 +15,6 @@ const precompressAssets = async (directory: string, preview = false) => {
 		recursive: true,
 		withFileTypes: true,
 	}).catch((error: NodeJS.ErrnoException) => {
-		//* builds without client output, such as content deployments with no public files
 		if (error.code === "ENOENT") return [];
 		throw error;
 	});
@@ -30,7 +27,6 @@ const precompressAssets = async (directory: string, preview = false) => {
 				const content = await readFile(file);
 				if (content.byteLength < MIN_BYTES) return;
 
-				// Local previews favor quick rebuilds. Deployed assets are compressed once and served many times.
 				const [brotli, gzipped] = await Promise.all([
 					brotliCompress(content, {
 						params: {

@@ -93,7 +93,8 @@ const updateSingle: ServiceFn<
 	});
 	if (folderAccessRes.error) return folderAccessRes;
 
-	//* a replacement writes files before it saves, so it waits for any other change, such as a delete
+	// oxlint-disable-next-line lucid/comments -- lock makes replacement wait for other changes such as delete
+	// a replacement writes files before it saves, so it waits for any other change, such as a delete
 	const lockRes = await Media.lockForUpdate({ id: data.id });
 	if (lockRes.error) return lockRes;
 
@@ -111,7 +112,6 @@ const updateSingle: ServiceFn<
 	});
 	if (mediaRes.error) return mediaRes;
 
-	// Owned images can be edited, but only their parent controls access and removal.
 	if (
 		(data.parentId !== undefined &&
 			data.parentId !== mediaRes.data.parent_media_id) ||
@@ -159,7 +159,6 @@ const updateSingle: ServiceFn<
 		? { type: "library" }
 		: currentOwnership;
 
-	//* people can't publish or file personal media without moving it to the library first
 	if (
 		data.actor.type === "user" &&
 		ownership.type !== "library" &&
@@ -225,7 +224,6 @@ const updateSingle: ServiceFn<
 	const visibility =
 		mediaRes.data.parent_media_id === null ? data.public : undefined;
 
-	//* a replacement keeps its own key, so the current file stays intact until the change is saved
 	if (data.key !== undefined && data.fileName !== undefined) {
 		const adaptersRes = await checkFileAdapters(context, {
 			key: mediaRes.data.key,
@@ -273,7 +271,6 @@ const updateSingle: ServiceFn<
 		mediaId: mediaRes.data.id,
 	});
 
-	//* unknown locales are refused here, rather than failing on the foreign key
 	const localesRes = await localeServices.checks.checkLocalesExist(context, {
 		localeCodes: translations.flatMap((translation) =>
 			translation.locale_code === null ? [] : [translation.locale_code],
@@ -297,7 +294,6 @@ const updateSingle: ServiceFn<
 		};
 	}
 
-	//* a new file or focal point makes the current variants stale
 	const activeCrop = mediaRes.data.crop?.[0];
 
 	const shouldClearProcessed =
@@ -318,7 +314,6 @@ const updateSingle: ServiceFn<
 		aiGenerationRequestId: data.aiGenerationRequestId,
 	});
 	if (aiGenerationRes.error) return aiGenerationRes;
-	//* A generation belongs to the file. Only replacing it can change that link.
 	if (
 		!updateObjectRes &&
 		((mediaRes.data.ai_generation_id !== null && originChanged) ||
@@ -427,7 +422,8 @@ const updateSingle: ServiceFn<
 		status_checked_at: updateObjectRes ? null : undefined,
 	};
 
-	//* variants are cleared under the current key first, as saving a new key carries them over to it
+	// oxlint-disable-next-line lucid/comments -- saving a new key carries variants over, so clear them first
+	// variants are cleared under the current key first, as saving a new key carries them over to it
 	if (shouldClearProcessed) {
 		const clearProcessedRes = await clearProcessedImage(context, {
 			id: mediaRes.data.id,
@@ -491,7 +487,6 @@ const updateSingle: ServiceFn<
 	if (cropUpdateRes.error) return cropUpdateRes;
 
 	const actor = getActor(data);
-	// The parent row is locked. Edit only its current image and keep both changes in this transaction.
 	const image = data.ownedImage;
 	let { posterId, darkVariantId } = data;
 	if (image && image.id === undefined) {
@@ -579,7 +574,6 @@ const updateSingle: ServiceFn<
 		if (visibilityRes.error) return visibilityRes;
 	}
 
-	//* the replaced file has a key of its own, so it goes once the new one is saved
 	if (updateObjectRes !== undefined) {
 		await deleteFilesAfterCommit(context, [
 			{
@@ -610,7 +604,6 @@ const updateSingle: ServiceFn<
 	);
 	if (hookRes.error) return hookRes;
 
-	// The parent syncs visibility and notifies changes for every attachment once both files are saved.
 	if (data.parentId !== undefined) {
 		return { error: undefined, data: mediaUpdateRes.data.id };
 	}
@@ -628,7 +621,6 @@ const updateSingle: ServiceFn<
 	});
 	if (changed.error) return changed;
 
-	//* an owned image shows inside the media it belongs to, so what references that media changes too
 	if (mediaRes.data.parent_media_id !== null) {
 		const changedParent = await notifyChange(context, {
 			ids: [mediaRes.data.parent_media_id],
@@ -638,7 +630,6 @@ const updateSingle: ServiceFn<
 		if (changedParent.error) return changedParent;
 	}
 
-	//* Entering the library counts as creation; only undeleted library media queues routine events.
 	const deletedNow =
 		data.isDeleted ?? formatter.formatBoolean(mediaRes.data.is_deleted);
 	if (ownership.type === "library" && !deletedNow) {

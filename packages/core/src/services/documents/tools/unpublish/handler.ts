@@ -45,7 +45,6 @@ const unpublishDocument: ServiceFn<
 	if (
 		!hasAccess({
 			user,
-			//* the publish permission also covers asking by request
 			optionalPermissions: [
 				getCollectionPermission(collection.key, "publish"),
 				...(requested

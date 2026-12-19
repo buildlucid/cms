@@ -58,19 +58,15 @@ const createQueryState = (config: CreateQueryStateConfig) => {
 	const options = config.options;
 	const adapter = config.adapter;
 
-	//* Keep current schema and state available to consecutive setters before the next flush.
 	let schema = config.schema ?? {};
 	const [getSchema, setSchemaSignal] = createSignal<QueryStateSchema>(schema);
 
-	//* initial hydration is synchronous - state always reflects storage + defaults
 	const initialSearch = normalizeSearch(untrack(() => adapter.search()));
 	let state = parseSearchIntoState(initialSearch, schema);
 	const [getState, setState] = createSignal<QueryStateModel>(state);
 	const [getReady, setReady] = createSignal(options?.awaitSchema !== true);
 
-	//* Track the last write or navigation so a delayed storage read isn't mistaken for navigation.
 	let lastSyncedSearch = initialSearch;
-	//* Last observed storage value, used to detect navigation.
 	let observedSearch = initialSearch;
 
 	const updateState = (next: QueryStateModel) => {
@@ -79,7 +75,6 @@ const createQueryState = (config: CreateQueryStateConfig) => {
 		setState(next);
 	};
 
-	/** Rehydrates from a navigation (back/forward, links) the hook hasn't synced yet. */
 	const syncFromStorage = (search: string) => {
 		if (search === observedSearch) return;
 		observedSearch = search;
@@ -88,7 +83,6 @@ const createQueryState = (config: CreateQueryStateConfig) => {
 		updateState(parseSearchIntoState(search, schema));
 	};
 
-	/** Applies pending navigation before committing the state update. */
 	const commit = (update: (current: QueryStateModel) => QueryStateModel) => {
 		syncFromStorage(normalizeSearch(untrack(() => adapter.search())));
 		updateState(update(state));
@@ -116,7 +110,6 @@ const createQueryState = (config: CreateQueryStateConfig) => {
 		schema = { ...schema, ...next };
 		setSchemaSignal(schema);
 
-		//* Reload storage values for newly registered fields.
 		const search = lastSyncedSearch;
 		const parsed = parseSearchIntoState(search, schema);
 		const reconciledSearch = normalizeSearch(

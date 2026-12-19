@@ -38,9 +38,7 @@ const useExport = (params: QueryHook<QueryParams>) =>
 				exportReq({ body: { select: select ?? {}, linked }, signal }),
 			enabled: select !== undefined && (params.enabled?.() ?? true),
 			refetchOnWindowFocus: false,
-			//* each export is built fresh when the modal opens
 			gcTime: 0,
-			//* changing options keeps the last export on screen, but a new selection starts empty
 			placeholderData: (previous, previousQuery) =>
 				JSON.stringify(previousQuery?.queryKey[3]) === JSON.stringify(select)
 					? previous

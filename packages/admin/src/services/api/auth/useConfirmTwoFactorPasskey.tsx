@@ -31,7 +31,6 @@ export const confirmTwoFactorPasskeyReq = (
 	});
 };
 
-/** Asks the browser to make a passkey, then finishes the login's two-factor setup with it. */
 const confirmWithPasskey = async () => {
 	const options = await setupTwoFactorPasskeyReq();
 	const response = await startRegistration({ optionsJSON: options.data });

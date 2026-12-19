@@ -58,7 +58,8 @@ const passkeyLoginController = factory.createHandlers(
 		);
 		if (userRes.error) throw new LucidError(userRes.error);
 
-		//* a passkey with user verification is already two factors, like a provider's own checks, so there's no challenge step
+		// oxlint-disable-next-line lucid/comments -- skipping the challenge is deliberate: passkeys are already two factors
+		// a passkey with user verification is already two factors, like a provider's own checks, so there's no challenge step
 		const [refreshRes, accessRes] = await Promise.all([
 			authServices.refreshToken.generateToken(c, userRes.data.id),
 			authServices.accessToken.generateToken(c, userRes.data.id),

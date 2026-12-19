@@ -67,7 +67,6 @@ const useSingleFileUpload = (data: UseSingleFileUploadProps) => {
 
 	// ----------------------------------------
 	// Functions
-	//* Replacements start with their own origin. Cropping keeps the source file's origin.
 	const getOrigin = () =>
 		getFileProvenance()?.origin ??
 		(getFile() ? "human" : (getCurrentFile()?.origin ?? "human"));
@@ -274,7 +273,6 @@ const useSingleFileUpload = (data: UseSingleFileUploadProps) => {
 				currentFile.originalFocalPointUrl ?? currentFile.originalUrl,
 			focalPoint: currentFile.originalFocalPoint,
 			crop: undefined,
-			//* Clear the crop's HDR URL when restoring the original.
 			hdrUrl: undefined,
 		};
 	});
@@ -367,7 +365,6 @@ const useSingleFileUpload = (data: UseSingleFileUploadProps) => {
 			setFileProvenance(undefined);
 			setCropHistory([]);
 		},
-		//* Refresh stored metadata while preserving pending edits.
 		updateCurrentFile: (
 			changes: Partial<NonNullable<SingleFileUploadProps["preview"]>>,
 		) => {

@@ -4,7 +4,6 @@ import createJobKey from "../utils/create-job-key.ts";
 import profiles from "./profiles.ts";
 import type { Job, JobFilters, PlanFilters, SetupPlan } from "./types.ts";
 
-/** Keeps the named items, or all of them when no names are given. Unknown names are an error. */
 const select = <Item>(
 	kind: string,
 	items: readonly Item[],
@@ -57,7 +56,6 @@ const createPlan = (options: {
 							return profiles[filters.profile].keeps(job, filters) ? [job] : [];
 						}
 
-						//* a retry was asked for by name, so the profile does not drop it
 						const kept = retry.get(
 							createJobKey({ setup: setup.name, lane: lane.key, mode }),
 						);

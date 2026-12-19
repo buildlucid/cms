@@ -65,7 +65,6 @@ export const CommitInput: Component<{
 
 	// ----------------------------------------
 	// Effects
-	//* committed value changed externally (back/forward navigation, reset)
 	createEffect(
 		() => props.value,
 		(committed) => {

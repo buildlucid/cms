@@ -34,7 +34,6 @@ import type {
 	ToolSchema,
 } from "./types.js";
 
-//* summaries and interaction titles are checked once translated
 const copyTextSchema = z.string().trim().min(1).max(2000);
 const changesSchema = z.array(agentResourceSchema).optional();
 
@@ -88,7 +87,6 @@ function defineAgentTool<
 		  >,
 	core = false,
 ): AgentToolDefinition<Key> {
-	//* the transcript always shows a label, so an unlabeled tool uses its key with spaces
 	const label = normalizeCopy(
 		options.label ?? options.key.replaceAll("_", " "),
 	);
@@ -98,7 +96,6 @@ function defineAgentTool<
 		label,
 		describe: (input: Record<string, unknown>) => {
 			if (!describe) return label;
-			//* Use the label when validation is async.
 			const parsed = validateSchemaSync(options.input, input);
 			return !parsed || parsed.issues
 				? label
@@ -118,7 +115,6 @@ function defineAgentTool<
 		config: ResolvedLucidConfig;
 	}) => {
 		if (typeof requiresConfirmation === "boolean") return requiresConfirmation;
-		//* Require confirmation when validation is async.
 		const parsed = validateSchemaSync(options.input, props.input);
 		return (
 			!parsed ||
@@ -150,12 +146,10 @@ function defineAgentTool<
 			parsedTitle.success &&
 			copyTextSchema.safeParse(context.translate(parsedTitle.data)).success;
 		const parsedData = await validateSchema(options.interaction.data, data);
-		//* Screen calls include document content and bypass the widget data size limit.
 		const bounded =
 			options.interaction.key === constants.agent.widgets.screen ||
 			JSON.stringify(data).length <=
 				constants.agent.limits.interactionDataChars;
-		//* malformed interaction payloads violate the tool contract
 		if (
 			!parsedPlacement.success ||
 			!parsedTitle.success ||
@@ -215,7 +209,6 @@ function defineAgentTool<
 		}
 		if (!("output" in result)) return checkInteraction(result, context);
 
-		//* changes and the summary only shape the admin, so bad ones never fail a call whose work is done
 		const changes = changesSchema.safeParse(result.changes);
 		if (!changes.success) {
 			logger.error({
@@ -268,7 +261,6 @@ function defineAgentTool<
 
 	const { interaction } = options;
 
-	/** Saved data and responses are parsed with the current schemas, so stale or forged choices are refused. */
 	const parseInteraction = async (
 		data: unknown,
 		response: unknown,
@@ -366,7 +358,6 @@ function defineAgentTool<
 						},
 						input,
 					),
-				//* the raw response is saved, and the handler parses it again with the schemas current when it runs
 				parseResponse: async (data, response) => {
 					const parsed = await parseInteraction(data, response);
 					if (parsed.error) return parsed;

@@ -14,7 +14,6 @@ import { getPreviewPageKey } from "./context.js";
 import { installPreviewEditing } from "./editing.js";
 import { createPreviewUpdates } from "./updates.js";
 
-/** Restores a scroll position once the page has loaded, retrying while late content grows the page. */
 const installScrollRestoration = (targetWindow: Window) => {
 	let frameId: number | undefined;
 	let pendingLoad: (() => void) | undefined;
@@ -62,7 +61,6 @@ const installScrollRestoration = (targetWindow: Window) => {
 	return {
 		cancel,
 		restore,
-		/** The position still being restored, so a capture mid-restore doesn't report the top of the page. */
 		pending: () => target,
 	};
 };
@@ -80,7 +78,6 @@ export const installPreviewBridge = (
 	let announcedUpdates = handlers().length > 0;
 	let unloaded = false;
 
-	/** Sends a message to the builder once it has connected. */
 	const send = (message: PreviewMessagePayload<PreviewPageMessages>) => {
 		if (parentOrigin === null) return false;
 		targetWindow.parent.postMessage(
@@ -112,7 +109,6 @@ export const installPreviewBridge = (
 			parentOrigin,
 		);
 	};
-	//* pages restored from the back/forward cache announce themselves again
 	const onPageShow = (event: PageTransitionEvent) => {
 		if (!event.persisted || !unloaded) return;
 		unloaded = false;
@@ -217,7 +213,6 @@ export const installPreviewBridge = (
 			announce();
 		},
 		cleanup: () => {
-			//* the page stays without its runtime, so the builder reloads it for updates instead
 			if (!unloaded && parentOrigin !== null && announcedUpdates) {
 				announcedUpdates = false;
 				announce();

@@ -55,7 +55,6 @@ const AgentScheduleField: Component<{
 					value={props.schedule.preset}
 					onChange={(value) => {
 						if (!value) return;
-						//* carry the current schedule into the custom expression
 						update({ preset: value, cron: toCron(props.schedule) });
 					}}
 					options={presets()}

@@ -1,15 +1,13 @@
 import type { RuntimeScheduler } from "@lucidcms/core/types";
+// oxlint-disable-next-line lucid/comments -- workerd builds without it don't export waitUntil
 // A namespace import, as workerd builds without it don't export `waitUntil`.
 import * as workers from "cloudflare:workers";
 import getSchedulerObject from "../utils/get-scheduler-object.js";
 import getSchedulerService from "../utils/get-scheduler-service.js";
 
-/** How far ahead a known tick must be for a wake to skip its call, allowing for clocks that differ between machines. */
 const CLOCK_SKEW_MS = 5_000;
 
-/** When this isolate last heard the next tick starts, in milliseconds. */
 let tickBy = 0;
-/** Wake calls still in flight, which a command's task server waits for before it stops. */
 const waking = new Set<Promise<void>>();
 
 /**
@@ -27,7 +25,6 @@ const workersScheduler = {
 		const woken = scheduler.wake().then((at) => {
 			tickBy = at;
 		});
-		//* Lucid logs a rejection of the returned promise
 		const settled = woken
 			.catch(() => undefined)
 			.finally(() => waking.delete(settled));

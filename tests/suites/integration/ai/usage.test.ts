@@ -41,7 +41,6 @@ describe("AI usage", () => {
 	});
 
 	describe("on its own CMS", () => {
-		//* these change the organization's balance, which served tests share
 		requires("mode:host");
 
 		test("shows the organization's credits from Lucid", async ({ lucid }) => {

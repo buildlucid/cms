@@ -35,7 +35,6 @@ const runToolCall = async (
 	const { run, call, checkpoint, session, setup } = props;
 	const { pending } = checkpoint;
 	const answer = toolInteractionAnswer(checkpoint, call);
-	//* Remove hidden interactions from the reply once answered.
 	const hiddenAnswered =
 		answer !== undefined &&
 		pending !== undefined &&
@@ -56,7 +55,6 @@ const runToolCall = async (
 			context.translate("server:agent.screen.unavailable.closed"),
 		);
 	}
-	//* the model needs to know a refusal was deliberate, so it does not simply try again
 	if (answer?.action === "cancel") {
 		return toolFailure(
 			context.translate(
@@ -76,7 +74,6 @@ const runToolCall = async (
 		return toolFailure(context.translate("server:agent.tool.unavailable"));
 	}
 
-	//* A new model call must not repeat a failed or declined generation, even with skipReview.
 	const media = mediaGenerationForTool(call.name);
 	if (media && checkpoint.stoppedMedia?.includes(media.type)) {
 		return toolFailure(
@@ -84,7 +81,6 @@ const runToolCall = async (
 		);
 	}
 
-	//* Hidden interactions need separate confirmation when required.
 	const hiddenTool =
 		tool.interaction !== undefined &&
 		hiddenInteractionKeys.has(tool.interaction.key);
@@ -115,7 +111,6 @@ const runToolCall = async (
 		signal: session.signal,
 	});
 
-	//* Routine, sub-agent and system runs skip optional interactions.
 	const unattended =
 		props.mode !== "chat" || props.authority.principal.type === "system";
 	const asks =
@@ -155,7 +150,6 @@ const runToolCall = async (
 		}),
 	});
 
-	//* Visible interactions also confirm the call when required.
 	if (question && tool.interaction && !hiddenTool) {
 		return ask({
 			key: tool.interaction.key,
@@ -182,7 +176,6 @@ const runToolCall = async (
 			interaction: question.interaction,
 		});
 	}
-	//* Persist writes as running before execution so reloads retain their status.
 	if (!tool.readOnly) {
 		checkpoint.inFlightWrite = call.id;
 		for (const part of checkpoint.parts) {
@@ -197,7 +190,6 @@ const runToolCall = async (
 		}
 	}
 
-	//* Only an explicit retry gets a fresh billing key. Replays of that answer keep it.
 	if (interactionAnswered && pending.widget.interaction.retryError) {
 		execution.operationId += `:${pending.widget.interaction.id}`;
 	}

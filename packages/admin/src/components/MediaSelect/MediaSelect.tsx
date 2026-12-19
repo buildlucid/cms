@@ -94,7 +94,6 @@ export const MediaSelect: Component<MediaSelectProps> = (props) => {
 
 	// -------------------------------
 	// Effects
-	//* Let the container query decide when the label is screen-reader only (1px wide).
 	createEffect(uploadLabel, (label) => {
 		if (!label) return;
 		const observer = new ResizeObserver(() =>

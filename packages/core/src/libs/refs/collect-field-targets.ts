@@ -53,9 +53,6 @@ const getRelationTableFieldInstance = (
 	return getFieldSetState(owner).fields.get(fieldKey) ?? null;
 };
 
-/**
- * Checks if the field instance has a multiple flag in the config.
- */
 const hasMultipleFlag = (
 	fieldInstance: CustomField<FieldTypes>,
 ): fieldInstance is CustomField<FieldTypes> & {
@@ -70,10 +67,6 @@ const hasMultipleFlag = (
 	);
 };
 
-/**
- * Prevents single-value relation fields from contributing extra persisted rows to
- * the global ref fetch.
- */
 const shouldSkipRelationRow = (
 	collection: CollectionDefinition,
 	schema: {
@@ -98,7 +91,6 @@ const shouldSkipRelationRow = (
 	return fieldInstance.config.multiple !== true;
 };
 
-/** Maps concrete field-table columns to their owning custom-field instance. */
 const getColumnFieldInstances = (
 	collection: CollectionDefinition,
 	schema: {

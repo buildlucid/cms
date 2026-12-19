@@ -20,7 +20,6 @@ const file = (adapterKey: string): MediaDeliveryFile => ({
 	storage: { adapterKey, adapterData: null },
 });
 
-//* delivery reads nothing from the context here
 const context = {} as ServiceContext;
 
 test("lets a storage adapter deliver its own files, and the delivery adapter the rest", async () => {
@@ -52,7 +51,6 @@ test("lets a storage adapter deliver its own files, and the delivery adapter the
 	expect(
 		await delivery.redirect?.(context, { url: "", file: file("files") }),
 	).toBeNull();
-	//* the video adapter declines to resolve its file's URL, so the delivery adapter resolves it
 	expect(
 		delivery.resolveFile(context, { url: "", file: file("video") }),
 	).toEqual({

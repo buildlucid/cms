@@ -26,10 +26,6 @@ export default defineConfig({
 			localization,
 			collections: [ArticleCollection, GuideCollection],
 			sources: { emails: [FORMS_EMAIL_TEMPLATES] },
-			plugins: [
-				formsPlugin({ localized: true }),
-				//* host mode runs a stand-in with the same key, as nothing is built to start the thread from
-				workerQueues(),
-			],
+			plugins: [formsPlugin({ localized: true }), workerQueues()],
 		}),
 });

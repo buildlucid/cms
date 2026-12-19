@@ -9,13 +9,11 @@ const column = [
 
 describe("reorder offsets", () => {
 	test("make room in a column of different heights, keeping the gaps", () => {
-		//* the first moves to the end: the others move up by its height and gap
 		expect(reorderOffsets(column, 0, 2)).toEqual([
 			{ x: 0, y: 390 },
 			{ x: 0, y: -120 },
 			{ x: 0, y: -120 },
 		]);
-		//* the last moves to the start: the others move down by its height and gap
 		expect(reorderOffsets(column, 2, 0)).toEqual([
 			{ x: 0, y: 70 },
 			{ x: 0, y: 70 },

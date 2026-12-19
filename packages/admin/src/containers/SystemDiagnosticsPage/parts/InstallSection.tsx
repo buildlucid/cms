@@ -6,7 +6,6 @@ import StateNote from "@/components/StateNote/StateNote";
 import T from "@/translations";
 import dateHelpers from "@/utils/date-helpers";
 
-/** Past this many seconds apart, time-based two-factor codes start to fail. */
 const CLOCK_WARNING_SECONDS = 30;
 
 /** The version, role, addresses and server clock. */
@@ -19,7 +18,6 @@ const InstallSection: Component<{
 	// Memos
 	const clock = createMemo(() => {
 		const skew = props.clockSkew;
-		//* a few seconds is request latency, not a wrong clock
 		if (skew === null || Math.abs(skew) < 5) {
 			return T()("diagnostics.server.clock.in.sync");
 		}

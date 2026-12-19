@@ -96,227 +96,223 @@ export const JobsList: Component = () => {
 	// ----------------------------------------
 	// Render
 	return (
-		<>
-			{/* the query toolbar sits above the card, which holds only the table and pagination */}
-			<div class="flex flex-col gap-3">
-				{/* nothing to filter until there are rows or filters are set */}
-				<Show when={showToolbar()}>
-					<QueryToolbar
+		<div class="flex flex-col gap-3">
+			<Show when={showToolbar()}>
+				<QueryToolbar
+					queryState={searchParams}
+					onRefresh={() => {
+						queryClient.invalidateQueries({
+							queryKey: queryKeys.jobs.list(),
+						});
+						queryClient.invalidateQueries({
+							queryKey: queryKeys.jobs.schedules(),
+						});
+					}}
+					filterSubject={T()("routes.system.jobs.title")}
+					filterFields={[
+						{ label: T()("jobs.id"), key: "jobId", type: "text" },
+						{ label: T()("jobs.key"), key: "jobKey", type: "text" },
+						{
+							label: T()("jobs.version"),
+							key: "jobVersion",
+							type: "number",
+						},
+						{
+							label: T()("jobs.trigger.type"),
+							key: "triggerType",
+							type: "select",
+							options: [
+								{ label: T()("jobs.trigger.enqueue"), value: "enqueue" },
+								{ label: T()("common.schedule"), value: "schedule" },
+							],
+						},
+						{
+							label: T()("jobs.schedule.key"),
+							key: "scheduleKey",
+							type: "text",
+						},
+						{
+							label: T()("common.status"),
+							key: "status",
+							type: "select",
+							options: [
+								{ label: T()("common.status.queued"), value: "queued" },
+								{ label: T()("common.status.running"), value: "running" },
+								{
+									label: T()("common.status.completed"),
+									value: "completed",
+								},
+								{ label: T()("common.status.failed"), value: "failed" },
+								{
+									label: T()("common.status.canceled"),
+									value: "canceled",
+								},
+							],
+						},
+						{
+							label: T()("queue.adapter"),
+							key: "queueAdapterKey",
+							type: "text",
+						},
+						{
+							label: T()("jobs.dispatch.status"),
+							key: "dispatchStatus",
+							type: "select",
+							options: [
+								{ label: T()("common.status.pending"), value: "pending" },
+								{
+									label: T()("common.status.dispatched"),
+									value: "dispatched",
+								},
+							],
+						},
+						{
+							label: T()("common.attempts"),
+							key: "attempts",
+							type: "number",
+						},
+						{
+							label: T()("common.max.attempts"),
+							key: "maxAttempts",
+							type: "number",
+						},
+						{
+							label: T()("common.error.message"),
+							key: "errorMessage",
+							type: "text",
+						},
+						{
+							label: T()("common.created.by"),
+							key: "createdByUserId",
+							type: "user",
+						},
+						{
+							label: T()("common.created.at"),
+							key: "createdAt",
+							type: "datetime",
+						},
+						{
+							label: T()("common.available.at"),
+							key: "availableAt",
+							type: "datetime",
+						},
+						{
+							label: T()("common.started.at"),
+							key: "startedAt",
+							type: "datetime",
+						},
+						{
+							label: T()("common.completed.at"),
+							key: "completedAt",
+							type: "datetime",
+						},
+						{
+							label: T()("common.failed.at"),
+							key: "failedAt",
+							type: "datetime",
+						},
+						{
+							label: T()("common.canceled.at"),
+							key: "canceledAt",
+							type: "datetime",
+						},
+					]}
+					sorts={[
+						{ label: T()("common.created.at"), key: "createdAt" },
+						{ label: T()("common.available.at"), key: "availableAt" },
+						{ label: T()("common.started.at"), key: "startedAt" },
+						{ label: T()("common.completed.at"), key: "completedAt" },
+						{ label: T()("common.failed.at"), key: "failedAt" },
+						{ label: T()("common.attempts"), key: "attempts" },
+					]}
+					padding="none"
+				/>
+			</Show>
+			<InfoRow.Content padding="none">
+				<QueryBoundary
+					appearance="contained"
+					error={jobs.isLoadingError}
+					onRetry={() => jobs.refetch()}
+					empty={jobs.data?.data.length === 0}
+					queryState={searchParams}
+					emptyFallback={
+						<CardState
+							icon={<TbOutlineProgress />}
+							title={T()("empty.states.jobs.title")}
+						/>
+					}
+				>
+					<Table.Root
+						id="jobs.list"
+						rowCount={jobs.data?.data.length || 0}
 						queryState={searchParams}
-						onRefresh={() => {
-							queryClient.invalidateQueries({
-								queryKey: queryKeys.jobs.list(),
-							});
-							queryClient.invalidateQueries({
-								queryKey: queryKeys.jobs.schedules(),
-							});
-						}}
-						filterSubject={T()("routes.system.jobs.title")}
-						filterFields={[
-							{ label: T()("jobs.id"), key: "jobId", type: "text" },
-							{ label: T()("jobs.key"), key: "jobKey", type: "text" },
-							{
-								label: T()("jobs.version"),
-								key: "jobVersion",
-								type: "number",
-							},
-							{
-								label: T()("jobs.trigger.type"),
-								key: "triggerType",
-								type: "select",
-								options: [
-									{ label: T()("jobs.trigger.enqueue"), value: "enqueue" },
-									{ label: T()("common.schedule"), value: "schedule" },
-								],
-							},
-							{
-								label: T()("jobs.schedule.key"),
-								key: "scheduleKey",
-								type: "text",
-							},
+						columns={[
 							{
 								label: T()("common.status"),
 								key: "status",
-								type: "select",
-								options: [
-									{ label: T()("common.status.queued"), value: "queued" },
-									{ label: T()("common.status.running"), value: "running" },
-									{
-										label: T()("common.status.completed"),
-										value: "completed",
-									},
-									{ label: T()("common.status.failed"), value: "failed" },
-									{
-										label: T()("common.status.canceled"),
-										value: "canceled",
-									},
-								],
+								icon: TbOutlineLetterT,
 							},
 							{
-								label: T()("queue.adapter"),
-								key: "queueAdapterKey",
-								type: "text",
+								label: T()("common.job"),
+								key: "job",
+								icon: TbOutlineLetterT,
+								minWidth: 260,
 							},
 							{
-								label: T()("jobs.dispatch.status"),
-								key: "dispatchStatus",
-								type: "select",
-								options: [
-									{ label: T()("common.status.pending"), value: "pending" },
-									{
-										label: T()("common.status.dispatched"),
-										value: "dispatched",
-									},
-								],
+								label: T()("jobs.trigger.type"),
+								key: "trigger",
+								icon: TbOutlineLetterT,
 							},
 							{
 								label: T()("common.attempts"),
 								key: "attempts",
-								type: "number",
-							},
-							{
-								label: T()("common.max.attempts"),
-								key: "maxAttempts",
-								type: "number",
-							},
-							{
-								label: T()("common.error.message"),
-								key: "errorMessage",
-								type: "text",
-							},
-							{
-								label: T()("common.created.by"),
-								key: "createdByUserId",
-								type: "user",
+								icon: TbOutlineListNumbers,
+								sortable: true,
 							},
 							{
 								label: T()("common.created.at"),
 								key: "createdAt",
-								type: "datetime",
+								icon: TbOutlineCalendar,
+								sortable: true,
 							},
 							{
-								label: T()("common.available.at"),
-								key: "availableAt",
-								type: "datetime",
-							},
-							{
-								label: T()("common.started.at"),
-								key: "startedAt",
-								type: "datetime",
-							},
-							{
-								label: T()("common.completed.at"),
-								key: "completedAt",
-								type: "datetime",
-							},
-							{
-								label: T()("common.failed.at"),
-								key: "failedAt",
-								type: "datetime",
-							},
-							{
-								label: T()("common.canceled.at"),
-								key: "canceledAt",
-								type: "datetime",
+								label: T()("common.finished.at"),
+								key: "finishedAt",
+								icon: TbOutlineCalendar,
 							},
 						]}
-						sorts={[
-							{ label: T()("common.created.at"), key: "createdAt" },
-							{ label: T()("common.available.at"), key: "availableAt" },
-							{ label: T()("common.started.at"), key: "startedAt" },
-							{ label: T()("common.completed.at"), key: "completedAt" },
-							{ label: T()("common.failed.at"), key: "failedAt" },
-							{ label: T()("common.attempts"), key: "attempts" },
-						]}
-						padding="none"
-					/>
-				</Show>
-				<InfoRow.Content padding="none">
-					<QueryBoundary
-						appearance="contained"
-						error={jobs.isLoadingError}
-						onRetry={() => jobs.refetch()}
-						empty={jobs.data?.data.length === 0}
-						queryState={searchParams}
-						emptyFallback={
-							<CardState
-								icon={<TbOutlineProgress />}
-								title={T()("empty.states.jobs.title")}
-							/>
-						}
-					>
-						<Table.Root
-							id="jobs.list"
-							rowCount={jobs.data?.data.length || 0}
-							queryState={searchParams}
-							columns={[
-								{
-									label: T()("common.status"),
-									key: "status",
-									icon: TbOutlineLetterT,
-								},
-								{
-									label: T()("common.job"),
-									key: "job",
-									icon: TbOutlineLetterT,
-									minWidth: 260,
-								},
-								{
-									label: T()("jobs.trigger.type"),
-									key: "trigger",
-									icon: TbOutlineLetterT,
-								},
-								{
-									label: T()("common.attempts"),
-									key: "attempts",
-									icon: TbOutlineListNumbers,
-									sortable: true,
-								},
-								{
-									label: T()("common.created.at"),
-									key: "createdAt",
-									icon: TbOutlineCalendar,
-									sortable: true,
-								},
-								{
-									label: T()("common.finished.at"),
-									key: "finishedAt",
-									icon: TbOutlineCalendar,
-								},
-							]}
-							loading={jobs.isLoading}
-							stale={jobs.isPlaceholderData}
-							padding="sm"
-							variant="contained"
-						>
-							<For keyed={false} each={jobs.data?.data || []}>
-								{(job, i) => (
-									<JobTableRow index={i} job={job()} rowTarget={rowTarget} />
-								)}
-							</For>
-						</Table.Root>
-						<JobDetailsDrawer
-							id={rowTarget.getTargetId}
-							state={{
-								open: rowTarget.getTriggers().details,
-								setOpen: (state: boolean) => {
-									rowTarget.setTrigger("details", state);
-								},
-							}}
-						/>
-					</QueryBoundary>
-					<Pagination
-						aria-label={T()("routes.system.jobs.title")}
-						perPage
-						queryState={searchParams}
-						pagination={jobs.data?.pagination}
 						loading={jobs.isLoading}
-						variant="footer"
+						stale={jobs.isPlaceholderData}
 						padding="sm"
-						hideWhenEmpty
+						variant="contained"
+					>
+						<For keyed={false} each={jobs.data?.data || []}>
+							{(job, i) => (
+								<JobTableRow index={i} job={job()} rowTarget={rowTarget} />
+							)}
+						</For>
+					</Table.Root>
+					<JobDetailsDrawer
+						id={rowTarget.getTargetId}
+						state={{
+							open: rowTarget.getTriggers().details,
+							setOpen: (state: boolean) => {
+								rowTarget.setTrigger("details", state);
+							},
+						}}
 					/>
-				</InfoRow.Content>
-			</div>
-		</>
+				</QueryBoundary>
+				<Pagination
+					aria-label={T()("routes.system.jobs.title")}
+					perPage
+					queryState={searchParams}
+					pagination={jobs.data?.pagination}
+					loading={jobs.isLoading}
+					variant="footer"
+					padding="sm"
+					hideWhenEmpty
+				/>
+			</InfoRow.Content>
+		</div>
 	);
 };

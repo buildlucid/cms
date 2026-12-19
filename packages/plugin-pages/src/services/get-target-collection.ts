@@ -15,7 +15,6 @@ const getTargetCollection = (data: {
 	const targetCollection = data.options.collections.find(
 		(c) => c.key === data.collectionKey,
 	);
-	//* should never happen
 	if (!targetCollection) {
 		return {
 			error: {

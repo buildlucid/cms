@@ -18,7 +18,6 @@ const cancelRun: ServiceFn<
 		tellParent: true,
 	});
 	if (stopped.error) return stopped;
-	//* a stale stop for a run that already ended leaves a newer run's sub-agents alone
 	if (!stopped.data) return { error: undefined, data: undefined };
 
 	return stopSubagents(context, { conversationId: run.data.conversationId });

@@ -13,7 +13,6 @@ import { type Component, createMemo, Show } from "solid-js";
 import HelpTip from "@/components/HelpTip/HelpTip";
 import T from "@/translations";
 
-//* list screens share their navigation link's icon
 const icons = {
 	document: TbOutlineFileText,
 	request: TbOutlineGitPullRequest,
@@ -41,7 +40,6 @@ const AgentScreenBadge: Component<{
 			{ name: props.screen.label },
 		),
 	);
-	//* sent messages only say where the person was, as the agent's tools may have changed since
 	const hint = createMemo(() => {
 		const isDocument = props.screen.type === "document";
 		if (props.variant === "icon") {

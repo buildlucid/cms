@@ -12,14 +12,12 @@ import writeRuntimeLog from "./write-runtime-log.js";
 /** A host can reuse the same plugins when Vite replaces the server and runs migrations again. */
 export const serverReadiness = new WeakMap<ViteDevServer, Promise<boolean>>();
 
-/** Builds the dev server's origin from its listening address, for requests the plugin sends to itself. */
 const getOrigin = (server: ViteDevServer) => {
 	const address = server.httpServer?.address();
 	if (!address || typeof address === "string") return undefined;
 
 	const protocol = server.config.server.https ? "https" : "http";
 
-	// A wildcard address answers on loopback too, while a specific interface only answers on its own address.
 	const host =
 		address.address === "0.0.0.0" || address.address === "::"
 			? "localhost"
@@ -46,6 +44,7 @@ const lucidDevPlugin = (
 		name: "lucid:dev",
 		apply: "serve",
 		closeServer({ reason }) {
+			// oxlint-disable-next-line lucid/comments -- failed setups never listen or emit close
 			// A failed setup never listens or emits HTTP close. A restart closes the previous server first.
 			if (reason === "close") cancelBeforeListen?.();
 		},
@@ -60,6 +59,7 @@ const lucidDevPlugin = (
 				return;
 			}
 
+			// oxlint-disable-next-line lucid/comments -- Vite configures the replacement before closing the old server
 			// Keep cancellation per server because Vite configures the replacement before closing its predecessor.
 			const startup = new AbortController();
 			const { promise: ready, resolve } = Promise.withResolvers<boolean>();
@@ -74,10 +74,8 @@ const lucidDevPlugin = (
 			cancelBeforeListen = cancel;
 			httpServer.once("close", cancel);
 			void ready.then((result) => {
-				// Either the old server or a failed replacement can close first.
 				if (startup.signal.aborted && active.size > 0) return;
 				props.onReady(result);
-				// Flush after the startup banner, leaving the buffer to a replacement if this server closes.
 				setTimeout(() => {
 					if (!startup.signal.aborted) void stopLoggerBuffering();
 				});
@@ -100,12 +98,10 @@ const lucidDevPlugin = (
 				);
 			});
 
-			/** Plugins may restart the server during `listen`. */
 			let listening: Promise<ViteDevServer | void> | undefined;
 
 			httpServer.once("listening", async () => {
 				startLoggerBuffering();
-				// Wait for plugin-triggered restarts to complete before migration.
 				await listening;
 				if (startup.signal.aborted) return;
 
@@ -130,19 +126,16 @@ const lucidDevPlugin = (
 								: "Migrations failed",
 						);
 					}
-					// Requests still reach a deployed database the check couldn't, so they report their own errors.
 					resolve(props.deployedDatabase && !signal.aborted);
 				}
 			});
 
-			// Wrap `listen` after other plugins finish configuring the server.
 			return () => {
 				active.add(startup.signal);
 				const listen = server.listen.bind(server);
 				server.listen = (...args) => {
 					cancelBeforeListen = undefined;
 					const result = listen(...args);
-					// Settle startup on listen failure even if no close event fires.
 					listening = result.catch(cancel);
 					return result;
 				};

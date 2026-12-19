@@ -33,7 +33,6 @@ const verify: ServiceFn<
 	}
 	const row = resolved.data;
 	const now = getUnixTimeSeconds();
-	//* Guard writes against grant changes during verification.
 	const attempt = await persistLucidRemoteConnectionState(
 		context,
 		row.id,
@@ -121,7 +120,6 @@ const verify: ServiceFn<
 		accessToken.data.grantEncrypted,
 	);
 	if (stored.error) return stored;
-	//* Reload the current connection if the write was skipped.
 	if (!stored.data) {
 		const current = await resolveEffectiveConnection(context);
 		if (current.error) return current;

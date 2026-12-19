@@ -35,7 +35,6 @@ const startHost = async (options: {
 		errors += chunk.toString();
 	});
 
-	//* the first line it prints is its port and setup link
 	const lines = createInterface({ input: child.stdout });
 	const started = await Promise.race([
 		once(lines, "line").then(

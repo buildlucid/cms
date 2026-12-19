@@ -87,7 +87,6 @@ export function useDocumentUiState(props: {
 		return props.collectionQuery.isLoading || props.documentQuery.isLoading;
 	});
 
-	//* Keep the editor visible after a failed refresh.
 	const isSuccess = createMemo(() => {
 		if (props.mode === "create") {
 			return props.collectionQuery.data !== undefined;
@@ -151,9 +150,7 @@ export function useDocumentUiState(props: {
 		return props.collection()?.autoSave;
 	});
 
-	/** How this person changes latest: saving it, proposing changes in an update request, or not at all. */
 	const latestAccess = createMemo(() => getLatestAccess(props.collection()));
-	/** Changes to latest are proposed in an update request instead of saved, so latest isn't held, auto-saved or saved directly. */
 	const isProposing = createMemo(
 		() =>
 			props.mode === "edit" &&
@@ -161,7 +158,6 @@ export function useDocumentUiState(props: {
 			latestAccess() === "request",
 	);
 
-	/** Proposals follow their request's edit access, which also covers people requesting a document. */
 	const hasUpdateAccess = createMemo(() => {
 		if (props.version() === "proposal") {
 			return props.proposalEditable?.() === true;
@@ -180,24 +176,20 @@ export function useDocumentUiState(props: {
 			return false;
 		}
 		if (props.document()?.isDeleted) return false;
-		//* the person saves the agent's or AI translation's changes themselves, once they've reviewed them
 		if (brickStore.get.reviewPending || props.heldElsewhere?.()) return false;
 		if (isProposing()) return false;
 
 		return hasUpdateAccess() && autoSave() && autoSaveUserEnabled();
 	});
 
-	//* with auto-save on too, Save only does something while there are unsaved changes, saving them straight away
 	const saveDisabled = createMemo(
 		() => !brickStore.getDocumentMutated() || isSaving() || isAutoSaving(),
 	);
 
 	const canPublishDocument = createMemo(() => {
-		// Fallback, if the document has been mutated and not saved
 		return !brickStore.getDocumentMutated() && !isSaving() && !mutateErrors();
 	});
 
-	/** Whether the document can't be edited in any tab, eg. it's locked or a read-only version. */
 	const isDocumentLocked = createMemo(() => {
 		if (props.mode === "history") return true;
 		if (props.version() === "proposal" && props.proposalEditable?.() !== true) {
@@ -260,7 +252,6 @@ export function useDocumentUiState(props: {
 		return props.mode === "edit" && props.collection()?.mode === "multiple";
 	});
 
-	/** The environment being viewed, when the document is published to it. */
 	const unpublishTarget = createMemo(() => {
 		const version = props.version();
 		if (props.mode !== "edit" || props.document()?.isDeleted) return undefined;
@@ -276,7 +267,6 @@ export function useDocumentUiState(props: {
 			: undefined;
 	});
 
-	/** Unpublishing directly needs publish access, while requesting it needs publish or publish request access. */
 	const hasUnpublishPermission = createMemo(() => {
 		const permissions = props.collection()?.permissions;
 		if (!permissions) return false;
@@ -295,7 +285,6 @@ export function useDocumentUiState(props: {
 		return props.collection()?.mode === "multiple";
 	});
 
-	/** Exports read saved latest content, so they're offered from latest only. */
 	const showExportButton = createMemo(() => {
 		if (props.mode !== "edit") return false;
 		if (props.version() !== "latest") return false;
@@ -303,7 +292,6 @@ export function useDocumentUiState(props: {
 		return props.collection()?.transfer.export === true;
 	});
 
-	/** Translations start from latest, so they're offered there in localized collections with AI translation on. */
 	const showTranslateButton = createMemo(() => {
 		if (props.mode !== "edit") return false;
 		if (props.version() !== "latest") return false;
@@ -316,21 +304,16 @@ export function useDocumentUiState(props: {
 			siteStore.get.isAiFeatureEnabled("contentTranslation")
 		);
 	});
-	//* translating changes content, whether into requests or the editor
 	const hasTranslatePermission = createMemo(
 		() =>
 			hasUpdateAccess() &&
 			userStore.get.hasPermission([Permissions.AiTranslate]).all,
 	);
 
-	/**
-	 * Prevents duplication until the latest local changes have been persisted
-	 */
 	const duplicateDisabled = createMemo(
 		() => brickStore.getDocumentMutated() || isSaving() || isAutoSaving(),
 	);
 
-	/** How the create screen can add the document, default first: create it or request it. */
 	const createActions = createMemo(() =>
 		getDocumentCreateActions(props.collection()),
 	);
@@ -340,7 +323,6 @@ export function useDocumentUiState(props: {
 		return hasUpdateAccess();
 	});
 
-	/** Save is pending and will navigate away. */
 	const isSavingAway = createMemo(
 		() =>
 			props.createDocumentMutation?.action.isPending ||
@@ -349,10 +331,6 @@ export function useDocumentUiState(props: {
 			false,
 	);
 
-	/**
-	 * Locks fields when the builder is locked, save permission is missing or a save will navigate
-	 * away. Header actions use `isBuilderLocked`.
-	 */
 	const isContentLocked = createMemo(
 		() => isBuilderLocked() || !hasSavePermission() || isSavingAway(),
 	);
@@ -390,7 +368,6 @@ export function useDocumentUiState(props: {
 		return userStore.get.hasPermission([permission]).all;
 	});
 
-	/** Deleting directly or requesting deletion, the modal offers whichever is allowed. */
 	const hasDeletePermission = createMemo(() => {
 		const permissions = props.collection()?.permissions;
 		if (!permissions) return false;
@@ -401,7 +378,6 @@ export function useDocumentUiState(props: {
 		]).some;
 	});
 
-	/** Duplicating reads the source and creates a new document, or requests one where creating isn't allowed. */
 	const hasDuplicatePermission = createMemo(() => {
 		const permissions = props.collection()?.permissions;
 		if (!permissions) return false;
@@ -419,7 +395,6 @@ export function useDocumentUiState(props: {
 		if (props.document()?.isDeleted) return false;
 		if (props.collection()?.revisions.enabled === false) return false;
 		if (props.versionId() === undefined) return false;
-		//* restoring saves latest or proposes it, so it's for people who can do either
 		return latestAccess() !== null;
 	});
 
@@ -435,7 +410,6 @@ export function useDocumentUiState(props: {
 			props.document()?.id !== undefined &&
 			(!requiresVersionId || props.versionId() !== undefined) &&
 			props.document()?.isDeleted !== true &&
-			//* a slot can replace the preview with something that needs no page of the site
 			(props.collection()?.capabilities.preview === true ||
 				findPreviewReplacement(props.collectionKey()) !== undefined)
 		);

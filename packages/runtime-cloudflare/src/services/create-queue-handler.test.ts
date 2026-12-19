@@ -2,7 +2,6 @@ import { expect, test, vi } from "vitest";
 import constants from "../constants.js";
 import createQueueHandler from "./create-queue-handler.js";
 
-/** The props the Worker passes a queue handler, for a batch from `queue`. */
 const createProps = (queue: string) => ({
 	event: { queue, retryAll: vi.fn() },
 	env: {

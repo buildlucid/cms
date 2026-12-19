@@ -54,7 +54,6 @@ const startChallenge = async (
 
 	const hasApp = userRes.data.two_factor_enabled_at !== null;
 
-	//* Passkeys alone trigger a challenge only when two-factor authentication is required.
 	if (!hasApp) {
 		const requiredRes = await isRequired(context, {
 			userId: data.userId,

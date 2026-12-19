@@ -27,7 +27,6 @@ export const passkeyLoginOptionsReq = (params: Params) => {
 		csrf: true,
 		method: "POST",
 		signal: params.signal,
-		//* autofill starts by itself, so it fails quietly and the form still works
 		displayErrorToast: !params.autofill,
 	});
 };
@@ -41,13 +40,10 @@ export const passkeyLoginReq = (response: AuthenticationResponseJSON) => {
 	});
 };
 
-/**
- * Consumes the challenge before verification. Run without a transaction so failed checks cannot
- * reuse it.
- */
 const loginWithPasskey = async (params: Params) => {
 	const options = await passkeyLoginOptionsReq(params);
-	//* asking the browser would cancel any prompt opened since, so stop if this one was called off
+	// oxlint-disable-next-line lucid/comments -- asking the browser cancels any prompt opened since
+	// asking the browser would cancel any prompt opened since, so stop if this one was called off
 	params.signal?.throwIfAborted();
 	const response = await startAuthentication({
 		optionsJSON: options.data,
@@ -57,7 +53,6 @@ const loginWithPasskey = async (params: Params) => {
 	try {
 		return await passkeyLoginReq(response);
 	} catch (error) {
-		//* tells the password manager to stop offering a passkey this site no longer has
 		if (
 			error instanceof LucidError &&
 			error.errorRes.code === "passkey_unknown" &&
@@ -90,7 +85,6 @@ const usePasskeyLogin = (props?: UsePasskeyLoginProps) => {
 		getSuccessToast: () => ({
 			title: T()("toasts.common.login.success.title"),
 		}),
-		//* autofill starts by itself, so it fails quietly
 		getErrorToast: (error, params) =>
 			params.autofill ? undefined : getPasskeyErrorToast(error, "use"),
 		onSuccess: () => {

@@ -28,7 +28,6 @@ const DialogFooter: Component<
 			"[data-drawer-content], [data-modal-content]",
 		);
 		if (!panel || typeof ResizeObserver === "undefined") return;
-		//* Browsers may only scroll the caret into view when tabbing to a textarea.
 		const revealFocus = () => {
 			const field = document.activeElement;
 			if (
@@ -43,7 +42,6 @@ const DialogFooter: Component<
 			}
 			const rect = field.getBoundingClientRect();
 			const bottom = footer.getBoundingClientRect().top - 8;
-			//* A scrollable table can be taller than the viewport. Keep its visible rows still.
 			if (
 				rect.top < bottom &&
 				rect.height > bottom - panel.getBoundingClientRect().top
@@ -61,7 +59,6 @@ const DialogFooter: Component<
 		panel.addEventListener("focusin", revealFocus);
 		const observer = new ResizeObserver(() => {
 			const height = footer.offsetHeight;
-			//* On short screens let a tall footer scroll with the form.
 			const sticky = height < panel.clientHeight / 2;
 			footer.style.position = sticky ? "sticky" : "relative";
 			panel.style.scrollPaddingBottom = sticky ? `${height + 12}px` : "";

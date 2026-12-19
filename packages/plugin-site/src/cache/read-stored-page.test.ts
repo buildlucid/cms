@@ -13,7 +13,6 @@ vi.mock(import("@lucidcms/core/extension"), async (importOriginal) => ({
 }));
 
 const store = new Map<string, unknown>();
-/** Each request gets its own context, and with it its own memo of tag tokens. */
 const request = () =>
 	({
 		config: {

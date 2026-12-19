@@ -36,7 +36,6 @@ const findFieldRecursive = (props: {
 			return field;
 		}
 
-		// If looking within a specific repeater field
 		if (
 			props.repeaterKey &&
 			field.key === props.repeaterKey &&
@@ -45,7 +44,6 @@ const findFieldRecursive = (props: {
 		) {
 			for (const group of field.groups) {
 				if (!props.groupRef || group.ref === props.groupRef) {
-					// Group ID check is here if specified
 					for (const subField of group.fields) {
 						if (
 							subField.key === props.targetKey &&
@@ -53,7 +51,6 @@ const findFieldRecursive = (props: {
 						) {
 							return subField;
 						}
-						// Recursive check in case of nested repeater fields
 						if (subField.type === "repeater") {
 							const found = findFieldRecursive({
 								fields: subField.groups?.flatMap((g) => g.fields) || [],
@@ -67,7 +64,6 @@ const findFieldRecursive = (props: {
 				}
 			}
 		} else if (field.groups) {
-			// Check recursively in other repeater fields
 			const found = findFieldRecursive({
 				fields: field.groups.flatMap((g) => g.fields),
 				targetKey: props.targetKey,
@@ -138,10 +134,6 @@ const getFieldValue = <T>(props: {
 	return props.fieldData.value as T;
 };
 
-/**
- * Checks whether a field error matches the field, optional locale, and item
- * range being updated so it can be safely cleared from the store.
- */
 const shouldClearFieldError = (
 	fieldError: FieldError,
 	target: {
@@ -168,10 +160,6 @@ const shouldClearFieldError = (
 	);
 };
 
-/**
- * Removes matching field errors from a single field array without traversing
- * into nested repeater group errors.
- */
 const clearFieldErrorsAtLevel = (
 	fieldErrors: FieldError[],
 	target: {
@@ -185,10 +173,6 @@ const clearFieldErrorsAtLevel = (
 	});
 };
 
-/**
- * Walks nested repeater group errors until it reaches the target group and
- * clears the matching field errors within that group only.
- */
 const searchAndClearFieldErrors = (
 	fieldErrors: FieldError[],
 	target: {

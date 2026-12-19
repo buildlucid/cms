@@ -31,7 +31,6 @@ import refreshFile from "./refresh-file.js";
 const hoursAgo = (hours: number) =>
 	new Date(Date.now() - hours * 60 * 60 * 1000).toISOString();
 
-/** The row the refresh finds, then reads again under its lock. */
 const row = (
 	data: { status: string; storedAt: string; cropOf?: number } | undefined,
 ) => {

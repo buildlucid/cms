@@ -25,7 +25,6 @@ const widthLabels: Record<FormFieldWidth, string> = {
 	3: "One quarter",
 };
 
-/** The collapsible's key, prefixed like the shared fields so a type's settings can't clash with it. */
 const MORE_KEY = "fieldMore";
 
 /**
@@ -64,7 +63,6 @@ const createFieldBrick = (type: FormFieldTypeDefinition) => {
 
 	const hasPlaceholder = !without.includes("placeholder");
 	const hasDefault = !without.includes("default");
-	//* a pair sits side by side, and one alone takes the row
 	const hintWidth = hasPlaceholder && hasDefault ? 6 : 12;
 	const extras: ContentFieldNode[] = [];
 	if (hasPlaceholder) {
@@ -121,7 +119,6 @@ const createFieldBrick = (type: FormFieldTypeDefinition) => {
 			...(extras.length > 1
 				? [
 						field.collapsible(MORE_KEY, {
-							//* inline, so the extras read beside the brick's other fields
 							output: "inline",
 							defaultOpen: false,
 							details: { label: copy("admin:plugin.forms.brick.more.label") },

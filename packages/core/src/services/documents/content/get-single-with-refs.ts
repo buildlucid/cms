@@ -74,7 +74,6 @@ const getSingleWithRefs: ContentDocumentsGetSingleWithRefsService = async <
 	let versionId = versionTargetRes.data.versionId;
 	let preview: PreviewSessionDocumentTarget | undefined;
 
-	//* Preview tokens may override the explicit version for this collection.
 	if (data.preview !== undefined) {
 		const previewRes = await authorizePreview(context, {
 			token: data.preview,
@@ -84,7 +83,6 @@ const getSingleWithRefs: ContentDocumentsGetSingleWithRefsService = async <
 		});
 		if (previewRes.error) return previewRes;
 		preview = previewRes.data;
-		//* Entry targets stay document-scoped; auxiliary targets use their mapped version.
 		if (preview.mode === "scoped" && preview.target === "entry") {
 			versionType = preview.entry.versionType;
 			versionId = preview.entry.versionId;
@@ -134,7 +132,6 @@ const getSingleWithRefs: ContentDocumentsGetSingleWithRefsService = async <
 		...data.query,
 		filter: {
 			...data.query.filter,
-			//* Always exclude deleted documents from content reads.
 			isDeleted: {
 				value: context.config.db.getDefault("boolean", "false"),
 			},
@@ -197,7 +194,6 @@ const getSingleWithRefs: ContentDocumentsGetSingleWithRefsService = async <
 			collection: collectionRes.data,
 			config: context.config,
 			relationVersionType: relationVersionTypeRes.data.versionType,
-			//* pending documents are readable only through their request's versions
 			pending: requestVersion ? undefined : false,
 			tables: { versions: tableNameRes.data.version },
 		},
@@ -215,7 +211,6 @@ const getSingleWithRefs: ContentDocumentsGetSingleWithRefsService = async <
 		};
 	}
 
-	//* the builder preview's unsaved edits replace the stored content of its entry document
 	const draftRes = preview
 		? await readPreviewDraft(context, {
 				preview,

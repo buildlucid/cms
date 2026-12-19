@@ -144,7 +144,6 @@ const ImageGenerationForm: Component<{
 		() => props.source,
 		(source) => {
 			setSourceError(undefined);
-			//* Selecting a result in the preview can leave the new source above the visible area.
 			if (source?.type === "generation") {
 				const frame = requestAnimationFrame(() => {
 					sourceSection

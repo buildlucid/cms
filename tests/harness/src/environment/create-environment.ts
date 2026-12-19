@@ -80,7 +80,6 @@ const createEnvironment = (options: {
 		HARNESS_IDP_URL: options.fakes.identityProvider,
 		LUCID_CMS_INTERNAL_REMOTE_API_URL_OVERRIDE: options.fakes.lucidApi,
 	};
-	//* database names must be unique on a shared server
 	const prefix = `${getRunPrefix(options.runId)}_${setup.name}`
 		.replaceAll(/\W/g, "_")
 		.toLowerCase();
@@ -110,7 +109,6 @@ const createEnvironment = (options: {
 		};
 	});
 
-	//* a build reads the config but never connects, so it runs while the template is prepared
 	const build = once(() =>
 		getLauncher(setup.runtime).build({
 			setup,
@@ -143,8 +141,9 @@ const createEnvironment = (options: {
 		});
 		cleanups.push(server.stop);
 
-		//* served tests share one connection to Lucid. Connecting here stops them racing to make
-		//* their own, where the last client registered replaces the connection the others were given
+		// oxlint-disable-next-line lucid/comments -- parallel clients registering replace each other's Lucid connection
+		// served tests share one connection to Lucid. Connecting here stops them racing to make
+		// their own, where the last client registered replaces the connection the others were given
 		if (capabilities.includes("feature:ai")) {
 			const admin = createSession({
 				url: server.url,
@@ -175,7 +174,6 @@ const createEnvironment = (options: {
 		database,
 		serve,
 		destroy: async () => {
-			//* newest first, so the server stops before its database goes
 			for (const cleanup of cleanups.reverse()) {
 				await cleanup().catch(() => undefined);
 			}

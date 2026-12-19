@@ -149,7 +149,6 @@ const isBuilderStateItem = (value: unknown): value is BuilderStateItem => {
 	);
 };
 
-/** Normalizes unknown stored data into the supported preference shape. */
 const normalizePreferenceState = (value: unknown): UserPreferenceState => {
 	const normalized = createEmptyPreferenceState();
 	if (!isObjectRecord(value)) return normalized;

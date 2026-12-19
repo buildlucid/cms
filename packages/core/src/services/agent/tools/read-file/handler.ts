@@ -49,7 +49,6 @@ const readFile: ServiceFn<
 	if (linked.error) return linked;
 
 	const isHtml = file.data.mimeType === "text/html";
-	// Defer HTML parser loading until needed.
 	const extractHtml = isHtml
 		? (await import("./extract-html.js")).default
 		: undefined;

@@ -19,7 +19,6 @@ const querySchema = z.object({
 	perPage: queryFormatted.schema.perPage,
 });
 
-/** Fakes Hono's query readers: `query` gives each parameter's first value and `queries` gives them all. */
 const contextWithQuery = (query: Record<string, string | string[]>) =>
 	({
 		req: {

@@ -9,9 +9,10 @@ import { fieldConditionSchema } from "./conditions/schema.js";
 import { validateRangeConfig } from "./fields/range/schema.js";
 import { richTextUserVariableFields } from "./fields/rich-text/types.js";
 
-//* field values are stored in `_<key>` columns, and Postgres caps identifiers at 63 bytes. The
-//* key format keeps keys ASCII, so this counts bytes too. Longer table and index names that hold a
-//* key are shortened with a hash instead
+// oxlint-disable-next-line lucid/comments -- Postgres caps identifiers at 63 bytes
+// field values are stored in `_<key>` columns, and Postgres caps identifiers at 63 bytes. The
+// key format keeps keys ASCII, so this counts bytes too. Longer table and index names that hold a
+// key are shortened with a hash instead
 const maxFieldKeyLength =
 	constants.db.minTableNameByteLimit -
 	constants.db.generatedColumnPrefix.length;

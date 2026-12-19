@@ -2,7 +2,6 @@ import { describe, expect, type Lucid, requires, test } from "#harness/vitest";
 import { createContentReader } from "#shared/helpers/documents";
 import { files, getMedia, uploadMedia } from "#shared/helpers/media";
 
-/** Library, personal and binned media, for checking what a website can see. */
 const createMediaOfEachKind = async (lucid: Lucid) => {
 	const admin = await lucid.admin();
 	const owner = await lucid.user({
@@ -52,7 +51,6 @@ describe("media in the content API", () => {
 		);
 
 		expect(listed.body.data.map((item) => item.id)).toEqual([media.library.id]);
-		//* websites don't get the details only the admin uses
 		expect(listed.body.data[0]).not.toHaveProperty("ownership");
 		expect(single).toEqual([200, 404, 404]);
 	});

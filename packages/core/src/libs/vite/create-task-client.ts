@@ -53,7 +53,6 @@ const createTaskClient =
 			throw restoreTaskError(taskErrorSchema.parse(await response.json()));
 		}
 
-		// The server runs this version's tasks, so its JSON holds the task's result, which is absent for tasks returning nothing.
 		const body: { result?: unknown } = await response.json();
 		return body.result as RuntimeTaskResult<Name>;
 	};

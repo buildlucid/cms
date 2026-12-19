@@ -29,7 +29,6 @@ describe("filesystem signed URLs", () => {
 			? configured()
 			: configured);
 		const body = Buffer.from("signed media");
-		//* services reach storage through the context, where operations return service results
 		const stream = vi.fn(async () => ({
 			error: undefined,
 			data: { body, contentLength: body.length, contentType: "text/plain" },
@@ -38,7 +37,6 @@ describe("filesystem signed URLs", () => {
 			error: undefined,
 			data: { etag: "uploaded" },
 		}));
-		// These services only use config secrets and the media storage adapter.
 		const context = {
 			config: {
 				secrets: {

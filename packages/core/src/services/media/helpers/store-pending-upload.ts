@@ -53,7 +53,6 @@ const storePendingUpload: ServiceFn<
 	});
 	if (tracked.error) return tracked;
 
-	//* a failed or thrown upload clears the pending key and anything partly stored
 	let storedKey: string | undefined;
 	try {
 		const upload = await storage.data.upload(context, {
@@ -67,7 +66,6 @@ const storePendingUpload: ServiceFn<
 		if (upload.error) return upload;
 		storedKey = upload.data.key ?? key.data;
 
-		//* the adapter named the file itself, so the pending row follows it
 		if (storedKey !== key.data) {
 			const renamed = await MediaAwaitingSync.updateSingle({
 				where: [{ key: "key", operator: "=", value: key.data }],

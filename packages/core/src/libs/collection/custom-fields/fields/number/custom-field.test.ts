@@ -40,7 +40,6 @@ const NumberCollection = defineCollection({
 });
 
 test("successfully validate field - number", async () => {
-	// Standard
 	const standardValidate = validateField({
 		field: {
 			key: "standard_number",
@@ -60,7 +59,6 @@ test("successfully validate field - number", async () => {
 	});
 	expect(standardValidate).length(0);
 
-	// Required
 	const requiredValidate = validateField({
 		field: {
 			key: "required_number",
@@ -80,7 +78,6 @@ test("successfully validate field - number", async () => {
 	});
 	expect(requiredValidate).length(0);
 
-	// Zod
 	const zodValidate = validateField({
 		field: {
 			key: "min_number",
@@ -102,7 +99,6 @@ test("successfully validate field - number", async () => {
 });
 
 test("fail to validate field - number", async () => {
-	// Standard
 	const standardValidate = validateField({
 		field: {
 			key: "standard_number",
@@ -128,7 +124,6 @@ test("fail to validate field - number", async () => {
 		},
 	]);
 
-	// Required
 	const requiredValidate = validateField({
 		field: {
 			key: "required_number",
@@ -154,7 +149,6 @@ test("fail to validate field - number", async () => {
 		},
 	]);
 
-	// Zod
 	const zodValidate = validateField({
 		field: {
 			key: "min_number",

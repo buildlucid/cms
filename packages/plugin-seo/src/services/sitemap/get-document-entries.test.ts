@@ -14,7 +14,6 @@ import type { SitemapTarget } from "./resolve-sitemap-targets.js";
 
 const mocks = vi.hoisted(() => ({ getCollectionTableNames: vi.fn() }));
 
-//* the tables below are made by hand, so there are no collection migrations for core to read names from
 vi.mock("@lucidcms/core/extension", async (importOriginal) => ({
 	...(await importOriginal<typeof import("@lucidcms/core/extension")>()),
 	getCollectionTableNames: mocks.getCollectionTableNames,
@@ -22,7 +21,6 @@ vi.mock("@lucidcms/core/extension", async (importOriginal) => ({
 
 type Row = { locale: string | null };
 
-/** A published document's rows: its path per locale and its SEO brick's rows. */
 type DocumentRows = {
 	paths: Array<Row & { path: string | null }>;
 	seo?: Array<Row & { indexing?: string }>;
@@ -37,7 +35,6 @@ const context = createServiceContext({
 });
 let nextId = 1;
 
-/** Adds a row to a table made below, which Lucid's table types don't know. */
 const insert = (table: string, row: Record<string, unknown>) =>
 	sql`insert into ${sql.table(table)} (${sql.join(
 		Object.keys(row).map((column) => sql.ref(column)),
@@ -56,7 +53,6 @@ const tableName = (
 	return name.data.name;
 };
 
-/** Makes the columns of a collection's tables that the sitemap reads, with core's names, and fills them. */
 const createCollection = async (key: string, documents: DocumentRows[]) => {
 	const tables = {
 		document: tableName("document", key),
@@ -134,7 +130,6 @@ const createCollection = async (key: string, documents: DocumentRows[]) => {
 	});
 };
 
-/** Lists a collection localized in `en` and `fr`, as a project that once had `de` too. */
 const list = (key: string, localized: { paths: boolean; seo: boolean }) => {
 	const target: SitemapTarget = {
 		collection: defineCollection({
@@ -177,14 +172,12 @@ describe("sitemap document query", () => {
 					{ locale: "de", path: "/de/ueber" },
 				],
 			},
-			//* saved before paths were localized, so the default locale's path is on the shared row
 			{
 				paths: [
 					{ locale: null, path: "/en/legacy" },
 					{ locale: "fr", path: "/fr/heritage" },
 				],
 			},
-			//* a default locale row of its own wins over the shared row, even without a path
 			{
 				paths: [
 					{ locale: null, path: "/stale" },
@@ -244,7 +237,6 @@ describe("sitemap document query", () => {
 		const localizedPaths = await list("post", { paths: true, seo: true });
 		const sharedPaths = await list("guide", { paths: false, seo: true });
 
-		//* other locales don't fall back to the shared row, as in core
 		expect(localizedPaths.data?.entries.map((entry) => entry.path)).toEqual([
 			"/fr/cache",
 			"/en/shown",

@@ -23,7 +23,6 @@ const loadDevEnv = async (
 		const devVars = await readEnvFile(path.join(projectRoot, file));
 		if (devVars) return { ...devVars };
 	}
-	// An empty prefix loads every variable, from the files and the process.
 	return loadEnv(mode, projectRoot, "");
 };
 

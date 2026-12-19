@@ -21,7 +21,6 @@ const createDocumentPathsFunction = (config: SiteConfig) =>
 			render.tagCache(
 				...contentCacheTags.read(config.collections, collectionKey, version),
 			);
-			// A render's locale is always one of its domain's, and each locale is on one domain.
 			const domain = config.domains.find((item) =>
 				item.locales.includes(render.state.locale),
 			);

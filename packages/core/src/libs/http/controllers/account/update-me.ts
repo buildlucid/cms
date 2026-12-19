@@ -40,7 +40,8 @@ const updateMeController = factory.createHandlers(
 		} = c.req.valid("json");
 		const context = createServiceContext(c);
 
-		//* the service owns its transaction so a wrong current password stays counted
+		// oxlint-disable-next-line lucid/comments -- service owns its transaction so failed password attempts stay counted
+		// the service owns its transaction so a wrong current password stays counted
 		const updateMe = await handleServiceResult(
 			accountServices.updateMe(context, {
 				auth: c.get("auth"),
@@ -63,7 +64,6 @@ const updateMeController = factory.createHandlers(
 
 		if (updateMe.error) throw new LucidError(updateMe.error);
 
-		//* a new password logs out every session, so this one starts again
 		if (updateMe.data.passwordChanged) {
 			const [refreshRes, accessRes] = await Promise.all([
 				authServices.refreshToken.generateToken(c, c.get("auth").id),

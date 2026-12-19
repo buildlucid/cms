@@ -6,7 +6,6 @@ import findHostCli from "./find-host-cli.js";
 
 const roots: string[] = [];
 
-/** Writes a project depending on `packages`, each installed with its own `package.json` and files. */
 const createProject = async (
 	packages: Record<
 		string,

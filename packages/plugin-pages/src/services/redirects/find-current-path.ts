@@ -86,7 +86,6 @@ const findCurrentPath: ServiceFn<
 			data.collectionKey,
 		);
 		const rows = resolveInheritedLocaleRows(rowsRes.data, defaultLocale);
-		//* paths recorded before localization was on have no locale, so they read the default's
 		const locale = data.locale ?? defaultLocale;
 		const row = data.localized
 			? (rows.find((item) => item.locale === locale && item.path) ??

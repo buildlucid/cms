@@ -94,7 +94,6 @@ describe("preview editing details", () => {
 		const page = { collectionKey: "page", documentId: 1 };
 		const hero = { type: "builder", key: "hero", ref: "a" } as const;
 
-		//* items are numbered as the builder lists them
 		const bricks = [
 			{
 				ref: "fields",

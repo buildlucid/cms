@@ -6,7 +6,6 @@ import type { SiteUi } from "./site-ui.js";
 import type { UiRenderer } from "./types.js";
 import withUi from "./with-ui.js";
 
-/** Renders its props as JSON and each slot marked for hydration, as real renderers do. */
 const renderer = {
 	render: (component, props, slots, { hydrate }) =>
 		`<${component} data-hydrate="${hydrate}">${JSON.stringify(props)}${Object.entries(
@@ -18,7 +17,6 @@ const renderer = {
 			.join("")}</${component}>`,
 } satisfies UiRenderer<string>;
 
-/** Renders a paragraph and adds a title to the page's head, as Svelte's `<svelte:head>` does. */
 const headRenderer = {
 	render: () => ({ html: "<p>with head</p>", head: "<title>Hi</title>" }),
 } satisfies UiRenderer<string>;

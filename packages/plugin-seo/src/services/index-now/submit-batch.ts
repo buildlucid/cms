@@ -4,9 +4,7 @@ import type { IndexNowBatch } from "./build-batches.js";
 /** How IndexNow answered one POST. */
 type IndexNowSubmitResult =
 	| { type: "accepted" }
-	/** Sending it again won't help, such as for a key IndexNow can't verify. */
 	| { type: "rejected"; status: number; reason: string }
-	/** Worth trying again later, such as after too many requests or a server error. */
 	| { type: "retry"; reason: string };
 
 /** What IndexNow's documented statuses mean, for the logs. */

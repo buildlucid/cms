@@ -16,7 +16,6 @@ export interface TabsNavProps {
 	class?: string;
 }
 
-//* hrefs include the admin's mount path, but the router's pathname does not
 const normalizePath = (path: string) => path.replace(/^\/admin(?=\/|$)/, "");
 
 /** Tabs that link between pages, highlighting the current one. */

@@ -69,7 +69,6 @@ const login: ServiceFn<
 		};
 	}
 
-	//* Check the password before revealing account status.
 	if (formatter.formatBoolean(user.is_deleted)) {
 		return {
 			error: {

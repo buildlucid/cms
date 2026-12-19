@@ -11,9 +11,9 @@ import {
 	type UnknownRow,
 } from "kysely";
 
-/** Raw statements that start this way only read, or only manage a savepoint. */
 const READ_STATEMENT = /^\s*(select|savepoint|release|rollback)\b/i;
 
+// oxlint-disable-next-line lucid/comments -- Postgres data-modifying with clauses make selects writes
 /** Whether a statement only reads. Selects with a data-modifying `with` clause count as writes. */
 const isRead = (node: OperationNode): boolean => {
 	if (SelectQueryNode.is(node)) {

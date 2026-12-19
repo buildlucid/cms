@@ -20,10 +20,6 @@ type CachedAuthState = Omit<LucidAuth, "exp" | "iat" | "nonce" | "authTime"> & {
 	passwordChangeRequired: boolean;
 };
 
-/**
- * Reads the cached live auth state for a user.
- * The namespace token lets us invalidate all user auth cache entries at once.
- */
 const getCachedAuthState = async (
 	c: LucidHonoContext,
 	token: LucidAccessToken,
@@ -42,10 +38,6 @@ const getCachedAuthState = async (
 	};
 };
 
-/**
- * Loads the current user auth state from the database.
- * Access tokens only prove identity; permissions come from live user data.
- */
 const fetchAuthState = async (
 	c: LucidHonoContext,
 	token: LucidAccessToken,
@@ -98,10 +90,6 @@ const fetchAuthState = async (
 	};
 };
 
-/**
- * Resolves the auth context used by the request.
- * Cached data keeps auth fast while still allowing permission changes to take effect quickly.
- */
 const resolveAuthState = async (
 	c: LucidHonoContext,
 	token: LucidAccessToken,
@@ -120,7 +108,6 @@ const resolveAuthState = async (
 		});
 	}
 
-	//* every session of the user ended after this token was issued, such as when they signed out everywhere
 	if (token.sessionVersion !== sessionVersion) {
 		throw new LucidError({
 			type: "authorization",
@@ -150,7 +137,6 @@ const resolveAuthState = async (
 		exp: token.exp,
 		iat: token.iat,
 		nonce: token.nonce,
-		//* tokens without the time have to confirm it's the user before security changes
 		authTime: typeof token.authTime === "number" ? token.authTime : 0,
 	};
 };

@@ -74,7 +74,6 @@ const Alert: Component<AlertProps> = (props) => {
 				props.class,
 			)}
 		>
-			{/* the icon sits on the first line, so it stays centered on one-line messages */}
 			<span
 				class={classnames("flex h-[1lh] shrink-0 items-center", {
 					"text-info-low-foreground": !filled() && variant() === "info",

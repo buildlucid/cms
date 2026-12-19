@@ -52,7 +52,6 @@ export const MediaFolderCard: Component<{
 	// ----------------------------------
 	// Handlers
 	const navigateToFolder = (event?: MouseEvent) => {
-		//* deleting is the only action for selected folders
 		if (event?.shiftKey && hasDeletePermission()) {
 			props.selection.toggle(props.folder);
 			return;

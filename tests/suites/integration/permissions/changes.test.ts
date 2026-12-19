@@ -6,10 +6,6 @@ import { createRole } from "#shared/helpers/permissions";
 const READ_STORIES = `documents:${STORY_KEY}:read`;
 const READ_PAGES = "documents:page:read";
 
-/**
- * Access is cached for a short while to keep requests fast. Every change here clears it, so each
- * takes effect on the user's next request.
- */
 describe("access changes", () => {
 	requires("harness:outbox", `collection:${STORY_KEY}`);
 

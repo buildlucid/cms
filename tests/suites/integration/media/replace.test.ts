@@ -34,7 +34,6 @@ describe("replacing a file", () => {
 		const after = await getMedia(admin, id);
 
 		expect(replaced.status).toBe(204);
-		//* the file is stored afresh, but pages that already link to the media keep working
 		expect(after.key).not.toBe(before.key);
 		expect(after.url).toBe(before.url);
 		expect(after.meta.fileSize).toBe(replacement.bytes.byteLength);
@@ -91,7 +90,6 @@ describe("replacing a file", () => {
 		const id = await uploadMedia(admin, { title: "Unchanged", file: original });
 		const before = await getMedia(admin, id);
 
-		//* the replacement is stored before the unknown locale is refused
 		const replaced = await replaceMedia(admin, id, files.png({ shade: 70 }), {
 			public: false,
 			body: { title: [{ localeCode: "xx-missing", value: "Refused" }] },
@@ -103,7 +101,6 @@ describe("replacing a file", () => {
 		expect(await bytesOf(await fetchCdn(lucid.session(), after.url))).toEqual(
 			new Uint8Array(original.bytes),
 		);
-		//* only filesystem storage in host mode can be compared with the database
 		if (
 			lucid.capabilities.includes("plugin:filesystem") &&
 			lucid.capabilities.includes("mode:host")
@@ -128,7 +125,6 @@ describe("replacing a file", () => {
 
 		expect(updated.status).toBe(204);
 		expect(after.public).toBe(false);
-		//* visibility belongs to the media, so the file stays where it is
 		expect(after.key).toBe(before.key);
 		expect(after.url).toBe(before.url);
 		expect((await fetchCdn(lucid.session(), after.url)).status).toBe(401);
@@ -143,7 +139,6 @@ describe("replacing a file", () => {
 		const id = await uploadMedia(admin, { title: "Staying", file: original });
 		const before = await getMedia(admin, id);
 
-		//* a generation without an origin is refused, which rolls the visibility change back
 		const updated = await admin.request({
 			method: "PATCH",
 			path: `/api/v1/media/${id}`,

@@ -34,7 +34,6 @@ beforeAll(async () => {
 	});
 });
 
-/** Works out an authenticator code separately from the code under test. */
 const totp = (secret: Buffer, time = Date.now()) => {
 	const counter = Buffer.alloc(8);
 	counter.writeBigUInt64BE(BigInt(Math.floor(time / 30_000)));
@@ -70,7 +69,6 @@ const authFor = (id: number, superAdmin: boolean): LucidAuth => ({
 	authTime: 0,
 });
 
-/** Reads the user's pending secret, as the authenticator app would from the QR code. */
 const readPendingSecret = async (userId: number) => {
 	const user = await context.db.kysely
 		.selectFrom("lucid_users")
@@ -86,7 +84,6 @@ const readPendingSecret = async (userId: number) => {
 	);
 };
 
-/** Turns on two-factor authentication, returning the app's secret and the recovery codes. */
 const enable = async (userId: number) => {
 	expect((await createSecret(context, { userId })).error).toBeUndefined();
 	const secret = await readPendingSecret(userId);
@@ -95,7 +92,6 @@ const enable = async (userId: number) => {
 	return { secret, recoveryCodes: res.data?.recoveryCodes ?? [] };
 };
 
-/** The next code, as the one used to turn it on can't be used again. */
 const nextCode = (secret: Buffer) => totp(secret, Date.now() + 30_000);
 
 const startChallenge = async (userId: number) => {
@@ -194,7 +190,6 @@ test("authenticator and recovery codes only work once", async () => {
 	const userId = await createUser("tf-once");
 	const { secret, recoveryCodes } = await enable(userId);
 
-	//* the code that turned it on was used up then
 	expect(
 		(await checkProof(context, { userId, proof: { code: totp(secret) } })).error
 			?.status,
@@ -209,7 +204,6 @@ test("authenticator and recovery codes only work once", async () => {
 		(await checkProof(context, { userId, proof: { code } })).error?.status,
 	).toBe(401);
 
-	//* recovery codes ignore case, spaces and dashes
 	const recoveryCode = ` ${recoveryCodes[0]?.toUpperCase().replace("-", "")} `;
 	expect(
 		await checkProof(context, { userId, proof: { recoveryCode } }),
@@ -340,7 +334,6 @@ test("two recovery codes sent to one login at once only use up the one that logs
 		await checkProof(context, { userId, proof: { recoveryCode: unusedCode } }),
 	).toEqual({ error: undefined, data: undefined });
 
-	//* only the wrong code counts against the account
 	const user = await context.db.kysely
 		.selectFrom("lucid_users")
 		.select("two_factor_failed_attempts")
@@ -529,7 +522,6 @@ test("it can be required for everyone, for super admins only, or by a role", asy
 		(await isRequired(context, { userId: standardId, superAdmin: false })).data,
 	).toBe(true);
 
-	//* a role that requires it also stops it being turned off
 	const { secret } = await enable(standardId);
 	expect(
 		(

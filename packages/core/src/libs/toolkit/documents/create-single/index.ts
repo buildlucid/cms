@@ -24,7 +24,6 @@ const createSingle = <K extends string>(
 					import("../../../../services/documents/helpers/resolve-document-actor.js"),
 				]);
 
-			//* create requests check create or create-request access themselves
 			const actor = await resolveDocumentActor(context, {
 				...data,
 				action: data.request === undefined ? "create" : "read",

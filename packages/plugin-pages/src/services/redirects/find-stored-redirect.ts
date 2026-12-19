@@ -130,7 +130,6 @@ const findStoredRedirect: ServiceFn<
 			const status = statuses[redirect.status_code ?? "301"] ?? 301;
 
 			if (redirect.target_type === redirectTargetTypes.url) {
-				//* a redirect back to its own path would send visitors round in circles
 				if (
 					!redirect.target_url ||
 					redirectTargetPath(redirect.target_url) === data.path

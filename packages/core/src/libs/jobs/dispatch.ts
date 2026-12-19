@@ -61,7 +61,6 @@ export const dispatchPendingJobs: ServiceFn<
 				Math.min(DISPATCH_RETRY_BASE_MS * 2 ** attempt, DISPATCH_RETRY_MAX_MS),
 		).toISOString();
 
-		//* adapters throw LucidError with translatable copy; other errors keep their own message
 		const message =
 			error instanceof LucidError
 				? context.translate.english(

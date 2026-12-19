@@ -12,7 +12,6 @@ export type StrictSchemaProblem =
 	| "recursion"
 	| "length";
 
-/** Limits sent as model guidance and enforced by the original schema. */
 const hintKeywords = [
 	"minLength",
 	"maxLength",
@@ -36,7 +35,6 @@ const droppedKeywords = new Set<string>([
 	"additionalProperties",
 ]);
 
-/** Zod formats whose accompanying patterns hold the actual constraint. */
 const patternFormats = new Set<unknown>([
 	"starts_with",
 	"ends_with",
@@ -45,7 +43,6 @@ const patternFormats = new Set<unknown>([
 	"uppercase",
 ]);
 
-/** Extracts string patterns Zod combines with `allOf`. */
 const patternsOf = (allOf: unknown) => {
 	if (!Array.isArray(allOf)) return undefined;
 
@@ -59,14 +56,12 @@ const patternsOf = (allOf: unknown) => {
 	return patterns.length === allOf.length ? patterns : undefined;
 };
 
-/** Collects constraint hints, omitting type defaults. */
 const hintsOf = (schema: JsonSchema, patterns: string[]) => {
 	const labelsPattern = patternFormats.has(schema.format);
 
 	return hintKeywords.flatMap((keyword) => {
 		const value = schema[keyword];
 		if (keyword === "pattern") {
-			//* any other format's own pattern repeats what the format says
 			if (
 				schema.format !== undefined &&
 				!labelsPattern &&
@@ -81,7 +76,6 @@ const hintsOf = (schema: JsonSchema, patterns: string[]) => {
 		}
 		if (
 			value === undefined ||
-			//* Zod bounds every integer to the safe range
 			value === Number.MIN_SAFE_INTEGER ||
 			value === Number.MAX_SAFE_INTEGER ||
 			(keyword === "format" && labelsPattern)

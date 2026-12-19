@@ -137,7 +137,8 @@ export default class UserTokensRepository extends StaticRepository<"lucid_user_t
 				"=",
 				constants.userTokens.magicLink,
 			)
-			//* links only work while the address they were sent to is still the account's email
+			// oxlint-disable-next-line lucid/comments -- security: tokens die when the account email changes
+			// links only work while the address they were sent to is still the account's email
 			.whereRef("lucid_user_tokens.email", "=", "lucid_users.email")
 			.where("lucid_user_tokens.expires_at", ">", new Date().toISOString())
 			.where("lucid_user_tokens.revoked_at", "is", null)

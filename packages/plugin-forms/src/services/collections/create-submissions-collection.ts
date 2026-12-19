@@ -23,7 +23,6 @@ const createSubmissionsCollection = (
 	submissions: FormsSubmissionsOptionsInternal,
 	environments: readonly CollectionEnvironmentOptions[],
 ) => {
-	//* three to a row with an environment, two without
 	const width = environments.length > 0 ? 4 : 6;
 
 	return defineCollection({
@@ -45,7 +44,6 @@ const createSubmissionsCollection = (
 		},
 		localized: false,
 		actions: { create: false },
-		//* submissions hold personal data, which belongs in the CSV export people ask for rather than site transfers
 		transfer: false,
 		fields: [
 			field.text(submissionFields.summary, {

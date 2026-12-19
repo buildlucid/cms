@@ -24,7 +24,6 @@ const migrateCommand = (
 
 			if (result.status === "failed") return 1;
 
-			// Only a terminal gets a link, so CI and piped output never log one or replace a live one.
 			const setupLink = isInteractiveTerminal()
 				? await getSetupLink(run)
 				: undefined;

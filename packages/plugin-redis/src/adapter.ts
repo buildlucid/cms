@@ -189,7 +189,6 @@ const redisKvAdapter = (options: PluginOptions): KvAdapterInstance => {
 			const keys: string[] = [];
 			let cursor = "0";
 			const client = getClient();
-			// Escape Redis glob metacharacters so the key prefix matches literally.
 			const pattern = keyPrefix
 				? `${keyPrefix.replace(/[\\*?[\]]/g, "\\$&")}*`
 				: "*";

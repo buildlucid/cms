@@ -38,7 +38,6 @@ const fromAdminPackage = (dependency: string) =>
 /** The parts of the dev server's config that decide the URLs it serves files at. */
 type DevServerUrls = Pick<ResolvedConfig, "root" | "base">;
 
-/** Returns the URL the dev server serves a file at, whether or not it is inside the project root. */
 const devUrl = (config: DevServerUrls, file: string) => {
 	const relative = path.relative(config.root, file);
 	const outsideRoot = relative.startsWith("..") || path.isAbsolute(relative);
@@ -60,17 +59,16 @@ const createAdminVite = (options: AdminViteOptions) => {
 		modules.plugin,
 		{
 			name: "lucid:admin-config",
-			// Register the admin entry and icons because the dev HTML links them directly.
 			configureServer(server) {
 				const { client } = server.environments;
 				for (const file of [adminEntry, ...Object.values(adminIconFiles)]) {
 					client.addSafeModule(normalizePath(file));
 				}
 
+				// oxlint-disable-next-line lucid/comments -- Vite warmup competes with migrations and delays ready
 				// Vite's startup warmup competes with migrations and can delay the ready message.
 				void options.serverReady?.then((ready) => {
 					if (!ready) return;
-					// Vite takes an internal URL without the public base.
 					const url = devUrl(
 						{ root: client.config.root, base: "/" },
 						adminEntry,
@@ -99,7 +97,6 @@ const createAdminVite = (options: AdminViteOptions) => {
 		{ ...extensions, applyToEnvironment: inClient },
 		adminDocumentPlugin({ tags: extensions.api.tags }),
 		adminPreviewPlugin(),
-		// Extension components' stylesheets join the admin's graph, so they can use its theme with `@reference`.
 		...tailwindcss().map((plugin) =>
 			scopePlugin(plugin, modules.isAdminModule),
 		),

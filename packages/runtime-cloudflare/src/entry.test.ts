@@ -33,7 +33,6 @@ vi.mock("@lucidcms/core/runtime", async (importOriginal) => {
 	};
 });
 
-/** A deployed build, without the dev server's task route. */
 const createBuild = (
 	runtime: LucidBuild["host"]["definition"]["runtime"] = vi.fn<
 		() => Promise<never>
@@ -66,7 +65,6 @@ test("concurrent events share startup and can retry it after failure", async () 
 	const first = worker.fetch(request, env, ctx);
 	const second = worker.fetch(request, env, ctx);
 	const results = await Promise.allSettled([first, second, ...pending]);
-	// Both requests and the initiating event's waitUntil see the failure.
 	expect(results).toHaveLength(3);
 	for (const result of results) {
 		expect(result).toEqual({ status: "rejected", reason: failure });
@@ -157,7 +155,6 @@ test.each([
 		});
 		const env = { LUCID_SCHEDULER: binding };
 
-		//* every event starts the same host, so the private task service stands in for them all
 		await new taskService({ waitUntil: vi.fn() } as never, env as never).fetch(
 			new Request("https://example.com/__lucid/tasks/migrate", {
 				method: "POST",

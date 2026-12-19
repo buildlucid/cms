@@ -4,14 +4,11 @@ import { type Box, readBoxes } from "./boxes";
 import { latin1, toView } from "./bytes";
 import type { Blank, MetadataSettings, Patch, ReadBytes } from "./types";
 
-/** Maximum bytes to read from the HEIF item list. */
 const MAX_META_BYTES = 4 * 1024 * 1024;
-/** Size limit for EXIF and XMP items. */
 const MAX_ITEM_BYTES = 4 * 1024 * 1024;
 
 type Extent = { offset: number; length: number };
 
-/** Reads an unsigned integer of the 0, 2, 4 or 8 bytes an `iloc` box gives its fields. */
 const readSized = (view: DataView, offset: number, size: number) => {
 	if (size === 8) return Number(view.getBigUint64(offset));
 	if (size === 4) return view.getUint32(offset);
@@ -19,19 +16,16 @@ const readSized = (view: DataView, offset: number, size: number) => {
 	return 0;
 };
 
-/** Maps EXIF and XMP item IDs to their blanking functions. */
 const readMetadataItems = (meta: Uint8Array, iinf: Box) => {
 	const view = toView(meta);
 	const items = new Map<number, Blank>();
 	if (iinf.start + 4 > iinf.end) return items;
 
-	//* version and flags, then an entry count of 2 bytes, or 4 from version 1
 	const entries = iinf.start + 4 + (view.getUint8(iinf.start) === 0 ? 2 : 4);
 	for (const infe of readBoxes(meta, entries, iinf.end)) {
 		const version = infe.start < infe.end ? view.getUint8(infe.start) : 0;
 		if (version < 2) continue;
 
-		//* version and flags, an item ID of 2 or 4 bytes, a protection index, then the type
 		const idBytes = version === 2 ? 2 : 4;
 		const type = infe.start + 4 + idBytes + 2;
 		if (type + 4 > infe.end) continue;
@@ -41,7 +35,6 @@ const readMetadataItems = (meta: Uint8Array, iinf: Box) => {
 				? view.getUint16(infe.start + 4)
 				: view.getUint32(infe.start + 4);
 		const itemType = latin1.decode(meta.subarray(type, type + 4));
-		//* after the type comes the item's name, then a mime item's content type
 		const contentType = latin1
 			.decode(meta.subarray(type + 4, infe.end))
 			.split("\0")[1];
@@ -54,11 +47,9 @@ const readMetadataItems = (meta: Uint8Array, iinf: Box) => {
 	return items;
 };
 
-/** Reads local item extents from `iloc`, skipping external and derived items. */
 const readItemExtents = (
 	meta: Uint8Array,
 	iloc: Box,
-	/** Where the `idat` box's content starts in the file, for items stored in it. */
 	idatStart: number | null,
 ) => {
 	const view = toView(meta);
@@ -67,7 +58,6 @@ const readItemExtents = (
 	if (position + 6 > iloc.end) return items;
 
 	const version = view.getUint8(position);
-	//* version and flags, then the sizes of offsets, lengths, base offsets and indexes
 	const offsetSize = view.getUint8(position + 4) >> 4;
 	const lengthSize = view.getUint8(position + 4) & 0xf;
 	const baseOffsetSize = view.getUint8(position + 5) >> 4;
@@ -105,7 +95,6 @@ const readItemExtents = (
 		});
 		position += extentCount * extentBytes;
 
-		//* method 0 counts from the start of the file and method 1 from the idat box's content
 		if (dataReference !== 0) continue;
 		if (method === 0) items.set(id, extents);
 		if (method === 1 && idatStart !== null) {
@@ -132,7 +121,6 @@ const findHeifMetadata = async (
 		meta.offset,
 		Math.min(meta.end - meta.offset, MAX_META_BYTES),
 	);
-	//* past the header, version and flags, counting from the box's start
 	const children = readBoxes(bytes, meta.start - meta.offset + 4, bytes.length);
 	const iinf = children.find((box) => box.type === "iinf");
 	const iloc = children.find((box) => box.type === "iloc");

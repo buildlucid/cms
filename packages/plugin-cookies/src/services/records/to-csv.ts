@@ -1,4 +1,3 @@
-/** Characters a spreadsheet reads as the start of a formula. */
 const formulaStart = /^[=+\-@\t\r]/;
 
 /** Writes rows as CSV. Cells that would start a formula in a spreadsheet get a leading apostrophe. */

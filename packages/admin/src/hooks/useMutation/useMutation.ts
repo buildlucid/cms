@@ -16,13 +16,8 @@ import {
 import { memoFields } from "@/utils/memo-fields";
 
 /**
- * TanStack Query's `useMutation`, read as plain values the way Query 5 read them.
- *
- * Query 6's Solid hook runs each mutation as a transaction. Every write made beside `mutate()`, and in its
- * callbacks, is held until the mutation and the queries it invalidates have landed, so a modal closed as it
- * saves stays open until then. This drives Query's own observer instead: callbacks run as the mutation
- * settles, `reset` lets go of a submission still in flight, and the callbacks passed to `mutate` only run for
- * the submission that's current. `mutate` returns a promise of the data, which is safe to ignore.
+ * TanStack Query's `useMutation`, read as plain values. Callbacks run as the mutation settles, and
+ * `mutate` returns a promise of the data, which is safe to ignore.
  *
  * @example
  * ```ts
@@ -45,7 +40,8 @@ export const useMutation = <
 >(
 	options: () => MutationOptions<TData, TError, TVariables, TOnMutateResult>,
 	queryClient?: () => QueryClient,
-	//* written out, so declarations built on this hook can name Query's result type
+	// oxlint-disable-next-line lucid/comments -- declaration emit needs the explicit Query result type
+	// written out, so declarations built on this hook can name Query's result type
 ): MutationObserverResult<TData, TError, TVariables, TOnMutateResult> => {
 	type Result = MutationObserverResult<
 		TData,
@@ -63,7 +59,8 @@ export const useMutation = <
 		TVariables,
 		TOnMutateResult
 	>(client, untrack(options));
-	//* bumped by the observer, whose notifications can arrive while Solid is computing
+	// oxlint-disable-next-line lucid/comments -- Query notifications can arrive during Solid computation
+	// bumped by the observer, whose notifications can arrive while Solid is computing
 	const [version, setVersion] = createSignal(0, { ownedWrite: true });
 
 	// ----------------------------------------
@@ -76,10 +73,10 @@ export const useMutation = <
 	// ----------------------------------------
 	// Functions
 	const mutate: Result["mutate"] = (...[variables, mutateOptions]) => {
-		//* the variables are only left out when they may be undefined
 		const settled = observer.mutate(variables as TVariables, mutateOptions);
-		//* errors also land in `error`, so an ignored promise mustn't surface as an unhandled rejection. Awaiting it
-		//* still rejects
+		// oxlint-disable-next-line lucid/comments -- ignored promise would surface as unhandled rejection
+		// errors also land in `error`, so an ignored promise mustn't surface as an unhandled rejection. Awaiting it
+		// still rejects
 		settled.catch(() => undefined);
 		return settled;
 	};
@@ -101,6 +98,5 @@ export const useMutation = <
 
 	// ----------------------------------------
 	// Return
-	//* The actions are stable, so calling them from an effect doesn't read reactive result fields.
 	return memoFields(result, { mutate, reset: observer.reset });
 };

@@ -67,20 +67,17 @@ test.describe("forms in the admin", () => {
 
 		await page.goto(`/admin/collections/${FORMS_KEY}/latest/${id}`);
 		await expect(page.getByRole("button", { name: "Add field" })).toBeVisible();
-		//* closed bricks say which field they are, rather than only its type
 		await expect(page.getByTestId("form-field-summary")).toHaveText([
 			"First name",
 			"Plan",
 		]);
 		await page.getByRole("tab", { name: /^Preview/ }).click();
 
-		//* the page stands in for the website's own form, so the builder offers no link to it
 		await expect(page.getByRole("button", { name: "Refresh" })).toHaveCount(0);
 		const preview = page.frameLocator('iframe[name="lucid-preview"]');
 		await expect(preview.getByLabel("First name")).toBeVisible();
 		await expect(preview.getByLabel("Plan")).toContainText("PAID");
 		await expect(preview.getByRole("button", { name: "Send" })).toBeVisible();
-		//* each field is marked as the brick it comes from, which is what lets the page pick and move it
 		await expect(preview.locator("[data-field][data-lucid-edit]")).toHaveCount(
 			2,
 		);
@@ -101,7 +98,6 @@ test.describe("forms in the admin", () => {
 			}),
 		);
 
-		//* the admin follows the device's theme until someone picks one
 		await page.emulateMedia({ colorScheme: "light" });
 		await page.goto(`/admin/collections/${FORMS_KEY}/latest/${id}`);
 		await page.getByRole("tab", { name: /^Preview/ }).click();
@@ -149,7 +145,6 @@ test.describe("forms in the admin", () => {
 
 		await page.goto(`/admin/collections/${FORMS_KEY}/latest/${id}`);
 
-		//* the sidebar gives way to the preview, which forms open with
 		await page.getByRole("tab", { name: "Fields only" }).click();
 		await page.getByRole("tab", { name: "Emails" }).click();
 
@@ -171,7 +166,6 @@ test.describe("forms in the admin", () => {
 		const read = await lucid
 			.session()
 			.request<FormResponse>({ path: formPath(CONTACT_FORM_KEY) });
-		//* the package's built files, served beside the page so its module imports resolve
 		const client = path.dirname(
 			fileURLToPath(import.meta.resolve("@lucidclient/forms")),
 		);
@@ -186,9 +180,7 @@ test.describe("forms in the admin", () => {
 		const form = read.body.data;
 		const field = (name: string, label: string, control: string) =>
 			`<div data-form--field="${name}"><label for="contact-${name}">${label}</label>${control}<p data-form--error="${name}"></p></div>`;
-		//* on the CMS's origin, which the form posts to
 		await page.goto(formPath(CONTACT_FORM_KEY));
-		//* a website's own markup, without `required`, so the server's checks answer rather than the library's
 		await page.setContent(
 			`<form data-form="${form.key}" action="${form.action}" method="post"><div data-form--status></div>${field(
 				"name",

@@ -21,7 +21,6 @@ type GenerateBody = {
 	actor: GenerateEntry["actor"];
 };
 
-/** The organization feature each generate feature needs, as Lucid's API checks it. */
 const ACCESS: Record<string, AiFeature> = {
 	"agent.title.generate": "chat_titles",
 	"media.alt.generate": "alt_text",
@@ -34,7 +33,6 @@ const ACCESS: Record<string, AiFeature> = {
 	"web.fetch": "web_research",
 };
 
-/** Features Lucid answers later, which the CMS polls for. */
 const ASYNC_FEATURES = new Set([
 	"media.image.generate",
 	"media.audio.generate",
@@ -79,7 +77,6 @@ const pick = (value: unknown): string => {
 
 /** Lucid's generate endpoint and what it hands back later: polls, files, catalogs and credits. */
 const createGenerate = (state: FakeState) => {
-	/** The output a feature answers with. Each is plain and predictable, so tests can assert on it. */
 	const output = (
 		body: GenerateBody,
 		requestId: string,
@@ -90,7 +87,6 @@ const createGenerate = (state: FakeState) => {
 
 		switch (body.feature.key) {
 			case "agent.title.generate": {
-				//* the conversation comes as `role: text` lines, the first message first
 				const first = (instruction.split("\n").find(Boolean) ?? "").replace(
 					/^\w+:\s*/,
 					"",
@@ -130,7 +126,6 @@ const createGenerate = (state: FakeState) => {
 			case "custom.generate": {
 				const prompt =
 					body.input?.find((item) => item.role === "prompt")?.value ?? "";
-				//* Use the organization's default for an unavailable model.
 				const model =
 					TEXT_CATALOG.models.find(
 						(option) => option.id === body.generation?.model,
@@ -171,7 +166,6 @@ const createGenerate = (state: FakeState) => {
 			}
 			case "media.image.generate": {
 				const file = files.png({ shade: crypto.randomInt(256) });
-				//* the CMS only proxies keys shaped like Lucid's own
 				const storageKey = `generated-media/${crypto.randomUUID()}.png`;
 				state.media.set(storageKey, file);
 				return {
@@ -292,7 +286,6 @@ const createGenerate = (state: FakeState) => {
 			});
 		}
 
-		//* a sync request holds its answer until the gate opens, as a slow model would
 		if (
 			generated.gate &&
 			!(await state.waitForGate(generated.gate, request.signal))
@@ -307,7 +300,6 @@ const createGenerate = (state: FakeState) => {
 		return respond(requestId, generated);
 	};
 
-	/** Answers with a request's result, or that it is still processing while its gate is shut. */
 	const respond = (requestId: string, generated: GenerateRequest): Response => {
 		if (generated.gate && !state.gateOpen(generated.gate)) {
 			return Response.json({

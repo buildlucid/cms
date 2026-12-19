@@ -48,7 +48,6 @@ const regenerateKeysController = factory.createHandlers(
 	async (c) => {
 		const { id, userId } = c.req.valid("param");
 		const auth = c.get("auth");
-		//* a new key acts as its owner, so only super admins can get one for someone else
 		if (userId !== auth.id && !auth.superAdmin) {
 			throw new LucidError({ type: "authorization", status: 403 });
 		}

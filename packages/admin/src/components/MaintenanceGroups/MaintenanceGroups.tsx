@@ -33,7 +33,6 @@ const MaintenanceGroups: Component<{ tiles: MaintenanceTileEntry[] }> = (
 					key: entry.key,
 					group: entry.group,
 					render: () => (
-						//* `contents` makes the plugin's tile the grid item, so a slot that renders nothing leaves no gap
 						<div data-admin-slot={entry.key} class="contents">
 							<AdminExtensionBoundary name={entry.key} placement="content">
 								<entry.component

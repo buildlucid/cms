@@ -19,7 +19,6 @@ import {
 } from "../tabsClasses";
 import { TabsScrollButton } from "./TabsScrollButton";
 
-//* the scroll buttons' fade, which a tab scrolled into view keeps clear of
 const SCROLL_FADE_WIDTH = 48;
 
 export interface TabsItem<TValue extends string = string> {
@@ -105,7 +104,6 @@ export const TabsRoot = <TValue extends string>(
 		const all: TabsItem<TValue>[] = props.items;
 		return all.filter((item) => item.show !== false);
 	});
-	//* links navigate rather than show a panel, so they skip the tab roles
 	const isNavigation = createMemo(() => items().some((item) => item.href));
 	const activeKey = createMemo(() => {
 		const requestedKey = props.value;
@@ -115,7 +113,6 @@ export const TabsRoot = <TValue extends string>(
 		}
 		return items().find((item) => !item.disabled)?.value;
 	});
-	//* Keep one tab reachable even when the selected option becomes unavailable.
 	const focusKey = createMemo(() => {
 		const active = activeKey();
 		return items().some((item) => item.value === active && !item.disabled)
@@ -125,7 +122,8 @@ export const TabsRoot = <TValue extends string>(
 
 	// ----------------------------------------
 	// Functions
-	//* scrollLeft runs negative right to left, so the distance scrolled is its size
+	// oxlint-disable-next-line lucid/comments -- scrollLeft is negative in right-to-left layouts
+	// scrollLeft runs negative right to left, so the distance scrolled is its size
 	const updateScrollEdges = () => {
 		const scrolled = Math.abs(scrollerRef.scrollLeft);
 		setCanScrollStart(scrolled > 1);
@@ -133,7 +131,6 @@ export const TabsRoot = <TValue extends string>(
 			scrolled + scrollerRef.clientWidth < scrollerRef.scrollWidth - 1,
 		);
 	};
-	//* Keep the selected tab clear of the scroll controls, including after a resize.
 	const scrollToItem = (key: TValue | undefined, instant = false) => {
 		const item = key ? itemRefs.get(key) : undefined;
 		if (!item || scrollerRef.scrollWidth <= scrollerRef.clientWidth) return;
@@ -144,7 +141,8 @@ export const TabsRoot = <TValue extends string>(
 		const after = itemRect.right - (scrollerRect.right - SCROLL_FADE_WIDTH);
 		const left = before < 0 ? before : Math.max(after, 0);
 
-		//* An absolute target replaces an in-progress scroll, even with zero offset.
+		// oxlint-disable-next-line lucid/comments -- absolute scrollTo replaces an in-progress scroll
+		// An absolute target replaces an in-progress scroll, even with zero offset.
 		scrollerRef.scrollTo({
 			left: scrollerRef.scrollLeft + left,
 			behavior: instant ? "instant" : undefined,
@@ -158,7 +156,6 @@ export const TabsRoot = <TValue extends string>(
 			left: towardsStart !== isRtl() ? -distance : distance,
 		});
 	};
-	//* arrow keys select the next tab, wrapping round, as tabs do
 	const moveFocus = (event: KeyboardEvent, value: TValue) => {
 		const enabled = items().filter((item) => !item.disabled);
 		const index = enabled.findIndex((item) => item.value === value);
@@ -178,7 +175,6 @@ export const TabsRoot = <TValue extends string>(
 
 		event.preventDefault();
 		handleSelect(item);
-		//* Keep focus from interrupting the tab's scroll.
 		itemRefs.get(item.value)?.focus({ preventScroll: true });
 	};
 	const handleSelect = (item: TabsItem<TValue>) => {

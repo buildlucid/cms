@@ -1,4 +1,3 @@
-/** Characters a spreadsheet reads as the start of a formula. */
 const formulaStart = /^[=+\-@\t\r]/;
 
 /**

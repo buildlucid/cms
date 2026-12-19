@@ -16,7 +16,6 @@ test("words a refused answer the project's way, in the form's locale or the defa
 	expect(wordError({ ...error, code: "format" }, messages, locale("fr"))).toBe(
 		"Check this answer.",
 	);
-	//* codes the project doesn't word keep Lucid's message, as do names every object has
 	expect(wordError({ ...error, code: "step" }, messages, locale())).toBe(
 		error.message,
 	);

@@ -30,8 +30,6 @@ import type {
 	UserRelationRef,
 } from "@/utils/relation-field-helpers";
 
-/** Display refs are session-only - values hydrated from the URL are not
- * refetched and render as `#id` (or `Collection #id` for relations). */
 type PickedRef =
 	| { type: "user"; ref: UserRelationRef }
 	| { type: "media"; ref: MediaRelationRef }
@@ -50,7 +48,6 @@ export const EntityValue: Component<{
 
 	// ----------------------------------
 	// Queries
-	//* target collection configs drive useAsLabel document labels
 	const collections = api.collections.useGetAll({
 		queryParams: {
 			include: {
@@ -91,7 +88,6 @@ export const EntityValue: Component<{
 		return undefined;
 	});
 	const currentId = createMemo(() => valueParts()?.id);
-	//* only trust the stored ref while it still matches the committed value
 	const activeRef = createMemo(() => {
 		const picked = pickedRef();
 		const parts = valueParts();
@@ -124,8 +120,6 @@ export const EntityValue: Component<{
 		if (!parts) return "";
 
 		if (props.field.type === "relation") {
-			//* useAsLabel field value, then first suitable field, then
-			//* `Collection #id` - a bare `#id` only for legacy plain values
 			const document: DocumentRef | undefined =
 				activeDocumentRef() ??
 				(parts.collectionKey !== undefined
@@ -161,7 +155,6 @@ export const EntityValue: Component<{
 				return T()("filter.section.entity.select.document");
 		}
 	});
-	//* pre-select the committed document after refresh via a fieldless ref stub
 	const documentSelectedRefs = createMemo<DocumentRef[]>(() => {
 		const picked = activeDocumentRef();
 		if (picked) return [picked];

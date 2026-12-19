@@ -7,7 +7,6 @@ import {
 } from "#harness/performance";
 import type { SchemaStepKey } from "#shared/config/migrations/steps";
 
-/** Runs a `lucidcms` command against a database, and returns how long the whole command took. */
 const time = async (
 	context: BenchmarkContext,
 	options: { url: string; args: string[]; step?: SchemaStepKey; name: string },
@@ -26,10 +25,6 @@ const time = async (
 	return run.durationMs;
 };
 
-/**
- * Runs one untimed migration first, so the first sample does not pay for files the system has
- * not read yet. It replaces a whole warm-up sample, which would run every command.
- */
 const warmUp = async (context: BenchmarkContext): Promise<void> => {
 	const database = await context.database();
 	try {
@@ -49,7 +44,6 @@ const duration = (label: string, value: number): Metric => ({
 	value,
 });
 
-/** Times the migrations every project runs: a new database, and the check that nothing is left to do. */
 benchmark<void>({
 	id: "migrate",
 	warmups: 0,
@@ -65,7 +59,6 @@ benchmark<void>({
 					"Migrate an empty database",
 					await run("fresh", "migrate", "--yes"),
 				),
-				//* `dev` and `preview` pay this on every start
 				unchanged: duration(
 					"Migrate with nothing to do",
 					await run("unchanged", "migrate"),
@@ -81,7 +74,6 @@ benchmark<void>({
 	},
 });
 
-/** Times collection migrations for a large content model: creating it, then one new field per collection. */
 benchmark<void>({
 	id: "migrate.large",
 	warmups: 0,
@@ -93,7 +85,6 @@ benchmark<void>({
 	sample: async (
 		context: BenchmarkContext,
 	): Promise<Record<string, Metric>> => {
-		//* schema steps reach a config through its environment, which only Node setups read
 		if (context.setup.runtime !== "node") {
 			return {};
 		}

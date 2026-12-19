@@ -52,7 +52,6 @@ const LoginPage: Component = () => {
 		displayErrorToast: false,
 		queryParams: {},
 	});
-	//* pages with captcha forms wait for its settings, so the widget's space is there from the first paint
 	const captchaSettings = useGetCaptchaSettings();
 	const initiateProvider = useInitiateProvider();
 	const passkeyLogin = usePasskeyLogin();
@@ -79,14 +78,12 @@ const LoginPage: Component = () => {
 		() => providers.data?.data.magicLink === true,
 	);
 	const providerList = createMemo(() => providers.data?.data.providers ?? []);
-	//* with a password form, magic links are offered as another way in instead
 	const showMagicLinkOption = createMemo(
 		() => passwordEnabled() && magicLinkEnabled(),
 	);
 	const passkeysEnabled = createMemo(
 		() => providers.data?.data.passkeys === true && browserSupportsWebAuthn(),
 	);
-	//* autofill needs the form's username or email field on the page to offer passkeys in
 	const passkeyAutofillEnabled = createMemo(
 		() =>
 			!isLoading() &&

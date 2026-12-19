@@ -28,7 +28,6 @@ beforeAll(async () => {
 const clientId = "https://client.test/metadata.json";
 const resource = "https://cms.test/mcp";
 
-/** Issues a first token pair for a new grant, as an authorization code exchange would. */
 const issueFirstTokens = async () => {
 	const grant = await context.db.kysely
 		.insertInto("lucid_oauth_grants")
@@ -55,7 +54,6 @@ const issueFirstTokens = async () => {
 	return tokensRes.data.refresh_token;
 };
 
-/** Refreshes as the token endpoint does. */
 const refresh = (refreshToken: string) =>
 	handleServiceResult(
 		refreshAccessToken(context, { refreshToken, clientId, resource }),
@@ -75,7 +73,6 @@ test("reusing a rotated refresh token stops the token that replaced it", async (
 
 test("a token another request used first counts as reused", async () => {
 	const first = await issueFirstTokens();
-	//* the other request consumes the token between the lookup and the rotation
 	const consume = vi
 		.spyOn(OAuthRefreshTokensRepository.prototype, "consume")
 		.mockResolvedValueOnce({ error: undefined, data: undefined });

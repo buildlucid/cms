@@ -6,7 +6,6 @@ import resolveActorUser from "../../../users/helpers/resolve-actor-user.js";
 import getMultiple from "../../get-multiple.js";
 import type { inputSchema, outputSchema } from "./schema.js";
 
-//* listings stay short, and one deploy keeps the history the admin shows
 const listedRuns = 5;
 
 /** Reads the deploys the actor can view, or one of them with its recent runs. */

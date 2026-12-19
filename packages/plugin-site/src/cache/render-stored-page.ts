@@ -18,7 +18,6 @@ const renderStoredPage = async (props: {
 	signal: AbortSignal;
 }): Promise<StoredPage> => {
 	const tracked = await trackContentReads(props.state.toolkit, props.context);
-	// Islands render for each visitor, so they get the page's query string that the stored page can't use.
 	const islands = deferIslands({ url: ISLANDS_URL, query: true });
 
 	const rendered = await props.site.freshKiln.render(
@@ -38,7 +37,6 @@ const renderStoredPage = async (props: {
 		contentType: props.page.contentType,
 		tokens: await tracked.tokens(),
 	};
-	// A render that ran out of time was already retried, and mustn't replace the retry's page.
 	if (props.signal.aborted) return stored;
 
 	await saveStoredPage({

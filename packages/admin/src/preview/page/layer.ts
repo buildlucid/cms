@@ -2,7 +2,6 @@ import { keepAttribute } from "@lucidcms/client/contract";
 import type { PreviewRect } from "../protocol/index.js";
 import { previewOverlayTagName } from "./constants.js";
 
-//* frames the layer keeps following elements for once they stop moving
 const SETTLE_FRAMES = 12;
 
 export type Layer = {
@@ -118,7 +117,8 @@ export const setBox = (
 	const key = `${rect.x}|${rect.y}|${rect.width}|${rect.height}|${sized}`;
 	if (placed.get(element) === key) return false;
 	placed.set(element, key);
-	//* `translate` rather than `transform`, so entrance animations can scale without moving it
+	// oxlint-disable-next-line lucid/comments -- translate keeps entrance animations from moving it
+	// `translate` rather than `transform`, so entrance animations can scale without moving it
 	element.style.translate = `${Math.round(rect.x)}px ${Math.round(rect.y)}px`;
 	if (sized) {
 		element.style.width = `${Math.round(rect.width)}px`;

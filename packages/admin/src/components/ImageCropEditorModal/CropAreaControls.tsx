@@ -79,7 +79,8 @@ const CropAreaControls: Component<{
 		const image = props.cropper.getCropperImage();
 		if (!selection || !image) return;
 		read();
-		//* Cropper dispatches both events before it writes the new coordinates.
+		// oxlint-disable-next-line lucid/comments -- Cropper dispatches events before writing new coordinates
+		// Cropper dispatches both events before it writes the new coordinates.
 		let frame: number;
 		const sync = () => {
 			cancelAnimationFrame(frame);

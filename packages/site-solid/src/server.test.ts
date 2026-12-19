@@ -8,10 +8,8 @@ import { type Component, createMemo, lazy } from "solid-js";
 import { describe, expect, test } from "vitest";
 import renderer from "./server.js";
 
-/** A component with async data, which the server waits for and serializes for the browser to pick up. */
 const Greeting: Component = () => {
 	const name = createMemo(async () => "Ada");
-	// What the Solid compiler outputs for `<p>Hello {name()}</p>`, whose type Element doesn't describe.
 	const html = ssr(
 		["<p", ">Hello <!--$-->", "<!--/--></p>"],
 		ssrHydrationKey(),
@@ -30,7 +28,6 @@ const render = async (hydrate: boolean) => {
 	return typeof rendered === "string" ? rendered : rendered.html;
 };
 
-/** A hydrated component that loads its markup through `lazy()`, which Solid only server-renders with an asset manifest. */
 const LazyGreeting = lazy(async () => ({
 	default: (() =>
 		ssr(["<p", ">Lazy hello</p>"], ssrHydrationKey())) satisfies Component,

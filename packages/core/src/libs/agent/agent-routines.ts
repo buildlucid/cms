@@ -9,11 +9,13 @@ import type { DefineRoutineOptions } from "./types.js";
  */
 export const agentRoutines = {
 	/**
-	 * Keeps translations up to date: whenever documents are published, translates
-	 * their missing and out-of-date machine translations into a request per
-	 * locale for people to review, or straight into latest when the agent's
-	 * translate tool saves directly. People's translations are left alone.
-	 * @remarks Needs `agentTools.documents.translate()` (or `agentTools.edit()`) in the agent's tools. Doesn't run while AI translation is off. Saving directly needs confirmation, which routines refuse, so pass `toolSettings: { lucid_documents_translate: { requiresConfirmation: false } }` with `agentTools.documents.translate({ direct: true })`.
+	 * Keeps translations up to date: when documents are published, translates their missing and
+	 * out-of-date machine translations into a request per locale for review, or straight into latest
+	 * when the translate tool saves directly. People's translations are left alone.
+	 * @remarks Needs `agentTools.documents.translate()` (or `agentTools.edit()`) in the agent's tools.
+	 * Doesn't run while AI translation is off. Routines refuse tools that need confirmation, so to save
+	 * directly pass `toolSettings: { lucid_documents_translate: { requiresConfirmation: false } }` with
+	 * `agentTools.documents.translate({ direct: true })`.
 	 *
 	 * @example
 	 * ```ts

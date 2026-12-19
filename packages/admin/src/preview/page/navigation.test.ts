@@ -66,7 +66,6 @@ describe("builder preview link navigation", () => {
 
 		expect(mouseEvent.defaultPrevented).toBe(true);
 		expect(state.open).not.toHaveBeenCalled();
-		//* links to other sites aren't looked up, so only say the link didn't open
 		expect(state.showNavigationLocked).toHaveBeenCalledWith(null);
 		state.cleanup();
 	});

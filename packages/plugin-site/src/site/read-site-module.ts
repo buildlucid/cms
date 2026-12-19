@@ -3,7 +3,6 @@ import { PLUGIN_KEY } from "../constants.js";
 import type { SiteModule } from "../types.js";
 import isRecord from "../utils/is-record.js";
 
-/** Checks the exports of the site's server module. */
 const isSiteModule = (value: unknown): value is SiteModule =>
 	isRecord(value) &&
 	isRecord(value.data) &&

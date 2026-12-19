@@ -61,7 +61,6 @@ const Pagination: Component<PaginationProps> = (props) => {
 	// State & Hooks
 	let pager: HTMLElement | undefined;
 	const narrow = useMediaQuery("(width < 26rem)");
-	//* follows the response's page, and holds a pick until the next response
 	const [page, setPage] = createSignal(
 		() => props.pagination?.currentPage ?? 1,
 	);
@@ -89,7 +88,6 @@ const Pagination: Component<PaginationProps> = (props) => {
 
 	// -------------------------------------
 	// Effects
-	//* Returning from a shorter last page can push the focused button below a sticky footer.
 	createEffect(
 		() => props.pagination?.currentPage,
 		() => {
@@ -107,8 +105,6 @@ const Pagination: Component<PaginationProps> = (props) => {
 		props.queryState.setPage(next);
 		setPage(next);
 
-		//* Keep a usable arrow focused for repeated paging. At either end, or when
-		//* the range replaces a numbered button, follow the new current page.
 		if (!trigger || !pager?.contains(trigger)) return;
 		queueMicrotask(() => {
 			if (trigger.isConnected && !trigger.matches(":disabled")) return;
@@ -130,7 +126,6 @@ const Pagination: Component<PaginationProps> = (props) => {
 							variant() === "footer",
 						"px-3 py-2.5": variant() === "footer" && padding() === "sm",
 						"px-4 py-3 md:px-6": variant() === "footer" && padding() === "md",
-						//* a card's own edge already separates it, so only lead the control
 						"mt-4": variant() === "inline" && padding() === "none",
 						"px-4 pt-4": variant() === "inline" && padding() === "sm",
 						"px-4 md:px-6 pt-4 md:pt-6":
@@ -139,7 +134,6 @@ const Pagination: Component<PaginationProps> = (props) => {
 					props.class,
 				)}
 			>
-				{/* as tall as the page buttons, so the footer keeps its height when they come and go */}
 				<div class="flex min-h-8 flex-wrap items-center justify-between gap-x-3 gap-y-2">
 					<div class="max-md:sr-only flex grow flex-wrap items-center justify-between gap-x-3 gap-y-2 @xl/pagination:justify-start">
 						<span
@@ -153,7 +147,6 @@ const Pagination: Component<PaginationProps> = (props) => {
 										&nbsp;
 									</span>
 								</Match>
-								{/* nothing has loaded, so there is nothing to count */}
 								<Match when={props.pagination === undefined}>&nbsp;</Match>
 								<Match when={range().total === 0}>
 									{T()("empty.states.pagination")}

@@ -86,7 +86,6 @@ const AgentConversationPage: Component = () => {
 			? (userPreferencesStore.getSectionOpen("agent.chat.details") ?? false)
 			: mobileCard() === "details",
 	);
-	//* Center load errors across the full width without animating the sidebar.
 	const sidebarOpen = createMemo(
 		() =>
 			!chat.conversation.isError &&
@@ -95,7 +94,6 @@ const AgentConversationPage: Component = () => {
 
 	// ----------------------------------------
 	// Functions
-	//* Phone dialogs should never change which cards the user keeps beside the chat.
 	const setDetailsOpen = (open: boolean) => {
 		if (lg()) userPreferencesStore.setSectionOpen("agent.chat.details", open);
 		else setMobileCard(open ? "details" : undefined);
@@ -104,9 +102,7 @@ const AgentConversationPage: Component = () => {
 		if (lg()) setRoutineCardOpen(open);
 		else setMobileCard(open ? "routine" : undefined);
 	};
-	/** Following a link out of the agent's pages keeps this chat open beside what it opens, where the panel docks. */
 	const dockOnLeave = (event: MouseEvent) => {
-		//* the panel docks from xl, and would cover what the link opens on smaller screens
 		if (isModifiedClick(event) || !xl()) return;
 		const link =
 			event.target instanceof Element ? event.target.closest("a") : null;
@@ -126,14 +122,12 @@ const AgentConversationPage: Component = () => {
 	usePageTitle(() => conversation()?.title || T()("agent.chat.new"));
 	createEffect(lg, () => setMobileCard(undefined), { defer: true });
 
-	//* opened in the flush that first renders the page, before anything paints, so the page never shows the chat open before it
 	createEffect(
 		() => params.conversationId,
 		(conversationId) => {
 			session.open(conversationId);
 		},
 	);
-	//* a run's request message shares the run's id, so `?runId=` scrolls to where the run starts, loading older pages until it is found
 	createEffect(
 		() =>
 			[location.search, params.conversationId, chat.history.isSuccess] as const,
@@ -270,7 +264,6 @@ const AgentConversationPage: Component = () => {
 								compact={!lg()}
 								onRoutineRun={(runId) => {
 									setMobileCard(undefined);
-									//* older runs may not be loaded yet, and the runId link loads pages until it finds them
 									if (chat.messages.some((message) => message.id === runId)) {
 										scroll.scrollToMessage(runId);
 									} else {

@@ -21,7 +21,6 @@ export const getInitializedCdnAdapter = async (
 		? (options.adapter ?? null)
 		: await getCdnAdapter(config);
 	if (!adapter) return null;
-	//* media URLs and the Content Security Policy are built from it, so it must be a bare origin
 	if (
 		!URL.canParse(adapter.url) ||
 		new URL(adapter.url).origin !== adapter.url

@@ -11,7 +11,6 @@ beforeAll(async () => {
 	adapter = new SqliteAdapter({ database: ":memory:" });
 	connection = await adapter.connect();
 	await adapter.migrateCoreToLatest(connection);
-	//* as if a plugin ran this migration and was then removed
 	await sql`
 		INSERT INTO lucid_migrations (name, timestamp)
 		VALUES (${retired}, ${new Date().toISOString()})

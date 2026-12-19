@@ -3,10 +3,6 @@ import type { AdminCopyDescriptor } from "./types.js";
 
 type AdminTranslationBundle = Record<string, string>;
 
-/**
- * Detects admin copy descriptors by their transport shape before adding
- * fallback copy.
- */
 const isAdminCopyDescriptor = (
 	value: Record<string, unknown>,
 ): value is AdminCopyDescriptor => {
@@ -17,9 +13,6 @@ const isAdminCopyDescriptor = (
 	);
 };
 
-/**
- * Recursively clones only the branches that need hydrated admin copy.
- */
 const hydrateValue = (
 	value: unknown,
 	adminTranslations: AdminTranslationBundle,
@@ -35,7 +28,6 @@ const hydrateValue = (
 		return changed ? hydratedItems : value;
 	}
 
-	// Leave builders, classes, and other runtime instances untouched.
 	if (!isPlainObject(value)) return value;
 
 	if (isAdminCopyDescriptor(value)) {
@@ -62,12 +54,9 @@ const hydrateValue = (
 };
 
 /**
- * Adds `defaultMessage` values to admin copy descriptors from an admin
- * translation bundle.
- *
- * Use this before returning descriptors across API or plugin boundaries so
- * consumers have stable fallback text while their own translations load. It
- * preserves explicit defaults and leaves missing keys untouched.
+ * Adds `defaultMessage` values to admin copy descriptors from an admin translation bundle. Use it
+ * before returning descriptors across API or plugin boundaries so consumers have fallback text.
+ * Explicit defaults are kept and missing keys are left untouched.
  *
  * @example
  * ```ts

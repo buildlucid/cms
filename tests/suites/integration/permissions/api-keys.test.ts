@@ -13,7 +13,6 @@ import { setRolePermissions, uniqueName } from "#shared/helpers/permissions";
 
 const READ_STORIES = `documents:${STORY_KEY}:read`;
 
-/** Makes a personal API key for the signed-in user, and returns its secret. */
 const createPersonalKey = async (session: Session, scopes: string[]) =>
 	(await createApiKey(session, "personal", { scopes })).apiKey;
 
@@ -50,7 +49,6 @@ describe("personal API keys", () => {
 			path: "/api/v1/account/integrations",
 			body: { name: uniqueName("Hopeful key"), scopes: [READ_STORIES] },
 		});
-		//* the CMS may refuse the key outright, or make one that can't use the scope
 		if (created.status !== 200) {
 			expect(created.status).toBeGreaterThanOrEqual(400);
 			return;

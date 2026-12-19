@@ -20,7 +20,6 @@ const getFileMetadata = async (props: {
 	const fileNameExtension =
 		props.fileName.split(".").pop()?.toLowerCase() || "";
 	const hinted = props.mimeType?.toLowerCase().split(";")[0]?.trim() || null;
-	//* a generic hint says nothing, so a known extension decides the type, and with it the storage and limit
 	let mimeType =
 		hinted === fallbackMimeType && mime.getType(fileNameExtension)
 			? null
@@ -33,7 +32,8 @@ const getFileMetadata = async (props: {
 	if (mimeType === "application/mp4") {
 		mimeType = "video/mp4";
 	}
-	//* Windows reports CSV files as Excel spreadsheets when Excel is installed
+	// oxlint-disable-next-line lucid/comments -- Windows reports CSV as Excel when Excel is installed
+	// Windows reports CSV files as Excel spreadsheets when Excel is installed
 	if (mimeType === "application/vnd.ms-excel" && fileNameExtension === "csv") {
 		mimeType = "text/csv";
 		extension = "csv";
@@ -41,7 +41,8 @@ const getFileMetadata = async (props: {
 	if (mimeType === undefined || mimeType === null) {
 		mimeType = fallbackMimeType;
 	}
-	//* the name's own extension wins when it means the same type, so `song.mp3` keeps `mp3`, not `mpga`
+	// oxlint-disable-next-line lucid/comments -- mime lookup would turn mp3 into mpga
+	// the name's own extension wins when it means the same type, so `song.mp3` keeps `mp3`, not `mpga`
 	if (fileNameExtension && mime.getType(fileNameExtension) === mimeType) {
 		extension = fileNameExtension;
 	}

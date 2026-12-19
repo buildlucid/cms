@@ -49,9 +49,7 @@ const AgentChatThread: Component<{
 
 	// ----------------------------------------
 	// Memos
-	//* sub-agent chats only take steering while they run, so they can't be retried or branched
 	const subagent = createMemo(() => props.chat.parentId() !== undefined);
-	//* Only a saved, idle conversation is empty. The first message can already be streaming while history loads.
 	const empty = createMemo(() => {
 		const chat = props.chat;
 		const conversation = chat.data();
@@ -102,7 +100,6 @@ const AgentChatThread: Component<{
 					/>
 				</Match>
 				<Match when={props.chat.history.isLoading}>
-					{/* Match the transcript padding to avoid a layout shift. */}
 					<div class="min-h-0 grow overflow-hidden">
 						<div
 							class={classnames(
@@ -240,7 +237,6 @@ const AgentChatThread: Component<{
 							onRespond={props.view.respond}
 							onSend={() => props.scroll.scrollToEnd("smooth")}
 							onEditRoutineConfirmations={props.onEditRoutineConfirmations}
-							//* the panel is narrow, so its toolbar keeps to the controls
 							capabilityHints={props.variant === "page"}
 						/>
 					</div>

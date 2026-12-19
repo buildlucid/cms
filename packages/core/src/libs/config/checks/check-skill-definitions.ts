@@ -4,9 +4,7 @@ import { getExternalCapability } from "../../permission/capabilities.js";
 import { isSkillDefinition } from "../../skills/registry.js";
 import type { SkillDefinition } from "../../skills/types.js";
 
-/** Checks a skill's key, content and scopes. */
 const checkSkill = (config: ResolvedLucidConfig, skill: SkillDefinition) => {
-	// The shared key format, which also meets the Agent Skills naming rules MCP clients verify.
 	if (skill.key.length > 64 || !constants.formats.key.pattern.test(skill.key)) {
 		throw new Error(
 			`Invalid skill key "${skill.key}". ${constants.formats.key.hint}`,
@@ -28,7 +26,6 @@ const checkSkill = (config: ResolvedLucidConfig, skill: SkillDefinition) => {
 	}
 };
 
-/** Checks that a placement only holds skills, with unique keys. */
 const checkPlacement = (label: string, skills: readonly unknown[]) => {
 	const keys = new Set<string>();
 

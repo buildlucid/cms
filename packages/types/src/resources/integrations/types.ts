@@ -16,7 +16,6 @@ export type CoreExternalScope =
 	| "requests:read"
 	| "mcp:access";
 
-/** Project scopes added by Lucid type generation or a plugin. */
 // oxlint-disable-next-line typescript/no-empty-object-type -- generated types and plugins augment this interface
 export interface CustomExternalScopes {}
 

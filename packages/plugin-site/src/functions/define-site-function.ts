@@ -25,7 +25,6 @@ function defineSiteFunction<
 		...args: Tail<Parameters<Call>>
 	) => ReturnType<Call>
 >;
-// The overload keeps each function's own argument and return types; this signature only stores the code.
 function defineSiteFunction(call: SiteFunctionSource) {
 	return {
 		...withRender(() => {

@@ -48,12 +48,10 @@ const getMultipleController = factory.createHandlers(
 			contentCacheTags.read(
 				c.get("config").collections,
 				c.req.param("collectionKey") ?? "",
-				//* the query is validated by now, and its schema trims the version
 				c.req.query("version")?.trim() ?? "",
 				{
 					include: c.req.query("include")?.split(","),
 					sort: c.req.query("sort"),
-					//* the parameters' names, such as `filter[updatedAt:gt]`
 					filter: Object.keys(c.req.queries()),
 				},
 			),
@@ -62,7 +60,6 @@ const getMultipleController = factory.createHandlers(
 			const config = c.get("config");
 			return {
 				localization: config.localization,
-				//* environments name the versions meta lists and the versions relations resolve to
 				collections: config.collections.map((collection) => [
 					collection.key,
 					collection.config.localized,

@@ -31,7 +31,6 @@ const ShortcutFeedback: Component = () => {
 						? "translate-y-0 opacity-100"
 						: "translate-y-2 opacity-0 motion-reduce:translate-y-0",
 				)}
-				//* cleared once hidden, so screen readers don't find a stale message
 				onTransitionEnd={() => {
 					if (!visible()) setMessage(undefined);
 				}}

@@ -70,7 +70,6 @@ const LibraryMediaCard: Component<LibraryMediaCardProps> = (props) => {
 		const current = ownership();
 		return current.type === "user" && current.userId === userStore.get.user?.id;
 	});
-	//* other people's personal media and system media can only be viewed, downloaded or removed here
 	const canEdit = createMemo(
 		() => hasUpdatePermission() && (isLibrary() || isOwn()),
 	);
@@ -187,7 +186,6 @@ const LibraryMediaCard: Component<LibraryMediaCardProps> = (props) => {
 			label: T()("media.share.links.action"),
 			type: "group",
 			icon: "share",
-			//* personal and system media can't be shared by link
 			show:
 				!props.showingDeleted?.() &&
 				props.media.status === "ready" &&
@@ -239,7 +237,6 @@ const LibraryMediaCard: Component<LibraryMediaCardProps> = (props) => {
 			icon: "export",
 			onClick: () => openMediaAction("export"),
 			permission: canReadMedia(),
-			//* personal and system media belong to their owner, so only library media moves between sites
 			show:
 				!props.showingDeleted?.() &&
 				props.media.status === "ready" &&

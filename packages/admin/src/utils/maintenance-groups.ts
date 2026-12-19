@@ -8,7 +8,6 @@ export interface MaintenanceTileGroup<T> {
 	tiles: T[];
 }
 
-/** Built-in groups lead and trail; every other group sits between them. */
 const groupRank = (key: string) => {
 	if (key === "rebuild") return 0;
 	if (key === "remove") return 2;

@@ -6,10 +6,8 @@ import {
 } from "#shared/config/fragments/jobs";
 import { enqueueProbe, resetScheduler, uniqueTag } from "#shared/helpers/jobs";
 
-/** How long after a job is sent core resends it if it hasn't started. See core's `maintenance.ts`. */
 const STALE_DISPATCH_MS = 10 * 60_000;
 
-/** Reads when the scheduler next has work after `at`, and what each schedule hint answered. */
 const readNextRun = async (lucid: Lucid, at: Date) => {
 	const admin = await lucid.admin();
 	const response = await admin.request<{ data: NextRunReport }>({
@@ -21,7 +19,6 @@ const readNextRun = async (lucid: Lucid, at: Date) => {
 	return response.body.data;
 };
 
-/** Pauses every schedule but `except`, straight into the database, as the API rate-limits pausing each one. */
 const pauseSchedules = async (lucid: Lucid, except?: string) => {
 	const admin = await lucid.admin();
 	const schedules = await admin.request<{ data: { key: string }[] }>({
@@ -44,10 +41,8 @@ const pauseSchedules = async (lucid: Lucid, except?: string) => {
 	);
 };
 
-//* a runtime that sleeps between ticks only logs a failing query here and ticks every minute
 describe("the scheduler's next run time", () => {
 	requires("plugin:harness-jobs");
-	//* it pauses schedules straight in the database, so only this file's CMS has them paused
 	requires("mode:host");
 
 	test.afterEach(async ({ lucid }) => {
@@ -64,7 +59,6 @@ describe("the scheduler's next run time", () => {
 			expect(hint, hint.key).toMatchObject({ error: null });
 		}
 
-		//* the probes run at half past twelve on the first, so one ticked for a past month is due now
 		await pauseSchedules(lucid, PROBE_SCHEDULES.runOnce);
 		const due = await readNextRun(lucid, new Date("2020-01-01T12:00:00.000Z"));
 		expect(due.nextRunAt).toBe("2020-01-01T12:30:00.000Z");
@@ -84,7 +78,6 @@ describe("the scheduler's next run time", () => {
 			steps: ["succeed"],
 			runAt,
 		});
-		//* a queue that delivers late has the job already, so the scheduler only checks it arrived
 		const expected = lucid.capabilities.includes("queue.delayedDelivery")
 			? runAt.getTime() + STALE_DISPATCH_MS
 			: runAt.getTime();

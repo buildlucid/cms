@@ -6,16 +6,13 @@ import type {
 
 type FormData = ToolkitDocumentsCreateSingleInput<"forms">["data"];
 
-/** Text in each of the site's locales, as the translated forms collection stores it. */
 type Translated = { en: string; fr: string };
 
-/** A choice field's options, from each value and its label. */
 const choices = (labels: Record<string, Translated>) =>
 	Object.entries(labels).map(([value, label]) => ({
 		fields: { label, value },
 	}));
 
-/** Forms for trying the builder, the lab page and submissions, in English and French. Each is skipped once its key exists. */
 const forms: FormData[] = [
 	{
 		fields: {

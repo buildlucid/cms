@@ -62,7 +62,6 @@ const DocumentHistoryPage: Component = () => {
 		const subject = documentLabel() ?? state.collectionName();
 		return subject ? `${T()("common.history")} · ${subject}` : undefined;
 	});
-	//* the agent reads the selected version itself, so the screen only names it
 	useAgentScreen(() => {
 		const label = documentLabel();
 		const documentId = state.documentId();
@@ -79,7 +78,6 @@ const DocumentHistoryPage: Component = () => {
 
 	// ----------------------------------
 	// Functions
-	//* In a single column the detail panel follows the entire timeline.
 	const selectItem = (item: TimelineItem) => {
 		state.handleSelectItem(item);
 		if (!backToTimeline?.offsetWidth) return;
@@ -96,7 +94,6 @@ const DocumentHistoryPage: Component = () => {
 
 	// ----------------------------------
 	// Effects
-	//* Redirect out of the history view when the document/collection isn't available.
 	createEffect(
 		() => {
 			if (state.collectionAccessError()) return "/admin";

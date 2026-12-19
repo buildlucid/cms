@@ -487,7 +487,6 @@ const UpdateUserDrawer: Component<{
 										userStore.get.hasPermission([Permissions.UsersUpdate])
 											.all && canManage()
 									}
-									//* a new key acts as its owner, so only super admins can get one
 									canRegenerate={userStore.get.user?.superAdmin === true}
 								/>
 							)}

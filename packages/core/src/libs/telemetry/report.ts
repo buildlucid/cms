@@ -37,9 +37,7 @@ const reportTelemetry = async (options: ReportTelemetryOptions) => {
 		};
 
 		await sendTelemetryEvent(options.env, envelope);
-	} catch {
-		// Telemetry must never affect the command that emitted it.
-	}
+	} catch {}
 };
 
 export default reportTelemetry;

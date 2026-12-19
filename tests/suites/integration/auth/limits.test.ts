@@ -8,10 +8,8 @@ import {
 } from "#harness/vitest";
 import { sendLogin } from "#shared/helpers/auth";
 
-/** Wrong passwords allowed per account, and per address, in 15 minutes. */
 const ACCOUNT_LIMIT = 10;
 const ADDRESS_PASSWORD_LIMIT = 30;
-/** Sign-in requests allowed per address in a minute. */
 const ADDRESS_LIMIT = 10;
 
 describe("sign-in limits", () => {
@@ -23,13 +21,11 @@ describe("sign-in limits", () => {
 		const { credentials } = await lucid.user();
 		const wrong = { ...credentials, password: "not-the-password" };
 
-		//* each attempt comes from its own address, so only the account's own limit applies
 		for (let attempt = 0; attempt < ACCOUNT_LIMIT; attempt++) {
 			expect((await sendLogin(lucid.session(), wrong)).status).toBe(401);
 		}
 		const limited = await sendLogin(lucid.session(), wrong);
 		expect(limited.status).toBe(429);
-		//* the right password waits too, or guesses could carry on
 		expect((await sendLogin(lucid.session(), credentials)).status).toBe(429);
 	});
 
@@ -48,7 +44,6 @@ describe("sign-in limits", () => {
 });
 
 describe("password limits per address", () => {
-	//* the clock moves past the per-minute limit
 	requires("harness:outbox", "auth:password", "mode:host");
 
 	test("stop one address after thirty wrong passwords, whichever accounts they name", async ({
@@ -70,7 +65,6 @@ describe("password limits per address", () => {
 		advanceClock(61_000);
 		expect((await attempt()).status).toBe(429);
 
-		//* other addresses carry on
 		const { credentials } = await lucid.user();
 		expect((await sendLogin(lucid.session(), credentials)).status).toBe(200);
 	});
@@ -97,7 +91,6 @@ describe("sign-in limits per address", () => {
 		expect(limited.status).toBe(429);
 		expect(Number(limited.headers.get("retry-after"))).toBeGreaterThan(0);
 
-		//* other addresses carry on
 		expect((await sendLogin(lucid.session(), user.credentials)).status).toBe(
 			200,
 		);

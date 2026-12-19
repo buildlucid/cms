@@ -23,10 +23,6 @@ const deleteMultiple: ServiceFn<
 	);
 	if (brickTableSchema.error) return brickTableSchema;
 
-	/**
-	 * Child storage tables are linked to root document-fields/brick rows via foreign
-	 * keys, so deleting the roots is enough to cascade repeater and relation rows.
-	 */
 	const rootTables = brickTableSchema.data.filter(
 		(table) => table.type === "document-fields" || table.type === "brick",
 	);

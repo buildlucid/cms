@@ -25,7 +25,6 @@ const watchProject = (
 		for (const file of files) publicFiles.delete(file.path);
 	}
 
-	// A save should still retry migrations after a failed startup.
 	let ready = false;
 	void (serverReadiness.get(server) ?? props.ready).then((result) => {
 		ready = result;

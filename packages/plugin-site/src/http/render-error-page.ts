@@ -15,7 +15,6 @@ const renderErrorPage = async (props: {
 }) => {
 	if (!props.site.templates.has(props.template)) return undefined;
 
-	// The failed render's output is discarded, so the error page must write footer() again.
 	const state: SiteState = { ...props.state };
 	const markup = pageMarkup.get(props.state);
 	if (markup) pageMarkup.set(state, { ...markup, footerWritten: false });

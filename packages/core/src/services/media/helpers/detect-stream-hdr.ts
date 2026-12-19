@@ -23,7 +23,6 @@ const detectStreamHdr = async (
 				if (streamRes.error) return new Uint8Array();
 
 				const bytes = await readBody(streamRes.data.body);
-				//* Slice locally when storage returns the whole file.
 				return streamRes.data.range || streamRes.data.isPartialContent
 					? bytes
 					: bytes.subarray(start, start + length);

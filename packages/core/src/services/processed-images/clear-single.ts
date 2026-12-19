@@ -8,7 +8,6 @@ import adjustStorageUsage from "../media/adjust-storage-usage.js";
 import deleteFilesAfterCommit from "../media/helpers/delete-files-after-commit.js";
 import purgeSharedMediaCache from "../media/helpers/purge-shared-media-cache.js";
 
-// TODO: push this to a queue
 const clearSingle: ServiceFn<
 	[
 		{
@@ -48,8 +47,6 @@ const clearSingle: ServiceFn<
 		mediaKey = mediaRes.data.key;
 	}
 
-	//* frees exactly what it deletes, including variants recorded while it ran, and leaves those
-	//* an unconfigured adapter holds, whose records are the only way to find their files
 	const clearedRes = await ProcessedImages.deleteMultiple({
 		returning: ["key", "storage_adapter_key", "file_size"],
 		where: [
@@ -77,8 +74,6 @@ const clearSingle: ServiceFn<
 			adapterKey: image.storage_adapter_key,
 		})),
 	);
-	//* Purge after file deletion to prevent refills, even if only the cache held variants. Clears
-	//* by key alone come from media edits, whose change notice purges the media instead.
 	if (data.id !== undefined) await purgeSharedMediaCache(context, [data.id]);
 
 	if (clearedRes.data.length === 0) {

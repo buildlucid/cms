@@ -7,7 +7,6 @@ import type {
 /** One condition with its dotted key, such as `fields.title` or `bricks.hero.heading`. */
 export type FlatFilterCondition = FilterObject & { key: string };
 
-/** What a filter object's keys mean at one level: field keys, brick keys or a related document. */
 type FilterLevel = "root" | "fields" | "bricks" | "relation" | "group";
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
@@ -26,7 +25,6 @@ const isFilterObject = (value: unknown): value is FilterObject =>
 	isFilterValue(value.value) &&
 	Object.keys(value).every((key) => key === "value" || key === "operator");
 
-/** Arrays match with `in` and null with `is` unless an operator says otherwise. */
 const defaultOperator = (value: FilterValue): FilterOperator | undefined => {
 	if (Array.isArray(value)) {
 		return "in";
@@ -49,7 +47,6 @@ const toCondition = (
 		: { key, value: filter.value, operator };
 };
 
-/** The level a key's object value opens. Bricks always hold field keys, so a field keyed `value` stays a field. */
 const childLevel = (level: FilterLevel, key: string): FilterLevel => {
 	if (level === "bricks") {
 		return "fields";
@@ -87,14 +84,7 @@ const flattenLevel = (
 };
 
 /**
- * Flattens one filter object into conditions with dotted keys, which the client sends as
- * `filter[key:operator]` and the server filters by. Plain values become equality conditions.
- *
- * @example
- * ```ts
- * flattenFilters({ id: 1, fields: { title: { value: "News", operator: "starts-with" } } });
- * // [{ key: "id", value: 1 }, { key: "fields.title", value: "News", operator: "starts-with" }]
- * ```
+ * Flattens a filter object into conditions with dotted keys. Plain values become equality conditions.
  */
 const flattenFilters = (
 	filters: Record<string, unknown> | undefined,

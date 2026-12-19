@@ -55,7 +55,6 @@ const selectTranslations = (props: {
 					: props.access.bricks.get(item.entry.owner.key);
 			if (owner && owner.access !== "editable") return false;
 
-			//* every other path segment is a field key, the rest are repeater item refs
 			const fields = owner?.fields ?? props.access.fields;
 			return item.entry.path
 				.filter((_, index) => index % 2 === 0)

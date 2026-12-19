@@ -37,7 +37,6 @@ export const inputSchema = z.object({
 				const requestId = canReview
 					? requestIdSchema.safeParse(canReview.value)
 					: undefined;
-				//* only one request and = can be applied, so reject anything else rather than ignore it
 				if (
 					requestId?.success === false ||
 					repeated.length > 0 ||

@@ -68,7 +68,8 @@ const steps = {
 		],
 		plugins: [notesPlugin(undefined)],
 		sources: {
-			//* relative to a setup's folder, as a URL from this module would not survive being bundled into a Worker
+			// oxlint-disable-next-line lucid/comments -- URLs from this module break when bundled into a Worker
+			// relative to a setup's folder, as a URL from this module would not survive being bundled into a Worker
 			migrations: ["../../shared/config/migrations/external/files"],
 		},
 	},

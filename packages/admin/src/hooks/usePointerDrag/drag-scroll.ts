@@ -1,9 +1,8 @@
 export type DragPoint = { x: number; y: number };
 
 const EDGE = 56;
-const MAX_SPEED = 0.85; // pixels per millisecond
+const MAX_SPEED = 0.85;
 
-/** Stop at a dialog boundary even when the dialog itself has nothing to scroll. */
 const scrollParent = (source: HTMLElement) => {
 	for (
 		let parent: HTMLElement | null = source;

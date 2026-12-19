@@ -17,46 +17,31 @@ import {
 	publishDocument,
 } from "#shared/helpers/documents";
 
-/** How many stories the CMS holds while it is timed. */
 const STORIES = 300;
-/** How many of them are published, for the content API to read. */
 const PUBLISHED = 50;
-/** How many requests each sample times for every metric. */
 const REQUESTS = 40;
-/** How many stories are created at once while the CMS is filled. */
 const SEED_CONCURRENCY = 4;
-/** Untimed reads of each kind before the first sample, so the server's code is warm. */
 const WARMUP_REQUESTS = 10;
 
 const DOCUMENTS = `/api/v1/documents/${STORY_KEY}`;
-//* reads past the response cache, so every setup is timed doing the work
 const UNCACHED = { "cache-control": "no-cache" };
 
 type Prepared = {
 	server: ServedCms;
 	read: ContentReader;
-	/** Whether the setup caches content responses, which needs a KV store. */
 	caches: boolean;
 	ids: number[];
-	/** Builds a story of the size every story here has. */
 	story(title: string): ReturnType<typeof fullStory>;
-	/** Counts samples, so each one works on stories the last one left alone. */
 	samples: number;
 	destroy(): Promise<void>;
 };
 
-/** Times `REQUESTS` requests, as every metric here does. */
 const measure = (
 	options: Omit<Parameters<typeof measureRequests>[0], "requests">,
 ) => measureRequests({ ...options, requests: REQUESTS });
 
-/**
- * Times the requests an editor and a website make most: reading, listing, saving, creating and
- * publishing documents. It runs the setup's built server with a few hundred full stories in it.
- */
 benchmark<Prepared>({
 	id: "documents",
-	//* filling the CMS warms its writes, and `prepare` warms its reads, so no sample is thrown away
 	warmups: 0,
 	prepare: async (context) => {
 		const database = await context.database();
@@ -139,7 +124,6 @@ benchmark<Prepared>({
 		const { admin } = prepared.server;
 		const { ids, read } = prepared;
 		const sample = prepared.samples++;
-		//* saves add revisions, so each sample saves stories no earlier sample has touched
 		const own = (request: number) => {
 			const unpublished = ids.length - PUBLISHED;
 			return ids[

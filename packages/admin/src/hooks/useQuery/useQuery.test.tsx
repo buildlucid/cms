@@ -13,7 +13,6 @@ afterEach(() => {
 	document.body.innerHTML = "";
 });
 
-/** Renders a sibling to detect whether the data read suspends. */
 const mount = (options: Parameters<typeof useQuery<string>>[0]) => {
 	const client = new QueryClient();
 	const element = document.createElement("div");
@@ -128,7 +127,6 @@ describe("useQuery", () => {
 		await tick();
 		flush();
 		expect(element.textContent).toContain("sibling page 1 kept");
-		//* Check that placeholder rows keep their source key.
 		expect(query().dataHash).toBe(hashKey(["page", 1]));
 
 		await tick(30);

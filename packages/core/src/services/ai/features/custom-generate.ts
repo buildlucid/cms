@@ -91,7 +91,6 @@ const customGenerate = async <Output extends { model: string }>(
 	}
 
 	const response = generateRes.data.json.data;
-	//* Custom generation must return a completed response.
 	if (!isCmsAiGenerateCompletedData(response)) {
 		return {
 			error: {

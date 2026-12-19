@@ -3,7 +3,6 @@ import type { ResolvedLucidConfig } from "../../../types/config.js";
 
 const reservedAreas = new Set<string>(constants.reservedKeyAreas);
 
-/** Throws when a key starts with an area Lucid owns, such as `users` in `users:export`. */
 const checkArea = (key: string, subject: string) => {
 	const area = key.split(":", 1)[0] ?? key;
 	if (!reservedAreas.has(area)) return;

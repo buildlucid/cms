@@ -79,7 +79,6 @@ const createSend = (emailId: number, externalMessageId: string) =>
 		})
 		.executeTakeFirstOrThrow();
 
-/** Reads delivery states in recipient insertion order. */
 const readStatus = async (emailId: number) => {
 	const email = await context.db.kysely
 		.selectFrom("lucid_emails")
@@ -183,7 +182,6 @@ test("tracks each recipient, showing the most pressing to status on the email", 
 	await record("message-many", "complained", at, {
 		recipients: ["carol@example.test"],
 	});
-	//* A CC complaint changes only that recipient's status.
 	expect((await readStatus(emailId)).email).toBe("delivered");
 
 	await record("message-many", "bounced", "2026-11-28T10:01:00Z", {
@@ -236,7 +234,6 @@ test("ignores events for a resent email's earlier send", async () => {
 test("ignores an event once a retried send replaces its message ID", async () => {
 	const emailId = await createEmail();
 	await createSend(emailId, "message-replaced");
-	//* a retry stores its new ID once the event has looked the send up
 	const lookup = EmailTransactionsRepository.prototype.selectSingle;
 	const spy = vi
 		.spyOn(EmailTransactionsRepository.prototype, "selectSingle")

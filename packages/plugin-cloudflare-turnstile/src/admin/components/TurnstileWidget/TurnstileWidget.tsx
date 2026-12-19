@@ -45,7 +45,6 @@ const TurnstileWidget: Component<
 
 	// ----------------------------------
 	// Memos
-	//* the widget's height, kept free while it loads so the form doesn't jump. Hidden appearances only show when needed
 	const reservedHeight = createMemo(() => {
 		if (failed() || props.client.appearance !== "always") return undefined;
 		return props.client.size === "compact" ? "140px" : "65px";
@@ -72,11 +71,9 @@ const TurnstileWidget: Component<
 			sitekey: props.client.siteKey,
 			action: props.action,
 			theme: props.theme,
-			//* the browser's language, as Turnstile supports fewer locales than the admin
 			language: "auto",
 			size: props.client.size,
 			appearance: props.client.appearance,
-			//* errors reach the form's retry, which mounts a fresh widget
 			retry: "never",
 			callback: tokens.setToken,
 			"expired-callback": tokens.reset,

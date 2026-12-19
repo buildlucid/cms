@@ -48,7 +48,6 @@ const validateFieldSchema = (
 		return { valid: true };
 	}
 
-	//* Use a fallback message when the schema gives no issues.
 	if (result.issues.length === 0) {
 		return {
 			valid: false,

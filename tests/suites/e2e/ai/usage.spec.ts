@@ -22,7 +22,6 @@ test.describe("AI usage", () => {
 			page.getByRole("row").filter({ hasText: title }),
 		).toBeVisible();
 
-		//* The graph's daily values are available without pointing at the canvas.
 		await page.getByRole("button", { name: "Metric, Credits" }).click();
 		await page.getByRole("menuitem", { name: "AI calls" }).click();
 		await page.getByText("Daily values", { exact: true }).press("Enter");

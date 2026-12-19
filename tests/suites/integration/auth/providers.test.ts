@@ -17,7 +17,6 @@ import {
 
 const providers = Object.values(PROVIDERS);
 
-/** A user signed in on `session` who has linked the provider to `subject` from their account. */
 const userWithLink = async (lucid: Lucid, provider: string) => {
 	const user = await lucid.user();
 	const subject = randomUUID();
@@ -83,14 +82,12 @@ describe("provider sign-in", () => {
 				data: { email: string; firstName: string | null };
 			}>({ path: "/api/v1/account" });
 			expect(account.body.data.email).toBe(invitation.credentials.email);
-			//* the invitation's own name stays, as the admin gave one
 			expect(account.body.data.firstName).toBe("Harness");
 
 			const later = lucid.session();
 			await signInWithProvider(later, { provider, identity: { subject } });
 			expect(await isSignedIn(later)).toBe(true);
 
-			//* the invitation is used up
 			const reused = await lucid.session().request({
 				method: "POST",
 				path: `/api/v1/auth/providers/${provider}/initiate`,
@@ -111,7 +108,6 @@ describe("provider sign-in", () => {
 		const browser = lucid.session();
 		const callback = await startProviderSignIn(browser, signIn);
 
-		//* another browser, such as a victim sent the link, has no flow cookie for it
 		const elsewhere = lucid.session();
 		await expectRefused(
 			elsewhere,

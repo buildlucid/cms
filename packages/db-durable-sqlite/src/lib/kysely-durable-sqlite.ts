@@ -34,7 +34,6 @@ export class DurableSqliteDialect implements Dialect {
 	}
 }
 
-/** Reads can run concurrently. Storage transactions serialize migrations and their metadata writes. */
 class DurableSqliteDialectAdapter extends SqliteAdapter {
 	override get supportsMultipleConnections() {
 		return true;
@@ -45,7 +44,6 @@ class DurableSqliteDialectAdapter extends SqliteAdapter {
 	}
 }
 
-/** Tracks checked-out connections so destroying a client also rolls back abandoned transactions. */
 class DurableSqliteDriver implements Driver {
 	readonly #database: DurableSqliteDatabase;
 	readonly #connections = new Set<DurableSqliteConnection>();

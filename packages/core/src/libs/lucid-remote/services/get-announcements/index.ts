@@ -19,7 +19,6 @@ export type RemoteAnnouncement = z.infer<typeof announcementSchema>;
 
 const responseSchema = z.object({ data: z.array(z.unknown()) });
 
-//* a stalled request would hold the sync job's lease
 const TIMEOUT_MS = 10_000;
 
 /**

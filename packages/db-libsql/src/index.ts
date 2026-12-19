@@ -72,7 +72,6 @@ export class LibsqlAdapter extends DatabaseAdapter {
 			},
 			defaults: {
 				timestamp: {
-					//* Match the ISO timestamps Lucid writes so text comparisons sort correctly.
 					now: "strftime('%Y-%m-%dT%H:%M:%fZ', 'now')",
 				},
 				boolean: {
@@ -96,7 +95,6 @@ export class LibsqlAdapter extends DatabaseAdapter {
 			dialect,
 		});
 
-		//* A supplied client may use a local connection. libSQL servers enforce foreign keys by default.
 		if ("client" in options) {
 			try {
 				await sql`PRAGMA foreign_keys = ON`.execute(client);
@@ -105,8 +103,9 @@ export class LibsqlAdapter extends DatabaseAdapter {
 				throw error;
 			}
 		} else {
-			//* Initialize the driver without sending SQL. Kysely skips destroy on an unused driver,
-			//* even when creating the libSQL client already opened a WebSocket.
+			// oxlint-disable-next-line lucid/comments -- Kysely skips destroy on an unused driver
+			// Initialize the driver without sending SQL. Kysely skips destroy on an unused driver,
+			// even when creating the libSQL client already opened a WebSocket.
 			await client.connection().execute(async () => undefined);
 		}
 
@@ -128,6 +127,7 @@ export class LibsqlAdapter extends DatabaseAdapter {
 			case "SQLITE_CONSTRAINT_FOREIGNKEY":
 				return "foreign-key-violation";
 			case "SQLITE_CONSTRAINT":
+				// oxlint-disable-next-line lucid/comments -- HTTP protocol may omit the extended error code
 				// The HTTP protocol may omit the extended code.
 				if (error.message.includes("UNIQUE constraint failed")) {
 					return "unique-violation";
@@ -160,7 +160,6 @@ export class LibsqlAdapter extends DatabaseAdapter {
 
 	/** Formats column defaults for schema migrations. */
 	formatDefaultValue(type: ColumnDataType, value: unknown): unknown {
-		//* SQLite requires parentheses around expression defaults.
 		if (type === "timestamp" && typeof value === "string") {
 			return sql.raw(`(${value})`);
 		}
@@ -185,7 +184,6 @@ export class LibsqlAdapter extends DatabaseAdapter {
 
 		if (schema.length === 0) return;
 
-		// migrate disables foreign keys on the connection for the whole operation.
 		const statements = schema.map(
 			(table) =>
 				sql`DROP TABLE IF EXISTS ${sql.table(table.name)}`.compile(

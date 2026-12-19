@@ -68,7 +68,6 @@ const AgentRoutineDetails: Component<{ routine: AgentRoutine }> = (props) => {
 			<div>
 				<SectionHeading title={T()("agent.routine.instructions")} level={3} />
 				<div class="mb-3 rounded-md border border-border bg-card p-4 last:mb-0">
-					{/* matches the instructions editor, so code and admin routines read the same */}
 					<AgentMarkdown
 						text={props.routine.instructions}
 						class="agent-markdown-compact"

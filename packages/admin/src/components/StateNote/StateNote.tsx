@@ -57,7 +57,6 @@ const StateNote: Component<StateNoteProps> = (props) => {
 						size="xs"
 					/>
 				</span>
-				{/* sized here, as the base styles give every paragraph its own size and color */}
 				<p
 					class={classnames("min-w-0 text-sm wrap-anywhere", {
 						"text-subtitle": props.variant === "danger",

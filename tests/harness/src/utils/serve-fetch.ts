@@ -56,7 +56,6 @@ const serveFetch = async (
 			return;
 		}
 
-		//* written chunk by chunk, so an event stream reaches the client as it happens
 		outgoing.flushHeaders();
 		try {
 			for await (const chunk of response.body) {
@@ -65,9 +64,7 @@ const serveFetch = async (
 				}
 				outgoing.write(chunk);
 			}
-		} catch {
-			//* the handler's stream failed or was canceled, so the response ends where it got to
-		}
+		} catch {}
 		outgoing.end();
 	});
 

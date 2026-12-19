@@ -84,7 +84,6 @@ const UpsertAgentRoutineDrawer: Component<{
 	// Memos
 	const existing = createMemo(() => props.routine?.());
 	const overseeing = createMemo(() => existing()?.access === "oversight");
-	//* settings require owner access; other modes allow pausing or resuming
 	const locked = createMemo(
 		() => existing() !== undefined && existing()?.access !== "owner",
 	);
@@ -274,7 +273,6 @@ const UpsertAgentRoutineDrawer: Component<{
 						</Show>
 					</Show>
 					<Show when={activeTab() === "triggers"}>
-						{/* new routines start active; pausing an existing routine stops schedules and events */}
 						<Show when={existing()}>
 							<RadioCards
 								id="agent-routine-enabled"
@@ -339,7 +337,6 @@ const UpsertAgentRoutineDrawer: Component<{
 								onChange={setEvents}
 								errors={getBodyError("events", errors)?.children}
 							/>
-							{/* a routine requires a schedule or an event */}
 							<Show when={!scheduled() && events().length === 0}>
 								<p class="text-sm text-muted">
 									{T()("agent.routine.trigger.required")}

@@ -68,16 +68,12 @@ import {
 import type { CollectionToolOptions } from "../permission/readable-collections.js";
 
 /**
- * Lucid's agent tools and composable bundles, using the run's permissions.
- *
- * @remarks
- * Tools are grouped by resource, e.g. `agentTools.documents.find()` creates `lucid_documents_find`.
- * Bundles contain distinct tools and can be combined.
- * `defineAgent.features` configures the built-in web search and reading, media analysis,
- * file reading, image generation and editing, audio generation, add to library and builder tools.
- * Document writes open requests by default; `direct: true` saves changes directly.
- * Request tools cannot approve requests and only reach requests whose documents are all in the tool's `collections`.
- * Immediate actions require confirmation unless the chat or routine disables it.
+ * Lucid's agent tools and composable bundles, using the run's permissions. Tools are grouped by
+ * resource, e.g. `agentTools.documents.find()` creates `lucid_documents_find`, and bundles can be
+ * combined. Document writes open requests by default; `direct: true` saves changes directly.
+ * Request tools cannot approve requests. Immediate actions require confirmation unless the chat or
+ * routine disables it. Built-in web, media, file and builder tools are configured with
+ * `defineAgent.features`.
  *
  * @example
  * ```ts

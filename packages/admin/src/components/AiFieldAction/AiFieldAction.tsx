@@ -27,7 +27,6 @@ const AiFieldAction: Component<{
 
 	// ----------------------------------------
 	// Effects
-	//* Keep keyboard focus here when the controls swap, unless the editor has moved on.
 	createEffect(
 		() => props.reviewing,
 		() => {

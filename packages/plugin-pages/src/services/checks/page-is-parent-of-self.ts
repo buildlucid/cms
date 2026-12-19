@@ -25,7 +25,7 @@ const checkParentIsPageOfSelf = (data: {
 					fields: [
 						{
 							key: constants.fields.parentPage.key,
-							localeCode: data.defaultLocale, //* parentPage doesnt use translations so always use default locale
+							localeCode: data.defaultLocale,
 							message: copy("server:plugin.pages.parents.self.denied"),
 						},
 					],

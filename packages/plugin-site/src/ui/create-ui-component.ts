@@ -14,10 +14,6 @@ import { assetLink, assetScript } from "./page-assets.js";
 import type { SiteUiComponent } from "./site-ui.js";
 import type { UiClient } from "./types.js";
 
-/**
- * Adds what a component puts in the page's head, such as Svelte's `<svelte:head>`, to the `head` outlet, once for the
- * same content. A `flush` may have sent the head already: the page still renders, with a warning.
- */
 const addToHead = (name: string, html: string, info: RenderInfo<SiteState>) => {
 	try {
 		info.addTo(HEAD_OUTLET, html, { once: html });
@@ -34,7 +30,6 @@ const addToHead = (name: string, html: string, info: RenderInfo<SiteState>) => {
 	}
 };
 
-/** A component's slots as templates, which a component that renders only in the browser builds them from. */
 const templateSlots = (slots: Record<string, string>) =>
 	Object.entries(slots)
 		.map(
@@ -43,19 +38,14 @@ const templateSlots = (slots: Record<string, string>) =>
 		)
 		.join("");
 
-/** The attributes that tell `<client-component>` when to load. */
 const clientAttributes = (client: UiClient) =>
 	typeof client === "string"
 		? `client="${client}"`
 		: `client="media" media="${escapeHtml(client.media)}"`;
 
 /**
- * A host component that renders a UI library's component. With a `client` prop it is wrapped in `<client-component>`,
- * which hydrates it in the browser; with `client: "only"` the template's `fallback` fill shows until it renders there.
- *
- * Each instance writes its stylesheets and the element's script, however often a page uses it, so a cached section
- * keeps everything it needs. Browsers fetch each file once, and pages rendered in one go move them into the head.
- * Components that load straight away preload their modules.
+ * A host component that renders a UI library's component. With a `client` prop it hydrates in the
+ * browser; with `client: "only"` the template's `fallback` fill shows until it renders there.
  */
 const createUiComponent = (name: string, ui: SiteUiComponent, script: string) =>
 	hostComponent<SiteState>(

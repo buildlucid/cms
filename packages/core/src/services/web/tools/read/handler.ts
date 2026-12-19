@@ -11,7 +11,6 @@ import isWebSourceAllowed from "../../helpers/is-web-source-allowed.js";
 import runWebResearch from "../../helpers/run-web-research.js";
 import type { inputSchema, outputSchema } from "./schema.js";
 
-//* Reserve space for the URL, title and other fields within the message limit.
 const maxChars = contextLimits.messageChars - 4_000;
 
 /** Reads an allowed public webpage already mentioned in the conversation. */
@@ -75,7 +74,8 @@ const readWeb: ServiceFn<
 		};
 	}
 
-	//* the page may have redirected outside the allowed sources
+	// oxlint-disable-next-line lucid/comments -- redirects could leave the allowed sources
+	// the page may have redirected outside the allowed sources
 	if (!isWebSourceAllowed(output.url, allowedDomains)) {
 		return {
 			data: undefined,

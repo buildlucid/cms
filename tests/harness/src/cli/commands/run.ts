@@ -20,19 +20,15 @@ import pruneRuns from "../prune-runs.ts";
 import runSetup from "../run-setup.ts";
 import type { Job, RunOptions, SetupPlan } from "../types.ts";
 
-/** The exit code for a run that was canceled, as shells use for Ctrl+C. */
 const STOPPED_EXIT_CODE = 130;
 
-/** Handles interrupts, termination requests, and terminal hangups. */
 const STOP_SIGNALS = ["SIGINT", "SIGTERM", "SIGHUP"] as const;
 
-/** A sortable ID for a run, such as `20261110-223015-4821`. */
 const createRunId = (now: Date): string => {
 	const stamp = now.toISOString().replaceAll(/[-:]/g, "").slice(0, 15);
 	return `${stamp.replace("T", "-")}-${String(Math.floor(Math.random() * 10_000)).padStart(4, "0")}`;
 };
 
-/** Keeps the jobs that match, and drops setups left with none. */
 const selectJobs = (
 	plans: SetupPlan[],
 	keep: (job: Job) => boolean,
@@ -64,7 +60,6 @@ const runCommand = async (options: RunOptions): Promise<number> => {
 	}
 
 	await pruneRuns(runId);
-	//* one runner's own output is the most useful thing to show, and it would break the status block
 	const live = jobCount === 1;
 	const history = await readHistory();
 	const monitor = createMonitor({
@@ -100,7 +95,6 @@ const runCommand = async (options: RunOptions): Promise<number> => {
 	}
 	if (options.services) {
 		await ensureServices(
-			//* lanes that run no CMS need no database, unless they create their own
 			selectJobs(
 				plans,
 				(job) => job.mode !== "project" || job.lane.database === true,
@@ -131,7 +125,6 @@ const runCommand = async (options: RunOptions): Promise<number> => {
 			),
 		)
 	).flat();
-	//* measuring lanes wait until the machine is quiet, then take turns
 	const alone = createLimiter(1);
 	for (const plan of selectJobs(plans, (job) => job.lane.exclusive === true)) {
 		reports.push(...(await run(plan, alone)));
@@ -139,7 +132,6 @@ const runCommand = async (options: RunOptions): Promise<number> => {
 
 	await fakes.stop();
 
-	//* test processes that were stopped could not remove their own databases
 	for (const driver of new Set(
 		plans.map((plan) => resolveDriver(plan.setup.database)),
 	)) {

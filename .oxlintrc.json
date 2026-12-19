@@ -1,6 +1,7 @@
 {
 	"$schema": "./node_modules/oxlint/configuration_schema.json",
 	"plugins": ["typescript", "unicorn", "oxc", "react", "jsx-a11y", "vitest"],
+	"jsPlugins": ["./scripts/lint/plugin.ts"],
 	"categories": {
 		"correctness": "off"
 	},
@@ -16,6 +17,7 @@
 		"packages/plugin-google-recaptcha/src/widget-script.ts"
 	],
 	"rules": {
+		"lucid/comments": "error",
 		"array-callback-return": "error",
 		"constructor-super": "error",
 		"curly": ["error", "multi-line", "consistent"],

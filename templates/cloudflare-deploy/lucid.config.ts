@@ -17,8 +17,6 @@ export const env = z.object({
 export default defineConfig({
 	env: env,
 	runtime: cloudflare,
-	// Before the first deploy, choose the database's region, such as:
-	// db: durableSqlite({ locationHint: "weur" }),
 	db: durableSqlite,
 	config: (env) => ({
 		url: env.LUCID_CMS_URL,

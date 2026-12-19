@@ -20,7 +20,6 @@ import { ExternalScopes } from "../../permission/external-scopes.js";
 import createServiceContext from "../utils/create-service-context.js";
 import getClientAddress from "../utils/get-client-address.js";
 
-/** How long a credential's recorded use stands before a request records it again. */
 const LAST_USED_INTERVAL_MS = 60_000;
 
 const lastUsedWrites = createWritePause({
@@ -28,7 +27,6 @@ const lastUsedWrites = createWritePause({
 	scope: constants.logScopes.http,
 });
 
-/** Adds the OAuth challenge to unauthorized responses, except on content deployments. */
 const setOAuthBearerChallenge = (
 	c: LucidHonoContext,
 	context: ServiceContext,
@@ -195,12 +193,12 @@ const externalAuthentication = (options?: ExternalAuthenticationOptions) =>
 		}
 		c.set("externalAuth", externalAuth);
 
-		//* Record use at most once a minute, before the route can reserve SQLite's connection.
+		// oxlint-disable-next-line lucid/comments -- order matters: record before the route reserves SQLite's connection
+		// Record use at most once a minute, before the route can reserve SQLite's connection.
 		const recordUse =
 			lastUsedAt === null ||
 			Date.now() - new Date(lastUsedAt).getTime() >= LAST_USED_INTERVAL_MS;
 		if (recordUse && !lastUsedWrites.isPaused()) {
-			//* Background writes don't contribute to the response's query count.
 			const background = { ...context, db: c.get("untimedDb") ?? context.db };
 			const lastUsed =
 				externalAuth.credential.type === "api-key"
@@ -220,7 +218,8 @@ const externalAuthentication = (options?: ExternalAuthenticationOptions) =>
 				},
 				() => lastUsedWrites.pause(),
 			);
-			//* Workers stop work left running after the response unless told to wait for it
+			// oxlint-disable-next-line lucid/comments -- Workers stop work after the response without waitUntil
+			// Workers stop work left running after the response unless told to wait for it
 			c.get("ctx")?.waitUntil(recorded);
 		}
 

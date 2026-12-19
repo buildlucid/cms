@@ -31,7 +31,6 @@ const createDocumentListFunction = (config: SiteConfig) =>
 		): Promise<ContentList<ContentDocument<Key, true>>> => {
 			const version = config.getVersion(collectionKey, options.version);
 			if (version === null) {
-				// The toolkit's own page defaults, as there's no read to report them.
 				const perPage = options.perPage ?? 10;
 				return {
 					items: [],
@@ -75,7 +74,6 @@ const createDocumentListFunction = (config: SiteConfig) =>
 			}
 			if (response.error) throw new LucidError(response.error);
 
-			// The key was widened for the read; the documents are the ones asked for.
 			return response.data as ContentList<ContentDocument<Key, true>>;
 		},
 	);

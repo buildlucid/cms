@@ -61,7 +61,6 @@ const createSingle: ServiceFn<
 			? "latest"
 			: constants.collectionBuilder.publishing.proposalVersionType;
 
-	//* New create-request proposals have no previous latest version to replace.
 	const currentLatestRes =
 		data.createRequestId === undefined
 			? await DocumentVersions.selectSingle(
@@ -100,7 +99,6 @@ const createSingle: ServiceFn<
 	if (contentRes.error) return contentRes;
 
 	if (previousLatestId !== undefined) {
-		//* Stage the previous latest as a revision, deleting it after completion if revisions are off.
 		const stagePreviousRes = await DocumentVersions.updateSingle(
 			{
 				where: [
@@ -139,7 +137,6 @@ const createSingle: ServiceFn<
 	);
 	if (newVersionRes.error) return newVersionRes;
 
-	//* a requested document is its create request's only document
 	const request: DocumentHookRequest | undefined =
 		data.createRequestId === undefined
 			? undefined
@@ -192,7 +189,6 @@ const createSingle: ServiceFn<
 	);
 	if (hookResponse.error) return hookResponse;
 
-	// Save bricks for the new version
 	const createMultipleBricks = await createDocumentBricks(context, {
 		versionId: newVersionRes.data.id,
 		previousVersionId: previousLatestId,
@@ -202,8 +198,9 @@ const createSingle: ServiceFn<
 		previous: previousRes?.data ?? null,
 		collection: data.collection,
 		authUser: data.authUser,
-		//* the source content is already persisted and may predate current field
-		//* validation; duplication still runs transform hooks before cloning it
+		// oxlint-disable-next-line lucid/comments -- duplicates skip validation as stored content may predate current rules
+		// the source content is already persisted and may predate current field
+		// validation; duplication still runs transform hooks before cloning it
 		skipValidation: data.origin?.type === "duplicate",
 	});
 	if (createMultipleBricks.error) return createMultipleBricks;

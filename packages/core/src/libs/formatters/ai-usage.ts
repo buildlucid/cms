@@ -94,7 +94,6 @@ const formatRecord = (record: AiUsageRecordPropT): AiUsageRecord => ({
 	runId: record.agent_run_id,
 	usage: formatMeasure(record),
 	credits: record.credits,
-	//* zero means the request finished before it could be timed
 	durationMs: record.duration_ms || null,
 	errorMessage: record.error_message,
 	createdAt: formatter.formatDate(record.created_at),

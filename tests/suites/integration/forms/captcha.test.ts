@@ -43,7 +43,6 @@ describe("a form's captcha", () => {
 
 		expect(missing.status).toBe(400);
 		expect(failed.status).toBe(403);
-		//* under the token's field, so a script shows it beside the widget
 		expect(missing.body.errors?._captcha?.code).toBe("captcha_required");
 		expect(failed.body.errors?._captcha?.code).toBe("captcha_invalid");
 		expect(

@@ -1,7 +1,6 @@
 import { expect, test } from "vitest";
 import renderSiteModule from "./render-site-module.js";
 
-/** A development site module with the given component globs. */
 const render = (componentGlobs: string[]) =>
 	renderSiteModule({
 		data: { kind: "dev", prefix: "site/", revision: "1", publicFiles: [] },

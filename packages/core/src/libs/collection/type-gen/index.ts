@@ -72,7 +72,6 @@ const collectionDocumentFilterKeys = [
 
 const collectionDocumentSortKeys = ["createdAt", "updatedAt"] as const;
 
-/** Collects sortable top-level field sort keys, independent of listing config. */
 const collectCustomFieldSortKeys = (
 	collection: CollectionDefinition,
 ): string[] => {
@@ -89,7 +88,6 @@ const collectCustomFieldSortKeys = (
 	return sortKeys;
 };
 
-/** Returns sort keys for a collection. */
 const getCollectionSortKeys = (collection: CollectionDefinition): string[] => {
 	const sortKeys = collection.getData.orderable
 		? [...collectionDocumentSortKeys, "order"]
@@ -101,12 +99,10 @@ const getCollectionSortKeys = (collection: CollectionDefinition): string[] => {
 	]);
 };
 
-/** Creates a mutable tree that mirrors the nested DX filter object shape. */
 const createFilterTreeNode = (): FilterTreeNode => ({
 	children: new Map(),
 });
 
-/** Adds one dotted filter path into the nested filter tree. */
 const addFilterPath = (
 	tree: FilterTreeNode,
 	path: string[],
@@ -128,7 +124,6 @@ const addFilterPath = (
 	addFilterPath(child, rest, filterType);
 };
 
-/** Merges filter branches without losing paths that are both a value and a traversal root. */
 const mergeFilterTree = (
 	target: FilterTreeNode,
 	source: FilterTreeNode,
@@ -142,7 +137,6 @@ const mergeFilterTree = (
 	}
 };
 
-/** Renders a nested filter tree into a TypeScript object type string. */
 const renderFilterTree = (tree: FilterTreeNode): string => {
 	if (tree.children.size === 0) {
 		return "Record<string, never>";
@@ -163,11 +157,6 @@ const renderFilterTree = (tree: FilterTreeNode): string => {
 	return `{\n${indentBlock(properties.join("\n"))}\n}`;
 };
 
-/**
- * Collects the rendered properties for one content field list. Containers
- * nest or inline their children as their `contentChildren` hook says, to
- * match the content response shape.
- */
 const collectFieldMapProperties = (
 	fields: FieldConfig<FieldTypes>[],
 	context: RenderFieldContext,
@@ -203,7 +192,6 @@ const collectFieldMapProperties = (
 	}
 };
 
-/** Renders one content field list into a reusable object field map type. */
 const renderFieldMap = (
 	fields: FieldConfig<FieldTypes>[],
 	context: RenderFieldContext,
@@ -226,7 +214,6 @@ const renderFieldMap = (
 	};
 };
 
-/** Chooses the exact field helper type that matches the formatted content response shape. */
 const renderBaseFieldType = (props: {
 	field: FieldConfig<FieldTypes>;
 	mode: "groups" | "translations" | "value";
@@ -245,7 +232,6 @@ const renderBaseFieldType = (props: {
 	}
 };
 
-/** Resolves the generated field type for one field using its storage mode and translation config. */
 const renderField = (
 	field: FieldConfig<FieldTypes>,
 	context: RenderFieldContext,
@@ -288,37 +274,30 @@ const renderField = (
 	});
 };
 
-/** Builds the exported type name for one collection's top-level field map. */
 const buildCollectionFieldsTypeName = (collectionKey: string): string => {
 	return `${toPascalCaseIdentifier(collectionKey, "Collection")}CollectionDocumentFields`;
 };
 
-/** Builds the exported type name for one collection's brick union. */
 const buildCollectionBricksTypeName = (collectionKey: string): string => {
 	return `${toPascalCaseIdentifier(collectionKey, "Collection")}CollectionDocumentBrick`;
 };
 
-/** Builds the exported type name for one collection's nested filter object. */
 const buildCollectionFiltersTypeName = (collectionKey: string): string => {
 	return `${toPascalCaseIdentifier(collectionKey, "Collection")}CollectionDocumentFilters`;
 };
 
-/** Builds the exported type name for one collection's supported sort keys. */
 const buildCollectionSortKeyTypeName = (collectionKey: string): string => {
 	return `${toPascalCaseIdentifier(collectionKey, "Collection")}CollectionDocumentSortKey`;
 };
 
-/** Builds the exported type name for one collection's supported document versions. */
 const buildCollectionVersionTypeName = (collectionKey: string): string => {
 	return `${toPascalCaseIdentifier(collectionKey, "Collection")}CollectionDocumentVersion`;
 };
 
-/** Builds the exported type name for one collection's available version record keys. */
 const buildCollectionVersionKeyTypeName = (collectionKey: string): string => {
 	return `${toPascalCaseIdentifier(collectionKey, "Collection")}CollectionDocumentVersionKey`;
 };
 
-/** Builds a stable brick type name that avoids collisions across modes and collections. */
 const buildBrickTypeName = (props: {
 	collectionKey: string;
 	brickKey: string;
@@ -327,7 +306,6 @@ const buildBrickTypeName = (props: {
 	return `${toPascalCaseIdentifier(props.collectionKey, "Collection")}${toPascalCaseIdentifier(props.brickKey, "Brick")}${toPascalCaseIdentifier(props.brickType, "Brick")}Brick`;
 };
 
-/** Builds the exported field map type name for a specific brick instance shape. */
 const buildBrickFieldsTypeName = (props: {
 	collectionKey: string;
 	brickKey: string;
@@ -336,10 +314,6 @@ const buildBrickFieldsTypeName = (props: {
 	return `${buildBrickTypeName(props)}Fields`;
 };
 
-/**
- * Collects `fields.<key>` or `bricks.<brick>.<key>` paths, including repeater children whose keys
- * are unique within the collection or brick.
- */
 const collectFieldFilterPaths = (
 	field: FieldConfig<FieldTypes>,
 	scope: FilterScope,
@@ -366,7 +340,6 @@ const collectFieldFilterPaths = (
 	return [["bricks", scope.brickKey, field.key]];
 };
 
-/** Builds the nested DX filter tree for a collection field tree or brick field tree. */
 const collectFilterTree = (
 	fields: FieldConfig<FieldTypes>[],
 	scope: FilterScope,
@@ -382,7 +355,6 @@ const collectFilterTree = (
 	return tree;
 };
 
-/** Returns every configured brick so generation can treat them uniformly. */
 const getCollectionBricks = (
 	collection: CollectionDefinition,
 ): Array<{
@@ -442,7 +414,6 @@ const relationIdFilterType = (collection: string | string[]): string => {
 	return `FilterCondition<${["number", "number[]", ...explicitIds].join(" | ")}>`;
 };
 
-/** Narrows relation ID leaves without adding another traversal level. */
 const applyRelationIdFilterTypes = (props: {
 	tree: FilterTreeNode;
 	fields: FieldConfig<FieldTypes>[];
@@ -472,7 +443,6 @@ const applyRelationIdFilterTypes = (props: {
 	}
 };
 
-/** Builds the target collection's existing custom-field filter tree without recursive traversals. */
 const collectCollectionCustomFilterTree = (
 	collection: CollectionDefinition,
 ): FilterTreeNode => {
@@ -501,7 +471,6 @@ const collectCollectionCustomFilterTree = (
 	return tree;
 };
 
-/** Adds an implicit first-target branch plus explicit one-hop collection branches. */
 const addRelationDocumentFilterBranches = (props: {
 	tree: FilterTreeNode;
 	fields: FieldConfig<FieldTypes>[];
@@ -553,7 +522,6 @@ const addRelationDocumentFilterBranches = (props: {
 	}
 };
 
-/** Returns every version type that a resolved document can report. */
 const getCollectionVersions = (collection: CollectionDefinition): string[] => {
 	return dedupeStrings([
 		"latest",
@@ -565,7 +533,6 @@ const getCollectionVersions = (collection: CollectionDefinition): string[] => {
 	]);
 };
 
-/** Returns the moving version targets exposed to external integrations. */
 const getCollectionVersionKeys = (
 	collection: CollectionDefinition,
 ): string[] => {
@@ -577,7 +544,6 @@ const getCollectionVersionKeys = (
 	]);
 };
 
-/** Builds all generated declarations for a single collection. */
 const buildCollectionTypeDeclarations = (
 	collection: CollectionDefinition,
 	collectionsByKey: Map<string, CollectionDefinition>,

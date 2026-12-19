@@ -36,7 +36,6 @@ export const getFetchUrl = (url: string, query?: QueryBuilderProps): string => {
 	const params = new URLSearchParams(search);
 	const added = new URLSearchParams(serialized);
 
-	//* the query replaces what the URL has under the same name, keeping every value of a list filter
 	for (const key of new Set(added.keys())) params.delete(key);
 	for (const [key, value] of added) params.append(key, value);
 
@@ -56,12 +55,10 @@ const parseError = (data: unknown, response: Response): ErrorResponse => {
 			"message" in record && typeof record.message === "string"
 				? record.message
 				: response.statusText || "Request failed",
-		//* Lucid only sends codes from the ErrorCode union
 		code:
 			"code" in record && typeof record.code === "string"
 				? (record.code as ErrorResponse["code"])
 				: undefined,
-		// Validation details are checked when extracted by getFieldError.
 		...("errors" in record && record.errors && typeof record.errors === "object"
 			? { errors: record.errors as ErrorResponse["errors"] }
 			: {}),
@@ -154,7 +151,6 @@ export const sendRequest = async <Data = unknown>(
 		) {
 			reauthenticated = true;
 			if (await reauthenticationStore.request()) continue;
-			//* closing the modal is the user's own choice, so it needs no error toast
 			throw new LucidError(error.message, error);
 		}
 

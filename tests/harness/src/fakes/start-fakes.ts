@@ -6,10 +6,8 @@ import createClientMetadata from "./create-client-metadata.ts";
 import createIdentityProvider from "./create-identity-provider.ts";
 import createLucidApi from "./lucid-api/create-lucid-api.ts";
 
-/** An outbox or ledger instance's name, which becomes a folder. */
 const INSTANCE = /^[a-z0-9-]{1,64}$/;
 
-/** What the fakes collect from CMSs and keep as files: sent emails, and what probe jobs did. */
 type Collection = "outbox" | "ledger";
 
 /**
@@ -57,7 +55,6 @@ const startFakes = async (): Promise<Fakes> => {
 
 		const folder = path.join(directory, instance);
 		await mkdir(folder, { recursive: true });
-		//* file names start with when they were written, so the newest sorts last
 		await writeFile(
 			path.join(folder, `${Date.now()}-${randomUUID()}.json`),
 			await request.text(),

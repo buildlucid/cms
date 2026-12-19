@@ -88,7 +88,6 @@ const AgentChatReferences: Component<{
 
 	// ----------------------------------------
 	// Functions
-	//* Wait for the refreshed list before choosing the next reference. Leave focus alone if the user has moved on.
 	const restoreFocus = (trigger?: Element | null) => {
 		if (!removed) return;
 		const { index } = removed;

@@ -10,7 +10,8 @@ const renderTokens = (
 	options: { multiline?: boolean } = {},
 ): string =>
 	template.replace(token, (_match, key: string) => {
-		//* only the form's own answers, never what every object inherits, such as `constructor`
+		// oxlint-disable-next-line lucid/comments -- inherited names like constructor must not read as answers
+		// only the form's own answers, never what every object inherits, such as `constructor`
 		const answer = Object.hasOwn(answers, key) ? (answers[key] ?? "") : "";
 		return options.multiline ? answer : answer.replace(/[\r\n]+/g, " ");
 	});

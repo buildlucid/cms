@@ -198,7 +198,6 @@ describe("content document reads", () => {
 	});
 	afterAll(() => fixture.destroy());
 
-	/** A rich text paragraph linking to a document. */
 	const linkTo = (collectionKey: string, documentId: number) => ({
 		type: "doc",
 		content: [
@@ -387,7 +386,6 @@ describe("content document reads", () => {
 			],
 		});
 
-		// Saved text fields keep their empty translations as "", as the fields themselves do.
 		expect(await body()).toMatchObject(paragraph(null, ""));
 		expect(await body("en")).toMatchObject(paragraph("/team", "Team"));
 	});
@@ -425,7 +423,6 @@ describe("content document reads", () => {
 			return res.data.fields.related;
 		};
 
-		// The guide is only in English, so the French link uses its English route.
 		expect(await read(2)).toMatchObject([
 			{
 				id: related,
@@ -485,7 +482,6 @@ describe("content document reads", () => {
 		});
 		assert(res.data, JSON.stringify(res.error));
 
-		// The guide is only in English, so the French translation links to its English route too.
 		expect(res.data.fields.summary).toMatchObject({
 			en: href("/guide-en"),
 			fr: href("/guide-en"),
@@ -509,7 +505,6 @@ describe("content document reads", () => {
 			},
 		});
 		assert(article.data, JSON.stringify(article.error));
-		//* Saving again keeps the first save as a revision.
 		const updated = await toolkit.documents.updateSingle({
 			collectionKey: "articles",
 			id: article.data.id,
@@ -600,7 +595,6 @@ describe("content document reads", () => {
 			filter: { id: board },
 		});
 		assert(res.data, JSON.stringify(res.error));
-		// Boards read labels from staging, while cards read them from production.
 		expect(res.data.fields).toMatchObject({
 			label: [{ fields: { name: "Staging name" } }],
 			card: [{ fields: { label: [{ fields: { name: "Production name" } }] } }],

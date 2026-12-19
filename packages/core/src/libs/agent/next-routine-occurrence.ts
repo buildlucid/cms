@@ -26,7 +26,6 @@ const nextRoutineOccurrence = (input: {
 	} catch {
 		next = null;
 	}
-	//* a schedule that never matches, such as 31 February, has no next run
 	if (!next) {
 		return {
 			error: {

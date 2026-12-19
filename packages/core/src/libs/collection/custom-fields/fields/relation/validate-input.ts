@@ -65,6 +65,7 @@ const fetchDocumentsFromCollection = async (
 				ids,
 				isDeleted: false,
 				pending: false,
+				// oxlint-disable-next-line lucid/comments -- protectTargets blocks target deletion mid-save, a race guard
 				// Saving or approving a reference must finish before its target can be deleted.
 				protectTargets: true,
 				validation: {

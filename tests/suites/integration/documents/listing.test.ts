@@ -9,7 +9,6 @@ import {
 import { STORY_KEY } from "#shared/config/collections/story";
 import { createDocument, listDocumentIds } from "#shared/helpers/documents";
 
-/** The stories every test here lists: a title, a number, and a hero heading for some. */
 const STORIES = [
 	{ title: "Apple", number: 3, heading: "Fruit" },
 	{ title: "Banana", number: 1, heading: "Fruit" },
@@ -20,10 +19,8 @@ const STORIES = [
 
 type Title = (typeof STORIES)[number]["title"];
 
-/** The stories, created once for the file, and ways to list them alone. */
 type Listed = {
 	admin: Session;
-	/** Lists this file's stories. A served database is shared, so every query is kept to them. */
 	list(query: Parameters<typeof listDocumentIds>[2]): Promise<number[]>;
 	idsOf(...titles: Title[]): number[];
 	marker: string;
@@ -223,7 +220,6 @@ describe("listing documents", () => {
 				fields: [
 					{ key: "title", type: "text", value: "Banana" },
 					{ key: "text", type: "text", value: marker },
-					//* any change will do, so pick one no other test sorts or filters by
 					{ key: "textarea", type: "textarea", value: "Edited" },
 					{ key: "number", type: "number", value: 1 },
 				],
@@ -261,7 +257,6 @@ describe("listing documents", () => {
 			});
 
 		expect((await sortBy("fields.missing")).status).toBe(400);
-		//* a repeater holds many values, so there is nothing to sort by
 		expect((await sortBy("-fields.items")).status).toBe(400);
 		expect((await sortBy("-fields.number")).status).toBe(200);
 	});

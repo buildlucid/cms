@@ -30,7 +30,6 @@ const updatePreviewDraftController = factory.createHandlers(
 	authenticate(),
 	validate("json", controllerSchemas.updatePreviewDraft.body),
 	validate("param", controllerSchemas.updatePreviewDraft.params),
-	//* proposals follow their request's edit access, and latest needs update access, so the service checks writes
 	collectionPermissions("read"),
 	async (c) => {
 		const { collectionKey, id, versionId } = c.req.valid("param");

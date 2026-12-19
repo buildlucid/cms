@@ -69,7 +69,6 @@ const generateImage: ServiceFn<
 	const picked = models.find((option) =>
 		namesModel(option, settings.model ?? catalog.data.default),
 	);
-	//* edits without a chosen model fall back to the first model that takes a source image
 	const model =
 		editing && settings.model === null && !picked?.sourceImage
 			? (models.find((option) => option.sourceImage) ?? picked)

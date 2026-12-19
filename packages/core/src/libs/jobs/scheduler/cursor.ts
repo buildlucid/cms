@@ -21,7 +21,6 @@ export const readSchedulerCursor: ServiceFn<[scheduledAt: Date], Date> = async (
 	const cursor = await Scheduler.selectCursor(SCHEDULER_KEY);
 	if (cursor.error) return cursor;
 
-	//* Without a stored cursor only the tick's own minute counts as missed
 	const cursorAt = cursor.data?.cursor_at;
 	if (!cursorAt) {
 		return {

@@ -27,7 +27,6 @@ const isDocument = (value: unknown): value is Content & { fields: Content } =>
 	typeof value.id === "number" &&
 	isPlainObject(value.fields);
 
-/** Marks the sections nested in a fields map and its repeater items, and the related documents in its values. */
 const markFields = (
 	fields: Content,
 	tree: FieldConfig<FieldTypes>[],

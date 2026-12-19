@@ -46,7 +46,6 @@ const reconcileUsage: ServiceFn<
 	let settled = 0;
 
 	for (const row of pending.data ?? []) {
-		//* settle usage for deleted runs to avoid starving later rows
 		if (row.lucid_remote_connection_id === null) continue;
 
 		const response = await getAgentRequest(context, {
@@ -67,7 +66,6 @@ const reconcileUsage: ServiceFn<
 
 		if (response.error?.status === 404 && ageMs < missingRequestAgeMs) continue;
 
-		//* unreadable responses are left for a later scan
 		const remote = response.data;
 		if (remote === null) continue;
 
@@ -92,7 +90,6 @@ const reconcileUsage: ServiceFn<
 			settled++;
 			continue;
 		}
-		//* failed and canceled turns were never charged. "cancelled" is the Lucid API's spelling
 		const uncharged =
 			remote?.status === "failed" || remote?.status === "cancelled";
 		if (response.error?.status !== 404 && !uncharged) continue;

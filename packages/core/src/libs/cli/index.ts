@@ -5,10 +5,8 @@ import packageJson from "../../../package.json" with { type: "json" };
 import cliLogger from "./logger.js";
 import { remoteOptionDescriptions } from "./services/remote-option.js";
 
-// Reuse compiled modules between CLI processes, before loading the selected command.
 enableCompileCache();
 
-/** Loads command dependencies only when the command runs. */
 const lazy =
 	<Args extends unknown[]>(load: () => Promise<(...args: Args) => unknown>) =>
 	async (...args: Args) => {
@@ -16,7 +14,6 @@ const lazy =
 		await action(...args);
 	};
 
-// TODO: split this into 3 seperate exports and scripts, one for node, one for bun, one for deno. lucidcms:node, lucidcms:bun, lucidcms:deno
 const program = new Command();
 
 program

@@ -53,7 +53,6 @@ const PackagesSection: Component<{
 						: "diagnostics.packages.checks.off",
 				)}
 			>
-				{/* one announcement for the section, as each row's skeleton is silent */}
 				<Show when={updates.isLoading}>
 					<span role="status" class="sr-only">
 						{T()("common.loading")}
@@ -80,17 +79,14 @@ const PackagesSection: Component<{
 	);
 };
 
-/** A package's installed version, then how it compares with the latest once checked. */
 const PackageStatus: Component<{
 	version: string;
-	/** False when update checks are off, which leaves just the version. */
 	checked: boolean;
 	loading: boolean;
 	update: DiagnosticPackageUpdate | undefined;
 }> = (props) => {
 	// ----------------------------------------
 	// Memos
-	//* a failed request leaves no update, which reads the same as npm being unreachable
 	const status = createMemo(() => props.update?.status ?? "unknown");
 	const label = createMemo(() => {
 		const update = props.update;

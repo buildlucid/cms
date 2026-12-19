@@ -45,7 +45,6 @@ vi.mock("../../../connection/token-manager.js", () => ({
 		data: { accessToken: "token", lucidRemoteConnectionId: 1 },
 	}),
 }));
-//* Paid-request tests cover billing; this mock executes the request directly.
 vi.mock("../../helpers/run-paid-tool-request.js", () => ({
 	default: vi.fn(async (_context, props) => {
 		const result = await props.send({
@@ -168,7 +167,6 @@ beforeEach(() => {
 		},
 	}));
 	vi.mocked(uploadSingle).mockReset();
-	//* Media tests cover storage; retain a database row for chat references.
 	vi.mocked(uploadSingle).mockImplementation(async () => {
 		const Media = new MediaRepository(context.db);
 		const media = await Media.createSingle({

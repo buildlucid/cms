@@ -103,18 +103,15 @@ const DocumentEditorPage: Component<{
 		params.versionId ? Number.parseInt(params.versionId, 10) : undefined,
 	);
 	const versionId = createMemo(() => props.versionId?.() ?? routeVersionId());
-	//* the person can change this document within its open request
 	const requestEditable = createMemo(
 		() =>
 			props.request?.()?.status === "open" &&
 			props.requestDocument?.()?.permissions.edit === true,
 	);
 	let snapshotTimeout: ReturnType<typeof setTimeout> | undefined;
-	//* the document and version the builder's content was loaded for, which the router can move on from before it reloads
 	const [hydratedViewKey, setHydratedViewKey] = createSignal<string | null>(
 		null,
 	);
-	//* set from the editors below, which need the UI state to know whether this tab can hold the document
 	const [heldElsewhere, setHeldElsewhere] = createSignal(false);
 	const [previewToolbar, setPreviewToolbar] = createSignal<HTMLDivElement>();
 	const agentSession = useAgentSession();
@@ -143,11 +140,9 @@ const DocumentEditorPage: Component<{
 		mode: props.mode,
 		document: docState.document,
 		versionId: versionId,
-		//* the server refused a save as another tab took over, which the next heartbeat would only show later
 		onHeld: () => editors.refresh(),
 	});
 
-	//* which document and version the route shows, to tell when the builder's content belongs to another
 	const getViewKey = (): string | null => {
 		if (props.mode === "create") {
 			return `create:${docState.collectionKey()}`;
@@ -182,7 +177,6 @@ const DocumentEditorPage: Component<{
 		updateSingleVersionMutation: mutations.updateSingleVersionMutation,
 		publishMutation: mutations.publishMutation,
 		isLoadingSavedVersion: mutations.isLoadingSavedVersion,
-		//* only create and update requests change content, so a publish request's copy of latest is read only
 		proposalEditable: () => {
 			const request = props.request?.();
 			return (
@@ -193,12 +187,10 @@ const DocumentEditorPage: Component<{
 		},
 		heldElsewhere,
 	});
-	//* one tab at a time edits a document, so the agent's other tools can't replace unsaved changes either
 	const editors = useDocumentEditors({
 		collectionKey: docState.collectionKey,
 		documentId: docState.documentId,
 		requestId: () => props.request?.()?.id ?? null,
-		//* people proposing changes never save latest, so they leave it free for those who do
 		enabled: () =>
 			props.mode === "edit" &&
 			docState.document() !== undefined &&
@@ -225,7 +217,6 @@ const DocumentEditorPage: Component<{
 			contentLocale: docState.contentLocale() ?? "",
 		});
 	});
-	//* the agent works on what this editor shows, unsaved changes included, once the content for this document and version has loaded
 	useBuilderTools({
 		enabled: () =>
 			uiState.isSuccess() &&
@@ -261,11 +252,9 @@ const DocumentEditorPage: Component<{
 		autoSaveActive: uiState.isAutoSaveActive,
 		isSaving: uiState.isSaving,
 	});
-	//* request snapshots can't change, so only latest and proposals open side by side
 	const comparisonAvailable = () =>
 		props.mode === "edit" &&
 		(versionType() === "latest" || versionType() === "proposal");
-	//* the side-by-side key of the editable document on the left
 	const comparisonKey = createMemo(() => {
 		if (versionType() === "latest") return "latest";
 		const request = props.request?.();
@@ -279,7 +268,6 @@ const DocumentEditorPage: Component<{
 		currentKey: comparisonKey,
 		preferSource: () => !!props.request?.()?.locales,
 	});
-	//* Ignore a previous version's auto-save while switching between documents or versions.
 	const autoSaveMetadata = createMemo(() => {
 		const document = docState.document();
 		const metadata = mutations.autoSaveMetadata();
@@ -314,7 +302,6 @@ const DocumentEditorPage: Component<{
 		locales: docState.contentLocales,
 		label: documentLabel,
 		dirty: docState.isDocumentMutated,
-		//* the preview shows unsaved edits only to those who could save them
 		canSave: () => uiState.hasSavePermission() && !uiState.isBuilderLocked(),
 		editableLocales: () =>
 			versionType() === "proposal"
@@ -360,9 +347,10 @@ const DocumentEditorPage: Component<{
 			s.collectionLocalized = collection.localized !== false;
 		});
 
-		//* preserve local unsaved edits during same-view background query updates
-		//* A relation refetch can return stale content that would overwrite local edits.
-		//* Prompt before replacing local edits with newer saved content.
+		// oxlint-disable-next-line lucid/comments -- stale relation refetch would overwrite local edits
+		// preserve local unsaved edits during same-view background query updates
+		// A relation refetch can return stale content that would overwrite local edits.
+		// Prompt before replacing local edits with newer saved content.
 		if (shouldMerge && hasUnsavedChanges) {
 			const saved = document?.contentId ?? null;
 			brickStore.set((s) => {
@@ -375,7 +363,6 @@ const DocumentEditorPage: Component<{
 			});
 		} else {
 			if (shouldMerge) {
-				//* steps survive this tab's own saves, but not content saved elsewhere, which they weren't made against
 				const base = brickStore.get.baseContentId;
 				if (base !== null && base !== (document?.contentId ?? null)) {
 					brickStore.edits.clear();
@@ -396,6 +383,7 @@ const DocumentEditorPage: Component<{
 		if (snapshotTimeout !== undefined) clearTimeout(snapshotTimeout);
 		snapshotTimeout = undefined;
 
+		// oxlint-disable-next-line lucid/comments -- skipped refetches must not mark local edits as saved
 		// Only advance the dirty-state baseline after the store was actually
 		// rehydrated from server data. Same-view refetches that are skipped to
 		// protect unsaved edits must not mark the current local state as saved.
@@ -415,7 +403,6 @@ const DocumentEditorPage: Component<{
 
 	// ---------------------------------
 	// Queries
-	//* the person's own open update request for this document, which their changes belong in
 	const ownUpdateRequest = api.requests.useGetMultiple({
 		queryParams: {
 			filters: {
@@ -447,14 +434,12 @@ const DocumentEditorPage: Component<{
 			getStateLoading() ||
 			docState.collectionsQuery.isLoading,
 	);
-	/** Access errors redirect. Other initial load failures show a retry. */
 	const loadFailed = createMemo(
 		() =>
 			uiState.isLoadingError() &&
 			!docState.collectionAccessError() &&
 			!docState.documentAccessError(),
 	);
-	/** A publish request's copy of latest, which can't be edited but can be refreshed from latest. */
 	const isPublishCopy = createMemo(() => {
 		const request = props.request?.();
 		return (
@@ -463,10 +448,6 @@ const DocumentEditorPage: Component<{
 			isLatestCopy(request.type, props.requestDocument?.())
 		);
 	});
-	/**
-	 * Latest's stage needs update, and a proposal's needs edit access to its request, which a
-	 * publish request's read-only copy of latest has too so it can move on to a stage that publishes.
-	 */
 	const canUpdateWorkflow = createMemo(() => {
 		if (
 			docState.collection()?.locked === true ||
@@ -484,7 +465,6 @@ const DocumentEditorPage: Component<{
 		);
 	});
 	const disableWorkflow = createMemo(() => !canUpdateWorkflow());
-	/** Where to return when leaving a document held in another tab. */
 	const leaveDestination = createMemo(() => {
 		const request = props.request?.();
 		if (request) return getRequestRoute({ requestId: request.id });
@@ -504,7 +484,6 @@ const DocumentEditorPage: Component<{
 			{ request: request.title },
 		);
 	});
-	//* latest aligns with environments, proposals also with latest, and publish copies only refresh from latest
 	const alignmentSources = createMemo<AlignmentSource[]>(() => {
 		const document = docState.document();
 		if (!document) return [];
@@ -534,7 +513,6 @@ const DocumentEditorPage: Component<{
 		}
 		return sources;
 	});
-	//* people proposing changes align latest through a new update request
 	const canAlign = createMemo(() => {
 		if (alignmentSources().length === 0) return false;
 		if (isPublishCopy()) return requestEditable();
@@ -543,7 +521,6 @@ const DocumentEditorPage: Component<{
 		}
 		return versionType() === "proposal" && !uiState.isBuilderLocked();
 	});
-	//* creators who lost the permission to change their request are told why it's locked
 	const lockedForCreator = createMemo(() => {
 		const request = props.request?.();
 		return request !== undefined && isLockedForCreator(request);
@@ -575,15 +552,12 @@ const DocumentEditorPage: Component<{
 	const builderBrickConfig = createMemo(
 		() => docState.collection()?.builderBricks ?? [],
 	);
-	//* the preview and a comparison share the space beside the fields, so the preview waits while comparing
 	const previewing = createMemo(
 		() => sideBySide() && uiState.getPreviewOpen() && !comparison.open(),
 	);
-	//* request snapshots show no details, proposals do
 	const detailsAvailable = createMemo(
 		() => !props.request || versionType() === "proposal",
 	);
-	//* what the builder will show beside its fields, read from the route and preferences as the document is still loading
 	const skeletonLayout = createMemo<DocumentEditorSkeletonLayout>(() => {
 		if (!sideBySide()) return "fields";
 		if (comparison.selectedKey() !== undefined) return "compare";
@@ -597,13 +571,11 @@ const DocumentEditorPage: Component<{
 		}
 		return "fields";
 	});
-	//* the details show while editing: beside the fields where they fit, otherwise below them
 	const detailsBeside = createMemo(
 		() =>
 			detailsAvailable() && sideBySide() && !previewing() && !comparison.open(),
 	);
 	const detailsBelow = createMemo(() => detailsAvailable() && !sideBySide());
-	//* notices take their own room at the end of the fields, so they never cover the last of them
 	const showNotices = createMemo(
 		() =>
 			(!editors.noticeOpen() && editors.holder() !== null) ||
@@ -626,7 +598,6 @@ const DocumentEditorPage: Component<{
 	const viewOptions = createMemo(() => {
 		const options: Exclude<BuilderView, "fields">[] = [];
 		if (uiState.showPreview() && sideBySide()) options.push("preview");
-		//* offered wherever this version can open side by side, so the switch stays put as the language changes
 		if (comparison.available()) options.push("compare");
 		return options;
 	});
@@ -659,13 +630,11 @@ const DocumentEditorPage: Component<{
 		},
 	);
 
-	//* another tab taking hold, or letting go, locks or unlocks the fields straight away
 	createEffect(uiState.isContentLocked, (locked) => {
 		brickStore.set((s) => {
 			s.locked = locked;
 		});
 	});
-	//* once the person saves or drops the agent's or AI translation's changes, autosave carries on
 	createEffect(
 		() => brickStore.get.reviewPending && !brickStore.getDocumentMutated(),
 		(reviewed) => {
@@ -677,14 +646,12 @@ const DocumentEditorPage: Component<{
 		},
 	);
 
-	//* Keep the rail in sync with the preview while another version loads.
 	createEffect(
 		() => (loading() ? skeletonLayout() === "preview" : previewing()),
 		(open) => {
 			navigationStore.setPreviewing(open);
 		},
 	);
-	//* Collapse the details when the chat opens.
 	createEffect(
 		agentSession.panel.visible,
 		(visible) => {
@@ -694,7 +661,6 @@ const DocumentEditorPage: Component<{
 		},
 		{ defer: true },
 	);
-	//* Keep the edited item open and remove the preview controls when the preview closes.
 	createEffect(
 		previewing,
 		(open) => {
@@ -729,7 +695,6 @@ const DocumentEditorPage: Component<{
 
 	// ----------------------------------
 	// Functions
-	//* comparing hides the preview without changing whether it's open, so the fields alone close both
 	const changeView = (next: BuilderView) => {
 		if (next === "compare") {
 			if (!comparison.open()) comparison.toggle();
@@ -738,9 +703,6 @@ const DocumentEditorPage: Component<{
 		if (comparison.open()) comparison.close();
 		uiState.setPreviewOpen(next === "preview");
 	};
-	//* side-by-side stays open when moving between editable versions, and
-	//* read-only versions open in its right column instead. The view picked is
-	//* remembered so closing the comparison returns to it.
 	const resolveVersionChange = async (option: ViewSelectorOption) => {
 		const compared = comparison.selectedKey();
 		if (compared && option.type === "environment" && option.compareKey) {
@@ -753,7 +715,6 @@ const DocumentEditorPage: Component<{
 		if (!compared) return option.location;
 
 		comparison.rememberView(undefined);
-		//* comparing against the version being opened swaps the columns
 		const keep = option.compareKey === compared ? comparisonKey() : compared;
 		if (!keep) return option.location;
 
@@ -764,17 +725,13 @@ const DocumentEditorPage: Component<{
 			if (query.isError) void query.refetch();
 		}
 	};
-	/** Drops unsaved edits for the saved content that changed under them. */
 	const reloadChangedContent = async () => {
 		autoSave.debouncedAutoSave.clear();
 		await docState.documentQuery.refetch();
-		//* the edits are dropped, so they stop counting as unsaved and the merge replaces them
 		brickStore.get.captureInitialSnapshot();
-		//* the merge reads the new baseline straight away
 		flush();
 		setDocumentState();
 	};
-	/** Keeps unsaved edits, so the next save replaces the content that changed under them. */
 	const keepEdits = async () => {
 		await docState.documentQuery.refetch();
 		brickStore.set((s) => {
@@ -788,7 +745,6 @@ const DocumentEditorPage: Component<{
 		if (!option.location || !compared) return;
 
 		comparison.rememberView(undefined);
-		//* opening the right column's version on the left swaps the columns
 		const keep = option.key === compared ? comparisonKey() : compared;
 		navigate(
 			keep

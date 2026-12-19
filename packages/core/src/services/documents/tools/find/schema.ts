@@ -30,7 +30,6 @@ export const inputSchema = z.object({
 		.extend({
 			filter: filterConditionsInput(z.string().min(1)),
 			...paginationInput,
-			//* bricks are read with lucid_documents_get, in the shape the write tools accept
 			include: z
 				.array(z.enum(["refs", "refs.documents", "refs.media", "refs.users"]))
 				.optional(),

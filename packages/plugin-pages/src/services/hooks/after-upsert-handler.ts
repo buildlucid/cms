@@ -56,7 +56,6 @@ const afterUpsertHandler =
 				if (updateRes.error) throw new LucidError(updateRes.error);
 			}
 
-			//* the save wrote this page's own path, so updateRouteFields didn't record it
 			const pathValue = (value: unknown) =>
 				typeof value === "string" ? value : null;
 			const recordRes = await recordPaths(context, {

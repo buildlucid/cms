@@ -53,7 +53,6 @@ const getRuntimeSchema: ServiceFn<
 			localSchemaRes.data,
 		);
 
-		//* remove additions not yet present in the persisted migration snapshot
 		const filteredSchema = buildRuntimeSchema(localSchemaRes.data, diff);
 
 		return {

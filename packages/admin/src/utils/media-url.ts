@@ -21,7 +21,6 @@ const mediaUrl = (
 	media: Pick<MediaFile, "url"> & {
 		delivery?: MediaFile["delivery"];
 	},
-	//* keeps autocomplete for built in presets while allowing any string
 	preset: MediaPreset | (string & {}),
 ) => {
 	if (media.delivery?.supportsPresetQuery !== true) return media.url;

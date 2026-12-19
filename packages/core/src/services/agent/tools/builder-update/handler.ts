@@ -144,7 +144,6 @@ const handler: ServiceFn<
 		};
 	}
 
-	//* the user's field access applies, so hidden fields read as unknown and locked ones can't change
 	const access = getContentAccess(collection, execution.authority);
 	const accessContext = { ...contentContext, access };
 	const readable = filterReadableData(

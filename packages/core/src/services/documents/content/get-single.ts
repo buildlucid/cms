@@ -32,7 +32,6 @@ const getSingle = async <TDocument = ContentDocument<string, boolean>>(
 	const [readRes, collectionRes] = await Promise.all([
 		getSingleWithRefs(context, {
 			...data,
-			// Rich text links and variables need related documents even when `depth` leaves them unfilled.
 			query: {
 				...data.query,
 				include: [

@@ -72,7 +72,6 @@ const SeoPreview: SlotComponent<ReturnType<typeof seoPreviewConfig>> = (
 	const hasXImage = createMemo(() =>
 		hasMedia(props.brick.fields, fields.xImage),
 	);
-	//* the X card falls back to the social image when it has none of its own
 	const xImage = createMemo(() =>
 		hasXImage() ? readImage(props.brick.fields, fields.xImage) : socialImage(),
 	);

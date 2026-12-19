@@ -51,7 +51,6 @@ const readDocumentContent = async (
 	);
 	if (data.error) return data;
 
-	//* include stored values so reference cleanup also invalidates an earlier edit token
 	const editToken = documentEditTokenSchema.parse(
 		createHash("sha256")
 			.update(JSON.stringify([state.data.editToken, data.data]))

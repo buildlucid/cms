@@ -41,7 +41,6 @@ const createIdentityProvider = (issuer: string) => {
 	const keys = crypto.generateKeyPairSync("rsa", { modulusLength: 2048 });
 	const kid = crypto.randomUUID();
 	const clients = new Set<string>(Object.values(PROVIDERS));
-	//* codes and access tokens each work once and for one sign-in
 	const codes = new Map<string, Authorization>();
 	const accessTokens = new Map<string, Authorization>();
 
@@ -160,7 +159,6 @@ const createIdentityProvider = (issuer: string) => {
 		});
 	};
 
-	/** Answers a request whose path is relative to the issuer, such as `/token`. */
 	return async (request: Request, path: string): Promise<Response> => {
 		switch (`${request.method} ${path}`) {
 			case "GET /authorize":

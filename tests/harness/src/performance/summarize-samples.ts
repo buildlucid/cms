@@ -10,7 +10,6 @@ const median = (values: readonly number[]): number => {
 		: upper;
 };
 
-/** Scales the median absolute deviation to match a standard deviation for normal data. */
 const MAD_TO_DEVIATION = 1.4826;
 
 /**

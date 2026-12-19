@@ -155,7 +155,6 @@ const resetPassword: ServiceFn<
 		};
 	}
 
-	//* other reset links stop working once one is used
 	const revokeLinksRes = await UserTokens.updateMultiple({
 		data: {
 			revoked_at: now,
@@ -193,7 +192,6 @@ const resetPassword: ServiceFn<
 			data: {
 				password: hashedPassword,
 				secret: encryptSecret,
-				//* A reset also clears a pending password-change requirement.
 				triggered_password_reset: false,
 				updated_at: new Date().toISOString(),
 			},

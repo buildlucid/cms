@@ -6,7 +6,6 @@ import type { RunState } from "./types.ts";
 /** One line on how far a run has got, such as `9/14 lanes · 1 failed · 5m 12s elapsed · about 4m left`. */
 const describeRun = (state: RunState, now: number): string => {
 	const done = state.jobs.filter((job) => job.finishedAt !== undefined);
-	//* a finished lane's report also counts tests that never started, such as after a failed hook
 	const failed = state.jobs.reduce(
 		(total, job) => total + (job.result?.summary.failed ?? job.tests.failed),
 		0,

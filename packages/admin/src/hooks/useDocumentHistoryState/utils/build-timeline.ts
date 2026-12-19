@@ -20,7 +20,6 @@ export const buildTimeline = (props: {
 		return promotedFromItem.contentId === item.contentId;
 	};
 
-	//* add latest version
 	if (documentData?.versions?.latest) {
 		const latest = documentData.versions.latest;
 		latestItem = {
@@ -41,7 +40,6 @@ export const buildTimeline = (props: {
 		allItems.push(latestItem);
 	}
 
-	//* add revisions and visible snapshots
 	for (const revision of revisions) {
 		const versionType =
 			revision.versionType === "snapshot" ? "snapshot" : "revision";
@@ -65,7 +63,6 @@ export const buildTimeline = (props: {
 		});
 	}
 
-	//* collect environment versions
 	const environmentVersions: TimelineItem[] = [];
 	if (documentData?.versions) {
 		let unpublishedEnvCounter = 0;
@@ -116,7 +113,6 @@ export const buildTimeline = (props: {
 		}
 	}
 
-	//* link environment versions to their source
 	const contentIdMap = new Map<string, TimelineItem>();
 	const idMap = new Map<number, TimelineItem>();
 
@@ -125,7 +121,6 @@ export const buildTimeline = (props: {
 		idMap.set(item.id, item);
 	}
 
-	//* attach environment versions to their sources
 	for (const envVersion of environmentVersions) {
 		let sourceItem: TimelineItem | undefined;
 
@@ -169,14 +164,12 @@ export const buildTimeline = (props: {
 		item.environmentVersions = decorated.map((d) => d.v);
 	}
 
-	//* sort all items by their effective timeline date
 	allItems.sort((a, b) => {
 		if (!a.timelineAt) return 1;
 		if (!b.timelineAt) return -1;
 		return new Date(b.timelineAt).getTime() - new Date(a.timelineAt).getTime();
 	});
 
-	//* group by date
 	const groups: Map<string, TimelineItem[]> = new Map();
 
 	for (const item of allItems) {

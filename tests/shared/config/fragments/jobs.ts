@@ -35,7 +35,6 @@ const probeInput = z.object({
 
 export type ProbeInput = z.infer<typeof probeInput>;
 
-/** How long `hang` waits by default, which is past the 20 second lease heartbeat. */
 const DEFAULT_HANG_MS = 30_000;
 
 /** One thing a probe job did, as the ledger keeps it. */
@@ -141,7 +140,6 @@ export type NextRunReport = {
 	hints: { key: string; workAt: string | null; error: string | null }[];
 };
 
-/** Waits for `ms`, or until `signal` aborts. Returns whether it was aborted. */
 const hang = (signal: AbortSignal, ms: number) =>
 	new Promise<boolean>((resolve) => {
 		if (signal.aborted) {
@@ -159,10 +157,6 @@ const hang = (signal: AbortSignal, ms: number) =>
 		signal.addEventListener("abort", abort, { once: true });
 	});
 
-/**
- * Adds this attempt to the `effects` the job keeps in its display data. A transactional job's write
- * only stays if the attempt completes, so it shows which attempts committed.
- */
 const recordEffect = async (
 	context: ServiceContext,
 	execution: JobExecution,
@@ -283,7 +277,6 @@ export const harnessJobs = (
 			},
 		});
 
-	//* picked by the enqueue route's `transaction` and `slowRetry`
 	const probes = {
 		quick: {
 			plain: createProbe(PROBE_JOBS.probe, {
@@ -363,7 +356,6 @@ export const harnessJobs = (
 		],
 	});
 
-	//* only super admins and people who can run jobs may use them, like the job schedule routes
 	const guarded = [
 		middleware.validateCsrf(),
 		middleware.authenticate(),
@@ -382,11 +374,9 @@ export const harnessJobs = (
 			schema: {
 				body: probeInput.extend({
 					transaction: z.boolean().optional(),
-					/** Uses a probe that retries a minute later instead of a quarter of a second. */
 					slowRetry: z.boolean().optional(),
 					runAt: z.iso.datetime().optional(),
 					idempotencyKey: z.string().optional(),
-					/** Enqueues inside a transaction that then rolls back. */
 					rollback: z.boolean().optional(),
 				}),
 				query: undefined,
@@ -462,7 +452,6 @@ export const harnessJobs = (
 			schema: {
 				body: z.object({
 					jobId: z.string(),
-					/** How many deliveries arrive at once, as a queue that delivers twice would. */
 					times: z.number().int().min(1).max(20).optional(),
 				}),
 				query: undefined,
@@ -523,7 +512,6 @@ export const harnessJobs = (
 					throw new LucidError(nextRun.error);
 				}
 
-				//* the scheduler only logs a hint that throws, so each one is asked here too
 				const hints: NextRunReport["hints"] = [];
 				for (const job of context.config.jobs) {
 					for (const schedule of job.schedules) {

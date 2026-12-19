@@ -117,17 +117,14 @@ describe("who may use an agent", () => {
 			expect(run.finish).toBe("completed");
 			statuses.push(toolCallsOf(await getMessages(person, chat.id))[0]?.status);
 			if (person === member.session) {
-				//* Lucid is told who the run acts for
 				const [request] = await modelRequests(lucid, connection, chat.id);
 				expect(request?.actor).toEqual({ type: "user", id: member.id });
 			}
 		}
-		//* the same call fails for someone who can't read stories, and works for the admin
 		expect(statuses).toEqual(["failed", "complete"]);
 	});
 
 	describe("on its own CMS", () => {
-		//* these change the connection, which served tests share
 		requires("mode:host");
 
 		test("needs the CMS connected to Lucid to answer", async ({ lucid }) => {

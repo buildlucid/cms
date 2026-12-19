@@ -26,7 +26,6 @@ import {
 const READ_STORIES = `documents:${STORY_KEY}:read`;
 const STORIES_PATH = `documents/${STORY_KEY}?version=latest`;
 
-/** Gets a fresh authorization code for the client, allowed by the person. */
 const issueCode = async (
 	lucid: Lucid,
 	person: Session,
@@ -109,7 +108,6 @@ describe("exchanging an authorization code", () => {
 			expect(answer.body).toMatchObject({ error: "invalid_grant" });
 		}
 
-		//* a refused attempt doesn't use the code up for its own client
 		expect((await exchangeCode(visitor, { client, ...issued })).status).toBe(
 			200,
 		);

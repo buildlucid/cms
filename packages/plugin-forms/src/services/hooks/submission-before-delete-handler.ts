@@ -31,13 +31,11 @@ const submissionBeforeDeleteHandler: LucidHookDocuments<"beforeDelete">["handler
 				hard: true,
 				actor: { type: "system" },
 			});
-			//* a file someone already removed leaves nothing to delete
 			if (removed.error && removed.error.status !== 404) {
 				throw new LucidError(removed.error);
 			}
 		}
 
-		//* deleting the media removes its rows too, so this only clears those of media that was already gone
 		const query = context.db.kysely
 			.$extendTables<SubmissionFilesTables>()
 			.deleteFrom(SUBMISSION_FILES_TABLE)

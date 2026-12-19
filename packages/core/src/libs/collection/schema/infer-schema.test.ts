@@ -323,7 +323,6 @@ describe("Schema inference", async () => {
 			(table) => table.name === "lucid_document__pages__fld",
 		);
 
-		//* the pair also serves lookups by the column alone
 		expect(
 			fieldsTable?.indexes?.filter((index) => index.columns.includes("_title")),
 		).toEqual([
@@ -346,7 +345,6 @@ describe("Schema inference", async () => {
 			(table) => table.name === "lucid_document__pages__fld",
 		);
 
-		//* the pair also serves lookups by the column alone
 		expect(
 			fieldsTable?.indexes?.filter((index) => index.columns.includes("_title")),
 		).toEqual([

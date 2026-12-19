@@ -52,7 +52,6 @@ vi.mock("../../../connection/token-manager.js", () => ({
 		data: { accessToken: "token", lucidRemoteConnectionId: 1 },
 	}),
 }));
-//* Paid-request tests cover billing; this mock executes the request directly.
 vi.mock("../../helpers/run-paid-tool-request.js", () => ({
 	default: vi.fn(async (_context, props) => {
 		const result = await props.send({
@@ -202,7 +201,6 @@ beforeEach(() => {
 			contentLength: png.length,
 		},
 	}));
-	//* Media tests cover storage; retain a database row for chat references.
 	vi.mocked(uploadSingle).mockImplementation(async () => ({
 		error: undefined,
 		data: { id: await createMedia() },
@@ -334,7 +332,6 @@ test("generates an image for the person and saves it as their personal media, sh
 			},
 		},
 	});
-	//* the default model picks its own resolution, so the agent's is left out
 	expect(vi.mocked(runCmsAiRequest).mock.calls[0]?.[1]?.request).toMatchObject({
 		generation: { resolution: undefined },
 	});
@@ -655,7 +652,6 @@ test("editing an image the agent hasn't seen asks it to look first, unless it ca
 
 	await markAnalyzed(execution, unseen);
 	expect(await prepare()).toMatchObject({ type: "success" });
-	//* reattaching must preserve evidence of prior analysis
 	await register(context, {
 		conversationId: execution.run.conversationId,
 		references: [{ type: "media", mediaId: unseen }],

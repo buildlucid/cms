@@ -59,7 +59,6 @@ export const ensureAdmin = async (
 	expectOk("Creating the admin", setup);
 };
 
-/** The template magic links are sent with. */
 const MAGIC_LINK_TEMPLATE = "magic-link";
 
 const LOGIN_ATTEMPTS = 40;

@@ -34,7 +34,6 @@ const CheckboxCollection = defineCollection({
 });
 
 test("successfully validate field - checkbox", async () => {
-	// Standard
 	const standardValidate = validateField({
 		field: {
 			key: "standard_checkbox",
@@ -55,7 +54,6 @@ test("successfully validate field - checkbox", async () => {
 	});
 	expect(standardValidate).length(0);
 
-	// Required
 	const requiredValidate = validateField({
 		field: {
 			key: "required_chekbox",
@@ -78,7 +76,6 @@ test("successfully validate field - checkbox", async () => {
 });
 
 test("fail to validate field - checkbox", async () => {
-	// Standard
 	const standardValidate = validateField({
 		field: {
 			key: "standard_checkbox",
@@ -105,7 +102,6 @@ test("fail to validate field - checkbox", async () => {
 		},
 	]);
 
-	// Required
 	const requiredValidate = validateField({
 		field: {
 			key: "required_chekbox",

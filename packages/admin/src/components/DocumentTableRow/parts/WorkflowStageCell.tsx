@@ -9,7 +9,6 @@ import Table from "@/components/Table/Table";
 import T from "@/translations";
 import helpers from "@/utils/helpers";
 
-/** Maps stage colors from collection config to pill variants. */
 const stageVariants: Record<WorkflowStageColor, PillVariant> = {
 	gray: "neutral",
 	red: "danger-subtle",

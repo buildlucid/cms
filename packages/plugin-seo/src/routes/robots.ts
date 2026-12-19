@@ -11,7 +11,6 @@ declare module "@lucidcms/core/types" {
 	}
 }
 
-/** Scoped like the sitemap routes, so a frontend's API key is granted what it builds from the CMS. */
 const access = {
 	type: "scoped",
 	scopes: [robots.scope],

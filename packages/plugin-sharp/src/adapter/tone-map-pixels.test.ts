@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import toneMapPixels from "./tone-map-pixels.js";
 
-/** The 16-bit PQ value for a luminance in nits (SMPTE ST 2084). */
 const pq = (nits: number) => {
 	const light = (nits / 10000) ** (2610 / 16384);
 	const signal =
@@ -10,7 +9,6 @@ const pq = (nits: number) => {
 		((2523 / 4096) * 128);
 	return Math.round(signal * 65535);
 };
-/** HLG's signal for SDR white (ITU-R BT.2408). */
 const HLG_REFERENCE_WHITE = Math.round(0.75 * 65535);
 
 const gray = (value: number, transfer: "pq" | "hlg") =>
@@ -22,7 +20,6 @@ const gray = (value: number, transfer: "pq" | "hlg") =>
 
 describe("toneMapPixels", () => {
 	it("keeps tones below SDR white as they are, and rolls white and highlights off without clipping", () => {
-		//* 100 nits is about half of SDR white's 203, which sRGB encodes as 186
 		expect(gray(pq(100), "pq")).toBe(186);
 		expect(gray(pq(203), "pq")).toBe(240);
 		expect(gray(HLG_REFERENCE_WHITE, "hlg")).toBe(240);

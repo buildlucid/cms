@@ -60,16 +60,6 @@ export type ToolkitDocuments = {
 	 *     },
 	 *   },
 	 * });
-	 *
-	 * // Propose the change for review. Latest changes once the request is completed.
-	 * const proposed = await toolkit.documents.updateSingle({
-	 *   collectionKey: "article",
-	 *   id: 1,
-	 *   actor: { type: "user", userId: 4 },
-	 *   data: { fields: { title: { en: "Install Lucid" } } },
-	 *   request: { title: "Fix the install title" },
-	 * });
-	 * proposed.data?.requestId;
 	 * ```
 	 */
 	updateSingle: <K extends string>(

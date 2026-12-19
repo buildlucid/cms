@@ -21,7 +21,6 @@ const createMediaFunction = (config: SiteConfig) =>
 			id: number,
 			options: MediaReadOptions = {},
 		): Promise<LocalizedMedia | null> => {
-			// Media includes other media, such as active crops and video posters, so any media change can affect it.
 			render.tagCache(contentCacheTags.media);
 
 			const response = await render.state.toolkit.media.getSingle({

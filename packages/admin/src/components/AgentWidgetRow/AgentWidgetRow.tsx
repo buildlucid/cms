@@ -28,7 +28,6 @@ const interactionStatus = (interaction: AgentInteraction, key: string) => {
 			return T()("agent.question.dismissed.short");
 		case "answered":
 			if (interaction.confirmation) return T()("agent.confirmation.confirmed");
-			//* a batch can mix confirmed and denied calls, so it reads as answered
 			return T()(
 				key === questionWidget || interaction.confirmations
 					? "agent.interaction.answered"

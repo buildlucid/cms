@@ -48,7 +48,6 @@ const OAuthConsentPage: Component = () => {
 
 	// ----------------------------------------
 	// Memos
-	//* holds the chosen principal, and falls back to the user when the client can't connect as the system
 	const [principalType, setPrincipalType] = createSignal<"user" | "system">(
 		(current = "user") =>
 			request.isSuccess && !request.data.data.canConnectAsSystem
@@ -58,7 +57,8 @@ const OAuthConsentPage: Component = () => {
 	const clientHostname = createMemo(() => {
 		const authorization = request.data?.data;
 		if (!authorization) return "";
-		//* Use the client ID's origin; metadata can claim any website.
+		// oxlint-disable-next-line lucid/comments -- security: metadata can claim any website, use client ID origin
+		// Use the client ID's origin; metadata can claim any website.
 		if (URL.canParse(authorization.clientId)) {
 			return new URL(authorization.clientId).hostname;
 		}
@@ -136,7 +136,6 @@ const OAuthConsentPage: Component = () => {
 	// Render
 	return (
 		<Switch>
-			{/* Loading */}
 			<Match when={request.isLoading}>
 				<Skeleton class="mx-auto w-full max-w-160">
 					<span class="skeleton mx-auto mb-2 block h-5 w-48" />
@@ -157,7 +156,6 @@ const OAuthConsentPage: Component = () => {
 				</Skeleton>
 			</Match>
 
-			{/* Invalid, expired or completed request */}
 			<Match when={request.isError && !isInvalidLinkError(request.error)}>
 				<AuthLoadError onRetry={() => request.refetch()} />
 			</Match>
@@ -182,7 +180,6 @@ const OAuthConsentPage: Component = () => {
 				/>
 			</Match>
 
-			{/* Consent request */}
 			<Match when={request.data?.data}>
 				{(authorization) => (
 					<div class="mx-auto w-full max-w-160">
@@ -216,7 +213,6 @@ const OAuthConsentPage: Component = () => {
 						</header>
 
 						<div class="overflow-hidden rounded-xl border border-border bg-card shadow-raised wrap-anywhere">
-							{/* Application identity */}
 							<section class="border-b border-border p-4">
 								<div class="flex items-start justify-between gap-3">
 									<div class="min-w-0">
@@ -242,7 +238,6 @@ const OAuthConsentPage: Component = () => {
 								</div>
 							</section>
 
-							{/* Connection identity */}
 							<section class="border-b border-border p-4">
 								<div class="mb-3">
 									<h2
@@ -292,7 +287,6 @@ const OAuthConsentPage: Component = () => {
 								</Alert>
 							</section>
 
-							{/* Permissions */}
 							<section class="border-b border-border p-4">
 								<div class="mb-3">
 									<h2 class="text-sm font-semibold">
@@ -396,7 +390,6 @@ const OAuthConsentPage: Component = () => {
 								</div>
 							</section>
 
-							{/* Actions */}
 							<footer class="flex flex-col gap-4 bg-input/20 p-4 lg:flex-row lg:items-center lg:justify-between">
 								<div class="flex max-w-xs items-start gap-2">
 									<TbOutlineShieldHalf class="mt-0.5 size-3 shrink-0 text-muted" />

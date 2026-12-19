@@ -15,7 +15,6 @@ const decodeText = (bytes: Uint8Array): string | null => {
 		return null;
 	}
 
-	//* control characters other than whitespace only appear in binary data
 	return /[^\P{Cc}\t\n\r\f]/u.test(text) ? null : text;
 };
 

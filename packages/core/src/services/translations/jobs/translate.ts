@@ -17,10 +17,8 @@ export const translateDocumentsJob = defineJob({
 		instructions: z.string().optional(),
 		actor: actorSchema,
 	}),
-	//* each attempt pays for its translations, so failures aren't retried
 	retry: { type: "none" },
 	handler: async ({ context, input }) => {
-		//* a person deleted since it was queued is refused here
 		const userRes = await resolveActorUser(context, { actor: input.actor });
 		if (userRes.error) throw new LucidError(userRes.error);
 

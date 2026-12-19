@@ -135,14 +135,14 @@ const streamSingleController = factory.createHandlers(
 		const params = c.req.valid("param");
 		const query = c.req.valid("query");
 
-		//* the path is the media's uid, then a file name that is only there to be read
 		const uid = params.path.split("/")[0] ?? "";
 		const access = await authorizeMediaStream(c, uid);
 		const media = access?.file;
 
 		const context = createServiceContext(c);
-		//* websites on other origins embed public files, whatever policy the CMS's own responses have,
-		//* and browsers check a redirect's policy before following it
+		// oxlint-disable-next-line lucid/comments -- cross-origin sites embed public files, redirects get policy checked
+		// websites on other origins embed public files, whatever policy the CMS's own responses have,
+		// and browsers check a redirect's policy before following it
 		if (media?.public) c.header("Cross-Origin-Resource-Policy", "cross-origin");
 
 		const redirectUrl =
@@ -159,20 +159,17 @@ const streamSingleController = factory.createHandlers(
 
 		const range = parseRangeHeader(c.req.header("range"));
 		const ifNoneMatch = c.req.header("if-none-match");
-		//* private and binned files, as binned files count as private, stay with the browser
 		const visible = media?.public === true;
 		const cacheControl = visible
 			? constants.media.publicCacheControl
 			: "private, max-age=0, must-revalidate";
 
-		//* Vary by Accept when it selects the image format.
 		const negotiated =
 			context.config.media.images.allowFormatQuery && !query.format;
 		if (negotiated) {
 			c.header("Vary", "Accept", { append: true });
 		}
 
-		//* Only adapters can resolve named sources.
 		const streaming =
 			media && !query.source
 				? handleServiceResult(
@@ -189,10 +186,10 @@ const streamSingleController = factory.createHandlers(
 						}),
 					)
 				: undefined;
-		//* requests for a variant being made wait on this one, so it finishes even if its client leaves
+		// oxlint-disable-next-line lucid/comments -- Workers cancel the variant work without waitUntil
+		// requests for a variant being made wait on this one, so it finishes even if its client leaves
 		if (streaming) c.get("ctx")?.waitUntil(streaming);
 
-		//* nothing to see goes through the same fallback as a missing file
 		const response = streaming
 			? await streaming
 			: ({
@@ -207,7 +204,6 @@ const streamSingleController = factory.createHandlers(
 				} as const);
 
 		if (response.error) {
-			//* A missing file may become available later.
 			c.header("Cache-Control", "private, no-store");
 			const streamFallbackMedia = await handleServiceResult(
 				cdnServices.streamFallbackMedia(context, {
@@ -236,7 +232,6 @@ const streamSingleController = factory.createHandlers(
 			return c.body(null);
 		}
 
-		//* Cache ranges, variant fallbacks and Accept-negotiated formats in the browser.
 		const shared =
 			visible &&
 			!response.data.isPartialContent &&

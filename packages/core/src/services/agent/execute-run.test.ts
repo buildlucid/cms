@@ -128,7 +128,6 @@ let context: ServiceContext;
 let userId: number;
 let connectionId: number;
 let livePermissions: string[] = [];
-//* the handler mocks return service results, as core's own tool services do, and each tool throws for them
 const writeHandler = vi.fn(async () => ({
 	error: undefined,
 	data: { output: { done: true }, summary: "Completed the document action." },
@@ -250,7 +249,6 @@ const selectionWriteTool = defineAgentTool({
 	...selectionOptions,
 	key: "test_select_write",
 });
-/** Returns a second interaction before completing. */
 const stepHandler = vi.fn(
 	async ({ data, response }: { data: { step: number }; response: unknown }) =>
 		data.step === 1
@@ -307,7 +305,6 @@ const stepTool = defineAgentTool({
 	key: "test_steps",
 	readOnly: true,
 });
-/** Requires both responses before writing. */
 const stepWriteTool = defineAgentTool({
 	...stepOptions,
 	key: "test_step_write",
@@ -418,7 +415,6 @@ const testAgent = defineAgent({
 		screenTool,
 	],
 });
-//* Keep optional tool descriptions out of compaction test token budgets.
 const webAgent = defineAgent({
 	key: "test-web",
 	label: "Web Agent",
@@ -449,7 +445,6 @@ const usage: ModelUsage = {
 };
 const model = vi.mocked(streamModelTurn);
 
-//* the limits the mocked API reports; tests lower them to reach their thresholds
 let inputTokenLimit = 128_000;
 let toolLimit = 128;
 const start = () =>
@@ -571,7 +566,6 @@ const callTool = (call: {
 		await input.emit({ type: "tool-call", ...call });
 		return { error: undefined, data: { usage, connectionId } };
 	});
-//* context metadata has separate coverage; omit it from these assertions
 const partsOf = async (conversationId: string) => {
 	const Messages = new AgentMessagesRepository(context.db);
 	const result = await Messages.selectLatest({ conversationId, limit: 20 });
@@ -579,7 +573,6 @@ const partsOf = async (conversationId: string) => {
 		message.parts.filter((part) => part.type !== "context"),
 	);
 };
-/** Matches message text followed by model-only context. */
 const sentAs = (text: string) =>
 	expect.stringMatching(
 		new RegExp(
@@ -658,7 +651,6 @@ const callTools = (calls: Checkpoint["calls"], text?: string) =>
 		for (const call of calls) await input.emit({ type: "tool-call", ...call });
 		return { error: undefined, data: { usage, connectionId } };
 	});
-/** Replies with the result, then finishes the routine run in the same turn, as a routine run must. */
 const finishRun = (
 	input: { outcome: AgentRunOutcome; summary: string },
 	id = "finish",
@@ -2121,7 +2113,6 @@ describe("agent runner", () => {
 		});
 		const key = agentNotificationKeys.input(prepared.conversationId);
 
-		//* someone still in the chat has time to answer first
 		await notifyWaitingRuns(context);
 		expect(await notificationOf(inputNeededNotification, key)).toBeUndefined();
 
@@ -2344,7 +2335,6 @@ describe("agent runner", () => {
 			userId,
 			limit: 20,
 		});
-		//* the result shows on the routine request, which shares the run's id
 		expect(messages.data?.[0]?.id).toBe(prepared.runId);
 		expect(messages.data?.[0]?.parts.at(-1)).toEqual({
 			type: "run-result",
@@ -2668,7 +2658,6 @@ describe("agent runner", () => {
 			(await cancelRun(failing, { runId: chat.runId, userId })).error,
 		).toBeUndefined();
 		expect(await selectRun(chat.runId)).toMatchObject({ status: "canceled" });
-		//* a hook that fails doesn't stop the ones after it
 		expect(ranAfterFailure).toEqual([chat.runId]);
 		expect(logged).toHaveBeenCalledWith(
 			expect.objectContaining({ message: "Agent run finished hooks failed" }),
@@ -2935,7 +2924,6 @@ describe("agent runner", () => {
 
 			const response = await app.request("/run", { method: "POST" });
 
-			//* without an error event, the client reconnects to a run that may still recover
 			expect((await response.text()).includes('"type":"error"')).toBe(terminal);
 		},
 	);
@@ -2946,7 +2934,6 @@ describe("agent runner", () => {
 		expect(await executeRun(context, { runId: prepared.runId })).toMatchObject({
 			data: { status: "waiting" },
 		});
-		//* an answer's slice claimed the run, then stopped before saving the answer
 		await new AgentRunsRepository(context.db).transition({
 			runId: prepared.runId,
 			from: ["waiting"],
@@ -3131,7 +3118,6 @@ describe("agent runner", () => {
 			} else {
 				await hosted;
 			}
-			//* a retried slice leaves its viewers following the run, rather than ending their stream with an error
 			expect(
 				opened
 					.read(opened.initialCursor)
@@ -3313,7 +3299,6 @@ describe("agent runner", () => {
 });
 
 describe("conversation compaction", () => {
-	//* longer than the tail kept verbatim at this limit, so there is always something to summarize
 	const longReply = `Draft saved. No publishing was requested. ${"Detail. ".repeat(300)}`;
 	const summaryOf = (checkpoint?: Checkpoint | null) =>
 		(JSON.stringify(checkpoint?.messages[0]) ?? "").includes(
@@ -3334,7 +3319,6 @@ describe("conversation compaction", () => {
 		return { ...prepared, compactId: requestId };
 	};
 	beforeEach(() => {
-		// Leave room for the runner tool definitions as well as conversation history.
 		inputTokenLimit = 6_300;
 	});
 
@@ -3359,7 +3343,6 @@ describe("conversation compaction", () => {
 	});
 
 	test("manual compaction keeps history and continues from only the newest summary", async () => {
-		//* reserve context budget for metadata, the newest summary and a follow-up
 		inputTokenLimit = 6_900;
 		const prepared = await compactAfterReply();
 		reply(
@@ -3375,7 +3358,6 @@ describe("conversation compaction", () => {
 			}),
 		).toMatchObject({ data: { status: "completed" } });
 		const [chat, compaction] = model.mock.calls.map(([, input]) => input);
-		//* the summary request repeats the chat's prefix, so the prompt cache applies
 		expect(compaction).toMatchObject({
 			purpose: "compact",
 			instructions: chat?.instructions,
@@ -3419,7 +3401,6 @@ describe("conversation compaction", () => {
 			role: "user",
 			content: sentAs("Continue in French"),
 		});
-		//* history is only offered once context has been summarized
 		const toolKeys = (index: number) =>
 			model.mock.calls[index]?.[1].tools.map((tool) => tool.name);
 		expect(toolKeys(0)).not.toContain("lucid_history_read");
@@ -3661,7 +3642,6 @@ describe("conversation compaction", () => {
 			runId: next,
 			text: "Check the history",
 		});
-		//* the provider counts this request close to the limit, so compaction is due before the next turn
 		model.mockImplementationOnce(async (_ctx, input) => {
 			await input.emit(start());
 			await input.emit({
@@ -4328,7 +4308,6 @@ test("a lost steering acknowledgment does not inject the correction twice", asyn
 	const id = randomUUID();
 	model.mockImplementationOnce(async (_context, input) => {
 		await input.emit(start());
-		//* a proposed tool gives the run a point to take the steer before finishing
 		await input.emit({
 			type: "tool-call",
 			id: "read",
@@ -4396,7 +4375,6 @@ test("steering accepted as the run finishes falls back to the queue", async () =
 	model.mockImplementationOnce(async (_ctx, input) => {
 		await input.emit(start());
 		await input.emit({ type: "text-delta", text: "Done" });
-		// Acceptance read the active run after its last steering check, just before it finished.
 		const Inputs = new AgentInputsRepository(context.db);
 		await Inputs.submit({
 			id,
@@ -4733,7 +4711,6 @@ test("web tools use normal transcript rows and persist non-model usage", async (
 	);
 	const AiGenerations = new AiGenerationsRepository(context.db);
 	const usage = await AiGenerations.usageByRuns([prepared.runId]);
-	//* two model calls at 1 credit and one web search at 12
 	expect(usage.data).toMatchObject([{ model_calls: 2, credits: 14 }]);
 });
 
@@ -5097,7 +5074,6 @@ describe("interactive tools", () => {
 		expect(await executeRun(context, { runId: prepared.runId })).toMatchObject({
 			data: { status: "waiting" },
 		});
-		//* The browser answers automatically, so required confirmation must happen first.
 		expect(
 			(await selectRun(prepared.runId))?.checkpoint?.pending?.widget,
 		).toMatchObject({
@@ -5303,7 +5279,6 @@ describe("interactive tools", () => {
 		const prepared = await prepare();
 		callTool({ id: "step-write", name: stepWriteTool.key, input: {} });
 		await executeRun(context, { runId: prepared.runId });
-		//* Simulate the in-flight write left by an interrupted run.
 		const Runs = new AgentRunsRepository(context.db);
 		const run = await selectRun(prepared.runId);
 		assert(run?.checkpoint);

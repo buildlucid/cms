@@ -8,7 +8,6 @@ import {
 const isRecord = (value: unknown): value is Record<string, unknown> =>
 	typeof value === "object" && value !== null;
 
-/** The target a preview read put on a document, brick, repeater item or nested section. */
 const readTarget = (source: unknown): PreviewTarget | null => {
 	if (!isRecord(source)) return null;
 	const target = source[previewTargetKey];

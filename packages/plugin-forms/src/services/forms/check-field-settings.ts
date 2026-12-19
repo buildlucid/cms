@@ -2,7 +2,6 @@ import readNumber from "../../shared/read-number.js";
 import readOptions from "../../shared/read-options.js";
 import type { FormFieldControl, FormFieldSettings } from "../../types.js";
 
-/** Controls drawn as a list of choices, which answers are checked against. */
 const choiceControls: FormFieldControl[] = ["select", "radio", "checkboxes"];
 
 /**

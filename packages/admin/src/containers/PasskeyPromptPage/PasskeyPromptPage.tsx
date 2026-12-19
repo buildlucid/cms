@@ -61,7 +61,6 @@ const PasskeyPromptPage: Component = () => {
 
 	// ----------------------------------------
 	// Effects
-	//* there's nothing to ask, so this browser skips the stop for a while
 	createEffect(
 		() => user.isSuccess && !providers.isLoading && !shouldAsk(),
 		(nothingToAsk) => {

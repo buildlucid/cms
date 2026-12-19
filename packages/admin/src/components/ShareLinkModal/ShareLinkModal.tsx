@@ -68,7 +68,6 @@ const ShareLinkModal: Component<ShareLinkModalProps> = (props) => {
 		try {
 			await navigator.share({ title: props.title, url: props.url });
 		} catch (error) {
-			//* closing the share sheet rejects with an AbortError
 			if (error instanceof DOMException && error.name === "AbortError") return;
 			spawnToast({
 				title: T()("toasts.common.share.error"),
@@ -108,7 +107,6 @@ const ShareLinkModal: Component<ShareLinkModalProps> = (props) => {
 							)}
 						</Show>
 					</div>
-					{/* pulled towards the panel's edges so the buttons read as part of it */}
 					<div class="-mx-2.5 -mb-2.5 flex gap-2 self-stretch [&>button]:flex-1">
 						<Show when={canCopyImage}>
 							<Button

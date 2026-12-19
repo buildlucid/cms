@@ -88,7 +88,6 @@ const CompactImageUpload: Component<
 	const resetFile = (removeCurrent: boolean) => {
 		props.state.setValue(null);
 		props.state.setRemovedCurrent(removeCurrent);
-		// Both the menu and the undo button disappear after their action.
 		thumbnail?.focus({ preventScroll: true });
 	};
 

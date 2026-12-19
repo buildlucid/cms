@@ -34,10 +34,6 @@ type FilterParams = Record<string, string[]>;
 const filterPattern = /^filter\[([^\]:]+):?([^\]]*)\]$/;
 const filterOrPattern = /^filter\[or\]\[(\d+)\]\[([^\]:]+):?([^\]]*)\]$/;
 
-/**
- * Reads repeated values for `in`/`not-in`; other operators use the first value. Commas stay
- * literal. Empty values become null for `is`/`is-not` and controller-specified nullable fields.
- */
 const parseFilterValue = (props: {
 	name: string;
 	values: string[];

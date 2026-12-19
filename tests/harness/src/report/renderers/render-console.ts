@@ -28,13 +28,11 @@ type Options = {
 
 const heading = (text: string) => pc.bold(text.toUpperCase());
 
-/** Turns a path into a link the terminal can open, where the terminal supports them. */
 const link = (file: string): string =>
 	process.stdout.isTTY
 		? `\u001B]8;;file://${file}\u0007${file}\u001B]8;;\u0007`
 		: file;
 
-/** The first line: whether the run passed, and the counts behind that. */
 const renderVerdict = (report: RunReport): string => {
 	const { summary } = report;
 	const failed = summary.failed > 0 || summary.errors > 0;
@@ -68,9 +66,7 @@ const renderVerdict = (report: RunReport): string => {
 	].join(pc.dim(" · "));
 };
 
-/** Each failure with its error, its log and the command that runs it again. */
 const renderFailures = (report: RunReport, directory: string): string[] => {
-	//* in a canceled run, lanes that had not finished only say they were stopped, as the verdict does
 	const failures = listFailures(report).filter(
 		(failure) => !report.stopped || failure.test,
 	);
@@ -96,7 +92,6 @@ const renderFailures = (report: RunReport, directory: string): string[] => {
 	return lines;
 };
 
-/** One cell of the setup table: how a lane run went. */
 const renderLaneCell = (lane: LaneReport | undefined): string => {
 	if (!lane) {
 		return pc.dim("–");
@@ -115,9 +110,7 @@ const renderLaneCell = (lane: LaneReport | undefined): string => {
 	return `${pc.green(`✓ ${summary.passed}`)} ${time}`;
 };
 
-/** A table with a row per setup and a column per lane run, or a list when it is too wide. */
 const renderSetups = (report: RunReport, width: number): string[] => {
-	//* in the order lanes are registered, then by mode, so every report lines up the same
 	const order = (lane: LaneReport) =>
 		registeredLanes.findIndex((candidate) => candidate.key === lane.lane) *
 			MODES.length +
@@ -173,7 +166,6 @@ const renderSetups = (report: RunReport, width: number): string[] => {
 	];
 };
 
-/** A measured value, with the last run's beside it when there was one. */
 const describeValue = (
 	measurement: Measurement,
 	previous: number | undefined,
@@ -181,10 +173,6 @@ const describeValue = (
 ): string =>
 	`${format(measurement.value)}${previous === undefined ? "" : pc.dim(` (was ${format(previous)})`)}`;
 
-/**
- * A table with a row per measurement and a column per setup. A timing's query count shares its
- * cell, and each value has the last run's beside it.
- */
 const renderMeasurements = (
 	report: RunReport,
 	history: History | undefined,
@@ -239,7 +227,6 @@ const renderMeasurements = (
 	];
 };
 
-/** The slowest tests in the run. */
 const renderSlowest = (report: RunReport): string[] => {
 	const tests = report.lanes
 		.flatMap((lane) =>

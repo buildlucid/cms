@@ -27,6 +27,7 @@
 		"@inquirer/confirm": "^6.3.5",
 		"@inquirer/input": "^5.1.9",
 		"@inquirer/select": "^5.2.8",
+		"@oxlint/plugins": "^1.98.0",
 		"@types/node": "^24.19.2",
 		"@types/semver": "^7.8.0",
 		"fallow": "^3.37.0",

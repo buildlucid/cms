@@ -22,17 +22,14 @@ const buildMigrations: ServiceFn<
 			if (a.priority !== b.priority) {
 				return b.priority - a.priority;
 			}
-			//* within same priority, order by query type (move -> create -> modify)
 			const typeOrder = { remove: 0, create: 1, modify: 2 };
 			return typeOrder[a.type] - typeOrder[b.type];
 		});
 
-		//* get unique prio levels
 		const priorities = [
 			...new Set(sortedPlans.map((plan) => plan.priority)),
 		].sort((a, b) => b - a);
 
-		//* build batches based on prio and process them
 		for (const priority of priorities) {
 			const batch = sortedPlans.filter((plan) => plan.priority === priority);
 

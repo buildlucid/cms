@@ -107,7 +107,6 @@ const openRequest = async (documentId: number, locales?: string[]) => {
 	return created.data.id;
 };
 
-/** A machine translation of `source` into French, as Lucid AI returns it. */
 const frenchChange = (
 	documentId: number,
 	source: string,
@@ -216,7 +215,6 @@ test("people who propose updates can translate into requests, but not straight i
 		user: proposer,
 	};
 
-	//* the permission check comes before anything is spent, so reaching the missing Lucid connection means it passed
 	const requested = await translateDocuments(context, {
 		...input,
 		delivery: "request",
@@ -236,7 +234,6 @@ test("people who propose updates can translate into requests, but not straight i
 		}),
 	});
 
-	//* readers can't change latest at all, so they can't open requests either
 	const reader = await translateDocuments(context, {
 		...input,
 		delivery: "request",

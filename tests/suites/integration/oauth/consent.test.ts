@@ -24,10 +24,6 @@ import {
 
 const READ_STORIES = `documents:${STORY_KEY}:read`;
 
-/**
- * Starts client authorization and returns its consent request. Create the client before advancing
- * the clock to avoid invalidating the shared admin session.
- */
 const startConsent = async (
 	lucid: Lucid,
 	person: Session,
@@ -211,7 +207,6 @@ describe("the consent page", () => {
 			});
 
 			expect(asSystem.status).toBe(403);
-			//* the refused try leaves the request for the person to allow for themselves
 			expect(
 				(
 					await decide(person.session, requestId, {
@@ -268,7 +263,6 @@ describe("the consent page", () => {
 			const person = await lucid.user({ permissions: [READ_STORIES] });
 			const client = await createOAuthClient(await lucid.admin());
 			advanceClock(10 * 60_000 + 30_000);
-			//* the access cookie has expired by now, and refreshing keeps how old the login is
 			expect(
 				(
 					await person.session.request({

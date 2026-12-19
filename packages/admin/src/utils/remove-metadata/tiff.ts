@@ -4,7 +4,6 @@ export const readEntries = (
 	ifd: number,
 	littleEndian: boolean,
 ): number[] => {
-	//* the byte order, 42 and IFD0's offset come first
 	if (ifd < 8 || ifd + 2 > view.byteLength) return [];
 
 	const count = view.getUint16(ifd, littleEndian);

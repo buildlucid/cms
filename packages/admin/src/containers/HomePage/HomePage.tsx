@@ -56,7 +56,6 @@ const HomePage: Component = () => {
 				class={overview() ? undefined : "blur-background"}
 			>
 				<div class="flex min-w-0 grow flex-col">
-					{/* Keep the tabs mounted so switching views preserves keyboard focus. */}
 					<header class="flex flex-wrap-reverse items-start gap-4 md:-mt-1">
 						<Show when={overview()}>
 							<div class="min-w-0">

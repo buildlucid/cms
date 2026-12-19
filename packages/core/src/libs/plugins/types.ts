@@ -56,6 +56,7 @@ export type LucidPluginTask<
 > = {
 	/** Standard Schema for task input. */
 	input: Input;
+	// oxlint-disable-next-line lucid/comments -- method syntax lets tasks with own input fit the record
 	// A method, so tasks with their own input and result still fit `tasks`' record of any task.
 	run(props: {
 		context: ServiceContext;

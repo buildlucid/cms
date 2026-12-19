@@ -8,7 +8,6 @@ const getRunTimezone: ServiceFn<[{ runId: string }], string | null> = async (
 ) => {
 	const Messages = new AgentMessagesRepository(context.db);
 
-	//* a run's request message shares its ID
 	const request = await Messages.selectSingle({
 		select: ["parts"],
 		where: [{ key: "id", operator: "=", value: input.runId }],

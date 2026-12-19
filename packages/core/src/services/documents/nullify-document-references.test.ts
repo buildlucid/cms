@@ -233,7 +233,6 @@ test("bulk relation deletion claims cross-related documents once, dismisses appr
 		versionId: approvedVersionId,
 	});
 	expect(afterPermanent.data?.content).toEqual(frozen.data.content);
-	//* every request of the document may link to the deleted documents, so all lose their approval
 	const stagingAfter = await getSingle(context, {
 		id: stagingRequest.id,
 		user: actor,
@@ -358,7 +357,6 @@ test.skipIf(!postgresUrl)(
 		expect(
 			latest.data?.content.fields.find((field) => field.key === "related"),
 		).toMatchObject({ value: [] });
-		//* the proposal still points at the deleted target, so it cannot be approved
 		const current = await getSingle(context, {
 			id: group.data.id,
 			user: actor,

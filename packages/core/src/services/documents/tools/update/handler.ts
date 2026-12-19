@@ -62,7 +62,6 @@ const updateDocument: ServiceFn<
 	if (
 		!hasAccess({
 			user,
-			//* the update permission also covers asking by request
 			optionalPermissions: [
 				getCollectionPermission(collection.key, "update"),
 				...(requested
@@ -110,7 +109,6 @@ const updateDocument: ServiceFn<
 	if (requestRes?.error) return requestRes;
 
 	const request = requestRes?.data.request;
-	//* locale-limited requests keep only their locales' values, so other changes would be lost
 	if (
 		request?.locales &&
 		(localeRes.data === null || !request.locales.includes(localeRes.data))

@@ -76,7 +76,6 @@ const DocumentsPage: Component = () => {
 
 	// ----------------------------------
 	// Functions
-	//* order mode pins drag positions to ascending manual order
 	const enterOrderMode = () => {
 		setOrderMode(true);
 		searchParams.setParams({
@@ -114,7 +113,6 @@ const DocumentsPage: Component = () => {
 	const getCollectionFieldIncludes = createMemo(() =>
 		collectionFieldIncludes(collectionData()),
 	);
-	//* requested documents are listed through their create requests, which core limits to the ones people can read
 	const canSeeRequests = createMemo(
 		() => collectionData()?.mode === "multiple",
 	);
@@ -134,7 +132,6 @@ const DocumentsPage: Component = () => {
 					},
 				]
 			: []),
-		//* grouped by status, so each status's environments sit together
 		...(["unpublished", "out-of-sync"] as const).flatMap((status) =>
 			(collectionData()?.publishing.environments ?? []).map((environment) => ({
 				key: `${status}.${environment.key}`,
@@ -219,8 +216,6 @@ const DocumentsPage: Component = () => {
 		};
 	});
 
-	//* reset order mode and the filter section when switching collections -
-	//* closing the section also clears its uncommitted draft rows
 	createEffect(
 		collectionKey,
 		() => {
@@ -296,11 +291,9 @@ const DocumentsPage: Component = () => {
 	const contentLocales = createMemo(() =>
 		collectionData()?.localized ? documentLocalization.locales() : undefined,
 	);
-	//* the editor offers requesting as well, so the menu links to the default
 	const createAction = createMemo(
 		() => getDocumentCreateActions(collectionData())[0],
 	);
-	//* imports add documents, or update ones already here, which people who can only propose changes do through update requests
 	const canImport = createMemo(() => {
 		const collection = collectionData();
 		if (collection?.transfer.import !== true || collection.locked) return false;

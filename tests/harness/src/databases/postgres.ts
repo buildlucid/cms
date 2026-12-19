@@ -12,7 +12,6 @@ const getServerUrl = (): string => {
 	return url;
 };
 
-/** Runs statements on the server's own database, then disconnects. */
 const withServer = async <Result>(
 	run: (sql: postgres.Sql) => Promise<Result>,
 ): Promise<Result> => {
@@ -47,7 +46,8 @@ const postgresDriver = defineDriver<PostgresState>({
 
 		return {
 			url: urlFor(database),
-			//* Postgres only copies a template nothing is connected to, which holds once its writers exit
+			// oxlint-disable-next-line lucid/comments -- Postgres refuses to copy a template with open connections
+			// Postgres only copies a template nothing is connected to, which holds once its writers exit
 			seal: async () => ({ database }),
 			discard: () => drop(database),
 		};

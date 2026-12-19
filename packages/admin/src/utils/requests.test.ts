@@ -37,7 +37,6 @@ describe("getChangeModes", () => {
 
 describe("canTakePartInRequests", () => {
 	afterEach(() => userStore.get.reset());
-	//* only permissions matter to these checks, so the rest of the user and collection are left out
 	const signIn = (permissions: Permission[]) => {
 		userStore.set((state) => {
 			state.user = { superAdmin: false, permissions } as User;

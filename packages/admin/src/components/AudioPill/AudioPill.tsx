@@ -22,7 +22,6 @@ import {
 import helpers from "@/utils/helpers";
 import spawnToast from "@/utils/spawn-toast";
 
-//* a fixed shape, so every pill reads as audio without decoding the file
 const bars = [
 	0.35, 0.55, 0.8, 0.5, 0.95, 0.65, 0.4, 0.7, 1, 0.6, 0.45, 0.85, 0.55, 0.3,
 	0.7, 0.9, 0.5, 0.65, 0.4, 0.8, 0.6, 0.95, 0.45, 0.7, 0.35, 0.6, 0.85, 0.5,
@@ -41,7 +40,6 @@ const AudioPill: Component<
 		class?: string;
 	} & (
 		| { src: string; label: string; paused?: never }
-		//* left out while the audio is generating, which shows its own text
 		| {
 				src?: never;
 				label?: never;
@@ -75,7 +73,6 @@ const AudioPill: Component<
 		() => helpers.formatMediaDuration(currentTime()) ?? "",
 	);
 	const total = createMemo(() => helpers.formatMediaDuration(duration()) ?? "");
-	//* recorded audio can have no known length until it has played through
 	const time = createMemo(() => {
 		if (duration() > 0) return `${position()} / ${total()}`;
 		return currentTime() > 0 ? position() : undefined;
@@ -100,7 +97,6 @@ const AudioPill: Component<
 		}
 		if (audio.error) audio.load();
 		void audio.play().catch((error: unknown) => {
-			//* Pausing or replacing a track interrupts an in-flight play request.
 			if (error instanceof DOMException && error.name === "AbortError") return;
 			setPlaying(false);
 			spawnToast({
@@ -112,7 +108,8 @@ const AudioPill: Component<
 	const cycleRate = () => {
 		if (!audio) return;
 		const next = rates.find((value) => value > rate()) ?? 1;
-		//* the default carries the speed over when the source reloads
+		// oxlint-disable-next-line lucid/comments -- playbackRate resets on source reload without the default
+		// the default carries the speed over when the source reloads
 		audio.defaultPlaybackRate = next;
 		audio.playbackRate = next;
 	};
@@ -148,7 +145,6 @@ const AudioPill: Component<
 				>
 					{(src) => {
 						let element: HTMLAudioElement | undefined;
-						//* Stop playback when the source branch unmounts.
 						onCleanup(() => {
 							if (element) releaseAudioPlayback(element);
 						});
@@ -224,7 +220,6 @@ const AudioPill: Component<
 						</span>
 					)}
 				</Show>
-				{/* The slider extends beyond the visible bars to give touch and keyboard users a larger target. */}
 				<div class="relative [grid-area:seek] me-1 flex h-4 min-w-0 items-center gap-px rounded-sm has-focus-visible:ring-2 has-focus-visible:ring-focus has-focus-visible:ring-offset-2 has-focus-visible:ring-offset-card @2xs/audio:me-0 @2xs/audio:gap-0.5">
 					<For each={bars}>
 						{(height, index) => (

@@ -7,12 +7,10 @@ import type {
 	TableMigration,
 } from "./types.js";
 
-/** Builds one collection plan around the supplied table migration. */
 const planWithTable = (table: TableMigration): MigrationPlan[] => [
 	{ collectionKey: "pages", tables: [table] },
 ];
 
-/** Builds a modification plan for table-driven risk tests. */
 const modificationPlan = (props: {
 	columns?: ColumnOperation[];
 	indexes?: IndexOperation[];

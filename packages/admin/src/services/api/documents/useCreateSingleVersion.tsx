@@ -30,7 +30,6 @@ export const createSingleVersionReq = (params: Params) => {
 		url: `/api/v1/documents/${params.collectionKey}/${params.documentId}`,
 		csrf: true,
 		method: "POST",
-		//* a tab that no longer holds the document is refused, eg. once someone took over
 		body: { ...params.body, editorTabId: tabId },
 	});
 };

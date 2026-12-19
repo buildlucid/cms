@@ -105,7 +105,6 @@ const EmailSelectContent: Component<EmailSelectContentProps> = (props) => {
 
 	// ----------------------------------------
 	// Queries
-	//* internal emails are listed only when the field opts in, and system notification emails never are
 	const emails = api.email.useGetMultiple({
 		queryParams: {
 			queryString: searchParams.queryString,

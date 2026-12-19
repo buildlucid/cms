@@ -30,7 +30,8 @@ const getScheduleWakeAt = async (
 		}
 		if (workAt.getTime() <= next.getTime()) return next;
 
-		//* occurrences fall on whole minutes and croner looks strictly after its reference
+		// oxlint-disable-next-line lucid/comments -- croner looks strictly after its reference
+		// occurrences fall on whole minutes and croner looks strictly after its reference
 		return getNextScheduleOccurrence(schedule, new Date(workAt.getTime() - 1));
 	} catch (error) {
 		logger.warn({

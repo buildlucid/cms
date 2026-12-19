@@ -45,7 +45,6 @@ const createDocumentFunction = (config: SiteConfig) =>
 				),
 			);
 
-			// Template filters and versions are checked by the toolkit at runtime, so read untyped.
 			const key: CollectionDocumentKey = collectionKey;
 			const response = await render.state.toolkit.documents.getSingle({
 				collectionKey: key,
@@ -61,7 +60,6 @@ const createDocumentFunction = (config: SiteConfig) =>
 			if (response.error) throw new LucidError(response.error);
 			if (response.data === null) return null;
 
-			// The key was widened for the read; the document is the one asked for.
 			return response.data as ContentDocument<Key, true>;
 		},
 	);

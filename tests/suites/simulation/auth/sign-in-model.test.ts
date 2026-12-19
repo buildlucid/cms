@@ -22,13 +22,10 @@ import {
 	signInWithPasskey,
 } from "#shared/helpers/auth";
 
-/** How long a login counts as recent for adding a way in. */
 const RECENT_MS = 10 * 60_000;
-/** Long enough for access tokens to expire, and two of them for a login to stop being recent. */
 const WAIT_MS = 6 * 60_000;
 const MAX_USERS = 3;
 const MAX_SESSIONS = 10;
-/** Account two-factor requests per user and sequence. Setups with a KV store allow ten per 15 minutes. */
 const MAX_TWO_FACTOR_REQUESTS = 8;
 
 type User = {
@@ -40,7 +37,6 @@ type User = {
 	passkeys: Passkey[];
 	removedPasskeys: Passkey[];
 	locked: boolean;
-	/** Whether a role requires two-factor authentication of them. */
 	required: boolean;
 	twoFactorRequests: number;
 };
@@ -49,20 +45,17 @@ type SignedIn = {
 	userId: number;
 	session: Session;
 	live: boolean;
-	/** When it logged in, which says whether it may add ways in without confirming it's the user. */
 	authedAt: number;
 };
 
 type Model = {
 	users: User[];
 	sessions: SignedIn[];
-	/** A role that requires two-factor authentication, made the first time it's needed. */
 	requiredRoleId: number | null;
 };
 
 type Context = SimulationContext<Model>;
 
-/** Required two-factor authentication with nothing to answer it, which ends sessions at their next refresh. */
 const needsSetup = (user: User) =>
 	user.required && user.app === null && user.passkeys.length === 0;
 
@@ -102,7 +95,6 @@ const track = (model: Model, user: User, session: Session) => {
 	});
 };
 
-/** Invites a user and signs them in, as every sequence starts with two of. */
 const addUserTo = async ({ lucid, model }: Context) => {
 	const created = await lucid.user();
 	const user: User = {
@@ -141,12 +133,10 @@ const passwordLogin = action<Model, number>({
 		}
 
 		const step = login.body.data.twoFactor;
-		//* a passkey answers required two-factor authentication on its own
 		const passkeyAnswers = user.required && user.passkeys.length > 0;
 		const expected =
 			user.app || passkeyAnswers ? "verify" : needsSetup(user) ? "setup" : null;
 		expect(step).toBe(expected);
-		//* no session exists until the step passes
 		if (step) {
 			expect(await isSignedIn(visitor)).toBe(false);
 		}
@@ -254,7 +244,6 @@ const passkeyLogin = action<Model, { user: number; passkey: number }>({
 	},
 });
 
-/** Picks a live session whose user passes `filter`. */
 const pickLive = (
 	model: Model,
 	index: number,
@@ -318,7 +307,6 @@ const turnOffApp = action<Model, number>({
 		);
 		user.twoFactorRequests += 1;
 		const app = user.app as AuthenticatorApp;
-		//* required two-factor authentication stays on unless a passkey answers it
 		const allowed = !user.required || user.passkeys.length > 0;
 
 		const disabled = await entry.session.request({
@@ -366,7 +354,6 @@ const removePasskey = action<Model, { session: number; passkey: number }>({
 		const passkey = pick(user.passkeys, input.passkey) as Passkey & {
 			recordId: number;
 		};
-		//* the last way to answer required two-factor authentication stays
 		const allowed = !(
 			user.required &&
 			user.app === null &&
@@ -473,7 +460,6 @@ const requireTwoFactor = action<Model, number>({
 		});
 		expect(updated.ok).toBe(true);
 		user.required = true;
-		//* sessions without two-factor authentication end at their next refresh
 		if (needsSetup(user)) {
 			endSessions(model, user.id);
 		}
@@ -518,7 +504,6 @@ const wait = action<Model>({
 });
 
 describe("signing in", () => {
-	//* the clock only moves in host mode
 	requires("harness:outbox", "auth:passkeys", "mode:host");
 
 	simulation<Model>("every session works exactly while it should", {

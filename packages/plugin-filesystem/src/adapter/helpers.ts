@@ -3,7 +3,6 @@ import path from "node:path";
 export { DOWNLOAD_PATH, UPLOAD_PATH } from "../constants.js";
 
 export const keyPaths = (key: string, uploadDir: string) => {
-	// key example: 2024/01/gdfh4-banner
 	const keyPath = key.split("/").slice(0, -1).join("/");
 	const filename = key.split("/").pop();
 

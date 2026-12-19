@@ -95,7 +95,6 @@ const referenceDetails = {
 
 export const agentReferenceSchema = z.discriminatedUnion("type", [
 	agentReferenceInputSchema.options[0].extend(referenceDetails),
-	//* linked documents don't keep the focus an attachment had
 	documentReferenceInputSchema.extend({
 		...referenceDetails,
 		version: z.string().optional(),

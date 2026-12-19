@@ -19,7 +19,6 @@ import type { FormsPluginOptionsInternal } from "../services/parse-plugin-option
 import resolveFileBytes from "../services/submissions/resolve-file-bytes.js";
 import { createFormsToolkit } from "../toolkit/index.js";
 
-/** Whether the request came from a script that reads JSON, rather than a form the browser posted itself. */
 const wantsJson = (hono: LucidHonoContext) =>
 	[hono.req.header("content-type"), hono.req.header("accept")].some((header) =>
 		header?.toLowerCase().includes("application/json"),
@@ -91,7 +90,6 @@ const formsRoutes = (options: FormsPluginOptionsInternal) => {
 			handler: async ({ hono, context, toolkit, input }) => {
 				const { key } = input.params;
 				const { locale, version, token } = input.query;
-				//* server code read the form from this version, so it may be sent to it
 				const signed =
 					version !== undefined &&
 					token !== undefined &&
@@ -105,7 +103,6 @@ const formsRoutes = (options: FormsPluginOptionsInternal) => {
 							documents: toolkit.documents,
 						});
 
-						//* a form that can't be read gets room for answers only, and sending it reports why
 						return resolveFileBytes(
 							form.error ? null : form.data,
 							context.config.media.limits.uploadBytes,

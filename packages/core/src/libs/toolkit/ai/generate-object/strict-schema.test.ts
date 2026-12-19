@@ -55,9 +55,7 @@ test("turns limits strict output refuses into guidance in the description", () =
 	expect(schema.properties).toEqual({
 		title: { type: "string", description: "The page title. (maxLength: 60)" },
 		count: { type: "integer", description: "(minimum: 1)" },
-		//* a format says what its own pattern would
 		email: { type: "string", description: '(format: "email")' },
-		//* several patterns are not an intersection
 		sku: {
 			type: "string",
 			description: '(pattern: "^SKU-.*", pattern: ".*-X$")',
@@ -80,7 +78,6 @@ test("keeps shared definitions, and reports what strict output cannot express", 
 
 	expect(strict(z.record(z.string(), z.number())).problem).toBe("records");
 	expect(strict(z.tuple([z.string(), z.number()])).problem).toBe("tuples");
-	//* Zod merges intersecting objects into one, so only the rest are refused
 	expect(
 		strict(z.object({ a: z.string() }).and(z.object({ b: z.string() })))
 			.problem,

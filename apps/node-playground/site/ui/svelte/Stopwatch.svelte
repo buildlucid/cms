@@ -1,7 +1,6 @@
 <script lang="ts">
 	import type { Snippet } from "svelte";
 
-	/** A stopwatch with start, stop and reset, rendering Kiln content below it. */
 	let { children }: { children?: Snippet } = $props();
 	let elapsed = $state(0);
 	let running = $state(false);

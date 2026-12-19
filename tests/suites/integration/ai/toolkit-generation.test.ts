@@ -23,7 +23,6 @@ type Generated = {
 	error?: { status: number | null; key: string | null };
 };
 
-/** Calls `harness_generate` over MCP to exercise the toolkit as the system actor. */
 const generate = async (
 	lucid: Lucid,
 	input: {
@@ -50,7 +49,6 @@ const generate = async (
 	return generated;
 };
 
-/** Lists usage records for a session. */
 const usageRecords = async (
 	session: Session,
 	type: "custom" | "media-image" | "media-alt",
@@ -111,7 +109,6 @@ describe("generating through the toolkit", () => {
 		const admin = await lucid.admin();
 		const sessionId = crypto.randomUUID();
 
-		//* models write null for the optional properties strict output makes them send
 		const fits = await generate(lucid, {
 			kind: "object",
 			prompt: answerGenerate({ title: "Lighthouses", tags: null }),
@@ -142,7 +139,6 @@ describe("generating through the toolkit", () => {
 			status: 502,
 			key: "ai_output_invalid",
 		});
-		//* Both generations were billed and should have usage records.
 		expect(await usageSession(admin, "custom", sessionId)).toMatchObject({
 			credits: 2,
 			requests: { total: 2, failed: 1 },
@@ -208,7 +204,6 @@ describe("generating through the toolkit", () => {
 		});
 
 		describe("and an image processor", () => {
-			//* Lucid takes WebP, which the image is resized to on the server
 			requires("plugin:sharp");
 
 			test("writes alt text for a stored image", async ({ lucid }) => {
@@ -225,7 +220,6 @@ describe("generating through the toolkit", () => {
 					mediaId,
 					sessionId,
 				});
-				//* one for each locale, or one without a locale on a CMS that has none
 				const alt = generated.data?.alt as { value: string }[];
 				expect(alt.length).toBeGreaterThan(0);
 				for (const { value } of alt) {

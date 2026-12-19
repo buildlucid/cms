@@ -55,7 +55,6 @@ const summarizeContext: ServiceFn<[CompactionProps], boolean> = async (
 		const limit = tokenLimit(checkpoint);
 		const count = compactionCut(checkpoint.messages, {
 			retain: limit * contextLimits.retainAt,
-			//* the summary request repeats the instructions and tools, so they share the budget
 			max:
 				limit * contextLimits.compactAt -
 				estimateTokens(setup.instructions) -
@@ -90,7 +89,6 @@ const summarizeContext: ServiceFn<[CompactionProps], boolean> = async (
 
 	let summary = "";
 
-	//* same instructions, tools and leading messages as the chat, so the provider's prompt cache applies
 	const result = await trackPaidRequest(context, {
 		record: runnerRequestRecord(run, {
 			requestId: pending.requestId,
@@ -116,7 +114,6 @@ const summarizeContext: ServiceFn<[CompactionProps], boolean> = async (
 			}),
 	});
 	if (result.error) {
-		//* Lucid settled it without charging, so the next attempt is a compaction of its own
 		if (
 			!session.signal.aborted &&
 			(await wasUncharged(context, pending.requestId))
@@ -142,7 +139,6 @@ const summarizeContext: ServiceFn<[CompactionProps], boolean> = async (
 		measured: checkpoint.measured,
 		trimmed: checkpoint.trimmed,
 	};
-	//* the request this run answers stays verbatim, so the reply still addresses it
 	const request = previous.messages
 		.slice(0, pending.count)
 		.filter(
@@ -191,7 +187,6 @@ const compactContext = async (
 	const { checkpoint, session, setup } = props;
 	const manual =
 		checkpoint.purpose === "compact" && checkpoint.historyAfter === undefined;
-	//* compaction is required to keep going, rather than just due
 	const required = props.historyFull || checkpoint.overflow === "compacting";
 	const due =
 		!checkpoint.compactionFailed && needsCompaction(checkpoint, setup);

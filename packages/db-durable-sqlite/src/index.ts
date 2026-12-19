@@ -81,7 +81,6 @@ export class DurableSqliteAdapter extends DatabaseAdapter {
 			},
 			defaults: {
 				timestamp: {
-					//* Match the ISO timestamps Lucid writes so text comparisons sort correctly.
 					now: "strftime('%Y-%m-%dT%H:%M:%fZ', 'now')",
 				},
 				boolean: {
@@ -89,9 +88,7 @@ export class DurableSqliteAdapter extends DatabaseAdapter {
 					false: 0,
 				},
 			},
-			//* Transactions close after TRANSACTION_TIMEOUT_MS, which a whole run of migrations can pass
 			migrationTransactionScope: "migration",
-			//* `--remote` binds the deployed Worker's database through `LucidSqliteService`
 			remoteConnection: "deployed",
 			caseInsensitiveLikeOperator: "like",
 			textMatch,
@@ -137,7 +134,6 @@ export class DurableSqliteAdapter extends DatabaseAdapter {
 			}
 			return connection.startSavepoint();
 		});
-		// Keep the boundary behind any queries already queued on the transaction.
 		return {
 			commit: () => executor.provideConnection(savepoint.commit),
 			rollback: () => executor.provideConnection(savepoint.rollback),
@@ -147,7 +143,8 @@ export class DurableSqliteAdapter extends DatabaseAdapter {
 	/** Reads the SQLite code from the RPC error message, which ends with the extended code when it differs. */
 	override classifyError(error: unknown): DatabaseErrorCode | undefined {
 		if (!(error instanceof Error)) return;
-		//* Cloudflare's storage limit fails writes with "database or disk is full: SQLITE_FULL"
+		// oxlint-disable-next-line lucid/comments -- Cloudflare reports a full database with this error message
+		// Cloudflare's storage limit fails writes with "database or disk is full: SQLITE_FULL"
 		if (error.message.endsWith(": SQLITE_FULL")) return "storage-full";
 		if (
 			error.message.endsWith("(extended: SQLITE_CONSTRAINT_UNIQUE)") ||
@@ -180,7 +177,6 @@ export class DurableSqliteAdapter extends DatabaseAdapter {
 
 	/** Formats column defaults for schema migrations. */
 	formatDefaultValue(type: ColumnDataType, value: unknown): unknown {
-		//* SQLite requires parentheses around expression defaults.
 		if (type === "timestamp" && typeof value === "string") {
 			return sql.raw(`(${value})`);
 		}
@@ -197,6 +193,7 @@ export class DurableSqliteAdapter extends DatabaseAdapter {
 
 	/** Resets storage through the object that owns the database. */
 	async dropAllTables(connection: DatabaseConnection): Promise<void> {
+		// oxlint-disable-next-line lucid/comments -- RPC proxies resolve methods on access, so `in` is unreliable
 		// The native handle comes from connect(). RPC proxies resolve methods on access, not with `in`.
 		const database = connection.native as DurableSqliteDatabase | undefined;
 		if (typeof database?.reset !== "function") {

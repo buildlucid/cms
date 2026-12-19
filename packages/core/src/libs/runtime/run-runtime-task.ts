@@ -18,11 +18,8 @@ const isRuntimeTaskName = (
 ): name is RuntimeTaskName => Object.hasOwn(tasks, name);
 
 /**
- * Runs one of Lucid's runtime tasks by name with its raw input, for whichever route received it:
- * a dev server's task route or a deployment's private task entry. Rejects names Lucid doesn't
- * have with a 404 `LucidError`. Starts the host only for a task that runs here, so a forwarded
- * task needs nothing the host checks, such as secrets. The task's database connection opens on
- * first use and is always destroyed once it finishes.
+ * Runs one of Lucid's runtime tasks by name with its raw input, from a dev server's task route or a
+ * deployment's private task entry. Names Lucid doesn't have are rejected with a 404 `LucidError`.
  */
 const runRuntimeTask = async (props: {
 	/** Starts or reuses the host. A host that can't start fails the task with its reason. */
@@ -35,7 +32,6 @@ const runRuntimeTask = async (props: {
 	/** Sends the task elsewhere instead, unless the task always runs where its command runs. */
 	forward?: RuntimeTaskForward;
 }): Promise<unknown> => {
-	// Keep the task registry and migration code out of the request path's static imports.
 	const { default: runtimeTasks } = await import("./tasks/index.js");
 	if (!isRuntimeTaskName(runtimeTasks, props.name)) {
 		throw new LucidError({
@@ -55,7 +51,6 @@ const runRuntimeTask = async (props: {
 
 	try {
 		const env = host.resolveEnv(props.env);
-		// Other tasks, including seed checks, only need the migration names registered by the host.
 		if (props.name === "migrate" || props.name.startsWith("migrate:")) {
 			config.db.registerExternalMigrations(
 				collectExternalMigrations({

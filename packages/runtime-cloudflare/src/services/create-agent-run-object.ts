@@ -16,7 +16,6 @@ import type {
 	CloudflareExecutionContext,
 } from "../types.js";
 
-/** Persists the next alarm slice and its answer for retries, using an ID to distinguish newer starts. */
 type PendingRun = AgentRunStart & { id: string };
 
 const PENDING_KEY = "pending";
@@ -54,7 +53,8 @@ const createAgentRunObject = (
 			const pending = await this.ctx.storage.get<PendingRun>(PENDING_KEY);
 			if (!pending) return;
 
-			//* A slice that should run again rejects, so the pending slice and its answer stay for Cloudflare to retry
+			// oxlint-disable-next-line lucid/comments -- rejecting keeps the pending slice for Cloudflare to retry
+			// A slice that should run again rejects, so the pending slice and its answer stay for Cloudflare to retry
 			const invocation = await createInvocation(this.env, this.ctx);
 			try {
 				await executeHostedAgentRun(await invocation.getServiceContext(), {
@@ -65,11 +65,11 @@ const createAgentRunObject = (
 				await invocation.destroy();
 			}
 
-			//* A start while the slice ran, such as its hand-off, saved the next slice and its alarm
 			const current = await this.ctx.storage.get<PendingRun>(PENDING_KEY);
 			if (current?.id === pending.id) {
-				//* Leave nothing stored once no slice is waiting, as Cloudflare bills a finished object
-				//* for any storage it keeps
+				// oxlint-disable-next-line lucid/comments -- Cloudflare bills a finished object for stored data
+				// Leave nothing stored once no slice is waiting, as Cloudflare bills a finished object
+				// for any storage it keeps
 				await this.ctx.storage.deleteAll();
 			}
 		}
@@ -83,7 +83,6 @@ const createAgentRunObject = (
 				Uint8Array
 			>();
 			const writer = writable.getWriter();
-			//* The Worker cancels its read when the viewer leaves
 			writer.closed.catch(() => viewer.abort());
 
 			const send = (line: AgentRunWatchLine) =>

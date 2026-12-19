@@ -79,7 +79,6 @@ const passkeyPromptSnoozed = () => {
 export const getPostLoginPath = (search: string) => {
 	let returnPath = getLoginReturnPath(search);
 
-	//* a login that started on the prompt, such as after the session ran out there, heads where the prompt was going
 	const returnUrl = new URL(returnPath, window.location.origin);
 	if (returnUrl.pathname === PROMPT_PATH) {
 		returnPath = getLoginReturnPath(returnUrl.search);
@@ -87,7 +86,6 @@ export const getPostLoginPath = (search: string) => {
 
 	if (!browserSupportsWebAuthn() || passkeyPromptSnoozed()) return returnPath;
 
-	//* provider logins send this to the server, so a path too long for it skips the prompt
 	const promptPath = `${PROMPT_PATH}?${new URLSearchParams({ redirect: returnPath })}`;
 	return promptPath.length > constants.redirectPathMaxLength
 		? returnPath

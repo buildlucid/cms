@@ -23,7 +23,6 @@ export const checkSingleVersionReq = (params: Params) => {
 	return request<ResponseBody<DocumentVersionCheckResponse>>({
 		url: `/api/v1/documents/${params.collectionKey}/${params.documentId}/${params.versionId}/check`,
 		csrf: true,
-		//* Background checks show validation feedback on the affected fields.
 		displayErrorToast: false,
 		method: "POST",
 		body: params.body,

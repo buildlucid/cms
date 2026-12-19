@@ -28,7 +28,6 @@ const mergeCommand = async (
 		startedAt: new Date(
 			Math.min(...reports.map((report) => Date.parse(report.startedAt))),
 		),
-		//* the runs happened side by side, so their total is the time spent, not the time waited
 		durationMs: reports.reduce((total, report) => total + report.durationMs, 0),
 		seed: first.seed,
 		lanes: reports.flatMap((report) => report.lanes),

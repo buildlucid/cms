@@ -82,7 +82,6 @@ const readPreviewSettings: ServiceFn<
 		return { error: undefined, data: null };
 	}
 
-	//* falls back as the website's read does, so the preview shows the same text
 	const defaultLocale = getDefaultLocale(context);
 	const documentRes = await toolkit.documents.getSingle({
 		collectionKey: SETTINGS_COLLECTION_KEY,
@@ -98,7 +97,6 @@ const readPreviewSettings: ServiceFn<
 
 	const document = documentSchema.parse(documentRes.data);
 	const { fields } = document;
-	/** The repeater item each drawn category and cookie comes from. */
 	const sources = new Map<CookieCategory | CookieDeclaration, unknown>();
 
 	const categories = itemsSchema
@@ -138,13 +136,11 @@ const readPreviewSettings: ServiceFn<
 					...copyText,
 					consentVersion: readText(fields.consentVersion, "1"),
 					detailsDescription: readText(fields.detailsDescription),
-					//* the link is only shown, so an address still being typed is never followed
 					policyUrl: readText(fields.policyUrl) === "" ? null : "#",
 					categories,
 					locale: data.locale ?? null,
 					version: "latest",
 				},
-				//* nothing on the preview records a decision
 				recording: null,
 			},
 			marks: {

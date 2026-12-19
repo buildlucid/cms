@@ -3,7 +3,6 @@ import normalizePath from "../utils/normalize-path.js";
 /** Matches parameter names, regex constraints and modifiers, with `?` optional, `*` zero or more segments, `+` one or more, and `file-:slug([^\x2f]*)` from an optional parameter sharing text. */
 const PARAMETER = /:(\w+)(\((?:[^()]|\([^()]*\))*\))?([?*+]?)/g;
 
-/** Whether a parameter may be left empty: optional and zero-or-more ones, and constraints that match nothing. */
 const allowsEmpty = (constraint: string | undefined, modifier: string) => {
 	if (modifier === "?" || modifier === "*") return true;
 	if (modifier === "+" || constraint === undefined) return false;
@@ -58,7 +57,6 @@ const fillPagePattern = (
 		const value = values[name];
 		return isEmpty(value) ? "" : String(value);
 	});
-	// Empty optional and catch-all values leave doubled or trailing slashes.
 	return {
 		error: undefined,
 		data: normalizePath(filled.replace(/\/{2,}/g, "/")),

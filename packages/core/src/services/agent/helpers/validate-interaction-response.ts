@@ -57,7 +57,6 @@ const validateInteractionResponse: ServiceFn<
 	}
 
 	const { widgets } = constants.agent;
-	//* built-in widgets accept answers for their current version only; older ones can still be canceled
 	if (
 		pending.widget.key.startsWith(widgets.reservedPrefix) &&
 		pending.widget.version !== 1
@@ -83,7 +82,6 @@ const validateInteractionResponse: ServiceFn<
 			),
 		);
 
-		//* each confirmed call must be one this widget offered, listed once
 		const valid =
 			parsed.success &&
 			offered.size > 0 &&

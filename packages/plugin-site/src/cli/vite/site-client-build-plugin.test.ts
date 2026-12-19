@@ -16,7 +16,6 @@ import type { SitePublicFile } from "../../types.js";
 import siteClientBuildPlugin from "./site-client-build-plugin.js";
 import type { SiteViteContext } from "./types.js";
 
-/** Builds the client environment of a site whose only template is `template`, as `site:build` does without the admin. */
 const buildSite = async (
 	template: string,
 	files: Record<string, string>,
@@ -46,7 +45,6 @@ const buildSite = async (
 			configFile: false,
 			logLevel: "silent",
 			appType: "custom",
-			// As Lucid's builds do, so the config resolves once.
 			builder: { sharedConfigBuild: true },
 			plugins: [siteClientBuildPlugin(context)],
 		});

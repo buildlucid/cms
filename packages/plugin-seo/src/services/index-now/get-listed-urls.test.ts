@@ -4,7 +4,6 @@ import getListedUrls from "./get-listed-urls.js";
 
 const mocks = vi.hoisted(() => ({ getSitemapEntries: vi.fn() }));
 
-//* entries come straight from the sitemap's services, which have their own tests
 vi.mock("../sitemap/get-sitemap-entries.js", () => ({
 	default: mocks.getSitemapEntries,
 }));

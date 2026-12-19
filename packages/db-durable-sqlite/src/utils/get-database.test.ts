@@ -5,7 +5,6 @@ import getDatabase from "./get-database.js";
 
 const placement = { locationHint: "weur", jurisdiction: "eu" } as const;
 
-/** Sends Lucid's logs to a list the test reads, starting a fresh logger. */
 const captureLogs = async () => {
 	const entries: LogEntry[] = [];
 	await initializeLogger({
@@ -14,7 +13,6 @@ const captureLogs = async () => {
 	return entries;
 };
 
-/** A namespace whose `jurisdiction` throws, as local workerd's does. */
 const failingNamespace = (error: Error) => ({
 	getByName: vi.fn(() => ({})),
 	jurisdiction: vi.fn(() => {

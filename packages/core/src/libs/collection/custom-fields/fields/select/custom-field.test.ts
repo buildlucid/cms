@@ -60,7 +60,6 @@ const SelectCollection = defineCollection({
 });
 
 test("successfully validate field - select", async () => {
-	// Standard
 	const standardValidate = validateField({
 		field: {
 			key: "standard_select",
@@ -80,7 +79,6 @@ test("successfully validate field - select", async () => {
 	});
 	expect(standardValidate).length(0);
 
-	// Optional with empty value
 	const optionalEmptyValidate = validateField({
 		field: {
 			key: "standard_select",
@@ -100,7 +98,6 @@ test("successfully validate field - select", async () => {
 	});
 	expect(optionalEmptyValidate).length(0);
 
-	// Required
 	const requiredValidate = validateField({
 		field: {
 			key: "required_select",
@@ -122,7 +119,6 @@ test("successfully validate field - select", async () => {
 });
 
 test("fail to validate field - select", async () => {
-	// Standard
 	const standardValidate = {
 		exists: validateField({
 			field: {
@@ -180,7 +176,6 @@ test("fail to validate field - select", async () => {
 		],
 	});
 
-	// Required
 	const requiredValidate = validateField({
 		field: {
 			key: "required_select",

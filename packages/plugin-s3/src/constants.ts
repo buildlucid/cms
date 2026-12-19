@@ -8,5 +8,5 @@ export const PACKAGE_INFO = {
 	version: packageJson.version,
 };
 
-export const PRESIGNED_URL_EXPIRY = 3600; // 1 hour
-export const DEFAULT_PART_SIZE = 8 * 1024 * 1024; // 8 MiB
+export const PRESIGNED_URL_EXPIRY = 3600;
+export const DEFAULT_PART_SIZE = 8 * 1024 * 1024;

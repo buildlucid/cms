@@ -48,7 +48,6 @@ const proposeSingle: ServiceFn<
 	});
 	if (collectionRes.error) return collectionRes;
 
-	//* people who save latest directly can propose changes too
 	if (getLatestAccess(collectionRes.data, data.user) === null) {
 		return {
 			error: {
@@ -113,7 +112,6 @@ const proposeSingle: ServiceFn<
 	if (versionIdRes.error) return versionIdRes;
 	const versionId = versionIdRes.data;
 
-	//* a new proposal shares latest's content ID, so the base still matches only when latest hasn't changed
 	const versionRes = await updateVersion(context, {
 		collectionKey: data.collectionKey,
 		documentId: data.documentId,

@@ -57,7 +57,6 @@ const uploadSingle: ServiceFn<
 		};
 	}
 
-	//* the session checked this size against the upload limit for the file's type
 	const maxBytes = data.size;
 	const read = await readBoundedBody(data.body, {
 		maxBytes,

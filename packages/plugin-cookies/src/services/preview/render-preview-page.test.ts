@@ -51,7 +51,6 @@ test("shows the banner, the preferences and the confirmation messages at once, w
 	);
 
 	expect(html).toContain('<html lang="fr" data-theme="dark">');
-	//* both drawn open, as nothing on the preview shows them
 	expect(html).toContain('<section data-banner data-caption="Banner">');
 	expect(html).toContain(
 		'<dialog data-details open data-caption="Preferences">',

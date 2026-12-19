@@ -28,7 +28,6 @@ const routed = (key: string) =>
 
 const given = { collections: [{ key: "page" }, { key: "post" }] };
 
-/** Stands in for the site plugin, which runs `site.staticFiles` in its static builds. */
 const siteEvents = defineHookEvents({
 	key: "site",
 	events: { staticFiles: "transform" },
@@ -72,7 +71,6 @@ const entry = (path: string, file: string): SitemapEntry => ({
 	file,
 });
 
-/** A collection's pages as the document query returns them. */
 const listed = (entries: SitemapEntry[]) => ({
 	error: undefined,
 	data: { entries, excluded: [] },

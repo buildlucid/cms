@@ -3,7 +3,6 @@ import { describe, expect, requires, test, useVariant } from "#harness/vitest";
 import { isSignedIn, sendLogin } from "#shared/helpers/auth";
 
 useVariant("passwordless");
-//* without passwords, everyone signs in through an email
 requires("harness:outbox");
 
 describe("without password login", () => {
@@ -28,7 +27,6 @@ describe("without password login", () => {
 	test("won't ask anyone to change their password", async ({ lucid }) => {
 		const admin = await lucid.admin();
 		const user = await lucid.user();
-		//* Simulate a password set before password sign-in was disabled.
 		await lucid.query((db) =>
 			db
 				.updateTable("lucid_users")

@@ -2,7 +2,6 @@ import { expect, type Page, requires, test } from "#harness/playwright";
 import { linkToken } from "#shared/helpers/auth";
 import { skipPasskeyPrompt, submitLogin } from "#shared/helpers/auth-pages";
 
-/** Logs in on the login page, then skips the passkey prompt that follows. */
 const logIn = async (
 	page: Page,
 	credentials: { username: string; password: string },
@@ -136,7 +135,6 @@ test.describe("an expired session", () => {
 		const user = await lucid.user();
 		const page = await pageAs(user.session);
 
-		//* the access token's cookie expires after five minutes
 		await page.context().clearCookies({ name: "_access" });
 		await page.goto("/admin/account");
 		await expect(page.getByRole("heading", { name: "Account" })).toBeVisible();

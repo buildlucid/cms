@@ -38,7 +38,6 @@ const parseDeliveryEvent = (body: unknown) => {
 		status,
 		occurredAt: new Date(event.metadata.eventTimestamp),
 		recipients: [event.payload.recipient],
-		//* a delivery clears an earlier deferral's reason
 		message:
 			status === "delivered"
 				? null

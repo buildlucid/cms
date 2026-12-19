@@ -11,7 +11,6 @@ import createErrorDocument from "./create-error-document.js";
 type ErrorReport = {
 	label: string;
 	title: string;
-	/** Where the error happened, then each template that included the one before it. */
 	locations: string[];
 	frame?: string;
 	stack?: string;
@@ -37,7 +36,6 @@ const describeError = (error: unknown): ErrorReport => {
 	}
 	if (error instanceof KilnSyntaxError) {
 		const [first] = error.diagnostics;
-		// Kiln's message is a summary line, then the first problem's code frame and a count of the rest.
 		const [, ...frame] = error.message.split("\n\n");
 		return {
 			label: "Syntax error",
@@ -59,7 +57,6 @@ const describeError = (error: unknown): ErrorReport => {
 	return { label: "Error", title: String(error), locations: [] };
 };
 
-/** Brightens the frame's marked line and its carets. */
 const highlightFrame = (frame: string) =>
 	frame
 		.split("\n")

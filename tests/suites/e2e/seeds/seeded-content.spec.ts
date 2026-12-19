@@ -10,14 +10,12 @@ import { STORY_KEY } from "#shared/config/collections/story";
 import { SEEDED, SEEDS } from "#shared/config/seeds/seeds";
 import { STARTER } from "#shared/config/seeds/starter";
 
-/** Runs one seed, which has to succeed. */
 const seed = async (database: MigrationDatabase, name: string) => {
 	const run = await database.cli("seeds", "seed", name);
 	expect(run.code, run.output).toBe(0);
 };
 
 test.describe("seeded content in the admin", () => {
-	//* seeds come from a schema step, which reaches the built server through its environment, which only Node setups read
 	requires("runtime:node");
 
 	let database: MigrationDatabase;

@@ -16,7 +16,6 @@ import {
 	usageSession,
 } from "#shared/helpers/ai";
 
-/** The output the model was sent for the last call of a tool. */
 const resultOf = async (
 	lucid: Parameters<typeof modelRequests>[0],
 	connection: string,
@@ -43,7 +42,6 @@ describe("tools Lucid charges for", () => {
 			chat.id,
 			script(
 				callTool("lucid_web_search", { query: "harness testing" }),
-				//* only pages the chat has seen can be read, such as a search result
 				callTool("lucid_web_read", {
 					url: "https://example.com/harness/harness-testing-1",
 				}),
@@ -125,7 +123,6 @@ describe("tools Lucid charges for", () => {
 			const { interaction, widget } = await pendingInteraction(admin, chat.id);
 			expect(widget.key).toBe("lucid-image-settings");
 
-			//* the widget sends back every setting it showed, with the person's changes
 			const { editMediaId: _, ...settings } = widget.data;
 			const answered = await respond(admin, asked.runId ?? "", {
 				interactionId: interaction.id,

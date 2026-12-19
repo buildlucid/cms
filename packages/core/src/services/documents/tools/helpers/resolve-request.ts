@@ -51,7 +51,6 @@ const resolveRequest: ServiceFn<
 	const AgentRequestReferences = new AgentRequestReferencesRepository(
 		context.db,
 	);
-	//* changes to a document waiting in a create request go into that request's proposal
 	const types: RequestType[] =
 		data.type === "update" ? ["update", "create"] : [data.type];
 

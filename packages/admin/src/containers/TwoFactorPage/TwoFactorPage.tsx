@@ -42,7 +42,6 @@ const TwoFactorPage: Component = () => {
 	// Queries
 	const challenge = api.auth.useGetTwoFactorChallenge({
 		queryParams: {},
-		//* finishing setup uses up the challenge, but the recovery codes still need showing
 		enabled: () => recoveryCodes() === undefined,
 	});
 

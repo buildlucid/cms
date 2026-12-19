@@ -63,7 +63,6 @@ const RequestApproveModal: Component<{
 		(open) => {
 			if (!open) return;
 			setComment(undefined);
-			//* Snapshot the pending changes when the modal opens.
 			setReviewToken(props.request.reviewToken);
 			approve.reset();
 			publish.reset();

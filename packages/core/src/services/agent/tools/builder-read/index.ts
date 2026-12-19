@@ -25,7 +25,8 @@ export const builderReadAgentTool = () =>
 		output: outputSchema,
 		readOnly: true,
 		agent: {
-			//* collection read access is checked against the open screen when the call runs
+			// oxlint-disable-next-line lucid/comments -- empty permissions is deliberate; access is checked in handler
+			// collection read access is checked against the open screen when the call runs
 			permissions: [],
 			available: ({ screen }) => screen === "document",
 			interaction: {

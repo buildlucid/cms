@@ -28,7 +28,6 @@ const AgentSidebarCard: ParentComponent<{
 
 	// ----------------------------------------
 	// Functions
-	//* Wait for the slide-in so scrolling stays within the sidebar.
 	const revealCard = async () => {
 		await new Promise(requestAnimationFrame);
 		if (!card) return;
@@ -45,7 +44,6 @@ const AgentSidebarCard: ParentComponent<{
 
 	// ----------------------------------------
 	// Effects
-	//* The details card can push this out of view.
 	createEffect(
 		() => props.reveal,
 		(reveal) => {

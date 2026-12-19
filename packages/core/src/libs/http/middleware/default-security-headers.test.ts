@@ -4,7 +4,6 @@ import { expect, test } from "vitest";
 import getSecurityHeaders from "../utils/get-security-headers.js";
 import defaultSecurityHeaders from "./default-security-headers.js";
 
-/** An app with Lucid's security header middleware, in the order Lucid registers it. */
 const app = (headers: {
 	crossOriginResourcePolicy: boolean | string;
 	referrerPolicy: boolean | string;

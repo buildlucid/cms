@@ -114,14 +114,12 @@ const getRequestState: ServiceFn<
 		if (versionsRes.error) return versionsRes;
 		if (workflowsRes.error) return workflowsRes;
 
-		//* labels are read together once every document's version is known
 		const labelVersions: Array<{
 			requestDocumentId: number;
 			documentId: number;
 			versionId: number;
 		}> = [];
 		for (const document of documents) {
-			//* snapshots have no stage, and stages only gate create requests while the collection requires them
 			const staged =
 				document.source === "latest" &&
 				(data.request.type !== "create" ||
@@ -144,7 +142,6 @@ const getRequestState: ServiceFn<
 				(workflow) => workflow.version_id === document.source_version_id,
 			)?.stage_key;
 
-			//* completed proposals are deleted, leaving the approved snapshot, and unpublish and delete requests capture nothing
 			const labelVersionId =
 				source?.id ??
 				content?.id ??

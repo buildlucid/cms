@@ -76,7 +76,6 @@ test("a transaction holds the write lock from its start, so other processes take
 	const directory = await mkdtemp(path.join(tmpdir(), "lucid-sqlite-"));
 	const database = path.join(directory, "db.sqlite");
 	const connection = await new SqliteAdapter({ database }).connect();
-	//* stands in for another process. It never waits: nothing in this process could release the lock meanwhile
 	const other = new Database(database, { timeout: 0 });
 	try {
 		const transaction = await connection.client.startTransaction().execute();

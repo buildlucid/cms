@@ -28,7 +28,6 @@ import {
 
 type JobRuntime = ReturnType<typeof getJobDefinitionRuntime>;
 
-/** Saves a job's writes and completion together while it owns the lease. */
 const executeTransactionalJob = async (
 	context: ServiceContext,
 	job: ClaimedJob,
@@ -59,7 +58,6 @@ const executeTransactionalJob = async (
 	return handled;
 };
 
-/** Rebuilds the trigger metadata stored against a durable job. */
 const resolveTrigger = (job: ClaimedJob): JobTrigger => {
 	if (
 		job.trigger_type !== "schedule" ||

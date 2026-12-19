@@ -81,7 +81,6 @@ const executeRunFinishedHooks: ServiceFn<
 					url: run.url,
 					message: run.message,
 					startedAt: formatter.formatDate(run.started_at),
-					//* every update that finishes a run sets finished_at, so the fallback only narrows the type
 					finishedAt: formatter.formatDate(run.finished_at ?? run.created_at),
 				},
 			},

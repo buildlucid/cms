@@ -62,9 +62,7 @@ export const createUserPreferencesStore = (
 				USER_PREFERENCES_STORAGE_KEY,
 				JSON.stringify(next),
 			);
-		} catch {
-			// Preferences remain available in memory when storage is unavailable.
-		}
+		} catch {}
 	};
 
 	const updatePreferences = (
@@ -80,12 +78,9 @@ export const createUserPreferencesStore = (
 	const saveSynced = () => {
 		const preferences = pendingSynced;
 		pendingSynced = {};
-		options.save?.(preferences).catch(() => {
-			// The default API helper reports errors; failed saves keep the local value.
-		});
+		options.save?.(preferences).catch(() => {});
 	};
 
-	/** Batch quick changes unless the user explicitly finishes an edit. */
 	const updateSynced = <K extends keyof UserPreferences>(
 		key: K,
 		value: UserPreferences[K],
@@ -122,7 +117,6 @@ export const createUserPreferencesStore = (
 		});
 	};
 
-	/** Updates one brick preference and refreshes its expiry timestamp. */
 	const updateBuilderItem = (
 		documentState: BuilderDocumentState,
 		scope: BuilderPreferenceScope,
@@ -265,9 +259,7 @@ export const createUserPreferencesStore = (
 						),
 					),
 				);
-			} catch {
-				// Keep the current in-memory preferences when storage is unavailable.
-			}
+			} catch {}
 		},
 
 		setAgentKey(agentKey: string) {

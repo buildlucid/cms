@@ -28,10 +28,6 @@ const getValidatedValue = <T>(
 	target: keyof ValidationTargets,
 ): T => (hono.req as unknown as ValidatedRequest).valid(target) as T;
 
-/**
- * Builds route docs from schema defaults while letting explicit OpenAPI fields
- * win, so custom routes stay documented without hiding escape hatches.
- */
 const buildOpenApiOptions = (
 	route: LucidCustomRouteDefinition,
 ): DescribeRouteOptions => {
@@ -63,7 +59,6 @@ const buildOpenApiOptions = (
 	};
 };
 
-/** Creates the handler input after validators have run. */
 const buildInput = (
 	hono: LucidHonoContext,
 	route: LucidCustomRouteDefinition,
@@ -109,10 +104,6 @@ const buildContentAccessHandlers = (
 	}
 };
 
-/**
- * Keeps custom routes on the same pipeline: document, run route middleware,
- * validate request parts, then call the Lucid handler.
- */
 const buildRouteHandlers = (
 	route: LucidCustomRouteDefinition,
 ): Handler<LucidHonoGeneric>[] => [

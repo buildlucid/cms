@@ -28,7 +28,6 @@ describe("core table definitions", () => {
 		);
 
 		for (const definition of database.tables.definitions) {
-			// Pattern definitions describe collection tables created at runtime.
 			if (definition.matches) continue;
 			const table = tablesByName.get(definition.name);
 			expect(table, `missing migrated table ${definition.name}`).toBeDefined();

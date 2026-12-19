@@ -28,7 +28,6 @@ import { uniqueName } from "#shared/helpers/permissions";
 
 const DAY = 24 * 60 * 60 * 1000;
 
-/** The IDs of the given media that the library or the bin lists. */
 const listedIn = async (
 	session: Session,
 	ids: number[],
@@ -51,21 +50,12 @@ const binMedia = (session: Session, id: number) =>
 const deletePermanently = (session: Session, id: number) =>
 	session.request({ method: "DELETE", path: `/api/v1/media/${id}/permanent` });
 
-/**
- * Signs the admin in on a new session. Tests that move the clock far ahead use one, as the
- * shared admin's tokens would be renewed in the future and refused once the clock is back.
- */
 const signInAdmin = async (lucid: Lucid) => {
 	const session = lucid.session();
 	await login(session, ADMIN);
 	return session;
 };
 
-/**
- * Runs the daily job that deletes what has been in the bin too long, and expired uploads, and waits
- * for it. It queues a job for each file it deletes, which a queue may run later, so check what they
- * remove with `expect.poll`.
- */
 const runExpiryJob = async (admin: Session) => {
 	const triggered = await admin.request<{ data: { jobId: string } }>({
 		method: "POST",
@@ -204,7 +194,6 @@ describe("what deleted media leaves behind", () => {
 		await deletePermanently(admin, id);
 		const stored = await listStoredKeys(lucid.uploads);
 
-		//* variants are named after the file, so nothing on disk carries its name
 		const name = key.slice(key.indexOf("/") + 1);
 		expect(stored.filter((file) => file.includes(name))).toEqual([]);
 		expect(await countVariants(lucid, key)).toBe(0);

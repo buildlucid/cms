@@ -9,10 +9,6 @@ const parse = (value: string | undefined, base?: string): URL | null => {
 	}
 };
 
-/**
- * Uses a same-origin `_return` URL, including its fragment, to recover the referring page when
- * cross-origin submissions only send an origin. Falls back to the referrer.
- */
 const readReturnPage = (
 	hono: LucidHonoContext,
 	returnUrl: string | null,

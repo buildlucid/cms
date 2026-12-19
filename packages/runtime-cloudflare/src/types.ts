@@ -157,11 +157,8 @@ export type CloudflareRuntimeOptions = {
 	 */
 	cache?: boolean;
 	/**
-	 * The primary Worker's name, for a content Worker. Its deployed writes, and its writes under
-	 * `--remote`, then wake the primary Worker's job scheduler, so work they add, such as a form's
-	 * notification email, runs on time. Deploy the primary Worker first, as it exports the
-	 * scheduler. Locally without `--remote`, in `lucidcms dev` and `lucidcms preview`, its writes
-	 * don't wake a scheduler. Only content Workers use it, and a primary Worker ignores it.
+	 * The primary Worker's name, for a content Worker. Its writes then wake the primary Worker's job
+	 * scheduler. Deploy the primary Worker first. Ignored by a primary Worker.
 	 */
 	primaryWorker?: string;
 	/**

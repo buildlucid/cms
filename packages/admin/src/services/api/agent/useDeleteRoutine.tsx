@@ -20,12 +20,10 @@ const useDeleteRoutine = (props?: { onSuccess?: () => void }) => {
 		invalidates: [
 			queryKeys.agent.routines(),
 			queryKeys.agent.conversationLists(),
-			//* chats of the routine fall back from its model
 			queryKeys.agent.models(),
 			queryKeys.notifications.summary(),
 		],
 		onSuccess: (_response, params) => {
-			//* drop its cached runs, which can no longer be requested
 			queryClient.removeQueries({
 				queryKey: queryKeys.agent.routine(params.id),
 			});

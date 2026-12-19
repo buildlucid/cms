@@ -54,7 +54,8 @@ const buildInstructions = (props: {
 		props.screen ? screenInstructions(props.screen) : "",
 		capabilityInstructions(props.capabilities),
 		skillInstructions(props.skills),
-		//* keep memory changes near the end to preserve the cached prompt prefix
+		// oxlint-disable-next-line lucid/comments -- order matters: memory changes keep the cached prompt prefix
+		// keep memory changes near the end to preserve the cached prompt prefix
 		props.memory ? memoryInstructions(props.memory) : "",
 		props.hasHistory ? historyInstructions : "",
 	]

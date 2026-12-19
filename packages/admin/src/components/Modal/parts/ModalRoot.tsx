@@ -115,7 +115,6 @@ export const ModalRoot: Component<ModalRootProps> = (props) => {
 									<Show when={above()}>
 										<div class="shrink-0 pointer-events-auto">{above()}</div>
 									</Show>
-									{/* never taller than the screen: the dialog scrolls, with `Modal.Footer` stuck to its bottom */}
 									<div
 										data-modal-content
 										class={classNames(

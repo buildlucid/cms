@@ -44,7 +44,6 @@ const xmp = (namespace: string) =>
 			`http://ns.adobe.com/xap/1.0/\0<x:xmpmeta><rdf:Description xmlns:gm="${namespace}"/></x:xmpmeta>`,
 		),
 	);
-/** An MPF index of the primary image and one more at `offset` from its TIFF header. */
 const mpf = (offset: number) =>
 	segment(
 		0xe2,
@@ -61,7 +60,6 @@ const mpf = (offset: number) =>
 	);
 const multiPicture = (secondary: Uint8Array) => {
 	const primary = jpeg(mpf(0));
-	//* SOI, the APP2 marker and length, then "MPF\0" come before the TIFF header
 	return concat(jpeg(mpf(primary.length - 10)), secondary);
 };
 
@@ -99,7 +97,6 @@ const fullBox = (type: string, ...content: Uint8Array[]) =>
 const ftyp = box("ftyp", ascii("avif"), u32(0), ascii("mif1avif"));
 const nclx = (transfer: number) =>
 	box("colr", ascii("nclx"), u16(9), u16(transfer), u16(9), bytes(0x80));
-/** Item properties, then the 1-based property indexes of items 1, 2 and so on. */
 const properties = (children: Uint8Array[], ...associations: number[][]) =>
 	box(
 		"iprp",

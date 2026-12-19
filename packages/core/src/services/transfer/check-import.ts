@@ -26,7 +26,6 @@ const checkImport: ServiceFn<
 
 	const { file, items, copies } = preparedRes.data;
 	const definitions = getTransferRegistry(context.config);
-	//* nothing is saved, so every entry in the file counts as still to import
 	const pending = items.map(({ resource, uid }) => ({ resource, uid }));
 	const results: TransferItemResult[] = [];
 	for (const item of items) {

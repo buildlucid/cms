@@ -29,7 +29,6 @@ const send = async (
 		definition: deploySucceededNotification,
 		recipients: recipients.data,
 		key: deployNotificationKeys.succeeded(props.deploy.key),
-		//* each run tells people again, rather than leaving the earlier notice read
 		fingerprint: String(props.runId),
 		data: {
 			deployKey: props.deploy.key,

@@ -1,7 +1,6 @@
 import { startsWith, toView } from "./bytes";
 import type { ReadBytes } from "./types";
 
-/** Maximum supported Samsung trailer index size. */
 const MAX_INDEX_BYTES = 64 * 1024;
 
 /** Samsung trailer block type and payload bounds. */
@@ -27,8 +26,6 @@ export const readSamsungTrailer = async (
 	const bytes = await read(index, length);
 	if (!startsWith(bytes, "SEFH")) return [];
 
-	//* "SEFH", a version and a count, then 12-byte entries: a block type after 2 zero bytes, how
-	//* far before the index the block starts, and its size
 	const view = toView(bytes);
 	const count = Math.min(
 		view.getUint32(8, true),
@@ -41,7 +38,6 @@ export const readSamsungTrailer = async (
 		const end = block + view.getUint32(entry + 8, true);
 		if (block < 0 || end - block < 8 || end > index) break;
 
-		//* the entry's first 4 bytes again and the name's length, then the name and the data
 		const start = block + 8 + toView(await read(block, 8)).getUint32(4, true);
 		if (start > end) break;
 

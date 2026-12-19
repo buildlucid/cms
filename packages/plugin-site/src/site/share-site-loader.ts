@@ -2,7 +2,6 @@ import type { ResolvedLucidConfig } from "@lucidcms/core/types";
 import type { SitePluginOptionsInternal } from "../types.js";
 import createSiteLoader from "./create-site-loader.js";
 
-/** Loads the site for requests: the same `getSite` from `createSiteLoader`, made for the final config. */
 type SiteLoader = ReturnType<typeof createSiteLoader>;
 
 /**

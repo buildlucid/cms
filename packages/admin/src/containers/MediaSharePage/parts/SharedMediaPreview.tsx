@@ -119,13 +119,10 @@ const VideoPreview: Component<{
 
 	// ----------------------------------------
 	// Effects
-	//* Only start playback after the visitor activates the poster.
 	createEffect(play, (requested) => {
 		if (!requested) return;
 		video?.focus({ preventScroll: true });
-		video?.play().catch(() => {
-			//* The native controls remain available if the browser blocks playback.
-		});
+		video?.play().catch(() => {});
 	});
 
 	// ----------------------------------------

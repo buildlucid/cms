@@ -14,7 +14,6 @@ test("starts the scheduler once per isolate, and only on Workers that bind its n
 	const ctx = { waitUntil: vi.fn() };
 
 	ensureScheduler({}, ctx);
-	//* under `--remote`, the deployed Worker's scheduler service, which the deployed Worker plans for
 	ensureScheduler({ LUCID_SCHEDULER: { wake: vi.fn(), ensure } }, ctx);
 	expect(ctx.waitUntil).not.toHaveBeenCalled();
 	expect(ensure).not.toHaveBeenCalled();

@@ -17,7 +17,6 @@ import {
 	relationFilterPaths,
 } from "../helpers/resolve-relation-document-filters.js";
 
-/** Identifies hidden filter fields in `fields.<field>` or `bricks.<brick>.<field>` form, with relation traversals trimmed to the relation first. */
 const isHiddenKey = (access: ContentAccess, key: string) => {
 	const [scope, ...path] = key.split(".");
 
@@ -54,7 +53,6 @@ const checkFilterAccess = (props: {
 		})),
 		...(props.filterOr ?? []).flat(),
 	];
-	//* a relation filter's segments after the relation name the target's fields, which are checked against the target
 	const relations = relationFilterPaths(
 		props.collection,
 		props.bricksTableSchema,

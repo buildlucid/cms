@@ -44,7 +44,6 @@ const bootHost = async (options: {
 		config: loaded.config,
 		files: loaded.resources.files.translations,
 	});
-	//* the worker queue starts a thread from the build, and nothing is built in host mode
 	const workerQueue =
 		!options.adapterOverrides?.queue &&
 		getConfiguredQueue(loaded.config)?.key === WORKER_QUEUE_KEY
@@ -62,7 +61,6 @@ const bootHost = async (options: {
 	});
 	workerQueue?.start(host);
 
-	//* tests read the database through a connection of their own, opened on first use
 	let connection: ReturnType<typeof host.config.db.connect> | undefined;
 	const connect = () => {
 		connection ??= host.config.db.connect(loaded.env);

@@ -68,7 +68,6 @@ const acceptInvitationController = factory.createHandlers(
 
 		if (acceptInvitation.error) throw new LucidError(acceptInvitation.error);
 
-		//* without a password to log in with, accepting the emailed invitation logs the user in
 		if (context.config.auth.password.enabled === false) {
 			const challengeRes = await authServices.twoFactor.startChallenge(c, {
 				userId: acceptInvitation.data.id,

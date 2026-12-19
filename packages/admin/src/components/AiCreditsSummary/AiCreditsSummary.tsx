@@ -19,7 +19,6 @@ import dateHelpers from "@/utils/date-helpers";
 interface CreditSourceRow {
 	label: string;
 	hint: string;
-	/** Background class for the source's part of the breakdown bar and its legend swatch. */
 	color: string;
 	source: AiCreditSource;
 }
@@ -33,7 +32,6 @@ const AiCreditsSummary: Component = () => {
 	// ----------------------------------------
 	// Memos
 	const data = createMemo(() => credits.data?.data);
-	//* List credit sources in spend order.
 	const sources = createMemo(() => {
 		const current = data();
 		if (!current) return [];
@@ -79,7 +77,6 @@ const AiCreditsSummary: Component = () => {
 
 	// ----------------------------------------
 	// Functions
-	//* what's left as text, with how much is used as a bar
 	const meter = (
 		credits: AiCreditSource,
 		label: string,
@@ -151,7 +148,6 @@ const AiCreditsSummary: Component = () => {
 								</span>
 							</p>
 							<Show when={sources().length > 0}>
-								{/* the legend below carries the values, so the bar is decorative */}
 								<div
 									aria-hidden="true"
 									class="mt-3 flex h-1.5 w-full gap-0.5 overflow-hidden rounded-full bg-border"

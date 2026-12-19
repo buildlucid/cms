@@ -54,7 +54,6 @@ const getDescendantFields: ServiceFn<
 		if (parentPageTableRes.error) return parentPageTableRes;
 		const parentPageTable = parentPageTableRes.data;
 		const defaultFieldsAlias = "default_fields";
-		//* the alias gives Kysely one table to type instead of a table name union
 		const parentPageAlias = "parent_page";
 
 		const query = context.db.kysely

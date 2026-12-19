@@ -59,7 +59,6 @@ const setState: ServiceFn<
 	});
 	if (dropped.error) return dropped;
 
-	//* starting runs are left to their start job, which cancels them unless the host already has them
 	const canceled = await DeployRuns.updateSingle({
 		data: { status: "canceled", finished_at: new Date().toISOString() },
 		where: [

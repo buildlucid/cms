@@ -59,7 +59,6 @@ const clearPathHistory: ServiceFn<
 			collectionInstance,
 		});
 
-		//* drafts never record paths, so only published versions are read
 		const versionTypes = getRouteVersionTypes(collectionInstance).filter(
 			(versionType) => isPublishedVersion(collectionInstance, versionType),
 		);

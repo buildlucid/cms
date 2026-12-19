@@ -24,7 +24,8 @@ export const inputSchema = z.object({
 		.max(80)
 		.optional()
 		.meta({ description: "A short name for its chat, eg. 'Audit blog SEO'." }),
-	//* models fill optional fields that take null with null, so tool inputs never take it
+	// oxlint-disable-next-line lucid/comments -- models send null for optional fields, so inputs must reject it
+	// models fill optional fields that take null with null, so tool inputs never take it
 	model: aiModelSelectionSchema
 		.extend({ reasoningEffort: aiReasoningEffortSchema.optional() })
 		.optional()

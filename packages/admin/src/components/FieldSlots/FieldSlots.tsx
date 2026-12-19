@@ -96,7 +96,6 @@ const FieldSlots: ParentComponent<{
 					</Show>
 				));
 
-				//* an input slot that renders nothing keeps the built-in input
 				return (
 					<Show
 						when={hasRenderedContent(content.toArray())}

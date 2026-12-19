@@ -5,7 +5,6 @@ export const DEFAULT_ROW_HEIGHT = 56;
 const heights = new Map<string, number>();
 let restored = false;
 
-//* storage can be blocked or hold something unexpected, and the heights are only a hint
 const restore = () => {
 	if (restored) return;
 	restored = true;

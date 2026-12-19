@@ -144,7 +144,6 @@ const importEntry: ServiceFn<
 	const pending = new Set(
 		Array.from(data.pending, (item) => transferKey(item.resource, item.uid)),
 	);
-	//* a new entry linking to itself can only link once it exists
 	if (existing === undefined && !data.final) {
 		pending.add(transferKey(data.resource, entry.uid));
 	}
@@ -182,7 +181,6 @@ const importEntry: ServiceFn<
 			data: await definition.import({ context, toolkit, ...importProps }),
 		};
 	} catch (error) {
-		//* a malformed value shouldn't stop the rest of an import
 		outcomeRes = {
 			error:
 				error instanceof LucidError

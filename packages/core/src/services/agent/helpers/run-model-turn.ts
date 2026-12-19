@@ -47,7 +47,8 @@ const runModelTurn: ServiceFn<
 	checkpoint.calls = [];
 	checkpoint.cursor = 0;
 
-	//* Saving the request id first lets a resumed worker replay this turn rather than pay for it twice.
+	// oxlint-disable-next-line lucid/comments -- request id saved first so a resumed worker doesn't pay twice
+	// Saving the request id first lets a resumed worker replay this turn rather than pay for it twice.
 	const reset = await session.save();
 	if (reset.error) return reset;
 
@@ -59,17 +60,14 @@ const runModelTurn: ServiceFn<
 
 	const stop = new AbortController();
 	let tooLarge = false;
-	//* approximate serialized size, tracked incrementally rather than re-stringifying every delta
 	let partsSize = 0;
 	let saveError: Awaited<ReturnType<RunSession["save"]>>["error"];
 	let savedAt = Date.now();
 
-	//* Replay the calls exactly as issued. The runner and widgets use the underlying tools.
 	const modelCalls: ToolCall[] = [];
 	const onEvent = async (event: ModelEvent) => {
 		if (event.type === "start") {
 			checkpoint.model = reportedModel(event);
-			//* The organization may select a replacement model.
 			const asked = checkpoint.selection?.modelId;
 			if (asked && event.model !== asked) {
 				logger.warn({
@@ -100,7 +98,6 @@ const runModelTurn: ServiceFn<
 				event.name === executeToolName
 					? executeToolInput.safeParse(event.input).data
 					: undefined;
-			//* Only deferred task tools are valid targets. An invalid proxy call fails as unavailable.
 			const call =
 				target && setup.deferred.has(target.name)
 					? { id: event.id, ...target }
@@ -153,7 +150,6 @@ const runModelTurn: ServiceFn<
 
 	if (response.error) {
 		if (session.signal.aborted) {
-			//* The next worker retries a request canceled with this worker.
 			checkpoint.requestId = randomUUID();
 
 			return { error: undefined, data: { kind: "aborted" } };
@@ -182,7 +178,6 @@ const runModelTurn: ServiceFn<
 				};
 			}
 
-			//* nothing was charged, and the retry needs its own request
 			checkpoint.overflow = "compacting";
 			checkpoint.requestId = randomUUID();
 			return { error: undefined, data: { kind: "overflow" } };
@@ -191,7 +186,6 @@ const runModelTurn: ServiceFn<
 			error: response.error,
 			requestId: checkpoint.requestId,
 		});
-		//* Lucid settled it without charging, so the next attempt is a request of its own
 		if (!permanent && (await wasUncharged(context, checkpoint.requestId))) {
 			checkpoint.requestId = randomUUID();
 		}

@@ -19,17 +19,14 @@ import { paths } from "../../utils/paths.ts";
 const formatError = (error: TestError): string =>
 	error.stack ?? error.message ?? String(error.value);
 
-/** A test file's path relative to the lane's folder, as reports and progress events name it. */
 const toFile = (test: TestCase): string =>
 	path.relative(
 		path.join(paths.suites, loadContext().lane),
 		test.location.file,
 	);
 
-/** The describe blocks around a test, outermost first. The title path starts with the root, project and file. */
 const getGroups = (test: TestCase): string[] => test.titlePath().slice(3, -1);
 
-/** The name progress events use, which matches Vitest's full names. */
 const getFullName = (test: TestCase): string =>
 	[...getGroups(test), test.title].join(" > ");
 
@@ -42,7 +39,6 @@ const toStatus = (test: TestCase, result: TestResult): TestStatus => {
 			? "notApplicable"
 			: "skipped";
 	}
-	//* a test marked with `test.fail()` is expected to fail, and passes by doing so
 	return result.status === test.expectedStatus ? "passed" : "failed";
 };
 
@@ -51,7 +47,6 @@ const toStatus = (test: TestCase, result: TestResult): TestStatus => {
  * progress while it runs.
  */
 class HarnessReporter implements Reporter {
-	//* a retried test reports more than once, so the last result for each test wins
 	#results = new Map<TestCase, TestResult>();
 	#errors: string[] = [];
 

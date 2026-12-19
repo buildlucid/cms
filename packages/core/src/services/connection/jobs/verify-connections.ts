@@ -13,7 +13,6 @@ const verifyConnections: JobService = async ({ context }) => {
 	if (connection.error) return connection;
 
 	if (connection.data?.grant_encrypted) {
-		//* a status request may already be checking it
 		const claimed = await claimConnectionCheck(
 			context,
 			connection.data.id,

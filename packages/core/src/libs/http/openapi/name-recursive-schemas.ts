@@ -7,7 +7,6 @@ type Resolved = {
 	components: OpenAPIV3_1.ComponentsObject | undefined;
 };
 
-/** Temporary names for recursive schemas and self-referencing roots. */
 const generatedName = /^(?:__schema\d+|Root\d*)$/;
 
 /**

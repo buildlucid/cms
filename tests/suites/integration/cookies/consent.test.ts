@@ -62,7 +62,6 @@ describe("cookie consent", () => {
 			},
 			csrf: false,
 		});
-		//* reading the settings is all the export asks for
 		const reader = await lucid.user({
 			permissions: ["documents:cookie-settings:read"],
 		});

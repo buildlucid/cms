@@ -25,7 +25,6 @@ import {
 
 const DOCUMENTS = `/api/v1/documents/${STAGED_STORY_KEY}`;
 
-/** Moves latest, or a request's proposal when given its version, to a workflow stage, returning the response. */
 const moveStage = (
 	session: Session,
 	id: number,
@@ -38,7 +37,6 @@ const moveStage = (
 		body: { stage, versionId: versionId ?? undefined },
 	});
 
-/** The workflow stage latest is at. */
 const latestStage = async (session: Session, id: number) => {
 	const read = await session.request<{
 		data: { workflow?: { stage: string } | null };
@@ -47,7 +45,6 @@ const latestStage = async (session: Session, id: number) => {
 	return read.body.data.workflow?.stage;
 };
 
-/** Creates a staged story by moving its create request's proposal to `ready`, then approving and completing it. */
 const createStagedStory = async (admin: Session, title: string) => {
 	const { id, requestId } = await openCreateRequest(admin, STAGED_STORY_KEY, {
 		title: `Create ${title}`,
@@ -94,7 +91,6 @@ describe("workflow stages", () => {
 		expect(blockerCodes(await readRequest(admin, requestId))).toEqual([]);
 		await approveAndCompleteRequest(admin, requestId);
 
-		//* landing a request's content isn't an edit, so the stage doesn't fall back
 		expect(await latestStage(admin, id)).toBe(STAGES.ready);
 	});
 
@@ -141,11 +137,9 @@ describe("workflow stages", () => {
 		).toBe(204);
 		expect((await approve(admin, requestId)).status).toBe(204);
 
-		//* latest's stage is its own, and latest isn't a target
 		expect((await moveStage(admin, id, STAGES.draft)).status).toBe(204);
 		expect((await readRequest(admin, requestId)).approved).toBe(true);
 
-		//* refreshing the copy from changed latest is a content change, so its stage falls back too
 		await saveDocument(admin, STAGED_STORY_KEY, id, titled("Edited in latest"));
 		expect(
 			(await refreshFromLatest(admin, requestId, proposal.id)).status,
@@ -177,7 +171,6 @@ describe("workflow stages between people", () => {
 		const proposal = onlyDocument(
 			await readRequest(contributor.session, requestId),
 		);
-		//* proposals start in draft, which doesn't list latest, so the request waits for ready
 		expect(blockerCodes(await readRequest(admin, requestId))).toEqual([
 			"workflow",
 		]);

@@ -11,7 +11,6 @@ const notifyChange: ServiceFn<
 	[z.output<typeof inputSchema>],
 	undefined
 > = async (context, data) => {
-	//* changes without a version, such as creates, deletes and reordering, affect every version
 	const version =
 		data.change && "version" in data.change ? data.change.version : undefined;
 

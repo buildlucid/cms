@@ -11,10 +11,6 @@ import renderTokens from "./render-tokens.js";
 
 const address = z.email();
 
-/**
- * Resolves recipient tokens one entry at a time, requiring one valid address per entry to prevent
- * injected recipients.
- */
 const readAddresses = (line: string, tokens: Record<string, string>) =>
 	line
 		.split(",")
@@ -58,7 +54,6 @@ const sendEmails: ServiceFn<
 					},
 				];
 	});
-	//* a field with the key `form` keeps its own token
 	const tokens = { [FORM_LABEL_TOKEN]: form.label, ...answers };
 	const template = getEmailTemplate(context.config, form.key);
 	const submissionLink =
@@ -93,12 +88,10 @@ const sendEmails: ServiceFn<
 							.filter((line) => line.trim() !== "")
 					: [],
 				rows,
-				//* left out otherwise, so a project's own template only has to take it once an email asks for it
 				...(email.submissionLink && submissionLink !== null
 					? { submissionLink }
 					: {}),
 			},
-			//* the email's answers aren't kept in Lucid's email log unless the form keeps submissions. Its subject and recipients always are
 			storage: form.store
 				? undefined
 				: {

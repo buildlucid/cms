@@ -8,7 +8,6 @@ export const createHostedLucid = (build: LucidBuild): HostedLucid =>
 		compiled: build.dev === undefined,
 		runtimeContext: {
 			getConnectionInfo: getHostedConnInfo,
-			// The host's build doesn't emit Lucid's build module, so nothing can load the project in another thread.
 			buildModule: null,
 		},
 	});

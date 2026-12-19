@@ -29,7 +29,6 @@ const access = getContentAccess(collection, {
 	permissions: [],
 });
 
-/** A rich text document holding one embedded brick. */
 const embedding = (ref: string) => ({
 	type: "doc",
 	content: [{ type: "lucidEmbeddedBrick", attrs: { ref } }],

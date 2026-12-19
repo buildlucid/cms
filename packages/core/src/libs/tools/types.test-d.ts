@@ -97,7 +97,6 @@ defineAgentTool({
 	}),
 });
 
-// Interaction schemas infer preparation data, response choices, and the final handler input.
 defineAgentTool({
 	...base,
 	permissions: [],

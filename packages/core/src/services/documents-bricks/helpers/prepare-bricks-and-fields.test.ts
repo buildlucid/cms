@@ -10,7 +10,6 @@ import prepareBricksAndFields, {
 } from "./prepare-bricks-and-fields.js";
 
 describe("testing prepareBricksAndFields", () => {
-	// Mock localization config to pass to the functions
 	const mockLocalization = {
 		locales: [
 			{
@@ -168,9 +167,8 @@ describe("testing prepareBricksAndFields", () => {
 
 		expect(preparedBricks).toHaveLength(1);
 
-		// check top-level fields are filtered correctly
 		const processedBrick = preparedBricks?.[0];
-		expect(processedBrick?.fields).toHaveLength(2); // heading and items
+		expect(processedBrick?.fields).toHaveLength(2);
 		expect(
 			processedBrick?.fields?.find((f) => f.key === "heading"),
 		).toBeDefined();
@@ -178,23 +176,20 @@ describe("testing prepareBricksAndFields", () => {
 			processedBrick?.fields?.find((f) => f.key === "nonExistentBrickField"),
 		).toBeUndefined();
 
-		// check the repeater field
 		const itemsField = processedBrick?.fields?.find((f) => f.key === "items");
 		expect(itemsField?.type).toBe("repeater");
 		expect(itemsField?.groups).toHaveLength(1);
 
-		// check nested repeater
 		const firstGroup = itemsField?.groups?.[0];
-		expect(firstGroup?.fields).toHaveLength(2); // itemTitle and nestedItems
+		expect(firstGroup?.fields).toHaveLength(2);
 
 		const nestedItemsField = firstGroup?.fields.find(
 			(f) => f.key === "nestedItems",
 		);
 		expect(nestedItemsField?.type).toBe("repeater");
 
-		// check deeply nested fields are filtered correctly
 		const nestedGroup = nestedItemsField?.groups?.[0];
-		expect(nestedGroup?.fields).toHaveLength(1); // only nestedItemTitle
+		expect(nestedGroup?.fields).toHaveLength(1);
 		expect(
 			nestedGroup?.fields.find((f) => f.key === "nestedItemTitle"),
 		).toBeDefined();

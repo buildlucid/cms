@@ -12,7 +12,6 @@ const ToastRegion: Component = () => {
 
 	// ----------------------------------------
 	// Functions
-	//* Dismissing a focused toast should not reset Tab to the start of the page.
 	const restoreFocus = (list: HTMLElement) => {
 		requestAnimationFrame(() => {
 			const active = document.activeElement;

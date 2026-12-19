@@ -71,7 +71,6 @@ describe("coalesceRenders", () => {
 			const render = vi.fn(() => new Promise<typeof page>(() => {}));
 
 			void coalesceRenders("stranded", render);
-			// The clock moves on but its timer never runs, as when Workers stop the request that started it.
 			vi.setSystemTime(Date.now() + STORED_RENDER_TIMEOUT_MS);
 			void coalesceRenders("stranded", render);
 

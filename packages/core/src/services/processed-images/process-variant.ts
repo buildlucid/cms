@@ -44,7 +44,6 @@ const processVariant: ServiceFn<
 > = async (context, data) => {
 	const ProcessedImages = new ProcessedImagesRepository(context.db);
 
-	//* Remove stale claims with missing files before checking variant limits.
 	if (data.fileMissing && context.config.media.images.cache.enabled) {
 		const abandonedRes = await ProcessedImages.deleteSingle({
 			returning: ["file_size"],
@@ -67,7 +66,6 @@ const processVariant: ServiceFn<
 		}
 	}
 
-	//* only reading and resizing take a slot, as they hold the original in memory
 	const { mediaRes, resized } = await variantSlots(async () => {
 		const mediaRes = await data.storage.stream(context, {
 			key: data.key,
@@ -76,15 +74,15 @@ const processVariant: ServiceFn<
 			return { mediaRes, resized: undefined };
 		}
 
-		//* the count only decides whether to store the variant, so it doesn't hold the slot
 		const counting = getSingleCount(context, {
 			key: data.key,
 		});
 		const { processingBody, fallbackBody } = splitBodyForProcessing(
 			mediaRes.data.body,
 		);
-		//* the body is only opened once processing reads it, so an unread Node stream can still
-		//* be sent, and Lucid keeps the reader to close it whatever processing does
+		// oxlint-disable-next-line lucid/comments -- unread Node streams can still be sent; Lucid must close the reader
+		// the body is only opened once processing reads it, so an unread Node stream can still
+		// be sent, and Lucid keeps the reader to close it whatever processing does
 		const opened: { reader?: ReadableStreamDefaultReader<Uint8Array> } = {};
 		const processingStream = new ReadableStream<Uint8Array>(
 			{
@@ -94,8 +92,9 @@ const processVariant: ServiceFn<
 					if (result.done) controller.close();
 					else controller.enqueue(result.value);
 				},
-				//* opens the body if processing hadn't, so it's closed and not sent later; not awaited,
-				//* as canceling a tee branch waits for the fallback branch, used or closed after processing
+				// oxlint-disable-next-line lucid/comments -- not awaited: canceling a tee branch waits for the fallback branch
+				// opens the body if processing hadn't, so it's closed and not sent later; not awaited,
+				// as canceling a tee branch waits for the fallback branch, used or closed after processing
 				cancel: (reason) => {
 					opened.reader ??= toWebReadable(processingBody).getReader();
 					opened.reader.cancel(reason).catch(() => {});
@@ -137,7 +136,6 @@ const processVariant: ServiceFn<
 	const { processingBody, opened, fallbackBody, imageRes, counting } = resized;
 
 	if (imageRes.error || !imageRes.data || !imageRes.data.processed) {
-		//* Reuse an unread Node stream. Otherwise close the processing body and use the copy or reread.
 		const unread = !fallbackBody && opened.reader === undefined;
 		if (!unread) {
 			(opened.reader ?? toWebReadable(processingBody)).cancel().catch(() => {});
@@ -162,7 +160,6 @@ const processVariant: ServiceFn<
 	}
 
 	data.publish(imageRes.data);
-	//* Close the original, which processing may not have read to the end, and its unused copy.
 	(opened.reader ?? toWebReadable(processingBody)).cancel().catch(() => {});
 	if (fallbackBody instanceof ReadableStream) {
 		fallbackBody.cancel().catch(() => {});
@@ -171,7 +168,6 @@ const processVariant: ServiceFn<
 	let processedEtag =
 		data.sourceBasedEtag ?? createBufferETag(imageRes.data.buffer);
 
-	//* Only reachable with a match when the original has no ETag.
 	if (data.ifNoneMatch && matchesETag(data.ifNoneMatch, processedEtag)) {
 		return {
 			error: undefined,
@@ -260,7 +256,6 @@ const processVariant: ServiceFn<
 			};
 		}
 
-		//* The claim timestamp distinguishes this upload from a later claim.
 		const claimedAt = new Date().toISOString();
 		const claimRes = await ProcessedImages.createIfMissing({
 			key: data.processKey,
@@ -270,7 +265,6 @@ const processVariant: ServiceFn<
 			createdAt: claimedAt,
 		});
 		if (claimRes.error !== undefined || claimRes.data === undefined) {
-			//* Pause on claim errors. A competing claim only refunds this request's reserved bytes.
 			if (claimRes.error !== undefined) processedImageWrites.pause();
 			await adjustStorageUsage(context, {
 				delta: imageRes.data.size * -1,
@@ -303,7 +297,6 @@ const processVariant: ServiceFn<
 		];
 		if (uploadRes.error !== undefined) {
 			processedImageWrites.pause();
-			//* Refund only if this request still owns the claim.
 			const releasedRes = await ProcessedImages.deleteSingle({
 				returning: ["file_size"],
 				where: ownRecord,
@@ -331,7 +324,6 @@ const processVariant: ServiceFn<
 			processedEtag = uploadRes.data.etag;
 		}
 
-		//* A concurrent clear can refund the claim before the file exists.
 		const recordRes = await ProcessedImages.selectSingle({
 			select: ["key"],
 			where: ownRecord,

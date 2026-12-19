@@ -68,7 +68,6 @@ describe("running jobs", () => {
 		});
 		expect(job.failedAt).not.toBeNull();
 
-		//* the hook runs once the failure is saved, which a queue's own consumer may not have reached yet
 		await waitForExecution(lucid, { tag, event: "permanently-failed" });
 		const hooks = await executions(lucid, { tag, event: "permanently-failed" });
 		expect(hooks).toEqual([
@@ -130,7 +129,6 @@ describe("running jobs", () => {
 describe("jobs that commit their writes with their completion", () => {
 	requires("plugin:harness-jobs");
 
-	//* each attempt adds its number to the job's `effects`, so they show which attempts' writes stayed
 	test.for([
 		{ transaction: false, effects: [1, 2] },
 		{ transaction: true, effects: [2] },
@@ -172,7 +170,6 @@ describe("jobs that commit their writes with their completion", () => {
 
 describe("failure notices", () => {
 	requires("plugin:harness-jobs");
-	//* the notice is one per job name, which other files' probes would change on a shared server
 	requires("mode:host");
 
 	type Notice = {
@@ -200,7 +197,6 @@ describe("failure notices", () => {
 			steps: ["fail"],
 		});
 		await waitForJob(lucid, failed, "failed");
-		//* the notice follows the failure, which a queue's own consumer may not have sent yet
 		await expect
 			.poll(() => readNotice(lucid))
 			.toMatchObject({ data: { jobId: failed }, resolvedAt: null });

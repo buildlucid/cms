@@ -19,13 +19,10 @@ type FilePart = Pick<SitemapFileGroup, "entries" | "urls">;
 
 const encoder = new TextEncoder();
 
-/** A string's size once written as UTF-8. */
 const byteLength = (value: string) => encoder.encode(value).byteLength;
 
-/** The size of a file that lists no pages: the XML declaration and the `<urlset>` around them. */
 const emptyBytes = byteLength(buildSitemapXml([]));
 
-/** The newest ISO date, or null when there is none. Entry dates are all UTC ISO strings, so they sort as text. */
 const newest = (entries: SitemapEntry[]) =>
 	entries.reduce<string | null>(
 		(latest, entry) =>
@@ -36,7 +33,6 @@ const newest = (entries: SitemapEntry[]) =>
 		null,
 	);
 
-/** Splits one file's pages into parts that keep within both limits. A part always takes at least one page. */
 const splitParts = (entries: SitemapEntry[], limits: SitemapFileLimits) => {
 	const parts: FilePart[] = [];
 	let part: FilePart = { entries: [], urls: [] };
@@ -44,7 +40,6 @@ const splitParts = (entries: SitemapEntry[], limits: SitemapFileLimits) => {
 
 	for (const entry of entries) {
 		const url = buildUrlXml(entry);
-		//* each page adds its element and the line break before it
 		const size = byteLength(url) + 1;
 		if (
 			part.entries.length > 0 &&

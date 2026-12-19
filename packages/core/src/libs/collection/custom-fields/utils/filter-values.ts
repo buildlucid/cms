@@ -4,7 +4,6 @@ import type { CustomFieldFilterFormatter } from "../types.js";
 
 type ScalarFilterValue = string | number | boolean | null;
 
-/** Applies scalar filter formatting to either single or array filter values. */
 const mapFilterValue = (
 	value: FilterValue,
 	format: (value: ScalarFilterValue) => ScalarFilterValue,
@@ -16,14 +15,12 @@ const mapFilterValue = (
 	return format(value);
 };
 
-/** Checks the actual generated column type before applying numeric coercion. */
 const isIntegerColumn = (columnType: CollectionSchemaColumn["type"]) => {
 	return (
 		typeof columnType === "string" && columnType.toLowerCase() === "integer"
 	);
 };
 
-/** Converts integer query values, using null for invalid input so filters return no rows. */
 const formatIntegerValue = (value: ScalarFilterValue) => {
 	if (typeof value === "number") {
 		return Number.isInteger(value) ? value : null;
@@ -38,7 +35,6 @@ const formatIntegerValue = (value: ScalarFilterValue) => {
 	return Number.isInteger(numericValue) ? numericValue : null;
 };
 
-/** Converts finite numeric query values, using null for invalid input. */
 const formatNumberValue = (value: ScalarFilterValue) => {
 	if (typeof value === "number") {
 		return Number.isFinite(value) ? value : null;
@@ -53,7 +49,6 @@ const formatNumberValue = (value: ScalarFilterValue) => {
 	return Number.isFinite(numericValue) ? numericValue : null;
 };
 
-/** Converts boolean query values to the database's boolean storage representation. */
 const formatBooleanValue = (
 	value: ScalarFilterValue,
 	columnType: CollectionSchemaColumn["type"],

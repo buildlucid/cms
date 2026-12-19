@@ -32,7 +32,6 @@ const renderEmailTemplate: ServiceFn<
 		};
 	}
 
-	// Registering the send job shouldn't load the template engine on every Worker startup.
 	const { default: createEmailKiln } = await import("./create-email-kiln.js");
 	const preview = data.preview ?? false;
 	const cache = preview ? environments.preview : environments.send;

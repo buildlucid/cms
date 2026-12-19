@@ -9,7 +9,6 @@ import {
 	waitForJob,
 } from "#shared/helpers/jobs";
 
-/** How far ahead the job is due, so every delivery can arrive at the moment it becomes ready. */
 const DUE_IN_MS = 1_500;
 
 const sleepUntil = (date: Date) =>
@@ -32,7 +31,6 @@ describe("jobs delivered by queues that race each other", () => {
 		});
 
 		await sleepUntil(runAt);
-		//* the queue's own consumer delivers it too, so it races these
 		const results = await deliverJob(lucid, jobId, 10);
 		await waitForJob(lucid, jobId, "completed");
 
@@ -63,7 +61,6 @@ describe("jobs delivered by queues that race each other", () => {
 				expect(job.status).toBe("canceled");
 				break;
 			case "cancellation-requested":
-				//* the handler finished first, and its completion saw the request
 				expect(job.status).toBe("canceled");
 				break;
 			case "already-finished":

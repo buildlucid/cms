@@ -19,17 +19,8 @@ import type {
 	FieldSnapshot,
 } from "./types.js";
 
-/**
- * - `full` includes every field: tabs at the root and structural fields with
- *   their children nested. Used for admin rendering.
- * - `persisted` only includes stored fields, nested by storage scope. Used for
- *   schema inference and value formatting.
- * - `content` includes stored fields plus sections/collapsibles with their
- *   children nested. Tabs are transparent. Used for content response shaping.
- */
 type FieldTreeMode = "full" | "persisted" | "content";
 
-/** The containers a field sits inside while its node tree is turned into fields. */
 type FieldParents = {
 	tab: string | null;
 	repeater: string | null;
@@ -75,7 +66,6 @@ class FieldSet {
 		this.cachedContentFieldTree = null;
 	}
 
-	/** Creates the fields a node tree describes, in the order editors see them, each knowing its containers. */
 	private createFields(
 		nodes: readonly FieldNode[],
 		parents: FieldParents,
@@ -134,7 +124,6 @@ class FieldSet {
 		});
 	}
 
-	/** Resolves a placement to a position among the fields and the tab the new fields join. */
 	private resolvePlacement(placement: FieldPlacement) {
 		const fields = Array.from(this[fieldState].fields.values());
 
@@ -185,7 +174,6 @@ class FieldSet {
 		const tab = anchor.type === "tab" ? null : anchor.tabParent;
 		if (placement.after === undefined) return { index: anchorIndex, tab };
 
-		//* the fields inside the anchor follow it, so placing after it means after them too
 		const next = fields.findIndex(
 			(field, index) =>
 				index > anchorIndex &&
@@ -277,7 +265,6 @@ class FieldSet {
 		return this;
 	}
 
-	// Private Methods
 	private nestFields(mode: FieldTreeMode): FieldConfig<FieldTypes>[] {
 		const nestStructural = mode !== "persisted";
 		const fields = Array.from(this[fieldState].fields.values()).filter(
@@ -298,7 +285,6 @@ class FieldSet {
 		const structuralMap: Map<string, StructuralFieldConfig> = new Map();
 
 		for (const field of fields) {
-			//* Keep schema functions and internals out of the JSON clone.
 			const source =
 				"validation" in field.config && field.config.validation
 					? {
@@ -315,7 +301,6 @@ class FieldSet {
 				continue;
 			}
 
-			// add repeaters/structural containers to their lookups
 			if (field.type === "repeater") {
 				repeaterMap.set(field.key, config as FieldConfig<"repeater">);
 			}
@@ -358,7 +343,6 @@ class FieldSet {
 
 		return result;
 	}
-	// Getters
 	/** Returns a detached field tree including tabs and child groups. */
 	get fieldTree(): FieldConfig<FieldTypes>[] {
 		if (!this.cachedFieldTree) {

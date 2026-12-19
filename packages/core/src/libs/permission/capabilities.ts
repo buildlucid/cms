@@ -105,7 +105,6 @@ const externalPermissionScopes: Partial<
 const directly = copy("admin:permissions.documents.directly");
 const byRequest = copy("admin:permissions.documents.by.request");
 
-/** Each collection permission's checkbox, named within its action's subgroup, eg. Update › Directly. */
 const collectionPermissionDetails = {
 	read: {
 		label: copy("admin:permissions.documents.read"),
@@ -186,7 +185,6 @@ const collectionActionSubgroups = {
 	},
 } satisfies Record<string, CapabilitySubgroup>;
 
-/** The subgroup each collection permission is listed under, which pairs an action with its request permission. */
 const collectionPermissionSubgroups = {
 	read: collectionActionSubgroups.read,
 	create: collectionActionSubgroups.create,
@@ -226,7 +224,6 @@ const getStaticCapabilityGroups = (): CapabilityGroup[] => {
 			},
 		);
 
-		//* matches the admin, where any signed-in person can list users to fill user fields
 		if (group.key === PermissionGroups.users.key) {
 			capabilities.push({
 				key: ExternalScopes.UsersList,
@@ -291,7 +288,6 @@ const fieldPermissionDescriptions = {
 	update: copy("admin:permissions.documents.fields.update.description"),
 } satisfies Record<FieldPermissionAction, ResolvedAdminCopy>;
 
-/** Resolves a field's label as plain text for generated permission labels: literal copy, its default message or the key converted to a title. */
 const labelText = (label: AdminCopyInput | undefined, key: string): string => {
 	const normalized = normalizeCopy(label);
 	if (normalized?.type === "lucid.literal") return normalized.value;
@@ -303,7 +299,6 @@ const fieldsSubgroup: CapabilitySubgroup = {
 	details: { label: copy("admin:permissions.documents.fields.subgroup") },
 };
 
-/** Builds a collection's generated permissions for the fields and bricks that opt in, in a Fields subgroup and one subgroup per brick, in declaration order. */
 const getFieldCapabilities = (
 	collection: CollectionDefinition,
 ): CapabilityDefinition[] => {
@@ -614,7 +609,6 @@ export const getCapabilityRegistry = (
 		accountCapabilityGroup,
 		...getStaticCapabilityGroups(),
 		...getCollectionCapabilityGroups(config.collections),
-		//* every configured agent, even switched off, so its grants survive while it's off
 		...getAgentCapabilityGroups(config.ai.agents),
 		localesCapabilityGroup,
 		redirectsCapabilityGroup,
@@ -638,7 +632,6 @@ export const getCapabilityRegistry = (
 			),
 		),
 	);
-	//* keys in Lucid's own areas are refused at startup by checkReservedKeys, so this only catches repeats
 	const checkKey = (
 		key: string,
 		registered: { has(key: string): boolean },

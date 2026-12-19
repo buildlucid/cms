@@ -26,7 +26,6 @@ const AgentRoutineList: Component = () => {
 	// State & Hooks
 	const listing = useListing();
 	const navigate = useNavigate();
-	//* kept after a drawer closes, so its content stays put while it animates out
 	const [selectedId, setSelectedId] = createSignal<string>();
 	const [editOpen, setEditOpen] = createSignal(false);
 	const [runsOpen, setRunsOpen] = createSignal(false);
@@ -48,7 +47,6 @@ const AgentRoutineList: Component = () => {
 
 	// ----------------------------------------
 	// Memos
-	//* read from the list, so the drawer shows the latest copy after an update
 	const selected = createMemo(() =>
 		routines.data?.data.find((routine) => routine.id === selectedId()),
 	);

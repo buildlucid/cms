@@ -14,7 +14,6 @@ const validateSchemaArray = async <Output>(
 	let failed = false;
 	for (const [index, result] of results.entries()) {
 		if (result.issues) {
-			//* A schema can fail without giving any issues
 			failed = true;
 			issues.push(
 				...result.issues.map((issue) => ({

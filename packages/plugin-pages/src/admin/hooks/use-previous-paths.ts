@@ -29,14 +29,12 @@ const usePreviousPaths = () => {
 			? undefined
 			: `${PREVIOUS_PATHS_ROUTE}/${editor.collectionKey}/${editor.documentId}`,
 	);
-	//* under the document keys, so saves and publishes refresh the list
 	const documentKey = createMemo(() => [
 		...queryKeys.documents.collection(editor.collectionKey),
 		"previous-paths",
 		editor.documentId,
 	]);
 	const environment = createMemo(() => editor.environment);
-	//* every environment shows on latest, so their labels tell the rows apart
 	const showEnvironment = createMemo(
 		() => environment() === undefined && editor.environments.length > 0,
 	);

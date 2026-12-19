@@ -16,7 +16,6 @@ export default defineConfig({
 	sourcemap: true,
 	clean: true,
 	metafile: true,
-	// Lucid's Vite plugin serves `lucid:hosted` to the project's Vite app.
 	deps: {
 		neverBundle: [/^lucid:/],
 	},

@@ -13,7 +13,6 @@ const kiln = createKiln({
 	}),
 	functions: {
 		notFound,
-		// Fails like a data read would, after the flushed part has been sent.
 		fail: async () => {
 			await new Promise((resolve) => setTimeout(resolve, 0));
 			throw new Error("Boom");

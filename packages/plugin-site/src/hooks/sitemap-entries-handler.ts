@@ -1,5 +1,4 @@
 import type { LucidHook } from "@lucidcms/core/types";
-// Types only, for the optional hook: the SEO plugin may not be installed.
 import type {} from "@lucidcms/seo";
 import { findRoute } from "rou3";
 import type shareSiteLoader from "../site/share-site-loader.js";
@@ -37,7 +36,6 @@ const sitemapEntriesHandler =
 				findRoute(site.router, "GET", routeKey(entry.path))?.data.sitemap ===
 				false,
 		});
-		// Concatenated, as a large site's pages are too many to spread into one call.
 		const entries = kept.concat(
 			await listTemplatePages({
 				site,

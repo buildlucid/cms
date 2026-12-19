@@ -17,10 +17,6 @@ import { handleEditorLinkClick } from "./link-events";
 import { createRichTextNodeViewExtensions } from "./nodeViews";
 import type { RichTextOptions } from "./types";
 
-/**
- * Removes runtime handlers from the option shape used to decide whether an
- * editor needs rebuilding. The stable wrapper below keeps those handlers live.
- */
 const getEditorSetupOptions = (options?: RichTextOptions) => {
 	if (!options) return undefined;
 
@@ -32,10 +28,6 @@ const getEditorSetupOptions = (options?: RichTextOptions) => {
 	};
 };
 
-/**
- * Keeps callback, reference, and validation lookups current without changing
- * the object identity consumed by Tiptap for otherwise-equivalent options.
- */
 const getEditorOptions = (options: () => RichTextOptions | undefined) => {
 	const current = options();
 	if (!current) return undefined;
@@ -54,17 +46,11 @@ const getEditorOptions = (options: () => RichTextOptions | undefined) => {
 	} satisfies RichTextOptions;
 };
 
-/**
- * Builds the enabled Tiptap extension set for an editor instance. The caller's
- * extensions are merged last, so they can replace ours by name.
- */
 const getExtensions = (options?: RichTextOptions, custom?: Extensions) =>
 	mergeExtensions([
 		...createRichTextNodeViewExtensions(options),
 		...(custom ?? []),
 	]).filter((extension) => {
-		//* dropping the extension, not just the button, so the keyboard shortcut
-		//* and pasted markup go with it
 		const disabledBy: Record<string, boolean | undefined> = {
 			heading: options?.headings === false,
 			bold: options?.bold === false,
@@ -77,7 +63,6 @@ const getExtensions = (options?: RichTextOptions, custom?: Extensions) =>
 		return disabledBy[extension.name] !== true;
 	});
 
-/** Resets undo history after external content replaces the document by re-registering the history plugin. */
 const resetHistory = (instance: Editor) => {
 	const plugin = instance.state.plugins.find(
 		(candidate) =>
@@ -136,7 +121,6 @@ const useEditor = (config: {
 	}));
 
 	const editor = createTiptapEditor(() => {
-		//* the editor waits for the element ref
 		const element = container();
 		const options = editorOptions();
 
@@ -179,8 +163,6 @@ const useEditor = (config: {
 		(value) => {
 			const instance = editor();
 			if (!instance || instance.isFocused) return;
-			//* A toolbar command can update the value while the editor is blurred. Compare
-			//* ProseMirror documents so an echoed edit keeps its selection and undo history.
 			const next = createDocument(value, instance.schema);
 			if (instance.state.doc.eq(next)) return;
 			instance.commands.setContent(next, {

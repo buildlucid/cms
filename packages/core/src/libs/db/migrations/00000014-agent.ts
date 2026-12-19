@@ -20,7 +20,6 @@ const Migration00000014: MigrationFn = (adapter: DatabaseAdapter) => ({
 				col.notNull().defaultTo("new"),
 			)
 			.addColumn("model_selection", adapter.getDataType("json"))
-			//* null for routines that only run on events
 			.addColumn("cron", adapter.getDataType("text"))
 			.addColumn("timezone", adapter.getDataType("text"))
 			.addColumn("events", adapter.getDataType("json"))
@@ -94,7 +93,6 @@ const Migration00000014: MigrationFn = (adapter: DatabaseAdapter) => ({
 			])
 			.execute();
 
-		//* one pending row per routine, event and subject
 		await db.schema
 			.createTable("lucid_agent_routine_pending")
 			.addColumn("id", adapter.getDataType("text"), (col) => col.primaryKey())
@@ -109,11 +107,9 @@ const Migration00000014: MigrationFn = (adapter: DatabaseAdapter) => ({
 				col.notNull(),
 			)
 			.addColumn("collection_key", adapter.getDataType("text"))
-			//* include collection identity because document IDs repeat across collections
 			.addColumn("subject_key", adapter.getDataType("text"), (col) =>
 				col.notNull(),
 			)
-			//* what the changes touched, such as ["file"], merged across repeats
 			.addColumn("fields", adapter.getDataType("json"), (col) => col.notNull())
 			.addColumn("first_at", adapter.getDataType("timestamp"), (col) =>
 				col.notNull(),
@@ -192,7 +188,6 @@ const Migration00000014: MigrationFn = (adapter: DatabaseAdapter) => ({
 			)
 			.execute();
 
-		//* routines and their chats reference each other, so this column is added once both tables exist
 		await db.schema
 			.alterTable("lucid_agent_routines")
 			.addColumn("conversation_id", adapter.getDataType("text"), (col) =>
@@ -330,7 +325,6 @@ const Migration00000014: MigrationFn = (adapter: DatabaseAdapter) => ({
 			.column("request_id")
 			.execute();
 
-		//* deploys live in config, so the key isn't a foreign key
 		await db.schema
 			.createTable("lucid_agent_deploy_references")
 			.addColumn("id", adapter.getDataType("text"), (col) => col.primaryKey())
@@ -503,7 +497,6 @@ const Migration00000014: MigrationFn = (adapter: DatabaseAdapter) => ({
 			.columns(["conversation_id", "status", "sequence"])
 			.execute();
 
-		//* recovery scans undelivered input across every chat, so only those rows are indexed
 		await db.schema
 			.createIndex("idx_lucid_agent_inputs_deliverable")
 			.on("lucid_agent_inputs")
@@ -595,7 +588,6 @@ const Migration00000014: MigrationFn = (adapter: DatabaseAdapter) => ({
 			.unique()
 			.on("lucid_agent_runs")
 			.column("routine_id")
-			//* the active run statuses (constants.agent.runStatuses.active)
 			.where(
 				sql<boolean>`routine_id is not null and status in ('queued', 'running', 'waiting', 'interrupted')`,
 			)
@@ -674,7 +666,6 @@ const Migration00000014: MigrationFn = (adapter: DatabaseAdapter) => ({
 			])
 			.execute();
 
-		//* outlives its run and chat, so changes stay attributed to the agent once a chat is deleted
 		await db.schema
 			.createTable("lucid_agent_attributions")
 			.addColumn("run_id", adapter.getDataType("text"), (col) =>
@@ -785,7 +776,6 @@ const Migration00000014: MigrationFn = (adapter: DatabaseAdapter) => ({
 					.references("lucid_agent_conversations.id")
 					.onDelete("cascade"),
 			)
-			//* chat summaries must survive deletion of their originating run
 			.addColumn("run_id", adapter.getDataType("text"), (col) =>
 				col.references("lucid_agent_runs.id").onDelete("set null"),
 			)
@@ -820,7 +810,6 @@ const Migration00000014: MigrationFn = (adapter: DatabaseAdapter) => ({
 		await db.schema
 			.createTable("lucid_agent_memories")
 			.addColumn("id", adapter.getDataType("text"), (col) => col.primaryKey())
-			//* null for shared memories
 			.addColumn("owner_user_id", adapter.getDataType("integer"), (col) =>
 				col.references("lucid_users.id").onDelete("cascade"),
 			)

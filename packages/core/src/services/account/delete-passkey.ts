@@ -26,7 +26,6 @@ const deletePasskey: ServiceFn<
 	const Passkeys = new UserPasskeysRepository(context.db);
 	const AuthProviders = new UserAuthProvidersRepository(context.db);
 
-	//* with no password or magic link login, a passkey or enabled provider's link is the only way in
 	const emailOrPasswordLogin =
 		context.config.auth.password.enabled ||
 		context.config.auth.magicLink.enabled;
@@ -34,7 +33,8 @@ const deletePasskey: ServiceFn<
 		.filter((provider) => provider.enabled)
 		.map((provider) => provider.key);
 
-	//* two removals at once can't both pass the checks below and leave nothing
+	// oxlint-disable-next-line lucid/comments -- lock prevents two concurrent removals leaving no sign-in method
+	// two removals at once can't both pass the checks below and leave nothing
 	const lockRes = await Users.lockForUpdate({ id: data.userId });
 	if (lockRes.error) return lockRes;
 

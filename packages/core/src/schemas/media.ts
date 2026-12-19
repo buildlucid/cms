@@ -582,7 +582,6 @@ const mediaGetMultipleQueryStringSchema = z
 	})
 	.meta(queryString.meta);
 
-//* the admin library can also list personal and system media
 const mediaAdminGetMultipleQueryStringSchema = mediaGetMultipleQueryStringSchema
 	.extend({
 		"filter[isDeleted]": queryString.schema.filter(false, {
@@ -654,7 +653,6 @@ const mediaGetMultipleQueryFormattedSchema = z.object({
 	perPage: queryFormatted.schema.perPage,
 });
 
-//* the admin library also filters and sorts by what's in the bin and who owns it
 const mediaAdminGetMultipleQueryFormattedSchema =
 	mediaGetMultipleQueryFormattedSchema.extend({
 		filter: z
@@ -856,7 +854,6 @@ const createMediaFields = z.object({
 		.optional(),
 });
 
-// Only file and image details belong to the attachment. Its parent controls access.
 const ownedImageUpload = createMediaFields
 	.pick({
 		key: true,

@@ -34,7 +34,8 @@ const readBoundedBody = async (
 			chunks.push(chunk.value);
 		}
 
-		//* a canceled read finishes as done, so check the signal before trusting the bytes
+		// oxlint-disable-next-line lucid/comments -- canceled reads finish as done, so check the signal first
+		// a canceled read finishes as done, so check the signal before trusting the bytes
 		if (props.signal.aborted) {
 			cancel();
 			return { type: "aborted" };

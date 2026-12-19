@@ -13,7 +13,7 @@ export type UiIntegration = UiFilter & {
 	key: string;
 	/** File extensions of its components, such as `[".jsx", ".tsx"]`. */
 	extensions: string[];
-	/** Names the module whose `defineUiVite` default export supplies compilation plugins, so only the CLI loads Vite while config bundles the integration with the server. */
+	/** The module whose `defineUiVite` default export supplies the Vite compilation plugins. */
 	vite?: string;
 	/** The module that renders its components on the server, whose default export comes from `defineUiRenderer`. */
 	server: string;

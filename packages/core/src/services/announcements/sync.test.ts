@@ -96,7 +96,6 @@ test("mirrors announcements for this version and resolves ones that end", async 
 		resolved_at: null,
 	});
 	expect(await notification("older")).toBeUndefined();
-	//* links outside Lucid are dropped, keeping the announcement
 	expect(await notification("news")).toMatchObject({
 		type: "lucid:announcement",
 		href: null,
@@ -106,7 +105,6 @@ test("mirrors announcements for this version and resolves ones that end", async 
 	serve([announcement({ publicId: "news", url: "https://example.com/phish" })]);
 	await sync();
 
-	//* unchanged ones keep their place, and ones Lucid stops sending are resolved
 	expect((await notification("news"))?.updated_at).toEqual(before?.updated_at);
 	expect((await notification("security"))?.resolved_at).not.toBeNull();
 });

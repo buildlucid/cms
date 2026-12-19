@@ -24,7 +24,6 @@ import { userDisplaySchema } from "./shared/user-display.js";
 const aiMaxBase64ImageLength = 8_000_000;
 const aiImageDetailSchema = z.enum(["low", "high", "auto"]).default("low");
 const mediaModelIdSchema = z.string().trim().min(1).max(200);
-//* Open strings accept new model options without a CMS update.
 export const mediaImageOptionSchema = z.string().trim().min(1).max(20);
 export const mediaImageAspectRatioSchema = z
 	.string()
@@ -650,7 +649,8 @@ export const controllerSchemas = {
 		},
 		params: z
 			.object({
-				//* Restrict this proxy to generated media storage keys.
+				// oxlint-disable-next-line lucid/comments -- security: proxy only serves generated media storage keys
+				// Restrict this proxy to generated media storage keys.
 				key: z
 					.string()
 					.regex(/^generated-media\/[0-9a-f-]{36}\.(webp|png|jpe?g|mp3|wav)$/),

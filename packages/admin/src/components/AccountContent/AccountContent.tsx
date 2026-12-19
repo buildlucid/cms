@@ -113,7 +113,6 @@ export const AccountContent: Component = () => {
 	const passkeysEnabled = createMemo(
 		() => providers.data?.data.passkeys === true,
 	);
-	//* two-factor authentication only covers password and magic link logins
 	const twoFactorAvailable = createMemo(
 		() =>
 			providers.data?.data.twoFactor === true &&
@@ -122,14 +121,12 @@ export const AccountContent: Component = () => {
 	const linkedProvidersCount = createMemo(
 		() => user()?.authProviders?.length ?? 0,
 	);
-	//* links to providers that have since been turned off can't log anyone in
 	const usableProviderLinks = createMemo(
 		() =>
 			(user()?.authProviders ?? []).filter((link) =>
 				providersList().some((provider) => provider.key === link.providerKey),
 			).length,
 	);
-	//* the last passkey stays when it's the only way in, or the only way to meet a two-factor requirement
 	const keepLastPasskey = createMemo(() => {
 		if (
 			!passwordAuthEnabled() &&
@@ -182,7 +179,6 @@ export const AccountContent: Component = () => {
 			});
 			return;
 		}
-		//* a fresh session lets the reset request skip its captcha
 		setRefreshingSession(true);
 		try {
 			await refreshTokenReq();
@@ -194,7 +190,6 @@ export const AccountContent: Component = () => {
 	const unlinkProvider = (providerKey: string) => {
 		if (unlinkAuthProvider.action.isPending) return;
 		const isLastLinkedProvider = linkedProvidersCount() <= 1;
-		//* with magic link login on, users can still log in by email
 		if (isLastLinkedProvider && !magicLinkEnabled()) {
 			if (!passwordAuthEnabled()) {
 				spawnToast({
@@ -281,7 +276,6 @@ export const AccountContent: Component = () => {
 	// Render
 	return (
 		<div class="flex-1 h-full p-4 md:p-6">
-			{/* Profile */}
 			<InfoRow.Root
 				title={T()("account.profile.title")}
 				description={T()("account.profile.description")}
@@ -301,7 +295,6 @@ export const AccountContent: Component = () => {
 										profilePicture: user()?.profilePicture,
 									}}
 								/>
-								{/* covers the avatar, with an edit badge on its corner */}
 								<Tooltip
 									type="button"
 									class="group absolute inset-0 rounded-full focus-ring"
@@ -399,7 +392,6 @@ export const AccountContent: Component = () => {
 				</InfoRow.Content>
 			</InfoRow.Root>
 
-			{/* Security */}
 			<InfoRow.Root
 				title={T()("common.security")}
 				description={T()("account.security.description")}
@@ -511,7 +503,6 @@ export const AccountContent: Component = () => {
 				</InfoRow.Content>
 			</InfoRow.Root>
 
-			{/* Developer access */}
 			<InfoRow.Root
 				title={T()("account.developer.access.title")}
 				description={T()("account.developer.access.description")}
@@ -555,7 +546,6 @@ export const AccountContent: Component = () => {
 				</InfoRow.Content>
 			</InfoRow.Root>
 
-			{/* Preferences */}
 			<InfoRow.Root
 				title={T()("account.preferences.title")}
 				description={T()("account.preferences.description")}
@@ -615,7 +605,6 @@ export const AccountContent: Component = () => {
 				</InfoRow.Content>
 			</InfoRow.Root>
 
-			{/* Email notifications */}
 			<InfoRow.Root
 				title={T()("account.notifications.email.title")}
 				description={T()("account.notifications.email.description")}
@@ -625,7 +614,6 @@ export const AccountContent: Component = () => {
 				</InfoRow.Content>
 			</InfoRow.Root>
 
-			{/* Panels & Modals */}
 			<UpdateAccountDetailsModal
 				state={{
 					open: accountDetailsModalOpen(),

@@ -20,11 +20,8 @@ import runSyncTasks from "./run-sync-tasks.js";
 export type MigrationApprovalGate = Exclude<MigrationApprovalAction, "proceed">;
 
 export type RunMigrationsResult =
-	/** `migrated` is false when nothing needed to run. */
 	| { status: "complete"; migrated: boolean }
-	/** An approval gate was not accepted, so migrations stopped before it. */
 	| { status: "declined"; gate: MigrationApprovalGate }
-	/** A plan or migration failed and was reported. */
 	| { status: "failed" };
 
 /** Runs database and collection migrations on the caller's connection without prompting, returning approval gates for commands to resubmit with `yes` or `allowDestructive`. */
@@ -113,7 +110,6 @@ const runMigrations = async (props: {
 		reportMigrationAssessment(initialAssessment);
 	}
 
-	//* no-op path: nothing to migrate, but sync still runs
 	if (!needsDatabaseMigrations && !needsCollectionMigrations) {
 		cliLogger.success("No migrations are required", { silent: quiet });
 
@@ -125,7 +121,6 @@ const runMigrations = async (props: {
 		return { status: "complete", migrated: false };
 	}
 
-	//* approval: safe collection-only plans bypass this gate
 	const initialApproval = resolveMigrationApproval({
 		assessment: initialAssessment,
 		hasPendingDatabaseMigrations: needsDatabaseMigrations,
@@ -136,7 +131,6 @@ const runMigrations = async (props: {
 		return { status: "declined", gate: initialApproval };
 	}
 
-	//* core schema must exist before collection migrations are planned and applied
 	if (needsCoreMigrations) {
 		cliLogger.info("Running Lucid schema migrations...");
 		await config.db.migrateCoreToLatest(database);
@@ -162,7 +156,6 @@ const runMigrations = async (props: {
 		exactPlanResult.data.collections.map(({ migrationPlan }) => migrationPlan),
 	);
 
-	// The plan made before the database migrations was shown already, so only one that changed is shown again.
 	if (
 		needsCoreMigrations &&
 		exactAssessment.reasons.length > 0 &&
@@ -214,7 +207,6 @@ const runMigrations = async (props: {
 					"Unknown error",
 			);
 
-			// Service errors keep a generic message, so the database's own error is what explains the failure.
 			if (migrationResult.error.cause instanceof Error) {
 				cliLogger.errorInstance(migrationResult.error.cause, "Caused by");
 			}
@@ -228,7 +220,6 @@ const runMigrations = async (props: {
 		);
 	}
 
-	//* external migrations can rely on synchronized collection state and data
 	if (!props.skipSyncSteps || needsExternalMigrations) {
 		const syncResult = await runSyncTasks(context, { quiet });
 		if (!syncResult) return { status: "failed" };

@@ -27,14 +27,12 @@ test("reads a builder form in the locale its collection really has, so its error
 		current: "fr",
 		default: "en",
 	});
-	//* a locale the collection doesn't have reads in the collection's own default
 	expect(
 		resolveBuilderLocale(
 			context({ locales: ["fr"], defaultLocale: "fr" }),
 			"de",
 		),
 	).toEqual({ current: "fr", default: "fr" });
-	//* forms that aren't translated are in the project's default language whatever is asked for
 	expect(resolveBuilderLocale(context(false), "fr")).toEqual({
 		current: undefined,
 		default: "en",

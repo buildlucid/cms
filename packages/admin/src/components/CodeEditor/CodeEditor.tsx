@@ -56,13 +56,11 @@ export interface CodeEditorProps extends JSX.AriaAttributes {
 
 const CODE_EDITOR_MIN_HEIGHT = "9rem";
 const isBlank = (value: string) => value.trim() === "";
-/** Formats JSON, returning an empty string for blank content or undefined for invalid JSON. */
 const formatJson = (doc: string) => {
 	if (isBlank(doc)) return "";
 	try {
 		return JSON.stringify(JSON.parse(doc), null, 2);
 	} catch {
-		//* the lint error already explains why
 		return undefined;
 	}
 };
@@ -86,8 +84,6 @@ const formatJson = (doc: string) => {
  * 		language="json"
  * 		value={schema()}
  * 		onChange={setSchema}
- * 		lint
- * 		format
  * 	/>
  * );
  * ```
@@ -125,7 +121,6 @@ const CodeEditor: Component<CodeEditorProps> = (props) => {
 	const code = createMemo(() =>
 		typeof props.value === "string" ? props.value : "",
 	);
-	/** Only shown when there are languages to switch between. */
 	const showToolbar = createMemo(() => (props.languages?.length ?? 0) > 1);
 	const languageOptions = createMemo(() =>
 		(props.languages ?? []).map((language) => ({
@@ -138,7 +133,6 @@ const CodeEditor: Component<CodeEditorProps> = (props) => {
 			languageOptions().find((option) => option.value === props.language)
 				?.label ?? getCodeLanguageLabel(props.language),
 	);
-	/** Syntax errors take priority over server errors. */
 	const displayErrors = createMemo(() => {
 		const local = parseError();
 		if (local) {
@@ -178,7 +172,8 @@ const CodeEditor: Component<CodeEditorProps> = (props) => {
 		},
 	});
 
-	//* not createEditorReadonly, which keeps the editor in the tab order, unlike other disabled fields
+	// oxlint-disable-next-line lucid/comments -- createEditorReadonly keeps the editor in the tab order
+	// not createEditorReadonly, which keeps the editor in the tab order, unlike other disabled fields
 	createExtension(() => EditorView.editable.of(props.disabled !== true));
 
 	createExtension(() =>
@@ -197,7 +192,6 @@ const CodeEditor: Component<CodeEditorProps> = (props) => {
 	const lintCompartment = new Compartment();
 
 	const reconfigureSetup = createExtension(basicSetup);
-	//* a value from elsewhere, eg. undo, replaces the document, and the editor's own undo history with it, so that can't work against text that is no longer there
 	createEffect(
 		() => [editorView(), code()] as const,
 		([view, value]) => {
@@ -205,7 +199,6 @@ const CodeEditor: Component<CodeEditorProps> = (props) => {
 			const current = view.state.doc.toString();
 			if (current === value) return;
 
-			//* the change reaches onChange, which reads the field's current state
 			untrack(() => {
 				view.dispatch({
 					changes: { from: 0, to: current.length, insert: value },
@@ -261,7 +254,6 @@ const CodeEditor: Component<CodeEditorProps> = (props) => {
 	);
 	createExtension(
 		EditorView.domEventHandlers({
-			//* formatting is an edit in the editor, so it can be undone there and doesn't arrive back as an outside change that clears the history
 			blur(_event, view) {
 				if (!props.format) return;
 
@@ -276,7 +268,6 @@ const CodeEditor: Component<CodeEditorProps> = (props) => {
 					});
 				}
 			},
-			//* plain keys such as Escape and Tab stay with the editor, while Cmd/Ctrl shortcuts reach the page, including undo and redo when the editor has nothing to undo
 			keydown(e) {
 				if (!e.metaKey && !e.ctrlKey) e.stopPropagation();
 			},

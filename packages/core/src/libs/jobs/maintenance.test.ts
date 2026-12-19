@@ -175,7 +175,6 @@ describe("resending lost dispatches", () => {
 			expect.objectContaining({ jobId: lost.data.jobId }),
 		]);
 
-		//* once sent again, it waits as long again before another resend
 		await maintainJobQueue(context);
 		expect(publish).toHaveBeenCalledOnce();
 	});

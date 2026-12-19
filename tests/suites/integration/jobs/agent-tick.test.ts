@@ -2,10 +2,8 @@ import { randomUUID } from "node:crypto";
 import { describe, expect, requires, test } from "#harness/vitest";
 import { resetScheduler, tick } from "#shared/helpers/jobs";
 
-//* its own file, as the shared admin can't be used after another test moves the clock
 describe("the agent tick", () => {
 	requires("plugin:harness-jobs");
-	//* it writes a routine straight into the database and ticks at chosen minutes
 	requires("mode:host", "feature:ai");
 
 	test.afterEach(async ({ lucid }) => {

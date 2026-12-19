@@ -18,6 +18,7 @@ const runMigrateTask = async (
 		const result = await run("migrate", input);
 		if (result.status !== "declined") return result;
 
+		// oxlint-disable-next-line lucid/comments -- --yes must not approve destructive gate; ordering looks like a bug
 		// `--yes` approves warnings only, so the destructive gate it rejects stays rejected. Approving a warning here
 		// sends `yes` too, so a destructive gate after it is asked about instead.
 		const gate =

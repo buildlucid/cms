@@ -145,7 +145,6 @@ describe("editing fields from the preview", () => {
 			mode: "inline",
 		});
 		edit.input(at("links", { ref: "one" }, "label"), "Guides");
-		//* text sent for another field is ignored
 		edit.input(at("title"), "Nope");
 		edit.end(at("links", { ref: "one" }, "label"), false);
 		flush();

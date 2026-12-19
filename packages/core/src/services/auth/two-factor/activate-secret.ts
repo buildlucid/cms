@@ -81,7 +81,6 @@ const activateSecret: ServiceFn<
 		data: {
 			two_factor_secret: pendingSecret,
 			two_factor_pending_secret: null,
-			//* replacing an app keeps the date two-factor authentication was first turned on
 			two_factor_enabled_at: userRes.data.two_factor_enabled_at
 				? undefined
 				: now,
@@ -94,7 +93,8 @@ const activateSecret: ServiceFn<
 				operator: "=",
 				value: data.userId,
 			},
-			//* of two confirms at once, only the first still finds the secret pending
+			// oxlint-disable-next-line lucid/comments -- concurrent confirms: only the first finds the secret pending
+			// of two confirms at once, only the first still finds the secret pending
 			{
 				key: "two_factor_pending_secret",
 				operator: "=",
@@ -126,7 +126,6 @@ const activateSecret: ServiceFn<
 				: "disabled",
 			newValue: "enabled",
 		}),
-		//* replacing the app sends it too, so a swapped app is noticed
 		sendEmail(context, {
 			template: constants.email.templates.twoFactorEnabled.key,
 			type: "internal",

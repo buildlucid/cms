@@ -16,17 +16,11 @@ export type Requirement =
 
 /** Who may call a route, as `routes.test.ts` checks it. */
 export type RouteAccess =
-	/** Anyone, signed in or not. Such routes check tokens or credentials themselves. */
 	| { kind: "public" }
-	/** Anyone signed in, whatever their permissions. */
 	| { kind: "signedIn" }
-	/** Signed-in users who meet the requirement. Super admins always do. */
 	| { kind: "permission"; requirement: Requirement }
-	/** API keys with the scope. */
 	| { kind: "scope"; scope: string }
-	/** Checked inside the service, often by ownership, and tested in the named file. */
 	| { kind: "elsewhere"; file: string }
-	/** Not tested yet, with the reason. */
 	| { kind: "notCovered"; reason: string };
 
 /** What a route test sends besides the method and path. */
@@ -57,7 +51,6 @@ export type RouteKey = `${Method} /${string}`;
 /** An ID no record has, so refused and allowed requests change nothing. */
 const MISSING_ID = 999_999_999;
 
-/** What a path's `{name}` parts are filled with, unless an entry gives its own. */
 const ROUTE_PARAMS: Record<string, string | number> = {
 	collectionKey: STORY_KEY,
 	key: STORY_KEY,
@@ -100,10 +93,6 @@ const MISSING_UUID = "00000000-0000-4000-8000-000000000000";
 /** Every agent the `ai` fragment registers, including Lucid's own. */
 const AGENT_KEYS = ["lucid-agent", HARNESS_AGENT, HELPER_AGENT];
 
-/**
- * Agent routes let anyone through who can use some agent: chat with it or manage its routines, or
- * oversee every routine. The service then checks the agent the request is for.
- */
 const AGENT_ACCESS = {
 	some: [
 		...AGENT_KEYS.flatMap((key) =>
@@ -135,7 +124,6 @@ const CHANGES_CONNECTION =
 const CHANGES_PAGE_PATHS =
 	"It changes every page's paths, which other tests on the server use.";
 
-//* people who give users roles pick from them, so they can read them too
 const READ_ROLES = { some: ["roles:read", "users:create", "users:update"] };
 
 /** The permission for an action on stories, such as `documents:story:read`. */
@@ -149,7 +137,6 @@ const fields = { fields: [] };
  * gets an explicit access decision.
  */
 export const routes = {
-	//* OAuth and discovery: each checks its own client credentials or tokens
 	"GET /.well-known/oauth-authorization-server": PUBLIC,
 	"GET /.well-known/oauth-protected-resource/api/v1/content": PUBLIC,
 	"GET /.well-known/oauth-protected-resource/mcp": PUBLIC,
@@ -161,7 +148,6 @@ export const routes = {
 	"GET /cdn/{path}": PUBLIC,
 	"GET /api/health": PUBLIC,
 
-	//* signing in
 	"GET /api/v1/auth/csrf": PUBLIC,
 	"GET /api/v1/auth/status": PUBLIC,
 	"GET /api/v1/auth/setup-required": PUBLIC,
@@ -191,7 +177,6 @@ export const routes = {
 	"POST /api/v1/auth/invitation/accept/{token}/passkey": PUBLIC,
 	"GET /api/v1/captcha": PUBLIC,
 
-	//* your own account
 	"GET /api/v1/account": SIGNED_IN,
 	"PATCH /api/v1/account": SIGNED_IN,
 	"PATCH /api/v1/account/preferences": SIGNED_IN,
@@ -229,7 +214,6 @@ export const routes = {
 	"DELETE /api/v1/account/passkeys/{id}": SIGNED_IN,
 	"DELETE /api/v1/account/auth-providers/{providerId}": SIGNED_IN,
 
-	//* AI and agents
 	"GET /api/v1/ai/credits": needs("settings:read"),
 	"GET /api/v1/ai/usage/chart": needs("settings:read"),
 	"GET /api/v1/ai/usage/sessions": needs("settings:read"),
@@ -249,12 +233,10 @@ export const routes = {
 	"GET /api/v1/ai/media/generations/{id}": needs(MEDIA_GENERATION, {
 		params: { id: MISSING_UUID },
 	}),
-	//* it needs a generation permission and one to make or change media, which a rule can't say
 	"POST /api/v1/ai/media/generations/{id}/save": checkedIn(
 		"../ai/media-generation.test.ts",
 	),
 	"GET /api/v1/agent/definitions": SIGNED_IN,
-	//* also needs access to the agent it names
 	"GET /api/v1/agent/models/{agentKey}": checkedIn("../agent/access.test.ts"),
 	"POST /api/v1/agent/uploads/session": agentRoute(),
 	"POST /api/v1/agent/uploads": agentRoute(),
@@ -281,7 +263,6 @@ export const routes = {
 	"POST /api/v1/agent/conversations/{id}/retry": agentRoute(),
 	"POST /api/v1/agent/conversations/{id}/branch": agentRoute(),
 	"POST /api/v1/agent/runs/{id}/respond": agentRoute(),
-	//* checks the run's chat in the service, so a missing run is not found for anyone
 	"POST /api/v1/agent/runs/{id}/cancel": {
 		...SIGNED_IN,
 		params: { id: MISSING_UUID },
@@ -310,7 +291,6 @@ export const routes = {
 	"POST /api/v1/documents/{collectionKey}/translate/status":
 		needs("ai:translate"),
 
-	//* integrations
 	"GET /api/v1/integrations/scopes": needs("integrations:read"),
 	"GET /api/v1/integrations": needs("integrations:read"),
 	"POST /api/v1/integrations": needs("integrations:create", {
@@ -344,7 +324,6 @@ export const routes = {
 	"PATCH /api/v1/integrations/oauth/{id}": SIGNED_IN,
 	"DELETE /api/v1/integrations/oauth/{id}": SIGNED_IN,
 
-	//* collections and documents
 	"GET /api/v1/collections": SIGNED_IN,
 	"GET /api/v1/collections/{key}": needs(story("read")),
 	"POST /api/v1/documents/{collectionKey}": needs(story("create"), {
@@ -373,11 +352,9 @@ export const routes = {
 	"DELETE /api/v1/documents/{collectionKey}/{id}/permanent": needs(
 		story("delete"),
 	),
-	//* proposing needs update or update-request on top of reading, which the service checks
 	"POST /api/v1/documents/{collectionKey}/{id}/propose": checkedIn(
 		"../requests/update.test.ts",
 	),
-	//* duplicating needs create, or create-request when it opens a request, which the service checks
 	"POST /api/v1/documents/{collectionKey}/{id}/duplicate":
 		checkedIn("documents.test.ts"),
 	"POST /api/v1/documents/{collectionKey}/{id}/publish": needs(
@@ -388,7 +365,6 @@ export const routes = {
 		[story("read"), story("publish")],
 		{ body: { environment: "staging" } },
 	),
-	//* latest's stage needs update and a proposal's needs edit access to its request, which the service checks
 	"PATCH /api/v1/documents/{collectionKey}/{id}/workflow": needs(story("read")),
 	"PATCH /api/v1/documents/{collectionKey}/{id}/order": needs(story("update"), {
 		body: { previousDocumentId: null, nextDocumentId: null },
@@ -410,7 +386,6 @@ export const routes = {
 	"GET /api/v1/documents/{collectionKey}/{id}/{versionOrId}": needs(
 		story("read"),
 	),
-	//* writes to the latest version need update, which `documents.test.ts` checks
 	"PATCH /api/v1/documents/{collectionKey}/{id}/{versionId}": needs(
 		story("read"),
 		{ body: fields },
@@ -425,7 +400,6 @@ export const routes = {
 			skipAllowed: "It needs a live preview token.",
 		},
 	),
-	//* proposals take request edit access and latest takes update, which the service checks
 	"POST /api/v1/documents/{collectionKey}/{id}/{versionId}/align": needs(
 		story("read"),
 		{
@@ -436,7 +410,6 @@ export const routes = {
 			},
 		},
 	),
-	//* restoring to latest also needs update, or update-request to propose it, which the service checks
 	"POST /api/v1/documents/{collectionKey}/{id}/{versionId}/restore-revision":
 		needs(story("restore-revisions")),
 	"POST /api/v1/documents/{collectionKey}/{id}/{versionId}/promote-version":
@@ -444,7 +417,6 @@ export const routes = {
 			body: { versionType: "staging" },
 		}),
 
-	//* the content API, called with API keys
 	"GET /api/v1/content/documents/{collectionKey}/single": scope(story("read")),
 	"GET /api/v1/content/documents/{collectionKey}": scope(story("read")),
 	"GET /api/v1/content/media": scope("media:read"),
@@ -455,15 +427,10 @@ export const routes = {
 	"GET /api/v1/content/redirects/resolve": notCovered(
 		"Needs the pages plugin, which only node-postgres has.",
 	),
-	//* previews are opened with the preview token in the body
 	"POST /api/v1/content/previews/resolve": PUBLIC,
 
-	//* requests and review: anyone signed in gets through, and services only show people the
-	//* requests they're involved in. `access.test.ts` checks reading, and the request-lifecycle
-	//* simulation checks acting on requests people can't see
 	"GET /api/v1/review/overview": SIGNED_IN,
 	"GET /api/v1/requests": REQUEST_ACCESS,
-	//* opening one needs each document's action or its request permission
 	"POST /api/v1/requests": checkedIn("documents.test.ts"),
 	"GET /api/v1/requests/overview": REQUEST_ACCESS,
 	"GET /api/v1/requests/{id}": REQUEST_ACCESS,
@@ -489,7 +456,6 @@ export const routes = {
 	"DELETE /api/v1/requests/{id}/comments/{commentId}": REQUEST_ACCESS,
 	"PATCH /api/v1/requests/{id}/comments/{commentId}/resolution": REQUEST_ACCESS,
 
-	//* media
 	"GET /api/v1/media": checkedIn("ownership.test.ts"),
 	"POST /api/v1/media": needs("media:create"),
 	"GET /api/v1/media/{id}": checkedIn("ownership.test.ts"),
@@ -529,7 +495,6 @@ export const routes = {
 	"POST /api/v1/share/{token}/authorize": PUBLIC,
 	"POST /api/v1/share/{token}/download": PUBLIC,
 
-	//* users and roles
 	"GET /api/v1/users": SIGNED_IN,
 	"POST /api/v1/users": needs("users:create"),
 	"GET /api/v1/users/{id}": SIGNED_IN,
@@ -571,7 +536,6 @@ export const routes = {
 	"DELETE /api/v1/roles/{id}": needs("roles:delete"),
 	"GET /api/v1/permissions": SIGNED_IN,
 
-	//* emails and jobs
 	"GET /api/v1/emails": needs("emails:read"),
 	"GET /api/v1/emails/{id}": needs("emails:read"),
 	"GET /api/v1/emails/{id}/transactions": needs("emails:read"),
@@ -583,7 +547,6 @@ export const routes = {
 	"PATCH /api/v1/jobs/schedules/state": needs("jobs:update"),
 	"POST /api/v1/jobs/schedules/trigger": needs("jobs:run"),
 
-	//* settings and system
 	"GET /api/v1/settings": SIGNED_IN,
 	"DELETE /api/v1/settings/kv": needs("cache:clear"),
 	"GET /api/v1/i18n/admin": SIGNED_IN,
@@ -629,13 +592,10 @@ export const routes = {
 	"POST /api/v1/transfer/import/check": NEEDS_TRANSFER,
 	"POST /api/v1/transfer/import": NEEDS_TRANSFER,
 
-	//* plugins: signed upload and download links for filesystem media
 	"PUT /api/v1/filesystem/upload": { ...PUBLIC, plugin: "filesystem" },
 	"GET /api/v1/filesystem/download": { ...PUBLIC, plugin: "filesystem" },
-	//* plugins: the same for media in R2, sent through the Worker's bucket binding
 	"PUT /api/v1/cloudflare-r2/upload": { ...PUBLIC, plugin: "cloudflare-r2" },
 	"GET /api/v1/cloudflare-r2/download": { ...PUBLIC, plugin: "cloudflare-r2" },
-	//* plugins: page paths, only for the collections the pages plugin manages
 	"POST /api/v1/pages/rebuild-paths": needs("settings:update", {
 		plugin: "pages",
 		skipAllowed: CHANGES_PAGE_PATHS,
@@ -652,7 +612,6 @@ export const routes = {
 		"documents:landing-page:update",
 		{ plugin: "pages" },
 	),
-	//* plugins: forms websites read and post without credentials, and their stored submissions
 	"GET /api/v1/content/e/forms/{key}": { ...PUBLIC, plugin: "forms" },
 	"POST /api/v1/content/e/forms/{key}/submit": {
 		...PUBLIC,
@@ -670,9 +629,7 @@ export const routes = {
 	"GET /api/v1/forms/emails": needs("documents:forms:read", {
 		plugin: "forms",
 	}),
-	//* the builder's preview page, read with the preview token only the builder holds
 	"GET /api/v1/forms/preview": { ...PUBLIC, plugin: "forms" },
-	//* plugins: cookie banners read their settings and record decisions without credentials
 	"GET /api/v1/content/e/cookies/settings": { ...PUBLIC, plugin: "cookies" },
 	"POST /api/v1/content/e/cookies/records": { ...PUBLIC, plugin: "cookies" },
 	"GET /api/v1/cookies/preview": { ...PUBLIC, plugin: "cookies" },
@@ -680,7 +637,6 @@ export const routes = {
 		"documents:cookie-settings:read",
 		{ plugin: "cookies", query: { days: 30 } },
 	),
-	//* plugins: the harness's database probes, which roll back their writes
 	"POST /api/v1/harness/database/upsert": needs("settings:update", {
 		plugin: "harness-database",
 	}),
@@ -693,7 +649,6 @@ export const routes = {
 	"POST /api/v1/harness/database/json": needs("settings:update", {
 		plugin: "harness-database",
 	}),
-	//* plugins: the harness's probe job routes, which every setup registers for job tests
 	"POST /api/v1/harness/jobs": needs("jobs:run", {
 		plugin: "harness-jobs",
 		body: { tag: "route-check", steps: ["succeed"] },

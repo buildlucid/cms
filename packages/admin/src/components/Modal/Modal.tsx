@@ -24,7 +24,7 @@ export type { ModalTitleProps } from "./parts/ModalTitle";
  *
  * @example
  * ```tsx
- * import { Button, Input, Modal } from "@lucidcms/admin/components";
+ * import { Button, Modal } from "@lucidcms/admin/components";
  * import { useTranslation } from "@lucidcms/admin/hooks";
  *
  * const { t } = useTranslation();
@@ -34,12 +34,9 @@ export type { ModalTitleProps } from "./parts/ModalTitle";
  * 		<Modal.Header>
  * 			<Modal.Title>{t("redirects.create.title")}</Modal.Title>
  * 		</Modal.Header>
- * 		<Modal.Body>
- * 			<Input id="from" name="from" type="text" label={t("redirects.from")} value={from()} onChange={setFrom} />
- * 		</Modal.Body>
+ * 		<Modal.Body>...</Modal.Body>
  * 		<Modal.Footer>
  * 			<Modal.Actions>
- * 				<Button variant="outline" onClick={() => setOpen(false)}>{t("common.cancel")}</Button>
  * 				<Button onClick={create}>{t("common.create")}</Button>
  * 			</Modal.Actions>
  * 		</Modal.Footer>

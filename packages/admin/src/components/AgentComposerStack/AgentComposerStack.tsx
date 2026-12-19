@@ -29,7 +29,6 @@ export interface AgentComposerStackProps {
 	onClear: () => void;
 }
 
-/** One row of the stack: an icon, a single line of text and its actions. */
 const Row: Component<{
 	icon: JSX.Element;
 	text: string;
@@ -55,7 +54,6 @@ const Row: Component<{
 	);
 };
 
-/** A queued message. Claimed messages are on their way, so they have no actions. */
 const InputRow: Component<
 	Pick<
 		AgentComposerStackProps,

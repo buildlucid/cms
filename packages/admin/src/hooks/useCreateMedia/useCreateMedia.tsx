@@ -23,7 +23,6 @@ export const useCreateMedia = () => {
 		undefined,
 	);
 	const [getPublic, setPublic] = createSignal<boolean>(true);
-	//* personal media is always private and outside folders
 	const [getOwned, setOwned] = createSignal<boolean>(false);
 	const upload = useMediaUpload();
 	const createSingle = api.media.useCreateSingle();
@@ -41,7 +40,8 @@ export const useCreateMedia = () => {
 			crop?: PendingCrop;
 		},
 	): Promise<Media | null> => {
-		//* callers often set fields just before saving, and reads only show those writes once they're flushed
+		// oxlint-disable-next-line lucid/comments -- reads only show writes after a flush
+		// callers often set fields just before saving, and reads only show those writes once they're flushed
 		flush();
 		const owned = getOwned();
 		const isPublic = owned ? false : getPublic();

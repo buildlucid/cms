@@ -28,7 +28,6 @@ const base = {
 	render: () => ({ title: "Order failed" }),
 } as const;
 
-// Lucid's own template takes any extra data.
 defineNotification({ ...base, email: { data: () => ({ anything: true }) } });
 defineNotification({
 	...base,
@@ -49,7 +48,6 @@ defineNotification({
 // @ts-expect-error The template doesn't accept the data Lucid sends.
 defineNotification({ ...base, email: { template: "receipt" } });
 
-// Templates reading the sent data must match the type's data.
 defineNotification({ ...base, email: { template: "order-details" } });
 defineNotification({
 	...base,

@@ -13,7 +13,6 @@ const createVitestLane = (
 			"run",
 			"--config",
 			path.join(paths.harness, "lanes/vitest/vitest.config.ts"),
-			//* Vitest keeps files whose path holds a filter, and tests whose full name matches `-t`
 			...filters.files,
 			...(filters.tests.length > 0 ? ["-t", filters.tests.join("|")] : []),
 			...passthrough,

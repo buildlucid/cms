@@ -44,7 +44,6 @@ const NotificationTypeSettings: Component<NotificationTypeSettingsProps> = (
 	const audience = createMemo(() =>
 		props.type.audience.kind === "permission" ? props.type.audience : undefined,
 	);
-	//* picking roles needs the role list, which not everyone with settings access can read
 	const shownAudience = createMemo(() =>
 		userStore.get.meetsRequirement(RoleReadRequirement)
 			? audience()

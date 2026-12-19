@@ -29,7 +29,6 @@ const getNextWorkAt: ServiceFn<[], Date | null> = async (context) => {
 	for (const run of runsRes.data) {
 		const deploy = getDeploy(context.config, run.deploy_key);
 		if (run.status === "queued") {
-			//* only configured deploys start queued runs, once nothing else is starting or running
 			const blocked = runsRes.data.some(
 				(other) =>
 					other.deploy_key === run.deploy_key && other.status !== "queued",
@@ -39,7 +38,6 @@ const getNextWorkAt: ServiceFn<[], Date | null> = async (context) => {
 		}
 
 		times.push({ at: run.expires_at });
-		//* hosts without a webhook are polled on each tick
 		if (
 			run.status === "running" &&
 			run.external_id !== null &&
@@ -52,7 +50,6 @@ const getNextWorkAt: ServiceFn<[], Date | null> = async (context) => {
 
 	for (const group of triggersRes.data) {
 		const deploy = getDeploy(context.config, group.deploy_key);
-		//* triggers for removed deploys are dropped on the next tick
 		if (!deploy) {
 			times.push({ at: now });
 			continue;

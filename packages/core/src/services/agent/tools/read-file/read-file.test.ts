@@ -241,7 +241,6 @@ test("current library permission and personal ownership govern file access", asy
 			superAdmin: true,
 		},
 	};
-	//* another user's personal file fails exactly as a missing one does
 	const denied = await read(mediaId, otherUser);
 	expect(denied.type).toBe("failed");
 	expect(denied).toEqual(await read(2_147_483_000, otherUser));

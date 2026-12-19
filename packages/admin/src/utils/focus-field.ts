@@ -37,7 +37,6 @@ export const initialField = (
 	const first = Array.from(
 		root.querySelectorAll<HTMLElement>(fieldControlSelector),
 	).find(usable);
-	//* A picker may start with the source or collection. Open it ready to search.
 	const search = first
 		?.closest("[data-query-toolbar]")
 		?.querySelector<HTMLInputElement>(

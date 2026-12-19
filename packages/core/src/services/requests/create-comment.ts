@@ -49,7 +49,6 @@ const createComment: ServiceFn<
 
 	const request = requestRes.data;
 
-	//* replies go one level deep, so only top-level comments take them
 	if (
 		data.parentId !== undefined &&
 		!request.events.some(
@@ -103,7 +102,6 @@ const createComment: ServiceFn<
 	});
 	if (mentionsRes.error) return mentionsRes;
 
-	//* people in the thread hear about replies; mentioned people are already told
 	const thread =
 		data.parentId === undefined
 			? []

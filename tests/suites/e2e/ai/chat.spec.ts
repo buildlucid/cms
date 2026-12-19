@@ -241,7 +241,6 @@ test.describe("chatting with an agent", () => {
 		await openGate(lucid, gate);
 
 		await expect(repliesIn(page).getByText("Worth the wait.")).toBeVisible();
-		//* the reply shows before the run saves how it ended
 		await waitForRun(admin, chat.id, ["completed"]);
 	});
 
@@ -257,7 +256,6 @@ test.describe("chatting with an agent", () => {
 			script(reply("See [the team](/admin/users).")),
 		);
 
-		//* the chat only opens beside the page on screens wide enough to dock the panel
 		await page.setViewportSize({ width: 1440, height: 900 });
 		await page.goto(`/admin/agent/chats/${chat.id}`);
 		await page.getByRole("link", { name: "the team" }).click();

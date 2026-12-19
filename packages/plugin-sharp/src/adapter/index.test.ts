@@ -18,7 +18,6 @@ const processImage = async (
 	return result;
 };
 
-/** A 64 × 32 Ultra HDR JPEG with 4× SDR white and an EXIF orientation. */
 const gainMapJpeg = async (orientation = 1) => {
 	const width = 64;
 	const height = 32;
@@ -33,7 +32,6 @@ const gainMapJpeg = async (orientation = 1) => {
 		.jpeg()
 		.toBuffer();
 
-	//* Set the little-endian orientation tag after Sharp writes the gain map's EXIF.
 	const tag = jpeg.indexOf(
 		Buffer.from([0x12, 0x01, 0x03, 0x00, 0x01, 0x00, 0x00, 0x00]),
 	);
@@ -98,7 +96,8 @@ describe("sharpDeliveryAdapter", () => {
 	});
 
 	it("turns a gain map JPEG its EXIF says to, leaving the gain map out", async () => {
-		//* Rotation fails for gain maps with Sharp's cache disabled.
+		// oxlint-disable-next-line lucid/comments -- Sharp rotation fails for gain maps with cache disabled
+		// Rotation fails for gain maps with Sharp's cache disabled.
 		const input = await gainMapJpeg(6);
 
 		const result = await processImage(input, {
@@ -115,7 +114,6 @@ describe("sharpDeliveryAdapter", () => {
 	});
 
 	it("tone-maps PQ pixels rather than reading them as SDR", async () => {
-		//* PQ's signal for 100 nits, about half of SDR white, which sRGB encodes as 186 (130 read as SDR)
 		const signal = 33296;
 		const input = await sharp(new Uint16Array(4 * 4 * 3).fill(signal), {
 			raw: { width: 4, height: 4, channels: 3 },

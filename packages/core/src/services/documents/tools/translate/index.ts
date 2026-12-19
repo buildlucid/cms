@@ -34,16 +34,15 @@ export const translateDocumentAgentTool = (
 			permissions: [Permissions.AiTranslate],
 			available: ({ config, aiAccess }) =>
 				isAiFeatureEnabled(config, "contentTranslation", aiAccess),
-			//* requests already receive review, so only saving to latest needs confirmation
 			requiresConfirmation: options.direct
 				? ({ input }) => input.requestId === undefined
 				: false,
-			//* translating checks update or update-request access by where it delivers
 			inputPermissions: ({ input: { collectionKey } }) => [
 				getCollectionPermission(collectionKey, "read"),
 			],
 		},
-		//* translating calls Lucid AI for a while, so requests open in their own transactions
+		// oxlint-disable-next-line lucid/comments -- AI call is slow, so each request uses its own transaction
+		// translating calls Lucid AI for a while, so requests open in their own transactions
 		handler: async ({ context, input, execution }) => {
 			const result = await translateDocumentsTool(context, {
 				input,

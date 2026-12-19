@@ -3,7 +3,6 @@ import { loadScript } from "./load-script.js";
 
 afterEach(() => vi.restoreAllMocks());
 
-/** Captures appended scripts instead of letting the DOM fetch them. */
 const captureScripts = () => {
 	const scripts: HTMLScriptElement[] = [];
 	vi.spyOn(document.head, "append").mockImplementation((node) => {

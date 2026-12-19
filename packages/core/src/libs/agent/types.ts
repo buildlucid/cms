@@ -56,7 +56,6 @@ const modelMessageSchema = z.discriminatedUnion("role", [
 ]);
 
 export const modelEventSchema = z.discriminatedUnion("type", [
-	/** The turn's model family ID, matching the catalog, and its input limit. */
 	z.object({
 		type: z.literal("start"),
 		model: z.string(),

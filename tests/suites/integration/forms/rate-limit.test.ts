@@ -3,7 +3,6 @@ import { CONTACT_FORM_KEY } from "#shared/config/fragments/forms";
 import { contactAnswers, submitForm } from "#shared/helpers/forms";
 
 describe("a form's rate limit", () => {
-	//* the limit counts in the KV store, and counts nothing without one
 	requires("plugin:forms", "plugin:sqlite-kv");
 
 	test("refuses a visitor who sends more than the limit, and nobody else", async ({

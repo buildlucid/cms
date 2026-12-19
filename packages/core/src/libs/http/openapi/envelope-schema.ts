@@ -35,7 +35,6 @@ const envelopeSchema = (parts: {
 		: undefined;
 
 	return {
-		//* Docs only read `toOpenAPISchema`. The other resolver fields fill the type describeRoute expects
 		...dataResolver,
 		toOpenAPISchema: async (
 			...args: Parameters<typeof dataResolver.toOpenAPISchema>

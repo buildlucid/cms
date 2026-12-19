@@ -125,7 +125,6 @@ const ActorDisplay: Component<ActorDisplayProps> = (props) => {
 	);
 };
 
-/** The robot avatar standing in for a profile picture. */
 const AgentAvatar: Component<{
 	variant: UserDisplayVariant;
 	size: UserDisplaySize;

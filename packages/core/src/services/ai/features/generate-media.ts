@@ -72,7 +72,6 @@ const generateMedia: ServiceFn<
 	{ id: number; usage: GenerationUsage }
 > = async (context, props) => {
 	const { actor, generation } = props;
-	//* Check the destination before starting a billable generation.
 	const folder = await checkFolderAccess(context, {
 		folderId: props.media.folderId,
 	});
@@ -147,7 +146,8 @@ const generateMedia: ServiceFn<
 	});
 	if (bytes.error) return bytes;
 
-	//* Write the file before opening the upload transaction.
+	// oxlint-disable-next-line lucid/comments -- file must be written before the upload transaction opens
+	// Write the file before opening the upload transaction.
 	const saved = await uploadSingle(context, {
 		...props.media,
 		actor:

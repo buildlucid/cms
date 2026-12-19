@@ -66,7 +66,6 @@ const notifyAssignees: ServiceFn<
 		: wasFinal
 			? [...data.addedAssigneeIds, ...data.keptAssigneeIds]
 			: data.addedAssigneeIds;
-	//* people given their to-do back already hear about it, so they skip the stage change
 	const stageChangeIds =
 		stageChanged && !(wasFinal && !final) ? data.keptAssigneeIds : [];
 

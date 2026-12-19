@@ -31,7 +31,6 @@ const matchDocuments: ServiceFn<
 		(identity) => identity.collection_key,
 	);
 	for (const [collectionKey, identities] of byCollection) {
-		//* identities can outlive a collection removed from config
 		const tablesRes = await getTableNames(context, collectionKey);
 		if (tablesRes.error) continue;
 

@@ -80,7 +80,6 @@ const remoteConnection: RemoteConnectionData = {
 	resource,
 };
 
-/** The display the CMS stores for `remoteConnection`. */
 const { organisation, ...remoteDisplay } = remoteConnection;
 const storedDisplay = { ...remoteDisplay, organization: organisation };
 
@@ -458,7 +457,6 @@ describe("Lucid remote connection", () => {
 				{ status: "connected", display: storedDisplay },
 			);
 
-			//* Lucid answers only once Reset has run
 			const answer = Promise.withResolvers<void>();
 			const fetchMock = installOAuthFetch();
 			const respond = fetchMock.getMockImplementation();

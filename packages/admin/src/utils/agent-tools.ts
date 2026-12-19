@@ -21,7 +21,6 @@ import { isObjectRecord } from "@/utils/type-guards";
 
 export type AgentToolPart = Extract<AgentMessagePart, { type: "tool" }>;
 
-//* typed against the server's keys, so a rename there fails to compile here
 export const previewMediaWidget =
 	"lucid-media-preview" satisfies AgentCoreWidgetKey;
 export const askTool = "lucid_user_ask" satisfies AgentRunnerToolKey;

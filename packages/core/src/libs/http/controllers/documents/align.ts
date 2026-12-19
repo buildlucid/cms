@@ -35,7 +35,6 @@ const alignController = factory.createHandlers(
 	authenticate(),
 	validate("param", controllerSchemas.align.params),
 	validate("json", controllerSchemas.align.body),
-	//* proposals take request edit access and latest takes update, which the service checks
 	collectionPermissions("read"),
 	async (c) => {
 		const { collectionKey, id, versionId } = c.req.valid("param");

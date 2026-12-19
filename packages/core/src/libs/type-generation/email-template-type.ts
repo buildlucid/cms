@@ -27,7 +27,6 @@ const generateEmailTemplateTypes = async (
 			]),
 		),
 	);
-	// Import Kiln's `string | Markup` through core's `KilnMarkup` export to avoid a direct project dependency, with `EmailTemplateInput` excluding markup storage cannot preserve.
 	const schema = (await generateTypes(kiln, names)).replace(
 		'import type { Markup } from "@lucidkiln/core";',
 		`import type { KilnMarkup as Markup } from "${constants.typeGeneration.modules.coreTypes}";`,

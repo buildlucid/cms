@@ -64,13 +64,12 @@ test("localeCode is correctly included or omitted based on translation support",
 	const frenchDefaultLocale = "fr";
 
 	// ---------------
-	// Collection and field support translations, with translations object
 	const withTranslationsObject = validateField({
 		field: {
 			key: "translatable_field",
 			type: "text",
 			translations: {
-				en: 123, //* causes fail
+				en: 123,
 				fr: "valid text",
 			},
 		},
@@ -90,12 +89,11 @@ test("localeCode is correctly included or omitted based on translation support",
 	});
 
 	// ---------------
-	// Collection and field support translations, but only a direct value provided (using default locale "en")
 	const withDirectValue = validateField({
 		field: {
 			key: "translatable_field",
 			type: "text",
-			value: 123, //* causes fail
+			value: 123,
 		},
 		instance:
 			getFieldSetState(TranslatedCollection).fields.get("translatable_field")!,
@@ -113,12 +111,11 @@ test("localeCode is correctly included or omitted based on translation support",
 	});
 
 	// ---------------
-	// Collection and field support translations, but only a direct value provided (using default locale "fr")
 	const withDirectValueFrench = validateField({
 		field: {
 			key: "translatable_field",
 			type: "text",
-			value: 123, //* causes fail
+			value: 123,
 		},
 		instance:
 			getFieldSetState(TranslatedCollection).fields.get("translatable_field")!,
@@ -141,7 +138,7 @@ test("localeCode is correctly included or omitted based on translation support",
 		field: {
 			key: "text_field",
 			type: "text",
-			value: 123, //* causes fail
+			value: 123,
 		},
 		instance: getFieldSetState(NonTranslatedCollection).fields.get(
 			"text_field",
@@ -160,12 +157,11 @@ test("localeCode is correctly included or omitted based on translation support",
 	});
 
 	// ---------------
-	// Field doesn't support translations (even though collection does)
 	const nonTranslatableField = validateField({
 		field: {
 			key: "non_translatable_field",
 			type: "text",
-			value: 123, //* causes fail
+			value: 123,
 		},
 		instance: getFieldSetState(TranslatedCollection).fields.get(
 			"non_translatable_field",

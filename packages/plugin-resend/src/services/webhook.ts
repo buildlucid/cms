@@ -80,7 +80,8 @@ const webhook: ServiceFn<
 	}
 
 	const status = eventStatuses.get(body.data.type);
-	//* Acknowledge untracked events so Resend skips retries.
+	// oxlint-disable-next-line lucid/comments -- acknowledging stops Resend retrying untracked events
+	// Acknowledge untracked events so Resend skips retries.
 	if (!status) return { error: undefined, data: true };
 
 	const recordRes = await recordEmailDeliveryEvent(context, {
@@ -95,7 +96,8 @@ const webhook: ServiceFn<
 			null,
 	});
 	if (recordRes.error) return recordRes;
-	//* Resend retries failed webhooks, which covers events that arrive before the send stored its ID
+	// oxlint-disable-next-line lucid/comments -- Resend retries cover events that arrive before the ID is stored
+	// Resend retries failed webhooks, which covers events that arrive before the send stored its ID
 	if (recordRes.data === "not-found") {
 		return {
 			error: {

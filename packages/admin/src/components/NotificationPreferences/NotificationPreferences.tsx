@@ -75,7 +75,6 @@ const NotificationPreferences: Component = () => {
 			}
 		>
 			<ul class="divide-y divide-line">
-				{/* by position, so each row stays open across the refetch after a save */}
 				<For keyed={false} each={groups()}>
 					{(group) => (
 						<CheckboxGroupRow

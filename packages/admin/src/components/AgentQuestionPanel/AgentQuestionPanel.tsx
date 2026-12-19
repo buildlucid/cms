@@ -30,11 +30,8 @@ export interface AgentQuestionPanelProps {
 }
 
 /**
- * Takes the chat box's place while the agent waits on the user. The question
- * sits in a tinted strip across the top; below it, choices are listed with the
- * first highlighted, and anything else can be typed under them.
- * With the text box empty, ↑ and ↓ move the highlight and Enter picks it. Once
- * something is typed, Enter sends it and Shift + Enter adds a line.
+ * Takes the chat box's place while the agent waits on the user. It shows the
+ * question and its choices, and anything else can be typed beneath them.
  */
 const AgentQuestionPanel: Component<AgentQuestionPanelProps> = (props) => {
 	// ----------------------------------------
@@ -64,7 +61,6 @@ const AgentQuestionPanel: Component<AgentQuestionPanelProps> = (props) => {
 		input.style.height = "auto";
 		input.style.height = `${input.scrollHeight}px`;
 	};
-	/** Runs one answer at a time. */
 	const run = async (send: () => Promise<boolean>) => {
 		if (submitting()) return;
 		setSubmitting(true);
@@ -78,12 +74,10 @@ const AgentQuestionPanel: Component<AgentQuestionPanelProps> = (props) => {
 		const choice = choices()[index];
 		if (choice) void run(() => props.onAnswer(choice.value));
 	};
-	/** A typed answer the agent did not accept goes back in the box. */
 	const submit = async () => {
 		const value = text().trim();
 		if (!value) return;
 		setText("");
-		//* Write the text before measuring the box.
 		flush();
 		resize();
 		const accepted = await run(() => props.onSubmit(value));
@@ -111,7 +105,6 @@ const AgentQuestionPanel: Component<AgentQuestionPanelProps> = (props) => {
 
 	// ----------------------------------------
 	// Effects
-	//* the box appears when the question does, so typing carries straight on into it
 	onSettled(() => {
 		input?.focus();
 	});
@@ -123,7 +116,6 @@ const AgentQuestionPanel: Component<AgentQuestionPanelProps> = (props) => {
 			aria-labelledby={`${id}-question`}
 			aria-busy={submitting() ? "true" : undefined}
 			class={classnames(
-				//* a primary edge marks that the agent is waiting on an answer, and turns solid on focus like the chat box
 				"overflow-hidden rounded-2xl border border-primary-low-border bg-card shadow-raised transition-colors focus-field",
 				props.class,
 			)}
@@ -178,7 +170,6 @@ const AgentQuestionPanel: Component<AgentQuestionPanelProps> = (props) => {
 				</ul>
 
 				<form
-					//* the icons sit on the last line, so they stay put as a long answer grows
 					class={classnames("flex items-end gap-3 px-2 py-1.5", {
 						"mt-1": choices().length,
 					})}

@@ -34,7 +34,6 @@ const SetupPage: Component = () => {
 	const setupRequired = useSetupRequired({
 		queryParams: {},
 	});
-	//* pages with captcha forms wait for its settings, so the widget's space is there from the first paint
 	const captchaSettings = useGetCaptchaSettings();
 
 	// ----------------------------------------

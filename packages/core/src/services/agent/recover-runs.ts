@@ -22,7 +22,6 @@ type RecoverableRun = NonNullable<
 	Awaited<ReturnType<AgentRunsRepository["selectRecoverable"]>>["data"]
 >[number];
 
-/** Ends a stalled run and releases its conversation in the same transaction. */
 const endRun: ServiceFn<
 	[{ run: RecoverableRun; now: string; subagent: boolean }],
 	undefined
@@ -41,7 +40,6 @@ const endRun: ServiceFn<
 	if (moved.error) return moved;
 	if (!moved.data) return { error: undefined, data: undefined };
 
-	//* a sub-agent's queue only holds its parent's messages, which carry on
 	if (!subagent) {
 		const paused = await AgentConversations.pauseQueue({
 			conversationId: run.conversation_id,
@@ -68,7 +66,6 @@ const endRun: ServiceFn<
 
 	await executeRunFinishedHooks(context, { runId: run.id });
 
-	//* a sub-agent tells its parent it's done. Other runs stop their sub-agents, however they end
 	if (subagent) {
 		await wakeParent(context, { conversationId: run.conversation_id });
 	} else {
@@ -109,8 +106,6 @@ const recoverRuns: ServiceFn<[], number> = async (context) => {
 	let recovered = 0;
 
 	for (const run of stalled.data) {
-		//* a run stopped while its question was unanswered can only continue with that answer, which an agent runner may
-		//* still hold for a retry, so it waits again unless a steer replaces the answer
 		const checkpoint = checkpointSchema.safeParse(run.checkpoint);
 		if (checkpoint.data?.pending && !checkpoint.data.pending.answer) {
 			const inputs = await Inputs.selectDeliverable(run.conversation_id);

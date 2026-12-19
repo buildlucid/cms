@@ -171,7 +171,6 @@ describe("delivery", () => {
 		expect(
 			await redirect?.(context, { url: "", file: file(), source: "other" }),
 		).toBeNull();
-		//* the file itself is its largest MP4 when originals aren't exposed, and never its playlist
 		expect(await redirect?.(context, { url: "", file: file() })).toMatch(
 			/\/video-id\/play_1080p\.mp4\?token=/,
 		);

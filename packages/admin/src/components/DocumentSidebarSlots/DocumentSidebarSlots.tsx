@@ -22,7 +22,6 @@ const DocumentSidebarSlots: ParentComponent<{
 
 	// ----------------------------------
 	// Functions
-	/** The plugin sections placed on one side of this built-in section. */
 	const placed = (side: "before" | "after") =>
 		entries().filter((entry) => {
 			const position: Partial<
@@ -45,7 +44,6 @@ const DocumentSidebarSlots: ParentComponent<{
 
 	// ----------------------------------
 	// Render
-	//* every section, built-in or plugin, gets exactly one wrapper, which the sidebar hides when empty and divides from the rest
 	return (
 		<>
 			<For each={placed("before")}>{renderEntry}</For>

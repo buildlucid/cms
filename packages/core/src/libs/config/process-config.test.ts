@@ -64,7 +64,6 @@ test("processes each config independently", async () => {
 test("only a build resolves a config without secrets", async () => {
 	const { secrets: _, ...withoutSecrets } = config;
 
-	//* Host startup must require secrets even when schema validation is skipped.
 	await expect(
 		processConfig(withoutSecrets, {
 			resolvedDb: createAdapter("runtime"),
@@ -231,7 +230,6 @@ test("leaves out optional hooks whose event no configured plugin registers", asy
 		options,
 	);
 
-	//* config merging copies hooks, so compare them by value
 	expect(missing.hooks).not.toContainEqual(hook);
 	expect(configured.hooks).toContainEqual(hook);
 	await expect(
@@ -289,7 +287,6 @@ test("preserves job definitions from the array shorthand while merging config", 
 	expect(
 		[...getJobRegistry(processed).values()].map((definition) => definition.key),
 	).toEqual(
-		//* the test config has agents, so their tick is registered too
 		[...coreJobDefinitions, agentTickJob, job, pluginJob].map(
 			(definition) => definition.key,
 		),

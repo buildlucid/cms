@@ -36,7 +36,8 @@ const MagicLinkCodeForm: Component<MagicLinkCodeFormProps> = (props) => {
 	const [now, setNow] = createSignal(Date.now());
 	const [resendAt, setResendAt] = createSignal(Date.now() + resendCooldownMs);
 
-	//* a deadline rather than a counter, as timers slow down in background tabs
+	// oxlint-disable-next-line lucid/comments -- timers slow down in background tabs
+	// a deadline rather than a counter, as timers slow down in background tabs
 	const timer = setInterval(() => setNow(Date.now()), 1000);
 	onCleanup(() => clearInterval(timer));
 
@@ -168,7 +169,6 @@ const MagicLinkCodeForm: Component<MagicLinkCodeFormProps> = (props) => {
 					{T()("common.back.to.login")}
 				</Link>
 			</div>
-			{/* only needed for resending, so it waits until that's possible */}
 			<Show when={resendSeconds() === 0}>
 				<div class="mt-4">
 					<CaptchaWidget captcha={captcha} />

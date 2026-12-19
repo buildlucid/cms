@@ -47,7 +47,6 @@ export const DocumentRequests: Component<{
 				preferenceKey="pageBuilder.sidebar.requests"
 				meta={requests.data?.pagination?.total || undefined}
 			>
-				{/* a failed load would otherwise read as "no open requests" */}
 				<QueryBoundary
 					appearance="inline"
 					error={requests.isLoadingError}

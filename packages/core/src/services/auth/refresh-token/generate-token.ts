@@ -57,7 +57,7 @@ const generateToken = async (
 			token: hashedToken,
 			token_type: constants.userTokens.refresh,
 			expires_at: new Date(
-				Date.now() + constants.refreshTokenExpiration * 1000, // convert to ms
+				Date.now() + constants.refreshTokenExpiration * 1000,
 			).toISOString(),
 		},
 		returning: ["id"],

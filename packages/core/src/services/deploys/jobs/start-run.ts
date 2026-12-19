@@ -20,7 +20,6 @@ import executeRunFinishedHooks, {
 
 type StartRunInput = { runId: number };
 
-/** Hands a starting run to its provider and records what the host said. Throws from the provider retry the job. */
 const startRun: JobService<StartRunInput> = async ({ context, input }) => {
 	const DeployRuns = new DeployRunsRepository(context.db);
 	const DeployOverrides = new DeployOverridesRepository(context.db);
@@ -61,7 +60,6 @@ const startRun: JobService<StartRunInput> = async ({ context, input }) => {
 		where: [{ key: "deploy_key", operator: "=", value: deploy.key }],
 	});
 	if (override.error) return override;
-	//* the deploy was disabled while the run waited, so the system cancels it
 	if (override.data) {
 		return applyRunUpdate(context, {
 			deploy,

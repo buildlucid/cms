@@ -27,7 +27,6 @@ import {
 	requestTeam,
 } from "#shared/helpers/requests";
 
-/** Opens a request to publish a new story titled `title` to staging. */
 const openStoryRequest = async (admin: Session, title: string) => {
 	const id = await createDocument(admin, STORY_KEY, titled(title));
 	const requestId = await openRequest(admin, "publish", [
@@ -36,7 +35,6 @@ const openStoryRequest = async (admin: Session, title: string) => {
 	return { id, requestId };
 };
 
-/** Waits for the jobs of `complete` calls that were accepted, so nothing is still changing. */
 const settle = async (
 	lucid: Lucid,
 	responses: Array<{
@@ -140,7 +138,6 @@ describe("requests changed from several places at once", () => {
 	}) => {
 		const admin = await lucid.admin();
 		const id = await createDocument(admin, STORY_KEY, titled("Contested"));
-		//* each request copies latest as it was when it was made
 		const requests: Array<{ title: string; requestId: number }> = [];
 		for (const title of ["One", "Other"]) {
 			await saveDocument(admin, STORY_KEY, id, titled(title));

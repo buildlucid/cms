@@ -54,7 +54,6 @@ const isUserRef = (value: unknown): value is HydratableUserRef => {
 	);
 };
 
-/** A translation in the read's locale, or its fallback when empty. */
 const pickTranslation = (
 	translations: Record<string, unknown>,
 	read: RichTextTextLocale & { locale: string },

@@ -17,9 +17,7 @@ import {
 import getEditShortcut from "@/utils/edit-shortcut";
 import { inModal } from "@/utils/shortcuts";
 
-/** Editors with their own undo history, eg. rich text and code, mark themselves so they get the shortcut first while focused. */
 const ownsUndoSelector = "[data-owns-undo]";
-/** The builder marks itself so its inputs, which write straight to the document, hand the shortcut to it rather than the browser. */
 const documentBuilderSelector = "[data-document-builder]";
 
 type EditDirection = "undo" | "redo";
@@ -28,7 +26,6 @@ const isEditable = (element: Element) =>
 	element.matches("input, textarea, select") ||
 	(element instanceof HTMLElement && element.isContentEditable);
 
-/** Finds the field a step changed in the bricks as they are now. */
 const fieldTargets = (
 	bricks: BrickData[],
 	target: FieldEditTarget,
@@ -42,13 +39,11 @@ const fieldTargets = (
 	return path ? [{ brickIndex, path }] : [];
 };
 
-/** Identifies changed fields and restored or moved builder brick headers in the current structure. */
 const bricksTargets = (
 	bricks: BrickData[],
 	reached: BricksEditState,
 	left: BricksEditState,
 ): BuilderFieldTarget[] => {
-	//* only bricks on both sides count, so adding or removing one doesn't look like the rest moved
 	const kept = (from: BricksEditState, other: BricksEditState) =>
 		from.layout
 			.filter(
@@ -108,7 +103,6 @@ export const useBuilderEdits = (props: {
 			contentLocaleStore.get.setContentLocale(entry.target.locale);
 		}
 
-		//* the builder renders the step's changes, and any language switch, before they can be found
 		requestAnimationFrame(() => {
 			const bricks = brickStore.get.bricks;
 			highlightBuilderFields(
@@ -142,11 +136,8 @@ export const useBuilderEdits = (props: {
 
 		const target = event.target instanceof Element ? event.target : null;
 		const owned = target?.closest(ownsUndoSelector) != null;
-		//* an editor with its own history takes the key on the way down, and passes it on when it had nothing to undo
 		if (phase === "capture" ? owned : !owned || event.defaultPrevented) return;
-		//* dialogs have their own inputs and ways back
 		if (inModal()) return;
-		//* inputs elsewhere, eg. the agent's composer, keep the browser's undo
 		if (
 			target &&
 			isEditable(target) &&
@@ -156,7 +147,8 @@ export const useBuilderEdits = (props: {
 		}
 
 		event.preventDefault();
-		//* an editor with focus ignores outside changes to protect its cursor, so it lets go before the step can change its field
+		// oxlint-disable-next-line lucid/comments -- focused editors ignore outside changes to protect cursor
+		// an editor with focus ignores outside changes to protect its cursor, so it lets go before the step can change its field
 		if (owned && document.activeElement instanceof HTMLElement) {
 			document.activeElement.blur();
 		}

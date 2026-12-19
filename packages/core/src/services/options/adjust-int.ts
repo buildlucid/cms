@@ -34,7 +34,6 @@ const adjustInt: ServiceFn<
 
 	const updatedRows = Number(updateRes.data.count);
 	if (updatedRows === 0 && data.ensure === true) {
-		//* no update can also mean the limit stopped it, so an existing value is never reset
 		const ensureRes = await Options.ensureIntValue({ name: data.name });
 		if (ensureRes.error) return ensureRes;
 

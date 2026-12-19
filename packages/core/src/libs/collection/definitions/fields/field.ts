@@ -201,7 +201,6 @@ const field = {
 		options,
 	}),
 } satisfies {
-	//* keyed by field type, so a type missing here fails the type check
 	[Type in FieldTypes as CamelCase<Type>]: (
 		key: string,
 		options: FieldNodeOptions<Type>,

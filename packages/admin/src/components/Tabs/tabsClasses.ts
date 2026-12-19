@@ -47,11 +47,9 @@ export const tabsRootClasses = (
 		custom,
 	);
 
-//* tabs that don't fit scroll in one row rather than wrapping
 export const tabsScrollerClasses = (variant: TabsVariant) =>
 	classNames(
 		"relative min-w-0 grow overflow-x-auto overscroll-x-contain scroll-smooth scrollbar-none motion-reduce:scroll-auto",
-		//* Extend the hit area and focus ring while keeping each underline aligned with its label.
 		{ "-mx-1.5 -mb-px": variant === "underline" },
 	);
 

@@ -2,13 +2,9 @@ import type DatabaseAdapter from "../../../libs/db/adapter-base.js";
 import type { ModifyColumnOperation } from "../migration/types.js";
 
 /**
- * Determines if the column needs to be dropeed and re-created or altered. Only alters if:
- * - the DB adapter supports the ALTER COLUMN op
- * - the unique contraint doesnt need modifying
- * - the foreign key contraint doesnt need modifying
- * - the data type doesnt need modifying
- *
- * In the case it cannot be altered, the column will be dropped and then re-created. In this case data will be lost.
+ * Decides whether a column can be altered in place or must be dropped and re-created, which loses
+ * its data. Altering needs adapter support and no change to the data type, unique or foreign key
+ * constraints.
  */
 const determineColumnModType = (
 	modifications: ModifyColumnOperation,

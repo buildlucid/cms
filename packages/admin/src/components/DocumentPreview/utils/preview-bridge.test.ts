@@ -6,7 +6,6 @@ const origin = "https://site.example";
 const cleanups: Array<() => void> = [];
 
 const setup = (options?: Parameters<typeof createPreviewBridge>[0]) => {
-	//* the test environment doesn't load frames, so this one stands in for an attached frame and its window
 	const posted = vi.fn();
 	const frameWindow = { postMessage: posted };
 	const frame = document.createElement("iframe");
@@ -48,7 +47,6 @@ describe("preview bridge", () => {
 		expect(posted).toHaveBeenLastCalledWith(update, origin);
 		posted.mockClear();
 
-		//* a page that started loading before revision 2 was written, eg. by navigating or from the back/forward cache
 		receive({ type: "unload" });
 		ready(1500);
 		expect(posted).toHaveBeenCalledWith(update, origin);
@@ -78,7 +76,6 @@ describe("preview bridge", () => {
 		const onPageChange = vi.fn();
 		const { bridge, posted, receive } = setup({ onPageChange });
 
-		//* asked while the page loads, it's sent once the page is ready
 		bridge.expectLoad(0);
 		const markup = bridge.captureMarkup();
 		expect(posted).not.toHaveBeenCalled();

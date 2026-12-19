@@ -24,7 +24,6 @@ const ids = (value: unknown) =>
 		? value.filter((item): item is number => typeof item === "number")
 		: [];
 
-/** The resources a field's own value links to, by the resource its config declares. */
 const linkedTargets = (
 	resource: FieldRefResource,
 	value: unknown,
@@ -51,7 +50,6 @@ const linkedTargets = (
 	);
 };
 
-/** Extracts media, user, email and document refs from field values using field config and custom extraction for values such as rich text. */
 const fieldTargets = (
 	owner: CollectionDefinition | BrickDefinition,
 	field: FieldInputSchema,

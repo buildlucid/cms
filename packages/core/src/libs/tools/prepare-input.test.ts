@@ -23,7 +23,6 @@ test("drops nulls sent for optional fields and keeps nulls the schema accepts", 
 				bricks: z.array(
 					z.object({ ref: z.string().optional(), key: z.string() }),
 				),
-				//* Keep nulls accepted by the matching union option.
 				link: z.union([
 					z.object({
 						kind: z.literal("url"),
@@ -57,7 +56,6 @@ test("drops nulls sent for optional fields and keeps nulls the schema accepts", 
 });
 
 test("validates with schemas from other libraries, dropping nulls they reject", async () => {
-	//* Simulate a non-Zod library using only Standard Schema's message and path.
 	const input: ToolSchema = {
 		"~standard": {
 			version: 1,

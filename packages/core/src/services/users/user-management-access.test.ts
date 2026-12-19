@@ -30,7 +30,6 @@ beforeAll(async () => {
 	});
 });
 
-/** A user manager who can do everything with users and roles, but not media. */
 const managerPermissions: Permission[] = [
 	Permissions.UsersCreate,
 	Permissions.UsersUpdate,
@@ -124,7 +123,6 @@ test("users can only give or remove roles whose permissions they have", async ()
 	});
 	expect(giveRes.error?.status).toBe(403);
 
-	//* roles the actor can't give can stay while others change
 	const keepRes = await updateUser(context, {
 		userId: target,
 		roleIds: [mediaRole, managerRole],

@@ -35,11 +35,7 @@ const taskSteps: Record<RuntimeTaskName, string> = {
 /** Runs a runtime task with spinner updates. Canceled prompts exit successfully. */
 const runTaskCommand = async (
 	failure: string,
-	command: (
-		run: RuntimeTaskClient,
-		/** Milliseconds since the command started. */
-		elapsed: () => number,
-	) => Promise<number>,
+	command: (run: RuntimeTaskClient, elapsed: () => number) => Promise<number>,
 	options?: TaskServerOptions,
 ) => {
 	startLoggerBuffering();

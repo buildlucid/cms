@@ -27,7 +27,6 @@ import {
 describe("reviewing requests", () => {
 	requires("harness:outbox", `collection:${TEAM_STORY_KEY}`);
 
-	/** Has the team create a story, then opens a request to publish it to staging and production. */
 	const openTeamRequest = async (
 		lucid: Lucid,
 		title: string,
@@ -62,7 +61,6 @@ describe("reviewing requests", () => {
 		const { reviewer, secondReviewer } = team;
 		const admin = await lucid.admin();
 
-		//* the collection doesn't allow approving your own request
 		expect(
 			(await readRequest(reviewer.session, requestId)).permissions.approve,
 		).toBe(false);
@@ -74,7 +72,6 @@ describe("reviewing requests", () => {
 		expect(once).toMatchObject({ approved: false, requiredApprovals: 2 });
 		expect(approverIds(once)).toEqual([secondReviewer.id]);
 
-		//* super admins can approve anything, so the admin gives the second
 		expect((await approve(admin, requestId)).status).toBe(204);
 		expect((await readRequest(admin, requestId)).approved).toBe(true);
 

@@ -38,7 +38,6 @@ const getSingle: ServiceFn<
 > = async (context, data) => {
 	const Document = new DocumentsRepository(context.db);
 
-	//* request proposals and snapshots are only addressable by their version ID
 	if (
 		data.version ===
 			constants.collectionBuilder.publishing.snapshotVersionType ||

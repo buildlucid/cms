@@ -29,7 +29,6 @@ const syncCollections: ServiceFn<[], undefined> = async (context) => {
 		(collection) => collection.key,
 	);
 
-	//* new collections
 	const missingCollections = activeCollections.filter(
 		(key) => !collectionsFromDb.includes(key),
 	);
@@ -40,7 +39,6 @@ const syncCollections: ServiceFn<[], undefined> = async (context) => {
 		});
 	}
 
-	//* deleted collections
 	const collectionsToDelete = collectionsRes.data.filter(
 		(collection) =>
 			!activeCollections.includes(collection.key) &&
@@ -60,7 +58,6 @@ const syncCollections: ServiceFn<[], undefined> = async (context) => {
 		retentionDays: context.config.retention.removedCollections,
 	});
 
-	//* previously deleted, now active
 	const unDeletedCollections = collectionsRes.data.filter(
 		(collection) =>
 			formatter.formatBoolean(collection.is_deleted) &&

@@ -27,7 +27,6 @@ export type PageBuilderStateContextValue = {
 	navigationGuard: UseNavigationGuard;
 };
 
-//* fields also render outside the page builder, where they read an empty state
 const PageBuilderStateContext =
 	createContext<Partial<PageBuilderStateContextValue> | null>(null);
 

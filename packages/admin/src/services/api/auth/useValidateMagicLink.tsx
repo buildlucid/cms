@@ -30,7 +30,6 @@ const useValidateMagicLink = (params: QueryHook<QueryParams>) => {
 			request<ResponseBody<ValidateMagicLink>>({
 				url: `/api/v1/auth/magic-link/validate/${queryParams().location?.token}`,
 				method: "GET",
-				//* the page shows an expired link state instead
 				displayErrorToast: false,
 			}),
 		retry: 0,

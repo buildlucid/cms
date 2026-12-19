@@ -13,7 +13,6 @@ const getEnv = (name: string): string => {
 	return value;
 };
 
-/** Calls the server's admin API, which creates, copies and deletes namespaces. */
 const admin = async (
 	method: "POST" | "DELETE",
 	path: string,

@@ -12,7 +12,6 @@ const resumeSubagentWaits: ServiceFn<[], number> = async (context) => {
 	let resumed = 0;
 	let after: string | undefined;
 
-	//* every wait is checked each tick, so waits that stay blocked can't crowd out ones that are over
 	while (true) {
 		const waiting = await Runs.selectWaitingForSubagents({
 			after,
@@ -20,7 +19,6 @@ const resumeSubagentWaits: ServiceFn<[], number> = async (context) => {
 		});
 		if (waiting.error) return waiting;
 
-		//* a run that fails here is retried on the next tick without holding up the others
 		for (const run of waiting.data) {
 			const over = await isSubagentWaitOver(context, {
 				conversationId: run.conversation_id,

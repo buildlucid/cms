@@ -54,7 +54,6 @@ const authorizeStreamController = factory.createHandlers(
 		);
 		if (authorizeRes.error) throw new LucidError(authorizeRes.error);
 
-		//* links without a password, or with a session already, have nothing to store
 		if (authorizeRes.data.session) {
 			setCookie(c, createAuthCookieName(token), authorizeRes.data.session, {
 				maxAge: constants.shareLinkExpiration,

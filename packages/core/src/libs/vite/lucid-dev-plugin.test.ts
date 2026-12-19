@@ -20,7 +20,6 @@ beforeEach(() => {
 	vi.clearAllMocks();
 });
 
-/** Test server that waits for close unless the test overrides `listen`. */
 const createServer = () => {
 	let middleware: Connect.NextHandleFunction | undefined;
 	const httpServer = Object.assign(new EventEmitter(), {
@@ -41,7 +40,6 @@ const createServer = () => {
 		server: server as unknown as ViteDevServer,
 		httpServer,
 		close: () => httpServer.emit("close"),
-		/** Sends a request through Lucid's readiness check, resolving with its status, or `next` once it passes. */
 		request: (input: Partial<Connect.IncomingMessage> = {}) =>
 			new Promise<number | "next">((resolve) => {
 				const response = {
@@ -58,7 +56,6 @@ const createServer = () => {
 	};
 };
 
-/** Runs Vite server hooks and spies on `onReady`. */
 const createPlugin = (options?: { deployedDatabase?: boolean }) => {
 	const onReady = vi.fn();
 	const plugin = lucidDevPlugin({
@@ -90,7 +87,6 @@ test("a server closed for a replacement that reuses the plugin leaves startup to
 	const { onReady, setUp } = createPlugin();
 	const previous = createServer();
 	const replacement = createServer();
-	// Vite configures the replacement before it closes the server it replaces.
 	await setUp(previous.server);
 	await setUp(replacement.server);
 	previous.close();
@@ -102,7 +98,6 @@ test("a server closed for a replacement that reuses the plugin leaves startup to
 	]);
 	expect(replacementResult).toBe("waiting");
 
-	// Hosts waiting on `onReady` need the replacement's migration result.
 	expect(onReady).not.toHaveBeenCalled();
 	replacement.httpServer.emit("listening");
 	await vi.waitFor(() => {
@@ -117,7 +112,6 @@ test("a failed replacement leaves readiness to the original server", async () =>
 	await setUp(original.server);
 	await original.server.listen();
 	await setUp(replacement.server);
-	// Vite closes the failed replacement without an HTTP close event if a later post-hook throws.
 	await closeBeforeListen();
 	expect(await replacement.request()).toBe(503);
 	expect(onReady).not.toHaveBeenCalled();
@@ -146,7 +140,6 @@ test("a server that listens and stays runs its migrations", async () => {
 test("a server replaced while it listens leaves migrations to its replacement", async () => {
 	const { onReady, setUp } = createPlugin();
 	const { server, httpServer, close } = createServer();
-	// Simulate the restart triggered by a tunnel opening during `listen`.
 	server.listen = async () => {
 		await Promise.resolve();
 		httpServer.emit("listening");

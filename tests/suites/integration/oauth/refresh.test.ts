@@ -19,7 +19,6 @@ import {
 const READ_STORIES = `documents:${STORY_KEY}:read`;
 const STORIES_PATH = `documents/${STORY_KEY}?version=latest`;
 
-/** Connects a new public client for a new person who can read stories. */
 const connect = async (lucid: Lucid) => {
 	const person = await lucid.user({ permissions: [READ_STORIES] });
 	const client = await createOAuthClient(await lucid.admin());
@@ -31,7 +30,6 @@ const connect = async (lucid: Lucid) => {
 	return { person, client, tokens };
 };
 
-/** The person's connections, as their account page lists them. */
 const listConnections = async (
 	session: Awaited<ReturnType<Lucid["user"]>>["session"],
 ) =>

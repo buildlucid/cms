@@ -29,13 +29,11 @@ const renderIsland = async (props: {
 		toolkit: props.toolkit,
 		context,
 		path: url.pathname,
-		// The page that deferred the island read this locale; one the site no longer has falls back.
 		locale: props.site.config.locales.has(entry.locale)
 			? entry.locale
 			: props.site.config.defaultLocale,
 		preview: null,
 		version: props.site.config.getVersion,
-		// The `<kiln-island>` element sends its page's query string after the island's id.
 		query: readPageQuery(url.search),
 	};
 	const html = await props.site.kiln.render(entry.template, entry.props, {

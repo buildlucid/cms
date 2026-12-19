@@ -1,8 +1,3 @@
-/**
- * Runs each `*.bench.ts` in turn and writes their measurements as the lane result.
- *
- * Usage: node run.ts [--file <text>]... [--test <pattern>]... [file text]...
- */
 import { glob } from "node:fs/promises";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
@@ -29,14 +24,12 @@ import { stopAllCommands } from "../../utils/run-command.ts";
 const DEFAULT_WARMUPS = 1;
 
 const context = loadContext();
-//* most benchmarks run no CMS, but the setup's config still needs these to load
 const env = {
 	HARNESS_DATABASE_URL: "unused-by-benchmarks",
 	HARNESS_URL: "http://localhost:6543",
 };
 
 let built: Promise<void> | undefined;
-/** Builds the setup the first time a benchmark serves it, so the server runs the current code. */
 const build = () => {
 	built ??= getLauncher(context.setup.runtime).build({
 		setup: context.setup,
@@ -61,7 +54,6 @@ const benchmarkContext: BenchmarkContext = {
 		}),
 };
 
-//* `--file` and bare arguments keep files whose path holds one of them, `--test` keeps benchmarks whose ID matches
 const { values, positionals } = parseArgs({
 	allowPositionals: true,
 	options: {
@@ -153,8 +145,6 @@ for (const { file, benchmark } of selected) {
 			error: message,
 		});
 	} finally {
-		//* a benchmark that fails before its cleanup leaves its servers running in process groups of
-		//* their own, which would outlive the lane
 		await stopAllCommands();
 	}
 }

@@ -18,7 +18,6 @@ import {
 	waitForJob,
 } from "#shared/helpers/jobs";
 
-/** A running job learns it was canceled when it next renews its lease, every 20 seconds. */
 const HEARTBEAT_MS = 20_000;
 
 describe("canceling jobs", () => {
@@ -56,7 +55,6 @@ describe("canceling jobs", () => {
 				),
 			);
 			const tag = uniqueTag("running");
-			//* an inline queue runs the job inside this request, so it ends when the job does
 			const enqueued = enqueueProbe(lucid, { tag, steps: ["hang"] });
 			enqueued.catch(() => undefined);
 			const { jobId } = await waitForExecution(lucid, {
@@ -90,7 +88,6 @@ describe("canceling jobs", () => {
 			});
 
 			expect(await cancelJob(lucid, jobId)).toEqual({ type: "canceled" });
-			//* a queue may still deliver its message, which the job ignores
 			expect(await deliverJob(lucid, jobId)).toEqual([{ type: "ignored" }]);
 			expect((await readJob(lucid, jobId)).status).toBe("canceled");
 			expect(await executions(lucid, { tag })).toEqual([]);
@@ -104,7 +101,6 @@ describe("canceling jobs", () => {
 			lucid,
 		}) => {
 			const tag = uniqueTag("retrying");
-			//* the first attempt runs inside this request, and its retry waits for a tick
 			const jobId = await enqueueProbe(lucid, {
 				tag,
 				steps: ["fail", "succeed"],

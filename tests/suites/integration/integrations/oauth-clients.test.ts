@@ -142,7 +142,6 @@ describe("OAuth clients", () => {
 					)
 				).status,
 			).toBe(401);
-			//* the client itself works again, for new sign-ins
 			const again = await connectClient(lucid, {
 				person: person.session,
 				client,

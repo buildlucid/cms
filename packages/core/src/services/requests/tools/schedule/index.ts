@@ -19,7 +19,8 @@ export const scheduleRequestAgentTool = (options: CollectionToolOptions = {}) =>
 		input: inputSchema,
 		output: outputSchema,
 		agent: {
-			//* request services only show people the requests they're involved in
+			// oxlint-disable-next-line lucid/comments -- empty permissions is deliberate; services scope to involvement
+			// request services only show people the requests they're involved in
 			permissions: [],
 			requiresConfirmation: true,
 		},

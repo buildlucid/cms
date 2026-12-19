@@ -2,39 +2,32 @@ import { copy } from "../i18n/index.js";
 import type { PermissionGroup, PermissionRequirement } from "./types.js";
 
 export const Permissions = {
-	// User permissions
 	UsersRead: "users:read",
 	UsersCreate: "users:create",
 	UsersUpdate: "users:update",
 	UsersDelete: "users:delete",
 
-	// Role permissions
 	RolesRead: "roles:read",
 	RolesCreate: "roles:create",
 	RolesUpdate: "roles:update",
 	RolesDelete: "roles:delete",
 
-	// Media permissions
 	MediaRead: "media:read",
 	MediaCreate: "media:create",
 	MediaUpdate: "media:update",
 	MediaDelete: "media:delete",
 	MediaReadAll: "media:read-all",
 
-	// Email permissions
 	EmailsRead: "emails:read",
 	EmailsDelete: "emails:delete",
 	EmailsSend: "emails:send",
 
-	// Job permissions
 	JobsRead: "jobs:read",
 	JobsRun: "jobs:run",
 	JobsUpdate: "jobs:update",
 
-	// Request permissions
 	RequestsRead: "requests:read",
 
-	// AI permissions
 	AiGenerateImages: "ai:generate-images",
 	AiGenerateAudio: "ai:generate-audio",
 	AiGenerateAltText: "ai:generate-alt-text",
@@ -42,14 +35,12 @@ export const Permissions = {
 	AiManageAllRoutines: "ai:manage-all-routines",
 	AiManageSharedMemories: "ai:manage-shared-memories",
 
-	// Integration permissions
 	IntegrationsRead: "integrations:read",
 	IntegrationsCreate: "integrations:create",
 	IntegrationsUpdate: "integrations:update",
 	IntegrationsDelete: "integrations:delete",
 	IntegrationsRegenerate: "integrations:regenerate",
 
-	// Settings permissions
 	SettingsRead: "settings:read",
 	SettingsUpdate: "settings:update",
 	ConnectionUpdate: "connection:update",

@@ -118,7 +118,6 @@ const RolesPage: Component = () => {
 						setOpenCreateRolePanel: setOpenCreateRolePanel,
 					}}
 				/>
-				{/* Modals */}
 				<UpsertRoleDrawer
 					state={{
 						open: openCreateRolePanel(),

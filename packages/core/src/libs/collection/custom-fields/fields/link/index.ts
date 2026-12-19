@@ -11,7 +11,6 @@ export default {
 	contentTypeGen: createValueFieldTypeGenerator(
 		"{ url: string | null; target: string | null; label: string | null; } | null",
 	),
-	//* only the label is text; a translation with its own URL keeps it and its target, even an empty one, and others take the source's
 	translation: {
 		read: (value) =>
 			isPlainObject(value) &&

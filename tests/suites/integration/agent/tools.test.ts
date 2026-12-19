@@ -15,7 +15,6 @@ import {
 	uniqueTag,
 } from "#shared/helpers/ai";
 
-/** The tool result the model was sent for a call, from the request after it. */
 const toolResult = async (
 	lucid: Parameters<typeof modelRequests>[0],
 	connection: string,

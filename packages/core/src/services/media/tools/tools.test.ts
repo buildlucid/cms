@@ -102,7 +102,6 @@ const insertMedia = async (
 	return media.id;
 };
 
-/** Starts a chat with a run, as the runner would before calling tools. */
 const startRun = async (
 	userId: number | null,
 	permissions: string[] = [Permissions.MediaRead, Permissions.MediaUpdate],
@@ -229,7 +228,6 @@ test("lucid_media_update changes one locale, records the run and links the media
 		meta: { contentLocale: "fr" },
 	});
 
-	//* text left out keeps its value in that locale
 	const summarized = await run.call(agentTools.media.update(), {
 		mediaId,
 		contentLocale: "fr",

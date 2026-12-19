@@ -19,7 +19,6 @@ const send = async (
 	});
 	if (recipients.error) return recipients;
 
-	//* a timeout's message only repeats that it timed out
 	const detail = await describeRun(context, {
 		runId: props.runId,
 		status: props.status,

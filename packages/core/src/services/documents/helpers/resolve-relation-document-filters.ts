@@ -74,7 +74,6 @@ const collectionBricks = (collection: CollectionDefinition) => [
 	...(collection.config.bricks?.builder ?? []),
 ];
 
-/** Builds the public filter path for a relation field: `fields.<field>` or `bricks.<brick>.<field>`. */
 const relationFilterPath = (
 	schema: CollectionSchemaTable<LucidBrickTableName>,
 	fieldKey: string,
@@ -166,7 +165,6 @@ const groupConditions = (
 				0,
 				separatorIndex === -1 ? undefined : separatorIndex,
 			);
-			// Explicit collection segments win; paths that go straight to `fields` or `bricks` use the first configured target.
 			const hasExplicitCollection =
 				separatorIndex !== -1 &&
 				possibleCollectionKey !== "fields" &&

@@ -102,7 +102,6 @@ test("agent access follows live roles per agent, revocation and account locks", 
 		.execute();
 	expect(await check("chat")).toMatchObject({ error: { status: 403 } });
 
-	//* code routines act as the system, which needs no role
 	expect(
 		await checkAgentAccess(context, {
 			userId: null,

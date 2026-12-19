@@ -19,10 +19,6 @@ import type { RefTargets } from "../../../libs/refs/types.js";
 import type { BrickQueryResponse } from "../../../libs/repositories/document-bricks.js";
 import type { DocumentQueryResponse } from "../../../libs/repositories/documents.js";
 
-/**
- * Identifies a document target that points back to the response row currently
- * being hydrated. The caller can reuse the document already in its response.
- */
 const isCurrentDocumentTarget = (
 	row: Select<LucidBricksTable>,
 	target: {

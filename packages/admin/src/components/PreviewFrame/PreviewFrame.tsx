@@ -40,9 +40,9 @@ export type PreviewFrameProps = {
 };
 
 /**
- * The document's live page, showing unsaved edits and edited on in edit mode, as the builder's
- * own preview does. Adds the toolbar's edit, refresh and open controls while it's shown, and makes
- * the page available through `useDocumentPreview().page`. Fills its parent.
+ * The document's live page, showing unsaved edits, with the toolbar's edit, refresh and open
+ * controls. Fills its parent. Use it in a `document.preview` slot, and read the page through
+ * `useDocumentPreview().page`.
  *
  * @example
  * ```tsx
@@ -50,19 +50,14 @@ export type PreviewFrameProps = {
  * import type { SlotComponent } from "@lucidcms/admin/types";
  * import type canvas from "./config.js";
  *
- * //* a `document.preview` slot that puts a brick panel beside the live page
- * const Canvas: SlotComponent<typeof canvas> = () => {
- * 	// ----------------------------------------
- * 	// Render
- * 	return (
- * 		<div class="flex h-full">
- * 			<BrickPanel />
- * 			<div class="min-w-0 flex-1">
- * 				<PreviewFrame />
- * 			</div>
+ * const Canvas: SlotComponent<typeof canvas> = () => (
+ * 	<div class="flex h-full">
+ * 		<BrickPanel />
+ * 		<div class="min-w-0 flex-1">
+ * 			<PreviewFrame />
  * 		</div>
- * 	);
- * };
+ * 	</div>
+ * );
  * ```
  */
 const PreviewFrame: Component<PreviewFrameProps> = (props) => {
@@ -72,13 +67,9 @@ const PreviewFrame: Component<PreviewFrameProps> = (props) => {
 	const { preview } = context;
 	const { document, focus, structure, fieldEdit, agent } = preview;
 	const [hover, setHover] = createSignal<PreviewHover | null>(null);
-	//* whether a field is being typed into on the page
 	const [typing, setTyping] = createSignal(false);
-	//* a brick dragged on the page, while which the page zooms out
 	const [pageDrag, setPageDrag] = createSignal(false);
-	//* rises each time the page loads or shows new content
 	const [revision, setRevision] = createSignal(0);
-	//* markup reads asked for while the page is on its way, run again once it's settled
 	let waitingReads: Array<() => void> = [];
 	let unmounted = false;
 	const bridge = createPreviewBridge({
@@ -107,7 +98,6 @@ const PreviewFrame: Component<PreviewFrameProps> = (props) => {
 
 	// ----------------------------------------
 	// Memos
-	//* bricks zoom the page out while they're dragged, to show more of where they can go; repeater items stay close
 	const zoomedOut = () => {
 		const dragged = structure.dragged();
 		return (
@@ -130,18 +120,15 @@ const PreviewFrame: Component<PreviewFrameProps> = (props) => {
 			theme: themeStore.resolved(),
 		};
 	});
-	//* a session being made, or its page loading in the frame
 	const pageSettling = () =>
 		session.state() === "idle" ||
 		session.state() === "loading" ||
 		session.frameLoading();
-	//* unsaved documents and ones without a page have nothing to refresh or open
 	const hasPage = () =>
 		session.state() !== "unsaved" && session.state() !== "unavailable";
 
 	// ----------------------------------------
 	// Functions
-	/** Edits a field the page asked to: typed into there, or opened in the builder's fields with its picker or cursor. */
 	const editField = (target: PreviewTarget, text: string | null) => {
 		const edit = fieldEdit.request(target, text);
 		switch (edit.mode) {
@@ -161,7 +148,6 @@ const PreviewFrame: Component<PreviewFrameProps> = (props) => {
 				return;
 		}
 	};
-	/** The page's markup, waiting for a session or page that's on its way. Null once there's none to read. */
 	const readMarkup = (): Promise<string | null> => {
 		if (unmounted) return Promise.resolve(null);
 		if (pageSettling()) {
@@ -259,7 +245,6 @@ const PreviewFrame: Component<PreviewFrameProps> = (props) => {
 	createEffect(pageSettling, (settling) => {
 		if (!settling) runWaitingReads();
 	});
-	//* the page shows the brick or item as being moved, then points it out where it was dropped
 	createEffect(
 		structure.dragged,
 		(drag, previous) => {
@@ -276,7 +261,6 @@ const PreviewFrame: Component<PreviewFrameProps> = (props) => {
 		{ defer: true },
 	);
 
-	//* an illustration isn't a page of the site, so there is nothing to refresh, open or stop editing on
 	createEffect(
 		() => !document.illustration(),
 		(isPage) => {

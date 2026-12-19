@@ -14,7 +14,6 @@ import webhook from "./webhook.js";
 
 const secret = `whsec_${Buffer.from("resend-webhook-test-secret").toString("base64")}`;
 
-/** Posts a signed Resend webhook event. */
 const deliver = (type: string, data: Record<string, unknown> = {}) => {
 	const rawBody = JSON.stringify({
 		type,

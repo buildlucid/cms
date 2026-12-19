@@ -27,9 +27,7 @@ const rolldownOptions = {
 	output: {
 		codeSplitting: {
 			groups: [
-				// Keep Zod's cyclic dependencies together.
 				{ name: "zod", test: /[/\\]node_modules[/\\]zod[/\\]/ },
-				// Group the runtime's static imports without pulling in on-demand services or project code.
 				{
 					name: "lucid",
 					test: normalizePath(
@@ -54,7 +52,6 @@ const cloudflareVite: RuntimeViteIntegration<CloudflareRuntimeAdapter> = {
 	loadEnv: ({ projectRoot, mode }) => loadDevEnv(projectRoot, mode),
 	startMessage: "Starting the Worker",
 	listen: (adapter) => adapter.getOptions()?.server,
-	// Local Explorer is limited to localhost and can be disabled with `X_LOCAL_EXPLORER`.
 	devLinks: (url) => {
 		const { hostname } = new URL(url);
 		const local =
@@ -71,7 +68,6 @@ const cloudflareVite: RuntimeViteIntegration<CloudflareRuntimeAdapter> = {
 			},
 		];
 	},
-	// Read the tunnel hostname the plugin adds to Vite's allowlist.
 	tunnelUrl: (server) => {
 		const { allowedHosts } = server.config.server;
 		if (allowedHosts === true) return undefined;
@@ -86,28 +82,20 @@ const cloudflareVite: RuntimeViteIntegration<CloudflareRuntimeAdapter> = {
 			project.adapter.getOptions(),
 			project.config.role,
 		);
-		// Content Workers leave jobs to the primary Worker, and `--remote` to the deployed one, so
-		// they get no job scheduler object.
 		const schedulerExport =
 			project.config.role === "content" || remote
 				? ""
 				: `export const ${SCHEDULER_EXPORT} = scheduler;\n`;
-		// Content Workers leave tasks and jobs to the primary Worker, so they get no task or scheduler service.
 		const serviceExports =
 			project.config.role === "content"
 				? ""
 				: `export const ${TASK_SERVICE_EXPORT} = taskService;
 export { ${SCHEDULER_SERVICE_EXPORT} } from "@lucidcms/cloudflare/entry";\n`;
-		// A project's own `cloudflare.config.ts` names its Worker and sets the compatibility date.
 		const ownsWorker = existsSync(
 			path.join(project.projectRoot, constants.CONFIG_FILE),
 		);
-		// Set by this plugin's `config` hook, which runs before the Cloudflare plugin asks for the Worker's settings. Builds
-		// for `lucidcms preview` are only previewed locally, and `--remote` binds a command's task server to the deployed
-		// Worker's task service.
 		let deploy = false;
 		let taskServer = false;
-		// Read once `deploy` is known. Only deployed Workers run Workers Cache, so only they mark and purge responses.
 		const entrySource = () => {
 			const workerOptions = JSON.stringify({
 				cache: deploy && options?.cache === true,
@@ -131,10 +119,8 @@ ${schedulerExport}${serviceExports}`;
 					return {
 						environments: {
 							ssr: {
-								// Start transforming imports before the Worker requests each module over its Vite connection.
 								dev: { preTransformRequests: true },
 								build: {
-									// Vite leaves server builds unminified, but the Worker's size counts towards Cloudflare's upload limit.
 									minify: true,
 									rolldownOptions,
 								},
@@ -165,14 +151,11 @@ ${schedulerExport}${serviceExports}`;
 				persistState: options.persistState,
 				inspectorPort: options.inspectorPort,
 				tunnel,
-				// Receives `cloudflare.config.ts`, or the plugin's defaults, and returns it with Lucid's settings added.
 				config: (loaded) => ({
 					...loaded,
 					worker: mergeWorkerConfig(
 						loaded.worker,
 						createWorkerConfig({
-							// Without its own config, the plugin names the Worker from the package or folder, or the name
-							// Workers Builds sets.
 							name: ownsWorker
 								? loaded.worker.name
 								: (options?.worker?.name ?? loaded.worker.name),
@@ -216,7 +199,6 @@ ${schedulerExport}${serviceExports}`;
 						"@lucidcms/cloudflare/hosted",
 						...handlers.modules,
 					]),
-					// Late optimization restarts the Worker while its initial modules are loading.
 					include: ["kysely/migration"],
 				},
 				build: { rolldownOptions },
@@ -239,7 +221,6 @@ ${schedulerExport}${serviceExports}`;
 					load: {
 						filter: { id: resolvedHostedWorkerPattern },
 						handler: (id) => {
-							// A custom Worker named in `withLucid`'s `entrypoint`, or else the host's own.
 							const params = new URLSearchParams(id.split("?")[1]);
 							const entry = params.get("entry") ?? workerEntry;
 							if (!entry) {
@@ -249,8 +230,6 @@ ${schedulerExport}${serviceExports}`;
 								});
 							}
 
-							// Content Workers leave jobs and tasks to the primary Worker, so they get no job scheduler object
-							// or scheduler and task services.
 							const primaryExports =
 								project.config.role === "content"
 									? ""

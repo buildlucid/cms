@@ -52,7 +52,6 @@ const completeAuthorization: ServiceFn<
 		};
 	}
 
-	//* Require recent authentication before issuing lasting access.
 	if (input.decision === "allow") {
 		const recentRes = checkRecentAuthentication(input.actor);
 		if (recentRes.error) return recentRes;

@@ -21,7 +21,8 @@ const serve = async (db: PGlite) => {
 	const port = server.getServerConn().split(":").at(-1);
 
 	return {
-		//* every connection shares PGlite's one session, so a pool of one stops transactions mixing
+		// oxlint-disable-next-line lucid/comments -- PGlite shares one session across all connections
+		// every connection shares PGlite's one session, so a pool of one stops transactions mixing
 		url: `postgres://postgres:postgres@127.0.0.1:${port}/postgres?max=1`,
 		stop: async () => {
 			await server.stop();

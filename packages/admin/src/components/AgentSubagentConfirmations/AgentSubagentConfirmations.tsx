@@ -24,7 +24,6 @@ const AgentSubagentConfirmations: Component<{
 
 	// ----------------------------------------
 	// Memos
-	//* a sub-agent's chat lists its siblings, whose confirmations belong to the chat that started them
 	const waiting = createMemo(() => {
 		const family = subagents.data?.data;
 		return family?.parent.id === props.conversationId
@@ -56,7 +55,6 @@ const AgentSubagentConfirmations: Component<{
 				queryClient.invalidateQueries({
 					queryKey: queryKeys.agent.subagents(props.conversationId),
 				}),
-				//* answering resolves the sub-agent's "input needed" notification
 				queryClient.invalidateQueries({
 					queryKey: queryKeys.notifications.summary(),
 				}),

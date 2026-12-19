@@ -38,7 +38,6 @@ export const LinkField: Component<LinkFieldProps> = (props) => {
 			contentLocale: fieldRenderState.contentLocale(),
 		});
 	});
-	//* follows the stored value, and holds a pick until the store catches up
 	const [getValue, setValue] = createSignal(fieldValue);
 	const disabled = createMemo(
 		() => props.state.fieldConfig.ui?.disabled || brickStore.get.locked,

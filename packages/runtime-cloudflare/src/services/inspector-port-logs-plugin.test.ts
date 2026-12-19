@@ -8,7 +8,6 @@ test("leaves out the debugger port warning but keeps other warnings", () => {
 	const { configResolved } = inspectorPortLogsPlugin();
 	if (typeof configResolved !== "function") throw new Error("Expected a hook");
 	void configResolved.call(undefined as never, { logger } as ResolvedConfig);
-	// Dev restarts resolve the config again with the same logger.
 	const filtered = logger.warn;
 	void configResolved.call(undefined as never, { logger } as ResolvedConfig);
 	expect(logger.warn).toBe(filtered);

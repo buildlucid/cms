@@ -32,7 +32,6 @@ const useGetAll = (params: QueryHook<QueryParams>) => {
 		},
 	}));
 
-	// Effects
 	createEffect(
 		() => (query.isSuccess ? query.data.data : undefined),
 		(locales) => {

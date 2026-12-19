@@ -13,7 +13,6 @@ const estimateLeft = (state: RunState, now: number): number | undefined => {
 	const left = (job: JobState) =>
 		Math.max(0, (job.previousMs ?? 0) - (now - (job.startedAt ?? now)));
 	let alone = 0;
-	//* lanes that take turns add up into one chain, and the longest chain bounds the rest
 	const chains = new Map<string, number>();
 	for (const job of unfinished) {
 		if (job.exclusive) {

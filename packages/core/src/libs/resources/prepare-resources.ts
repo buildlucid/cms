@@ -20,7 +20,6 @@ const reservedOutputs = Object.values(constants.paths).map((path) =>
 	path.slice(1),
 );
 
-/** Restricts public output paths; only plugins may write under `_plugins`. */
 const getPublicOutput = (
 	file: ResourceFile,
 	output: string | undefined,

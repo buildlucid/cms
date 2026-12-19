@@ -40,7 +40,6 @@ const recordDeliveryEvent: ServiceFn<
 	if (transactionRes.error) return transactionRes;
 
 	const transaction = transactionRes.data;
-	//* an event can arrive before the send has stored its message ID
 	if (!transaction) return { error: undefined, data: "not-found" };
 
 	await using tx = await startTransaction(context);
@@ -54,7 +53,8 @@ const recordDeliveryEvent: ServiceFn<
 	});
 	if (newestRes.error) return newestRes;
 
-	//* Recheck the message ID under the email lock because a retry can replace it.
+	// oxlint-disable-next-line lucid/comments -- a retry can replace the message id, so recheck under lock
+	// Recheck the message ID under the email lock because a retry can replace it.
 	const currentRes = await EmailTransactions.selectSingle({
 		select: ["id"],
 		where: [

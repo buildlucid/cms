@@ -77,7 +77,6 @@ test("only the person a run acts for can answer it", async () => {
 		phase: "tools",
 		pending,
 	};
-	//* a follow-up in a code routine's chat acts for the person who sent it
 	const run: SessionRun = {
 		id: randomUUID(),
 		conversation_id: randomUUID(),

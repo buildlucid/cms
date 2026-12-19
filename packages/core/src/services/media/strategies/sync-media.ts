@@ -54,7 +54,6 @@ const syncMedia: ServiceFn<
 	],
 	SyncedMedia
 > = async (context, data) => {
-	//* processed variants live under their own prefix, which a stored file can't share
 	if (data.key.startsWith(`${constants.media.processedKey}/`)) {
 		return {
 			error: {
@@ -93,7 +92,6 @@ const syncMedia: ServiceFn<
 		.nullable()
 		.parse(mediaMetaRes.data.adapterData ?? null);
 
-	//* A processing provider may return a rendition instead of the original.
 	const stream =
 		mediaMetaRes.data.status === "processing"
 			? undefined
@@ -116,7 +114,6 @@ const syncMedia: ServiceFn<
 		return fileMetaData;
 	}
 
-	//* uploads go to an adapter by their declared type, so a file that turns out to be another type is refused
 	const storedTypes = mediaStorageRes.data.types;
 	if (storedTypes && !storedTypes.includes(fileMetaData.data.type)) {
 		await mediaStorageRes.data.delete(context, {
@@ -137,7 +134,8 @@ const syncMedia: ServiceFn<
 		};
 	}
 
-	//* Inspect HDR before locking the storage counter to avoid delaying other uploads.
+	// oxlint-disable-next-line lucid/comments -- HDR inspection before locking the storage counter avoids delaying uploads
+	// Inspect HDR before locking the storage counter to avoid delaying other uploads.
 	const hdr =
 		stream && fileMetaData.data.type === "image"
 			? await detectStreamHdr(context, stream, {

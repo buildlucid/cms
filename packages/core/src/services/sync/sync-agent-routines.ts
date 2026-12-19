@@ -65,7 +65,6 @@ const syncAgentRoutines: ServiceFn<[], undefined> = async (context) => {
 			? nextRoutineOccurrence(routine.schedule)
 			: { error: undefined, data: null };
 		if (next.error) return next;
-		//* Normalize validated config events to match parsed database events before comparison.
 		const parsedEvents = contentEventsSchema.parse(routine.events);
 		const events = parsedEvents.length ? parsedEvents : null;
 
@@ -160,7 +159,6 @@ const syncAgentRoutines: ServiceFn<[], undefined> = async (context) => {
 		});
 		if (updated.error) return updated;
 
-		//* waiting changes belong to the events they were queued under
 		if (eventsChanged) {
 			const cleared = await AgentRoutinePending.deleteMultiple({
 				where: [{ key: "routine_id", operator: "=", value: current.id }],

@@ -35,7 +35,6 @@ const AgentRoutineModelField: Component<{
 	});
 	const modelOptions = createMemo((): SelectOption[] => {
 		const models = catalog()?.models;
-		//* without the catalog, the saved choice is still shown by its ID
 		if (!models) {
 			return props.value
 				? [{ value: props.value.modelId, label: props.value.modelId }]
@@ -61,7 +60,6 @@ const AgentRoutineModelField: Component<{
 	// ----------------------------------------
 	// Render
 	return (
-		//* the model takes the full row when there is no reasoning to choose
 		<div class="grid items-start gap-3 md:grid-cols-2">
 			<Select
 				class={effortOptions().length ? undefined : "md:col-span-2"}

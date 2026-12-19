@@ -99,7 +99,6 @@ const exportDocuments: ServiceFn<
 				contentRes.data.stored,
 			);
 			const targets: Record<string, Set<string>> = {};
-			//* walks the values the way imports do, only to collect what they link to
 			prepareTransferData({
 				context: structure,
 				data,

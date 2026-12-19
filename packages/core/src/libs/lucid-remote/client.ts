@@ -309,7 +309,8 @@ const createLucidRemoteClient = (props: {
 						method: requestProps.method ?? "GET",
 						headers,
 						body,
-						//* a redirect answers as not ok, so it fails like any error. Workers don't support "error"
+						// oxlint-disable-next-line lucid/comments -- Workers don't support redirect error mode
+						// a redirect answers as not ok, so it fails like any error. Workers don't support "error"
 						redirect: "manual",
 						signal: requestProps.signal,
 					});
@@ -394,7 +395,8 @@ const createLucidRemoteClient = (props: {
 			try {
 				const response = await fetch(new URL(path, props.apiDomain), {
 					headers,
-					//* a redirect answers as not ok, so it fails like any error. Workers don't support "error"
+					// oxlint-disable-next-line lucid/comments -- Workers don't support redirect error mode
+					// a redirect answers as not ok, so it fails like any error. Workers don't support "error"
 					redirect: "manual",
 					signal: requestProps.signal,
 				});

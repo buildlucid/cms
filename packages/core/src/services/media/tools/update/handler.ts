@@ -46,7 +46,6 @@ const updateMedia: ServiceFn<
 	if (mediaRes.error) return mediaRes;
 
 	const media = mediaRes.data;
-	//* personal media belongs to the person, so only library media needs the update permission
 	if (
 		media.ownership.type === "library" &&
 		!hasPermission(props.authority, Permissions.MediaUpdate)
@@ -61,7 +60,6 @@ const updateMedia: ServiceFn<
 		};
 	}
 
-	//* clearing a field the type lacks changes nothing, so only text for one is a mistake
 	const textFields: readonly MediaTextField[] = mediaTextFields[media.type];
 	const unsupported = Object.values(mediaTextFields)
 		.flat()

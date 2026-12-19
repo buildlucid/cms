@@ -20,7 +20,6 @@ const continueQueue = async (
 ) => {
 	const Conversations = new AgentConversationsRepository(context.db);
 
-	//* usually nothing is waiting, so the chat only needs to hear whether its queue is paused
 	const state = await Conversations.selectQueueState(props.conversationId);
 	if (state.error) {
 		logger.error({

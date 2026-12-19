@@ -42,10 +42,8 @@ test("client types nest section children and inline collapsible children", async
 	);
 
 	expect(fieldsDeclaration).toBeDefined();
-	//* nested sections become an object property under the section key
 	expect(fieldsDeclaration).toMatch(/"badge": \{/);
 	expect(fieldsDeclaration).toMatch(/"label":/);
-	//* inline collapsibles flatten their children to the containing level
 	expect(fieldsDeclaration).not.toMatch(/"advanced"/);
 	expect(fieldsDeclaration).toMatch(/"anchorLabel":/);
 });
@@ -116,18 +114,15 @@ test("sort key types include sortable top-level custom fields regardless of list
 	);
 
 	expect(sortDeclaration).toBeDefined();
-	//* sortable types are included even when unlisted
 	expect(sortDeclaration).toContain('"fields.title"');
 	expect(sortDeclaration).toContain('"fields.summary"');
 	expect(sortDeclaration).toContain('"fields.views"');
 	expect(sortDeclaration).toContain('"fields.publishedAt"');
 	expect(sortDeclaration).toContain('"fields.category"');
 	expect(sortDeclaration).toContain('"fields.featured"');
-	//* unsupported types are excluded
 	expect(sortDeclaration).not.toContain('"fields.hero"');
 	expect(sortDeclaration).not.toContain('"fields.items"');
 	expect(sortDeclaration).not.toContain('"fields.itemLabel"');
-	//* core sort keys remain
 	expect(sortDeclaration).toContain('"createdAt"');
 	expect(sortDeclaration).toContain('"updatedAt"');
 });

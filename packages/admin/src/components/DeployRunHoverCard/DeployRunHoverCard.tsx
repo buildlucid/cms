@@ -57,7 +57,6 @@ const DeployRunHoverCard: Component<{
 				<HoverCard.Content class="floating-panel z-60 w-max max-w-72 px-2.5 py-2">
 					<div class="flex items-center gap-2.5">
 						<Show
-							//* agent runs show the agent, which acted for the person
 							when={props.run.source !== "agent" && props.run.startedBy}
 							fallback={
 								<span

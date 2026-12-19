@@ -29,7 +29,6 @@ const remove: ServiceFn<
 	const Requests = new AgentRequestReferencesRepository(context.db);
 	const Deploys = new AgentDeployReferencesRepository(context.db);
 
-	//* the ID is unique across the tables, so the missing rows are a no-op
 	const where = [
 		{ key: "id", operator: "=", value: input.referenceId },
 		{ key: "conversation_id", operator: "=", value: input.conversationId },
@@ -63,7 +62,6 @@ const remove: ServiceFn<
 		};
 	}
 
-	//* still limited to unmanaged links, as a tool may take this one over after the check
 	const deletion = {
 		where: [
 			...where,

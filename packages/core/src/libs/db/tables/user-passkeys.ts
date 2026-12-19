@@ -65,7 +65,6 @@ export const userPasskeysTable = defineCoreTable(
 			},
 		},
 		results: {
-			// user
 			user_passkey_user_id: {
 				schema: z.string().nullable(),
 			},

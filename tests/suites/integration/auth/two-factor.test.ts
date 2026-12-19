@@ -22,7 +22,6 @@ import {
 	TWO_FACTOR_COOKIE,
 } from "#shared/helpers/auth";
 
-/** A user with an authenticator app, signed in on the session that set it up. */
 const userWithApp = async (lucid: Lucid) => {
 	const user = await lucid.user();
 	const { app, recoveryCodes } = await enableTwoFactor(user.session);
@@ -44,7 +43,6 @@ const verify = (
 		body: proof,
 	});
 
-/** Checks a login is waiting at its two-factor step, then passes it with the app. */
 const expectStepThenPass = async (session: Session, app: AuthenticatorApp) => {
 	expect(hasSessionCookies(session)).toBe(false);
 	expect(await isSignedIn(session)).toBe(false);
@@ -61,7 +59,6 @@ const expectStepThenPass = async (session: Session, app: AuthenticatorApp) => {
 	expect(await isSignedIn(session)).toBe(true);
 };
 
-/** Sends a magic link to the user and waits for its email. */
 const sendMagicLink = async (lucid: Lucid, session: Session, email: string) => {
 	const sent = await session.request({
 		method: "POST",
@@ -165,7 +162,6 @@ describe("the two-factor step after a provider", () => {
 		expect(sentTo.searchParams.get("redirect")).toBe("/admin/media");
 		await expectStepThenPass(viaOAuth, user.app);
 
-		//* the OpenID Connect provider sets `bypassTwoFactor`, as its own sign-in has to cover it
 		const viaOidc = lucid.session();
 		const bypassed = await signInWithProvider(viaOidc, {
 			provider: PROVIDERS.oidc,

@@ -14,12 +14,12 @@ const createResourceWatchPlugin = ({
 	name: "lucid:resource-watch",
 	apply: "serve",
 	configureServer(server) {
+		// oxlint-disable-next-line lucid/comments -- Vite closes each server's watcher itself
 		// Vite closes each server's own watcher, including when a replacement fails to start.
 		watchLucidProject(server, {
 			project,
 			ready,
 			onChange(file) {
-				// Astro already watches the config. Forward other changes through that same lifecycle.
 				if (file !== project.configPath) {
 					server.watcher.emit("change", project.configPath);
 				}

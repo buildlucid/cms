@@ -98,7 +98,6 @@ export const createHostedWorker = <
 					if (getQueueRoute(env, batch.queue) !== undefined) {
 						return lucidQueue(batch, env, ctx);
 					}
-					//* Preserve the host handler's `this` binding.
 					return hostWorker.queue?.(batch, env, ctx);
 				},
 			}),
@@ -107,7 +106,6 @@ export const createHostedWorker = <
 			env: EnvironmentVariables,
 			ctx: CloudflareExecutionContext,
 		) => {
-			//* not for commands' tasks, which may run before the database is migrated
 			const { dev } = lucid.build;
 			if (!dev || !isDevTaskRequest(request, dev)) ensureScheduler(env, ctx);
 
@@ -136,5 +134,4 @@ export const createHostedTaskService = (lucid: CloudflareHostedLucid) =>
 	);
 
 export { default as createQueueHandler } from "./services/create-queue-handler.js";
-// Primary Workers export the scheduler service directly, since it needs no Lucid instance.
 export { default as LucidSchedulerService } from "./services/scheduler-service.js";

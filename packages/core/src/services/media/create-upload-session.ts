@@ -23,7 +23,6 @@ const createUploadSession: ServiceFn<
 	],
 	UploadSessionResponse
 > = async (context, data) => {
-	//* classified as server uploads are, so a file goes to the same adapter and limit either way
 	const metadataRes = await getFileMetadata({
 		mimeType: data.mimeType,
 		fileName: data.fileName,
@@ -123,7 +122,6 @@ const createUploadSession: ServiceFn<
 			enabled: true,
 		},
 	});
-	//* the adapter may have made the file already, such as a provider's video, which nothing else would clean up
 	if (createRes.error) {
 		await storage.delete(context, { key: uploadKey });
 		return createRes;

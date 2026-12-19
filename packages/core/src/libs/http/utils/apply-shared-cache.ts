@@ -4,7 +4,6 @@ import type { ServiceContext } from "../../../utils/services/types.js";
 import getSharedCaches from "../../runtime/get-shared-caches.js";
 import type { SharedCachePolicy } from "../../runtime/types.js";
 
-/** Per-request headers that must not be replayed from cache. */
 const REQUEST_HEADERS = [
 	constants.headers.requestId,
 	"RateLimit-Limit",

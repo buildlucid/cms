@@ -22,8 +22,9 @@ export const usePageScrollPin = (active: () => boolean) => {
 
 			window.scrollTo(left, top);
 
-			//* a restore against a collapsed document is clamped back, so keep
-			//* trying until the content the page behind lost has rendered again
+			// oxlint-disable-next-line lucid/comments -- collapsed document clamps the restore back
+			// a restore against a collapsed document is clamped back, so keep
+			// trying until the content the page behind lost has rendered again
 			if (window.scrollY !== top && performance.now() < deadline) {
 				frame = requestAnimationFrame(attempt);
 			}

@@ -79,7 +79,6 @@ const CreateMenu: Component<{
 		action.onClick();
 	};
 	const runShortcut = () => {
-		//* a drawer or modal opened from the page has its own work in progress
 		if (inModal()) return;
 		if (visibleActions().length > 1) {
 			setMenuOpen(true);
@@ -96,7 +95,8 @@ const CreateMenu: Component<{
 	// Effects
 	createHotkey(shortcuts.newEntry.hotkey, runShortcut, () => ({
 		enabled: visibleActions().length > 0,
-		//* pages swap their menus as they change, so two can be registered for a moment
+		// oxlint-disable-next-line lucid/comments -- pages swap menus, so two register briefly
+		// pages swap their menus as they change, so two can be registered for a moment
 		conflictBehavior: "allow",
 	}));
 
@@ -116,7 +116,6 @@ const CreateMenu: Component<{
 					shape="square"
 					tooltip={action.label}
 					aria-label={action.label}
-					//* left clickable so a disabled action can explain itself, as the menu does
 					aria-disabled={action.disabled ? "true" : undefined}
 					onClick={() => handleButtonAction(action)}
 				>

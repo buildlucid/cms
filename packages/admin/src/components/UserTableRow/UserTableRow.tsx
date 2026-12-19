@@ -154,7 +154,6 @@ const UserTableRow: Component<UserRowProps> = (props) => {
 					label: T()("common.security"),
 					type: "group",
 					icon: "shield",
-					//* your own password, two-factor and sessions are managed from your account
 					show: !props.showingDeleted?.() && !currentUser(),
 					excludeFromRowClick: true,
 					sortOrder: 70,

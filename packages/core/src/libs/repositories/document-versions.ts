@@ -24,12 +24,10 @@ import DynamicRepository from "./parents/dynamic-repository.js";
 import type { DynamicConfig, QueryProps } from "./types.js";
 
 export interface RevisionsQueryResponse extends Select<LucidVersionTable> {
-	// documents
 	document_created_by?: number | null;
 	document_created_at?: Date | string | null;
 	document_updated_by?: number | null;
 	document_updated_at?: Date | string | null;
-	// brick count
 	[key: LucidBrickTableName]: Array<{
 		id: number;
 		locale: string | null;
@@ -104,7 +102,6 @@ export default class DocumentVersionsRepository extends DynamicRepository<LucidV
 			deleted.response.data.map((version) => version.id),
 		);
 	}
-	/** Version identities have no foreign key to their dynamic version table, so they are deleted alongside it. */
 	private deleteIdentities(collectionKey: string, versionIds: number[]) {
 		return this.database
 			.batch("deleteIdentities", versionIds, (db, ids) =>
@@ -236,6 +233,7 @@ export default class DocumentVersionsRepository extends DynamicRepository<LucidV
 				props.unions.map((union) => [union.collectionKey, union]),
 			);
 
+			// oxlint-disable-next-line lucid/comments -- UNION keeps one column name for every branch
 			// UNION results keep one column name for every branch, so select
 			// document fields under a neutral alias and remap them per collection.
 			exec.response.data = exec.response.data.map((rawRow) => {

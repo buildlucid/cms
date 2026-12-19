@@ -38,13 +38,11 @@ describe("checkFieldConditions", () => {
 				fields: [
 					field.select("itemType"),
 					field.text("label", {
-						//* sibling within the same repeater scope
 						ui: { condition: showWhen("itemType", "text") },
 					}),
 					field.repeater("nested", {
 						fields: [
 							field.text("nestedLabel", {
-								//* ancestor scopes: parent repeater and root
 								ui: {
 									condition: {
 										all: [
@@ -123,7 +121,6 @@ describe("checkFieldConditions", () => {
 	test("descendant references throw", () => {
 		const collection = buildCollection().insertFields([
 			field.text("headline", {
-				//* root fields cannot depend on repeater-scoped fields
 				ui: { condition: showWhen("itemType", "text") },
 			}),
 			field.repeater("items", { fields: [field.select("itemType")] }),
@@ -170,7 +167,6 @@ describe("checkFieldConditions", () => {
 
 		expect(() => checkFieldConditions("brick", brick.key, brick)).not.toThrow();
 
-		//* a brick field cannot depend on a collection field key
 		const invalidBrick = defineBrick({
 			key: "hero",
 			fields: [

@@ -32,7 +32,6 @@ export const deleteDocumentAgentTool = (
 		output: outputSchema,
 		agent: {
 			permissions: [],
-			//* Requests already receive review, so only direct writes need confirmation.
 			requiresConfirmation: options.direct
 				? ({ input, config }) => !deleteRequested(config, input)
 				: false,

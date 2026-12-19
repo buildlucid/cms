@@ -1,10 +1,8 @@
 import LogoIcon from "@assets/svgs/logo-icon-light.svg?raw";
 import { encode } from "uqr";
 
-/** Fraction of the code's width kept clear for the logo. */
 const logoShare = 0.22;
 
-/** Quiet zone, in modules, around exported images so they scan on any background. */
 const exportBorder = 4;
 
 const exportWidth = 1024;
@@ -25,7 +23,8 @@ export const createQrCodeSvg = (
 	const qr = encode(value, { border: 0, ecc: "H" });
 	const border = options?.border ?? 0;
 	const width = qr.size + border * 2;
-	//* an odd width, so the clear square sits exactly in the middle of the odd-sized code
+	// oxlint-disable-next-line lucid/comments -- odd width centers the clear square on the odd-sized code
+	// an odd width, so the clear square sits exactly in the middle of the odd-sized code
 	const logoWidth = Math.floor(qr.size * logoShare) | 1;
 	const logoStart = (qr.size - logoWidth) / 2;
 	const inLogo = (index: number) =>
@@ -40,7 +39,6 @@ export const createQrCodeSvg = (
 			),
 		)
 		.join("");
-	//* a module of space on each side keeps the logo apart from the code
 	const logo = LogoIcon.replace(/<title>.*?<\/title>/, "").replace(
 		"<svg",
 		`<svg x="${logoStart + border + 1}" y="${logoStart + border + 1}" width="${logoWidth - 2}" height="${logoWidth - 2}"`,

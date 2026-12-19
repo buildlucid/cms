@@ -42,8 +42,6 @@ export function useDocumentAutoSave(props: {
 	const [isDebouncePending, setIsDebouncePending] = createSignal(false);
 	const [debounceProgress, setDebounceProgress] = createSignal(0);
 
-	//* A completed check only describes the edits that were sent. The draft
-	//* can have changed, or the editor switched to another version, since then.
 	const status = createMemo(() => {
 		const document = props.document();
 		if (!document || !props.hasDraftSyncPermission() || props.isSaving()) {
@@ -224,7 +222,6 @@ export function useDocumentAutoSave(props: {
 				props.checkSingleVersionMutation.action.status === "pending" ||
 				props.isSaving() === true,
 			dragging: brickStore.get.relationFieldDragCount > 0,
-			//* changed content waits for the reader to reload or keep their edits
 			paused: brickStore.get.autoSavePaused || brickStore.get.contentChanged,
 			captured: brickStore.get.initialSnapshot !== null,
 			counter: brickStore.get.autoSaveCounter,
@@ -236,16 +233,15 @@ export function useDocumentAutoSave(props: {
 				return;
 			}
 
+			// oxlint-disable-next-line lucid/comments -- editor mount events start an autosave loop
 			// Wait for the baseline snapshot before autosaving.
 			// Editor mount events can otherwise start an autosave loop.
 			if (!state.captured) return;
 
-			// Reverting to the saved content still needs a check to clear stale errors.
 			if (state.counter === 0) {
 				lastAttemptedDraftCounter = 0;
 				return;
 			}
-			// Resume autosave on the next edit after a failed sync.
 			if (state.counter === lastAttemptedDraftCounter) return;
 			if (!state.canSync) return;
 

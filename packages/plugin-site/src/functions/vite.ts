@@ -13,7 +13,6 @@ export type ViteOptions = {
 	attrs?: Record<string, AttributeValue>;
 };
 
-/** A tag for a file, by its URL path. */
 type Tag = { kind: "stylesheet" | "script" | "preload"; url: string };
 
 const STYLESHEET = /\.(css|less|sass|scss|styl|stylus|pcss|postcss|sss)$/;
@@ -30,7 +29,6 @@ const writeTag = (tag: Tag, attributes: string) => {
 	}
 };
 
-/** An entry's tags in Vite's order: its and its imports' stylesheets, its script, then preloads for its imports. */
 const buildTags = (
 	manifest: Record<string, ViteManifestChunk>,
 	entry: string,
@@ -66,7 +64,6 @@ const buildTags = (
 	];
 };
 
-/** In development, Vite's client and the source file, which Vite serves from its path in the Vite root. */
 const buildDevTags = (path: string): Tag[] => [
 	{ kind: "script", url: VITE_CLIENT },
 	{ kind: STYLESHEET.test(path) ? "stylesheet" : "script", url: `/${path}` },
@@ -74,10 +71,7 @@ const buildDevTags = (path: string): Tag[] => [
 
 /**
  * Writes the tags for Vite entries, given as paths within the site directory: `{{ vite("styles/site.css", "scripts/site.ts") }}`.
- *
- * Paths must be written out, because `lucidcms build` finds them in templates. `attrs` adds attributes to every tag: `vite("scripts/site.ts", attrs: { nonce: cspNonce })`.
- *
- * Each call writes a shared file once. Calls don't skip files earlier calls wrote, because a `cache` section must keep its own tags. Browsers fetch each file and run each module once, however often a page links it.
+ * Paths must be written out. `attrs` adds attributes to every tag: `vite("scripts/site.ts", attrs: { nonce: cspNonce })`.
  */
 const createViteFunction =
 	(data: SiteData) =>

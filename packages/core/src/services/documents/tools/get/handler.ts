@@ -73,7 +73,6 @@ const getDocument: ServiceFn<
 	const pinned = versionRes?.data;
 	const requestId = pinned?.requestId ?? null;
 
-	//* bricks come from the editable content below; the content read still includes them for their refs
 	const documentRes = await getSingleWithRefs(context, {
 		collectionKey: input.collectionKey,
 		versionType: pinned?.versionType ?? input.version,

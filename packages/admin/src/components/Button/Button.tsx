@@ -73,7 +73,6 @@ export interface ButtonProps extends Omit<
 const Button: Component<ButtonProps> = (props) => {
 	// ----------------------------------------
 	// State & Hooks
-	//* defaults are applied where each prop is read, as callers may forward an explicit undefined
 	const rest = omit(
 		props,
 		"type",
@@ -93,7 +92,8 @@ const Button: Component<ButtonProps> = (props) => {
 
 	// ----------------------------------------
 	// Memos
-	//* Focus traps match tabindex even on disabled buttons. Keep the active ends of the tab order accurate.
+	// oxlint-disable-next-line lucid/comments -- focus traps match tabindex even on disabled buttons
+	// Focus traps match tabindex even on disabled buttons. Keep the active ends of the tab order accurate.
 	const tabIndex = () =>
 		props.disabled || props.loading ? -1 : props.tabindex;
 	const access = createMemo(() => checkPermission(props.permission));
@@ -134,7 +134,6 @@ const Button: Component<ButtonProps> = (props) => {
 		</>
 	);
 
-	//* a button either has a tooltip or it doesn't, so this is decided once
 	if (untrack(() => props.tooltip) !== undefined) {
 		return (
 			<Tooltip

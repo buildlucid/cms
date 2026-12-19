@@ -46,7 +46,6 @@ const registerSubmissions = (
 			(options.builder && options.builder.publishing?.environments) || [],
 		),
 	);
-	//* its audience is people who can read this collection, so it only exists beside it
 	draft.notifications.push(submissionReceived);
 	draft.migrations.push({
 		key: "1789200000000-forms-submission-files",

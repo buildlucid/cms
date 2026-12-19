@@ -64,7 +64,6 @@ describe("reading documents through the content API", () => {
 			id,
 			fields: {
 				...sent.fields,
-				//* references are filled in, so a website needs no second request
 				user: [{ id: targets.userId }],
 				relation: [{ id: targets.pageId, fields: { title: "Related page" } }],
 			},
@@ -169,11 +168,9 @@ describe("reading documents through the content API", () => {
 });
 
 describe("cached content API responses", () => {
-	//* responses are only cached when the setup has a KV store
 	requires(`collection:${STORY_KEY}`, "plugin:sqlite-kv");
 
 	describe("on a CMS of its own", () => {
-		//* on a shared server, other files' publishes clear the collection's cache between reads
 		requires("mode:host");
 
 		test("serves a repeated read from the cache until the document is published again", async ({

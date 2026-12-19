@@ -43,7 +43,6 @@ const JsonCollection = defineCollection({
 });
 
 test("successfully validate field - json", async () => {
-	// Standard
 	const standardValidate = validateField({
 		field: {
 			key: "standard_json",
@@ -84,7 +83,6 @@ test("successfully validate field - json", async () => {
 	});
 	expect(standardEmptyValidate).length(0);
 
-	// Required
 	const requiredValidate = validateField({
 		field: {
 			key: "required_json",
@@ -106,7 +104,6 @@ test("successfully validate field - json", async () => {
 	});
 	expect(requiredValidate).length(0);
 
-	// Zod
 	const zodValidate = validateField({
 		field: {
 			key: "zod_json",
@@ -131,7 +128,6 @@ test("successfully validate field - json", async () => {
 });
 
 test("fail to validate field - json", async () => {
-	// Standard
 	const standardValidate = validateField({
 		field: {
 			key: "standard_json",
@@ -157,7 +153,6 @@ test("fail to validate field - json", async () => {
 		},
 	]);
 
-	// Required
 	const requiredValidate = validateField({
 		field: {
 			key: "required_json",
@@ -183,14 +178,13 @@ test("fail to validate field - json", async () => {
 		},
 	]);
 
-	// Zod
 	const zodValidate = validateField({
 		field: {
 			key: "zod_json",
 			type: "json",
 			value: {
 				key: "value",
-				value: true, // not a string
+				value: true,
 			},
 		},
 		instance: getFieldSetState(JsonCollection).fields.get("zod_json")!,

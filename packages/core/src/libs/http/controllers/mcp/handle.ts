@@ -7,7 +7,6 @@ const factory = createFactory();
 
 const handleMcpController = factory.createHandlers(
 	async (c: LucidHonoContext) => {
-		// Defer MCP SDK loading until first use.
 		const { handleMcpRequest } = await import("../../../mcp/handle-request.js");
 
 		return handleMcpRequest({

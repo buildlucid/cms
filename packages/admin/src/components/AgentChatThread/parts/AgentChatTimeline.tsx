@@ -20,7 +20,6 @@ const dashWidth = (distance: number | undefined) => {
 	return 10;
 };
 
-/** The agent's first reply to the message at this index with text, skipping turns that only call tools. */
 const replyTo = (messages: AgentMessage[], index: number) => {
 	for (const message of messages.slice(index + 1)) {
 		if (message.role === "user") return undefined;
@@ -31,11 +30,9 @@ const replyTo = (messages: AgentMessage[], index: number) => {
 };
 
 /**
- * A dash for each message the reader sent, down the left of the chat, shown
- * while the chat's column has room beside its messages. Hovering
- * or focusing one previews the message and the agent's reply, selecting it
- * scrolls to the message, and the one being read stands out. Messages carry
- * their id in `data-chat-message` and their role in `data-chat-role`.
+ * A dash for each message the reader sent, down the left of the chat. Hovering
+ * or focusing one previews the message and reply, and selecting it scrolls to
+ * the message.
  */
 const AgentChatTimeline: Component<{
 	messages: AgentMessage[];
@@ -78,7 +75,6 @@ const AgentChatTimeline: Component<{
 		}
 		setHovered(index);
 	};
-	/** The message being read: the last one sent above the middle of the view, or the last on screen at the end. */
 	const updateActive = () => {
 		const element = props.viewport;
 		if (!element) return;

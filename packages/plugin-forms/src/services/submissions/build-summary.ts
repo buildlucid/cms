@@ -1,7 +1,6 @@
 import { submissions } from "../../constants.js";
 import type { FormSettings } from "../../types.js";
 
-/** Controls whose answers say who a submission is from or what it is about, in the order they are preferred. */
 const preferred = ["email", "text", "textarea", "tel"] as const;
 
 /**

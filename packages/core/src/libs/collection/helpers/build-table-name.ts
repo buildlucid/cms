@@ -97,8 +97,6 @@ const buildTableName = <R extends string>(
 			};
 		}
 
-		// add brick key first - table-backed custom fields are scoped to these
-		//* assumes document-fields type when brick key isnt present
 		const scope = keys.brick ?? collectionTableParts.fields;
 		parts.push(scope);
 		parts.push(databaseConfig.separator);

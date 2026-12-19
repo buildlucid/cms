@@ -47,7 +47,6 @@ const dispatchTriggers: ServiceFn<[], undefined> = async (context) => {
 		await using tx = await startTransaction(context);
 		const Triggers = new DeployTriggersRepository(tx.context.db);
 		const DeployRuns = new DeployRunsRepository(tx.context.db);
-		//* A manual run may have claimed these triggers since they were read.
 		const claimed = await Triggers.claimThrough({
 			deployKey: deploy.key,
 			lastId: Number(group.last_id),

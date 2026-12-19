@@ -41,10 +41,6 @@ const scheduler = {
 
 type Storage = { entries: Map<string, unknown>; alarm: number | null };
 
-/**
- * Creates the scheduler object over in-memory storage, where an alarm that fires reads as unset
- * until the handler sets one, as on Cloudflare. Pass `storage` to share it with an earlier build's object.
- */
 const createObject = (
 	build: Partial<Parameters<typeof createSchedulerObject>[1]> = {},
 	storage: Storage = { entries: new Map(), alarm: null },
@@ -194,7 +190,6 @@ test("a wake during a tick keeps the next alarm no later than the minute after i
 	await fire();
 
 	expect(storage.alarm).toBe(NOON + MINUTE);
-	//* the tick picks the next alarm when it ends, so writers get no time to rely on
 	expect(woken).toBe(NOON + 5_000);
 });
 

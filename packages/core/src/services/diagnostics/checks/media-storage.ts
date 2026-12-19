@@ -11,7 +11,6 @@ import type { DiagnosticCheckOutcome } from "./types.js";
 const mediaStorageCheck: ServiceFn<[], DiagnosticCheckOutcome> = async (
 	context,
 ) => {
-	//* files stay with the adapter that stored them, so removing it from config leaves them unreachable
 	const Media = new MediaRepository(context.db);
 	const countsRes = await Media.countByStorageAdapter();
 	if (countsRes.error) return countsRes;

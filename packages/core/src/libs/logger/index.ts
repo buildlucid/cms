@@ -28,23 +28,15 @@ type LoggerState = {
 let isBuffering = false;
 let logBuffer: Array<LogEntry | (() => void)> = [];
 
-/**
- * Reports provider failures without allowing logging to interrupt application work.
- */
 const reportTransportError = (
 	operation: "write" | "flush" | "destroy",
 	error: unknown,
 ) => {
 	try {
 		console.error(`Lucid logger transport failed to ${operation}`, error);
-	} catch {
-		// Logging must never break application work.
-	}
+	} catch {}
 };
 
-/**
- * Checks an entry against the configured process-level log threshold.
- */
 const shouldLog = (
 	currentLevel: LogLevel,
 	messageLevel: LogEntryLevel,
@@ -52,12 +44,8 @@ const shouldLog = (
 	return LOG_LEVELS[messageLevel] <= LOG_LEVELS[currentLevel];
 };
 
-/** Reads the ID of the request being handled, when there is one. */
 const getActiveRequestId = () => requestIdStorage.getStore();
 
-/**
- * Writes an entry while containing synchronous and asynchronous transport failures.
- */
 const safelyWrite = (state: LoggerState, entry: LogEntry) => {
 	if (state.destroyed) return;
 
@@ -84,9 +72,6 @@ const safelyWrite = (state: LoggerState, entry: LogEntry) => {
 	}
 };
 
-/**
- * Runs an optional transport lifecycle hook without leaking provider failures.
- */
 const safelyRunTransportLifecycle = async (
 	state: LoggerState,
 	operation: "flush" | "destroy",
@@ -119,9 +104,6 @@ const hosts: LoggerState[] = [];
 /** During a restart the replacement can start before the previous host closes. */
 const activeState = () => hosts.at(-1) ?? processLogger;
 
-/**
- * Creates the structured entry before buffering or delivering it.
- */
 const writeLog = (state: LoggerState, level: LogEntryLevel, log: LogInput) => {
 	if (!isBuffering && !shouldLog(state.level, level)) return;
 
@@ -142,9 +124,6 @@ const writeLog = (state: LoggerState, level: LogEntryLevel, log: LogInput) => {
 	safelyWrite(state, entry);
 };
 
-/**
- * Flushes pending work before releasing a transport and marks it closed.
- */
 const closeLoggerTransport = async (state: LoggerState) => {
 	if (state.destroyed) return;
 

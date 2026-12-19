@@ -65,7 +65,6 @@ describe("preview targets", () => {
 				brick: { type: "builder", key: "content", ref: "" },
 			}),
 		).toBe(false);
-		//* only bricks can be targeted without a path
 		expect(isPreviewTarget({ ...targets[0], path: [] })).toBe(false);
 		expect(decodePreviewTarget("2:%7B%7D")).toBeNull();
 		expect(decodePreviewTarget("1:%not-json")).toBeNull();

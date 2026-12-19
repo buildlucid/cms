@@ -81,12 +81,6 @@ export type CoreToolkit = {
 	users: ToolkitUsers;
 };
 
-/**
- * Toolkit services registered by plugins.
- *
- * Plugins extend this interface through module augmentation to describe their
- * services. A service is only available when its plugin is configured.
- */
 // oxlint-disable-next-line typescript/no-empty-object-type -- plugins merge their services into this interface
 export interface ToolkitServices {}
 

@@ -9,7 +9,6 @@ export const AGENT_MODELS = {
 		reasoningEfforts: ["low", "high"],
 		defaultReasoningEffort: "low",
 	},
-	//* the harness agent's instructions and tools take about 16,000 tokens, so a few long messages fill it
 	small: {
 		id: "harness/small",
 		name: "Harness Small",

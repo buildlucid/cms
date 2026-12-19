@@ -16,7 +16,6 @@ const NoteEditor = (props: AgentWidgetProps<undefined, NoteData, NoteData>) => {
 	// State & Hooks
 	const { t } = useTranslation();
 	const id = createUniqueId();
-	//* Seed the note once to preserve local edits.
 	const [title, setTitle] = createSignal(untrack(() => props.data.title));
 	const [body, setBody] = createSignal(untrack(() => props.data.body));
 

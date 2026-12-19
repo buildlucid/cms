@@ -26,7 +26,6 @@ const updateConversation: ServiceFn<
 	const conversation = await getAccessibleConversation(context, input);
 	if (conversation.error) return conversation;
 
-	//* a sub-agent follows the confirmation mode and model its parent gave it
 	if (
 		conversation.data.parent_conversation_id &&
 		(input.confirmationMode !== undefined || input.modelSelection !== undefined)
@@ -56,7 +55,6 @@ const updateConversation: ServiceFn<
 		};
 	}
 
-	//* the choice is checked now, so the picker never saves a model the run would swap out
 	const model = input.modelSelection
 		? await resolveModel(context, {
 				agentKey: conversation.data.agent_key,
@@ -76,7 +74,6 @@ const updateConversation: ServiceFn<
 		};
 	}
 
-	//* the context ring measures against the model's limit, so it follows the new choice straight away
 	const current = conversation.data.context;
 	const nextContext =
 		model && current && current.model !== model.data.model.id

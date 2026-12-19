@@ -2,7 +2,6 @@ import pc from "picocolors";
 import stringWidth from "string-width";
 import type { JobState, RunState } from "./types.ts";
 
-/** Room for a lane's counts, such as `587 passed · 31 n/a`, so the times after them line up. */
 const DETAIL_WIDTH = 20;
 
 /**

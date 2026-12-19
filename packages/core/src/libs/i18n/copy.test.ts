@@ -56,8 +56,6 @@ test("translator resolves normalized literal copy without treating it as a key",
 	});
 	const translator = createTranslator({ store, locale: "en" });
 
-	// A literal authored as a plain string is rendered verbatim, even if its
-	// value happens to match a translation key.
 	expect(translator(normalizeCopy("tests.label"))).toBe("tests.label");
 	expect(translator(normalizeCopy("Acme Corp"))).toBe("Acme Corp");
 });

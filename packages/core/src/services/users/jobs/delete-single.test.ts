@@ -50,7 +50,6 @@ test("deletes only users still in the bin past their retention when the job runs
 	const binnedAgain = await insertUser(new Date());
 	const alreadyDeleted = 2 ** 30;
 
-	//* the inline queue runs each job before enqueueing returns
 	for (const id of [expired, restored, binnedAgain, alreadyDeleted]) {
 		const enqueued = await createToolkit(context).jobs.enqueueSingle({
 			job: deleteUserJob,

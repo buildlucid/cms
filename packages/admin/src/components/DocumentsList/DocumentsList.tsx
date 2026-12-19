@@ -232,17 +232,14 @@ export const DocumentsList: Component<{
 
 		return userStore.get.hasPermission([permission]).some;
 	});
-	//* the editor offers requesting as well, so the button opens the default
 	const createAction = createMemo(() =>
 		props.state.collection?.locked === true
 			? undefined
 			: getDocumentCreateActions(props.state.collection)[0],
 	);
-	//* everyone who can read opens the builder, which locks for people who can't change latest
 	const canChangeLatest = createMemo(
 		() => getLatestAccess(props.state.collection) !== null,
 	);
-	//* copies are created straight away or requested, as new documents are
 	const canDuplicateDocuments = createMemo(() => createAction() !== undefined);
 	const canExportDocuments = createMemo(
 		() =>
@@ -250,7 +247,6 @@ export const DocumentsList: Component<{
 			!props.state.showingDeleted() &&
 			!props.state.showingRequests(),
 	);
-	//* translations start from latest content, so bin and request views leave it out, and they go into update requests, which people who propose changes open too
 	const canTranslateDocuments = createMemo(() => {
 		const localization = props.state.collection?.localized;
 		const permissions = collectionPermissions();
@@ -266,7 +262,6 @@ export const DocumentsList: Component<{
 				.all
 		);
 	});
-	//* offered without a Lucid connection too, explaining why it can't run when chosen
 	const translateAccess = createAiFeatureAccessState({
 		hasPermission: canTranslateDocuments,
 		connection: () => siteStore.get.connection ?? undefined,
@@ -392,7 +387,6 @@ export const DocumentsList: Component<{
 		enabled: () => documentQueryEnabled(),
 	});
 	const documentsList = useScopedListState(documents, collectionKey);
-	//* Reordering uses neighbors on this page, even when the collection has more results.
 	const canReorder = createMemo(
 		() =>
 			props.state.collection?.orderable === true &&
@@ -419,7 +413,6 @@ export const DocumentsList: Component<{
 		silent: true,
 		invalidates: [],
 		onError: () => {
-			//* restore server order after failed reorder
 			queryClient.invalidateQueries({
 				queryKey: queryKeys.documents.all(),
 			});
@@ -460,14 +453,12 @@ export const DocumentsList: Component<{
 		const dragged = rows[dragIndex];
 		if (!dragged) return;
 
-		//* use visible neighbors as order bounds
 		const reordered = [...rows];
 		reordered.splice(dragIndex, 1);
 		reordered.splice(targetIndex, 0, dragged);
 		const previousDocumentId = reordered[targetIndex - 1]?.id ?? null;
 		const nextDocumentId = reordered[targetIndex + 1]?.id ?? null;
 
-		//* keep rows in place while the reorder mutation runs
 		const visibleIds = rows.map((row) => row.id).join(",");
 		queryClient.setQueriesData<
 			ResponseBody<InternalCollectionDocument[], Refs>
@@ -528,7 +519,6 @@ export const DocumentsList: Component<{
 
 	// ----------------------------------------
 	// Effects
-	//* the selection survives paging and filters, but deleted rows take different actions
 	createEffect(
 		() => {
 			collectionKey();
@@ -601,13 +591,11 @@ export const DocumentsList: Component<{
 							label: T()("common.updated.at"),
 							key: "updatedAt",
 							icon: TbOutlineCalendar,
-							//* lock sorting while editing manual order
 							sortable: !props.state.orderMode(),
 						},
 					]}
 					loading={documentsList.loading() || props.state.isLoading}
 					stale={documentsList.stale()}
-					//* bulk selection is off while reordering, and requests are managed from their request
 					selectable={
 						!props.state.orderMode() && !props.state.showingRequests()
 					}

@@ -7,7 +7,6 @@ import getInstalledPackages from "../../libs/package-updates/get-installed-packa
 import type { DiagnosticPackageUpdate } from "../../types/response.js";
 import type { ServiceFn } from "../../utils/services/types.js";
 
-//* failed lookups are cached as `latest: null`, so an unreachable npm isn't asked on every request
 const cachedLatestSchema = z.object({
 	latest: z
 		.object({

@@ -58,7 +58,6 @@ export const resolveUnclaimedDelivery = async (
 		return { type: "ignored" };
 	}
 
-	//* A queued job waits for its available time, a running one for its lease
 	const retryAt =
 		existing.data.status === "queued"
 			? existing.data.available_at

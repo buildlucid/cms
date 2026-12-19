@@ -33,7 +33,6 @@ export const SEEDED = {
 
 const system = { type: "system" } as const;
 
-/** The latest version of the story with this title, if there is one. */
 const findStory = async (toolkit: Toolkit, title: string) => {
 	const found = await toolkit.documents.getMultiple({
 		collectionKey: STORY_KEY,
@@ -118,7 +117,6 @@ export const workingSeeds: SeedDefinition[] = [
 	{
 		key: SEEDS.starter,
 		seed: defineSeed({
-			//* the import matches what it made before by uid, so it needs no check of its own
 			run: async ({ context, toolkit }) => {
 				const imported = await toolkit.transfer.import({
 					actor: system,
@@ -172,7 +170,6 @@ export const failingSeeds: SeedDefinition[] = [
 					title: SEEDED.failedStory,
 					public: false,
 				});
-				//* making it public moves its file, which a rollback has to move back before deleting it
 				const moved = await toolkit.media.updateSingle({
 					id: image,
 					public: true,
@@ -197,7 +194,6 @@ export const failingSeeds: SeedDefinition[] = [
 	{
 		key: SEEDS.ignoresErrors,
 		seed: defineSeed({
-			//* both calls fail validation, and the seed carries on as if they hadn't
 			run: async ({ context, toolkit }) => {
 				await toolkit.documents.createSingle({
 					collectionKey: STORY_KEY,

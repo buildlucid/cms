@@ -30,7 +30,6 @@ const dispatchEventRoutines: ServiceFn<[], number> = async (context) => {
 	if (ready.error) return ready;
 	if (!ready.data.length) return { error: undefined, data: 0 };
 
-	//* changes keep waiting while agents are unavailable, until they expire
 	const connection = await getAccessToken(context, {});
 	if (connection.error) return { error: undefined, data: 0 };
 	const enabled = await checkFeatureEnabled(context, { feature: "agents" });
@@ -43,7 +42,6 @@ const dispatchEventRoutines: ServiceFn<[], number> = async (context) => {
 			agentKey: routine.agent_key,
 			action: "manage-own-routines",
 		});
-		//* Access failures discard waiting changes for this routine.
 		if (access.error) {
 			logger.warn({
 				message: `Agent routine ${routine.id} skipped: ${context.translate(access.error.message)}`,

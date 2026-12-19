@@ -10,7 +10,6 @@ type Draft = {
 	references: AgentReferenceItem[];
 };
 
-/** Display details saved with a reference, when they are valid. */
 const readDetails = (value: object) => ({
 	...("label" in value && typeof value.label === "string"
 		? { label: value.label }

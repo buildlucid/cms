@@ -9,7 +9,6 @@ type PendingPurge = {
 	covered: Map<string, { limit: number; tags: Set<string> }>;
 };
 
-/** Use the broader tag if it is already queued or its covered tags exceed their limit. */
 const resolveTags = (pending: PendingPurge) => {
 	const tags = new Set(pending.tags);
 	for (const [broader, covered] of pending.covered) {

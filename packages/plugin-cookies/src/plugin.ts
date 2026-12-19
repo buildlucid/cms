@@ -29,7 +29,6 @@ const cookies = (given?: CookiesPluginOptions): LucidPluginDefinition => {
 		toolkit: cookiesToolkit(options),
 		checkCompatibility: ({ config }) => {
 			const { recording } = options;
-			//* limits count in the KV store, and the default one counts nothing
 			if (
 				recording !== false &&
 				recording.enabled &&
@@ -59,7 +58,6 @@ const cookies = (given?: CookiesPluginOptions): LucidPluginDefinition => {
 					key: "1789300000000-cookies-consent-records",
 					migration: recordsMigration,
 				});
-				//* kept with `enabled: false`, so records already made still expire and export
 				draft.jobs.push(pruneRecords(recording.retentionDays));
 				draft.http.routes.push(exportRoute());
 				draft.admin.slots.push(exportRecordsConfig(recording.retentionDays));

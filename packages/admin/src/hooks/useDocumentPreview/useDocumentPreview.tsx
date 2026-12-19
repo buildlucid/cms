@@ -37,7 +37,6 @@ type DocumentPreviewContextValue = {
 	showPage: (page: PreviewPage) => void;
 };
 
-//* optional, so slots rendered outside the preview get the error below
 const DocumentPreviewContext =
 	createContext<DocumentPreviewContextValue | null>(null);
 
@@ -51,7 +50,6 @@ export const DocumentPreviewProvider: ParentComponent<{
 	const [toolbarItems, setToolbarItems] = createSignal<PreviewToolbarItem[]>(
 		[],
 	);
-	//* frames share their page as they mount, which runs in their component bodies
 	const [page, setPage] = createSignal<PreviewPage | undefined>(undefined, {
 		ownedWrite: true,
 	});
@@ -116,37 +114,28 @@ export const usePreviewContext = () => {
 
 /**
  * The open document's preview, for preview and preview toolbar slots and the components they
- * render. Its properties stay current as the preview changes. Build targets from
- * `useDocumentEditor()`'s `collectionKey`, `documentId` and bricks.
+ * render. Its properties stay current as the preview changes.
  *
  * @example
  * ```tsx
  * import { useDocumentPreview } from "@lucidcms/admin/hooks";
  * import type { SlotComponent } from "@lucidcms/admin/types";
- * import type wordCount from "./config.js";
+ * import type pageTitle from "./config.js";
  *
- * const WordCount: SlotComponent<typeof wordCount> = () => {
- * 	// ----------------------------------------
- * 	// State & Hooks
+ * const PageTitle: SlotComponent<typeof pageTitle> = () => {
  * 	const preview = useDocumentPreview();
- * 	const [words, setWords] = createSignal<number>();
+ * 	const [title, setTitle] = createSignal<string>();
  *
- * 	// ----------------------------------------
- * 	// Effects
- * 	//* reads the page again whenever it loads or shows new edits
  * 	createEffect(
- * 		() => ({ page: preview.page, revision: preview.page?.revision }),
- * 		({ page }) => {
- * 			void page?.html().then((html) => {
- * 				const parsed = html ? new DOMParser().parseFromString(html, "text/html") : null;
- * 				setWords(parsed?.body.innerText.split(/\s+/).filter(Boolean).length);
+ * 		() => preview.page?.revision,
+ * 		() => {
+ * 			void preview.page?.html().then((html) => {
+ * 				setTitle(html ? new DOMParser().parseFromString(html, "text/html").title : undefined);
  * 			});
  * 		},
  * 	);
  *
- * 	// ----------------------------------------
- * 	// Render
- * 	return <span>{words() ?? "–"} words</span>;
+ * 	return <span>{title() ?? "–"}</span>;
  * };
  * ```
  */

@@ -79,7 +79,6 @@ const MediaCollection = defineCollection({
 });
 
 test("successfully validate field - media", async () => {
-	// Standard
 	const standardValidate = validateField({
 		field: {
 			key: "standard_media",
@@ -107,7 +106,6 @@ test("successfully validate field - media", async () => {
 	});
 	expect(standardValidate).length(0);
 
-	// Required
 	const requiredValidate = validateField({
 		field: {
 			key: "required_media",
@@ -135,7 +133,6 @@ test("successfully validate field - media", async () => {
 	});
 	expect(requiredValidate).length(0);
 
-	// Min width
 	const minWidthValidate = validateField({
 		field: {
 			key: "min_width_media",
@@ -163,7 +160,6 @@ test("successfully validate field - media", async () => {
 	});
 	expect(minWidthValidate).length(0);
 
-	// Max width
 	const maxWidthValidate = validateField({
 		field: {
 			key: "max_width_media",
@@ -191,7 +187,6 @@ test("successfully validate field - media", async () => {
 	});
 	expect(maxWidthValidate).length(0);
 
-	// Min height
 	const minHeightValidate = validateField({
 		field: {
 			key: "min_height_media",
@@ -219,7 +214,6 @@ test("successfully validate field - media", async () => {
 	});
 	expect(minHeightValidate).length(0);
 
-	// Max height
 	const maxHeightValidate = validateField({
 		field: {
 			key: "max_height_media",
@@ -247,7 +241,6 @@ test("successfully validate field - media", async () => {
 	});
 	expect(maxHeightValidate).length(0);
 
-	// Type
 	const typeValidate = validateField({
 		field: {
 			key: "type_media",
@@ -275,7 +268,6 @@ test("successfully validate field - media", async () => {
 	});
 	expect(typeValidate).length(0);
 
-	// Extension
 	const extensionValidate = validateField({
 		field: {
 			key: "extension_media",
@@ -305,7 +297,6 @@ test("successfully validate field - media", async () => {
 });
 
 test("fail to validate field - media", async () => {
-	// Required - Media not found
 	const requiredExistsValidate = validateField({
 		field: {
 			key: "required_media",
@@ -334,7 +325,6 @@ test("fail to validate field - media", async () => {
 		},
 	]);
 
-	// Required - null value
 	const requiredNullValidate = validateField({
 		field: {
 			key: "required_media",
@@ -360,7 +350,6 @@ test("fail to validate field - media", async () => {
 		},
 	]);
 
-	// Min width
 	const minWidthValidate = validateField({
 		field: {
 			key: "min_width_media",
@@ -399,7 +388,6 @@ test("fail to validate field - media", async () => {
 		},
 	]);
 
-	// Max width
 	const maxWidthValidate = validateField({
 		field: {
 			key: "max_width_media",
@@ -438,7 +426,6 @@ test("fail to validate field - media", async () => {
 		},
 	]);
 
-	// Min height
 	const minHeightValidate = validateField({
 		field: {
 			key: "min_height_media",
@@ -477,7 +464,6 @@ test("fail to validate field - media", async () => {
 		},
 	]);
 
-	// Max height
 	const maxHeightValidate = validateField({
 		field: {
 			key: "max_height_media",
@@ -516,7 +502,6 @@ test("fail to validate field - media", async () => {
 		},
 	]);
 
-	// Type
 	const typeValidate = validateField({
 		field: {
 			key: "type_media",
@@ -555,7 +540,6 @@ test("fail to validate field - media", async () => {
 		},
 	]);
 
-	// Extension
 	const extensionValidate = validateField({
 		field: {
 			key: "extension_media",

@@ -65,7 +65,6 @@ const getRoutines: ServiceFn<
 					routine,
 					definition: getRoutineDefinition(context.config, routine),
 					adminTranslations,
-					//* keep access labels aligned with getAccessibleRoutine
 					access:
 						routine.source === "code"
 							? "manager"

@@ -30,7 +30,6 @@ const dropEntries = (
 	for (const entry of kept) {
 		if (!entry.alternates) continue;
 
-		// An x-default shares its URL with the language version it points at, so it goes with it.
 		const gone = new Set(
 			entry.alternates
 				.filter(

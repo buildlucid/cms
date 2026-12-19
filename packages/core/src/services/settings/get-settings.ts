@@ -19,7 +19,6 @@ const getSettings: ServiceFn<
 > = async (context, data) => {
 	let mediaStorageUsed = 0;
 	let processedImageCount = 0;
-	//* these sum and count whole tables, so only reads that include media pay for them
 	if (data.includes?.includes("media")) {
 		const [processedImageCountRes, mediaStorageUsageRes] = await Promise.all([
 			getProcessedImageCount(context),

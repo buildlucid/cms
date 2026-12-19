@@ -27,7 +27,8 @@ export const usePageTitle = (title: () => string | null | undefined) => {
 	);
 
 	onCleanup(() => {
-		//* route transitions can mount the next page first, so only reset a title this page still owns
+		// oxlint-disable-next-line lucid/comments -- route transitions mount the next page first
+		// route transitions can mount the next page first, so only reset a title this page still owns
 		if (document.title === current) document.title = brand;
 	});
 };

@@ -34,7 +34,8 @@ const refreshFile: ServiceFn<
 	if (foundRes.error) return foundRes;
 	if (!foundRes.data) return { error: undefined, data: null };
 
-	//* a replace or delete that started first finishes before the file is read again
+	// oxlint-disable-next-line lucid/comments -- lock makes an earlier replace or delete finish before re-reading
+	// a replace or delete that started first finishes before the file is read again
 	const lockRes = await Media.lockForUpdate({ id: foundRes.data.id });
 	if (lockRes.error) return lockRes;
 
@@ -64,14 +65,12 @@ const refreshFile: ServiceFn<
 	});
 	if (storageRes.error) return storageRes;
 
-	//* only a file still processing runs out of time, so a ready file outlasts provider outages
 	const pastDeadline =
 		media.status === "processing" &&
 		Date.now() - new Date(media.stored_at ?? 0).getTime() >
 			constants.media.processingTimeoutSeconds * 1000;
 
 	const metaRes = await storageRes.data.getMeta(context, { key: data.key });
-	//* a provider that lost the file, or one still failing at the deadline, fails it
 	if (metaRes.error && metaRes.error.status !== 404 && !pastDeadline) {
 		return metaRes;
 	}
@@ -120,7 +119,6 @@ const refreshFile: ServiceFn<
 	const ids = [media.id];
 	if (media.parent_media_id !== null) {
 		ids.push(media.parent_media_id);
-		// A crop of a poster or dark variant also changes the top-level media in documents.
 		if (media.relation_type === "crop") {
 			const parent = await Media.selectSingle({
 				select: ["parent_media_id"],
@@ -139,7 +137,6 @@ const refreshFile: ServiceFn<
 	});
 	if (changed.error) return changed;
 
-	//* whoever stored this file hears that it failed, once for the file
 	if (
 		status === "failed" &&
 		media.status !== "failed" &&

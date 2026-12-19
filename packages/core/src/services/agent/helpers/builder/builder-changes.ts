@@ -29,7 +29,6 @@ const fieldChanges = (
 
 		const at = [...path, field.key];
 		if (field.groups) {
-			//* added, removed or reordered items change the repeater itself
 			if (!isDeepStrictEqual(groupRefs(prior), groupRefs(field))) {
 				return [{ path: at, locales: [] }];
 			}
@@ -69,7 +68,6 @@ const builderChanges = (
 	const afterRefs = new Set(after.bricks.map((brick) => brick.ref));
 	const beforeOrder = builderRefs(before);
 	const afterOrder = builderRefs(after);
-	//* positions among the bricks both sides share, so adding or removing a brick doesn't count as moving the rest
 	const keptBefore = beforeOrder.filter((ref) => afterRefs.has(ref));
 	const keptAfter = afterOrder.filter((ref) => priorBricks.has(ref));
 

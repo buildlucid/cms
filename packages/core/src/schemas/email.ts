@@ -227,7 +227,7 @@ export const controllerSchemas = {
 						recipient: queryFormatted.schema.filters.single.optional(),
 						subject: queryFormatted.schema.filters.single.optional(),
 						currentStatus: queryFormatted.schema.filters.union.optional(),
-						type: queryFormatted.schema.filters.union.optional(), // internal | external
+						type: queryFormatted.schema.filters.union.optional(),
 						template: queryFormatted.schema.filters.single.optional(),
 						priority: queryFormatted.schema.filters.union.optional(),
 						isSystem: queryFormatted.schema.filters.single.optional(),

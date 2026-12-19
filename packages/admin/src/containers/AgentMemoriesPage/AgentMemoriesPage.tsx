@@ -24,7 +24,6 @@ const AgentMemoriesPage: Component = () => {
 	usePageTitle(
 		() => `${T()("routes.agent.memories")} · ${T()("routes.agent.title")}`,
 	);
-	//* retain modal content during the closing animation
 	const [selected, setSelected] = createSignal<AgentMemory>();
 	const [upsertOpen, setUpsertOpen] = createSignal(false);
 	const [deleteOpen, setDeleteOpen] = createSignal(false);

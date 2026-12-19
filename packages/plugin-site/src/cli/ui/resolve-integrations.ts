@@ -36,7 +36,6 @@ const resolveIntegrations = (
 				});
 			}
 		}
-		// The integration that owns the rest leaves the others' files to them.
 		const exclude = [
 			...(integration.exclude ?? []),
 			...(integration.include

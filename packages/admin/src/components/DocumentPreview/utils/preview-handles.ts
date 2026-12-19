@@ -3,16 +3,13 @@ import type { PreviewRect } from "@/preview/protocol";
 type Point = { x: number; y: number };
 type Size = { width: number; height: number };
 
-//* space between a handle and the top of what it moves
 export const HANDLE_GAP = 6;
 
 /** A handle's size in pixels: three 28px buttons in a bordered bar, which its classes match. */
 export const HANDLE_SIZE = { width: 90, height: 32 } as const satisfies Size;
 
-//* how far outlines sit outside what they outline, and the least they keep from the page's sides, in the page's pixels as it draws its own
 const OUTLINE_OFFSET = 4;
 const OUTLINE_EDGE = 3;
-//* outlines' corner radius in the page's pixels, matching the page's
 export const OUTLINE_RADIUS = 7;
 
 /**
@@ -54,10 +51,8 @@ export const placeHandle = (
 	),
 });
 
-//* handles closer than this side by side read as one
 const HANDLE_SPACING = 4;
 
-/** Whether two placed handles would touch. */
 const touches = (a: Point, b: Point) =>
 	a.x < b.x + HANDLE_SIZE.width + HANDLE_SPACING &&
 	b.x < a.x + HANDLE_SIZE.width + HANDLE_SPACING &&

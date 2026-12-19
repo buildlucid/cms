@@ -86,7 +86,6 @@ export interface QueryStateParams {
 }
 
 export interface QueryStateStorageAdapter {
-	//* the current search string, without the leading "?"
 	search: () => string;
 	write: (search: string) => void;
 }

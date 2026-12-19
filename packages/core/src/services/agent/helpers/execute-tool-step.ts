@@ -39,7 +39,6 @@ const executeToolStep: ServiceFn<
 		checkpoint.pending = outcome.pending;
 		const widget = outcome.pending.widget;
 		checkpoint.parts.push(widget);
-		//* A failed attempt stops running while the person decides whether to retry.
 		const tool = widget.interaction.retryError
 			? checkpoint.parts.find(
 					(part) => part.type === "tool" && part.id === call.id,

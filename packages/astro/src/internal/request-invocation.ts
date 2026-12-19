@@ -16,10 +16,8 @@ type InvocationLocals = {
 	};
 };
 
-/** Finished requests cannot start new invocations. */
 const finished = new WeakSet<object>();
 
-/** Cleans up when Astro discards an unread response. */
 const dropped =
 	typeof FinalizationRegistry === "function"
 		? new FinalizationRegistry<Promise<LucidInvocation>>((invocation) => {
@@ -51,7 +49,6 @@ export const getRequestToolkit = (
 			configurable: true,
 		});
 		dropped?.register(locals, invocation, locals);
-		// A failed start can be retried, including by Astro's error page.
 		invocation.catch(() => {
 			if (target[invocationSymbol]?.invocation !== invocation) return;
 			dropped?.unregister(locals);

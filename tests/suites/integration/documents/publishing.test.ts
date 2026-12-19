@@ -64,7 +64,6 @@ describe("publishing documents", () => {
 		await publishDocument(admin, STORY_KEY, id, "staging");
 		expect((await toProduction()).status).toBe(204);
 
-		//* staging holds the old content again, so the new content cannot skip it
 		await saveDocument(admin, STORY_KEY, id, titled("Changed"));
 		expect((await toProduction()).status).toBe(409);
 		expect(

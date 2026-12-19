@@ -16,8 +16,6 @@ const getEnvVars = async ({
 		});
 
 		if (result.parsed) {
-			// Lucid loads the env more than once per process, such as for a command and its dev server, so it reports the
-			// file only when it adds variables.
 			const added = Object.keys(result.parsed).some((key) => !loaded.has(key));
 			const envFile = process.env.DOTENV_CONFIG_PATH || ".env";
 

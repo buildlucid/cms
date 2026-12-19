@@ -74,7 +74,6 @@ const cancelRun: ServiceFn<
 		return { error: undefined, data: undefined };
 	}
 
-	//* a queued run hasn't reached the host, and a starting one may not have an ID to stop yet
 	const externalId = status === "queued" ? null : run.data.external_id;
 	const cancel = deploy.provider.cancel;
 	if (cancel && externalId !== null) {

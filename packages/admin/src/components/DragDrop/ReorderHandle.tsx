@@ -41,7 +41,6 @@ const ReorderHandle: Component<ReorderHandleProps> = (props) => {
 	// Render
 	return (
 		<Show when={props.count > 1}>
-			{/* A native trigger leaves pointerdown available to start a drag. */}
 			<button
 				ref={trigger}
 				type="button"

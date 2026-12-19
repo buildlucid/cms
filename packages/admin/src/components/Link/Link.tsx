@@ -65,7 +65,6 @@ export interface LinkProps extends Omit<
 const Link: Component<LinkProps> = (props) => {
 	// ----------------------------------------
 	// Props
-	//* defaults are applied where each prop is read, as callers may forward an explicit undefined
 	const rest = omit(
 		props,
 		"variant",

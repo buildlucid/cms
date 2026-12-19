@@ -11,9 +11,6 @@ const input = z.object({
 	adapterKey: z.string().min(1),
 });
 
-/**
- * Claims an expired upload before deleting its file to avoid racing registration.
- */
 const deleteAwaitingSync: JobService<z.infer<typeof input>> = async ({
 	context,
 	input,
@@ -44,7 +41,6 @@ export const deleteAwaitingSyncMediaJob = defineJob({
 	key: "core:delete-unsynced-media",
 	version: 1,
 	input,
-	//* a cleanup that fails keeps the pending row, so the next attempt can find it
 	transaction: true,
 	handler: async (args) => {
 		const result = await deleteAwaitingSync(args);

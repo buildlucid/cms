@@ -54,7 +54,6 @@ const matchKeys = [
 	"adapter",
 ] as const;
 
-/** How many match rules an entry sets. */
 const specificity = (entry: Entry) =>
 	matchKeys.filter((key) => entry.match?.[key] !== undefined).length;
 

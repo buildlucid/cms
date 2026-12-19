@@ -78,7 +78,6 @@ const handler: ServiceFn<
 		selection: input.model,
 	});
 	if (model.error) return model;
-	//* the model asked for these, so a silent fallback would mislead it
 	if (input.model && model.data.model.id !== input.model.modelId) {
 		return {
 			data: undefined,
@@ -116,7 +115,6 @@ const handler: ServiceFn<
 	const conversationId = hashUuid(`lucid-subagent:${execution.operationId}`);
 	const runId = hashUuid(`lucid-subagent-run:${execution.operationId}`);
 
-	//* a retried call finds the sub-agent it already started
 	const started = await Conversations.selectSingle({
 		select: ["id"],
 		where: [
@@ -151,7 +149,8 @@ const handler: ServiceFn<
 		});
 		if (timezone.error) return timezone;
 
-		//* Model selection may fetch the remote catalog, so open the transaction after it.
+		// oxlint-disable-next-line lucid/comments -- remote catalog fetch must happen before the transaction opens
+		// Model selection may fetch the remote catalog, so open the transaction after it.
 		await using tx = await startTransaction(context);
 		const running = await checkParentRunning(tx.context, {
 			runId: execution.run.id,

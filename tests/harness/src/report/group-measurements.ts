@@ -9,7 +9,6 @@ export type MeasurementGroup = {
 	queries?: Measurement;
 };
 
-/** The ID endings benchmarks give a measurement's companion figures. See `documents.bench.ts`. */
 const COMPANIONS = { p95: ".p95", queries: ".queries" } as const;
 
 /**

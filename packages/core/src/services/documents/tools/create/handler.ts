@@ -56,7 +56,6 @@ const createDocument: ServiceFn<
 	if (
 		!hasAccess({
 			user,
-			//* the create permission also covers asking by request
 			optionalPermissions: [
 				getCollectionPermission(collection.key, "create"),
 				...(requested

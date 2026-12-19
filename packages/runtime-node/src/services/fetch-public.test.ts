@@ -3,7 +3,6 @@ import type { AddressInfo } from "node:net";
 import { afterAll, beforeAll, beforeEach, expect, test, vi } from "vitest";
 import fetchPublic from "./fetch-public.js";
 
-//* a local server stands in for the internet, so the test decides which addresses count as public
 const publicAddresses = new Set<string>();
 vi.mock("@lucidcms/core/runtime", () => ({
 	isPublicAddress: (address: string) => publicAddresses.has(address),

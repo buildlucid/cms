@@ -1,7 +1,6 @@
 import type { HttpExtension, LucidHonoContext } from "@lucidcms/core/types";
 import type { CloudflareExecutionContext } from "../types.js";
 
-/** Hono throws when executionCtx is read outside a Worker request. */
 const getExecutionContext = (
 	context: LucidHonoContext,
 ): CloudflareExecutionContext | null => {

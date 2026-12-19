@@ -31,11 +31,7 @@ export type ExpiredSubmissionsPage = {
 };
 
 /**
- * Reads the next page of the matching forms' submissions after `afterId`, binned ones included,
- * as a binned submission still holds its answers and files. Read from the tables, since content
- * reads leave binned documents out. Databases store dates in different formats, so the query only
- * narrows to submissions sent before the day after the cutoff, which holds in each format, and
- * the exact check is made here.
+ * Reads the next page of the matching forms' submissions after `afterId`, binned ones included.
  */
 const findExpiredSubmissionIds: ServiceFn<
 	[{ form: SubmissionFormMatch; before: number; afterId: number }],
@@ -74,7 +70,6 @@ const findExpiredSubmissionIds: ServiceFn<
 	if ("is" in match) {
 		query = query.where(form, "=", match.is);
 	} else if (match.not.length > 0) {
-		//* a submission whose form was cleared belongs to no known form. With no forms to leave out, every submission matches
 		const known = match.not;
 		query = query.where((eb) =>
 			eb.or([eb(form, "is", null), eb(form, "not in", known)]),
@@ -85,7 +80,6 @@ const findExpiredSubmissionIds: ServiceFn<
 		.many({ schema: rowSchema });
 	if (rows.error) return rows;
 
-	//* a submission without a date is left alone, as its age isn't known
 	const ids = rows.data.flatMap((row) => {
 		const sent = parseTimestamp(row.created_at);
 		return sent !== null && sent < data.before ? [row.id] : [];

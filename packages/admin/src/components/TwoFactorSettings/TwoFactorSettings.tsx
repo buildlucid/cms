@@ -85,7 +85,6 @@ const TwoFactorSettings: Component<TwoFactorSettingsProps> = (props) => {
 					) : undefined
 				}
 			>
-				{/* only passed once it's on, so the row has no gap under its heading before then */}
 				{enabled() ? (
 					<div class="flex flex-col gap-3">
 						<AuthMethodRow
@@ -144,7 +143,6 @@ const TwoFactorSettings: Component<TwoFactorSettingsProps> = (props) => {
 				) : undefined}
 			</InfoRow.Item>
 
-			{/* Modals */}
 			<TwoFactorSetupModal
 				state={{ open: setupOpen(), setOpen: setSetupOpen }}
 				replacing={enabled()}

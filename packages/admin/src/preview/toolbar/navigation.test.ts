@@ -7,7 +7,6 @@ const token = "a".repeat(43);
 
 let cleanup = () => {};
 
-/** Opens a link's context menu, as "Open in new tab" does. */
 const openContextMenu = (anchor: HTMLAnchorElement) =>
 	anchor.dispatchEvent(
 		new MouseEvent("contextmenu", {
@@ -17,7 +16,6 @@ const openContextMenu = (anchor: HTMLAnchorElement) =>
 		}),
 	);
 
-/** Sends a form as the browser does, without the navigation that follows. */
 const submit = (form: HTMLFormElement, submitter?: HTMLElement) =>
 	form.dispatchEvent(
 		new SubmitEvent("submit", {

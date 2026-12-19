@@ -35,9 +35,6 @@ type CacheOptions = {
 	bypass?: (c: LucidHonoContext) => boolean;
 };
 
-/**
- * Generate a cache key based on the request context and options.
- */
 const generateCacheKey = (
 	c: LucidHonoContext,
 	options: CacheOptions,
@@ -63,14 +60,12 @@ const generateCacheKey = (
 
 	const { mode = "include-query", includeHeaders = [] } = options;
 
-	//* Scope cached links by deployment URL, even when KV is shared.
 	const cacheObject: Record<string, unknown> = {
 		url: c.get("config").url,
 		path: c.req.path,
 	};
 
 	if (mode === "include-query") {
-		//* Use the raw query string to preserve repeated filter values.
 		cacheObject.query = new URL(c.req.url).search;
 	}
 
@@ -99,9 +94,6 @@ const generateCacheKey = (
 	return cacheKeys.http.response(hashInstance.hash(cacheObject));
 };
 
-/**
- * Check if the request should bypass the cache.
- */
 const shouldBypassCache = (c: LucidHonoContext): boolean => {
 	const cacheControl = c.req.header("Cache-Control");
 	const pragma = c.req.header("Pragma");

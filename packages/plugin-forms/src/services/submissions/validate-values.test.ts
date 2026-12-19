@@ -77,7 +77,6 @@ describe("validateValues", () => {
 			site: "javascript:alert(1)",
 		});
 
-		//* each says why, for scripts that word errors themselves
 		expect(
 			Object.fromEntries(
 				Object.entries(errors).map(([name, error]) => [name, error.code]),
@@ -90,7 +89,6 @@ describe("validateValues", () => {
 			site: "format",
 		});
 		expect(errors.age?.message).toBe("Enter 18 or more.");
-		//* steps count from the minimum, as the browser's own check does
 		expect(
 			(await validate({ name: "Ada", terms: true, age: 21 })).errors.age,
 		).toEqual({

@@ -40,7 +40,8 @@ const createLucidRemotePublicClient = (
 				body: JSON.stringify(body),
 				cache: "no-store",
 				credentials: "omit",
-				//* a redirect answers as not ok, so it fails like any error. Workers don't support "error"
+				// oxlint-disable-next-line lucid/comments -- Workers don't support redirect error mode
+				// a redirect answers as not ok, so it fails like any error. Workers don't support "error"
 				redirect: "manual",
 				signal: AbortSignal.timeout(options.timeoutMs ?? 750),
 			});
@@ -63,7 +64,8 @@ const createLucidRemotePublicClient = (
 				},
 				cache: "no-store",
 				credentials: "omit",
-				//* a redirect answers as not ok, so it fails like any error. Workers don't support "error"
+				// oxlint-disable-next-line lucid/comments -- Workers don't support redirect error mode
+				// a redirect answers as not ok, so it fails like any error. Workers don't support "error"
 				redirect: "manual",
 				signal: AbortSignal.timeout(options.timeoutMs ?? 5000),
 			});

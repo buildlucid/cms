@@ -35,7 +35,6 @@ const migrateFreshCommand = (options?: { yes?: boolean } & TaskServerOptions) =>
 			});
 			if (result.status !== "complete") return 1;
 
-			// Only a terminal gets a link, so CI and piped output never log one or replace a live one.
 			const setupLink = isInteractiveTerminal()
 				? await getSetupLink(run)
 				: undefined;

@@ -218,7 +218,6 @@ const errorInstance = (error: Error, heading?: string) => {
 	logger.error(heading ?? error.name);
 	printErrorDetail(error.message);
 
-	// Lucid's own errors explain themselves, so only unexpected errors show where they came from.
 	if (error instanceof LucidError || !error.stack) return;
 
 	const stackLines = error.stack.split("\n").slice(1, 3);

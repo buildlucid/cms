@@ -115,7 +115,6 @@ describe("when Lucid's model fails", () => {
 
 			await runAgentTick(lucid);
 			await waitForRun(admin, chat.id, ["completed"]);
-			//* nothing of the broken attempt stays in the reply
 			const replies = (await getMessages(admin, chat.id)).filter(
 				(message) => message.role === "assistant",
 			);
@@ -123,7 +122,6 @@ describe("when Lucid's model fails", () => {
 				[{ type: "text", text: "Recovered." }],
 			]);
 
-			//* Lucid charged for what it answered, and the CMS recorded each charge once
 			const usage = await usageSession(admin, "agent", chat.id);
 			expect(usage?.requests.pending).toBe(0);
 			expect(usage?.credits).toBe(await chargedFor(lucid, connection, chat.id));
@@ -145,7 +143,6 @@ describe("when Lucid's model fails", () => {
 		);
 		expect(run.finish).toBe("interrupted");
 
-		//* each tick sends it again, which some runtimes do in the background, so wait for each try
 		for (let tick = 0; tick < 4; tick++) {
 			await runAgentTick(lucid);
 			const chatNow = await waitForRun(admin, chat.id, [
@@ -164,7 +161,6 @@ describe("when Lucid's model fails", () => {
 	}) => {
 		const connection = await connectLucid(lucid);
 		const admin = await lucid.admin();
-		//* history longer than the share a compaction keeps word for word, so there is some to summarize
 		const chat = await createChat(admin, {
 			modelSelection: { modelId: AGENT_MODELS.small.id },
 		});

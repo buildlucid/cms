@@ -10,7 +10,6 @@ describe("applyCollectionMigrations", () => {
 	let fixture: ReturnType<typeof getTestConfig>;
 	let context: ServiceContext;
 
-	//* every test gets its own in-memory database, as one drops a core table
 	beforeEach(async () => {
 		fixture = getTestConfig();
 		await fixture.migrate();
@@ -30,7 +29,6 @@ describe("applyCollectionMigrations", () => {
 
 	afterEach(() => fixture.destroy());
 
-	/** Builds an exact plan that creates one standalone test table. */
 	const createExactPlan = (): CollectionMigrationPlan => {
 		const table = {
 			name: "lucid_document__pages__planned",

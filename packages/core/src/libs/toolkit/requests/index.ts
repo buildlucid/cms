@@ -116,13 +116,6 @@ export type ToolkitRequests = {
 	 *     { collectionKey: "page", documentId: 1, source: "latest", targets: ["production"] },
 	 *   ],
 	 * });
-	 *
-	 * await toolkit.requests.createSingle({
-	 *   actor: { type: "system" },
-	 *   type: "update",
-	 *   title: "Spring copy refresh",
-	 *   documents: [{ collectionKey: "page", documentId: 1 }],
-	 * });
 	 * ```
 	 */
 	createSingle: <K extends CollectionDocumentKey>(

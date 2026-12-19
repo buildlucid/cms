@@ -13,10 +13,8 @@ import type { ServiceFn } from "../../../utils/services/types.js";
 
 /**
  * Creates a setup token while no account exists and returns the admin link that creates the first
- * one. Each token replaces the last, so only the newest link works. Commands create one on request.
- * Runtimes pass `keepUnexpired` when they start, so a restart, or another instance, doesn't break a
- * link someone may be using: the token is then stored only where none is or the stored one has
- * expired, in one statement, so instances that start together don't replace each other's link.
+ * one. Each token replaces the last, so only the newest link works. With `keepUnexpired`, an
+ * unexpired token is kept instead.
  */
 const createLink: ServiceFn<
 	[options?: { keepUnexpired?: boolean }],

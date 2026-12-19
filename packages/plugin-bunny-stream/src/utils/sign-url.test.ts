@@ -1,7 +1,6 @@
 import { expect, test } from "vitest";
 import signUrl from "./sign-url.js";
 
-//* vectors from Bunny's reference signer, for the same key, path and expiry
 test("signs a playlist folder so its segments share the token", () => {
 	expect(
 		signUrl({

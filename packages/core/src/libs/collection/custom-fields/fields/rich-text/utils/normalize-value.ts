@@ -21,7 +21,6 @@ const normalizeRichTextValue = (node: RichTextJson): RichTextJson => {
 						if (mark.type !== "link") return mark;
 
 						const href = mark.attrs?.href;
-						//* Resolve document URLs on read. Store validated URLs for external links.
 						if (
 							mark.attrs?.kind !== "document" &&
 							(typeof href !== "string" || isAllowedLinkHref(href))

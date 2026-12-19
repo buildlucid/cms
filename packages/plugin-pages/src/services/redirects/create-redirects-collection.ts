@@ -29,9 +29,7 @@ const targetUrlSchema = z
 		try {
 			const parsed = new URL(value);
 			if (parsed.protocol === "http:" || parsed.protocol === "https:") return;
-		} catch {
-			// The issue below provides the field-facing validation message.
-		}
+		} catch {}
 
 		context.addIssue({
 			code: "custom",

@@ -7,7 +7,6 @@ import type { LucidHonoGeneric } from "../../../types/hono.js";
 import { securitySchemes } from "./security.js";
 import tidyDocument from "./tidy-document.js";
 
-/** How to authenticate, by deployment role. Content deployments only serve the content API. */
 const authentication: Record<LucidRole, string> = {
 	primary: `**Admin endpoints** use the admin's session, as the admin itself does. Log in with \`POST /api/v1/auth/login\`, which sets httpOnly access and refresh token cookies, and refresh them with \`POST /api/v1/auth/token\`. Endpoints that change data also need a \`Lucid-CSRF-Token\` header with the token from \`GET /api/v1/auth/csrf\`.
 

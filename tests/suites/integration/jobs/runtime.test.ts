@@ -9,7 +9,6 @@ import { executions } from "#shared/helpers/jobs";
 describe("the runtime's job scheduler", () => {
 	requires("plugin:harness-jobs");
 	requires("mode:served");
-	//* on an inline queue, other tests tick the scheduler themselves to retry, which would hide a missing timer
 	requires("queue.delayedDelivery");
 
 	test(
@@ -18,7 +17,6 @@ describe("the runtime's job scheduler", () => {
 		async ({ lucid }) => {
 			const since = new Date().toISOString();
 
-			//* the `checked` schedule is due every minute, and its check posts each time it is asked
 			await expect
 				.poll(
 					async () =>

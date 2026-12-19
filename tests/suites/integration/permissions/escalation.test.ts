@@ -7,9 +7,7 @@ import {
 } from "#harness/vitest";
 import { uniqueName } from "#shared/helpers/permissions";
 
-/** Permissions the managers in these tests hold, besides managing users or roles. */
 const HELD = ["media:read", "media:create"];
-/** A permission none of the managers hold. */
 const NOT_HELD = "settings:update";
 
 const createRole = (session: Session, permissions: string[]) =>
@@ -40,7 +38,6 @@ const readUser = async (admin: Session, userId: number) => {
 	return user.body.data;
 };
 
-/** The seeded super admin's user ID. */
 const adminId = async (admin: Session) => {
 	const account = await admin.request<{ data: { id: number } }>({
 		path: "/api/v1/account",
@@ -101,7 +98,6 @@ describe("giving away more than you hold", () => {
 		const narrowed = await manager.session.request({
 			method: "PATCH",
 			path: `/api/v1/roles/${roleId}`,
-			//* even removing what they lack is refused, as it changes access they can't give
 			body: { permissions: HELD },
 		});
 		const deleted = await manager.session.request({
@@ -131,7 +127,6 @@ describe("giving away more than you hold", () => {
 				body: { roleIds: [target.roleId, strongRole] },
 			});
 
-		//* people can't change their own user this way, which is refused before any role check
 		expect((await giveStrongRole(manager)).status).toBe(400);
 		expect((await giveStrongRole(other)).status).toBe(403);
 		for (const target of [manager, other]) {
@@ -169,7 +164,6 @@ describe("giving away more than you hold", () => {
 		});
 		const strong = await createRole(admin, [NOT_HELD]);
 		const fair = await createRole(admin, HELD);
-		/** Invites a new user, and returns the response and their username. */
 		const invite = async (body: {
 			roleIds: number[];
 			superAdmin?: boolean;
@@ -192,7 +186,6 @@ describe("giving away more than you hold", () => {
 
 		expect((await invite({ roleIds: [strong.body.data.id] })).status).toBe(403);
 		expect((await invite({ roleIds: [fair.body.data.id] })).status).toBe(204);
-		//* the flag is ignored for inviters who aren't super admins themselves
 		const asSuperAdmin = await invite({ roleIds: [], superAdmin: true });
 		expect(asSuperAdmin.status).toBe(204);
 		expect(await isSuperAdmin(asSuperAdmin.username)).toBe(false);
@@ -251,7 +244,6 @@ describe("giving away more than you hold", () => {
 			isLocked: false,
 			isDeleted: false,
 		});
-		//* the admin is still signed in
 		expect((await admin.request({ path: "/api/v1/account" })).status).toBe(200);
 	});
 
@@ -272,7 +264,6 @@ describe("giving away more than you hold", () => {
 
 		expect(locked.status).toBe(204);
 		expect((await readUser(admin, target.id)).isLocked).toBe(true);
-		//* a locked user is refused at once
 		expect(
 			(await target.session.request({ path: "/api/v1/account" })).status,
 		).toBe(401);

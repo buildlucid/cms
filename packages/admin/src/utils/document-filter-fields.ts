@@ -75,7 +75,6 @@ export type FilterOperator =
 
 const STRUCTURAL_FIELD_TYPES = new Set(["tab", "section", "collapsible"]);
 
-/** Requires both core filterability and a value editor in this section. */
 const isSupportedFieldType = (type: string): type is FilterFieldType => {
 	return (
 		isFieldTypeFilterable(type) &&
@@ -138,28 +137,16 @@ const toFilterField = (
 };
 
 interface CollectContext {
-	/** undefined for collection-level fields */
 	brickKey?: string;
-	/** brick display name - always leads the label when present */
 	brickLabel?: string;
-	/** ordered container (tab/section/collapsible/repeater) display names */
 	containerLabels?: string[];
 }
 
-/**
- * Builds `fields.<key>` or `bricks.<brick>.<key>`. Repeater children use the same paths because
- * field keys are unique within each collection or brick.
- */
 const buildFilterKey = (context: CollectContext, fieldKey: string): string =>
 	context.brickKey === undefined
 		? `fields.${fieldKey}`
 		: `bricks.${context.brickKey}.${fieldKey}`;
 
-/**
- * Collects supported filterable leaf fields. Field labels are not unique, so
- * the display name carries the brick label plus the field's full container
- * ancestry: `[brick > ][ancestor containers > ]field label`.
- */
 const collectFilterFields = (
 	fields: CollectionFieldConfig[] | undefined,
 	context: CollectContext,
@@ -462,8 +449,6 @@ export const filterValueInputType = (
 	}
 };
 
-//* mirrors the backend's compound relation filter value support - collection
-//* keys are kebab-case so ":" is unambiguous
 const RELATION_FILTER_VALUE_REGEX = /^([a-z0-9-]+):(\d+)$/;
 
 export interface RelationFilterValueParts {
@@ -504,7 +489,6 @@ export const codecForFilterFieldType = (type: FilterFieldType) => {
 		case "user":
 		case "media":
 			return numberFilter();
-		//* relation values may be `collectionKey:id` strings
 		default:
 			return textFilter();
 	}

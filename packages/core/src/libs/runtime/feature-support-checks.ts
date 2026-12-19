@@ -64,7 +64,6 @@ const featureSupportChecks = (
 	);
 	checkAdapter("Email", adapterKeys.email, "emailAdapter");
 
-	// log issues based on severity
 	for (const issue of issues) {
 		const message =
 			issue.message || `${issue.key} is not supported on this runtime`;

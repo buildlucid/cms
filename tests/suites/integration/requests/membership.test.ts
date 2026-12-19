@@ -110,7 +110,6 @@ describe("requests across collections", () => {
 			},
 		]);
 		expect((await readRequest(admin, requestId)).requiredApprovals).toBe(2);
-		//* a reviewer of one collection can't read a request that holds another
 		expect(
 			(
 				await team.reviewer.session.request({

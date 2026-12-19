@@ -97,7 +97,6 @@ export const aiGenerationsTable = defineCoreTable(
 				sessionType: "lucid_ai_generations.session_type",
 				userId: "lucid_ai_generations.user_id",
 			},
-			//* session sorts order by the aggregates selected in `selectSessions`
 			sorts: {
 				lastActivityAt: "last_activity_at",
 				credits: "credits",

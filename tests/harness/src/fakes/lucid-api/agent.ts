@@ -102,16 +102,11 @@ export const findTurn = (
 		: null;
 };
 
-/** What a request without a script hears back, so a person typing in a browser test gets an answer. */
 const unscriptedTurn = (messages: ModelMessage[]): ScriptTurn => {
 	const last = messages.findLast((message) => message.role === "user");
 	return { text: `You said: ${plain(last?.content ?? "").slice(0, 200)}` };
 };
 
-/**
- * Carries remaining script turns into compaction summaries so runs resume after history
- * replacement.
- */
 const compactionTurn = (body: AgentRequestBody): ScriptTurn => {
 	const found = findTurn(body);
 	if (!found) {
@@ -189,7 +184,6 @@ const createAgent = (state: FakeState) => {
 				...extra,
 			});
 
-		//* a request sent again gets the answer it already had, without paying twice
 		const finished = state.agentRequests.get(body.requestId);
 		if (finished?.status === "complete") {
 			record("replayed");
@@ -266,7 +260,6 @@ const createAgent = (state: FakeState) => {
 			settle("failed");
 			return remoteError(402, "organisation_ai_credit_exhausted");
 		}
-		//* the request is in progress from here, so a status check while a gate holds it says so
 		state.agentRequests.set(body.requestId, {
 			connectionId: connection.id,
 			status: "processing",
@@ -292,7 +285,6 @@ const createAgent = (state: FakeState) => {
 			.filter(Boolean)
 			.map((part) => ({ type: "text-delta", text: part }));
 		const finish = { type: "finish", requestId: body.requestId, usage };
-		//* what a request sent again replays, even when this attempt's stream broke on the way
 		const answerFrames = [
 			start,
 			...deltas,
@@ -304,14 +296,12 @@ const createAgent = (state: FakeState) => {
 			push(start);
 
 			if (turn.gate && !(await state.waitForGate(turn.gate, request.signal))) {
-				//* the CMS gave up on the request, so Lucid cancels it and charges nothing
 				state.refund(connection, credits);
 				record("aborted");
 				settle("cancelled");
 				return;
 			}
 
-			//* a failing attempt sends none of the turn's answer, except a cut stream sends its start
 			if (!fail) {
 				for (const delta of deltas) {
 					push(delta);
@@ -342,7 +332,6 @@ const createAgent = (state: FakeState) => {
 					if (deltas[0]) {
 						push(deltas[0]);
 					}
-					//* Lucid finished the request and charged for it, but the answer never arrived
 					record("cut", { creditsCharged: credits, calls });
 					settle("complete", answerFrames);
 					return;
@@ -360,7 +349,6 @@ const createAgent = (state: FakeState) => {
 		});
 	};
 
-	/** Reports a model request's status and usage, as the CMS checks when an answer went missing. */
 	const status = (connection: FakeConnection, requestId: string): Response => {
 		const generation = state.generateRequests.get(requestId);
 		if (generation?.connectionId === connection.id) {

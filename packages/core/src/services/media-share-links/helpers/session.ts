@@ -2,7 +2,6 @@ import crypto from "node:crypto";
 import constants from "../../../constants/constants.js";
 import type { ServiceContext } from "../../../utils/services/types.js";
 
-/** Signs a session with the link's token and stored password hash, so a new password ends it. */
 const signSession = (
 	context: ServiceContext,
 	props: { token: string; password: string; expiresAt: number },

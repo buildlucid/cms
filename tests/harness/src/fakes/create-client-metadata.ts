@@ -16,7 +16,6 @@ export const CLIENT_METADATA_SCENARIOS = [
 
 export type ClientMetadataScenario = (typeof CLIENT_METADATA_SCENARIOS)[number];
 
-/** Longer than the CMS waits for a document. */
 const SLOW_MS = 6_000;
 
 const sleep = (ms: number, signal: AbortSignal) =>
@@ -39,7 +38,6 @@ const sleep = (ms: number, signal: AbortSignal) =>
 const createClientMetadata =
 	() =>
 	async (request: Request, [scenario = ""]: string[]): Promise<Response> => {
-		//* the client ID is the document's own address, as the CMS asked for it
 		const url = request.url;
 		const document = {
 			client_id: url,

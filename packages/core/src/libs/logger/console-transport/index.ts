@@ -20,9 +20,6 @@ import type {
 
 export type { ConsoleTransportOptions } from "./types.js";
 
-/**
- * Formats verbose error and data details for the entry's primary line.
- */
 const formatVerboseDetails = (
 	entry: LogEntry,
 	options: ResolvedConsoleTransportOptions,
@@ -42,9 +39,6 @@ const formatVerboseDetails = (
 		: "";
 };
 
-/**
- * Renders a standard entry as a concise line and appends verbose details when requested.
- */
 const writeDefaultEntry = (
 	entry: LogEntry,
 	options: ResolvedConsoleTransportOptions,

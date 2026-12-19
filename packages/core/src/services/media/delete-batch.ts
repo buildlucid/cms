@@ -132,7 +132,6 @@ const deleteBatch: ServiceFn<
 		}
 	}
 
-	//* folders are deleted after otherwise we would orphan media before being able to mark them as deleted
 	if (data.folderIds && data.folderIds.length > 0) {
 		const delFoldersRes = await MediaFolders.deleteMultiple({
 			where: [

@@ -18,6 +18,7 @@ const filesystemCli: LucidPluginCliFactory<{ uploadDir: string }> = (
 						name: "lucid:filesystem-uploads",
 						config: (userConfig) => ({
 							server: {
+								// oxlint-disable-next-line lucid/comments -- Vite's merge replaces a null watch set by task servers
 								// Vite's merge replaces a `null` watch, which task servers set to turn the watcher off, so it's left alone.
 								watch:
 									userConfig.server?.watch === null

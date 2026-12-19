@@ -5,20 +5,15 @@ import { latin1, toView } from "./bytes";
 import type { Blank, MetadataSettings, Patch, ReadBytes } from "./types";
 
 const SIGNATURE_BYTES = 8;
-/** Plain, compressed and international text chunks, which can hold XMP or hex profiles. */
 const TEXT_CHUNKS = new Set(["tEXt", "zTXt", "iTXt"]);
-/** The keyword Adobe's XMP is written under. */
 const XMP_KEYWORD = "XML:com.adobe.xmp";
-/** Hex-encoded profiles, as ImageMagick writes, by their keywords. */
 const HEX_PROFILES = new Map<string, Blank>([
 	["Raw profile type exif", blankExifMetadata],
 	["Raw profile type xmp", blankXmpMetadata],
 	["Raw profile type 8bim", blankIptcMetadata],
 ]);
-/** Private chunk type used to hide text that can't be blanked in place. */
 const REMOVED_CHUNK = "skIp";
 
-/** The CRC-32 table PNG checks each chunk's type and data with. */
 const CRC_TABLE = Array.from({ length: 256 }, (_, value) => {
 	let crc = value;
 	for (let bit = 0; bit < 8; bit++) {
@@ -46,7 +41,6 @@ const inflate = async (bytes: Uint8Array<ArrayBuffer>) => {
 	}
 };
 
-/** A hex profile's bytes: after a newline, its name and its length, each on a line of its own. */
 const decodeHexProfile = (text: Uint8Array) => {
 	const hex = latin1.decode(text).split("\n").slice(3).join("");
 	return Uint8Array.from(hex.match(/[\da-f]{2}/gi) ?? [], (pair) =>
@@ -54,23 +48,16 @@ const decodeHexProfile = (text: Uint8Array) => {
 	);
 };
 
-/** Finds text after the null-terminated keyword. */
 const findTextStart = (type: string, data: Uint8Array, keywordEnd: number) => {
 	if (type === "tEXt") return keywordEnd + 1;
-	//* a compression method
 	if (type === "zTXt") return keywordEnd + 2;
 
-	//* a compression flag and method, then a language and translated keyword, each ending in a null
 	const languageEnd = data.indexOf(0, keywordEnd + 3);
 	const translatedEnd =
 		languageEnd === -1 ? -1 : data.indexOf(0, languageEnd + 1);
 	return translatedEnd === -1 ? null : translatedEnd + 1;
 };
 
-/**
- * Returns an XMP or hex-profile payload with its blanking function. Only uncompressed XMP shares the
- * original buffer.
- */
 const readTextMetadata = async (
 	type: string,
 	data: Uint8Array<ArrayBuffer>,
@@ -95,7 +82,6 @@ const readTextMetadata = async (
 		: { blank: blankXmpMetadata, bytes: text, inPlace: !compressed };
 };
 
-/** Builds a patch for a chunk's type, data and CRC. */
 const patchChunk = (offset: number, type: string, data: Uint8Array): Patch => {
 	const bytes = new Uint8Array(data.length + 8);
 	bytes.set(new TextEncoder().encode(type));
@@ -118,7 +104,6 @@ const findPngMetadata = async (
 ): Promise<Patch[]> => {
 	const patches: Patch[] = [];
 	let offset = SIGNATURE_BYTES;
-	//* each chunk is its data's length, its type, the data, then a CRC of the type and data
 	while (offset + 12 <= size) {
 		const header = await read(offset, 8);
 		const length = toView(header).getUint32(0);

@@ -31,10 +31,8 @@ const createMigrationDatabase = (options: {
 		...(step ? { HARNESS_SCHEMA_STEP: step } : {}),
 	});
 	let commands = 0;
-	//* loading a config takes a moment and reads are frequent, so it loads once per database
 	let config: ReturnType<typeof loadSetupConfig> | undefined;
 
-	/** Connects through the setup's own adapter, as the CMS does. */
 	const connect = async <Result>(
 		use: (
 			kysely: KyselyDb,
@@ -104,7 +102,6 @@ const createMigrationDatabase = (options: {
 			const byName = (a: { name: string }, b: { name: string }) =>
 				a.name.localeCompare(b.name);
 
-			//* some databases list these in a different order each time, so two reads only compare once sorted
 			return tables
 				.map((table) => ({
 					...table,

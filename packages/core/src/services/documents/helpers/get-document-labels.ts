@@ -38,7 +38,8 @@ const getDocumentLabels = async <
 		return `${name} #${documentId}`;
 	};
 	const labeled = () =>
-		//* mapping a tuple keeps its length, which TypeScript can't follow through map
+		// oxlint-disable-next-line lucid/comments -- TypeScript can't keep tuple length through map
+		// mapping a tuple keeps its length, which TypeScript can't follow through map
 		params.versions.map(
 			(version) =>
 				values.get(version.versionId) ?? fallback(version.documentId),
@@ -71,7 +72,6 @@ const getDocumentLabels = async <
 	);
 	if (valuesRes.error) return valuesRes;
 
-	//* a localized label has a row per locale, and the first with a value wins
 	for (const row of valuesRes.data) {
 		if (values.has(row.document_version_id)) continue;
 

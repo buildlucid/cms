@@ -45,7 +45,8 @@ const searchWeb: ServiceFn<
 		};
 	}
 
-	//* Recheck allowed sources after the remote search filters them.
+	// oxlint-disable-next-line lucid/comments -- remote search filtering can't be trusted for allowed sources
+	// Recheck allowed sources after the remote search filters them.
 	const results = output.results.filter((result) =>
 		isWebSourceAllowed(result.url, allowedDomains),
 	);

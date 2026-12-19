@@ -6,7 +6,6 @@ export type EnvironmentSource = {
 	environments?: CollectionEnvironmentOptions[];
 };
 
-/** Copies an environment, so the redirects collection never shares objects with a pages collection. */
 const cloneEnvironment = (
 	environment: CollectionEnvironmentOptions,
 	requires = environment.requires,

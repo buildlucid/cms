@@ -74,7 +74,6 @@ export const createRoutesClient = (
 		await transport.request<TResponseType extends "text" ? string : TData>({
 			operation: "routes.request",
 			method: input.method ?? "GET",
-			//* matches core, which serves a route defined at "/" on the prefix itself
 			path: input.path === "/" ? "/e" : `/e${input.path}`,
 			query: input.query,
 			body: input.body,

@@ -6,7 +6,6 @@ import {
 	runMeasured,
 } from "#harness/performance";
 
-/** Builds the setup with `lucidcms build`, and measures the build and what it wrote. */
 benchmark({
 	id: "build",
 	sample: async ({ setup, env, work }) => {

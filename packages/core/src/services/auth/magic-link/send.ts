@@ -15,11 +15,9 @@ import createUserToken from "../../user-tokens/create-single.js";
 import { generateMagicLinkCode, hashMagicLinkCode } from "./helpers/code.js";
 
 /**
- * Emails a login link and code to an active account, replacing any it was sent before.
- *
- * Unknown, locked and unaccepted accounts, and repeat requests inside the resend
- * window or over the hourly limit, send nothing but get the same response, so
- * the form never reveals who has an account.
+ * Emails a login link and code to an active account, replacing any sent before. Unknown, locked and
+ * unaccepted accounts, and requests inside the resend window or over the hourly limit, send nothing
+ * but get the same response, so the form never reveals who has an account.
  */
 const send: ServiceFn<
 	[
@@ -112,7 +110,6 @@ const send: ServiceFn<
 		};
 	}
 
-	//* only the newest email works, so the code entered always matches the latest link
 	const supersedeRes = await UserTokens.updateMultiple({
 		data: {
 			revoked_at: new Date(now).toISOString(),

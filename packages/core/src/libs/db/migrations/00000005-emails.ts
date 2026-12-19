@@ -29,7 +29,7 @@ const Migration00000005: MigrationFn = (adapter: DatabaseAdapter) => {
 				.addColumn("reply_to", adapter.getDataType("json"))
 				.addColumn("data", adapter.getDataType("json"))
 				.addColumn("storage_strategy", adapter.getDataType("json"))
-				.addColumn("type", adapter.getDataType("text"), (col) => col.notNull()) // 'internal' or 'external'
+				.addColumn("type", adapter.getDataType("text"), (col) => col.notNull())
 				.addColumn("is_system", adapter.getDataType("boolean"), (col) =>
 					col
 						.notNull()
@@ -42,7 +42,7 @@ const Migration00000005: MigrationFn = (adapter: DatabaseAdapter) => {
 				)
 				.addColumn("current_status", adapter.getDataType("text"), (col) =>
 					col.notNull(),
-				) // 'pending', 'delivered', 'failed'
+				)
 				.addColumn("attempt_count", adapter.getDataType("integer"), (col) =>
 					col.notNull().defaultTo(0),
 				)
@@ -118,7 +118,7 @@ const Migration00000005: MigrationFn = (adapter: DatabaseAdapter) => {
 				.addColumn("email_id", adapter.getDataType("integer"), (col) =>
 					col.references("lucid_emails.id").onDelete("cascade").notNull(),
 				)
-				.addColumn("kind", adapter.getDataType("text"), (col) => col.notNull()) // 'to', 'cc' or 'bcc'
+				.addColumn("kind", adapter.getDataType("text"), (col) => col.notNull())
 				.addColumn("address", adapter.getDataType("text"), (col) =>
 					col.notNull(),
 				)
@@ -168,7 +168,7 @@ const Migration00000005: MigrationFn = (adapter: DatabaseAdapter) => {
 				)
 				.addColumn("delivery_status", adapter.getDataType("text"), (col) =>
 					col.notNull(),
-				) // 'pending', 'delivered', 'failed'
+				)
 				.addColumn("message", adapter.getDataType("text"))
 				.addColumn("external_message_id", adapter.getDataType("text"))
 				.addColumn("adapter_key", adapter.getDataType("text"), (col) =>

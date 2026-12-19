@@ -13,7 +13,6 @@ import {
 	valuesOf,
 } from "#shared/helpers/documents";
 
-/** A story whose every part names the same writer, so a mix of two saves is easy to spot. */
 const writtenBy = (writer: string) =>
 	({
 		fields: [

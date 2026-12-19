@@ -103,7 +103,6 @@ const insertUser = async (superAdmin: boolean): Promise<LucidUser> => {
 	return { ...inserted, superAdmin, permissions: [] };
 };
 
-/** Starts a chat with a run of the agent, acting for a person (the super admin by default) or the system. */
 const startRun = async (
 	agentKey = reviewer.key,
 	runUser: LucidUser | null = user,
@@ -241,7 +240,6 @@ test("finds and reads requests only within the tool's collections", async () => 
 			(request) => request.id,
 		);
 
-	//* without a query it lists open requests, most recently changed first
 	expect(await run.call(agentTools.requests.find(), {})).toMatchObject({
 		pagination: { page: 1, perPage: 20 },
 	});
@@ -411,7 +409,6 @@ test("agents comment and reply as their run and only change comments their agent
 		).data,
 	).toEqual([expect.objectContaining({ type: "request", requestId })]);
 
-	//* a later chat with the same agent can still manage its comment, other agents can't
 	const later = await startRun();
 	await later.fail(updateComment, {
 		requestId,
@@ -460,7 +457,6 @@ test("an agent's comments stay the agent's, even after its chat is deleted", asy
 	})) as { comment: { id: number } };
 	const toolkit = createToolkit(context);
 
-	//* the person the agent acted for can resolve it like anyone's, but not rewrite it
 	expect(
 		(
 			await toolkit.requests.comments.updateSingle({
@@ -517,7 +513,6 @@ test("the system's agent never takes over comments it wrote for a person who was
 		body: "<p>Written for a person</p>",
 	})) as { comment: { id: number } };
 
-	//* deleting a person clears their ID from what they did
 	await context.db.kysely
 		.deleteFrom("lucid_users")
 		.where("id", "=", author.id)
@@ -687,7 +682,6 @@ test("schedules completion but can't complete requests that aren't approved", as
 	await run.fail(complete, { requestId });
 });
 
-/** Writes that commit their own transaction, like tools and the toolkit, run queued jobs straight away. */
 const jobStatus = async (jobId: string) =>
 	(
 		await context.db.kysely
@@ -697,7 +691,6 @@ const jobStatus = async (jobId: string) =>
 			.executeTakeFirstOrThrow()
 	).status;
 
-/** Approves a request as the super admin, as it currently reads. */
 const approveRequest = async (requestId: number) => {
 	const request = await createToolkit(context).requests.getSingle({
 		id: requestId,
@@ -762,7 +755,6 @@ test("the toolkit approves as a person, only what they reviewed, and withdraws i
 		actor: { id: user.id },
 		actorAgent: { key: reviewer.key },
 	});
-	//* agents see the agent behind activity, as they do for comments
 	expect(
 		getOutputSchema.parse(
 			await run.call(getRequest, { requestId, include: ["activity"] }),
@@ -791,7 +783,6 @@ test("agents and the system complete requests", async () => {
 	const toolkit = createToolkit(context);
 	const run = await startRun();
 
-	//* an agent's completion is attributed to it all the way through the job
 	const byAgent = await createRequest();
 	await approveRequest(byAgent);
 	const started = (await run.call(agentTools.requests.complete(), {

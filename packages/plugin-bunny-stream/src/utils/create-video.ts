@@ -30,7 +30,6 @@ const createVideo = async (
 			}),
 		});
 	} catch (error) {
-		//* a video Lucid can't describe is never used, so it doesn't stay behind
 		await discardVideo(options, guid);
 		throw error;
 	}

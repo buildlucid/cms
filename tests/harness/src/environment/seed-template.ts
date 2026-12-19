@@ -1,9 +1,3 @@
-/**
- * Seeds a setup's migrated template database and reports what the setup can do.
- * The runner starts this in its own process, so each setup's config loads in isolation.
- *
- * Usage: node seed-template.ts <setup> <databaseUrl> <outputFile>
- */
 import type { ResolvedLucidConfig } from "@lucidcms/core/types";
 import deriveCapabilities from "../capabilities/derive-capabilities.ts";
 import type { Capability } from "../capabilities/types.ts";
@@ -19,7 +13,6 @@ export type SeedTemplateResult = {
 	capabilities: Capability[];
 };
 
-/** Creates the admin through an in-process CMS on the template, and returns the config it ran with. */
 const seed = async (
 	setup: Setup,
 	databaseUrl: string,
@@ -36,7 +29,6 @@ const seed = async (
 	}
 };
 
-/** Reads the config of a setup that only runs in its own runtime. Its server seeds itself when it starts. */
 const inspect = async (
 	setup: Setup,
 	databaseUrl: string,

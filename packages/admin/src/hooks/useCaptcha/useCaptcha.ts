@@ -67,7 +67,6 @@ export const useCaptcha = (form: CaptchaForm) => {
 						return;
 					}
 				}
-				//* the request's own mutation shows its errors
 				await send(token).catch(() => undefined);
 			} finally {
 				setSubmitting(false);

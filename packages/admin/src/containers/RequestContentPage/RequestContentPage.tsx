@@ -38,7 +38,6 @@ const RequestContentPage: Component = () => {
 				document.documentId === Number(params.documentId),
 		),
 	);
-	//* proposals are removed once completed, so a completed proposal opens its approved snapshot
 	const content = createMemo(() => {
 		const member = document();
 		if (member?.versionId) {

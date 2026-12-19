@@ -19,7 +19,6 @@ const settings = defineCollection({
 	details: { labels: { singular: "Settings", plural: "Settings" } },
 });
 
-//* only the collections are read until a stored version is needed
 const context = {
 	config: { collections: [collection, settings] },
 } as ServiceContext;
@@ -79,7 +78,6 @@ describe("restrictValidationData", () => {
 	});
 
 	test("only reads the previous version when a link would be dropped", async () => {
-		//* the empty context throws if the stored version is read
 		const result = await restrictValidationData(context, {
 			validationData: { relation: [{ id: 1, collection_key: "pages" }] },
 			authUser: editor(["documents:pages:read"]),

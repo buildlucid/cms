@@ -1,5 +1,11 @@
 # @lucidcms/admin
 
+## v0.21.0-alpha.0 (unreleased)
+
+### Bug Fixes:
+
+- Slots and routes from plugins installed from npm now load in development, instead of showing an error. ([81aa678](https://github.com/buildlucid/cms/commit/81aa6789fb10d8359aba9408413ed455329848da))
+
 ## v0.20.0-alpha.0
 
 - Added `createAdminVite` to `@lucidcms/admin/build`, which embeds the admin in a host's Vite app, and `buildAdmin` now builds with it. Removed `createAdminDevServer` and the build cache.

@@ -1,5 +1,5 @@
 import type z from "zod";
-import type getSchema from "../../../../services/collections/get-schema.js";
+import getSchema from "../../../../services/collections/get-schema.js";
 import type {
 	ServiceContext,
 	ServiceResponse,
@@ -22,8 +22,6 @@ const getCollectionSchema = (
 		schema: inputSchema,
 		input,
 		handler: async (data) => {
-			const { default: getSchema } =
-				await import("../../../../services/collections/get-schema.js");
 			return getSchema(context, data);
 		},
 		name: {

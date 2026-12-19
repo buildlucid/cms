@@ -3,6 +3,7 @@ import type {
 	ServiceContext,
 	ServiceResponse,
 } from "../../../../utils/services/types.js";
+import { cancelJob } from "../../../jobs/cancel.js";
 import type { JobCancelResult } from "../../../jobs/types.js";
 import { runToolkitService } from "../../utils.js";
 import { inputSchema } from "./schema.js";
@@ -18,8 +19,6 @@ const cancelSingle = (
 		schema: inputSchema,
 		input,
 		handler: async (data) => {
-			const { cancelJob } = await import("../../../jobs/cancel.js");
-
 			return cancelJob(context, { id: data.id });
 		},
 		name: {

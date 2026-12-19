@@ -1,4 +1,8 @@
 import type z from "zod";
+import getRequestDocumentId from "../../../../../services/requests/helpers/get-request-document-id.js";
+import removeDocument from "../../../../../services/requests/remove-document.js";
+import resolveActorUser from "../../../../../services/users/helpers/resolve-actor-user.js";
+import { startTransaction } from "../../../../../utils/services/transactions/index.js";
 import type {
 	ServiceContext,
 	ServiceResponse,
@@ -17,18 +21,6 @@ const remove = (
 		schema: inputSchema,
 		input,
 		handler: async ({ actor, ...data }) => {
-			const [
-				{ default: resolveActorUser },
-				{ startTransaction },
-				{ default: removeDocument },
-				{ default: getRequestDocumentId },
-			] = await Promise.all([
-				import("../../../../../services/users/helpers/resolve-actor-user.js"),
-				import("../../../../../utils/services/transactions/index.js"),
-				import("../../../../../services/requests/remove-document.js"),
-				import("../../../../../services/requests/helpers/get-request-document-id.js"),
-			]);
-
 			await using tx = await startTransaction(context);
 
 			const userRes = await resolveActorUser(tx.context, { actor });

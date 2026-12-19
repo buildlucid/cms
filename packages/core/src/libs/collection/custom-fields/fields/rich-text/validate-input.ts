@@ -1,5 +1,5 @@
 import type { ServiceContext } from "../../../../../exports/types.js";
-import { getFieldSetState } from "../../../definitions/fields/index.js";
+import { getFieldSetState } from "../../../definitions/fields/field-set-state.js";
 import type { FieldRelationValidationInput } from "../../types.js";
 import validateMediaInputData from "../media/validate-input.js";
 import validateRelationInputData from "../relation/validate-input.js";

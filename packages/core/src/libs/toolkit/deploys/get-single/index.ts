@@ -1,4 +1,5 @@
 import type z from "zod";
+import getDeploy from "../../../../services/deploys/get-single.js";
 import type { Deploy } from "../../../../types/response.js";
 import type {
 	ServiceContext,
@@ -18,9 +19,6 @@ const getSingle = (
 		schema: inputSchema,
 		input,
 		handler: async (data) => {
-			const { default: getDeploy } =
-				await import("../../../../services/deploys/get-single.js");
-
 			return getDeploy(context, data);
 		},
 		name: { key: "core.toolkit.deploys.error.name" },

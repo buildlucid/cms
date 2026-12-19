@@ -1,8 +1,8 @@
 import { expect, test } from "vitest";
 import { copy } from "../../../i18n/index.js";
 import defineBrick from "../../define-brick.js";
+import { getFieldSetState } from "../fields/field-set-state.js";
 import field from "../fields/field.js";
-import { getFieldSetState } from "../fields/index.js";
 
 test("all brick fields are added", async () => {
 	const brick = defineBrick({

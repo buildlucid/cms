@@ -14,7 +14,7 @@ import type {
 } from "../custom-fields/types.js";
 import type BrickDefinition from "../definitions/brick/index.js";
 import type CollectionDefinition from "../definitions/collection/index.js";
-import { getFieldSetState } from "../definitions/fields/index.js";
+import { getFieldSetState } from "../definitions/fields/field-set-state.js";
 import resolveCollectionLocalization from "../helpers/resolve-collection-localization.js";
 import { generateAuthoringTypes } from "./authoring.js";
 import {

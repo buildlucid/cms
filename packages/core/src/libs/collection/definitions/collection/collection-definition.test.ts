@@ -2,8 +2,8 @@ import { expect, test } from "vitest";
 import collectionsFormatter from "../../../formatters/collections.js";
 import { copy } from "../../../i18n/index.js";
 import defineCollection from "../../define-collection.js";
+import { getFieldSetState } from "../fields/field-set-state.js";
 import field from "../fields/field.js";
-import { getFieldSetState } from "../fields/index.js";
 import CollectionSchema from "./schema.js";
 import type { CollectionPublishingOptions } from "./types.js";
 

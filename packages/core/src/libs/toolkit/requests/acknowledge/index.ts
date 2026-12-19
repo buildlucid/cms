@@ -1,4 +1,7 @@
 import type z from "zod";
+import acknowledgeRequest from "../../../../services/requests/acknowledge.js";
+import resolveActorUser from "../../../../services/users/helpers/resolve-actor-user.js";
+import { startTransaction } from "../../../../utils/services/transactions/index.js";
 import type {
 	ServiceContext,
 	ServiceResponse,
@@ -19,22 +22,12 @@ const acknowledge = (
 		schema: inputSchema,
 		input,
 		handler: async ({ actor, ...data }) => {
-			const [
-				{ default: resolveActorUser },
-				{ startTransaction },
-				{ default: acknowledge },
-			] = await Promise.all([
-				import("../../../../services/users/helpers/resolve-actor-user.js"),
-				import("../../../../utils/services/transactions/index.js"),
-				import("../../../../services/requests/acknowledge.js"),
-			]);
-
 			await using tx = await startTransaction(context);
 
 			const userRes = await resolveActorUser(tx.context, { actor });
 			if (userRes.error) return userRes;
 
-			const result = await acknowledge(tx.context, {
+			const result = await acknowledgeRequest(tx.context, {
 				...data,
 				user: userRes.data,
 				agentRunId: actor.agentRunId,

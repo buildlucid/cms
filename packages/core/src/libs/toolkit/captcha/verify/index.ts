@@ -1,3 +1,4 @@
+import verifyToken from "../../../../services/captcha/verify.js";
 import type {
 	ServiceContext,
 	ServiceResponse,
@@ -19,9 +20,6 @@ const verify = async (
 		schema: inputSchema,
 		input,
 		handler: async (data) => {
-			const { default: verifyToken } =
-				await import("../../../../services/captcha/verify.js");
-
 			return verifyToken(context, data);
 		},
 		name: {

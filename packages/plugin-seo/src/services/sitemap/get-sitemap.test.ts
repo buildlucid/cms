@@ -1,4 +1,5 @@
 import { copy, defineCollection, defineHook, field } from "@lucidcms/core";
+import { createToolkit } from "@lucidcms/core/toolkit";
 import type {
 	AllHooks,
 	CollectionDefinition,
@@ -54,6 +55,7 @@ const createContext = (
 	},
 ) =>
 	({
+		createToolkit,
 		config: {
 			url: "https://cms.example.com",
 			...site,

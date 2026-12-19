@@ -6,8 +6,8 @@ import type {
 	FieldConditionRule,
 	FieldTypes,
 } from "../../collection/custom-fields/types.js";
+import { getFieldSetState } from "../../collection/definitions/fields/field-set-state.js";
 import type FieldSet from "../../collection/definitions/fields/index.js";
-import { getFieldSetState } from "../../collection/definitions/fields/index.js";
 import { translate } from "../../i18n/index.js";
 
 const getFieldCondition = (

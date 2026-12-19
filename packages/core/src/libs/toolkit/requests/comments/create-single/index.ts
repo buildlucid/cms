@@ -1,4 +1,7 @@
 import type z from "zod";
+import createComment from "../../../../../services/requests/create-comment.js";
+import resolveActorUser from "../../../../../services/users/helpers/resolve-actor-user.js";
+import { startTransaction } from "../../../../../utils/services/transactions/index.js";
 import type {
 	ServiceContext,
 	ServiceResponse,
@@ -20,16 +23,6 @@ const createSingle = (
 		schema: inputSchema,
 		input,
 		handler: async ({ actor, replyTo, ...data }) => {
-			const [
-				{ default: resolveActorUser },
-				{ startTransaction },
-				{ default: createComment },
-			] = await Promise.all([
-				import("../../../../../services/users/helpers/resolve-actor-user.js"),
-				import("../../../../../utils/services/transactions/index.js"),
-				import("../../../../../services/requests/create-comment.js"),
-			]);
-
 			await using tx = await startTransaction(context);
 
 			const userRes = await resolveActorUser(tx.context, { actor });

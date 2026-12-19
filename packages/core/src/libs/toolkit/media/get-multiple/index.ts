@@ -1,4 +1,5 @@
 import type z from "zod";
+import getMultipleMedia from "../../../../services/media/get-multiple.js";
 import type {
 	ContentList,
 	ContentLocaleInput,
@@ -39,9 +40,6 @@ const getMultiple = async <TLocale extends string | undefined = undefined>(
 		schema: inputSchema,
 		input,
 		handler: async (data) => {
-			const { default: getMultipleMedia } =
-				await import("../../../../services/media/get-multiple.js");
-
 			const queryRes = await parseListQuery(querySchema, data);
 			if (queryRes.error) return queryRes;
 

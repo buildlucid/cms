@@ -2,7 +2,7 @@ import type { FieldInputSchema } from "../../../exports/types.js";
 import { fieldHooks } from "../../../libs/collection/custom-fields/registered-fields.js";
 import type BrickDefinition from "../../../libs/collection/definitions/brick/index.js";
 import type CollectionDefinition from "../../../libs/collection/definitions/collection/index.js";
-import { getFieldSetState } from "../../../libs/collection/definitions/fields/index.js";
+import { getFieldSetState } from "../../../libs/collection/definitions/fields/field-set-state.js";
 import type { BrickInputSchema } from "../../../schemas/collection-bricks.js";
 
 /**

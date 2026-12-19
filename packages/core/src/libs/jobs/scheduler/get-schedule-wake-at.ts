@@ -1,7 +1,6 @@
 import constants from "../../../constants/constants.js";
 import type { ServiceContext } from "../../../utils/services/types.js";
 import logger from "../../logger/index.js";
-import createToolkit from "../../toolkit/create-toolkit.js";
 import { getNextScheduleOccurrence } from "./occurrences.js";
 import type { RegisteredJobSchedule } from "./registered-schedules.js";
 
@@ -21,7 +20,7 @@ const getScheduleWakeAt = async (
 	try {
 		const workAt = await schedule.nextWorkAt({
 			context,
-			toolkit: createToolkit(context),
+			toolkit: context.createToolkit(context),
 			after: props.after.toISOString(),
 		});
 		if (workAt === null) return null;

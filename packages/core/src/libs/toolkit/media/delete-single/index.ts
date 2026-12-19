@@ -1,4 +1,7 @@
 import type z from "zod";
+import deleteMediaPermanently from "../../../../services/media/delete-single-permanently.js";
+import deleteMedia from "../../../../services/media/delete-single.js";
+import resolveActorUser from "../../../../services/users/helpers/resolve-actor-user.js";
 import type {
 	ServiceContext,
 	ServiceResponse,
@@ -20,14 +23,6 @@ const deleteSingle = (
 		schema: inputSchema,
 		input,
 		handler: async ({ actor, hard, id }) => {
-			const [{ default: resolveActorUser }, { default: deleteMedia }] =
-				await Promise.all([
-					import("../../../../services/users/helpers/resolve-actor-user.js"),
-					hard
-						? import("../../../../services/media/delete-single-permanently.js")
-						: import("../../../../services/media/delete-single.js"),
-				]);
-
 			const userRes = await resolveActorUser(context, { actor });
 			if (userRes.error) return userRes;
 			if (
@@ -47,7 +42,7 @@ const deleteSingle = (
 
 			const user = userRes.data;
 
-			return deleteMedia(context, {
+			return (hard ? deleteMediaPermanently : deleteMedia)(context, {
 				id,
 				actor: user.id === null ? { type: "internal" } : { type: "user", user },
 				userId: user.id,

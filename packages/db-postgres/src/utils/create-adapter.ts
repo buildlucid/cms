@@ -1,6 +1,6 @@
 import { createDatabaseAdapterFactory } from "@lucidcms/core/extension";
 import type { DatabaseAdapterFactory } from "@lucidcms/core/types";
-import { PostgresAdapter } from "../index.js";
+import { PostgresAdapter } from "../adapter.js";
 import type {
 	PostgresAdapterOptions,
 	PostgresAdapterOptionsFactory,

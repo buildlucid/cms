@@ -1,4 +1,7 @@
 import type z from "zod";
+import updateSingle from "../../../../services/requests/update-single.js";
+import resolveActorUser from "../../../../services/users/helpers/resolve-actor-user.js";
+import { startTransaction } from "../../../../utils/services/transactions/index.js";
 import type {
 	ServiceContext,
 	ServiceResponse,
@@ -17,16 +20,6 @@ const schedule = (
 		schema: inputSchema,
 		input,
 		handler: async ({ actor, at, timezone, ...data }) => {
-			const [
-				{ default: resolveActorUser },
-				{ startTransaction },
-				{ default: updateSingle },
-			] = await Promise.all([
-				import("../../../../services/users/helpers/resolve-actor-user.js"),
-				import("../../../../utils/services/transactions/index.js"),
-				import("../../../../services/requests/update-single.js"),
-			]);
-
 			await using tx = await startTransaction(context);
 
 			const userRes = await resolveActorUser(tx.context, { actor });

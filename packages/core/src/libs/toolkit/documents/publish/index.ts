@@ -1,4 +1,6 @@
 import type z from "zod";
+import publishDocument from "../../../../services/documents/publish.js";
+import resolveActorUser from "../../../../services/users/helpers/resolve-actor-user.js";
 import type {
 	ServiceContext,
 	ServiceResponse,
@@ -17,16 +19,10 @@ const publish = (
 		schema: inputSchema,
 		input,
 		handler: async ({ actor, id, ...data }) => {
-			const [{ default: resolveActorUser }, { default: publish }] =
-				await Promise.all([
-					import("../../../../services/users/helpers/resolve-actor-user.js"),
-					import("../../../../services/documents/publish.js"),
-				]);
-
 			const userRes = await resolveActorUser(context, { actor });
 			if (userRes.error) return userRes;
 
-			return publish(context, {
+			return publishDocument(context, {
 				...data,
 				documentId: id,
 				user: userRes.data,

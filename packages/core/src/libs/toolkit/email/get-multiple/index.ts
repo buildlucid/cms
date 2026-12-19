@@ -1,4 +1,5 @@
 import type z from "zod";
+import getMultipleEmails from "../../../../services/email/get-multiple.js";
 import type { ContentList, Email } from "../../../../types/response.js";
 import type {
 	ServiceContext,
@@ -32,16 +33,13 @@ const getMultiple = (
 		schema: inputSchema,
 		input,
 		handler: async (data) => {
-			const { default: getMultiple } =
-				await import("../../../../services/email/get-multiple.js");
-
 			const queryRes = await parseListQuery(querySchema, data);
 			if (queryRes.error) return queryRes;
 
 			const actorRes = await resolveReadActor(context, data);
 			if (actorRes.error) return actorRes;
 
-			const result = await getMultiple(context, {
+			const result = await getMultipleEmails(context, {
 				query: queryRes.data,
 				authUser: actorRes.data,
 			});

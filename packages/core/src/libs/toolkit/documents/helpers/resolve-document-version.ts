@@ -1,4 +1,5 @@
-import type resolveDocumentActor from "../../../../services/documents/helpers/resolve-document-actor.js";
+import resolveDocumentActor from "../../../../services/documents/helpers/resolve-document-actor.js";
+import resolveProposalVersion from "../../../../services/documents/helpers/resolve-proposal-version.js";
 import type { ServiceFn } from "../../../../utils/services/types.js";
 import type { Actor } from "../../../permission/actor.js";
 import systemActor from "../../../permission/system-actor.js";
@@ -25,14 +26,6 @@ const resolveDocumentVersion: ServiceFn<
 		versionId?: number;
 	}
 > = async (context, input) => {
-	const [
-		{ default: resolveDocumentActor },
-		{ default: resolveProposalVersion },
-	] = await Promise.all([
-		import("../../../../services/documents/helpers/resolve-document-actor.js"),
-		import("../../../../services/documents/helpers/resolve-proposal-version.js"),
-	]);
-
 	const actor = await resolveDocumentActor(context, {
 		actor: input.actor,
 		collectionKey: input.collectionKey,

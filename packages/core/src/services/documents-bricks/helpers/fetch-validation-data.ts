@@ -10,7 +10,7 @@ import type {
 } from "../../../libs/collection/custom-fields/types.js";
 import type BrickDefinition from "../../../libs/collection/definitions/brick/index.js";
 import type CollectionDefinition from "../../../libs/collection/definitions/collection/index.js";
-import { getFieldSetState } from "../../../libs/collection/definitions/fields/index.js";
+import { getFieldSetState } from "../../../libs/collection/definitions/fields/field-set-state.js";
 import { addRefTarget } from "../../../libs/refs/targets.js";
 import { DocumentReferencesRepository } from "../../../libs/repositories/index.js";
 import type { BrickInputSchema } from "../../../schemas/collection-bricks.js";

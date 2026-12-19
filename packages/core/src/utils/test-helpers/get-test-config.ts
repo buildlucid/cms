@@ -9,7 +9,7 @@ const currentDir = getDirName(import.meta.url);
 export const getTestConfig = (configFileName = "lucid.config.ts") => {
 	let config: ResolvedLucidConfig | undefined;
 	let database: DatabaseConnection | undefined;
-	const configPath = path.resolve(currentDir, "./config/", configFileName);
+	const configPath = path.resolve(currentDir, "../../tests/", configFileName);
 
 	const getConfig = async (): Promise<ResolvedLucidConfig> => {
 		if (!config) {

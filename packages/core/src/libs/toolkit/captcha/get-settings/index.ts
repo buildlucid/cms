@@ -1,4 +1,5 @@
 import type { CaptchaSettings } from "@lucidcms/types";
+import getCaptchaSettings from "../../../../services/captcha/get-settings.js";
 import type {
 	ServiceContext,
 	ServiceResponse,
@@ -10,9 +11,6 @@ const getSettings = async (
 ): ServiceResponse<CaptchaSettings | null> =>
 	runToolkitService({
 		handler: async () => {
-			const { default: getCaptchaSettings } =
-				await import("../../../../services/captcha/get-settings.js");
-
 			return getCaptchaSettings(context);
 		},
 		name: {

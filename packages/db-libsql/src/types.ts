@@ -3,7 +3,7 @@ import type {
 	DatabaseAdapterFactory,
 	DatabaseAdapterOptionsFactory,
 } from "@lucidcms/core/types";
-import type { LibsqlAdapter } from "./index.js";
+import type { LibsqlAdapter } from "./adapter.js";
 import type { LibsqlDialectConfig } from "./lib/kysely-libsql.js";
 
 /** libSQL URL, authentication and client options. */

@@ -1,4 +1,5 @@
 import type z from "zod";
+import resolveMediaUrl from "../../../../services/media/resolve-url.js";
 import type { MediaUrl } from "../../../../types/response.js";
 import type {
 	ServiceContext,
@@ -19,9 +20,6 @@ const resolveUrl = async (
 		schema: inputSchema,
 		input,
 		handler: async (data) => {
-			const { default: resolveMediaUrl } =
-				await import("../../../../services/media/resolve-url.js");
-
 			const actorRes = await resolveReadActor(context, data);
 			if (actorRes.error) return actorRes;
 

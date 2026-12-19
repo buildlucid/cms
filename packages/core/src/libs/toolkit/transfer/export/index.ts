@@ -1,3 +1,4 @@
+import exportTransfer from "../../../../services/transfer/export-file.js";
 import type {
 	ServiceContext,
 	ServiceResponse,
@@ -18,9 +19,6 @@ const exportFile = (
 		schema: inputSchema,
 		input,
 		handler: async (data) => {
-			const { default: exportTransfer } =
-				await import("../../../../services/transfer/export-file.js");
-
 			return exportTransfer(context, {
 				actor: data.actor,
 				select: data.select,

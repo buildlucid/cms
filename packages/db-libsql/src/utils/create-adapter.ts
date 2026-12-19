@@ -1,6 +1,6 @@
 import { createDatabaseAdapterFactory } from "@lucidcms/core/extension";
 import type { DatabaseAdapterFactory } from "@lucidcms/core/types";
-import { LibsqlAdapter } from "../index.js";
+import { LibsqlAdapter } from "../adapter.js";
 import type { LibsqlDialectConfig } from "../lib/kysely-libsql.js";
 import type { LibsqlAdapterOptionsFactory } from "../types.js";
 

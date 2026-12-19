@@ -1,5 +1,5 @@
 import type z from "zod";
-import type requestDownload from "../../../../services/media/request-download.js";
+import requestDownload from "../../../../services/media/request-download.js";
 import type {
 	ServiceContext,
 	ServiceResponse,
@@ -21,9 +21,6 @@ const requestMediaDownload = (
 		schema: inputSchema,
 		input,
 		handler: async (data) => {
-			const { default: requestDownload } =
-				await import("../../../../services/media/request-download.js");
-
 			return requestDownload(context, {
 				target: { type: "id", id: data.id, actor: { type: "internal" } },
 			});

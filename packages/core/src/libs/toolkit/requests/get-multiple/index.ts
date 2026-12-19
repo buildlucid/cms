@@ -1,5 +1,7 @@
 import type z from "zod";
 import type getMultipleService from "../../../../services/requests/get-multiple.js";
+import getMultipleRequests from "../../../../services/requests/get-multiple.js";
+import resolveActorUser from "../../../../services/users/helpers/resolve-actor-user.js";
 import type { ContentList } from "../../../../types/response.js";
 import type {
 	ServiceContext,
@@ -37,19 +39,13 @@ const getMultiple = (
 		schema: inputSchema,
 		input,
 		handler: async (data) => {
-			const [{ default: resolveActorUser }, { default: getMultiple }] =
-				await Promise.all([
-					import("../../../../services/users/helpers/resolve-actor-user.js"),
-					import("../../../../services/requests/get-multiple.js"),
-				]);
-
 			const queryRes = await parseListQuery(querySchema, data);
 			if (queryRes.error) return queryRes;
 
 			const userRes = await resolveActorUser(context, { actor: data.actor });
 			if (userRes.error) return userRes;
 
-			const result = await getMultiple(context, {
+			const result = await getMultipleRequests(context, {
 				user: userRes.data,
 				query: queryRes.data,
 			});

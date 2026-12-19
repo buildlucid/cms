@@ -9,7 +9,7 @@ import registeredFields, {
 } from "../../../libs/collection/custom-fields/registered-fields.js";
 import { isStorageMode } from "../../../libs/collection/custom-fields/storage/index.js";
 import type CollectionDefinition from "../../../libs/collection/definitions/collection/index.js";
-import { getFieldSetState } from "../../../libs/collection/definitions/fields/index.js";
+import { getFieldSetState } from "../../../libs/collection/definitions/fields/field-set-state.js";
 import resolveCollectionLocalization, {
 	isCollectionFieldLocalized,
 	type ResolvedCollectionLocalization,

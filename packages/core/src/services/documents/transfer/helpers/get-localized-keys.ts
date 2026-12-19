@@ -1,4 +1,4 @@
-import { getFieldSetState } from "../../../../libs/collection/definitions/fields/index.js";
+import { getFieldSetState } from "../../../../libs/collection/definitions/fields/field-set-state.js";
 import type {
 	ContentContext,
 	Owner,

@@ -1,4 +1,7 @@
 import type z from "zod";
+import reopenRequest from "../../../../services/requests/reopen.js";
+import resolveActorUser from "../../../../services/users/helpers/resolve-actor-user.js";
+import { startTransaction } from "../../../../utils/services/transactions/index.js";
 import type {
 	ServiceContext,
 	ServiceResponse,
@@ -17,22 +20,12 @@ const reopen = (
 		schema: inputSchema,
 		input,
 		handler: async ({ actor, ...data }) => {
-			const [
-				{ default: resolveActorUser },
-				{ startTransaction },
-				{ default: reopen },
-			] = await Promise.all([
-				import("../../../../services/users/helpers/resolve-actor-user.js"),
-				import("../../../../utils/services/transactions/index.js"),
-				import("../../../../services/requests/reopen.js"),
-			]);
-
 			await using tx = await startTransaction(context);
 
 			const userRes = await resolveActorUser(tx.context, { actor });
 			if (userRes.error) return userRes;
 
-			const result = await reopen(tx.context, {
+			const result = await reopenRequest(tx.context, {
 				...data,
 				user: userRes.data,
 				agentRunId: actor.agentRunId,

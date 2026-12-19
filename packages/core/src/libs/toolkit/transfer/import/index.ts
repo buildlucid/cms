@@ -1,3 +1,4 @@
+import importTransfer from "../../../../services/transfer/import-file.js";
 import type {
 	ServiceContext,
 	ServiceResponse,
@@ -23,9 +24,6 @@ const importFile = (
 		schema: inputSchema,
 		input,
 		handler: async (data) => {
-			const { default: importTransfer } =
-				await import("../../../../services/transfer/import-file.js");
-
 			return importTransfer(context, {
 				actor: data.actor,
 				file: data.file,

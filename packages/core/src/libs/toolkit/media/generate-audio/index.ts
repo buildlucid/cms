@@ -1,4 +1,6 @@
 import type z from "zod";
+import generateMedia from "../../../../services/ai/features/generate-media.js";
+import resolveActorUser from "../../../../services/users/helpers/resolve-actor-user.js";
 import type {
 	ServiceContext,
 	ServiceResponse,
@@ -31,12 +33,6 @@ const generateAudio = (
 			title,
 			...generation
 		}) => {
-			const [{ default: resolveActorUser }, { default: generateMedia }] =
-				await Promise.all([
-					import("../../../../services/users/helpers/resolve-actor-user.js"),
-					import("../../../../services/ai/features/generate-media.js"),
-				]);
-
 			const userRes = await resolveActorUser(context, { actor });
 			if (userRes.error) return userRes;
 			if (

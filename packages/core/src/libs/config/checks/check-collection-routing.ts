@@ -1,5 +1,5 @@
 import type CollectionDefinition from "../../collection/definitions/collection/index.js";
-import { getFieldSetState } from "../../collection/definitions/fields/index.js";
+import { getFieldSetState } from "../../collection/definitions/fields/field-set-state.js";
 import { translate } from "../../i18n/index.js";
 
 const routingFieldTypes = new Set(["text", "textarea", "number"]);

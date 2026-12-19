@@ -22,7 +22,15 @@ import type {
 	CollectionLeafFieldConfig,
 	CollectionNonTabFieldConfig,
 } from "@/types/collection-config";
-import brickHelpers, { clearTargetFieldErrors } from "@/utils/brick-helpers";
+import {
+	buildBricks,
+	clearTargetFieldErrors,
+	findFieldRecursive,
+	getBrickSyncKey,
+	getFieldAtContentPath,
+	preserveRepeaterGroupOpenState,
+	pseudoBrickRef,
+} from "@/utils/brick-data";
 import { upsertRefs } from "@/utils/document-ref-helpers";
 import safeDeepEqual from "@/utils/safe-deep-equal";
 import { flattenStructuralScopeConfigs } from "@/utils/structural-field-helpers";
@@ -336,18 +344,17 @@ export const createBrickStore = (idPrefix = "") => {
 						? submitted.fields
 						: submitted.bricks.find((brick) => brick.ref === change.brick)
 								?.fields;
-				return brickHelpers.getFieldAtContentPath(fields ?? [], change.path);
+				return getFieldAtContentPath(fields ?? [], change.path);
 			};
 
 			set((state) => {
 				recordBricks(state, { source: { type: "translation" } }, () => {
 					for (const change of changes) {
 						const brick = state.bricks.find(
-							(item) =>
-								item.ref === (change.brick ?? brickHelpers.pseudoBrickRef),
+							(item) => item.ref === (change.brick ?? pseudoBrickRef),
 						);
 						const field = brick
-							? brickHelpers.getFieldAtContentPath(brick.fields, change.path)
+							? getFieldAtContentPath(brick.fields, change.path)
 							: undefined;
 						const before = submittedField(change);
 						if (
@@ -385,7 +392,7 @@ export const createBrickStore = (idPrefix = "") => {
 				recordBricks(state, { brickIndex: params.brickIndex }, () => {
 					const fields = state.bricks[params.brickIndex]?.fields;
 					if (!fields) return;
-					const field = brickHelpers.findFieldRecursive({
+					const field = findFieldRecursive({
 						fields,
 						targetKey: params.key,
 						groupRef: params.ref,
@@ -406,7 +413,7 @@ export const createBrickStore = (idPrefix = "") => {
 		setBricks(document, collection) {
 			set((state) => {
 				clearEdits(state);
-				state.bricks = brickHelpers.buildBricks({
+				state.bricks = buildBricks({
 					document: structuredClone(snapshot(document)),
 					collection: structuredClone(snapshot(collection)),
 				});
@@ -643,7 +650,7 @@ export const createBrickStore = (idPrefix = "") => {
 				const repeaterKey = params.repeaterKey;
 				if (repeaterKey === undefined) return;
 
-				const repeaterField = brickHelpers.findFieldRecursive({
+				const repeaterField = findFieldRecursive({
 					fields: brickFields,
 					targetKey: repeaterKey,
 					groupRef: params.ref,
@@ -694,7 +701,7 @@ export const createBrickStore = (idPrefix = "") => {
 					if (!fields) return;
 					const field =
 						(fieldPath && getFieldAtPath(fields, fieldPath)) ||
-						brickHelpers.findFieldRecursive({
+						findFieldRecursive({
 							fields,
 							targetKey: params.key,
 							groupRef: params.ref,
@@ -761,7 +768,7 @@ export const createBrickStore = (idPrefix = "") => {
 					if (!fields) return;
 					const field =
 						(fieldPath && getFieldAtPath(fields, fieldPath)) ||
-						brickHelpers.findFieldRecursive({
+						findFieldRecursive({
 							fields,
 							targetKey: params.repeaterKey,
 							groupRef: params.ref,
@@ -798,7 +805,7 @@ export const createBrickStore = (idPrefix = "") => {
 					if (!fields) return;
 					const field =
 						(fieldPath && getFieldAtPath(fields, fieldPath)) ||
-						brickHelpers.findFieldRecursive({
+						findFieldRecursive({
 							fields,
 							targetKey: params.repeaterKey,
 							groupRef: params.ref,
@@ -840,7 +847,7 @@ export const createBrickStore = (idPrefix = "") => {
 				if (!fields) return;
 				const field =
 					(fieldPath && getFieldAtPath(fields, fieldPath)) ||
-					brickHelpers.findFieldRecursive({
+					findFieldRecursive({
 						fields,
 						targetKey: props.repeaterKey,
 						groupRef: props.parentRef,
@@ -1000,7 +1007,7 @@ export const createBrickStore = (idPrefix = "") => {
 		if (!fields) return undefined;
 		const field =
 			(fieldPath && getFieldAtPath(fields, fieldPath)) ||
-			brickHelpers.findFieldRecursive({
+			findFieldRecursive({
 				fields,
 				targetKey: props.target.key,
 				groupRef: props.target.groupRef,
@@ -1052,19 +1059,17 @@ export const createBrickStore = (idPrefix = "") => {
 		document?: Pick<InternalCollectionDocument, "bricks" | "fields">,
 		collection?: Collection,
 	) => {
-		const nextBricks = brickHelpers.buildBricks({
+		const nextBricks = buildBricks({
 			document: structuredClone(snapshot(document)),
 			collection: structuredClone(snapshot(collection)),
 		});
 		const currentBySyncKey = new Map(
-			state.bricks.map((brick) => [brickHelpers.getBrickSyncKey(brick), brick]),
+			state.bricks.map((brick) => [getBrickSyncKey(brick), brick]),
 		);
 		const mergedBricks: BrickData[] = [];
 
 		for (const nextBrick of nextBricks) {
-			const currentBrick = currentBySyncKey.get(
-				brickHelpers.getBrickSyncKey(nextBrick),
-			);
+			const currentBrick = currentBySyncKey.get(getBrickSyncKey(nextBrick));
 			if (!currentBrick) {
 				mergedBricks.push(nextBrick);
 				continue;
@@ -1076,7 +1081,7 @@ export const createBrickStore = (idPrefix = "") => {
 			if (nextBrick.type === "builder" || nextBrick.type === "embedded") {
 				currentBrick.ref = nextBrick.ref;
 			}
-			currentBrick.fields = brickHelpers.preserveRepeaterGroupOpenState(
+			currentBrick.fields = preserveRepeaterGroupOpenState(
 				nextBrick.fields || [],
 				currentBrick.fields || [],
 			);
@@ -1283,7 +1288,7 @@ export const createBrickStore = (idPrefix = "") => {
 				...item,
 				open: existing?.open ?? false,
 				fields: fields
-					? brickHelpers.preserveRepeaterGroupOpenState(
+					? preserveRepeaterGroupOpenState(
 							structuredClone(fields),
 							existing?.fields ?? [],
 						)

@@ -2,7 +2,7 @@ import type { AdminCopyInput, ResolvedAdminCopy } from "../../i18n/types.js";
 import fieldConfigs from "../custom-fields/field-configs.js";
 import type { FieldConfig, FieldTypes } from "../custom-fields/types.js";
 import type CollectionDefinition from "../definitions/collection/index.js";
-import { getFieldSetState } from "../definitions/fields/index.js";
+import { getFieldSetState } from "../definitions/fields/field-set-state.js";
 
 type SupportedLabelFieldType = {
 	[

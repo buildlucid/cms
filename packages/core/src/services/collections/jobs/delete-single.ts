@@ -1,5 +1,4 @@
 import z from "zod";
-import registeredFields from "../../../libs/collection/custom-fields/registered-fields.js";
 import buildTableName from "../../../libs/collection/helpers/build-table-name.js";
 import defineJob from "../../../libs/jobs/define-job.js";
 import type { JobService } from "../../../libs/jobs/types.js";
@@ -9,6 +8,7 @@ import {
 } from "../../../libs/repositories/index.js";
 import { LucidError } from "../../../utils/errors/index.js";
 import notifyCollection from "../../document-references/notify-collection.js";
+import nullifyDocumentReferences from "../../documents/nullify-document-references.js";
 import detachDocuments from "../../requests/helpers/detach-documents.js";
 
 const input = z.object({ collectionKey: z.string().min(1) });
@@ -44,7 +44,7 @@ const deleteCollection: JobService<z.infer<typeof input>> = async ({
 	if (expiredRes.error) return expiredRes;
 	if (!expiredRes.data) return { error: undefined, data: undefined };
 
-	const nullified = await registeredFields.relation.nullifyReferences(context, {
+	const nullified = await nullifyDocumentReferences(context, {
 		...input,
 		actor: { type: "system" },
 	});

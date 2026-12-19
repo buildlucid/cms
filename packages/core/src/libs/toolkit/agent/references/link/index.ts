@@ -1,4 +1,5 @@
 import type z from "zod";
+import register from "../../../../../services/agent/references/register.js";
 import type { AgentReferenceSnapshot } from "../../../../../types/response.js";
 import type {
 	ServiceContext,
@@ -22,9 +23,6 @@ const link = (
 		schema: inputSchema,
 		input,
 		handler: async (data) => {
-			const { default: register } =
-				await import("../../../../../services/agent/references/register.js");
-
 			return register(context, {
 				conversationId: data.conversationId,
 				references: data.references,

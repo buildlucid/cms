@@ -1,5 +1,9 @@
 import type z from "zod";
 import type { CollectionDocumentKey } from "../../../../../exports/types.js";
+import getRequestDocumentId from "../../../../../services/requests/helpers/get-request-document-id.js";
+import updateTargets from "../../../../../services/requests/update-targets.js";
+import resolveActorUser from "../../../../../services/users/helpers/resolve-actor-user.js";
+import { startTransaction } from "../../../../../utils/services/transactions/index.js";
 import type {
 	ServiceContext,
 	ServiceResponse,
@@ -25,18 +29,6 @@ const setTargets = <K extends CollectionDocumentKey>(
 		schema: inputSchema,
 		input,
 		handler: async ({ actor, ...data }) => {
-			const [
-				{ default: resolveActorUser },
-				{ startTransaction },
-				{ default: updateTargets },
-				{ default: getRequestDocumentId },
-			] = await Promise.all([
-				import("../../../../../services/users/helpers/resolve-actor-user.js"),
-				import("../../../../../utils/services/transactions/index.js"),
-				import("../../../../../services/requests/update-targets.js"),
-				import("../../../../../services/requests/helpers/get-request-document-id.js"),
-			]);
-
 			await using tx = await startTransaction(context);
 
 			const userRes = await resolveActorUser(tx.context, { actor });

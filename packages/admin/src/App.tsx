@@ -5,10 +5,22 @@ import {
 } from "@tanstack/solid-query";
 import { type Component, createEffect, onSettled, untrack } from "solid-js";
 import ToastRegion from "@/components/CustomToast/ToastRegion";
+import { EntityDrawersContext } from "@/components/FilterPanel/EntityDrawersContext";
 import Router from "@/Router";
 import T, { getLocale, getReady, initAdminTranslations } from "@/translations";
+import lazyPage from "@/utils/lazy-page";
 import spawnToast from "@/utils/spawn-toast";
 import { LucidError } from "./utils/error-handling";
+
+const DocumentSelectDrawer = lazyPage(
+	() => import("@/components/DocumentSelectDrawer/DocumentSelectDrawer"),
+);
+const MediaSelectDrawer = lazyPage(
+	() => import("@/components/MediaSelectDrawer/MediaSelectDrawer"),
+);
+const UserSelectDrawer = lazyPage(
+	() => import("@/components/UserSelectDrawer/UserSelectDrawer"),
+);
 
 const App: Component = () => {
 	const failedRefreshes = new Set<string>();
@@ -76,8 +88,12 @@ const App: Component = () => {
 	// Render
 	return (
 		<QueryClientProvider client={queryClient}>
-			<ToastRegion />
-			<Router />
+			<EntityDrawersContext
+				value={{ DocumentSelectDrawer, MediaSelectDrawer, UserSelectDrawer }}
+			>
+				<ToastRegion />
+				<Router />
+			</EntityDrawersContext>
 		</QueryClientProvider>
 	);
 };

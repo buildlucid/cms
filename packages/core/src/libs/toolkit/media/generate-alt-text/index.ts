@@ -1,5 +1,6 @@
 import type z from "zod";
-import type generateMediaAlt from "../../../../services/ai/features/generate-media-alt.js";
+import generateMediaAlt from "../../../../services/ai/features/generate-media-alt.js";
+import resolveActorUser from "../../../../services/users/helpers/resolve-actor-user.js";
 import type {
 	ServiceContext,
 	ServiceResponse,
@@ -25,12 +26,6 @@ const generateAltText = (
 		schema: inputSchema,
 		input,
 		handler: async ({ actor, ...data }) => {
-			const [{ default: resolveActorUser }, { default: generateMediaAlt }] =
-				await Promise.all([
-					import("../../../../services/users/helpers/resolve-actor-user.js"),
-					import("../../../../services/ai/features/generate-media-alt.js"),
-				]);
-
 			const userRes = await resolveActorUser(context, { actor });
 			if (userRes.error) return userRes;
 			if (

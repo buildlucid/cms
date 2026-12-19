@@ -1,3 +1,4 @@
+import resolveActorUser from "../../../services/users/helpers/resolve-actor-user.js";
 import type { LucidActor } from "../../../types/hono.js";
 import type {
 	ServiceContext,
@@ -13,8 +14,6 @@ const resolveReadActor = async (
 	context: ServiceContext,
 	data: { actor: Actor },
 ): ServiceResponse<LucidActor> => {
-	const { default: resolveActorUser } =
-		await import("../../../services/users/helpers/resolve-actor-user.js");
 	const userRes = await resolveActorUser(context, { actor: data.actor });
 	if (userRes.error) return userRes;
 

@@ -1,8 +1,8 @@
 import { expect, test } from "vitest";
 import defineBrick from "../../../libs/collection/define-brick.js";
 import defineCollection from "../../../libs/collection/define-collection.js";
+import { getFieldSetState } from "../../../libs/collection/definitions/fields/field-set-state.js";
 import field from "../../../libs/collection/definitions/fields/field.js";
-import { getFieldSetState } from "../../../libs/collection/definitions/fields/index.js";
 import { copy } from "../../../libs/i18n/index.js";
 import {
 	recursiveFieldValidate,

@@ -1,3 +1,4 @@
+import resolveRedirect from "../../../../services/redirects/resolve.js";
 import type {
 	ServiceContext,
 	ServiceResponse,
@@ -17,9 +18,6 @@ const resolve = async (
 		schema: inputSchema,
 		input,
 		handler: async (data) => {
-			const { default: resolveRedirect } =
-				await import("../../../../services/redirects/resolve.js");
-
 			return resolveRedirect(context, data);
 		},
 		name: {

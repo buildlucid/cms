@@ -5,7 +5,7 @@ import collectRuntimeArtifacts from "./collect-runtime-artifacts.js";
 
 test("collects supported requirements in declaration order and fails if a hook throws", async () => {
 	const loaded = await loadConfigFile({
-		path: path.resolve(__dirname, "../config/mock-config/lucid.config.ts"),
+		path: path.resolve(__dirname, "../config/tests/lucid.config.ts"),
 	});
 	const binding = { type: "binding", custom: "work" };
 	const handler = { type: "handler", custom: "work" };

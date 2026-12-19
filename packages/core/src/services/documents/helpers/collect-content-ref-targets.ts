@@ -2,7 +2,7 @@ import fieldConfigs from "../../../libs/collection/custom-fields/field-configs.j
 import { normalizeStoredRelationCustomFieldValues } from "../../../libs/collection/custom-fields/fields/relation/utils/relation-field-values.js";
 import type BrickDefinition from "../../../libs/collection/definitions/brick/index.js";
 import type CollectionDefinition from "../../../libs/collection/definitions/collection/index.js";
-import { getFieldSetState } from "../../../libs/collection/definitions/fields/index.js";
+import { getFieldSetState } from "../../../libs/collection/definitions/fields/field-set-state.js";
 import buildTableName from "../../../libs/collection/helpers/build-table-name.js";
 import {
 	emailsTable,

@@ -1,5 +1,8 @@
 import type z from "zod";
+import completeRequest from "../../../../services/requests/complete.js";
+import resolveActorUser from "../../../../services/users/helpers/resolve-actor-user.js";
 import type { RequestExecutionReceipt } from "../../../../types/response.js";
+import { startTransaction } from "../../../../utils/services/transactions/index.js";
 import type {
 	ServiceContext,
 	ServiceResponse,
@@ -19,22 +22,12 @@ const complete = (
 		schema: inputSchema,
 		input,
 		handler: async ({ actor, ...data }) => {
-			const [
-				{ default: resolveActorUser },
-				{ startTransaction },
-				{ default: complete },
-			] = await Promise.all([
-				import("../../../../services/users/helpers/resolve-actor-user.js"),
-				import("../../../../utils/services/transactions/index.js"),
-				import("../../../../services/requests/complete.js"),
-			]);
-
 			await using tx = await startTransaction(context);
 
 			const userRes = await resolveActorUser(tx.context, { actor });
 			if (userRes.error) return userRes;
 
-			const result = await complete(tx.context, {
+			const result = await completeRequest(tx.context, {
 				...data,
 				user: userRes.data,
 				agentRunId: actor.agentRunId,

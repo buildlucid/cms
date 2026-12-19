@@ -6,7 +6,6 @@ import ActionIcon, {
 	type ActionIconName,
 } from "@/components/ActionIcon/ActionIcon";
 import AlertIcon from "@/components/Alert/parts/AlertIcon";
-import Button from "@/components/Button/Button";
 import { getButtonClasses } from "@/components/Button/classes";
 import T from "@/translations";
 
@@ -77,10 +76,10 @@ const CustomToast: Component<ToastOptions & { toastId: number }> = (props) => {
 				<Show when={props.action}>
 					{(action) => (
 						<div class="mt-2.5 flex">
-							<Button
+							<button
 								type="button"
-								variant="secondary"
-								size="xs"
+								data-button
+								class={getButtonClasses({ variant: "secondary", size: "xs" })}
 								onClick={() => {
 									action().onClick();
 									toaster.dismiss(props.toastId);
@@ -90,7 +89,7 @@ const CustomToast: Component<ToastOptions & { toastId: number }> = (props) => {
 									{(icon) => <ActionIcon icon={icon()} size={12} />}
 								</Show>
 								{action().label}
-							</Button>
+							</button>
 						</div>
 					)}
 				</Show>

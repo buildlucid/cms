@@ -1,4 +1,6 @@
 import type z from "zod";
+import createFolder from "../../../../../services/media-folders/create-single.js";
+import resolveActorUser from "../../../../../services/users/helpers/resolve-actor-user.js";
 import type {
 	ServiceContext,
 	ServiceResponse,
@@ -20,12 +22,6 @@ const createSingle = (
 		schema: inputSchema,
 		input,
 		handler: async ({ actor, ...data }) => {
-			const [{ default: resolveActorUser }, { default: createFolder }] =
-				await Promise.all([
-					import("../../../../../services/users/helpers/resolve-actor-user.js"),
-					import("../../../../../services/media-folders/create-single.js"),
-				]);
-
 			const userRes = await resolveActorUser(context, { actor });
 			if (userRes.error) return userRes;
 			if (

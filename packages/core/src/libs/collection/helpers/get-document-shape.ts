@@ -5,7 +5,7 @@ import { storageModes } from "../custom-fields/storage/index.js";
 import type { FieldConfig, FieldTypes } from "../custom-fields/types.js";
 import type BrickDefinition from "../definitions/brick/index.js";
 import type CollectionDefinition from "../definitions/collection/index.js";
-import { getFieldSetState } from "../definitions/fields/index.js";
+import { getFieldSetState } from "../definitions/fields/field-set-state.js";
 import type { ContentAccess, FieldAccess } from "../field-access/types.js";
 import resolveCollectionLocalization from "./resolve-collection-localization.js";
 

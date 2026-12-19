@@ -3,6 +3,7 @@ import type {
 	ContentDocument,
 	IsLocalized,
 } from "../../../../exports/types.js";
+import getMultiple from "../../../../services/documents/content/get-multiple.js";
 import type {
 	ServiceContext,
 	ServiceResponse,
@@ -30,9 +31,6 @@ const createGetMultiple =
 			schema: inputSchema,
 			input,
 			handler: async (data) => {
-				const { default: getMultiple } =
-					await import("../../../../services/documents/content/get-multiple.js");
-
 				const result = await getMultiple<
 					ContentDocument<TCollectionKey, IsLocalized<TLocale>>
 				>(context, {

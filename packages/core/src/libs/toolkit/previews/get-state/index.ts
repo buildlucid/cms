@@ -2,6 +2,7 @@ import {
 	builderPreviewContext,
 	previewParams,
 } from "@lucidcms/client/contract";
+import resolvePreviewSession from "../../../../services/preview-sessions/resolve.js";
 import type {
 	ServiceContext,
 	ServiceResponse,
@@ -53,8 +54,6 @@ const getState = async (
 			// set before resolving, so a link that fails is kept out of caches too
 			await setPreviewResponseHeaders(data.headers);
 
-			const { default: resolvePreviewSession } =
-				await import("../../../../services/preview-sessions/resolve.js");
 			const token = url.searchParams.get(previewParams.token) ?? "";
 			const previewRes = await resolvePreviewSession(context, { token });
 			if (previewRes.error) return previewRes;

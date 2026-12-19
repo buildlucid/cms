@@ -6,7 +6,6 @@ import type {
 import { copy } from "../../libs/i18n/index.js";
 import type { Actor } from "../../libs/permission/actor.js";
 import validateSchema from "../../libs/standard-schema/validate-schema.js";
-import createToolkit from "../../libs/toolkit/create-toolkit.js";
 import { getTransferRegistry } from "../../libs/transfer/registry.js";
 import type {
 	TransferImportOutcome,
@@ -100,7 +99,7 @@ const importEntry: ServiceFn<
 	if (instanceIdRes.error) return instanceIdRes;
 	const sameSite = data.source.instanceId === instanceIdRes.data;
 
-	const toolkit = createToolkit(context);
+	const toolkit = context.createToolkit(context);
 	const matchRes = await runHandler(() =>
 		definition.match({ context, toolkit, uids: [entry.uid], sameSite }),
 	);

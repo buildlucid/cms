@@ -7,7 +7,6 @@ import type {
 	ServiceResponse,
 } from "../../utils/services/types.js";
 import { copy } from "../i18n/index.js";
-import createToolkit from "../toolkit/create-toolkit.js";
 import type { Toolkit } from "../toolkit/types.js";
 import getHookKind from "./get-hook-kind.js";
 import type {
@@ -69,7 +68,7 @@ const executeEffectHooks = async <
 ): ServiceResponse<HookData<S, E>> => {
 	const shared = onError
 		? undefined
-		: { ...payload, context, toolkit: createToolkit(context) };
+		: { ...payload, context, toolkit: context.createToolkit(context) };
 	for (const handler of hooks) {
 		if (shared) {
 			const result = await runHandler(() => handler(shared));
@@ -82,7 +81,7 @@ const executeEffectHooks = async <
 			handler({
 				...payload,
 				context: tx.context,
-				toolkit: createToolkit(tx.context),
+				toolkit: tx.context.createToolkit(tx.context),
 			}),
 		);
 		if (result.error) {
@@ -167,7 +166,11 @@ const executeHooks = async <
 	}
 
 	if (executionKind === "transform") {
-		const args = { ...payload, context, toolkit: createToolkit(context) };
+		const args = {
+			...payload,
+			context,
+			toolkit: context.createToolkit(context),
+		};
 		return executeTransformHooks(hooks, args) as ServiceResponse<
 			ExecuteHookData<S, E>
 		>;

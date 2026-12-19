@@ -7,7 +7,7 @@ import {
 } from "../collection/custom-fields/storage/index.js";
 import type BrickDefinition from "../collection/definitions/brick/index.js";
 import type CollectionDefinition from "../collection/definitions/collection/index.js";
-import { getFieldSetState } from "../collection/definitions/fields/index.js";
+import { getFieldSetState } from "../collection/definitions/fields/field-set-state.js";
 import prefixGeneratedColName from "../collection/helpers/prefix-generated-column-name.js";
 import type {
 	CollectionSchemaColumn,

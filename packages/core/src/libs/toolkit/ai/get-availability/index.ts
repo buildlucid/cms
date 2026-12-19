@@ -1,4 +1,4 @@
-import type getFeatureAvailability from "../../../../services/ai/features/get-availability.js";
+import getFeatureAvailability from "../../../../services/ai/features/get-availability.js";
 import type {
 	ServiceContext,
 	ServiceResponse,
@@ -17,9 +17,6 @@ const getAvailability = (
 ): ServiceResponse<ToolkitAiGetAvailabilityResult> =>
 	runToolkitService({
 		handler: async () => {
-			const { default: getFeatureAvailability } =
-				await import("../../../../services/ai/features/get-availability.js");
-
 			return getFeatureAvailability(context);
 		},
 		name: {

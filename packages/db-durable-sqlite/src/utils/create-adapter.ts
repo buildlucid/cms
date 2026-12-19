@@ -1,7 +1,7 @@
 import type { CloudflareDurableObjectArtifact } from "@lucidcms/cloudflare/types";
 import { createDatabaseAdapterFactory } from "@lucidcms/core/extension";
+import { DurableSqliteAdapter } from "../adapter.js";
 import { ADAPTER_KEY, DATABASE_EXPORT, DEFAULT_BINDING } from "../constants.js";
-import { DurableSqliteAdapter } from "../index.js";
 import type {
 	DurableSqliteAdapterOptions,
 	DurableSqliteAdapterOptionsFactory,

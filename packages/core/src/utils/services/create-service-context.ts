@@ -6,6 +6,7 @@ import passthroughKvAdapter from "../../libs/kv/adapters/passthrough.js";
 import passthroughMediaDeliveryAdapter from "../../libs/media-delivery/adapters/passthrough.js";
 import combineMediaDelivery from "../../libs/media-delivery/combine-delivery.js";
 import inlineQueueAdapter from "../../libs/queue/adapters/inline.js";
+import createToolkit from "../../libs/toolkit/create-toolkit.js";
 import type { CreateServiceContextOptions, ServiceContext } from "./types.js";
 
 /**
@@ -45,6 +46,7 @@ const createServiceContext = (
 		captcha: options.captcha ?? null,
 		cdn: options.cdn ?? null,
 		agentRunner: options.agentRunner ?? null,
+		createToolkit,
 		translate: createTranslator({
 			store: options.translationStore,
 			locale,

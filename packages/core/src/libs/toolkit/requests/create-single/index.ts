@@ -1,5 +1,8 @@
 import type z from "zod";
 import type { CollectionDocumentKey } from "../../../../exports/types.js";
+import createRequest from "../../../../services/requests/create-single.js";
+import resolveActorUser from "../../../../services/users/helpers/resolve-actor-user.js";
+import { startTransaction } from "../../../../utils/services/transactions/index.js";
 import type {
 	ServiceContext,
 	ServiceResponse,
@@ -30,22 +33,12 @@ const createSingle = <K extends CollectionDocumentKey>(
 		schema: inputSchema,
 		input,
 		handler: async ({ actor, ...data }) => {
-			const [
-				{ default: resolveActorUser },
-				{ startTransaction },
-				{ default: createSingle },
-			] = await Promise.all([
-				import("../../../../services/users/helpers/resolve-actor-user.js"),
-				import("../../../../utils/services/transactions/index.js"),
-				import("../../../../services/requests/create-single.js"),
-			]);
-
 			await using tx = await startTransaction(context);
 
 			const userRes = await resolveActorUser(tx.context, { actor });
 			if (userRes.error) return userRes;
 
-			const result = await createSingle(tx.context, {
+			const result = await createRequest(tx.context, {
 				...data,
 				user: userRes.data,
 				agentRunId: actor.agentRunId,

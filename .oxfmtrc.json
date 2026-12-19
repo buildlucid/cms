@@ -11,8 +11,7 @@
 		"packages/plugin-cloudflare-turnstile/src/widget-script.ts",
 		"packages/plugin-google-recaptcha/src/widget-script.ts",
 		"**/*.mjml",
-		"**/kiln.json",
-		".fallow-architecture-baseline.json"
+		"**/kiln.json"
 	],
 	"overrides": [
 		{

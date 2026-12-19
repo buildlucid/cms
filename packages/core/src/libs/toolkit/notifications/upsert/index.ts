@@ -1,3 +1,4 @@
+import upsertNotification from "../../../../services/notifications/upsert.js";
 import type {
 	ServiceContext,
 	ServiceResponse,
@@ -18,9 +19,6 @@ const upsert = <Definition extends AnyNotificationDefinition>(
 		schema: upsertSchema,
 		input,
 		handler: async (data) => {
-			const { default: upsertNotification } =
-				await import("../../../../services/notifications/upsert.js");
-
 			return upsertNotification(context, {
 				definition: data.type,
 				data: data.data,

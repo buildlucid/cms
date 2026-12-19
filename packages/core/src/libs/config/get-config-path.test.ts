@@ -4,7 +4,7 @@ import { translate } from "../i18n/index.js";
 import getConfigPath from "./get-config-path.js";
 
 test("finds lucid.config.ts file", async () => {
-	const configPath = getConfigPath(path.resolve(__dirname, "./mock-config"));
+	const configPath = getConfigPath(path.resolve(__dirname, "./tests"));
 	expect(configPath).toContain("lucid.config.ts");
 });
 

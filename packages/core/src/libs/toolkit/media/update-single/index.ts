@@ -1,3 +1,5 @@
+import updateSingleMedia from "../../../../services/media/update-single.js";
+import resolveActorUser from "../../../../services/users/helpers/resolve-actor-user.js";
 import type {
 	ServiceContext,
 	ServiceResponse,
@@ -22,12 +24,6 @@ const updateSingle = (
 		schema: inputSchema,
 		input,
 		handler: async ({ actor, ...data }) => {
-			const [{ default: resolveActorUser }, { default: updateSingleMedia }] =
-				await Promise.all([
-					import("../../../../services/users/helpers/resolve-actor-user.js"),
-					import("../../../../services/media/update-single.js"),
-				]);
-
 			const userRes = await resolveActorUser(context, { actor });
 			if (userRes.error) return userRes;
 			if (

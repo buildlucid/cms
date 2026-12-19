@@ -1,3 +1,4 @@
+import getEditableDocument from "../../../../services/documents/get-editable.js";
 import type {
 	ServiceContext,
 	ServiceResponse,
@@ -19,16 +20,13 @@ const getEditable = <K extends string>(
 		schema: inputSchema,
 		input,
 		handler: async (data) => {
-			const { default: getEditable } =
-				await import("../../../../services/documents/get-editable.js");
-
 			const versionRes = await resolveDocumentVersion(context, {
 				...data,
 				action: "read",
 			});
 			if (versionRes.error) return versionRes;
 
-			const result = await getEditable(context, {
+			const result = await getEditableDocument(context, {
 				collectionKey: data.collectionKey,
 				id: data.id,
 				versionId: versionRes.data.versionId,

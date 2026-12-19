@@ -1,3 +1,4 @@
+import sendExternalEmail from "../../../../services/email/send-external.js";
 import type {
 	ServiceContext,
 	ServiceResponse,
@@ -17,9 +18,6 @@ const send = async <Name extends EmailTemplateName>(
 		schema: inputSchema,
 		input,
 		handler: async (data) => {
-			const { default: sendExternalEmail } =
-				await import("../../../../services/email/send-external.js");
-
 			return sendExternalEmail(context, {
 				to: data.to,
 				subject: data.subject,

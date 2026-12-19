@@ -9,7 +9,6 @@ import {
 import type { ServiceFn } from "../../utils/services/types.js";
 import { copy } from "../i18n/index.js";
 import validateSchema from "../standard-schema/validate-schema.js";
-import createToolkit from "../toolkit/create-toolkit.js";
 import { jobDefinitionInternal } from "./registry.js";
 import type {
 	DefineJobOptions,
@@ -80,7 +79,7 @@ const defineJob = <const Key extends string, Input extends JobPayload | null>(
 				context: jobContext,
 				input,
 				execution,
-				toolkit: createToolkit(jobContext),
+				toolkit: jobContext.createToolkit(jobContext),
 			});
 		} catch (error) {
 			if (error instanceof LucidError) {
@@ -219,7 +218,7 @@ const defineJob = <const Key extends string, Input extends JobPayload | null>(
 										errorMessage: failure.errorMessage,
 										...(failure.error ? { error: failure.error } : {}),
 									},
-									toolkit: createToolkit(jobContext),
+									toolkit: jobContext.createToolkit(jobContext),
 								});
 							},
 						}

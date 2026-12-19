@@ -1,3 +1,4 @@
+import resolveNotification from "../../../../services/notifications/resolve.js";
 import type {
 	ServiceContext,
 	ServiceResponse,
@@ -15,9 +16,6 @@ const resolve = <Definition extends AnyNotificationDefinition>(
 		schema: resolveSchema,
 		input,
 		handler: async (data) => {
-			const { default: resolveNotification } =
-				await import("../../../../services/notifications/resolve.js");
-
 			return resolveNotification(context, {
 				definition: data.type,
 				key: data.key,

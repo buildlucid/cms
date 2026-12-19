@@ -1,4 +1,6 @@
 import type z from "zod";
+import deleteDocument from "../../../../services/documents/delete-single.js";
+import resolveDocumentActor from "../../../../services/documents/helpers/resolve-document-actor.js";
 import type {
 	ServiceContext,
 	ServiceResponse,
@@ -25,12 +27,6 @@ const deleteSingle = (
 		schema: inputSchema,
 		input,
 		handler: async (data) => {
-			const [{ default: deleteSingle }, { default: resolveDocumentActor }] =
-				await Promise.all([
-					import("../../../../services/documents/delete-single.js"),
-					import("../../../../services/documents/helpers/resolve-document-actor.js"),
-				]);
-
 			const actor = await resolveDocumentActor(context, {
 				...data,
 				action: "delete",
@@ -38,7 +34,7 @@ const deleteSingle = (
 			if (actor.error) return actor;
 
 			const { actor: _, ...values } = data;
-			return deleteSingle(context, {
+			return deleteDocument(context, {
 				...values,
 				userId: actor.data.userId,
 				agentRunId: actor.data.agentRunId,

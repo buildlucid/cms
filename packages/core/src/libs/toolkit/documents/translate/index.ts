@@ -1,4 +1,6 @@
 import type z from "zod";
+import translateDocuments from "../../../../services/translations/translate-documents.js";
+import resolveActorUser from "../../../../services/users/helpers/resolve-actor-user.js";
 import type { TranslateDocumentsResponse } from "../../../../types/response.js";
 import type {
 	ServiceContext,
@@ -32,12 +34,6 @@ const translate = (
 			direct,
 			...data
 		}): ServiceResponse<TranslateResponse> => {
-			const [{ default: translateDocuments }, { default: resolveActorUser }] =
-				await Promise.all([
-					import("../../../../services/translations/translate-documents.js"),
-					import("../../../../services/users/helpers/resolve-actor-user.js"),
-				]);
-
 			const userRes = await resolveActorUser(context, { actor });
 			if (userRes.error) return userRes;
 

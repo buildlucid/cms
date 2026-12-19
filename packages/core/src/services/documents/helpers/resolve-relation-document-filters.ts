@@ -1,7 +1,7 @@
 import collections from "../../../libs/collection/collections.js";
 import { normalizeRelationCollections } from "../../../libs/collection/custom-fields/fields/relation/utils/normalize-relation-collections.js";
 import type CollectionDefinition from "../../../libs/collection/definitions/collection/index.js";
-import { getFieldSetState } from "../../../libs/collection/definitions/fields/index.js";
+import { getFieldSetState } from "../../../libs/collection/definitions/fields/field-set-state.js";
 import prefixGeneratedColName from "../../../libs/collection/helpers/prefix-generated-column-name.js";
 import primeRuntimeSchemas from "../../../libs/collection/schema/runtime/prime-runtime-schemas.js";
 import {

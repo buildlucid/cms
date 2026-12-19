@@ -1,4 +1,6 @@
 import type z from "zod";
+import customGenerate from "../../../../services/ai/features/custom-generate.js";
+import resolveActorUser from "../../../../services/users/helpers/resolve-actor-user.js";
 import type { ErrorCopy } from "../../../../types/errors.js";
 import type {
 	ServiceContext,
@@ -81,12 +83,6 @@ const generateObject = <Schema extends StandardSchemaWithJson>(
 					data: undefined,
 				};
 			}
-
-			const [{ default: customGenerate }, { default: resolveActorUser }] =
-				await Promise.all([
-					import("../../../../services/ai/features/custom-generate.js"),
-					import("../../../../services/users/helpers/resolve-actor-user.js"),
-				]);
 
 			const userRes = await resolveActorUser(context, { actor });
 			if (userRes.error) return userRes;

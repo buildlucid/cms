@@ -1,7 +1,7 @@
 import { defineConfig } from "@lucidcms/core";
 import { node } from "@lucidcms/node";
 import { sqlite } from "@lucidcms/sqlite";
-import testingConstants from "../../../constants/testing-constants.js";
+import testingConstants from "../constants/testing-constants.js";
 
 export default defineConfig({
 	runtime: node,

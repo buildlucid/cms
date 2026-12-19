@@ -305,7 +305,6 @@ export type RegisteredFieldDefinition<T extends FieldTypes = FieldTypes> = {
 	class: abstract new (...args: never[]) => unknown;
 	validateInput?: unknown;
 	formatFilterValue?: CustomFieldFilterFormatter | null;
-	nullifyReferences?: unknown;
 	contentTypeGen?: ContentFieldTypeGenerator<T> | null;
 	extractEmbeddedBrickRefs?: EmbeddedBrickRefExtractor;
 	/** Formats stored values for document tools, defaulting to the stored value. */

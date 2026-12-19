@@ -1,4 +1,7 @@
 import type z from "zod";
+import unapproveRequest from "../../../../services/requests/unapprove.js";
+import resolveActorUser from "../../../../services/users/helpers/resolve-actor-user.js";
+import { startTransaction } from "../../../../utils/services/transactions/index.js";
 import type {
 	ServiceContext,
 	ServiceResponse,
@@ -17,22 +20,12 @@ const unapprove = (
 		schema: inputSchema,
 		input,
 		handler: async ({ actor, ...data }) => {
-			const [
-				{ default: resolveActorUser },
-				{ startTransaction },
-				{ default: unapprove },
-			] = await Promise.all([
-				import("../../../../services/users/helpers/resolve-actor-user.js"),
-				import("../../../../utils/services/transactions/index.js"),
-				import("../../../../services/requests/unapprove.js"),
-			]);
-
 			await using tx = await startTransaction(context);
 
 			const userRes = await resolveActorUser(tx.context, { actor });
 			if (userRes.error) return userRes;
 
-			const result = await unapprove(tx.context, {
+			const result = await unapproveRequest(tx.context, {
 				...data,
 				user: userRes.data,
 				agentRunId: actor.agentRunId,

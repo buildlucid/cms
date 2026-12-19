@@ -1,20 +1,16 @@
+import getDeploys from "../../../../services/deploys/get-multiple.js";
 import type { Deploy } from "../../../../types/response.js";
 import type {
 	ServiceContext,
 	ServiceResponse,
 } from "../../../../utils/services/types.js";
+import systemActor from "../../../permission/system-actor.js";
 import { runToolkitService } from "../../utils.js";
 
 /** Returns every configured deploy with its on/off state, waiting triggers and current runs. */
 const getAll = (context: ServiceContext): ServiceResponse<Deploy[]> =>
 	runToolkitService({
 		handler: async () => {
-			const [{ default: getDeploys }, { default: systemActor }] =
-				await Promise.all([
-					import("../../../../services/deploys/get-multiple.js"),
-					import("../../../permission/system-actor.js"),
-				]);
-
 			return getDeploys(context, { actor: systemActor });
 		},
 		name: { key: "core.toolkit.deploys.error.name" },

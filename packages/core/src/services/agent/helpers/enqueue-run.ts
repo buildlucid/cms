@@ -1,7 +1,7 @@
 import { enqueueJob } from "../../../libs/jobs/enqueue.js";
 import type { JobPayload } from "../../../libs/jobs/types.js";
 import type { ServiceFn } from "../../../utils/services/types.js";
-import { executeAgentRunJob } from "../jobs/execute-run.js";
+import type { executeAgentRunJob } from "../jobs/execute-run.js";
 
 /** Queues a run for a background worker to continue, optionally answering its pending interaction. */
 const enqueueRun: ServiceFn<
@@ -14,8 +14,8 @@ const enqueueRun: ServiceFn<
 	],
 	undefined
 > = async (context, input) => {
-	const queued = await enqueueJob(context, {
-		job: executeAgentRunJob,
+	const queued = await enqueueJob<typeof executeAgentRunJob>(context, {
+		job: { key: "core:execute-agent-run", version: 1 },
 		payload: {
 			runId: input.runId,
 			...(input.answer &&

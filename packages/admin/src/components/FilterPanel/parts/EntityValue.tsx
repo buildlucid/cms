@@ -6,13 +6,12 @@ import {
 	Match,
 	Show,
 	Switch,
+	useContext,
 } from "solid-js";
-import DocumentSelectDrawer from "@/components/DocumentSelectDrawer/DocumentSelectDrawer";
 import DrawerSelectInput from "@/components/DrawerSelectInput/DrawerSelectInput";
+import { EntityDrawersContext } from "@/components/FilterPanel/EntityDrawersContext";
 import MediaIcon from "@/components/MediaPreview/MediaIcon";
-import MediaSelectDrawer from "@/components/MediaSelectDrawer/MediaSelectDrawer";
 import UserDisplay from "@/components/UserDisplay/UserDisplay";
-import UserSelectDrawer from "@/components/UserSelectDrawer/UserSelectDrawer";
 import type { FilterValue } from "@/hooks/useQueryState/useQueryState";
 import api from "@/services/api";
 import contentLocaleStore from "@/store/contentLocaleStore/contentLocaleStore";
@@ -24,6 +23,7 @@ import {
 } from "@/utils/document-filter-fields";
 import { getDocumentPreviewLabel } from "@/utils/document-table-helpers";
 import helpers from "@/utils/helpers";
+import { LazyPageFallback } from "@/utils/lazy-page";
 import { mediaDisplayTitle } from "@/utils/media-file-details";
 import type {
 	MediaRelationRef,
@@ -43,6 +43,8 @@ export const EntityValue: Component<{
 	onCommit: (value: FilterValue) => void;
 	disabled?: boolean;
 }> = (props) => {
+	const { DocumentSelectDrawer, MediaSelectDrawer, UserSelectDrawer } =
+		useContext(EntityDrawersContext);
 	const [panelOpen, setPanelOpen] = createSignal(false);
 	const [pickedRef, setPickedRef] = createSignal<PickedRef | undefined>();
 
@@ -253,58 +255,60 @@ export const EntityValue: Component<{
 				clearLabel={T()("filter.section.entity.clear")}
 				onClear={clearValue}
 			/>
-			<Switch>
-				<Match when={props.field.type === "user"}>
-					<UserSelectDrawer
-						state={{
-							open: panelOpen(),
-							setOpen: setPanelOpen,
-							multiple: false,
-							selected:
-								currentId() !== undefined ? [currentId() as number] : [],
-							selectedRefs: activeUserRef()
-								? [activeUserRef() as UserRelationRef]
-								: [],
-						}}
-						callbacks={{
-							onSelect: commitUserSelection,
-						}}
-					/>
-				</Match>
-				<Match when={props.field.type === "media"}>
-					<MediaSelectDrawer
-						state={{
-							open: panelOpen(),
-							setOpen: setPanelOpen,
-							multiple: false,
-							extensions: props.field.mediaExtensions,
-							type: props.field.mediaType,
-							selected:
-								currentId() !== undefined ? [currentId() as number] : [],
-							selectedRefs: activeMediaRef()
-								? [activeMediaRef() as MediaRelationRef]
-								: [],
-						}}
-						callbacks={{
-							onSelect: commitMediaSelection,
-						}}
-					/>
-				</Match>
-				<Match when={props.field.type === "relation"}>
-					<DocumentSelectDrawer
-						state={{
-							open: panelOpen(),
-							setOpen: setPanelOpen,
-							multiple: false,
-							collectionKeys: props.field.collections,
-							selectedRefs: documentSelectedRefs(),
-						}}
-						callbacks={{
-							onSelect: commitDocumentSelection,
-						}}
-					/>
-				</Match>
-			</Switch>
+			<LazyPageFallback value={() => null}>
+				<Switch>
+					<Match when={props.field.type === "user"}>
+						<UserSelectDrawer
+							state={{
+								open: panelOpen(),
+								setOpen: setPanelOpen,
+								multiple: false,
+								selected:
+									currentId() !== undefined ? [currentId() as number] : [],
+								selectedRefs: activeUserRef()
+									? [activeUserRef() as UserRelationRef]
+									: [],
+							}}
+							callbacks={{
+								onSelect: commitUserSelection,
+							}}
+						/>
+					</Match>
+					<Match when={props.field.type === "media"}>
+						<MediaSelectDrawer
+							state={{
+								open: panelOpen(),
+								setOpen: setPanelOpen,
+								multiple: false,
+								extensions: props.field.mediaExtensions,
+								type: props.field.mediaType,
+								selected:
+									currentId() !== undefined ? [currentId() as number] : [],
+								selectedRefs: activeMediaRef()
+									? [activeMediaRef() as MediaRelationRef]
+									: [],
+							}}
+							callbacks={{
+								onSelect: commitMediaSelection,
+							}}
+						/>
+					</Match>
+					<Match when={props.field.type === "relation"}>
+						<DocumentSelectDrawer
+							state={{
+								open: panelOpen(),
+								setOpen: setPanelOpen,
+								multiple: false,
+								collectionKeys: props.field.collections,
+								selectedRefs: documentSelectedRefs(),
+							}}
+							callbacks={{
+								onSelect: commitDocumentSelection,
+							}}
+						/>
+					</Match>
+				</Switch>
+			</LazyPageFallback>
 		</div>
 	);
 };

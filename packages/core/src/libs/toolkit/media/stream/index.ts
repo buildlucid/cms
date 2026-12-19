@@ -1,5 +1,5 @@
 import type z from "zod";
-import type streamMedia from "../../../../services/media/stream.js";
+import streamMedia from "../../../../services/media/stream.js";
 import type {
 	ServiceContext,
 	ServiceResponse,
@@ -23,9 +23,6 @@ const stream = (
 		schema: inputSchema,
 		input,
 		handler: async (data) => {
-			const { default: streamMedia } =
-				await import("../../../../services/media/stream.js");
-
 			return streamMedia(context, data);
 		},
 		name: {

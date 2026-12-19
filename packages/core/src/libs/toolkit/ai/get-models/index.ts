@@ -1,3 +1,5 @@
+import getMediaModelOptions from "../../../../services/ai/features/get-media-model-options.js";
+import getTextModelOptions from "../../../../services/ai/features/get-text-model-options.js";
 import type {
 	MediaGenerationModelCatalog,
 	MediaGenerationType,
@@ -22,9 +24,6 @@ const readMediaModels = async <Type extends MediaGenerationType>(
 	context: ServiceContext,
 	type: Type,
 ) => {
-	const { default: getMediaModelOptions } =
-		await import("../../../../services/ai/features/get-media-model-options.js");
-
 	return getMediaModelOptions(context, { type });
 };
 
@@ -34,9 +33,6 @@ const readers: {
 	) => ServiceResponse<ToolkitAiModelCatalogs[Type]>;
 } = {
 	text: async (context) => {
-		const { default: getTextModelOptions } =
-			await import("../../../../services/ai/features/get-text-model-options.js");
-
 		return getTextModelOptions(context);
 	},
 	image: (context) => readMediaModels(context, "image"),

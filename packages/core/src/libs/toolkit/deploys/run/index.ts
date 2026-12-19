@@ -1,4 +1,7 @@
 import type z from "zod";
+import runDeploy from "../../../../services/deploys/run.js";
+import resolveActorUser from "../../../../services/users/helpers/resolve-actor-user.js";
+import { startTransaction } from "../../../../utils/services/transactions/index.js";
 import type {
 	ServiceContext,
 	ServiceResponse,
@@ -23,16 +26,6 @@ const run = (
 		schema: inputSchema,
 		input,
 		handler: async ({ actor, key }) => {
-			const [
-				{ default: resolveActorUser },
-				{ startTransaction },
-				{ default: runDeploy },
-			] = await Promise.all([
-				import("../../../../services/users/helpers/resolve-actor-user.js"),
-				import("../../../../utils/services/transactions/index.js"),
-				import("../../../../services/deploys/run.js"),
-			]);
-
 			await using tx = await startTransaction(context);
 
 			if (actor.type === "user") {

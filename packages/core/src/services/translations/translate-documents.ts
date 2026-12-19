@@ -23,7 +23,7 @@ import getRequestProposals from "./helpers/get-request-proposals.js";
 import openTranslationRequest from "./helpers/open-translation-request.js";
 import saveTranslatedLatest from "./helpers/save-translated-latest.js";
 import saveTranslatedProposals from "./helpers/save-translated-proposals.js";
-import { translateDocumentsJob } from "./jobs/translate.js";
+import type { translateDocumentsJob } from "./jobs/translate.js";
 import translateContent from "./translate-content.js";
 
 type TranslateDocumentsInput = {
@@ -190,8 +190,8 @@ async function translateDocuments(
 	) {
 		const agent = data.agentRunId ? { agentRunId: data.agentRunId } : {};
 		for (const locale of targetLocales) {
-			const queueRes = await enqueueJob(context, {
-				job: translateDocumentsJob,
+			const queueRes = await enqueueJob<typeof translateDocumentsJob>(context, {
+				job: { key: "core:translate-documents", version: 1 },
 				payload: {
 					collectionKey: collection.key,
 					documentIds,

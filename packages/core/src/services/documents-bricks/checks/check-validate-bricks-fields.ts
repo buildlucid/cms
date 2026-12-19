@@ -21,7 +21,7 @@ import type {
 } from "../../../libs/collection/custom-fields/types.js";
 import type BrickDefinition from "../../../libs/collection/definitions/brick/index.js";
 import type CollectionDefinition from "../../../libs/collection/definitions/collection/index.js";
-import { getFieldSetState } from "../../../libs/collection/definitions/fields/index.js";
+import { getFieldSetState } from "../../../libs/collection/definitions/fields/field-set-state.js";
 import getContentAccess from "../../../libs/collection/field-access/get-content-access.js";
 import getEmbeddedBrickAccess from "../../../libs/collection/field-access/get-embedded-brick-access.js";
 import type {

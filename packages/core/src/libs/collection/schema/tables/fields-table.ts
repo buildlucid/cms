@@ -16,7 +16,7 @@ import {
 } from "../../custom-fields/storage/index.js";
 import { relationTableMode } from "../../custom-fields/storage/relation-table.js";
 import { treeTableMode } from "../../custom-fields/storage/tree-table.js";
-import { getFieldSetState } from "../../definitions/fields/index.js";
+import { getFieldSetState } from "../../definitions/fields/field-set-state.js";
 import buildSchemaIndex from "../../helpers/build-schema-index.js";
 import buildTableName from "../../helpers/build-table-name.js";
 import prefixGeneratedColName from "../../helpers/prefix-generated-column-name.js";

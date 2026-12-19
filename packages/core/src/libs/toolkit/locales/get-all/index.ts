@@ -1,3 +1,4 @@
+import getAllLocales from "../../../../services/locales/get-all.js";
 import type { Locale } from "../../../../types/response.js";
 import type {
 	ServiceContext,
@@ -8,9 +9,6 @@ import { runToolkitService } from "../../utils.js";
 const getAll = async (context: ServiceContext): ServiceResponse<Locale[]> =>
 	runToolkitService({
 		handler: async () => {
-			const { default: getAllLocales } =
-				await import("../../../../services/locales/get-all.js");
-
 			return getAllLocales(context);
 		},
 		name: {

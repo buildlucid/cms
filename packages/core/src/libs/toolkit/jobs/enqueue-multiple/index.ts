@@ -2,6 +2,7 @@ import type {
 	ServiceContext,
 	ServiceResponse,
 } from "../../../../utils/services/types.js";
+import { enqueueJobs } from "../../../jobs/enqueue.js";
 import type {
 	AnyJobDefinition,
 	JobEnqueueOptions,
@@ -32,8 +33,6 @@ const enqueueMultiple = <Definition extends AnyJobDefinition>(
 		schema: inputSchema,
 		input,
 		handler: async (data) => {
-			const { enqueueJobs } = await import("../../../jobs/enqueue.js");
-
 			return enqueueJobs(context, {
 				job: input.job,
 				payload: input.payload,

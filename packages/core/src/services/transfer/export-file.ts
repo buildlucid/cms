@@ -4,7 +4,6 @@ import constants from "../../constants/constants.js";
 import { copy } from "../../libs/i18n/index.js";
 import type { Actor } from "../../libs/permission/actor.js";
 import validateSchema from "../../libs/standard-schema/validate-schema.js";
-import createToolkit from "../../libs/toolkit/create-toolkit.js";
 import { getTransferRegistry } from "../../libs/transfer/registry.js";
 import type { TransferExportFile } from "../../libs/transfer/types.js";
 import { getBaseUrl } from "../../utils/helpers/index.js";
@@ -29,7 +28,7 @@ const exportFile: ServiceFn<
 	TransferExportFile
 > = async (context, data) => {
 	const definitions = getTransferRegistry(context.config);
-	const toolkit = createToolkit(context);
+	const toolkit = context.createToolkit(context);
 	const queue: Array<{ resource: string; ids: string[]; depth: number }> = [];
 	for (const [resource, selection] of Object.entries(data.select)) {
 		if (selection === undefined) continue;

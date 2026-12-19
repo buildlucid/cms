@@ -1,6 +1,6 @@
 import type CollectionDefinition from "../../collection/definitions/collection/index.js";
+import { getFieldSetState } from "../../collection/definitions/fields/field-set-state.js";
 import type FieldSet from "../../collection/definitions/fields/index.js";
-import { getFieldSetState } from "../../collection/definitions/fields/index.js";
 import getFieldAccess from "../../collection/field-access/get-field-access.js";
 import logger from "../../logger/index.js";
 

@@ -1,4 +1,5 @@
 import constants from "../../../../constants/constants.js";
+import getAuthStatus from "../../../../services/auth/get-status.js";
 import type {
 	ServiceContext,
 	ServiceResponse,
@@ -17,9 +18,6 @@ const getStatus = async (
 		schema: inputSchema,
 		input,
 		handler: async (data): ServiceResponse<ToolkitAuthStatus> => {
-			const { default: getAuthStatus } =
-				await import("../../../../services/auth/get-status.js");
-
 			if (data.headers) {
 				await Promise.all([
 					data.headers.set("Cache-Control", "private, no-store"),

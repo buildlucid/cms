@@ -8,8 +8,8 @@ import CollectionDefinition, {
 	isCollectionDefinition,
 } from "../collection/index.js";
 import type { CollectionOptions } from "../collection/types.js";
+import { getFieldSetState } from "./field-set-state.js";
 import field from "./field.js";
-import { getFieldSetState } from "./index.js";
 
 const collectionOptions = {
 	mode: "multiple",

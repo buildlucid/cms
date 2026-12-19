@@ -4,7 +4,7 @@ import type {
 	DatabaseAdapterOptionsFactory,
 } from "@lucidcms/core/types";
 import type postgresClient from "postgres";
-import type { PostgresAdapter } from "./index.js";
+import type { PostgresAdapter } from "./adapter.js";
 
 export type PostgresClientOptions = Omit<
 	NonNullable<Parameters<typeof postgresClient>[1]>,

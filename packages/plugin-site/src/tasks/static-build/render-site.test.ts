@@ -1,4 +1,5 @@
 import { defineCollection, defineHook, field } from "@lucidcms/core";
+import { createToolkit } from "@lucidcms/core/toolkit";
 import type {
 	AllHooks,
 	LucidPluginDefinition,
@@ -70,6 +71,7 @@ const build = async (props: {
 
 	const context = {
 		config: draft,
+		createToolkit,
 		runtimeContext: {
 			compiled: true,
 			pluginModules: {

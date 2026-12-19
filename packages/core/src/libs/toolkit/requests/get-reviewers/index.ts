@@ -1,4 +1,6 @@
 import type z from "zod";
+import getRequestReviewers from "../../../../services/requests/get-reviewers.js";
+import resolveActorUser from "../../../../services/users/helpers/resolve-actor-user.js";
 import type { UserDisplay } from "../../../../types/response.js";
 import type {
 	ServiceContext,
@@ -19,16 +21,10 @@ const getReviewers = (
 		schema: inputSchema,
 		input,
 		handler: async (data) => {
-			const [{ default: resolveActorUser }, { default: getReviewers }] =
-				await Promise.all([
-					import("../../../../services/users/helpers/resolve-actor-user.js"),
-					import("../../../../services/requests/get-reviewers.js"),
-				]);
-
 			const userRes = await resolveActorUser(context, { actor: data.actor });
 			if (userRes.error) return userRes;
 
-			return getReviewers(context, { id: data.id, user: userRes.data });
+			return getRequestReviewers(context, { id: data.id, user: userRes.data });
 		},
 		name: { key: "core.toolkit.requests.get-reviewers.error.name" },
 		message: { key: "core.toolkit.requests.get-reviewers.error.message" },

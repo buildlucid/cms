@@ -4,7 +4,7 @@ import type { FieldInputSchema } from "../../schemas/collection-fields.js";
 import type CustomField from "../collection/custom-fields/custom-field.js";
 import type BrickDefinition from "../collection/definitions/brick/index.js";
 import type CollectionDefinition from "../collection/definitions/collection/index.js";
-import { getFieldSetState } from "../collection/definitions/fields/index.js";
+import { getFieldSetState } from "../collection/definitions/fields/field-set-state.js";
 
 /** Document content in the input shape saves take and stored reads return. */
 export type ContentInput = {

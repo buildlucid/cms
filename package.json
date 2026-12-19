@@ -18,7 +18,7 @@
 		"copy:check": "node scripts/lint/check-translations.ts",
 		"migrations:check": "node scripts/lint/check-migrations.ts",
 		"fallow": "fallow --workspace \"@lucidcms/*,!@lucidcms/*playground\" --score",
-		"fallow:architecture": "fallow architecture --workspace \"@lucidcms/*,!@lucidcms/*playground\" --baseline .fallow-architecture-baseline.json --quiet",
+		"fallow:architecture": "fallow architecture --workspace \"@lucidcms/*,!@lucidcms/*playground\" --quiet",
 		"fallow:audit": "fallow audit --workspace \"@lucidcms/*,!@lucidcms/*playground\"",
 		"fallow:type-aware": "fallow dead-code --workspace \"@lucidcms/*,!@lucidcms/*playground\" --type-aware",
 		"release": "node scripts/release/index.ts --dry-run",

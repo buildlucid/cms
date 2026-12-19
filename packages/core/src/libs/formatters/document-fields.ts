@@ -13,10 +13,14 @@ import type {
 } from "../../exports/types.js";
 import fieldConfigs from "../collection/custom-fields/field-configs.js";
 import { fieldHooks } from "../collection/custom-fields/registered-fields.js";
-import { isStorageMode } from "../collection/custom-fields/storage/index.js";
+import {
+	getFieldDatabaseConfig,
+	isStorageMode,
+	isTreeTableType,
+} from "../collection/custom-fields/storage/index.js";
 import type BrickDefinition from "../collection/definitions/brick/index.js";
 import type CollectionDefinition from "../collection/definitions/collection/index.js";
-import { getFieldSetState } from "../collection/definitions/fields/index.js";
+import { getFieldSetState } from "../collection/definitions/fields/field-set-state.js";
 import prefixGeneratedColName from "../collection/helpers/prefix-generated-column-name.js";
 import type { ResolvedCollectionLocalization } from "../collection/helpers/resolve-collection-localization.js";
 import type { CollectionSchemaTable } from "../collection/schema/types.js";
@@ -29,7 +33,6 @@ import type { BrickQueryResponse } from "../repositories/document-bricks.js";
 import type { DocumentQueryResponse } from "../repositories/documents.js";
 import getFieldTranslation from "../translations/get-field-translation.js";
 import hashTranslationText from "../translations/hash-translation-text.js";
-import DocumentBricksFormatter from "./document-bricks.js";
 import formatter from "./helpers.js";
 import { itemRef } from "./preview-targets.js";
 
@@ -65,6 +68,93 @@ interface IntermediaryFieldValues {
 	translationSource?: TranslationSource;
 }
 
+const getBrickTreeRows = (props: {
+	bricksQuery: BrickQueryResponse | DocumentQueryResponse;
+	bricksSchema: Array<CollectionSchemaTable<LucidBrickTableName>>;
+	collectionKey: string;
+	brickKey: string | undefined;
+	treeFieldKey: string;
+	treeLevel: number;
+	relationIds: number[];
+}): Select<LucidBricksTable>[] => {
+	const matchingSchema = props.bricksSchema.find((schema) => {
+		if (schema.key.collection !== props.collectionKey) return false;
+		if (props.brickKey !== undefined && schema.key.brick !== props.brickKey) {
+			return false;
+		}
+		if (!isTreeTableType(schema.type)) return false;
+		if (props.brickKey === undefined && schema.key.brick !== undefined) {
+			return false;
+		}
+		const treePath = schema.key.fieldPath;
+		if (!treePath || treePath.length === 0) return false;
+		if (treePath.length !== props.treeLevel + 1) return false;
+		if (treePath[treePath.length - 1] !== props.treeFieldKey) return false;
+
+		return true;
+	});
+
+	if (matchingSchema && matchingSchema.name in props.bricksQuery) {
+		const rows = props.bricksQuery[matchingSchema.name];
+		if (!rows) return [];
+
+		if (props.treeLevel === 0) {
+			return rows.filter(
+				(r) => r.brick_id && props.relationIds.includes(r.brick_id),
+			);
+		}
+
+		return rows.filter(
+			(r) => r.parent_id && props.relationIds.includes(r.parent_id),
+		);
+	}
+	return [];
+};
+
+const getRelationRows = (props: {
+	bricksQuery: BrickQueryResponse | DocumentQueryResponse;
+	bricksSchema: Array<CollectionSchemaTable<LucidBrickTableName>>;
+	collectionKey: string;
+	brickKey: string | undefined;
+	fieldKey: string;
+	relationIds: number[];
+	tableType: CollectionSchemaTable<LucidBrickTableName>["type"];
+}): Select<LucidBricksTable>[] => {
+	const databaseConfig = getFieldDatabaseConfig(props.tableType);
+	if (!databaseConfig || !isStorageMode(databaseConfig, "relation-table")) {
+		return [];
+	}
+
+	const matchingSchema = props.bricksSchema.find((schema) => {
+		if (schema.key.collection !== props.collectionKey) return false;
+		if (schema.type !== props.tableType) return false;
+		if (props.brickKey !== undefined && schema.key.brick !== props.brickKey) {
+			return false;
+		}
+		if (props.brickKey === undefined && schema.key.brick !== undefined) {
+			return false;
+		}
+
+		const relationPath = schema.key.fieldPath;
+		if (relationPath?.length !== 1) return false;
+
+		return relationPath[0] === props.fieldKey;
+	});
+
+	if (!matchingSchema || !(matchingSchema.name in props.bricksQuery)) {
+		return [];
+	}
+
+	const rows = props.bricksQuery[matchingSchema.name];
+	if (!rows) return [];
+
+	return rows.filter(
+		(row) =>
+			typeof row.parent_id === "number" &&
+			props.relationIds.includes(row.parent_id),
+	);
+};
+
 const getFieldValues = (
 	data: FieldFormatData,
 	meta: FieldFormatMeta & {
@@ -87,7 +177,7 @@ const getFieldValues = (
 		}));
 	}
 
-	const relationRows = DocumentBricksFormatter.getRelationRows({
+	const relationRows = getRelationRows({
 		bricksQuery: data.bricksQuery,
 		bricksSchema: data.bricksSchema,
 		collectionKey: meta.collection.key,
@@ -334,7 +424,7 @@ const buildTreeGroups = (
 ): InternalDocumentFieldGroup[] => {
 	const groupsRes: InternalDocumentFieldGroup[] = [];
 
-	const treeRows = DocumentBricksFormatter.getBrickTreeRows({
+	const treeRows = getBrickTreeRows({
 		bricksQuery: data.bricksQuery,
 		bricksSchema: data.bricksSchema,
 		collectionKey: meta.collection.key,

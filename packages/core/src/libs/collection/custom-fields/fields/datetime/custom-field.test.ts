@@ -4,8 +4,8 @@ import { validateField } from "../../../../../services/documents-bricks/checks/c
 import type DatabaseAdapter from "../../../../db/adapter-base.js";
 import { copy } from "../../../../i18n/index.js";
 import defineCollection from "../../../define-collection.js";
+import { getFieldSetState } from "../../../definitions/fields/field-set-state.js";
 import field from "../../../definitions/fields/field.js";
-import { getFieldSetState } from "../../../definitions/fields/index.js";
 import CustomFieldSchema from "../../schema.js";
 import DatetimeCustomField from "./custom-field.js";
 

@@ -3,7 +3,7 @@ import { enqueueJob } from "../../../libs/jobs/enqueue.js";
 import { DeployRunsRepository } from "../../../libs/repositories/index.js";
 import { transactional } from "../../../utils/services/transactions/index.js";
 import type { ServiceFn } from "../../../utils/services/types.js";
-import { startDeployRunJob } from "../jobs/start-run.js";
+import type { startDeployRunJob } from "../jobs/start-run.js";
 
 /**
  * Hands the deploy's queued run to the start job, unless another run is still starting or running.
@@ -37,8 +37,8 @@ const startQueuedRun: ServiceFn<
 	if (started.error) return started;
 	if (!started.data) return { error: undefined, data: undefined };
 
-	const enqueued = await enqueueJob(context, {
-		job: startDeployRunJob,
+	const enqueued = await enqueueJob<typeof startDeployRunJob>(context, {
+		job: { key: "core:start-deploy", version: 1 },
 		payload: { runId: queued.data.id },
 	});
 	if (enqueued.error) return enqueued;

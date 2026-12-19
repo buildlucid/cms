@@ -1,3 +1,4 @@
+import sendNotification from "../../../../services/notifications/send.js";
 import type {
 	ServiceContext,
 	ServiceResponse,
@@ -18,9 +19,6 @@ const send = <Definition extends AnyNotificationDefinition>(
 		schema: sendSchema,
 		input,
 		handler: async (data) => {
-			const { default: sendNotification } =
-				await import("../../../../services/notifications/send.js");
-
 			return sendNotification(context, {
 				definition: data.type,
 				data: data.data,

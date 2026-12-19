@@ -2,8 +2,8 @@ import { describe, expect, test } from "vitest";
 import LucidError from "../../../../utils/errors/lucid-error.js";
 import type { FieldConfig } from "../../custom-fields/types.js";
 import defineBrick from "../../define-brick.js";
+import { getFieldSetState } from "./field-set-state.js";
 import field from "./field.js";
-import { getFieldSetState } from "./index.js";
 
 describe("section and collapsible builder support", () => {
 	test("sections nest their children in the field tree", () => {

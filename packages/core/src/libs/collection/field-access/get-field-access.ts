@@ -1,6 +1,6 @@
 import { resolveFieldPermissions } from "../../permission/field-permissions.js";
+import { getFieldSetState } from "../definitions/fields/field-set-state.js";
 import type FieldSet from "../definitions/fields/index.js";
-import { getFieldSetState } from "../definitions/fields/index.js";
 import resolveFieldAccess, { narrowestAccess } from "./resolve-field-access.js";
 import type { FieldAccess, FieldAccessActor } from "./types.js";
 

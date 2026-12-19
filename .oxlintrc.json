@@ -383,7 +383,8 @@
 			"files": [
 				"packages/core/src/**/*.test.ts",
 				"packages/core/src/**/*.test-d.ts",
-				"packages/core/src/libs/config/mock-config/**",
+				"packages/core/src/libs/config/tests/**",
+				"packages/core/src/tests/**",
 				"packages/core/src/utils/test-helpers/**"
 			],
 			"rules": {
@@ -432,8 +433,32 @@
 						],
 						"patterns": [
 							{
-								"regex": "^@lucidcms/(bunny-cdn|bunny-stream|cloudflare-email|cloudflare-images|cloudflare-kv|cloudflare-queues|cloudflare-r2|cloudflare-turnstile|cookies|filesystem|forms|github-auth|google-auth|google-recaptcha|microsoft-auth|nodemailer|pages|redis|resend|s3|seo|sharp|site|sqlite-kv|typesense|worker-queues)(/|$)",
-								"message": "Plugins can't import other plugins. Share code through core or the toolkit."
+								"group": [
+									"@lucidcms/*",
+									"!@lucidcms/admin",
+									"!@lucidcms/admin/*",
+									"!@lucidcms/client",
+									"!@lucidcms/client/*",
+									"!@lucidcms/core",
+									"!@lucidcms/core/*",
+									"!@lucidcms/richtext",
+									"!@lucidcms/richtext/*",
+									"!@lucidcms/types",
+									"!@lucidcms/types/*",
+									"!@lucidcms/cloudflare",
+									"!@lucidcms/cloudflare/*",
+									"!@lucidcms/node",
+									"!@lucidcms/node/*",
+									"!@lucidcms/sqlite",
+									"!@lucidcms/sqlite/*",
+									"!@lucidcms/postgres",
+									"!@lucidcms/postgres/*",
+									"!@lucidcms/libsql",
+									"!@lucidcms/libsql/*",
+									"!@lucidcms/durable-sqlite",
+									"!@lucidcms/durable-sqlite/*"
+								],
+								"message": "Plugins can import core, the admin, client, rich text, types, runtimes and database adapters, but not other plugins. Share code through core or the toolkit."
 							}
 						]
 					}
@@ -463,8 +488,34 @@
 						],
 						"patterns": [
 							{
-								"regex": "^@lucidcms/(bunny-cdn|bunny-stream|cloudflare-email|cloudflare-images|cloudflare-kv|cloudflare-queues|cloudflare-r2|cloudflare-turnstile|cookies|filesystem|forms|github-auth|google-auth|google-recaptcha|microsoft-auth|nodemailer|pages|redis|resend|s3|sharp|site|sqlite-kv|typesense|worker-queues)(/|$)",
-								"message": "Plugins can't import other plugins. Share code through core or the toolkit."
+								"group": [
+									"@lucidcms/*",
+									"!@lucidcms/admin",
+									"!@lucidcms/admin/*",
+									"!@lucidcms/client",
+									"!@lucidcms/client/*",
+									"!@lucidcms/core",
+									"!@lucidcms/core/*",
+									"!@lucidcms/richtext",
+									"!@lucidcms/richtext/*",
+									"!@lucidcms/types",
+									"!@lucidcms/types/*",
+									"!@lucidcms/cloudflare",
+									"!@lucidcms/cloudflare/*",
+									"!@lucidcms/node",
+									"!@lucidcms/node/*",
+									"!@lucidcms/sqlite",
+									"!@lucidcms/sqlite/*",
+									"!@lucidcms/postgres",
+									"!@lucidcms/postgres/*",
+									"!@lucidcms/libsql",
+									"!@lucidcms/libsql/*",
+									"!@lucidcms/durable-sqlite",
+									"!@lucidcms/durable-sqlite/*",
+									"!@lucidcms/seo",
+									"!@lucidcms/seo/*"
+								],
+								"message": "Plugins can import core, the admin, client, rich text, types, runtimes and database adapters, but not other plugins. Share code through core or the toolkit."
 							}
 						]
 					}

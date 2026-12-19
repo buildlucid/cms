@@ -19,7 +19,7 @@ import isPlainObject from "../../utils/helpers/is-plain-object.js";
 import type { CustomFieldContentFormatContext } from "../collection/custom-fields/types.js";
 import type BrickDefinition from "../collection/definitions/brick/index.js";
 import type CollectionDefinition from "../collection/definitions/collection/index.js";
-import { getFieldSetState } from "../collection/definitions/fields/index.js";
+import { getFieldSetState } from "../collection/definitions/fields/field-set-state.js";
 import filterReadableContent from "../collection/field-access/filter-readable-content.js";
 import getContentAccess from "../collection/field-access/get-content-access.js";
 import type { FieldAccessActor } from "../collection/field-access/types.js";

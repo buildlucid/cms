@@ -1,4 +1,5 @@
 import type z from "zod";
+import unlinkReferences from "../../../../../services/agent/references/unlink.js";
 import type {
 	ServiceContext,
 	ServiceResponse,
@@ -17,9 +18,6 @@ const unlink = (
 		schema: inputSchema,
 		input,
 		handler: async (data) => {
-			const { default: unlinkReferences } =
-				await import("../../../../../services/agent/references/unlink.js");
-
 			return unlinkReferences(context, {
 				conversationId: data.conversationId,
 				references: data.references,

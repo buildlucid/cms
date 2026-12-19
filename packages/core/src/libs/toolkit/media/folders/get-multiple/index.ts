@@ -1,4 +1,5 @@
 import type z from "zod";
+import getMultipleFolders from "../../../../../services/media-folders/get-multiple.js";
 import type {
 	ContentList,
 	MediaFolder,
@@ -34,13 +35,12 @@ const getMultiple = (
 		schema: inputSchema,
 		input,
 		handler: async (data) => {
-			const { default: getMultiple } =
-				await import("../../../../../services/media-folders/get-multiple.js");
-
 			const queryRes = await parseListQuery(querySchema, data);
 			if (queryRes.error) return queryRes;
 
-			const result = await getMultiple(context, { query: queryRes.data });
+			const result = await getMultipleFolders(context, {
+				query: queryRes.data,
+			});
 			if (result.error) return result;
 
 			return {

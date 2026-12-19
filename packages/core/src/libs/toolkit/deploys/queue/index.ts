@@ -1,4 +1,5 @@
 import type z from "zod";
+import queueDeploy from "../../../../services/deploys/queue.js";
 import type {
 	ServiceContext,
 	ServiceResponse,
@@ -17,9 +18,6 @@ const queue = (
 		schema: inputSchema,
 		input,
 		handler: async ({ key }) => {
-			const { default: queueDeploy } =
-				await import("../../../../services/deploys/queue.js");
-
 			return queueDeploy(context, {
 				key,
 			});

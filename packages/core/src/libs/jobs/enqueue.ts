@@ -149,11 +149,14 @@ const buildJobRows = async (
 	return { error: undefined, data: { rows, receipts } };
 };
 
-/** Validates and stores a batch of durable jobs in one database write. */
+/**
+ * Validates and stores a batch of durable jobs in one database write. `job` can be the definition, or its key and
+ * version with the definition as the type argument when importing it would import its handler.
+ */
 export const enqueueJobs = async <Definition extends AnyJobDefinition>(
 	context: ServiceContext,
 	data: {
-		job: Definition;
+		job: Definition | Pick<Definition, "key" | "version">;
 		payload: readonly JobInput<Definition>[];
 		options?: InternalJobEnqueueOptions;
 	},
@@ -223,11 +226,11 @@ export const enqueueJobs = async <Definition extends AnyJobDefinition>(
 	return { error: undefined, data: receipts };
 };
 
-/** Validates and stores one durable job for execution after commit. */
+/** Validates and stores one durable job for execution after commit. `job` works as it does for `enqueueJobs`. */
 export const enqueueJob = async <Definition extends AnyJobDefinition>(
 	context: ServiceContext,
 	data: {
-		job: Definition;
+		job: Definition | Pick<Definition, "key" | "version">;
 		payload: JobInput<Definition>;
 		options?: InternalJobEnqueueOptions;
 	},

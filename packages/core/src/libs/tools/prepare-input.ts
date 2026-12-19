@@ -9,7 +9,6 @@ import logger from "../logger/index.js";
 import describeIssues from "../standard-schema/describe-issues.js";
 import type { StandardSchemaV1 } from "../standard-schema/types.js";
 import validateSchema from "../standard-schema/validate-schema.js";
-import createToolkit from "../toolkit/create-toolkit.js";
 import describeErrorDetails from "./describe-error-details.js";
 import parseWithoutRejectedNulls from "./parse-without-rejected-nulls.js";
 import { coreToolWidgets } from "./registry.js";
@@ -114,7 +113,7 @@ const prepareToolInput = async <
 						context,
 						input: parsedInput.value,
 						execution,
-						toolkit: createToolkit(context),
+						toolkit: context.createToolkit(context),
 					}),
 				);
 				if (result.error) {

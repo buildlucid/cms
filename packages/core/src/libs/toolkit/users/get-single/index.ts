@@ -1,4 +1,6 @@
 import type z from "zod";
+import getSingleUser from "../../../../services/users/get-single.js";
+import resolveActorUser from "../../../../services/users/helpers/resolve-actor-user.js";
 import type { User } from "../../../../types/response.js";
 import type {
 	ServiceContext,
@@ -19,16 +21,13 @@ const getSingle = (
 		schema: inputSchema,
 		input,
 		handler: async (data) => {
-			const [{ default: resolveActorUser }, { default: getSingle }] =
-				await Promise.all([
-					import("../../../../services/users/helpers/resolve-actor-user.js"),
-					import("../../../../services/users/get-single.js"),
-				]);
-
 			const userRes = await resolveActorUser(context, { actor: data.actor });
 			if (userRes.error) return userRes;
 
-			return getSingle(context, { userId: data.id, authUser: userRes.data });
+			return getSingleUser(context, {
+				userId: data.id,
+				authUser: userRes.data,
+			});
 		},
 		name: { key: "core.toolkit.users.get-single.error.name" },
 		message: { key: "core.toolkit.users.get-single.error.message" },

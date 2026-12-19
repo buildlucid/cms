@@ -4,6 +4,7 @@ import {
 	defineHookEvents,
 	field,
 } from "@lucidcms/core";
+import { createToolkit } from "@lucidcms/core/toolkit";
 import type { ResolvedLucidConfig } from "@lucidcms/core/types";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import seo from "../../plugin.js";
@@ -42,6 +43,7 @@ const runStaticBuild = (
 ) =>
 	siteEvents.execute(
 		{
+			createToolkit,
 			config: {
 				url: "https://cms.example.com",
 				...site,

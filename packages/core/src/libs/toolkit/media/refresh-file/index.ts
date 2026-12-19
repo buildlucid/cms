@@ -1,4 +1,5 @@
 import type z from "zod";
+import refresh from "../../../../services/media/refresh-file.js";
 import type { MediaStatus } from "../../../../types/response.js";
 import type {
 	ServiceContext,
@@ -27,9 +28,6 @@ const refreshFile = (
 		schema: inputSchema,
 		input,
 		handler: async (data) => {
-			const { default: refresh } =
-				await import("../../../../services/media/refresh-file.js");
-
 			return refresh(context, data);
 		},
 		name: {

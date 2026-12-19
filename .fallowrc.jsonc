@@ -7,8 +7,8 @@
 		"packages/admin/src/exports/*.ts",
 		"packages/plugin-site/src/{cli,ui}/index.ts",
 		// These are loaded by path in configuration tests, rather than imported.
-		"packages/core/src/libs/config/mock-config/*.ts",
-		"packages/core/src/utils/test-helpers/config/lucid.config.ts",
+		"packages/core/src/libs/config/tests/*.ts",
+		"packages/core/src/tests/lucid.config.ts",
 	],
 	"ignorePatterns": ["!packages/admin/src/build/**"],
 	"ignoreDependencies": [

@@ -3,6 +3,7 @@ import type {
 	ContentDocument,
 	IsLocalized,
 } from "../../../../exports/types.js";
+import getSingle from "../../../../services/documents/content/get-single.js";
 import type {
 	ServiceContext,
 	ServiceResponse,
@@ -33,9 +34,6 @@ const createGetSingle =
 				TCollectionKey,
 				IsLocalized<TLocale>
 			> | null> => {
-				const { default: getSingle } =
-					await import("../../../../services/documents/content/get-single.js");
-
 				const result = await getSingle<
 					ContentDocument<TCollectionKey, IsLocalized<TLocale>>
 				>(context, {

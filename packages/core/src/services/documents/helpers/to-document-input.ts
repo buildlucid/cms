@@ -4,7 +4,7 @@ import registeredFields, {
 } from "../../../libs/collection/custom-fields/registered-fields.js";
 import { storageModes } from "../../../libs/collection/custom-fields/storage/index.js";
 import isContainerField from "../../../libs/collection/custom-fields/utils/is-container-field.js";
-import { getFieldSetState } from "../../../libs/collection/definitions/fields/index.js";
+import { getFieldSetState } from "../../../libs/collection/definitions/fields/field-set-state.js";
 import type {
 	ContentContext,
 	FieldTree,

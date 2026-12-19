@@ -1,3 +1,5 @@
+import resolveDocumentActor from "../../../../services/documents/helpers/resolve-document-actor.js";
+import writeSingle from "../../../../services/documents/write-single.js";
 import type {
 	ServiceContext,
 	ServiceResponse,
@@ -18,12 +20,6 @@ const createSingle = <K extends string>(
 		schema: inputSchema,
 		input,
 		handler: async (data) => {
-			const [{ default: writeSingle }, { default: resolveDocumentActor }] =
-				await Promise.all([
-					import("../../../../services/documents/write-single.js"),
-					import("../../../../services/documents/helpers/resolve-document-actor.js"),
-				]);
-
 			const actor = await resolveDocumentActor(context, {
 				...data,
 				action: data.request === undefined ? "create" : "read",

@@ -13,6 +13,7 @@ import type {
 	AdapterRuntimeContext,
 	EnvironmentVariables,
 } from "../../libs/runtime/types.js";
+import type { Toolkit } from "../../libs/toolkit/types.js";
 import type { ResolvedLucidConfig } from "../../types/config.js";
 import type { LucidErrorData } from "../../types/errors.js";
 import type {
@@ -78,6 +79,8 @@ export type ServiceContext = {
 	cdn: CdnAdapterInstance | null;
 	/** Executes agent runs beyond the initiating request or job, with `null` selecting inline execution. */
 	agentRunner: AgentRunnerInstance | null;
+	/** Builds a toolkit bound to the given context. */
+	createToolkit: (context: ServiceContext) => Toolkit;
 	translate: Translator;
 	request: {
 		/** The request URL, or `config.url` outside a request. */

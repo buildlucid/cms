@@ -1,4 +1,5 @@
 import type z from "zod";
+import getSingleEmail from "../../../../services/email/get-single.js";
 import type { Email } from "../../../../types/response.js";
 import type {
 	ServiceContext,
@@ -19,13 +20,10 @@ const getSingle = (
 		schema: inputSchema,
 		input,
 		handler: async (data) => {
-			const { default: getSingle } =
-				await import("../../../../services/email/get-single.js");
-
 			const actorRes = await resolveReadActor(context, data);
 			if (actorRes.error) return actorRes;
 
-			return getSingle(context, {
+			return getSingleEmail(context, {
 				id: data.id,
 				renderTemplate: false,
 				authUser: actorRes.data,

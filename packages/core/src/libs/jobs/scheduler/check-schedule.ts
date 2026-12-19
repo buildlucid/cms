@@ -1,7 +1,6 @@
 import constants from "../../../constants/constants.js";
 import type { ServiceContext } from "../../../utils/services/types.js";
 import logger from "../../logger/index.js";
-import createToolkit from "../../toolkit/create-toolkit.js";
 import type { RegisteredJobSchedule } from "./registered-schedules.js";
 
 /** Asks a schedule's `when` check whether a due occurrence is worth a job. A throw counts as no. */
@@ -15,7 +14,7 @@ const checkSchedule = async (
 	try {
 		return await when({
 			context,
-			toolkit: createToolkit(context),
+			toolkit: context.createToolkit(context),
 			scheduledFor: props.scheduledFor,
 		});
 	} catch (error) {

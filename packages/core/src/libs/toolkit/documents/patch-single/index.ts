@@ -1,3 +1,4 @@
+import writeSingle from "../../../../services/documents/write-single.js";
 import type {
 	ServiceContext,
 	ServiceResponse,
@@ -19,9 +20,6 @@ const patchSingle = <K extends string>(
 		schema: inputSchema,
 		input,
 		handler: async ({ actor, requestId, request, ...data }) => {
-			const { default: writeSingle } =
-				await import("../../../../services/documents/write-single.js");
-
 			const versionRes = await resolveDocumentVersion(context, {
 				actor,
 				collectionKey: data.collectionKey,

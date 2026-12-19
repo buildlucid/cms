@@ -3,6 +3,7 @@ import type { LucidHonoContext } from "../../../types/hono.js";
 import { transactionOwner } from "../../../utils/services/transactions/owner.js";
 import type { ServiceContext } from "../../../utils/services/types.js";
 import { createTranslator, resolveInterfaceLocale } from "../../i18n/index.js";
+import createToolkit from "../../toolkit/create-toolkit.js";
 import getClientAddress from "./get-client-address.js";
 
 /** Builds a service context from the Hono context. */
@@ -37,6 +38,7 @@ const createServiceContext = (c: LucidHonoContext): ServiceContext => {
 		captcha: c.get("captcha"),
 		cdn: c.get("cdn"),
 		agentRunner: c.get("agentRunner"),
+		createToolkit,
 		translate: createTranslator({ store: c.get("translationStore"), locale }),
 		request,
 	};

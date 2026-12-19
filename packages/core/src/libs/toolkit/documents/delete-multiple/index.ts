@@ -1,5 +1,6 @@
 import type z from "zod";
-import type deleteMultipleWithResults from "../../../../services/documents/delete-multiple-with-results.js";
+import deleteMultipleWithResults from "../../../../services/documents/delete-multiple-with-results.js";
+import resolveDocumentActor from "../../../../services/documents/helpers/resolve-document-actor.js";
 import type {
 	ServiceContext,
 	ServiceResponse,
@@ -23,14 +24,6 @@ const deleteMultiple = (
 		schema: inputSchema,
 		input,
 		handler: async (data) => {
-			const [
-				{ default: deleteMultipleWithResults },
-				{ default: resolveDocumentActor },
-			] = await Promise.all([
-				import("../../../../services/documents/delete-multiple-with-results.js"),
-				import("../../../../services/documents/helpers/resolve-document-actor.js"),
-			]);
-
 			const actor = await resolveDocumentActor(context, {
 				...data,
 				action: "delete",

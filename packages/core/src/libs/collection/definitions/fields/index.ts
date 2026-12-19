@@ -12,12 +12,8 @@ import type {
 } from "../../custom-fields/types.js";
 import normalizeFieldCopy from "../../custom-fields/utils/normalize-field-copy.js";
 import createField from "./create-field.js";
-import type {
-	FieldSetMeta,
-	FieldNode,
-	FieldPlacement,
-	FieldSnapshot,
-} from "./types.js";
+import { type FieldSetState, fieldState } from "./field-set-state.js";
+import type { FieldNode, FieldPlacement, FieldSnapshot } from "./types.js";
 
 type FieldTreeMode = "full" | "persisted" | "content";
 
@@ -36,16 +32,6 @@ const isStructuralFieldType = (
 ): type is "section" | "collapsible" => {
 	return type === "section" || type === "collapsible";
 };
-
-type FieldSetState = {
-	fields: Map<string, CustomField<FieldTypes>>;
-	meta: FieldSetMeta;
-};
-
-const fieldState = Symbol.for("lucidcms.field-set.state");
-
-/** Internal field instances used for persistence and validation. */
-export const getFieldSetState = (builder: FieldSet) => builder[fieldState];
 
 /**
  * Holds a collection's or brick's fields and where each one sits. Fields come from `field.*`

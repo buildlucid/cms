@@ -9,7 +9,7 @@ import brickStore, {
 	type BrickData,
 	type createBrickStore,
 } from "@/store/brickStore/brickStore";
-import brickHelpers from "@/utils/brick-helpers";
+import { getBrickSyncKey } from "@/utils/brick-data";
 
 type BrickStore = ReturnType<typeof createBrickStore>;
 const BrickStoreContext = createContext<{
@@ -33,13 +33,13 @@ export const ComparisonBrickStoreProvider: ParentComponent<{
 		() =>
 			new Map(
 				editor.get.bricks.map((brick, index) => [
-					brickHelpers.getBrickSyncKey(brick),
+					getBrickSyncKey(brick),
 					index,
 				]),
 			),
 	);
 	const match = (brick: BrickData) => {
-		const index = indices().get(brickHelpers.getBrickSyncKey(brick));
+		const index = indices().get(getBrickSyncKey(brick));
 		if (index === undefined) {
 			return undefined;
 		}

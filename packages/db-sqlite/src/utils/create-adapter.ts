@@ -1,6 +1,6 @@
 import { createDatabaseAdapterFactory } from "@lucidcms/core/extension";
 import type { DatabaseAdapterFactory } from "@lucidcms/core/types";
-import { SqliteAdapter } from "../index.js";
+import { SqliteAdapter } from "../adapter.js";
 import type {
 	SqliteAdapterOptions,
 	SqliteAdapterOptionsFactory,

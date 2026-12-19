@@ -35,8 +35,6 @@
 		"./.turbo",
 		"./scripts",
 		"./vitest.config.ts",
-		"./vitest.setup.ts",
-		"**/mock-config/**",
-		"./src/utils/test-helpers/config/**"
+		"./vitest.setup.ts"
 	]
 }

@@ -12,7 +12,7 @@ import { getAgents } from "../agent/registry.js";
 import CustomFieldSchema from "../collection/custom-fields/schema.js";
 import BrickConfigSchema from "../collection/definitions/brick/schema.js";
 import CollectionConfigSchema from "../collection/definitions/collection/schema.js";
-import { getFieldSetState } from "../collection/definitions/fields/index.js";
+import { getFieldSetState } from "../collection/definitions/fields/field-set-state.js";
 import type DatabaseAdapter from "../db/adapter-base.js";
 import createDeployTriggerHooks from "../deploys/trigger-hooks.js";
 import getHookKind from "../hooks/get-hook-kind.js";

@@ -1,6 +1,6 @@
 {
 	"name": "@lucidcms/cloudflare-email",
-	"version": "0.20.0-alpha.0",
+	"version": "0.21.0-alpha.0",
 	"description": "The official Cloudflare Email Service plugin for Lucid CMS",
 	"type": "module",
 	"types": "./dist/index.d.mts",
@@ -42,16 +42,16 @@
 	],
 	"devDependencies": {
 		"@cloudflare/workers-types": "^5.20261208.1",
-		"@lucidcms/cloudflare": "0.20.0-alpha.0",
-		"@lucidcms/core": "0.20.0-alpha.0",
+		"@lucidcms/cloudflare": "0.21.0-alpha.0",
+		"@lucidcms/core": "0.21.0-alpha.0",
 		"@types/node": "^24.19.2",
 		"miniflare": "^5.20261208.1",
 		"tsdown": "^0.23.10",
 		"typescript": "^7.1.2"
 	},
 	"peerDependencies": {
-		"@lucidcms/cloudflare": "0.20.0-alpha.0",
-		"@lucidcms/core": "0.20.0-alpha.0"
+		"@lucidcms/cloudflare": "0.21.0-alpha.0",
+		"@lucidcms/core": "0.21.0-alpha.0"
 	},
 	"volta": {
 		"node": "26.15.1"

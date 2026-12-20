@@ -1,6 +1,6 @@
 {
 	"name": "@lucidcms/sharp",
-	"version": "0.20.0-alpha.0",
+	"version": "0.21.0-alpha.0",
 	"private": false,
 	"description": "The official Sharp image processing plugin for Lucid CMS",
 	"type": "module",
@@ -37,13 +37,13 @@
 		"Plugin"
 	],
 	"devDependencies": {
-		"@lucidcms/core": "0.20.0-alpha.0",
+		"@lucidcms/core": "0.21.0-alpha.0",
 		"@types/node": "^24.19.2",
 		"tsdown": "^0.23.10",
 		"typescript": "^7.1.2"
 	},
 	"peerDependencies": {
-		"@lucidcms/core": "0.20.0-alpha.0"
+		"@lucidcms/core": "0.21.0-alpha.0"
 	},
 	"dependencies": {
 		"mime": "^4.1.2",

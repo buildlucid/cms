@@ -1,6 +1,6 @@
 # @lucidcms/sqlite
 
-## v0.21.0-alpha.0 (unreleased)
+## v0.21.0-alpha.0
 
 ### Features:
 

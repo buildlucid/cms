@@ -1,6 +1,6 @@
 {
 	"name": "@lucidcms/cloudflare-queues",
-	"version": "0.20.0-alpha.0",
+	"version": "0.21.0-alpha.0",
 	"description": "The official Cloudflare Queues plugin for Lucid CMS",
 	"type": "module",
 	"types": "./dist/index.d.mts",
@@ -41,16 +41,16 @@
 		"Plugin"
 	],
 	"devDependencies": {
-		"@lucidcms/cloudflare": "0.20.0-alpha.0",
-		"@lucidcms/core": "0.20.0-alpha.0",
+		"@lucidcms/cloudflare": "0.21.0-alpha.0",
+		"@lucidcms/core": "0.21.0-alpha.0",
 		"@types/node": "^24.19.2",
 		"tsdown": "^0.23.10",
 		"typescript": "^7.1.2",
 		"@cloudflare/workers-types": "^5.20261208.1"
 	},
 	"peerDependencies": {
-		"@lucidcms/cloudflare": "0.20.0-alpha.0",
-		"@lucidcms/core": "0.20.0-alpha.0"
+		"@lucidcms/cloudflare": "0.21.0-alpha.0",
+		"@lucidcms/core": "0.21.0-alpha.0"
 	},
 	"volta": {
 		"node": "26.15.1"

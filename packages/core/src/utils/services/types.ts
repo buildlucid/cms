@@ -78,6 +78,8 @@ export type ServiceContext = {
 	kv: KvAdapterInstance;
 	/** Available while a page or fragment cache is collecting dependencies. */
 	cache?: CacheDependencies;
+	/** Scope stored responses to this generation when the runtime provides one. */
+	cacheGeneration?: string;
 	/** Every configured storage adapter, empty when media storage is off. Each file is read through the adapter that stored it. */
 	mediaStorage: ResolvedMediaStorageAdapter[];
 	/** The delivery adapter, combined with the delivery storage adapters give for their own files. */

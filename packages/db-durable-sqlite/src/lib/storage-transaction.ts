@@ -15,6 +15,7 @@ export default class StorageTransaction extends RpcTarget {
 
 	private constructor(
 		storage: DurableObjectStorage,
+		beforeCommit?: () => void,
 		parent?: StorageTransaction,
 	) {
 		super();
@@ -34,7 +35,9 @@ export default class StorageTransaction extends RpcTarget {
 				this.#ready.resolve();
 				const commit = await this.#decision.promise;
 				clearTimeout(timer);
-				if (!commit) {
+				if (commit) {
+					beforeCommit?.();
+				} else {
 					await this.#child?.rollback();
 					transaction.rollback();
 				}
@@ -47,9 +50,10 @@ export default class StorageTransaction extends RpcTarget {
 
 	static async open(
 		storage: DurableObjectStorage,
+		beforeCommit?: () => void,
 		parent?: StorageTransaction,
 	) {
-		const transaction = new StorageTransaction(storage, parent);
+		const transaction = new StorageTransaction(storage, beforeCommit, parent);
 		if (parent) parent.#child = transaction;
 		// oxlint-disable-next-line lucid/comments -- the caller would hang on early storage errors
 		// A storage error before the callback starts must reject the caller too.
@@ -71,7 +75,7 @@ export default class StorageTransaction extends RpcTarget {
 
 	savepoint() {
 		this.#assertAvailable();
-		return StorageTransaction.open(this.#storage, this);
+		return StorageTransaction.open(this.#storage, undefined, this);
 	}
 
 	/** A rejection reported by storage is distinct from losing the RPC reply. */

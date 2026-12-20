@@ -27,7 +27,7 @@ const saveStoredPage = async (props: {
 		Object.keys(props.islands).length > 0
 			? context.kv.setMany(context, {
 					items: Object.entries(props.islands).map(([id, entry]) => ({
-						key: storeKeys.island(id),
+						key: storeKeys.island(id, context.cacheGeneration),
 						value: entry,
 					})),
 					hash: true,

@@ -24,7 +24,7 @@ const createFragmentCache = (): KilnCache<SiteState> => {
 		get: async ({ key, state }) => {
 			const { context } = state;
 			const fragment = await context.kv.get<Fragment>(context, {
-				key: storeKeys.fragment(key),
+				key: storeKeys.fragment(key, context.cacheGeneration),
 				hash: true,
 			});
 			const tags = Object.keys(fragment?.tokens ?? {});
@@ -49,7 +49,7 @@ const createFragmentCache = (): KilnCache<SiteState> => {
 
 			const { ttlSeconds, expiresAt } = storeLifetime(seconds);
 			await context.kv.set<Fragment>(context, {
-				key: storeKeys.fragment(key),
+				key: storeKeys.fragment(key, context.cacheGeneration),
 				value: {
 					value,
 					expiresAt,

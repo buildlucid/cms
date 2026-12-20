@@ -474,3 +474,66 @@ test("deployed pages and remote commands agree on the host to purge", async () =
 		});
 	}
 });
+
+test("a managed deployment starts the scheduler without serving a page", async () => {
+	const ensure = vi.fn(async () => {});
+	const env = {
+		LUCID_PLATFORM: {},
+		LUCID_SCHEDULER: {
+			idFromName: (name: string) => name,
+			get: () => ({ ensure }),
+		},
+	};
+	const { worker } = createWorker(createBuild());
+
+	const response = await worker.fetch(
+		new Request("https://lucid/", { method: "POST" }),
+		env,
+		{
+			waitUntil: vi.fn(),
+			props: { lucid: "scheduler" },
+		},
+	);
+	expect(response.status).toBe(204);
+	expect(ensure).toHaveBeenCalledOnce();
+});
+
+test("only a managed dispatch can provide a task database, scoped to that invocation", async () => {
+	const handleTask = vi.fn(async () => new Response("task"));
+	const fetch = vi.fn(() => new Response("site"));
+	const worker = createHostedWorker(
+		{
+			build: { id: "1" },
+			handleTask,
+			withPlatform: (_: unknown, run: () => unknown) => run(),
+		} as never,
+		{ fetch },
+	);
+	const request = () =>
+		new Request("https://lucid/__lucid/tasks/migrate?lucid=task", {
+			method: "POST",
+			headers: { "x-lucid-task": "true" },
+		});
+	const env = { LUCID_PLATFORM: {}, LUCID_DB: { name: "site" } };
+	const database = { name: "deployment" };
+	const ctx = { waitUntil: vi.fn(), props: { lucid: "task", database } };
+
+	await worker.fetch(request(), env, { waitUntil: vi.fn() });
+	await worker.fetch(request(), {}, ctx);
+	expect(fetch).toHaveBeenCalledTimes(2);
+	expect(handleTask).not.toHaveBeenCalled();
+
+	const invalid = await worker.fetch(request(), env, {
+		...ctx,
+		props: { lucid: "task" },
+	});
+	expect(invalid.status).toBe(404);
+
+	const task = request();
+	await worker.fetch(task, env, ctx);
+	expect(handleTask).toHaveBeenCalledExactlyOnceWith(task, {
+		env: { ...env, LUCID_DB: database },
+		ctx,
+	});
+	expect(env.LUCID_DB.name).toBe("site");
+});

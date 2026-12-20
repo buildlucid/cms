@@ -12,7 +12,7 @@ import getRouteParams from "../router/get-route-params.js";
 import type { Site } from "../site/create-site-loader.js";
 import type { SitePage, SiteState } from "../types.js";
 
-/** A shared cache miss always renders fresh content so a stale KV replica can't refill a purged page. */
+/** Pages using the shared cache render fresh on misses and bypasses. Only KV pages reuse a local render. */
 const renderIsrPage = async (props: {
 	hono: LucidHonoContext;
 	site: Site;
@@ -24,33 +24,45 @@ const renderIsrPage = async (props: {
 }) => {
 	const { hono, site, match, state, cacheControl } = props;
 	const { context } = state;
-	const sharedSeconds =
-		context.runtimeContext?.sharedCache &&
-		props.allowSharedCache &&
-		!hono.req.raw.headers.has("Authorization") &&
-		!hono.req.raw.headers.has("Cookie")
-			? sharedPageLifetime(cacheControl)
+	const sharedSeconds = context.runtimeContext?.sharedCache
+		? sharedPageLifetime(cacheControl)
+		: undefined;
+	const bypass =
+		sharedSeconds !== undefined &&
+		(!props.allowSharedCache ||
+			hono.req.raw.headers.has("Authorization") ||
+			hono.req.raw.headers.has("Cookie") ||
+			/(?:^|,)\s*no-store\s*(?:,|$)/i.test(
+				hono.req.header("Cache-Control") ?? "",
+			));
+
+	const key =
+		sharedSeconds === undefined
+			? storeKeys.page(
+					site.cacheNamespace,
+					state.locale,
+					state.path,
+					context.cacheGeneration,
+				)
 			: undefined;
-	const key = storeKeys.page(site.cacheNamespace, state.locale, state.path);
-	let stored: RenderedPage | null = sharedSeconds
-		? null
-		: await readStoredPage(context, key);
+	let stored: RenderedPage | null = key
+		? await readStoredPage(context, key)
+		: null;
 	if (!stored) {
-		const rendering = coalesceRenders(
-			sharedSeconds ? `shared:${key}` : key,
-			(signal, stopSharing) =>
-				renderStoredPage({
-					onNoStore: () => {
-						stopSharing();
-						props.onNoStore();
-					},
-					site,
-					page: match.data,
-					params: getRouteParams(match),
-					state,
-					signal,
-					key: sharedSeconds ? undefined : key,
-				}),
+		const rendering = coalesceRenders(key, (signal, stopSharing) =>
+			renderStoredPage({
+				onNoStore: () => {
+					stopSharing();
+					props.onNoStore();
+				},
+				site,
+				page: match.data,
+				params: getRouteParams(match),
+				state,
+				signal,
+				key,
+				bypass,
+			}),
 		);
 		hono.get("ctx")?.waitUntil(rendering.catch(() => {}));
 		stored = await rendering;

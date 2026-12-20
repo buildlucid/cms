@@ -5,6 +5,13 @@ import { afterAll, beforeAll, expect, test } from "vitest";
 
 let miniflare: Miniflare;
 
+const platformService = (site: string) => ({
+	type: "worker" as const,
+	worker: "cms",
+	exportName: "LucidPlatformService",
+	props: { site },
+});
+
 beforeAll(async () => {
 	const bundle = await rolldown({
 		input: fileURLToPath(new URL("./tests/worker.ts", import.meta.url)),
@@ -24,6 +31,14 @@ beforeAll(async () => {
 					compatibilityDate: "2026-12-08",
 					compatibilityFlags: ["nodejs_compat"],
 					env: {
+						LUCID_DATABASES: {
+							type: "durable-object",
+							worker: "cms",
+							exportName: "LucidPlatformDatabase",
+						},
+						SITE_A: platformService("site-a"),
+						SITE_B: platformService("site-b"),
+						UNASSIGNED: platformService("unassigned"),
 						COMMAND_DB: {
 							type: "worker",
 							worker: "cms",
@@ -36,6 +51,11 @@ beforeAll(async () => {
 						},
 					},
 					exports: {
+						LucidPlatformDatabase: {
+							type: "durable-object",
+							storage: "sqlite",
+						},
+						LucidPlatformService: { type: "worker" },
 						LucidSqlite: { type: "durable-object", storage: "sqlite" },
 						LucidSqliteService: { type: "worker" },
 					},
@@ -88,6 +108,90 @@ test("a command can migrate through the private service and the app reads the sa
 
 test("a placed database is reached through the private service too, as local workerd skips its jurisdiction", async () => {
 	expect(await run("placement")).toEqual({ rows: ["en"], remaining: [] });
+});
+
+test("service bindings isolate two sites using the same logical database and table names", async () => {
+	expect(await run("platform/isolation")).toEqual({
+		first: ["a"],
+		second: ["b"],
+	});
+});
+
+test("cache generations follow committed writes, including savepoints and batches ending in a read", async () => {
+	expect(await run("platform/cache")).toEqual({
+		read: [{ visible: 1 }],
+		after: [{ visible: 1 }],
+		changed: 5,
+		unchanged: true,
+		isolated: true,
+		suspended: null,
+	});
+});
+
+test("managed scopes keep unchanged public data warm and retire keys on publication, withdrawal and resume", async () => {
+	expect(await run("platform/scopes")).toEqual({
+		missing: true,
+		oversized: true,
+		rotated: true,
+		stable: true,
+		keys: 6,
+		hidden: true,
+		suspended: null,
+	});
+});
+
+test("site bindings reject other names and placements and grant no control over the object", async () => {
+	const outside = "Database outside the assigned site.";
+	expect(await run("platform/access")).toEqual({
+		active: false,
+		unassigned: "Site database unavailable.",
+		name: outside,
+		jurisdiction: outside,
+		location: outside,
+		assignment: "Invalid platform site or status.",
+		checkpoint: expect.stringContaining(
+			'does not implement the method "checkpoint"',
+		),
+		reset: expect.stringContaining('does not implement the method "reset"'),
+		status: expect.stringContaining(
+			'does not implement the method "setStatus"',
+		),
+	});
+});
+
+test("only suspended sites can provide a database checkpoint", async () => {
+	const denied = "Suspend the site before taking a checkpoint.";
+	expect(await run("platform/checkpoint")).toEqual({
+		unassigned: denied,
+		active: denied,
+		maintenance: denied,
+		captured: { site: "backup" },
+		bookmark: expect.any(String),
+		paused: true,
+	});
+});
+
+test("maintenance access survives a repeated pause and expires before the next deployment", async () => {
+	expect(await run("platform/maintenance")).toEqual({
+		rows: [{ ok: 1 }],
+		active: "Site database unavailable.",
+		reopened: "Site database unavailable.",
+		reused: "Site database access expired.",
+	});
+});
+
+test("pausing one site rejects new connections and permanently revokes its existing handles", async () => {
+	const expired = "Site database access expired.";
+	expect(await run("platform/pause")).toEqual({
+		maintenance: "Site database unavailable.",
+		query: expired,
+		suspended: "Site database unavailable.",
+		begin: expired,
+		active: false,
+		otherActive: true,
+		previous: expired,
+		resumed: true,
+	});
 });
 
 test("resumes the parent after rolling back a nested savepoint", async () => {

@@ -32,6 +32,7 @@ const createServiceContext = (c: LucidHonoContext): ServiceContext => {
 		env,
 		runtimeContext,
 		kv: c.get("kv"),
+		cacheGeneration: c.get("cacheGeneration"),
 		mediaStorage: c.get("mediaStorage"),
 		mediaDelivery: c.get("mediaDelivery"),
 		email: c.get("email"),

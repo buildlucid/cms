@@ -8,6 +8,7 @@ import {
 import type { DurableSqliteDatabase } from "../types.js";
 import DurableSqliteConnection from "./connection.js";
 import DurableSqliteQueryCompiler from "./query-compiler.js";
+import SchemaTransformer from "./schema-transformer.js";
 
 /** Compiles Lucid queries as SQLite and runs them through the Durable Object binding. */
 export class DurableSqliteDialect implements Dialect {
@@ -26,7 +27,14 @@ export class DurableSqliteDialect implements Dialect {
 	}
 
 	createIntrospector(db: Kysely<unknown>) {
-		return new SqliteIntrospector(db);
+		const schema = new SchemaTransformer();
+		return new SqliteIntrospector(
+			db.withPlugin({
+				transformQuery: ({ node, queryId }) =>
+					schema.transformNode(node, queryId),
+				transformResult: async ({ result }) => result,
+			}),
+		);
 	}
 
 	createQueryCompiler() {

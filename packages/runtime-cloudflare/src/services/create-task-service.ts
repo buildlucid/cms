@@ -1,6 +1,6 @@
 import type { EnvironmentVariables } from "@lucidcms/core/types";
 import { WorkerEntrypoint } from "cloudflare:workers";
-import type { CloudflareExecutionContext, TaskServiceStub } from "../types.js";
+import type { TaskHandler, TaskServiceStub } from "../types.js";
 
 /**
  * Creates the class Cloudflare constructs for the Worker's private task service, which runs
@@ -9,11 +9,7 @@ import type { CloudflareExecutionContext, TaskServiceStub } from "../types.js";
  * It doesn't start the job scheduler, as a task may run before the database is migrated.
  */
 const createTaskService = (
-	handleTask: (
-		request: Request,
-		env: EnvironmentVariables,
-		ctx: CloudflareExecutionContext,
-	) => Promise<Response>,
+	handleTask: TaskHandler,
 ): new (...args: never[]) => TaskServiceStub =>
 	class LucidTaskService
 		extends WorkerEntrypoint<EnvironmentVariables>

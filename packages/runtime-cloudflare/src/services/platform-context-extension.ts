@@ -1,5 +1,6 @@
 import type { HttpExtension, LucidHonoContext } from "@lucidcms/core/types";
 import type { CloudflareExecutionContext } from "../types.js";
+import isRecord from "../utils/is-record.js";
 
 const getExecutionContext = (
 	context: LucidHonoContext,
@@ -23,6 +24,11 @@ const platformContextExtension: HttpExtension = {
 			);
 
 			const executionContext = getExecutionContext(context);
+			const props = executionContext?.props;
+			if (isRecord(props) && typeof props.generation === "string") {
+				context.set("cacheGeneration", props.generation);
+			}
+
 			context.set(
 				"ctx",
 				executionContext

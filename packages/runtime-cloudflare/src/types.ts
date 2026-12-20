@@ -13,6 +13,8 @@ import type {
 
 /** The Worker execution context passed to event handlers. */
 export type CloudflareExecutionContext = {
+	/** Private metadata supplied by the calling Worker on a dispatch. */
+	readonly props?: unknown;
 	waitUntil(promise: Promise<unknown>): void;
 	passThroughOnException?: () => void;
 };
@@ -75,6 +77,13 @@ export type AgentRunNamespace = {
 export type TaskServiceStub = {
 	fetch(request: Request): Promise<Response>;
 };
+
+/** Runs a task request in the Worker event that received it. */
+export type TaskHandler = (
+	request: Request,
+	env: EnvironmentVariables,
+	ctx: CloudflareExecutionContext,
+) => Promise<Response>;
 
 /** The RPC methods of the Durable Object that runs Lucid's job scheduler, which the Worker calls. */
 export type SchedulerObjectStub = {

@@ -5,6 +5,7 @@ import createSchedulerObject from "./services/create-scheduler-object.js";
 import createTaskService from "./services/create-task-service.js";
 import createWorkerHost from "./services/create-worker-host.js";
 import ensureScheduler from "./services/ensure-scheduler.js";
+import handlePlatformRequest from "./services/handle-platform-request.js";
 import keepOutOfSharedCache from "./services/keep-out-of-shared-cache.js";
 import { lucidPurgeCache } from "./services/workers-cache.js";
 import wrapWorkerHandlers from "./services/wrap-worker-handlers.js";
@@ -38,8 +39,8 @@ type WorkerQueue = (
 
 /**
  * Creates the Worker, the agent run and job scheduler Durable Objects, and the private task
- * entrypoint, for the project's generated entry. The Worker's `fetch` serves the dev server's task
- * route only during development, so a deployed Worker runs tasks through the entrypoint alone.
+ * entrypoint for the project's generated entry. Deployed tasks require a service binding or a
+ * private platform dispatch. Only the dev server accepts tasks over its local HTTP route.
  */
 export const createWorker = (
 	build: LucidBuild,
@@ -57,6 +58,14 @@ export const createWorker = (
 				env: EnvironmentVariables,
 				ctx: CloudflareExecutionContext,
 			) => {
+				const operation = handlePlatformRequest(
+					request,
+					env,
+					ctx,
+					host.handleTask,
+				);
+				if (operation) return operation;
+
 				const response = await host.handle(request, env, ctx);
 				return options.cache
 					? keepOutOfSharedCache(request, response)
@@ -110,6 +119,14 @@ export const createHostedWorker = <
 			env: EnvironmentVariables,
 			ctx: CloudflareExecutionContext,
 		) => {
+			const operation = handlePlatformRequest(
+				request,
+				env,
+				ctx,
+				(request, env, ctx) => lucid.handleTask(request, { env, ctx }),
+			);
+			if (operation) return operation;
+
 			const { dev } = lucid.build;
 			if (!dev || !isDevTaskRequest(request, dev)) ensureScheduler(env, ctx);
 

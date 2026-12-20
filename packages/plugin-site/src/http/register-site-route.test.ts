@@ -102,6 +102,7 @@ const createApp = async (
 		toolkit?: ToolkitDefinition;
 		kv?: ReturnType<typeof createKv>;
 		sharedCache?: SharedCache;
+		cacheGeneration?: () => string;
 		compiled?: boolean;
 		siteUrl?: ResolvedLucidConfig["siteUrl"];
 	} = {},
@@ -129,6 +130,7 @@ const createApp = async (
 	const app = new Hono<LucidHonoGeneric>();
 	app.use(async (c, next) => {
 		c.set("config", config);
+		c.set("cacheGeneration", options.cacheGeneration?.());
 		c.set("kv", (options.kv ?? { key: "passthrough" }) as never);
 		c.set("runtimeContext", {
 			compiled: options.compiled ?? true,
@@ -561,13 +563,94 @@ describe("registerSiteRoute", () => {
 		}
 	});
 
-	test("shares the path's KV page across tracking links without seeding Workers Cache", async () => {
+	test("renders shared pages fresh when a request bypasses the runtime cache", async () => {
+		const kv = createKv();
+		let visible = true;
+		const app = await createApp(
+			{
+				"pages/listing.kiln":
+					'{% if visible() %}Listing{% island "islands/cart" %}Loading{% endisland %}{% else %}{{ notFound() }}{% endif %}',
+				"islands/cart.kiln": "Cart",
+				"pages/_404.kiln": "Missing",
+			},
+			{
+				kv,
+				sharedCache,
+				site: {
+					mode: "isr",
+					cacheControl: "public, s-maxage=60",
+					kiln: { functions: { visible: () => visible } },
+				},
+			},
+		);
+		const listing = await app.request("/listing?utm_source=one");
+		expect(await listing.text()).toBe("ListingCart");
+		expect(listing.headers.get("cache-control")).toBe("private, no-store");
+		expect(listing.headers.has("cache-tag")).toBe(false);
+
+		const retry = await app.request("/listing", {
+			headers: { "Cache-Control": "max-age=0, No-Store" },
+		});
+		expect(await retry.text()).toBe("ListingCart");
+		expect(retry.headers.get("cache-control")).toBe("private, no-store");
+		expect(retry.headers.has("cache-tag")).toBe(false);
+
+		visible = false;
+		const responses = await Promise.all([
+			app.request("/listing?gclid=two"),
+			app.request("/listing", { headers: { cookie: "name=test" } }),
+			app.request("/listing", { headers: { authorization: "Bearer test" } }),
+		]);
+		for (const response of responses) {
+			expect(response.status).toBe(404);
+			expect(response.headers.get("cache-control")).toBe("private, no-store");
+		}
+		expect(kv.get).not.toHaveBeenCalled();
+		expect(kv.set).not.toHaveBeenCalled();
+		expect(kv.setMany).not.toHaveBeenCalled();
+	});
+
+	test("a new generation retires stored pages, deferred props and fragments without a KV purge", async () => {
+		let generation = "first";
+		let title = "Visible";
+		const app = await createApp(
+			{
+				"pages/listing.kiln":
+					'{% export mode = "isr" %}{{ title() }}{% island "islands/card" with { label: title() } %}Loading{% endisland %}',
+				"islands/card.kiln": "{{ label }}",
+				"pages/fragment.kiln":
+					'{% cache "heading" %}{{ title() }}{% endcache %}',
+			},
+			{
+				kv: createKv(),
+				cacheGeneration: () => generation,
+				site: { kiln: { functions: { title: () => title } } },
+			},
+		);
+		const body = async (path: string) => (await app.request(path)).text();
+
+		const page = await body("/listing");
+		const island = page.match(/<kiln-island src="([^"]+)"/)?.[1];
+		if (!island) throw new Error("Expected a deferred island.");
+		expect(await body(island)).toBe("Visible");
+		expect(await body("/fragment")).toBe("Visible");
+
+		title = "Replaced";
+		expect(await body("/listing")).toBe(page);
+		expect(await body("/fragment")).toBe("Visible");
+
+		generation = "second";
+		expect((await app.request(island)).status).toBe(404);
+		expect(await body("/listing")).toContain("Replaced");
+		expect(await body("/fragment")).toBe("Replaced");
+	});
+
+	test("shares the path's KV page across tracking links on a KV-only site", async () => {
 		const kv = createKv();
 		const app = await createApp(
 			{ "pages/listing.kiln": "Listing" },
 			{
 				kv,
-				sharedCache,
 				site: { mode: "isr", cacheControl: "public, s-maxage=60" },
 			},
 		);
@@ -578,8 +661,6 @@ describe("registerSiteRoute", () => {
 			expect(response.headers.has("cache-tag")).toBe(false);
 		}
 		expect(kv.set).toHaveBeenCalledOnce();
-		const canonical = await app.request("/listing");
-		expect(canonical.headers.get("cache-tag")).toBe(STORE_CACHE_TAG);
 	});
 
 	test("only opts a public ISR page into a shared cache on a compiled site", async () => {

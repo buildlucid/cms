@@ -2,7 +2,10 @@ import type { EnvironmentVariables, KyselyDb } from "@lucidcms/core/types";
 import { sql } from "kysely";
 import { durableSqlite } from "../index.js";
 import { LucidSqlite } from "../worker.js";
+import runPlatformTest, { type PlatformBindings } from "./platform.js";
 
+export { LucidPlatformService } from "../platform.js";
+export { LucidPlatformDatabase } from "./platform.js";
 export { LucidSqlite, LucidSqliteService } from "../worker.js";
 
 /** Caps the database at its current pages, so the next write that needs a page fills it. Needs workerd's experimental flag. */
@@ -29,8 +32,11 @@ const locales = async (client: KyselyDb) =>
 
 /** Run both sides of the RPC in workerd so handles, request cancellation and storage gates are real. */
 export default {
-	async fetch(request: Request, env: EnvironmentVariables) {
+	async fetch(request: Request, env: EnvironmentVariables & PlatformBindings) {
 		const { pathname } = new URL(request.url);
+		if (pathname.startsWith("/platform/")) {
+			return runPlatformTest(pathname, env);
+		}
 		const placement =
 			pathname === "/placement"
 				? ({ locationHint: "weur", jurisdiction: "eu" } as const)

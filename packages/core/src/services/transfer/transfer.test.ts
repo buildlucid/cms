@@ -477,6 +477,67 @@ describe("transfer", () => {
 		}
 	});
 
+	test("a toolkit transaction can roll back a document group when an entry fails", async () => {
+		const collectionKey = "transfer-notes";
+		const ids: number[] = [];
+		for (const title of ["One", "Two"]) {
+			const note = await source.toolkit.documents.createSingle({
+				collectionKey,
+				actor,
+				data: { fields: { title } },
+			});
+			assert(note.data, JSON.stringify(note.error));
+			ids.push(note.data.id);
+		}
+		const exported = await source.toolkit.transfer.export({
+			actor,
+			select: { documents: [{ collectionKey, ids }] },
+		});
+		assert(exported.data, JSON.stringify(exported.error));
+		const documents = exported.data.resources.documents;
+		assert(documents?.length === 2);
+
+		const fresh = await createSite({});
+		try {
+			const list = () =>
+				fresh.toolkit.documents.getMultiple({
+					collectionKey,
+					version: "latest",
+				});
+			{
+				await using tx = await fresh.toolkit.startTransaction();
+				const partial = await tx.transfer.import({
+					actor,
+					file: {
+						...exported.data,
+						resources: {
+							documents: [
+								documents[0],
+								{ ...documents[1], collectionKey: "missing" },
+							],
+						},
+					},
+				});
+				expect(partial.data?.items.map((item) => item.status)).toEqual([
+					"created",
+					"failed",
+				]);
+			}
+			expect((await list()).data?.items).toHaveLength(0);
+
+			await using tx = await fresh.toolkit.startTransaction();
+			const imported = await tx.transfer.import({ actor, file: exported.data });
+			expect(imported.data?.items.map((item) => item.status)).toEqual([
+				"created",
+				"created",
+			]);
+			await tx.commit();
+			expect((await list()).data?.items).toHaveLength(2);
+		} finally {
+			await fresh.fixture.destroy();
+		}
+	});
+
 	test("opens create requests where new documents are reviewed and reports links it can't make", async () => {
 		const note = await source.toolkit.documents.createSingle({
 			collectionKey: "transfer-notes",

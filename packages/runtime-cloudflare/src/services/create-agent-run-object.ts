@@ -15,10 +15,12 @@ import type {
 	AgentRunWatchLine,
 	CloudflareExecutionContext,
 } from "../types.js";
+import canRunAlarm from "../utils/can-run-alarm.js";
 
 type PendingRun = AgentRunStart & { id: string };
 
 const PENDING_KEY = "pending";
+const PAUSED_RETRY_MS = 60_000;
 
 /** Creates the class Cloudflare constructs for each run's Durable Object, exposing its RPC methods and using the Worker's Lucid host to execute retryable alarm slices and stream live events beyond the initiating request or job. */
 const createAgentRunObject = (
@@ -52,12 +54,21 @@ const createAgentRunObject = (
 		async alarm() {
 			const pending = await this.ctx.storage.get<PendingRun>(PENDING_KEY);
 			if (!pending) return;
+			if (!(await canRunAlarm(this.env))) {
+				if ((await this.ctx.storage.getAlarm()) === null) {
+					await this.ctx.storage.setAlarm(Date.now() + PAUSED_RETRY_MS);
+				}
+				return;
+			}
 
 			// oxlint-disable-next-line lucid/comments -- the rejection triggers Cloudflare's retry
 			// A slice that should run again rejects, so the pending slice and its answer stay for Cloudflare to retry.
 			const invocation = await createInvocation(this.env, this.ctx);
 			try {
-				await executeHostedAgentRun(await invocation.getServiceContext(), {
+				const context = await invocation.getServiceContext();
+				const latest = await this.ctx.storage.get<PendingRun>(PENDING_KEY);
+				if (latest?.id !== pending.id) return;
+				await executeHostedAgentRun(context, {
 					runId: pending.runId,
 					answer: pending.answer,
 				});

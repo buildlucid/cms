@@ -27,6 +27,19 @@ export type ToolkitTransfer = {
 	) => ServiceResponse<TransferExportFile>;
 	/**
 	 * Imports an export file, matching records already on this site by uid.
+	 * Successful entries are kept when another fails. For a small group of related
+	 * documents, use a transaction and check each result before committing.
+	 *
+	 * @example
+	 * ```ts
+	 * await using tx = await toolkit.startTransaction();
+	 * const result = await tx.transfer.import({ actor, file });
+	 * if (result.error) throw new Error("Import failed");
+	 * if (result.data.items.some((item) => item.status === "failed")) {
+	 *     throw new Error("Document group failed");
+	 * }
+	 * await tx.commit();
+	 * ```
 	 *
 	 * @example
 	 * ```ts

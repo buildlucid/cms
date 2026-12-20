@@ -42,9 +42,10 @@ const renderWithTimeout = (render: Render, stopSharing: () => void) => {
 
 /** Share a public render until it finishes or a service opts out. Waiters then render for themselves. */
 const coalesceRenders = (
-	key: string,
+	key: string | undefined,
 	render: Render,
 ): Promise<RenderedPage> => {
+	if (key === undefined) return renderWithTimeout(render, () => {});
 	const existing = inFlight.get(key);
 	if (existing && Date.now() - existing.startedAt < STORED_RENDER_TIMEOUT_MS) {
 		return Promise.race([existing.page, existing.privateRender]).then(

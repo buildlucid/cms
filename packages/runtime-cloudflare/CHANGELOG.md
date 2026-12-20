@@ -11,6 +11,7 @@
 - Commands with `--remote` now run inside the deployed Worker, with its code, config and secrets, through a private `LucidTaskService` entrypoint. ([3ac2f83](https://github.com/buildlucid/cms/commit/3ac2f8337cd68679ab94955fca81ea88cff49335))
 - Added `primaryWorker`, so a content Worker's writes wake the primary Worker's job scheduler. ([3ac2f83](https://github.com/buildlucid/cms/commit/3ac2f8337cd68679ab94955fca81ea88cff49335))
 - Finished agent run objects now delete their storage. ([3ac2f83](https://github.com/buildlucid/cms/commit/3ac2f8337cd68679ab94955fca81ea88cff49335))
+- Managed Workers can run private tasks and start their scheduler through dispatch. Scheduler and agent alarms defer work while the site is paused.
 
 ### Breaking Changes:
 

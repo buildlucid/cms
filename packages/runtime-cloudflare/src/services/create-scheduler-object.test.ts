@@ -1,5 +1,8 @@
 import { setupJobScheduler } from "@lucidcms/core/runtime";
-import type { LucidInvocation } from "@lucidcms/core/types";
+import type {
+	EnvironmentVariables,
+	LucidInvocation,
+} from "@lucidcms/core/types";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import createSchedulerObject from "./create-scheduler-object.js";
 
@@ -44,6 +47,7 @@ type Storage = { entries: Map<string, unknown>; alarm: number | null };
 const createObject = (
 	build: Partial<Parameters<typeof createSchedulerObject>[1]> = {},
 	storage: Storage = { entries: new Map(), alarm: null },
+	env: EnvironmentVariables = {},
 ) => {
 	const ctx = {
 		storage: {
@@ -69,7 +73,7 @@ const createObject = (
 		id: "build-1",
 		...build,
 	});
-	const object = new LucidScheduler(ctx as never, {} as never) as InstanceType<
+	const object = new LucidScheduler(ctx as never, env as never) as InstanceType<
 		typeof LucidScheduler
 	> & { alarm(): Promise<void> };
 	const fire = () => {
@@ -192,6 +196,41 @@ test("a wake during a tick keeps the next alarm no later than the minute after i
 	expect(storage.alarm).toBe(NOON + MINUTE);
 	expect(woken).toBe(NOON + 5_000);
 });
+
+test.each([
+	{ when: "paused", platform: { isActive: async () => false } },
+	{
+		when: "unavailable",
+		platform: { isActive: vi.fn().mockRejectedValue(new Error("Offline")) },
+	},
+	{ when: "misconfigured", platform: null },
+	{
+		when: "returning a non-boolean",
+		platform: { isActive: async () => "false" },
+	},
+])(
+	"defers the tick when the platform is $when and checks again next minute",
+	async ({ platform }) => {
+		const env: EnvironmentVariables = { LUCID_PLATFORM: platform };
+		const { createInvocation, storage, fire } = createObject(
+			{},
+			undefined,
+			env,
+		);
+
+		await fire();
+		expect(createInvocation).not.toHaveBeenCalled();
+		expect(storage.alarm).toBe(NOON + MINUTE);
+
+		env.LUCID_PLATFORM = { isActive: async () => true };
+		vi.setSystemTime(NOON + MINUTE);
+		await fire();
+		expect(scheduler.run).toHaveBeenCalledExactlyOnceWith(expect.anything(), {
+			scheduledAt: new Date(NOON + MINUTE),
+		});
+		expect(storage.alarm).toBe(NOON + MINUTE + 24 * 60 * MINUTE);
+	},
+);
 
 test.each([
 	{ when: "no alarm is set", alarm: null, expected: NOON + MINUTE },

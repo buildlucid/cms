@@ -57,9 +57,15 @@ export const STORED_RENDER_TIMEOUT_MS = 25_000;
 /** Shared page and fragment tag rotated by `site:clear-cache`. */
 export const STORE_CACHE_TAG = `${PLUGIN_KEY}:store`;
 
+const storePrefix = (generation?: string) =>
+	generation ? `${PLUGIN_KEY}:generation:${generation}` : PLUGIN_KEY;
+
+/** Keep page, fragment and deferred island reads in the same request generation. */
 export const storeKeys = {
-	page: (version: string, locale: string, path: string) =>
-		`${PLUGIN_KEY}:page:${version}:${locale}:${path}`,
-	island: (id: string) => `${PLUGIN_KEY}:island:${id}`,
-	fragment: (key: string) => `${PLUGIN_KEY}:fragment:${key}`,
+	page: (version: string, locale: string, path: string, generation?: string) =>
+		`${storePrefix(generation)}:page:${version}:${locale}:${path}`,
+	island: (id: string, generation?: string) =>
+		`${storePrefix(generation)}:island:${id}`,
+	fragment: (key: string, generation?: string) =>
+		`${storePrefix(generation)}:fragment:${key}`,
 } as const;

@@ -10,6 +10,7 @@ import type {
 	CloudflareExecutionContext,
 	SchedulerObjectStub,
 } from "../types.js";
+import canRunAlarm from "../utils/can-run-alarm.js";
 
 const MINUTE_MS = 60_000;
 const HEARTBEAT_MS = 24 * 60 * MINUTE_MS;
@@ -105,6 +106,8 @@ const createSchedulerObject = (
 		}
 
 		private async tick(scheduledAt: Date) {
+			if (!(await canRunAlarm(this.env))) return getNextMinute(Date.now());
+
 			const scheduler = setupJobScheduler();
 
 			try {

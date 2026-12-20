@@ -15,6 +15,7 @@ const renderStoredPage = async (props: {
 	site: Site;
 	page: SitePage;
 	key: string | undefined;
+	bypass: boolean;
 	params: Record<string, string>;
 	state: SiteState;
 	signal: AbortSignal;
@@ -27,6 +28,7 @@ const renderStoredPage = async (props: {
 		props.key ? "kv" : "shared",
 		props.onNoStore,
 	);
+	if (props.bypass) tracked.cache.noStore();
 	const context = { ...state.context, cache: tracked.cache };
 	const options = renderOptions({
 		...state,
@@ -39,7 +41,7 @@ const renderStoredPage = async (props: {
 
 	let rendered = await site.freshKiln.render(template, data, {
 		...options,
-		islands,
+		islands: props.bypass ? undefined : islands,
 		signal,
 	});
 	const tokens = await tracked.getTokens();

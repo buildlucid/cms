@@ -19,7 +19,7 @@ const renderIsland = async (props: {
 }) => {
 	const { hono, context } = props;
 	const entry = await context.kv.get<IslandEntry>(context, {
-		key: storeKeys.island(props.id),
+		key: storeKeys.island(props.id, context.cacheGeneration),
 		hash: true,
 	});
 	if (!entry) return hono.text("Not found", 404);

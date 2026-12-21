@@ -69,9 +69,9 @@ const remoteConnection: RemoteConnectionData = {
 		clientName: "Example CMS",
 		clientOrigin: "https://cms.example.test",
 	},
-	organisation: {
-		id: "organisation-1",
-		name: "Example Organisation",
+	organization: {
+		id: "organization-1",
+		name: "Example Organization",
 	},
 	ai: {
 		features: ["agent", "chat_titles", "web_research"],
@@ -79,9 +79,6 @@ const remoteConnection: RemoteConnectionData = {
 	scope: "cms",
 	resource,
 };
-
-const { organisation, ...remoteDisplay } = remoteConnection;
-const storedDisplay = { ...remoteDisplay, organization: organisation };
 
 const adapter = new SqliteAdapter({ database: ":memory:" });
 const database = await adapter.connect();
@@ -331,7 +328,7 @@ describe("Lucid remote connection", () => {
 		await replaceConnectionRegistration(context, row.data.id, registration);
 		await persistConnectionGrantState(context, row.data.id, grant(), {
 			status: "connected",
-			display: { ...storedDisplay, ai: { features: [] } },
+			display: { ...remoteConnection, ai: { features: [] } },
 			lastAttempt: checkedAt,
 			lastVerified: checkedAt,
 		});
@@ -357,7 +354,7 @@ describe("Lucid remote connection", () => {
 		await replaceConnectionRegistration(context, row.data.id, registration);
 		await persistConnectionGrantState(context, row.data.id, grant(), {
 			status: "connected",
-			display: storedDisplay,
+			display: remoteConnection,
 			lastAttempt: checkedAt,
 			lastVerified: checkedAt,
 		});
@@ -454,7 +451,7 @@ describe("Lucid remote connection", () => {
 				context,
 				row.data.id,
 				grant({ accessTokenExpiresAt: now() }),
-				{ status: "connected", display: storedDisplay },
+				{ status: "connected", display: remoteConnection },
 			);
 
 			const answer = Promise.withResolvers<void>();

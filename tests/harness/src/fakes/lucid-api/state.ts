@@ -23,7 +23,7 @@ export type FakeConnection = {
 /** A model request the fake has finished, kept so a request sent again gets the same answer. */
 export type FinishedAgentRequest = {
 	connectionId: string;
-	status: "processing" | "complete" | "failed" | "cancelled";
+	status: "processing" | "complete" | "failed" | "canceled";
 	/** The answer's event stream, for a request sent again. */
 	frames: string[];
 	creditsCharged: number;

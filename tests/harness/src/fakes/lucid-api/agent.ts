@@ -234,7 +234,7 @@ const createAgent = (state: FakeState) => {
 			credits,
 		});
 		const settle = (
-			status: "complete" | "failed" | "cancelled",
+			status: "complete" | "failed" | "canceled",
 			frames: string[] = [],
 		) =>
 			state.agentRequests.set(body.requestId, {
@@ -258,7 +258,7 @@ const createAgent = (state: FakeState) => {
 		if (!state.charge(connection, credits)) {
 			record("refused");
 			settle("failed");
-			return remoteError(402, "organisation_ai_credit_exhausted");
+			return remoteError(402, "organization_ai_credit_exhausted");
 		}
 		state.agentRequests.set(body.requestId, {
 			connectionId: connection.id,
@@ -298,7 +298,7 @@ const createAgent = (state: FakeState) => {
 			if (turn.gate && !(await state.waitForGate(turn.gate, request.signal))) {
 				state.refund(connection, credits);
 				record("aborted");
-				settle("cancelled");
+				settle("canceled");
 				return;
 			}
 

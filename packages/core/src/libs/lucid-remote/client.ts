@@ -63,34 +63,34 @@ const isErrorResponse = (value: unknown): value is LucidRemoteErrorResponse => {
 
 const getErrorCopy = (errorKey?: string) => {
 	switch (errorKey) {
-		case "organisation_ai_credit_exhausted":
+		case "organization_ai_credit_exhausted":
 			return {
 				name: copy("server:core.ai.remote.credit.exhausted.name"),
 				message: copy("server:core.ai.remote.credit.exhausted.message"),
 			};
-		case "organisation_ai_deferred_debit_outstanding":
+		case "organization_ai_deferred_debit_outstanding":
 			return {
 				name: copy("server:core.ai.remote.deferred.debit.outstanding.name"),
 				message: copy(
 					"server:core.ai.remote.deferred.debit.outstanding.message",
 				),
 			};
-		case "organisation_ai_top_up_requires_payment_method":
+		case "organization_ai_top_up_requires_payment_method":
 			return {
 				name: copy("server:core.ai.remote.top.up.payment.method.name"),
 				message: copy("server:core.ai.remote.top.up.payment.method.message"),
 			};
-		case "organisation_ai_top_up_pending":
+		case "organization_ai_top_up_pending":
 			return {
 				name: copy("server:core.ai.remote.top.up.pending.name"),
 				message: copy("server:core.ai.remote.top.up.pending.message"),
 			};
-		case "organisation_ai_top_up_failed":
+		case "organization_ai_top_up_failed":
 			return {
 				name: copy("server:core.ai.remote.top.up.failed.name"),
 				message: copy("server:core.ai.remote.top.up.failed.message"),
 			};
-		case "organisation_ai_period_cap_reached":
+		case "organization_ai_period_cap_reached":
 			return {
 				name: copy("server:core.ai.remote.period.cap.reached.name"),
 				message: copy("server:core.ai.remote.period.cap.reached.message"),

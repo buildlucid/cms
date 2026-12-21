@@ -7,7 +7,7 @@ import { cmsAgentUsageSchema } from "../../schema/ai.js";
 const responseSchema = z.object({
 	data: z.object({
 		requestId: z.string(),
-		status: z.enum(["processing", "complete", "failed", "cancelled"]),
+		status: z.enum(["processing", "complete", "failed", "canceled"]),
 		usage: cmsAgentUsageSchema.optional(),
 	}),
 });

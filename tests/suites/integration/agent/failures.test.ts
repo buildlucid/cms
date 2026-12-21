@@ -35,7 +35,7 @@ describe("when Lucid's model fails", () => {
 				failTurn({
 					kind: "http",
 					status: 402,
-					key: "organisation_ai_credit_exhausted",
+					key: "organization_ai_credit_exhausted",
 				}),
 			),
 		);
@@ -73,7 +73,7 @@ describe("when Lucid's model fails", () => {
 					{
 						kind: "http",
 						status: 402,
-						key: "organisation_ai_credit_exhausted",
+						key: "organization_ai_credit_exhausted",
 					},
 					{ times: 1, text: "Second time lucky." },
 				),

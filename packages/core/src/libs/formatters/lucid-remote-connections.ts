@@ -13,7 +13,7 @@ import {
 const displaySchema = z
 	.object({
 		connection: remoteConnectionDataSchema.shape.connection.nullable(),
-		organization: remoteConnectionDataSchema.shape.organisation.nullable(),
+		organization: remoteConnectionDataSchema.shape.organization.nullable(),
 		ai: aiAccessSchema,
 		scope: remoteConnectionDataSchema.shape.scope,
 		resource: remoteConnectionDataSchema.shape.resource,

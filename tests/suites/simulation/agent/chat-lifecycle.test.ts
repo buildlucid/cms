@@ -97,7 +97,7 @@ const turnsFor = (kind: Kind, tag: string): ScriptTurn[] => {
 				failTurn({
 					kind: "http",
 					status: 402,
-					key: "organisation_ai_credit_exhausted",
+					key: "organization_ai_credit_exhausted",
 				}),
 			];
 		case "blocked":

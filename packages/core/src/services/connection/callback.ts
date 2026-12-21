@@ -472,13 +472,7 @@ const callback: ServiceFn<
 		exchange.data,
 		{
 			status: "connected",
-			display: {
-				connection: remote.data.connection,
-				organization: remote.data.organisation,
-				ai: remote.data.ai,
-				scope: remote.data.scope,
-				resource: remote.data.resource,
-			},
+			display: remote.data,
 			lastAttempt: now,
 			lastVerified: now,
 			errorKey: null,

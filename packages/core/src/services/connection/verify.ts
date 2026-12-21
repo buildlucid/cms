@@ -100,13 +100,7 @@ const verify: ServiceFn<
 		};
 	}
 
-	const display = {
-		connection: remote.data.connection,
-		organization: remote.data.organisation,
-		ai: remote.data.ai,
-		scope: remote.data.scope,
-		resource: remote.data.resource,
-	};
+	const display = remote.data;
 	const stored = await persistLucidRemoteConnectionState(
 		context,
 		row.id,

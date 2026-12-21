@@ -253,7 +253,7 @@ const createGenerate = (state: FakeState) => {
 		const credits = 1;
 		if (!failure && !state.charge(connection, credits)) {
 			record("failed");
-			return remoteError(402, "organisation_ai_credit_exhausted");
+			return remoteError(402, "organization_ai_credit_exhausted");
 		}
 
 		const mode = ASYNC_FEATURES.has(body.feature.key) ? "async" : "sync";
@@ -294,7 +294,7 @@ const createGenerate = (state: FakeState) => {
 				state.refund(connection, credits);
 			}
 			record("failed");
-			return remoteError(499, "cms_ai_request_cancelled");
+			return remoteError(499, "cms_ai_request_canceled");
 		}
 		record(failure ? "failed" : "answered", failure ? 0 : credits);
 		return respond(requestId, generated);

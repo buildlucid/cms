@@ -280,7 +280,7 @@ test("settles a fresh billed failure even while the remote request is processing
 	});
 });
 
-test.each(["failed", "cancelled"])(
+test.each(["failed", "canceled"])(
 	"closes a fresh confirmed unbilled %s request",
 	async (status) => {
 		const input = await pending(false);

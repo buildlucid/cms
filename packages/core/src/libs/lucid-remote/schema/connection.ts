@@ -58,8 +58,7 @@ export const remoteConnectionDataSchema = z
 				clientOrigin: z.string().nullable(),
 			})
 			.strict(),
-		/** Lucid's API spells this key the British way. The CMS stores and returns it as `organization`. */
-		organisation: z
+		organization: z
 			.object({
 				id: z.string(),
 				name: z.string(),

@@ -1,5 +1,11 @@
 # @lucidcms/core
 
+## v0.21.0-alpha.1
+
+### Bug Fixes:
+
+- Fixed connecting to Lucid and showing AI credit errors after the Lucid API moved to American English names. ([223c5bf](https://github.com/buildlucid/cms/commit/223c5bf914e4029bac73e9c4a541b7152743bff9))
+
 ## v0.21.0-alpha.0
 
 ### Features:

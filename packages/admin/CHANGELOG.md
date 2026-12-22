@@ -6,6 +6,10 @@
 
 - The Lucid card on System → Operations now shows when a key in `lucid.config` makes the connection, and no longer offers to connect, disconnect or reset it. ([d8f87ba](https://github.com/buildlucid/cms/commit/d8f87ba35cd5ea8e0488276303bc037393fde4d6), [df3f6cb](https://github.com/buildlucid/cms/commit/df3f6cb549499cf61a9158615b54f6b38d1192c8))
 
+### Bug Fixes:
+
+- The Lucid card no longer lists Reconnect and Disconnect while the CMS isn't connected, where choosing them said you didn't have permission. ([2bb1533](https://github.com/buildlucid/cms/commit/2bb15335aa52b90645f6092e98d3942465d33cfe))
+
 ## v0.21.0-alpha.1
 
 ### Bug Fixes:

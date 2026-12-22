@@ -33,7 +33,6 @@ export * as requestServices from "./requests/index.js";
 export * as reviewServices from "./review/index.js";
 export * as roleServices from "./roles/index.js";
 export * as securityAuditServices from "./security-audit/index.js";
-export * as seedServices from "./seed/index.js";
 export * as settingServices from "./settings/index.js";
 export * as syncServices from "./sync/index.js";
 export * as transferServices from "./transfer/index.js";

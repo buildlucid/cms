@@ -21,7 +21,7 @@ import assetHeadersPlugin from "./services/asset-headers-plugin.js";
 import createWorkerConfig from "./services/create-worker-config.js";
 import getWorkerSecrets from "./services/get-worker-secrets.js";
 import inspectorPortLogsPlugin from "./services/inspector-port-logs-plugin.js";
-import listOptimizeEntries from "./services/list-optimize-entries.js";
+import listOptimizeDeps from "./services/list-optimize-deps.js";
 import loadDevEnv from "./services/load-dev-env.js";
 import mergeWorkerConfig from "./services/merge-worker-config.js";
 import resolveWorkerArtifacts from "./services/resolve-worker-artifacts.js";
@@ -128,12 +128,10 @@ ${schedulerExport}${serviceExports}`;
 									minify: true,
 									rolldownOptions,
 								},
-								optimizeDeps: {
-									entries: listOptimizeEntries(project, [
-										"@lucidcms/cloudflare/entry",
-										...handlers.modules,
-									]),
-								},
+								optimizeDeps: listOptimizeDeps(project, [
+									"@lucidcms/cloudflare/entry",
+									...handlers.modules,
+								]),
 							},
 						},
 					};
@@ -211,14 +209,15 @@ ${schedulerExport}${serviceExports}`;
 				project.adapter.getOptions(),
 				project.config.role,
 			);
+			const optimizeDeps = listOptimizeDeps(project, [
+				"@lucidcms/cloudflare/entry",
+				"@lucidcms/cloudflare/hosted",
+				...handlers.modules,
+			]);
 			const serverEnvironment = {
 				optimizeDeps: {
-					entries: listOptimizeEntries(project, [
-						"@lucidcms/cloudflare/entry",
-						"@lucidcms/cloudflare/hosted",
-						...handlers.modules,
-					]),
-					include: ["kysely/migration"],
+					...optimizeDeps,
+					include: ["kysely/migration", ...optimizeDeps.include],
 				},
 				build: { rolldownOptions },
 			};

@@ -25,6 +25,7 @@ import listOptimizeDeps from "./services/list-optimize-deps.js";
 import loadDevEnv from "./services/load-dev-env.js";
 import mergeWorkerConfig from "./services/merge-worker-config.js";
 import resolveWorkerArtifacts from "./services/resolve-worker-artifacts.js";
+import workerModulesPlugin from "./services/worker-modules-plugin.js";
 import type { CloudflareRuntimeAdapter } from "./types.js";
 
 const rolldownOptions = {
@@ -148,6 +149,7 @@ ${schedulerExport}${serviceExports}`;
 			},
 			assetHeadersPlugin(),
 			inspectorPortLogsPlugin(),
+			workerModulesPlugin(),
 			cloudflare({
 				viteEnvironment: { name: "ssr" },
 				persistState: options.persistState,

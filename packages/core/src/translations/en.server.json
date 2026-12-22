@@ -817,6 +817,7 @@
 	"core.connection.error.name": "Lucid connection error",
 	"core.connection.not.configured": "A valid public CMS host is required before connecting to Lucid.",
 	"core.connection.not.connected": "Connect this CMS to Lucid before using this feature.",
+	"core.connection.managed": "This CMS connects with the key in lucid.config. Change or remove the key there instead.",
 	"core.connection.retryable": "Lucid could not be reached. The existing connection has been retained; try again.",
 	"core.connection.revoked": "The Lucid connection is no longer authorized. Reconnect to continue.",
 	"core.connection.failed": "Lucid could not complete the connection request.",

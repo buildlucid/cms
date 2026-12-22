@@ -3,6 +3,7 @@ import type { RemoteResult } from "../../libs/lucid-remote/types.js";
 export type ConnectionErrorKey =
 	| "connection_not_configured"
 	| "connection_not_connected"
+	| "connection_managed"
 	| "connection_unreachable"
 	| "connection_remote_failed"
 	| "connection_refresh_failed"

@@ -8,6 +8,7 @@ import type { ServiceFn } from "../../utils/services/types.js";
 import { getConnectionErrorKey } from "./errors.js";
 import markConnectionRevoked from "./helpers/mark-revoked.js";
 import {
+	connectionKeyHash,
 	persistLucidRemoteConnectionState,
 	resolveEffectiveConnection,
 } from "./storage.js";
@@ -100,7 +101,7 @@ const verify: ServiceFn<
 		};
 	}
 
-	const display = remote.data;
+	const display = { ...remote.data, keyHash: connectionKeyHash(context) };
 	const stored = await persistLucidRemoteConnectionState(
 		context,
 		row.id,

@@ -10,6 +10,7 @@ import createPkce from "../../utils/helpers/create-pkce.js";
 import { getUnixTimeSeconds } from "../../utils/helpers/time.js";
 import type { ServiceFn } from "../../utils/services/types.js";
 import { getConnectionErrorKey } from "./errors.js";
+import checkNotManaged from "./helpers/check-not-managed.js";
 import {
 	hashConnectionBrowserBinding,
 	hashLucidRemoteConnectionState,
@@ -28,6 +29,9 @@ const connect: ServiceFn<
 	[{ browserBinding: string }],
 	{ authorizationUrl: string }
 > = async (context, data) => {
+	const editable = checkNotManaged(context);
+	if (editable.error) return editable;
+
 	let urls: ReturnType<typeof getConnectionUrls>;
 	try {
 		urls = getConnectionUrls(context);

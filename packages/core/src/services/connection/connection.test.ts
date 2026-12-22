@@ -19,10 +19,12 @@ import type {
 import { AiGenerationsRepository } from "../../libs/repositories/index.js";
 import type { ResolvedLucidConfig } from "../../types/config.js";
 import type { ServiceContext } from "../../utils/services/types.js";
+import getAvailability from "../ai/features/get-availability.js";
 import callback from "./callback.js";
 import connect from "./connect.js";
 import disconnect from "./disconnect.js";
 import getAiAccess from "./get-ai-access.js";
+import handleRemoteError from "./helpers/handle-remote-error.js";
 import reset from "./reset.js";
 import status from "./status.js";
 import {
@@ -74,7 +76,7 @@ const remoteConnection: RemoteConnectionData = {
 		name: "Example Organization",
 	},
 	ai: {
-		features: ["agent", "chat_titles", "web_research"],
+		features: ["agent", "chat_titles", "web_research", "custom_generation"],
 	},
 	scope: "cms",
 	resource,
@@ -88,7 +90,9 @@ const lucidDatabase = createLucidDatabase({
 	adapter,
 });
 
-const makeConfig = (): ResolvedLucidConfig =>
+const makeConfig = (
+	connection?: ResolvedLucidConfig["connection"],
+): ResolvedLucidConfig =>
 	// @ts-expect-error -- partial object is enough for this test
 	({
 		db: adapter,
@@ -101,13 +105,16 @@ const makeConfig = (): ResolvedLucidConfig =>
 			refreshToken: testingConstants.key,
 		},
 		brand: { name: "Example CMS" },
+		connection,
 	}) as ResolvedLucidConfig;
 
-const makeContext = (): ServiceContext =>
+const makeContext = (
+	connection?: ResolvedLucidConfig["connection"],
+): ServiceContext =>
 	// @ts-expect-error -- partial object is enough for this test
 	({
 		db: lucidDatabase,
-		config: makeConfig(),
+		config: makeConfig(connection),
 		env: {
 			LUCID_CMS_INTERNAL_REMOTE_API_URL_OVERRIDE: issuer,
 		},
@@ -509,6 +516,218 @@ describe("Lucid remote connection", () => {
 		expect(
 			(await resolveEffectiveConnection(context)).data?.last_attempt_at,
 		).toBeNull();
+	});
+
+	describe("with a key in the config", () => {
+		const key = "connection-key";
+		const managed = () => makeContext({ key });
+
+		const connectionCalls = (fetchMock: ReturnType<typeof installOAuthFetch>) =>
+			fetchMock.mock.calls.filter(
+				([url]) => new URL(String(url)).pathname === "/v1/cms/connection",
+			);
+
+		const rejectKey = (fetchMock: ReturnType<typeof installOAuthFetch>) =>
+			fetchMock.mockImplementationOnce(
+				async () => new Response(null, { status: 401 }),
+			);
+
+		const signIn = async (state?: { lastVerified: number }) => {
+			const row = await resolveWritableConnection(makeContext());
+			if (!row.data) throw new Error("Missing connection");
+			await replaceConnectionRegistration(
+				makeContext(),
+				row.data.id,
+				registration,
+			);
+			await persistConnectionGrantState(makeContext(), row.data.id, grant(), {
+				status: "connected",
+				display: remoteConnection,
+				...state,
+			});
+		};
+
+		const generating = (connection?: ResolvedLucidConfig["connection"]) => {
+			const context = makeContext(connection);
+			context.config.ai = {
+				enabled: true,
+				chatTitles: true,
+				altGeneration: false,
+				contentTranslation: false,
+				customGeneration: true,
+				mediaGeneration: {
+					image: { enabled: false, models: {} },
+					audio: { enabled: false, models: {} },
+				},
+				context: [],
+				memory: {
+					personal: { enabled: false, limit: 0 },
+					shared: { enabled: false, limit: 0 },
+				},
+				agents: [],
+			};
+			return context;
+		};
+
+		test("connects on the first status check without storing the key", async () => {
+			const fetchMock = installOAuthFetch();
+
+			expect((await status(managed())).data).toMatchObject({
+				status: "connected",
+				managed: true,
+				organization: remoteConnection.organization,
+				errorKey: null,
+			});
+			const [call] = connectionCalls(fetchMock);
+			expect(new Headers(call?.[1]?.headers).get("Authorization")).toBe(
+				`Bearer ${key}`,
+			);
+
+			await status(managed());
+			expect(connectionCalls(fetchMock)).toHaveLength(1);
+
+			const stored = await resolveEffectiveConnection(managed());
+			expect(stored.data).toMatchObject({
+				status: "connected",
+				registration_encrypted: null,
+				grant_encrypted: null,
+			});
+			expect(JSON.stringify(stored.data)).not.toContain(key);
+			expect((await getAccessToken(managed(), {})).data?.accessToken).toBe(key);
+		});
+
+		test("reports toolkit AI features as available before anyone opens the admin", async () => {
+			installOAuthFetch();
+
+			expect((await getAvailability(generating({ key }))).data).toMatchObject({
+				customGeneration: { available: true, reason: null },
+				altGeneration: { available: false, reason: "config" },
+			});
+		});
+
+		test("checks a changed key before saying what AI can do", async () => {
+			const fetchMock = installOAuthFetch();
+			await signIn();
+			const customGeneration = async (
+				connection?: ResolvedLucidConfig["connection"],
+			) =>
+				(await getAvailability(generating(connection))).data?.customGeneration;
+
+			rejectKey(fetchMock);
+			expect(await customGeneration({ key })).toEqual({
+				available: false,
+				reason: "connection",
+			});
+			for (const connection of [{ key: "another-key" }, undefined]) {
+				expect(await customGeneration(connection)).toEqual({
+					available: true,
+					reason: null,
+				});
+			}
+			expect(connectionCalls(fetchMock)).toHaveLength(3);
+		});
+
+		test("shows a rejected key as revoked and connects again once it works", async () => {
+			const fetchMock = installOAuthFetch();
+			rejectKey(fetchMock);
+			expect((await status(managed())).data).toMatchObject({
+				status: "revoked",
+				errorKey: "connection_revoked",
+			});
+
+			expect((await verify(managed(), {})).data).toMatchObject({
+				status: "connected",
+				errorKey: null,
+			});
+		});
+
+		test("takes over from a signed-in connection and hands back when it's removed", async () => {
+			const fetchMock = installOAuthFetch();
+			await signIn();
+
+			const token = await getAccessToken(managed(), {});
+			expect(token.data?.accessToken).toBe(key);
+
+			rejectKey(fetchMock);
+			await handleRemoteError(
+				managed(),
+				{ status: 401 },
+				token.data?.grantEncrypted ?? null,
+			);
+			expect((await resolveEffectiveConnection(managed())).data?.status).toBe(
+				"revoked",
+			);
+			expect((await getAccessToken(makeContext(), {})).data?.accessToken).toBe(
+				"access-token",
+			);
+		});
+
+		test("reads as disconnected once the key is removed", async () => {
+			installOAuthFetch();
+			await verify(managed(), {});
+
+			expect((await status(makeContext())).data).toMatchObject({
+				status: "disconnected",
+				managed: false,
+				organization: null,
+				lastVerified: null,
+			});
+			expect((await getAccessToken(makeContext(), {})).error?.key).toBe(
+				"connection_not_connected",
+			);
+		});
+
+		test("asks Lucid at once when the key is replaced or gives way to a sign-in", async () => {
+			const fetchMock = installOAuthFetch();
+			await signIn({ lastVerified: now() });
+
+			rejectKey(fetchMock);
+			expect((await status(managed())).data).toMatchObject({
+				status: "revoked",
+				organization: null,
+			});
+			for (const context of [
+				makeContext({ key: "another-key" }),
+				makeContext(),
+			]) {
+				expect((await status(context)).data).toMatchObject({
+					status: "connected",
+					organization: remoteConnection.organization,
+					errorKey: null,
+				});
+			}
+			expect(
+				connectionCalls(fetchMock).map(([, init]) =>
+					new Headers(init?.headers).get("Authorization"),
+				),
+			).toEqual([`Bearer ${key}`, "Bearer another-key", "Bearer access-token"]);
+		});
+
+		test("refuses to connect, disconnect or reset from the admin", async () => {
+			const fetchMock = installOAuthFetch();
+			for (const result of [
+				await connect(managed(), { browserBinding }),
+				await disconnect(managed()),
+				await reset(managed()),
+			]) {
+				expect(result.error).toMatchObject({
+					status: 409,
+					key: "connection_managed",
+				});
+			}
+
+			const returned = await callback(managed(), {
+				state: "state",
+				issuer,
+				code: "authorization-code",
+				browserBinding,
+				parametersValid: true,
+			});
+			expect(
+				new URL(returned.data?.location ?? "").searchParams.get("error"),
+			).toBe("connection_managed");
+			expect(fetchMock).not.toHaveBeenCalled();
+		});
 	});
 
 	test("disconnect clears the grant but keeps reusable registration", async () => {

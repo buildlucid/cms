@@ -717,3 +717,16 @@ test("auth methods accept boolean shorthands", async () => {
 		passkeys: { enabled: false },
 	});
 });
+
+test("trims a connection key and treats a blank one as unset", async () => {
+	const withKey = (key: string) =>
+		processConfig(
+			{ ...config, connection: { key } },
+			{ resolvedDb: createAdapter("connection") },
+		);
+
+	expect((await withKey(" connection-key ")).connection?.key).toBe(
+		"connection-key",
+	);
+	expect((await withKey(" ")).connection?.key).toBeUndefined();
+});

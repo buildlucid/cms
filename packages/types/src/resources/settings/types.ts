@@ -100,6 +100,8 @@ export type ConnectionState = "connected" | "disconnected" | "revoked";
 
 export interface ConnectionStatus {
 	status: ConnectionState;
+	/** Whether a key in the project's config makes the connection, so the admin can't change it. */
+	managed: boolean;
 	connection: {
 		id: string;
 		name: string | null;

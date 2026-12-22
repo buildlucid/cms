@@ -4,6 +4,7 @@ import type { JobService } from "../../../libs/jobs/types.js";
 import { LucidError } from "../../../utils/errors/index.js";
 import {
 	claimConnectionCheck,
+	hasConnectionCredentials,
 	resolveEffectiveConnection,
 } from "../storage.js";
 import verifyConnection from "../verify.js";
@@ -12,7 +13,7 @@ const verifyConnections: JobService = async ({ context }) => {
 	const connection = await resolveEffectiveConnection(context);
 	if (connection.error) return connection;
 
-	if (connection.data?.grant_encrypted) {
+	if (connection.data && hasConnectionCredentials(context, connection.data)) {
 		const claimed = await claimConnectionCheck(
 			context,
 			connection.data.id,
@@ -30,7 +31,7 @@ const verifyConnections: JobService = async ({ context }) => {
 	return { error: undefined, data: undefined };
 };
 
-/** Revalidates the active connection grant. */
+/** Revalidates the active connection. */
 export const verifyConnectionsJob = defineJob({
 	key: "core:verify-connection",
 	version: 1,

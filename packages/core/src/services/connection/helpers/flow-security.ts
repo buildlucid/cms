@@ -4,7 +4,7 @@ import type { ServiceContext } from "../../../utils/services/types.js";
 
 const hashFlowValue = (
 	context: ServiceContext,
-	purpose: "browser" | "state",
+	purpose: "browser" | "key" | "state",
 	value: string,
 ) =>
 	crypto
@@ -24,6 +24,10 @@ export const hashConnectionBrowserBinding = (
 	context: ServiceContext,
 	value: string,
 ) => hashFlowValue(context, "browser", value);
+
+/** Creates the digest that tells which key a connection was checked with. */
+export const hashConnectionKey = (context: ServiceContext, key: string) =>
+	hashFlowValue(context, "key", key);
 
 /** Compares fixed-size flow digests without data-dependent early returns. */
 export const connectionDigestMatches = (actual: string, expected: string) => {

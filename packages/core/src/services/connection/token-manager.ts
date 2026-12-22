@@ -50,6 +50,19 @@ const getAccessToken: ServiceFn<
 		};
 	}
 	const row = resolved.data;
+	const key = context.config.connection?.key;
+	if (key) {
+		return {
+			error: undefined,
+			data: {
+				accessToken: key,
+				lucidRemoteConnectionId: row.id,
+				refreshed: false,
+				grantEncrypted: row.grant_encrypted,
+			},
+		};
+	}
+
 	let registration: ReturnType<typeof getConnectionRegistration>;
 	let grant: ReturnType<typeof getConnectionGrant>;
 	try {

@@ -49,7 +49,9 @@ export const createAiFeatureAccessState = (props: {
 				disabled: true,
 				reason: "no-connection",
 				title: T()("toasts.ai.features.disabled.no.connection.title"),
-				message: T()("toasts.ai.features.disabled.no.connection.message"),
+				message: connection?.managed
+					? T()("toasts.ai.features.disabled.managed.message")
+					: T()("toasts.ai.features.disabled.no.connection.message"),
 			};
 		}
 
@@ -58,7 +60,9 @@ export const createAiFeatureAccessState = (props: {
 				disabled: true,
 				reason: "connection-revoked",
 				title: T()("toasts.ai.features.disabled.revoked.title"),
-				message: T()("toasts.ai.features.disabled.revoked.message"),
+				message: connection.managed
+					? T()("toasts.ai.features.disabled.managed.message")
+					: T()("toasts.ai.features.disabled.revoked.message"),
 			};
 		}
 

@@ -16,7 +16,10 @@ import { LucidRemoteConnectionsRepository } from "../../libs/repositories/index.
 import { decrypt, encrypt } from "../../utils/helpers/encrypt-decrypt.js";
 import { getUnixTimeSeconds } from "../../utils/helpers/time.js";
 import type { ServiceContext } from "../../utils/services/types.js";
-import { hashLucidRemoteConnectionState } from "./helpers/flow-security.js";
+import {
+	hashConnectionKey,
+	hashLucidRemoteConnectionState,
+} from "./helpers/flow-security.js";
 import {
 	type ConnectionPending,
 	connectionPendingSchema,
@@ -61,11 +64,37 @@ export const getConnectionPending = (
 	row: Select<LucidRemoteConnections>,
 ) => readEncrypted(context, row.pending_encrypted, connectionPendingSchema);
 
-/** Resolves the connection row. */
-export const resolveEffectiveConnection = (context: ServiceContext) => {
+const clearForKey = async (
+	context: ServiceContext,
+	row: Select<LucidRemoteConnections>,
+	keyHash: string | undefined,
+) => {
+	const Connections = new LucidRemoteConnectionsRepository(context.db);
+	const unverified = {
+		status: "disconnected" as const,
+		display: keyHash ? { keyHash } : null,
+		last_attempt_at: null,
+		last_verified_at: null,
+		error_key: null,
+	};
+	const cleared = await Connections.updateSingle({
+		data: { ...unverified, updated_at: new Date().toISOString() },
+		where: [{ key: "id", operator: "=", value: row.id }],
+		returning: ["id"],
+	});
+	if (cleared.error) return cleared;
+
+	return { error: undefined, data: { ...row, ...unverified } };
+};
+
+/**
+ * Resolves the connection row, creating it for a key in the config. What the row holds about
+ * another key, or about a key that is gone, is cleared so the next check asks Lucid again.
+ */
+export const resolveEffectiveConnection = async (context: ServiceContext) => {
 	const Connections = new LucidRemoteConnectionsRepository(context.db);
 
-	return Connections.selectSingle({
+	const stored = await Connections.selectSingle({
 		select: [
 			"id",
 			"status",
@@ -83,6 +112,16 @@ export const resolveEffectiveConnection = (context: ServiceContext) => {
 		],
 		where: [{ key: "id", operator: "=", value: 1 }],
 	});
+	if (stored.error) return stored;
+
+	const keyHash = connectionKeyHash(context);
+	const connection =
+		keyHash && !stored.data ? await resolveWritableConnection(context) : stored;
+	if (connection.error) return connection;
+
+	const row = connection.data;
+	if (!row || row.display?.keyHash === keyHash) return connection;
+	return clearForKey(context, row, keyHash);
 };
 
 /** Resolves or creates the singleton connection row. */
@@ -90,6 +129,18 @@ export const resolveWritableConnection = (context: ServiceContext) => {
 	const Connections = new LucidRemoteConnectionsRepository(context.db);
 	return Connections.getOrCreate({});
 };
+
+/** Identifies the key in the config without storing it, so its status isn't taken for another's. */
+export const connectionKeyHash = (context: ServiceContext) => {
+	const key = context.config.connection?.key;
+	return key ? hashConnectionKey(context, key) : undefined;
+};
+
+/** Whether a key or a grant can sign the CMS in to Lucid. */
+export const hasConnectionCredentials = (
+	context: ServiceContext,
+	row: Select<LucidRemoteConnections>,
+) => Boolean(context.config.connection?.key) || row.grant_encrypted !== null;
 
 /** Finds a pending callback row by state digest. */
 export const findConnectionByState = (
@@ -147,13 +198,13 @@ export const consumeConnectionPending = async (
 };
 
 /**
- * Claims a status check for the stored grant. Concurrent requests reuse stored status until the
+ * Claims a status check for the key or stored grant. Concurrent requests reuse stored status until the
  * claim expires after `checkClaimSeconds`.
  */
 export const claimConnectionCheck = async (
 	context: ServiceContext,
 	rowId: number,
-	grantEncrypted: string,
+	grantEncrypted: string | null,
 ) => {
 	const now = getUnixTimeSeconds();
 	const Connections = new LucidRemoteConnectionsRepository(context.db);

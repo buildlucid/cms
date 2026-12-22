@@ -38,6 +38,8 @@ const errorMessage = (key: string | null | undefined) => {
 			return T()("connection.errors.refresh.failed");
 		case "connection_revoked":
 			return T()("connection.errors.revoked");
+		case "connection_managed":
+			return T()("connection.errors.managed");
 		case "oauth_metadata_invalid":
 		case "protected_resource_invalid":
 			return T()("connection.errors.metadata.invalid");
@@ -85,6 +87,38 @@ const LucidConnection: Component = () => {
 	);
 	const isConnected = createMemo(() => connection()?.status === "connected");
 	const isRevoked = createMemo(() => connection()?.status === "revoked");
+	const isManaged = createMemo(() => connection()?.managed === true);
+	const copy = createMemo(() => {
+		if (isConnected()) {
+			return {
+				title: T()("connection.connected.title"),
+				description: isManaged()
+					? T()("connection.managed.connected.description")
+					: T()("connection.connected.description"),
+			};
+		}
+		if (isRevoked()) {
+			return isManaged()
+				? {
+						title: T()("connection.managed.revoked.title"),
+						description: T()("connection.managed.revoked.description"),
+					}
+				: {
+						title: T()("connection.revoked.title"),
+						description: T()("connection.revoked.description"),
+					};
+		}
+		return {
+			title: T()("connection.disconnected.title"),
+			description: isManaged()
+				? T()("connection.managed.disconnected.description")
+				: T()("connection.disconnected.description"),
+		};
+	});
+	const errorKey = createMemo(() => {
+		const key = connection()?.errorKey;
+		return isManaged() && key === "connection_revoked" ? null : key;
+	});
 	const lastVerifiedIso = createMemo(() => {
 		const timestamp = connection()?.lastVerified;
 		return timestamp ? new Date(timestamp * 1000).toISOString() : null;
@@ -146,24 +180,14 @@ const LucidConnection: Component = () => {
 													: "neutral-subtle"
 										}
 									/>
-									{isConnected()
-										? T()("connection.connected.title")
-										: isRevoked()
-											? T()("connection.revoked.title")
-											: T()("connection.disconnected.title")}
+									{copy().title}
 								</h3>
-								<p class="mt-0.5 text-sm">
-									{isConnected()
-										? T()("connection.connected.description")
-										: isRevoked()
-											? T()("connection.revoked.description")
-											: T()("connection.disconnected.description")}
-								</p>
+								<p class="mt-0.5 text-sm">{copy().description}</p>
 							</div>
 						</div>
 						<div class="flex shrink-0 items-center gap-1.5">
 							<Show
-								when={isConnected()}
+								when={isConnected() || isManaged()}
 								fallback={
 									<Button
 										type="button"
@@ -210,7 +234,7 @@ const LucidConnection: Component = () => {
 										onClick: () => {
 											connect.action.mutate({});
 										},
-										permission: canManage() && isConnected(),
+										permission: canManage() && isConnected() && !isManaged(),
 										loading: connect.action.isPending,
 										sortOrder: 30,
 									},
@@ -219,7 +243,7 @@ const LucidConnection: Component = () => {
 										label: T()("connection.disconnect.action"),
 										icon: "ban",
 										onClick: () => setDisconnectOpen(true),
-										permission: canManage() && isConnected(),
+										permission: canManage() && isConnected() && !isManaged(),
 										sortOrder: 70,
 										variant: "danger",
 									},
@@ -228,7 +252,7 @@ const LucidConnection: Component = () => {
 										label: T()("connection.reset.action"),
 										icon: "rotate",
 										onClick: () => setResetOpen(true),
-										permission: canManage(),
+										permission: canManage() && !isManaged(),
 										sortOrder: 80,
 										variant: "danger",
 									},
@@ -236,12 +260,12 @@ const LucidConnection: Component = () => {
 							/>
 						</div>
 					</div>
-					<Show when={connection()?.errorKey}>
-						<div class="px-5 pb-5">
-							<StateNote variant="danger">
-								{errorMessage(connection()?.errorKey)}
-							</StateNote>
-						</div>
+					<Show when={errorKey()}>
+						{(key) => (
+							<div class="px-5 pb-5">
+								<StateNote variant="danger">{errorMessage(key())}</StateNote>
+							</div>
+						)}
 					</Show>
 					<Show when={lastVerifiedIso()}>
 						{(verified) => (

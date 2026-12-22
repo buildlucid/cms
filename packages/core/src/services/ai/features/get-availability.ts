@@ -2,6 +2,7 @@ import { isAiFeatureEnabled } from "../../../libs/config/ai-features.js";
 import { lucidRemoteConnectionsFormatter } from "../../../libs/formatters/index.js";
 import type { AiFeature } from "../../../types/response.js";
 import type { ServiceFn } from "../../../utils/services/types.js";
+import getConnectionStatus from "../../connection/status.js";
 import { resolveEffectiveConnection } from "../../connection/storage.js";
 
 const toolkitFeatures = [
@@ -22,7 +23,10 @@ export type AiFeatureAvailability =
 	| { available: true; reason: null }
 	| { available: false; reason: "config" | "connection" | "organization" };
 
-/** Checks feature availability from config and the last verified connection. */
+/**
+ * Checks feature availability from config and the last verified connection. One that isn't connected
+ * is checked with Lucid first, as nobody has to open the admin after its key changes.
+ */
 const getAvailability: ServiceFn<
 	[],
 	Record<ToolkitFeature, AiFeatureAvailability>
@@ -30,10 +34,15 @@ const getAvailability: ServiceFn<
 	const connection = await resolveEffectiveConnection(context);
 	if (connection.error) return connection;
 
-	const status = lucidRemoteConnectionsFormatter.formatStatus(
+	let status = lucidRemoteConnectionsFormatter.formatStatus(
 		context,
 		connection.data,
 	);
+	if (status.status !== "connected" && !context.db.isTransaction) {
+		const checked = await getConnectionStatus(context);
+		if (checked.error) return checked;
+		status = checked.data;
+	}
 	const access = status.ai?.features;
 
 	const availability = (feature: ToolkitFeature): AiFeatureAvailability => {

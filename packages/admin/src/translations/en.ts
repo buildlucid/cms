@@ -828,6 +828,8 @@ export default {
 		"Lucid connection required",
 	"toasts.ai.features.disabled.no.connection.message":
 		"Connect this CMS to Lucid before using AI features.",
+	"toasts.ai.features.disabled.managed.message":
+		"Check the connection key in lucid.config before using AI features.",
 	"toasts.ai.features.disabled.revoked.title": "Lucid connection unavailable",
 	"toasts.ai.features.disabled.revoked.message":
 		"Reconnect this CMS to Lucid before using AI features.",
@@ -1675,6 +1677,13 @@ export default {
 	"connection.revoked.title": "Connection revoked",
 	"connection.revoked.description":
 		"Lucid no longer accepts this authorization. Reconnect to restore access.",
+	"connection.managed.connected.description":
+		"This CMS connects with the key in lucid.config.",
+	"connection.managed.disconnected.description":
+		"This CMS connects with the key in lucid.config, but Lucid hasn't confirmed it yet.",
+	"connection.managed.revoked.title": "Connection key not accepted",
+	"connection.managed.revoked.description":
+		"Lucid doesn't accept the key in lucid.config. Create a new key in your Lucid account and replace it.",
 	"toasts.common.create.title": "{{name}} created",
 	"toasts.document.request.title": "{{name}} requested",
 	"toasts.document.request.message":
@@ -2179,6 +2188,8 @@ export default {
 		"Lucid could not refresh this connection. Try verifying or reconnecting.",
 	"connection.errors.revoked":
 		"Lucid no longer accepts this authorization. Reconnect to continue.",
+	"connection.errors.managed":
+		"This CMS connects with the key in lucid.config. Remove the key there to connect here instead.",
 	"connection.errors.metadata.invalid":
 		"Lucid returned connection metadata that does not match this CMS configuration.",
 	"connection.errors.registration.failed":

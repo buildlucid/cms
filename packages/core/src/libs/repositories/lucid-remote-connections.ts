@@ -91,7 +91,7 @@ export default class LucidRemoteConnectionsRepository extends StaticRepository<"
 			V,
 			{
 				id: number;
-				grantEncrypted: string;
+				grantEncrypted: string | null;
 				now: number;
 				startedBefore: number;
 			}
@@ -104,7 +104,11 @@ export default class LucidRemoteConnectionsRepository extends StaticRepository<"
 				updated_at: new Date().toISOString(),
 			})
 			.where("id", "=", props.id)
-			.where("grant_encrypted", "=", props.grantEncrypted)
+			.where(
+				"grant_encrypted",
+				props.grantEncrypted === null ? "is" : "=",
+				props.grantEncrypted,
+			)
 			.where((eb) =>
 				eb.or([
 					eb("last_attempt_at", "is", null),

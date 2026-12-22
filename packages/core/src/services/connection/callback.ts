@@ -37,6 +37,19 @@ const callback: ServiceFn<
 	],
 	{ location: string }
 > = async (context, data) => {
+	if (context.config.connection?.key) {
+		return {
+			error: undefined,
+			data: {
+				location: buildConnectionResultUrl(
+					context,
+					"failed",
+					"connection_managed",
+				),
+			},
+		};
+	}
+
 	const now = getUnixTimeSeconds();
 	const match = await findConnectionByState(context, data.state);
 	if (match.error) return match;

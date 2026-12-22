@@ -1,8 +1,12 @@
 import { LucidRemoteConnectionsRepository } from "../../libs/repositories/index.js";
 import type { ServiceFn } from "../../utils/services/types.js";
+import checkNotManaged from "./helpers/check-not-managed.js";
 
 /** Forgets local credentials without depending on an available authorization server. */
 const reset: ServiceFn<[], undefined> = async (context) => {
+	const editable = checkNotManaged(context);
+	if (editable.error) return editable;
+
 	const LucidRemoteConnections = new LucidRemoteConnectionsRepository(
 		context.db,
 	);

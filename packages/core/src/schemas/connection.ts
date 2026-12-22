@@ -5,6 +5,7 @@ import type { ControllerSchema } from "../types/schema.js";
 const connectionStatusResponseSchema = z
 	.object({
 		status: z.enum(["connected", "disconnected", "revoked"]),
+		managed: z.boolean(),
 		connection: z
 			.object({
 				id: z.string(),

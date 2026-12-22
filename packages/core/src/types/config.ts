@@ -339,6 +339,16 @@ export type SecretConfig = {
 	refreshToken: string;
 };
 
+/** The CMS's connection to a Lucid account. */
+export type ConnectionConfig = {
+	/**
+	 * A connection key from your Lucid account, read from your environment. It connects the CMS
+	 * without signing in, and the admin then shows the connection without being able to change it.
+	 * A blank key counts as unset.
+	 */
+	key?: string;
+};
+
 /**
  * Project settings returned by `defineConfig`'s `config` callback. Omitted options use Lucid or plugin
  * defaults.
@@ -399,6 +409,8 @@ export interface LucidConfig {
 	 * to encrypt and sign data.
 	 */
 	secrets: string | SecretConfig;
+	/** How the CMS connects to Lucid. People with permission connect it from the admin when omitted. */
+	connection?: ConnectionConfig;
 	/**
 	 * Whether Lucid may send anonymous technical telemetry. Telemetry is enabled
 	 * by default and can also be disabled with `LUCID_TELEMETRY_DISABLED=1`.
@@ -804,6 +816,7 @@ export interface ResolvedLucidConfig {
 	migrations: MigrationDefinition[];
 	seeds: SeedDefinition[];
 	secrets: SecretConfig;
+	connection?: ConnectionConfig;
 	telemetry: boolean;
 	announcements: boolean;
 	updateChecks: boolean;

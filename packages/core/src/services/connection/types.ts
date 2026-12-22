@@ -17,4 +17,4 @@ export type ConnectionPending = z.infer<typeof connectionPendingSchema>;
 export type StoredConnectionDisplay = Pick<
 	ConnectionStatus,
 	"connection" | "organization" | "ai" | "scope" | "resource"
->;
+> & { keyHash?: string };

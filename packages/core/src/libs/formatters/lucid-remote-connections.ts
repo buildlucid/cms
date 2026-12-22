@@ -17,6 +17,7 @@ const displaySchema = z
 		ai: aiAccessSchema,
 		scope: remoteConnectionDataSchema.shape.scope,
 		resource: remoteConnectionDataSchema.shape.resource,
+		keyHash: z.string().optional(),
 	})
 	.strict();
 
@@ -42,6 +43,7 @@ const formatStatus = (
 
 	return {
 		status,
+		managed: Boolean(context.config.connection?.key),
 		connection: display?.connection ?? null,
 		organization: display?.organization ?? null,
 		ai: display?.ai ?? null,

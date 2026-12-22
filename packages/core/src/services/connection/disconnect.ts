@@ -3,6 +3,7 @@ import { revokeConnectionGrant } from "../../libs/lucid-remote/services/connecti
 import { getUnixTimeSeconds } from "../../utils/helpers/time.js";
 import type { ServiceFn } from "../../utils/services/types.js";
 import { getConnectionErrorKey } from "./errors.js";
+import checkNotManaged from "./helpers/check-not-managed.js";
 import {
 	getConnectionGrant,
 	getConnectionRegistration,
@@ -12,6 +13,9 @@ import {
 } from "./storage.js";
 
 const disconnect: ServiceFn<[], undefined> = async (context) => {
+	const editable = checkNotManaged(context);
+	if (editable.error) return editable;
+
 	const now = getUnixTimeSeconds();
 	const resolved = await resolveEffectiveConnection(context);
 	if (resolved.error) return resolved;

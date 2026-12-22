@@ -6,12 +6,16 @@ import { aiAccessFeatureSchema } from "../../libs/lucid-remote/schema/connection
 import type { AiAccessFeature } from "../../types/response.js";
 import { getUnixTimeSeconds } from "../../utils/helpers/time.js";
 import type { ServiceFn } from "../../utils/services/types.js";
-import { claimConnectionCheck, resolveEffectiveConnection } from "./storage.js";
+import {
+	claimConnectionCheck,
+	hasConnectionCredentials,
+	resolveEffectiveConnection,
+} from "./storage.js";
 import verify from "./verify.js";
 
 /**
  * Returns organization AI access and refreshes eligible connections when stale.
- * @remarks Refreshes require an encrypted grant and run outside transactions. Concurrent callers
+ * @remarks Refreshes require a key or grant and run outside transactions. Concurrent callers
  * use stored access while one refreshes. Pass a connection to reuse an already loaded row.
  */
 const getAiAccess: ServiceFn<
@@ -36,14 +40,13 @@ const getAiAccess: ServiceFn<
 	const maxAge = data.refresh
 		? constants.connection.aiAccessRefreshCooldownSeconds
 		: constants.connection.statusRecheckIntervalSeconds;
-	const grantEncrypted = row?.grant_encrypted ?? null;
 	const due =
 		row &&
-		grantEncrypted !== null &&
+		hasConnectionCredentials(context, row) &&
 		!context.db.isTransaction &&
 		getUnixTimeSeconds() - lastChecked >= maxAge;
 	const claimed = due
-		? await claimConnectionCheck(context, row.id, grantEncrypted)
+		? await claimConnectionCheck(context, row.id, row.grant_encrypted)
 		: undefined;
 	if (claimed?.error) return claimed;
 

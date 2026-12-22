@@ -415,6 +415,15 @@ const ConfigSchema: z.ZodType<ResolvedLucidConfig> = z.strictObject({
 		.transform((secrets) =>
 			typeof secrets === "string" ? deriveSecrets(secrets) : secrets,
 		),
+	connection: z
+		.strictObject({
+			key: z
+				.string()
+				.trim()
+				.transform((key) => key || undefined)
+				.optional(),
+		})
+		.optional(),
 	telemetry: z.boolean(),
 	announcements: z.boolean(),
 	updateChecks: z.boolean(),

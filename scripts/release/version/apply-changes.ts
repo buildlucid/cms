@@ -1,14 +1,15 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import { DEPENDENCY_FIELDS } from "./constants.ts";
-import type { PackageJson, VersionChange } from "./types.ts";
+import { DEPENDENCY_FIELDS, ROOT } from "../constants.ts";
+import type { PackageJson, VersionChange } from "../types.ts";
 
 /** Writes planned changes to their `package.json` files, keeping key order and tab indentation. */
-const applyVersion = (root: string, changes: VersionChange[]) => {
-	const byPath = Map.groupBy(changes, (change) => change.path);
-
-	for (const [file, fileChanges] of byPath) {
-		const absolute = path.join(root, file);
+const applyChanges = (changes: VersionChange[]) => {
+	for (const [file, fileChanges] of Map.groupBy(
+		changes,
+		(change) => change.path,
+	)) {
+		const absolute = path.join(ROOT, file);
 		const json = JSON.parse(readFileSync(absolute, "utf8")) as PackageJson;
 
 		for (const change of fileChanges) {
@@ -30,4 +31,4 @@ const applyVersion = (root: string, changes: VersionChange[]) => {
 	}
 };
 
-export default applyVersion;
+export default applyChanges;

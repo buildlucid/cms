@@ -22,12 +22,14 @@
 		"fallow:architecture": "fallow architecture --workspace \"@lucidcms/*,!@lucidcms/*playground\" --quiet",
 		"fallow:audit": "fallow audit --workspace \"@lucidcms/*,!@lucidcms/*playground\"",
 		"fallow:type-aware": "fallow dead-code --workspace \"@lucidcms/*,!@lucidcms/*playground\" --type-aware",
-		"release": "node scripts/release/index.ts --dry-run",
-		"release:check": "node scripts/release/index.ts --check",
+		"release:version": "node scripts/release/index.ts version",
+		"release:publish": "node scripts/release/index.ts publish",
+		"release:check": "node scripts/release/index.ts check",
 		"prepare": "husky",
 		"harness": "npm run harness --workspace @lucidcms/tests --"
 	},
 	"devDependencies": {
+		"@inquirer/checkbox": "^5.3.2",
 		"@inquirer/confirm": "^6.3.5",
 		"@inquirer/input": "^5.1.9",
 		"@inquirer/select": "^5.2.8",

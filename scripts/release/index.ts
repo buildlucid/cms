@@ -1,137 +1,68 @@
-import { execFileSync } from "node:child_process";
-import path from "node:path";
 import { parseArgs } from "node:util";
-import confirm from "@inquirer/confirm";
 import pc from "picocolors";
-import applyVersion from "./apply-version.ts";
-import planVersion from "./plan-version.ts";
-import printChanges from "./print-changes.ts";
-import promptVersion from "./prompt-version.ts";
-import readWorkspace from "./read-workspace.ts";
-import resolveVersion from "./resolve-version.ts";
+import check from "./commands/check.ts";
+import publish from "./commands/publish.ts";
+import version from "./commands/version.ts";
+import { icons, printMessage } from "./utils/ui.ts";
 
 const HELP = `
-Sets one version on every Lucid package and on their dependencies on each other.
+${pc.cyan("◆")} ${pc.bold("Lucid release")}
 
-Usage
-  npm run release                 Choose the release from a list
-  npm run release -- minor        patch, minor, major or prerelease
-  npm run release -- 1.0.0        An exact version
-  npm run release:check           Fail when the packages do not share one version
+  ${pc.bold("npm run release:version")}                  Choose what to release
+  ${pc.bold("npm run release:version minor")}            Every package. Also major, or a version like 0.22.0
+  ${pc.bold("npm run release:version patch sharp s3")}   Only the packages you name
+  ${pc.bold("npm run release:publish")}                  Publish to npm and GitHub
+  ${pc.bold("npm run release:check")}                    Check versions and changelogs
 
-Options
-  --dry-run   Show what would change without writing
-  --yes       Skip the confirmation
-  --check     Only check that the packages share one version
+  ${pc.dim("--dry-run")}   Show the plan and write the release notes, and change nothing else
+  ${pc.dim("--yes")}       Skip release:version's question
+
+  Steps for each kind of release: scripts/release/README.md
 `;
-
-const root = path.resolve(import.meta.dirname, "../..");
-
-const check = () => {
-	const workspace = readWorkspace(root);
-	const problems = planVersion(workspace, workspace.version);
-
-	if (problems.length === 0) {
-		console.log(pc.green(`✓ Every package is at ${workspace.version}.`));
-		return;
-	}
-
-	console.error(
-		pc.red(`✗ ${problems.length} values do not match ${workspace.version}:`),
-	);
-	printChanges(problems);
-	console.error(`\nRun ${pc.cyan("npm run release")} to bring them in line.`);
-	process.exitCode = 1;
-};
-
-const release = async (options: {
-	version?: string;
-	dryRun: boolean;
-	yes: boolean;
-}) => {
-	const workspace = readWorkspace(root);
-	const version = options.version
-		? resolveVersion(workspace.version, options.version)
-		: await promptVersion(workspace.version);
-	const changes = planVersion(workspace, version);
-	const packages = workspace.versionedNames.size;
-
-	console.log(
-		`\n${pc.bold(`${workspace.version} → ${version}`)} across ${packages} packages:\n`,
-	);
-	printChanges(changes);
-
-	if (options.dryRun) {
-		console.log(pc.yellow("\nDry run. Nothing was written."));
-		return;
-	}
-	if (!options.yes) {
-		const confirmed = await confirm({ message: "Write these changes?" });
-		if (!confirmed) {
-			console.log("Nothing was written.");
-			return;
-		}
-	}
-
-	applyVersion(root, changes);
-	console.log(pc.green(`\n✓ Set ${packages} packages to ${version}.`));
-
-	try {
-		execFileSync(
-			"npm",
-			["install", "--package-lock-only", "--ignore-scripts"],
-			{
-				cwd: root,
-				stdio: "ignore",
-			},
-		);
-		console.log(pc.green("✓ Updated package-lock.json."));
-	} catch {
-		console.log(
-			pc.yellow("! Could not update package-lock.json. Run `npm install`."),
-		);
-	}
-
-	console.log(
-		`\nStill to do by hand: update the changelog headings, commit, and publish.`,
-	);
-};
 
 const main = async () => {
 	const { values, positionals } = parseArgs({
 		allowPositionals: true,
 		options: {
-			check: { type: "boolean", default: false },
 			"dry-run": { type: "boolean", default: false },
 			yes: { type: "boolean", short: "y", default: false },
 			help: { type: "boolean", short: "h", default: false },
 		},
 	});
+	const [command, ...target] = positionals;
+	const dryRun = values["dry-run"] || process.env.npm_config_dry_run === "true";
+	const yes = values.yes || process.env.npm_config_yes === "true";
 
 	if (values.help) {
 		console.log(HELP);
 		return;
 	}
-	if (values.check) {
-		check();
-		return;
-	}
 
-	await release({
-		version: positionals[0],
-		dryRun: values["dry-run"],
-		yes: values.yes,
-	});
+	switch (command) {
+		case "version":
+			await version({ target, dryRun, yes });
+			return;
+		case "publish":
+			await publish({ dryRun });
+			return;
+		case "check":
+			check();
+			return;
+		default:
+			console.log(HELP);
+			process.exitCode = 1;
+	}
 };
 
 try {
 	await main();
 } catch (error) {
 	if (error instanceof Error && error.name === "ExitPromptError") {
-		console.log("\nCanceled. Nothing was written.");
+		printMessage(icons.idle, "Canceled.\n");
 	} else {
-		console.error(
-			pc.red(error instanceof Error ? error.message : String(error)),
+		printMessage(
+			icons.failed,
+			`${error instanceof Error ? error.message : String(error)}\n`,
 		);
 		process.exitCode = 1;
 	}

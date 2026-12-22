@@ -43,6 +43,9 @@ db.sqlite
 .vscode/
 *.swp
 
+# release notes written for review
+scripts/release/notes
+
 # ai
 .agents
 AGENTS.md

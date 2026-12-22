@@ -1763,7 +1763,7 @@ export default {
 	"diagnostics.report.description":
 		"Share this with support or add it to a bug report. It doesn’t include secrets or personal details.",
 	"bug.report.open": "Report a bug",
-	"bug.report.unavailable": "Connect to Lucid to report bugs",
+	"bug.report.unavailable": "Bug reports need a working Lucid connection",
 	"bug.report.title": "Report a bug",
 	"bug.report.description":
 		"Tell the Lucid team what went wrong. We reply to the email on your Lucid account.",
@@ -2429,9 +2429,9 @@ export default {
 	"ai.usage.charts.empty.title": "No AI calls",
 	"ai.usage.charts.empty.description":
 		"Try a different date range, user or feature.",
-	"ai.connection.warning.title": "Connect Lucid to enable AI services",
+	"ai.connection.warning.title": "Lucid isn't connected",
 	"ai.usage.connection.warning.description":
-		"You can still review usage, but generation features require an active Lucid connection.",
+		"You can still review usage, but AI features need a working Lucid connection.",
 	"ai.connection.manage.action": "Manage connection",
 	"ai.usage.sessions.title": "Usage sessions",
 	"ai.usage.sessions.description":
@@ -3162,18 +3162,19 @@ export default {
 	"agent.models.routine.description": "Used for every run of this routine.",
 	"agent.models.unavailable": "Models could not be loaded.",
 	"agent.models.unavailable.connection":
-		"Connect this CMS to Lucid to choose a model. The saved model is kept.",
+		"Choosing a model needs a working Lucid connection. The saved model is kept.",
 	"agent.models.unavailable.organization":
 		"Your Lucid organization has turned the agent off. The saved model is kept.",
 	"agent.models.removed":
 		"This model is no longer offered, so the next reply uses the default.",
-	"agent.unavailable.no-connection.title": "Connect to Lucid to use the agent",
+	"agent.unavailable.no-connection.title":
+		"The agent needs a working Lucid connection",
 	"agent.unavailable.no-connection.message":
-		"Your chats and routines are still here. Connect this CMS to Lucid to send messages and run routines.",
+		"Your chats and routines are still here. You can send messages and run routines once Lucid is connected.",
 	"agent.unavailable.connection-revoked.title":
-		"The Lucid connection was revoked",
+		"Lucid isn't accepting this CMS's connection",
 	"agent.unavailable.connection-revoked.message":
-		"Your chats and routines are still here. Reconnect this CMS to Lucid to send messages and run routines.",
+		"Your chats and routines are still here. You can send messages and run routines once the connection works again.",
 	"agent.unavailable.organization-disabled.title":
 		"Your organization has turned the agent off",
 	"agent.unavailable.organization-disabled.message":
@@ -3999,7 +4000,7 @@ export default {
 	"translations.connection.title": "Lucid connection",
 	"translations.connection.description": "Lucid AI provides translations.",
 	"translations.connection.notice":
-		"Connect to Lucid to translate content. You can edit your glossary and style notes at any time.",
+		"Translating content needs a working Lucid connection. You can edit your glossary and style notes at any time.",
 	"translations.languages.title": "Languages",
 	"translations.languages.description":
 		"Set the tone and style for each language.",

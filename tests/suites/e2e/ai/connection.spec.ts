@@ -27,7 +27,9 @@ test.describe("connecting to Lucid in the admin", () => {
 		await page.goto(`${server.url}/admin/agent`);
 
 		await expect(
-			page.getByRole("heading", { name: "Connect to Lucid to use the agent" }),
+			page.getByRole("heading", {
+				name: "The agent needs a working Lucid connection",
+			}),
 		).toBeVisible();
 	});
 

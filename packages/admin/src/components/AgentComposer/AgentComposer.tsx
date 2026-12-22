@@ -364,7 +364,10 @@ const AgentComposer: Component<AgentComposerProps> = (props) => {
 	createEffect(references, (current) => {
 		untrack(() => props.onReferencesChange?.(current));
 	});
-	onCleanup(() => props.onReferencesChange?.(undefined));
+	onSettled(() => () => {
+		props.onReferencesChange?.(undefined);
+		props.ref?.(undefined);
+	});
 	createEffect(
 		() => [editor(), props.draftKey, references()] as const,
 		([instance, key, current]) => {
@@ -376,7 +379,6 @@ const AgentComposer: Component<AgentComposerProps> = (props) => {
 	window.addEventListener("pagehide", onPageHide);
 	onCleanup(() => {
 		window.removeEventListener("pagehide", onPageHide);
-		props.ref?.(undefined);
 		flushDraft(props.draftKey);
 		editor()?.destroy();
 	});

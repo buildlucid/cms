@@ -4,7 +4,7 @@ import {
 	createEffect,
 	createMemo,
 	createSignal,
-	onCleanup,
+	onSettled,
 	Show,
 	untrack,
 } from "solid-js";
@@ -143,7 +143,7 @@ const AlignDocumentModal: Component<{
 			}
 		},
 	);
-	onCleanup(() => {
+	onSettled(() => () => {
 		if (hasPaused) {
 			brickStore.set((state) => {
 				state.autoSavePaused = pausedBeforeOpen;

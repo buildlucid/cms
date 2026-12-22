@@ -7,7 +7,7 @@ import {
 	createMemo,
 	createSignal,
 	For,
-	onCleanup,
+	onSettled,
 	Show,
 	untrack,
 } from "solid-js";
@@ -736,7 +736,7 @@ const MediaAltGenerationModal: Component = () => {
 		});
 	});
 
-	onCleanup(() => {
+	onSettled(() => () => {
 		abortRequest();
 		aiModalsStore.reset();
 	});

@@ -21,6 +21,22 @@ On Cloudflare, enable `cloudflare({ cache: true })` to serve eligible pages from
 
 On pages using Workers Cache, requests with cookies, an authorisation header or a query string render fresh. Site returns `private, no-store` and renders islands inline. Pages using KV alone keep their existing cache behaviour.
 
+## Linking to headings
+
+Use `richTextHeadings` to list a rich text field's headings, and pass the list to `richText` to give them matching IDs.
+
+```twig
+{% set headings = richTextHeadings(body) %}
+
+{% for heading in headings %}
+	<a href="#{{ heading.id }}">{{ heading.text }}</a>
+{% endfor %}
+
+{{ richText(body, { headings }) }}
+```
+
+To cover several fields or change levels, call `extractRichTextHeadings` from `@lucidcms/richtext` in your own Site function.
+
 ## Site assets
 
 Use `{{ vite("styles/site.css", "scripts/site.ts") }}` in a Kiln template to load CSS and scripts. Write each path relative to the site directory. Lucid serves these files in development and builds them with hashed names for both `lucidcms build` and `lucidcms site:build`.

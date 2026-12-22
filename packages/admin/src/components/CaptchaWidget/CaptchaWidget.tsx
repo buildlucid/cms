@@ -1,5 +1,5 @@
 import { TbOutlineRefresh } from "solid-icons/tb";
-import { type Component, createMemo, onCleanup, Show } from "solid-js";
+import { type Component, createMemo, onSettled, Show } from "solid-js";
 import { captchaSlots } from "virtual:lucid-admin";
 import AdminExtensionBoundary from "@/components/AdminExtensionBoundary/AdminExtensionBoundary";
 import Button from "@/components/Button/Button";
@@ -28,7 +28,7 @@ const CaptchaWidget: Component<{
 
 	// ----------------------------------------
 	// Effects
-	onCleanup(() => {
+	onSettled(() => () => {
 		props.captcha.unregister();
 	});
 

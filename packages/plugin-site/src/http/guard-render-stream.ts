@@ -33,7 +33,7 @@ const reportFailure = (error: unknown, props: StreamProps) => {
 	logger.warn({
 		scope: PLUGIN_KEY,
 		event: "plugin-site.render.late-status",
-		message: `${props.path} called ${call} after its layout's {% flush %} sent the response, so the status can't change. Call it before the flush.`,
+		message: `${props.path} called ${call} after the response started, so the status can't change. A page is sent as soon as it waits for content or reaches a {% flush %}, so call it before the page outputs anything.`,
 	});
 };
 

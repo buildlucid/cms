@@ -6,7 +6,7 @@ import {
 	createMemo,
 	createSignal,
 	flush,
-	onCleanup,
+	onSettled,
 	Show,
 	untrack,
 } from "solid-js";
@@ -368,7 +368,7 @@ export const PreviewOverlay: Component<{
 			return () => window.removeEventListener("keydown", onKeyDown);
 		},
 	);
-	onCleanup(() => {
+	onSettled(() => () => {
 		for (const key of heldKeys) cancelLeave(key);
 		endDrag(false);
 	});

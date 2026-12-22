@@ -31,6 +31,7 @@ import {
 	preserveRepeaterGroupOpenState,
 	pseudoBrickRef,
 } from "@/utils/brick-data";
+import cloneStoreValue from "@/utils/clone-store-value";
 import { upsertRefs } from "@/utils/document-ref-helpers";
 import safeDeepEqual from "@/utils/safe-deep-equal";
 import { flattenStructuralScopeConfigs } from "@/utils/structural-field-helpers";
@@ -330,9 +331,9 @@ export const createBrickStore = (idPrefix = "") => {
 					order: -1,
 					type: "collection-fields",
 					open: false,
-					fields: structuredClone(snapshot(payload.fields ?? [])),
+					fields: cloneStoreValue(payload.fields ?? []),
 				},
-				...structuredClone(snapshot(payload.bricks ?? [])),
+				...cloneStoreValue(payload.bricks ?? []),
 			]);
 		},
 		applyTranslations(changes, submitted) {
@@ -414,8 +415,8 @@ export const createBrickStore = (idPrefix = "") => {
 			set((state) => {
 				clearEdits(state);
 				state.bricks = buildBricks({
-					document: structuredClone(snapshot(document)),
-					collection: structuredClone(snapshot(collection)),
+					document: cloneStoreValue(document),
+					collection: cloneStoreValue(collection),
 				});
 				markDocumentChange(state, { content: true, structure: true });
 				rebuildAllBrickFieldIndexes(state);
@@ -511,7 +512,7 @@ export const createBrickStore = (idPrefix = "") => {
 				if (!brick || safeDeepEqual(brick.fields, props.fields)) return;
 
 				recordBricks(state, { brickIndex: props.brickIndex }, () => {
-					brick.fields = structuredClone(snapshot(props.fields));
+					brick.fields = cloneStoreValue(props.fields);
 					state.autoSaveCounter += 1;
 					markDocumentChange(state, { content: true });
 					rebuildBrickFieldIndex(state, props.brickIndex);
@@ -599,7 +600,7 @@ export const createBrickStore = (idPrefix = "") => {
 					kind: "field",
 					target,
 					before: written.previous,
-					after: structuredClone(snapshot(params.value)),
+					after: cloneStoreValue(params.value),
 					sourceBefore: written.previousSource,
 					source: { type: "user" },
 					at: Date.now(),
@@ -867,7 +868,7 @@ export const createBrickStore = (idPrefix = "") => {
 		setRefs(responseRefs) {
 			refRequests.reset();
 			set((state) => {
-				state.refs = structuredClone(snapshot(responseRefs ?? {}));
+				state.refs = cloneStoreValue(responseRefs ?? {});
 			});
 		},
 		/** Upserts resolved references by stable identity so newly selected records are available without a refetch. */
@@ -1024,9 +1025,9 @@ export const createBrickStore = (idPrefix = "") => {
 		const previousSource =
 			locale !== undefined ? field.translationSources?.[locale] : undefined;
 		const written = {
-			previous: structuredClone(snapshot(previous)),
+			previous: cloneStoreValue(previous),
 			previousSource: previousSource
-				? structuredClone(snapshot(previousSource))
+				? cloneStoreValue(previousSource)
 				: undefined,
 		};
 		if (locale !== undefined) {
@@ -1061,8 +1062,8 @@ export const createBrickStore = (idPrefix = "") => {
 		collection?: Collection,
 	) => {
 		const nextBricks = buildBricks({
-			document: structuredClone(snapshot(document)),
-			collection: structuredClone(snapshot(collection)),
+			document: cloneStoreValue(document),
+			collection: cloneStoreValue(collection),
 		});
 		const currentBySyncKey = new Map(
 			state.bricks.map((brick) => [getBrickSyncKey(brick), brick]),

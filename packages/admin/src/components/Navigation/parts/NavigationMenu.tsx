@@ -111,6 +111,11 @@ export const NavigationMenu: Component<NavigationMenuProps> = (props) => {
 		);
 	};
 
+	const placement = () => {
+		if (props.mobile) return "top";
+		return getDirection() === "rtl" ? "left-start" : "right-start";
+	};
+
 	// ----------------------------------------
 	// Effects
 	onCleanup(cancelClose);
@@ -126,13 +131,7 @@ export const NavigationMenu: Component<NavigationMenuProps> = (props) => {
 				pin = false;
 				if (hovering()) menus?.setCurrent(undefined);
 			}}
-			placement={
-				props.mobile
-					? "top"
-					: getDirection() === "rtl"
-						? "left-start"
-						: "right-start"
-			}
+			placement={placement()}
 		>
 			<Menu.Trigger
 				ref={bindRailKeys}

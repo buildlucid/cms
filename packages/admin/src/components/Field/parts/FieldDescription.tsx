@@ -1,10 +1,4 @@
-import {
-	type Component,
-	createEffect,
-	onCleanup,
-	Show,
-	useContext,
-} from "solid-js";
+import { type Component, createEffect, Show, useContext } from "solid-js";
 import ExpandableText from "@/components/ExpandableText/ExpandableText";
 import { FieldContext } from "../FieldContext";
 
@@ -33,9 +27,9 @@ export const FieldDescription: Component<FieldDescriptionProps> = (props) => {
 		() => text() || undefined,
 		(description) => {
 			setDescription(description);
+			return () => setDescription(undefined);
 		},
 	);
-	onCleanup(() => setDescription(undefined));
 
 	// ----------------------------------------
 	// Render

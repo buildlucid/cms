@@ -10,6 +10,7 @@ export {
 	mergeExtensions,
 } from "./extensions/index.js";
 export { isAllowedLinkHref } from "./extensions/link/is-allowed-link-href.js";
+export { extractRichTextHeadings } from "./headings.js";
 export type {
 	RichTextReference,
 	RichTextReferenceMapper,

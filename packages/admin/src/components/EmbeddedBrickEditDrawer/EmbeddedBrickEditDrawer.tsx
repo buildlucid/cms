@@ -3,9 +3,8 @@ import {
 	type Component,
 	createEffect,
 	createMemo,
-	onCleanup,
+	onSettled,
 	Show,
-	snapshot,
 } from "solid-js";
 import { BrickBody } from "@/components/BrickBody/BrickBody";
 import Button from "@/components/Button/Button";
@@ -14,6 +13,7 @@ import { useBrickStore } from "@/hooks/useBrickStore/useBrickStore";
 import { useDocumentLocalization } from "@/hooks/useDocumentLocalization/useDocumentLocalization";
 import T from "@/translations";
 import brickHelpers from "@/utils/brick-helpers";
+import cloneStoreValue from "@/utils/clone-store-value";
 import helpers from "@/utils/helpers";
 
 const EmbeddedBrickEditDrawer: Component<{
@@ -89,7 +89,7 @@ const EmbeddedBrickEditDrawer: Component<{
 		(openBrick) => {
 			if (!openBrick || capturedBrickRef === openBrick.ref) return;
 			if (capturedBrickRef !== undefined) brickStore.edits.endBatch();
-			fieldSnapshot = structuredClone(snapshot(openBrick.fields));
+			fieldSnapshot = cloneStoreValue(openBrick.fields);
 			capturedBrickRef = openBrick.ref;
 			brickStore.set((store) => {
 				store.autoSavePaused = true;
@@ -98,7 +98,7 @@ const EmbeddedBrickEditDrawer: Component<{
 		},
 	);
 
-	onCleanup(() => {
+	onSettled(() => () => {
 		resetTransaction();
 	});
 

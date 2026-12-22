@@ -10,7 +10,7 @@ import type {
 	InternalDocumentBrick,
 	InternalDocumentField,
 } from "@types";
-import { type Accessor, createMemo, onSettled, snapshot } from "solid-js";
+import { type Accessor, createMemo, onSettled } from "solid-js";
 import {
 	type BuilderFocus,
 	useAgentSession,
@@ -33,6 +33,7 @@ import {
 	type BuilderFieldPath,
 	revealBuilderField,
 } from "@/utils/builder-reveal";
+import cloneStoreValue from "@/utils/clone-store-value";
 import { tabId } from "@/utils/tab-id";
 
 const toInternalField = (
@@ -71,12 +72,10 @@ const toInternalContent = (content: AgentBuilderContent) => ({
 });
 
 const currentContent = (): AgentBuilderContent =>
-	structuredClone(
-		snapshot({
-			fields: brickHelpers.getCollectionPseudoBrickFields(),
-			bricks: brickHelpers.getUpsertBricks(),
-		}),
-	);
+	cloneStoreValue({
+		fields: brickHelpers.getCollectionPseudoBrickFields(),
+		bricks: brickHelpers.getUpsertBricks(),
+	});
 
 const contentKeys = () =>
 	builderContentKeys(

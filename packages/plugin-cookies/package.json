@@ -46,17 +46,17 @@
 		"@lucidcms/core": "0.21.0-alpha.0",
 		"@lucidcms/node": "0.21.0-alpha.0",
 		"@lucidcms/sqlite": "0.21.0-alpha.0",
-		"@solidjs/web": "^2.0.4",
+		"@solidjs/web": "^2.0.6",
 		"@types/node": "^24.19.2",
-		"solid-js": "^2.0.4",
+		"solid-js": "^2.0.6",
 		"tsdown": "^0.23.10",
 		"typescript": "^7.1.2"
 	},
 	"peerDependencies": {
 		"@lucidcms/admin": "0.21.0-alpha.0",
 		"@lucidcms/core": "0.21.0-alpha.0",
-		"@solidjs/web": "^2.0.4",
-		"solid-js": "^2.0.4"
+		"@solidjs/web": "^2.0.6",
+		"solid-js": "^2.0.6"
 	},
 	"dependencies": {
 		"@lucidcms/client": "0.21.0-alpha.0",

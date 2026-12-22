@@ -10,7 +10,7 @@ import {
 	createSignal,
 	flush,
 	Match,
-	onCleanup,
+	onSettled,
 	Show,
 	Switch,
 	untrack,
@@ -667,7 +667,7 @@ const DocumentEditorPage: Component<{
 		{ defer: true },
 	);
 
-	onCleanup(() => {
+	onSettled(() => () => {
 		navigationStore.setPreviewing(false);
 		if (snapshotTimeout !== undefined) clearTimeout(snapshotTimeout);
 		setHydratedViewKey(null);

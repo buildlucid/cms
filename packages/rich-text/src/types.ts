@@ -62,6 +62,16 @@ export type RichTextHydratedMedia =
 			mimeType: string;
 	  };
 
+/** A heading in a rich text field. Change its `id` or `level` to render it differently. */
+export type RichTextHeading = {
+	id: string;
+	text: string;
+	/** From 1 to 6. */
+	level: number;
+	/** The field's own node for this heading, which `generateHtml` matches it by. */
+	node: RichTextJson;
+};
+
 export type RichTextRenderMark = NonNullable<RichTextJson["marks"]>[number];
 
 export type RichTextRenderBrick<
@@ -110,6 +120,8 @@ export type RichTextElementRendererProps<Element extends string = string> = {
 	children: string;
 	/** Default markup for this element, including its children. */
 	defaultHtml: string;
+	/** A heading's ID, when it's listed in `headings`. */
+	id?: string;
 };
 
 /** Return replacement HTML for one element. Escape any untrusted values you add to the markup. */
@@ -199,4 +211,9 @@ export type RichTextRenderOptions<
 	extensions?: Extensions;
 	/** Override HTML for selected elements, or provide a fallback. */
 	renderers?: RichTextRenderers<TDocument>;
+	/**
+	 * Headings from `extractRichTextHeadings`, to render with their IDs and levels. The list can cover several
+	 * fields. Headings then use Lucid's markup or your `renderers`, not a heading extension's.
+	 */
+	headings?: RichTextHeading[];
 };

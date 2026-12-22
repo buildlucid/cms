@@ -5,7 +5,7 @@ import {
 	createEffect,
 	createMemo,
 	createSignal,
-	onCleanup,
+	onSettled,
 	Show,
 	untrack,
 } from "solid-js";
@@ -274,7 +274,7 @@ const MediaGenerationModal: Component = () => {
 		});
 	});
 
-	onCleanup(() => {
+	onSettled(() => () => {
 		session.abortRequest();
 		aiModalsStore.reset();
 	});

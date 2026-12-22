@@ -9,7 +9,6 @@ import {
 	createMemo,
 	createSignal,
 	Match,
-	onCleanup,
 	Switch,
 	untrack,
 	useContext,
@@ -167,9 +166,9 @@ export const DrawerRoot: Component<DrawerRootProps> = (props) => {
 		() => [props.open, side()] as const,
 		([open, childSide]) => {
 			parentDrawer?.setChildOpen(drawerId, open, childSide);
+			return () => parentDrawer?.setChildOpen(drawerId, false, childSide);
 		},
 	);
-	onCleanup(() => parentDrawer?.setChildOpen(drawerId, false, side()));
 
 	createEffect(
 		() => (props.open ? { locale: defaultLocale() } : null),

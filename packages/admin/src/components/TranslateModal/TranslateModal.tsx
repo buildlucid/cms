@@ -13,7 +13,6 @@ import {
 	createSignal,
 	For,
 	Show,
-	snapshot,
 } from "solid-js";
 import Modal from "@/components/Modal/Modal";
 import Select, { type SelectOption } from "@/components/Select/Select";
@@ -23,6 +22,7 @@ import Textarea from "@/components/Textarea/Textarea";
 import api from "@/services/api";
 import type { BrickData } from "@/store/brickStore/brickStore";
 import T from "@/translations";
+import cloneStoreValue from "@/utils/clone-store-value";
 import { getLocaleLabel } from "@/utils/locale-label";
 import { getRequestRoute } from "@/utils/route-helpers";
 import spawnToast from "@/utils/spawn-toast";
@@ -217,7 +217,7 @@ const TranslateModal: Component<TranslateModalProps> = (props) => {
 		const submitted = editor
 			? {
 					identity: editor.identity(),
-					content: structuredClone(snapshot(editor.content())),
+					content: cloneStoreValue(editor.content()),
 				}
 			: undefined;
 		const response = await translate.action

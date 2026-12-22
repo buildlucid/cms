@@ -1,5 +1,15 @@
 # @lucidcms/site
 
+## v0.21.0-alpha.1
+
+### Features:
+
+- Added `richTextHeadings`, which lists a rich text field's headings for a table of contents. Pass the list to `richText` as `headings` to give them matching IDs.
+
+### Bug Fixes:
+
+- The warning for calling `redirect()` or `notFound()` too late no longer blames `{% flush %}` when the page started for another reason.
+
 ## v0.21.0-alpha.0
 
 ### Features:

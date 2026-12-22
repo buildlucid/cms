@@ -1,7 +1,7 @@
 import type { QueryKey } from "@tanstack/solid-query";
 import { useQueryClient } from "@tanstack/solid-query";
 import type { ErrorResponse } from "@types";
-import { type Accessor, createSignal, onCleanup } from "solid-js";
+import { type Accessor, createSignal } from "solid-js";
 import type { ToastOptions } from "@/components/CustomToast/CustomToast";
 import { useMutation } from "@/hooks/useMutation/useMutation";
 import { validateSetError } from "@/utils/error-handling";
@@ -111,10 +111,6 @@ const useMutationWrapper = <Params, Response>({
 		},
 		onMutate: onMutate,
 	}));
-
-	onCleanup(() => {
-		setErrors(undefined);
-	});
 
 	return {
 		action: mutation,

@@ -10,6 +10,7 @@ import { renderLinkMark } from "./extensions/link/render.js";
 import { renderMediaNode } from "./extensions/media/render.js";
 import { renderMentionNode } from "./extensions/mention/render.js";
 import { renderVariableNode } from "./extensions/variable/render.js";
+import { findHeadingNodes, getHeadingLevel } from "./headings.js";
 import {
 	type RichTextElement,
 	type RichTextElementRenderer,
@@ -83,12 +84,15 @@ const resolveDocumentNodeTarget = <TDocument extends CollectionDocument>(
 const createRenderMappings = <
 	TDocument extends CollectionDocument = CollectionDocument,
 >(props: {
+	json: RichTextJson;
 	options?: RichTextRenderOptions<TDocument>;
 	extensionNames: { nodes: string[]; marks: string[] };
 }) => {
 	const renderers = props.options?.renderers;
 	const sourceDocument = props.options?.document ?? null;
 	const refs = props.options?.refs;
+	const headings = props.options?.headings ?? [];
+	const headingNodes = findHeadingNodes(props.json).values();
 	const embeddedBricks = new Map<string, RichTextRenderBrick<TDocument>>();
 	for (const brick of sourceDocument?.bricks ?? []) {
 		embeddedBricks.set(brick.ref, brick);
@@ -125,6 +129,7 @@ const createRenderMappings = <
 	addNode("doc", "root", renderers?.root);
 	addNode("paragraph", "paragraph", renderers?.paragraph);
 	if (
+		headings.length > 0 ||
 		renderers?.h1 ||
 		renderers?.h2 ||
 		renderers?.h3 ||
@@ -134,7 +139,9 @@ const createRenderMappings = <
 		renderers?.fallback
 	) {
 		nodeMapping.heading = ({ node, children }) => {
-			const level = typeof node.attrs.level === "number" ? node.attrs.level : 1;
+			const source = headingNodes.next().value;
+			const heading = headings.find((entry) => entry.node === source);
+			const level = heading?.level ?? getHeadingLevel(node.attrs);
 			const element = `h${Math.min(Math.max(level, 1), 6)}` as
 				| "h1"
 				| "h2"
@@ -144,12 +151,12 @@ const createRenderMappings = <
 				| "h6";
 			const nodeJson = node.toJSON() as RichTextJson;
 			const childHtml = childrenToHtml(children);
-			const renderer = renderers[element] as
+			const renderer = renderers?.[element] as
 				| RichTextElementRenderer<typeof element>
 				| undefined;
 			return renderWithCallback({
 				renderer,
-				fallback: renderers.fallback,
+				fallback: renderers?.fallback,
 				rendererProps: {
 					element,
 					node: nodeJson,
@@ -158,7 +165,9 @@ const createRenderMappings = <
 						element,
 						node: nodeJson,
 						children: childHtml,
+						id: heading?.id,
 					}),
+					id: heading?.id,
 				},
 			});
 		};
@@ -353,6 +362,7 @@ export const renderRichTextHtml = <
 ): string => {
 	const extensions = mergeExtensions(options?.extensions);
 	const mappings = createRenderMappings({
+		json,
 		options,
 		extensionNames: {
 			nodes: extensions

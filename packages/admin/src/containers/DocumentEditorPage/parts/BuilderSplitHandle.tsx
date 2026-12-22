@@ -1,5 +1,5 @@
 import classNames from "classnames";
-import { type Component, onCleanup } from "solid-js";
+import { type Component, onSettled } from "solid-js";
 import type { UseBuilderSplit } from "@/hooks/useBuilderSplit/useBuilderSplit";
 import T from "@/translations";
 
@@ -10,7 +10,7 @@ import T from "@/translations";
 const BuilderSplitHandle: Component<{ split: UseBuilderSplit }> = (props) => {
 	// ----------------------------------------
 	// Effects
-	onCleanup(() => props.split.endDrag());
+	onSettled(() => () => props.split.endDrag());
 
 	// ----------------------------------------
 	// Render

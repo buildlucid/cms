@@ -22,7 +22,6 @@ import {
 	createStore,
 	onCleanup,
 	reconcile,
-	snapshot,
 	untrack,
 } from "solid-js";
 import { submitInput, updateInput } from "@/services/api/agent/input";
@@ -59,6 +58,7 @@ import {
 	webReadTool,
 	webSearchTool,
 } from "@/utils/agent-tools";
+import cloneStoreValue from "@/utils/clone-store-value";
 import { getDefaultTimezone } from "@/utils/request-schedule";
 
 type PendingSubmission = {
@@ -337,7 +337,7 @@ export const useAgentChat = (
 					conversationId() === id
 						? messageHistory.refreshLatest(
 								// oxlint-disable-next-line typescript/no-unnecessary-condition -- set in onAccepted while the stream runs
-								connected ? structuredClone(snapshot(messages)) : undefined,
+								connected ? cloneStoreValue(messages) : undefined,
 							)
 						: Promise.resolve(),
 					refreshConversation(id),

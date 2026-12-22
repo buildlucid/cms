@@ -1,4 +1,4 @@
-import { onCleanup } from "solid-js";
+import { onSettled } from "solid-js";
 import { createDragScroll, type DragPoint } from "./drag-scroll";
 
 export type { DragPoint };
@@ -29,7 +29,7 @@ const edgeScroll = (surface: HTMLElement, gesture: Gesture): Gesture => {
 /** Keep taps and swipes native until a drag starts. Dedicated touch handles can move immediately. */
 export const usePointerDrag = () => {
 	let cancel: (() => void) | undefined;
-	onCleanup(() => cancel?.());
+	onSettled(() => () => cancel?.());
 
 	return (
 		event: PointerEvent,

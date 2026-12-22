@@ -4,7 +4,7 @@ import {
 	type Component,
 	createMemo,
 	createSignal,
-	onCleanup,
+	onSettled,
 	Show,
 } from "solid-js";
 import Spinner from "@/components/Spinner/Spinner";
@@ -39,7 +39,7 @@ const SelectSearchInput: Component<{ search: SelectSearch }> = (props) => {
 
 	// ----------------------------------------
 	// Effects
-	onCleanup(() => {
+	onSettled(() => () => {
 		update.clear();
 		if (props.search.value) props.search.onChange("");
 	});

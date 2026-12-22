@@ -3,8 +3,9 @@ import type {
 	HomeWidgetPreference,
 	UserPreferences,
 } from "@types";
-import { createStore, reconcile, snapshot, untrack } from "solid-js";
+import { createStore, reconcile, untrack } from "solid-js";
 import { updatePreferencesReq } from "@/services/api/account/preferences";
+import cloneStoreValue from "@/utils/clone-store-value";
 import {
 	BUILDER_STATE_MAX_AGE,
 	type BuilderDocumentState,
@@ -55,8 +56,7 @@ export const createUserPreferencesStore = (
 	let pendingSynced: UserPreferences = {};
 	let saveTimeout: ReturnType<typeof setTimeout> | undefined;
 
-	const commit = (next: StoredUserPreferences) => {
-		setState(reconcile(next));
+	const persist = (next: StoredUserPreferences) => {
 		try {
 			options.storage?.setItem(
 				USER_PREFERENCES_STORAGE_KEY,
@@ -68,11 +68,12 @@ export const createUserPreferencesStore = (
 	const updatePreferences = (
 		update: (preferenceState: UserPreferenceState) => void,
 	) => {
-		const next = untrack(() =>
-			structuredClone<StoredUserPreferences>(snapshot(state)),
-		);
-		update(next);
-		commit(next);
+		setState((draft) => {
+			const next = cloneStoreValue<StoredUserPreferences>(draft);
+			update(next);
+			reconcile(next)(draft);
+			persist(next);
+		});
 	};
 
 	const saveSynced = () => {
@@ -83,13 +84,14 @@ export const createUserPreferencesStore = (
 
 	const updateSynced = <K extends keyof UserPreferences>(
 		key: K,
-		value: UserPreferences[K],
+		update: (current: UserPreferences[K]) => UserPreferences[K],
 		timing: "debounced" | "immediate" = "debounced",
 	) => {
 		setSynced((preferences) => {
+			const value = update(cloneStoreValue(preferences[key]));
 			preferences[key] = value;
+			pendingSynced[key] = value;
 		});
-		pendingSynced[key] = value;
 		clearTimeout(saveTimeout);
 		if (timing === "immediate") saveSynced();
 		else saveTimeout = setTimeout(saveSynced, SYNCED_SAVE_DELAY);
@@ -264,7 +266,7 @@ export const createUserPreferencesStore = (
 
 		setAgentKey(agentKey: string) {
 			if (synced.agentKey === agentKey) return;
-			updateSynced("agentKey", agentKey);
+			updateSynced("agentKey", () => agentKey);
 		},
 
 		/** Remembers a model choice for new chats with this agent. */
@@ -276,20 +278,20 @@ export const createUserPreferencesStore = (
 			) {
 				return;
 			}
-			updateSynced("agentModels", {
-				...snapshot(synced).agentModels,
+			updateSynced("agentModels", (current) => ({
+				...current,
 				[agentKey]: selection,
-			});
+			}));
 		},
 
 		setAiHidden(hidden: boolean) {
 			if (synced.aiHidden === hidden) return;
-			updateSynced("aiHidden", hidden);
+			updateSynced("aiHidden", () => hidden);
 		},
 
 		setAutoSaveEnabled(enabled: boolean) {
 			if (synced.autoSaveEnabled === enabled) return;
-			updateSynced("autoSaveEnabled", enabled);
+			updateSynced("autoSaveEnabled", () => enabled);
 		},
 
 		setBuilderActiveTab(scope: BuilderPreferenceScope, activeTab: string) {
@@ -341,10 +343,10 @@ export const createUserPreferencesStore = (
 
 		setCollectionPreviewOpen(collectionKey: string, open: boolean) {
 			if (synced.previewOpen?.[collectionKey] === open) return;
-			updateSynced("previewOpen", {
-				...snapshot(synced).previewOpen,
+			updateSynced("previewOpen", (current) => ({
+				...current,
 				[collectionKey]: open,
-			});
+			}));
 		},
 
 		setCollectionPreviewEditing(collectionKey: string, editing: boolean) {
@@ -364,12 +366,12 @@ export const createUserPreferencesStore = (
 
 		setHomeView(view: HomeView) {
 			if (synced.home?.view === view) return;
-			updateSynced("home", { ...snapshot(synced).home, view });
+			updateSynced("home", (current) => ({ ...current, view }));
 		},
 
 		/** Saves the overview layout. Undefined goes back to the defaults. */
 		setHomeWidgets(widgets: HomeWidgetPreference[] | undefined) {
-			updateSynced("home", { ...snapshot(synced).home, widgets }, "immediate");
+			updateSynced("home", (current) => ({ ...current, widgets }), "immediate");
 		},
 
 		setHiddenTableColumns(tableKey: string, hiddenColumns: string[]) {
@@ -380,15 +382,15 @@ export const createUserPreferencesStore = (
 			) {
 				return;
 			}
-			updateSynced("tables", {
-				...snapshot(synced).tables,
+			updateSynced("tables", (current) => ({
+				...current,
 				[tableKey]: hiddenColumns,
-			});
+			}));
 		},
 
 		setInterfaceLocale(locale: string) {
 			if (synced.interfaceLocale === locale) return;
-			updateSynced("interfaceLocale", locale);
+			updateSynced("interfaceLocale", () => locale);
 		},
 
 		setNavigationGroupOpen(groupKey: string, open: boolean) {
@@ -399,7 +401,7 @@ export const createUserPreferencesStore = (
 		},
 
 		setRequestActivityFilters(filters: string[]) {
-			updateSynced("requestActivityFilters", filters);
+			updateSynced("requestActivityFilters", () => filters);
 		},
 
 		setSectionOpen(section: SectionPreferenceKey, open: boolean) {
@@ -411,7 +413,7 @@ export const createUserPreferencesStore = (
 
 		/** Toggles document auto-save, treating an unset preference as enabled. */
 		toggleAutoSaveEnabled() {
-			updateSynced("autoSaveEnabled", !(synced.autoSaveEnabled ?? true));
+			updateSynced("autoSaveEnabled", (enabled) => !(enabled ?? true));
 		},
 	};
 };

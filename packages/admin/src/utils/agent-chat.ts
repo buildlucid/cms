@@ -12,7 +12,7 @@ import type {
 	AgentToolSummary,
 	AgentWidgetPart,
 } from "@types";
-import { createStore, reconcile, snapshot } from "solid-js";
+import { createStore, reconcile } from "solid-js";
 import type { PillVariant } from "@/components/Pill/Pill";
 import type { StatusIndicatorVariant } from "@/components/StatusIndicator/StatusIndicator";
 import T, { translateAdminCopy } from "@/translations";
@@ -25,6 +25,7 @@ import {
 	subagentWaitWidget,
 	subagentWidget,
 } from "@/utils/agent-tools";
+import cloneStoreValue from "@/utils/clone-store-value";
 
 /**
  * How a part shows in the transcript. Runs of rows sit close together, even
@@ -103,7 +104,7 @@ export const createAgentMessages = () => {
 	const messageIndices = new Map<string, number>();
 
 	const replace = (rows: AgentMessage[]) => {
-		setMessages(reconcile(structuredClone(snapshot(rows)), "id"));
+		setMessages(reconcile(cloneStoreValue(rows), "id"));
 
 		messageIndices.clear();
 		rows.forEach((message, index) => {
@@ -206,11 +207,19 @@ export const createAgentMessages = () => {
 				return;
 			}
 
-			replace(
-				[...snapshot(messages), event.message].sort(
-					(a, b) => a.position - b.position,
-				),
-			);
+			setMessages((draft) => {
+				const nextIndex = draft.findIndex(
+					(message) => message.position > event.message.position,
+				);
+				draft.splice(
+					nextIndex === -1 ? draft.length : nextIndex,
+					0,
+					event.message,
+				);
+				draft.forEach((message, messageIndex) => {
+					messageIndices.set(message.id, messageIndex);
+				});
+			});
 			return;
 		}
 

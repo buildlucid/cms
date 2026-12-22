@@ -6,7 +6,6 @@ import {
 	createSignal,
 	flush,
 	For,
-	onCleanup,
 	onSettled,
 	Repeat,
 	Show,
@@ -332,7 +331,7 @@ const TableRoot = <TRow extends { id: TableRowId }>(
 			selection?.clear();
 		},
 	);
-	onCleanup(() => {
+	onSettled(() => () => {
 		if (selectionOwner() === selectionKey) setSelectionOwner(undefined);
 	});
 

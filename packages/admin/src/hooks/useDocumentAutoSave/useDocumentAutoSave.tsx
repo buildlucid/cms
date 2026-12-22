@@ -5,7 +5,7 @@ import {
 	createEffect,
 	createMemo,
 	createSignal,
-	onCleanup,
+	onSettled,
 } from "solid-js";
 import { useBrickStore } from "@/hooks/useBrickStore/useBrickStore";
 import type api from "@/services/api";
@@ -251,7 +251,7 @@ export function useDocumentAutoSave(props: {
 		},
 	);
 
-	onCleanup(() => {
+	onSettled(() => () => {
 		debouncedAutoSave.clear();
 	});
 

@@ -45,13 +45,13 @@
 		"@types/node": "^24.19.2",
 		"tsdown": "^0.23.10",
 		"typescript": "^7.1.2",
-		"solid-js": "^2.0.4",
-		"@solidjs/web": "^2.0.4"
+		"solid-js": "^2.0.6",
+		"@solidjs/web": "^2.0.6"
 	},
 	"peerDependencies": {
 		"@lucidcms/site": "0.21.0-alpha.0",
-		"solid-js": "^2.0.4",
-		"@solidjs/web": "^2.0.4"
+		"solid-js": "^2.0.6",
+		"@solidjs/web": "^2.0.6"
 	},
 	"volta": {
 		"node": "26.15.1"

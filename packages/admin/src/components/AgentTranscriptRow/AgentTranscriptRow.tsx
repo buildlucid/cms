@@ -6,7 +6,7 @@ import {
 	createMemo,
 	createSignal,
 	createUniqueId,
-	onCleanup,
+	onSettled,
 	Show,
 } from "solid-js";
 import AgentSidebarCard from "@/components/AgentSidebarCard/AgentSidebarCard";
@@ -73,7 +73,7 @@ const AgentTranscriptRow: Component<AgentTranscriptRowProps> = (props) => {
 
 	// ----------------------------------------
 	// Effects
-	onCleanup(() => {
+	onSettled(() => () => {
 		if (selected()) transcript?.select(undefined);
 	});
 

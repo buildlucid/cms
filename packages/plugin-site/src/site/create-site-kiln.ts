@@ -20,6 +20,7 @@ import isPreview from "../functions/is-preview.js";
 import notFound from "../functions/not-found.js";
 import query from "../functions/query.js";
 import redirect from "../functions/redirect.js";
+import richTextHeadings from "../functions/rich-text-headings.js";
 import richText from "../functions/rich-text.js";
 import { getSiteFunctionSource } from "../functions/site-function-source.js";
 import createTranslateFunction from "../functions/translate.js";
@@ -65,6 +66,7 @@ const createSiteKiln = (props: {
 	const functions = {
 		...reads,
 		richText,
+		richTextHeadings,
 		translate: createTranslateFunction({
 			config: props.config,
 			lookup: props.lookupTranslation,

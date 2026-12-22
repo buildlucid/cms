@@ -1,11 +1,12 @@
 import type { FieldError, InternalDocumentField } from "@types";
-import { type Accessor, snapshot } from "solid-js";
+import type { Accessor } from "solid-js";
 import type { createBrickStore } from "@/store/brickStore/brickStore";
 import type {
 	CollectionDataFieldConfig,
 	CollectionFieldConfig,
 } from "@/types/collection-config";
 import brickHelpers from "@/utils/brick-helpers";
+import cloneStoreValue from "@/utils/clone-store-value";
 import { getFieldError } from "@/utils/get-field-error";
 import helpers from "@/utils/helpers";
 import isLocaleLockedField from "@/utils/is-locale-locked-field";
@@ -254,7 +255,7 @@ const createEditorField = (
 				key: config.key,
 				ref: level.groupRef,
 				repeaterKey: level.repeaterKey,
-				value: structuredClone(snapshot(next)),
+				value: cloneStoreValue(next),
 				contentLocale: environment.contentLocale(),
 			});
 		},

@@ -49,7 +49,7 @@ describe("guardRenderStream", () => {
 		expect(warn).not.toHaveBeenCalled();
 	});
 
-	test("explains that notFound() after a flush can't change the status", async () => {
+	test("explains that notFound() after the response started can't change the status", async () => {
 		await new Response(await guard("missing.kiln", true)).text();
 
 		expect(warn).toHaveBeenCalledWith(

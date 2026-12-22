@@ -29,6 +29,7 @@ import type { MediaReadOptions } from "./functions/media.js";
 import type notFound from "./functions/not-found.js";
 import type query from "./functions/query.js";
 import type redirect from "./functions/redirect.js";
+import type richTextHeadings from "./functions/rich-text-headings.js";
 import type richText from "./functions/rich-text.js";
 import type { TranslateOptions } from "./functions/translate.js";
 import type createViteAssetFunction from "./functions/vite-asset.js";
@@ -78,8 +79,13 @@ declare module "@lucidkiln/core" {
 				options?: TranslateOptions,
 			) => string
 		>;
-		/** Renders a rich text field or node as HTML; embedded bricks and document nodes are yours to render. */
+		/**
+		 * Renders a rich text field or node as HTML; embedded bricks and document nodes are yours to render.
+		 * Pass `{ headings }` to give its headings IDs.
+		 */
 		richText: typeof richText;
+		/** Lists a rich text field's headings as `{ id, text, level }`, such as for a table of contents. Pass the list to `richText` to link to them. */
+		richTextHeadings: typeof richTextHeadings;
 		/**
 		 * Preview attributes for fields, bricks or repeater items. Mark a repeater to enable item
 		 * insertion. Empty outside previews.

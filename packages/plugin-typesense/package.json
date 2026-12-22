@@ -54,15 +54,15 @@
 		"@lucidcms/sqlite": "0.21.0-alpha.0",
 		"@lucidcms/admin": "0.21.0-alpha.0",
 		"@tanstack/solid-query": "^6.0.0-rc.6",
-		"solid-js": "^2.0.4",
-		"@solidjs/web": "^2.0.4"
+		"solid-js": "^2.0.6",
+		"@solidjs/web": "^2.0.6"
 	},
 	"peerDependencies": {
 		"@lucidcms/core": "0.21.0-alpha.0",
 		"@lucidcms/admin": "0.21.0-alpha.0",
 		"@tanstack/solid-query": "^6.0.0-rc.6",
-		"solid-js": "^2.0.4",
-		"@solidjs/web": "^2.0.4"
+		"solid-js": "^2.0.6",
+		"@solidjs/web": "^2.0.6"
 	},
 	"dependencies": {
 		"typesense": "^3.2.0",

@@ -3,7 +3,6 @@ import {
 	type Component,
 	children,
 	createEffect,
-	onCleanup,
 	Show,
 	useContext,
 } from "solid-js";
@@ -39,8 +38,8 @@ export const FieldLabel: Component<FieldLabelProps> = (props) => {
 	// Effects
 	createEffect(visible, (shown) => {
 		setLabeled(shown);
+		return () => setLabeled(false);
 	});
-	onCleanup(() => setLabeled(false));
 
 	// ----------------------------------------
 	// Render

@@ -23,6 +23,7 @@ export const renderDefaultNode = (props: {
 	element: string;
 	node: RichTextJson;
 	children: string;
+	id?: string;
 }): string => {
 	switch (props.element) {
 		case "root":
@@ -34,8 +35,10 @@ export const renderDefaultNode = (props: {
 		case "h3":
 		case "h4":
 		case "h5":
-		case "h6":
-			return `<${props.element}>${props.children}</${props.element}>`;
+		case "h6": {
+			const id = props.id ? ` id="${escapeHTMLAttribute(props.id)}"` : "";
+			return `<${props.element}${id}>${props.children}</${props.element}>`;
+		}
 		case "blockquote":
 			return `<blockquote>${props.children}</blockquote>`;
 		case "bulletList":

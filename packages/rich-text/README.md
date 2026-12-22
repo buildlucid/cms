@@ -123,6 +123,19 @@ The source document and response-level refs registry are optional. Fetch refs an
 
 Hydrated link, media, and variable attributes are derived data. Lucid removes them before persisting an edited rich-text value.
 
+### Heading IDs
+
+`extractRichTextHeadings` lists a field's headings with an ID, their text and level. Use it for a table of contents, and pass it as `headings` to add the IDs to the HTML.
+
+```typescript
+import { extractRichTextHeadings } from "@lucidcms/richtext";
+
+const headings = extractRichTextHeadings(document.fields.body);
+const html = generateHtml(document.fields.body, { headings });
+```
+
+For several fields on one page, share a `taken` set between the calls to keep IDs unique. It can also hold IDs your page already uses. Heading renderers receive the ID as `id`.
+
 ### Custom element rendering
 
 Each built-in element and mark can be overridden directly. Every callback receives the source `node`, rendered `children`, and `defaultHtml`, making small wrappers straightforward. `fallback` handles extension nodes or marks without a more specific callback.

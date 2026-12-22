@@ -148,7 +148,9 @@ const redisKvAdapter = (options: PluginOptions): KvAdapterInstance => {
 				}
 			}
 
-			await pipeline.exec();
+			for (const [error] of (await pipeline.exec()) ?? []) {
+				if (error) throw error;
+			}
 		},
 		deleteMany: async (_context, params: KvDeleteManyParams) => {
 			const { keys, ...options } = params;

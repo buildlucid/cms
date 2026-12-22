@@ -1,3 +1,4 @@
+import constants from "../../../../constants/constants.js";
 import type { LucidErrorData } from "../../../../types/errors.js";
 import type { ServiceContext } from "../../../../utils/services/types.js";
 import cacheKeys from "../../../kv/cache-keys.js";
@@ -81,6 +82,7 @@ export const setRuntimeSchema = async (
 	await context.kv.set(context, {
 		key: cacheKey,
 		value: schema,
+		ttlSeconds: constants.runtimeSchemaCacheExpiration,
 	});
 };
 

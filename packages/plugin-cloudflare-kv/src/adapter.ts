@@ -14,6 +14,7 @@ import { ADAPTER_KEY } from "./constants.js";
 import type { PluginOptions } from "./types.js";
 import getCloudflareKvExpirationTtl from "./utils/get-cloudflare-kv-expiration-ttl.js";
 import parseKvValue from "./utils/parse-kv-value.js";
+import putValue from "./utils/put-value.js";
 import { resolveBinding } from "./utils/resolve-binding.js";
 import serializeKvValue from "./utils/serialize-kv-value.js";
 
@@ -51,9 +52,12 @@ const cloudflareKvAdapter = (options: PluginOptions): KvAdapterInstance => {
 			const expirationTtl = getCloudflareKvExpirationTtl(kvOptions);
 			const binding = resolveBinding(context, options);
 
-			await binding.put(resolvedKey, serializeKvValue(value), {
+			await putValue(
+				binding,
+				resolvedKey,
+				serializeKvValue(value),
 				expirationTtl,
-			});
+			);
 		},
 		has: async (context: ServiceContext, params): Promise<boolean> => {
 			const { key, ...kvOptions } = params;
@@ -103,9 +107,12 @@ const cloudflareKvAdapter = (options: PluginOptions): KvAdapterInstance => {
 					const resolvedKey = resolveCloudflareKey(key, itemOptions);
 					const expirationTtl = getCloudflareKvExpirationTtl(itemOptions);
 
-					return binding.put(resolvedKey, serializeKvValue(value), {
+					return putValue(
+						binding,
+						resolvedKey,
+						serializeKvValue(value),
 						expirationTtl,
-					});
+					);
 				}),
 			);
 		},

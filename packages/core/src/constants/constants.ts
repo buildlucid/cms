@@ -327,6 +327,7 @@ export default Object.freeze({
 	refreshTokenExpiration: 604800,
 	accessTokenExpiration: 300,
 	authCacheExpiration: 60,
+	runtimeSchemaCacheExpiration: 86400,
 	passwordResetTokenExpirationMinutes: 15,
 	userInviteTokenExpirationMinutes: 1440,
 	emailChangeTokenExpirationMinutes: 1440,

@@ -145,7 +145,10 @@ export type KvAdapterInstance = {
 	};
 	/** Read a single key, returning null when the key is missing or expired. */
 	get: <R>(context: ServiceContext, params: KvGetParams) => Promise<R | null>;
-	/** Set a single key, optionally with an expiration. */
+	/**
+	 * Set a single key, optionally with an expiration. A store that is limiting writes, such as
+	 * Cloudflare KV, may skip a value with an expiration, so leave it off for values that must be stored.
+	 */
 	set: <T>(context: ServiceContext, params: KvSetParams<T>) => Promise<void>;
 	/** Check whether a non-expired key exists. */
 	has: (context: ServiceContext, params: KvHasParams) => Promise<boolean>;
@@ -159,7 +162,10 @@ export type KvAdapterInstance = {
 		context: ServiceContext,
 		params: KvGetManyParams,
 	) => Promise<Array<{ key: string; value: R | null }>>;
-	/** Set many keys. Adapters should use provider batch primitives where available. */
+	/**
+	 * Set many keys. Adapters should use provider batch primitives where available. As with `set`, a
+	 * value with an expiration may be skipped.
+	 */
 	setMany: <T>(
 		context: ServiceContext,
 		params: KvSetManyParams<T>,

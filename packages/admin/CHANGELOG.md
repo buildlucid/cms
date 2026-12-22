@@ -1,5 +1,11 @@
 # @lucidcms/admin
 
+## Unreleased
+
+### Features:
+
+- The Lucid card on System → Operations now shows when a key in `lucid.config` makes the connection, and no longer offers to connect, disconnect or reset it. ([d8f87ba](https://github.com/buildlucid/cms/commit/d8f87ba35cd5ea8e0488276303bc037393fde4d6), [df3f6cb](https://github.com/buildlucid/cms/commit/df3f6cb549499cf61a9158615b54f6b38d1192c8))
+
 ## v0.21.0-alpha.1
 
 ### Bug Fixes:

@@ -1,5 +1,18 @@
 # @lucidcms/core
 
+## Unreleased
+
+### Features:
+
+- Added `connection.key` to the config, which connects the CMS to Lucid with a key from your Lucid account, so nobody has to sign in from the admin. ([d8f87ba](https://github.com/buildlucid/cms/commit/d8f87ba35cd5ea8e0488276303bc037393fde4d6))
+
+### Bug Fixes:
+
+- Opening a new site several times at once no longer fails while it checks whether setup is needed. ([940d0fe](https://github.com/buildlucid/cms/commit/940d0fe438bba9b08e1fff93ebe5b05ce5f9dcfc))
+- `lucidcms` commands no longer wait up to 30 seconds to exit when DNS doesn't answer. ([940d0fe](https://github.com/buildlucid/cms/commit/940d0fe438bba9b08e1fff93ebe5b05ce5f9dcfc))
+- Cached collection schemas now expire after a day, so old versions no longer stay in KV. ([85a8707](https://github.com/buildlucid/cms/commit/85a87071f66e4545ea062b00274e98afc926e5d9))
+- KV adapters can now skip a value with an expiration when their store limits writes, as Cloudflare KV does. Leave the expiration off for values that must be stored. ([85a8707](https://github.com/buildlucid/cms/commit/85a87071f66e4545ea062b00274e98afc926e5d9))
+
 ## v0.21.0-alpha.1
 
 ### Bug Fixes:

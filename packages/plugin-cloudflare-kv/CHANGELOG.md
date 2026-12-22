@@ -1,5 +1,11 @@
 # @lucidcms/cloudflare-kv
 
+## Unreleased
+
+### Bug Fixes:
+
+- Requests no longer fail when Cloudflare KV refuses a write because the same key was written to less than a second before. Values with an expiration are skipped with a warning, and others are tried again. ([85a8707](https://github.com/buildlucid/cms/commit/85a87071f66e4545ea062b00274e98afc926e5d9))
+
 ## v0.21.0-alpha.1
 
 > No changes. Released to keep this package's version in line with the other Lucid packages.

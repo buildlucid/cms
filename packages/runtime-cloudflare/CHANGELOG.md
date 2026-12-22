@@ -1,5 +1,12 @@
 # @lucidcms/cloudflare
 
+## Unreleased
+
+### Bug Fixes:
+
+- The first `lucidcms migrate` or `lucidcms dev` after a clean install no longer fails. ([c045f79](https://github.com/buildlucid/cms/commit/c045f7935c6abebdf8e5c82e93b3de2a71d2cee3))
+- The dev server no longer logs errors for a Worker's `.wasm` imports. ([346b751](https://github.com/buildlucid/cms/commit/346b7517dc5c5e2621e61010bbcb5e39e9bcd128))
+
 ## v0.21.0-alpha.1
 
 > No changes. Released to keep this package's version in line with the other Lucid packages.

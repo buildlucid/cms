@@ -32,7 +32,7 @@ const AiConnectionNotice: Component<{
 					href="/admin/system/operations"
 					variant="outline"
 					size="sm"
-					class="self-start md:self-auto"
+					class="shrink-0 self-start md:self-auto"
 				>
 					{T()("ai.connection.manage.action")}
 				</Link>

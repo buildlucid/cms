@@ -234,8 +234,8 @@ const LucidConnection: Component = () => {
 										onClick: () => {
 											connect.action.mutate({});
 										},
-										show: !isManaged(),
-										permission: canManage() && isConnected(),
+										show: isConnected() && !isManaged(),
+										permission: canManage(),
 										loading: connect.action.isPending,
 										sortOrder: 30,
 									},
@@ -244,8 +244,8 @@ const LucidConnection: Component = () => {
 										label: T()("connection.disconnect.action"),
 										icon: "ban",
 										onClick: () => setDisconnectOpen(true),
-										show: !isManaged(),
-										permission: canManage() && isConnected(),
+										show: isConnected() && !isManaged(),
+										permission: canManage(),
 										sortOrder: 70,
 										variant: "danger",
 									},

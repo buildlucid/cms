@@ -4,7 +4,6 @@
 
 ### Bug Fixes:
 
-- Fixed saving documents with bricks and chatting with agents on new installs, which get a newer version of Solid. Lucid now needs Solid 2.0.6.
 - Fixed connecting to Lucid and showing AI credit errors after the Lucid API moved to American English names. ([223c5bf](https://github.com/buildlucid/cms/commit/223c5bf914e4029bac73e9c4a541b7152743bff9))
 
 ## v0.21.0-alpha.0

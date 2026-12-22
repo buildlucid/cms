@@ -1,6 +1,6 @@
 {
 	"name": "@lucidcms/types",
-	"version": "0.21.0-alpha.0",
+	"version": "0.21.0-alpha.1",
 	"private": false,
 	"description": "Shared public TypeScript types for Lucid CMS packages.",
 	"type": "module",

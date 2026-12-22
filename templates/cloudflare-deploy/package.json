@@ -20,13 +20,13 @@
 		"deploy": "lucidcms build && cf deploy --prebuilt"
 	},
 	"dependencies": {
-		"@lucidcms/core": "0.21.0-alpha.0",
-		"@lucidcms/durable-sqlite": "0.21.0-alpha.0",
-		"@lucidcms/cloudflare-images": "0.21.0-alpha.0",
-		"@lucidcms/cloudflare-kv": "0.21.0-alpha.0",
-		"@lucidcms/cloudflare-r2": "0.21.0-alpha.0",
-		"@lucidcms/pages": "0.21.0-alpha.0",
-		"@lucidcms/cloudflare": "0.21.0-alpha.0",
+		"@lucidcms/core": "0.21.0-alpha.1",
+		"@lucidcms/durable-sqlite": "0.21.0-alpha.1",
+		"@lucidcms/cloudflare-images": "0.21.0-alpha.1",
+		"@lucidcms/cloudflare-kv": "0.21.0-alpha.1",
+		"@lucidcms/cloudflare-r2": "0.21.0-alpha.1",
+		"@lucidcms/pages": "0.21.0-alpha.1",
+		"@lucidcms/cloudflare": "0.21.0-alpha.1",
 		"zod": "^4.6.6"
 	},
 	"devDependencies": {

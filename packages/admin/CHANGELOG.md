@@ -1,5 +1,12 @@
 # @lucidcms/admin
 
+## v0.21.0-alpha.1
+
+### Bug Fixes:
+
+- Updated Solid to 2.0.6. This fixes saving documents with bricks and chatting with agents on new installs, which already get a newer Solid. ([df6eeba](https://github.com/buildlucid/cms/commit/df6eeba04d6711be37ed85978688fa979814b0db))
+- Solid no longer lets `onCleanup` set state. In extensions, return the cleanup from an effect or `onSettled` instead. ([df6eeba](https://github.com/buildlucid/cms/commit/df6eeba04d6711be37ed85978688fa979814b0db))
+
 ## v0.21.0-alpha.0
 
 ### Bug Fixes:

@@ -4,11 +4,13 @@
 
 ### Features:
 
-- Added `richTextHeadings`, which lists a rich text field's headings for a table of contents. Pass the list to `richText` as `headings` to give them matching IDs.
+- Added `richTextHeadings`, which lists a rich text field's headings for a table of contents. Pass the list to `richText` as `headings` to give them matching IDs. ([df6eeba](https://github.com/buildlucid/cms/commit/df6eeba04d6711be37ed85978688fa979814b0db))
 
 ### Bug Fixes:
 
-- The warning for calling `redirect()` or `notFound()` too late no longer blames `{% flush %}` when the page started for another reason.
+- A blank line before `redirect()` or `notFound()` no longer starts the response early with a 200, on pages without a layout. This comes from Kiln 1.11.0. ([df6eeba](https://github.com/buildlucid/cms/commit/df6eeba04d6711be37ed85978688fa979814b0db))
+- The warning for calling `redirect()` or `notFound()` too late no longer blames `{% flush %}` when the page started for another reason. ([df6eeba](https://github.com/buildlucid/cms/commit/df6eeba04d6711be37ed85978688fa979814b0db))
+- Raised the `solid-js` and `@solidjs/web` peer dependencies to `^2.0.6`, to match the admin. ([df6eeba](https://github.com/buildlucid/cms/commit/df6eeba04d6711be37ed85978688fa979814b0db))
 
 ## v0.21.0-alpha.0
 

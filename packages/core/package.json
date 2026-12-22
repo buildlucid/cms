@@ -1,6 +1,6 @@
 {
 	"name": "@lucidcms/core",
-	"version": "0.21.0-alpha.0",
+	"version": "0.21.0-alpha.1",
 	"description": "The core of the Lucid CMS. It's responsible for spinning up the API and serving the CMS.",
 	"type": "module",
 	"types": "./dist/exports/index.d.mts",
@@ -79,10 +79,10 @@
 	"dependencies": {
 		"@inquirer/confirm": "^6.3.5",
 		"@inquirer/select": "^5.2.8",
-		"@lucidcms/admin": "0.21.0-alpha.0",
-		"@lucidcms/client": "0.21.0-alpha.0",
-		"@lucidcms/richtext": "0.21.0-alpha.0",
-		"@lucidcms/types": "0.21.0-alpha.0",
+		"@lucidcms/admin": "0.21.0-alpha.1",
+		"@lucidcms/client": "0.21.0-alpha.1",
+		"@lucidcms/richtext": "0.21.0-alpha.1",
+		"@lucidcms/types": "0.21.0-alpha.1",
 		"@lucidkiln/core": "^1.11.0",
 		"@modelcontextprotocol/server": "^2.4.0",
 		"@scalar/hono-api-reference": "^0.12.17",

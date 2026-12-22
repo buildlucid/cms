@@ -1,6 +1,6 @@
 {
 	"name": "@lucidcms/richtext",
-	"version": "0.21.0-alpha.0",
+	"version": "0.21.0-alpha.1",
 	"private": false,
 	"description": "Shared Tiptap extensions and rich text conversion utilities for Lucid CMS.",
 	"type": "module",
@@ -48,7 +48,7 @@
 		"typescript": "^7.1.2"
 	},
 	"dependencies": {
-		"@lucidcms/types": "0.21.0-alpha.0",
+		"@lucidcms/types": "0.21.0-alpha.1",
 		"@tiptap/core": "^3.32.2",
 		"@tiptap/extension-link": "^3.32.2",
 		"@tiptap/pm": "^3.32.2",

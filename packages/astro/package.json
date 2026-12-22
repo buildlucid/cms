@@ -1,6 +1,6 @@
 {
 	"name": "@lucidcms/astro",
-	"version": "0.21.0-alpha.0",
+	"version": "0.21.0-alpha.1",
 	"private": false,
 	"description": "The official Astro integration for Lucid CMS",
 	"type": "module",
@@ -62,7 +62,7 @@
 		"Integration"
 	],
 	"devDependencies": {
-		"@lucidcms/core": "0.21.0-alpha.0",
+		"@lucidcms/core": "0.21.0-alpha.1",
 		"@types/node": "^24.19.2",
 		"astro": "^7.4.4",
 		"tsdown": "^0.23.10",
@@ -70,7 +70,7 @@
 		"vite": "^8.4.0"
 	},
 	"peerDependencies": {
-		"@lucidcms/core": "0.21.0-alpha.0",
+		"@lucidcms/core": "0.21.0-alpha.1",
 		"astro": "^7.4.0"
 	},
 	"volta": {

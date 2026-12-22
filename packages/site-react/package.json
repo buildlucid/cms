@@ -1,6 +1,6 @@
 {
 	"name": "@lucidcms/site-react",
-	"version": "0.21.0-alpha.0",
+	"version": "0.21.0-alpha.1",
 	"description": "Renders React components from the Lucid CMS site plugin's Kiln templates.",
 	"type": "module",
 	"types": "./dist/index.d.mts",
@@ -41,7 +41,7 @@
 		"@vitejs/plugin-react": "^6.1.2"
 	},
 	"devDependencies": {
-		"@lucidcms/site": "0.21.0-alpha.0",
+		"@lucidcms/site": "0.21.0-alpha.1",
 		"@types/node": "^24.19.2",
 		"@types/react": "^19.3.0",
 		"@types/react-dom": "^19.3.0",
@@ -51,7 +51,7 @@
 		"typescript": "^7.1.2"
 	},
 	"peerDependencies": {
-		"@lucidcms/site": "0.21.0-alpha.0",
+		"@lucidcms/site": "0.21.0-alpha.1",
 		"react": "^19.0.0",
 		"react-dom": "^19.0.0"
 	},

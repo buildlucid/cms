@@ -1,6 +1,6 @@
 {
 	"name": "@lucidcms/site",
-	"version": "0.21.0-alpha.0",
+	"version": "0.21.0-alpha.1",
 	"description": "The official site plugin for Lucid CMS. Renders your website from Kiln templates.",
 	"type": "module",
 	"types": "./dist/index.d.mts",
@@ -53,8 +53,8 @@
 		"Plugin"
 	],
 	"dependencies": {
-		"@lucidcms/client": "0.21.0-alpha.0",
-		"@lucidcms/richtext": "0.21.0-alpha.0",
+		"@lucidcms/client": "0.21.0-alpha.1",
+		"@lucidcms/richtext": "0.21.0-alpha.1",
 		"@lucidkiln/core": "^1.11.0",
 		"hono": "^4.13.14",
 		"rou3": "^1.0.0",
@@ -62,25 +62,25 @@
 		"zod": "^4.6.6"
 	},
 	"devDependencies": {
-		"@lucidcms/core": "0.21.0-alpha.0",
+		"@lucidcms/core": "0.21.0-alpha.1",
 		"@tailwindcss/vite": "^4.3.3",
 		"@types/node": "^24.19.2",
 		"tailwindcss": "^4.3.3",
 		"tsdown": "^0.23.10",
 		"typescript": "^7.1.2",
 		"vite": "^8.4.0",
-		"@lucidcms/admin": "0.21.0-alpha.0",
+		"@lucidcms/admin": "0.21.0-alpha.1",
 		"solid-js": "^2.0.6",
 		"@solidjs/web": "^2.0.6",
-		"@lucidcms/seo": "0.21.0-alpha.0"
+		"@lucidcms/seo": "0.21.0-alpha.1"
 	},
 	"peerDependencies": {
-		"@lucidcms/core": "0.21.0-alpha.0",
+		"@lucidcms/core": "0.21.0-alpha.1",
 		"vite": "^8.4.0",
-		"@lucidcms/admin": "0.21.0-alpha.0",
+		"@lucidcms/admin": "0.21.0-alpha.1",
 		"solid-js": "^2.0.6",
 		"@solidjs/web": "^2.0.6",
-		"@lucidcms/seo": "0.21.0-alpha.0"
+		"@lucidcms/seo": "0.21.0-alpha.1"
 	},
 	"peerDependenciesMeta": {
 		"@lucidcms/seo": {

@@ -4,7 +4,7 @@
 
 ### Features:
 
-- Added `extractRichTextHeadings`, which lists a field's headings with an ID for each. Pass the list to `generateHtml` as `headings` to add the IDs to the HTML.
+- Added `extractRichTextHeadings`, which lists a field's headings with an ID for each. Pass the list to `generateHtml` as `headings` to add the IDs to the HTML. ([df6eeba](https://github.com/buildlucid/cms/commit/df6eeba04d6711be37ed85978688fa979814b0db))
 
 ## v0.21.0-alpha.0
 

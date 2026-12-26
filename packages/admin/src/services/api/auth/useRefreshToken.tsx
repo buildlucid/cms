@@ -1,4 +1,4 @@
-import { csrfReq } from "@/services/api/auth/useCsrf";
+import { clearCsrfSession, csrfReq } from "@/services/api/auth/useCsrf";
 import {
 	getRequestInterfaceLocale,
 	interfaceLocaleHeader,
@@ -6,22 +6,40 @@ import {
 
 let refreshPromise: Promise<boolean> | undefined;
 
-/** Concurrent requests share one refresh attempt. Request retries are bounded by the caller. */
-export const refreshTokenReq = (): Promise<boolean> => {
-	refreshPromise ??= (async () => {
-		const csrfToken = await csrfReq();
-		const locale = getRequestInterfaceLocale();
+const sendRefresh = async () => {
+	const csrfToken = await csrfReq();
+	const locale = getRequestInterfaceLocale();
 
-		const response = await fetch("/api/v1/auth/token", {
-			method: "POST",
-			credentials: "include",
-			headers: {
-				"Lucid-CSRF-Token": csrfToken ?? "",
-				...(locale ? { [interfaceLocaleHeader]: locale } : {}),
-			},
-		});
-		return response.status === 204;
-	})().finally(() => {
+	return fetch("/api/v1/auth/token", {
+		method: "POST",
+		credentials: "include",
+		headers: {
+			"Lucid-CSRF-Token": csrfToken ?? "",
+			...(locale ? { [interfaceLocaleHeader]: locale } : {}),
+		},
+	});
+};
+
+const refresh = async () => {
+	let response = await sendRefresh();
+	if (response.status === 403) {
+		clearCsrfSession();
+		response = await sendRefresh();
+	}
+	return response.status === 204;
+};
+
+/**
+ * Concurrent requests share one refresh attempt, and tabs take turns because using a refresh token
+ * twice ends every session. Browsers only offer locks over HTTPS and on localhost. Request retries
+ * are bounded by the caller.
+ */
+export const refreshTokenReq = (): Promise<boolean> => {
+	refreshPromise ??= (
+		window.isSecureContext
+			? navigator.locks.request("lucid-refresh-token", refresh)
+			: refresh()
+	).finally(() => {
 		refreshPromise = undefined;
 	});
 	return refreshPromise;

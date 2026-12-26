@@ -74,6 +74,8 @@ export type ServiceContext = {
 	config: ResolvedLucidConfig;
 	env: EnvironmentVariables | null;
 	runtimeContext?: AdapterRuntimeContext;
+	/** Finishes work after the response. Missing where the runtime can't, so await the work instead. */
+	waitUntil?: (promise: Promise<unknown>) => void;
 	queue: QueueAdapterInstance;
 	kv: KvAdapterInstance;
 	/** Available while a page or fragment cache is collecting dependencies. */

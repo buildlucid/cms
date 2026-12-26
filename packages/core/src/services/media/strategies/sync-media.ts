@@ -12,7 +12,9 @@ import type { ServiceFn } from "../../../utils/services/types.js";
 import adjustStorageUsage from "../adjust-storage-usage.js";
 import checkCanStoreMedia from "../checks/check-can-store-media.js";
 import checkHasMediaStorage from "../checks/check-has-media-storage.js";
-import detectStreamHdr from "../helpers/detect-stream-hdr.js";
+import inspectUpload, {
+	type InspectedUpload,
+} from "../helpers/inspect-upload.js";
 import validateUploadedMedia from "../helpers/validate-uploaded-media.js";
 
 /** A checked upload, ready to be saved as media. */
@@ -50,6 +52,8 @@ const syncMedia: ServiceFn<
 			allowedType?: MediaType;
 			/** The file this one replaces, whose type it must keep and whose size it takes over. */
 			replaces?: { size: number; type: MediaType };
+			/** What storage said about the file, when it was read before the transaction. */
+			inspected?: InspectedUpload;
 		},
 	],
 	SyncedMedia
@@ -70,15 +74,16 @@ const syncMedia: ServiceFn<
 	});
 	if (mediaStorageRes.error) return mediaStorageRes;
 
-	const mediaMetaRes = await mediaStorageRes.data.getMeta(context, {
-		key: data.key,
-	});
-	if (mediaMetaRes.error) return mediaMetaRes;
+	const inspectedRes = data.inspected
+		? { error: undefined, data: data.inspected }
+		: await inspectUpload(context, {
+				key: data.key,
+				storage: mediaStorageRes.data,
+			});
+	if (inspectedRes.error) return inspectedRes;
+	const { meta, detectedMimeType, hdr } = inspectedRes.data;
 
-	if (
-		data.expectedSize !== undefined &&
-		data.expectedSize !== mediaMetaRes.data.size
-	) {
+	if (data.expectedSize !== undefined && data.expectedSize !== meta.size) {
 		return {
 			error: {
 				status: 400,
@@ -90,18 +95,11 @@ const syncMedia: ServiceFn<
 
 	const storageAdapterData = mediaAdapterDataSchema
 		.nullable()
-		.parse(mediaMetaRes.data.adapterData ?? null);
-
-	const stream =
-		mediaMetaRes.data.status === "processing"
-			? undefined
-			: mediaStorageRes.data.stream;
+		.parse(meta.adapterData ?? null);
 
 	const fileMetaData = await validateUploadedMedia({
-		context,
-		stream,
-		key: data.key,
-		mimeType: mediaMetaRes.data.mimeType,
+		detectedMimeType,
+		mimeType: meta.mimeType,
 		fileName: data.fileName,
 		allowedType: data.allowedType,
 		mimeTypes: data.validation?.mimeTypes,
@@ -134,18 +132,8 @@ const syncMedia: ServiceFn<
 		};
 	}
 
-	// oxlint-disable-next-line lucid/comments -- avoids holding the lock during slow work
-	// Inspect HDR before locking the storage counter to avoid delaying other uploads.
-	const hdr =
-		stream && fileMetaData.data.type === "image"
-			? await detectStreamHdr(context, stream, {
-					key: data.key,
-					mimeType: fileMetaData.data.mimeType,
-				})
-			: null;
-
 	const proposedSizeRes = await checkCanStoreMedia(context, {
-		size: mediaMetaRes.data.size,
+		size: meta.size,
 		type: fileMetaData.data.type,
 		maxBytes: data.validation?.maxBytes,
 	});
@@ -158,7 +146,7 @@ const syncMedia: ServiceFn<
 
 	const storageLimit = context.config.media.limits.storageBytes;
 	const adjustStorageRes = await adjustStorageUsage(context, {
-		delta: mediaMetaRes.data.size - (data.replaces?.size ?? 0),
+		delta: meta.size - (data.replaces?.size ?? 0),
 		max: storageLimit === false ? undefined : storageLimit,
 		min: 0,
 	});
@@ -212,15 +200,15 @@ const syncMedia: ServiceFn<
 			mimeType: fileMetaData.data.mimeType,
 			type: fileMetaData.data.type,
 			extension: fileMetaData.data.extension,
-			size: mediaMetaRes.data.size,
+			size: meta.size,
 			name: data.fileName,
 			key: data.key,
-			etag: mediaMetaRes.data.etag,
-			status: mediaMetaRes.data.status,
-			width: mediaMetaRes.data.width ?? null,
-			height: mediaMetaRes.data.height ?? null,
-			duration: mediaMetaRes.data.duration ?? null,
-			hdr,
+			etag: meta.etag,
+			status: meta.status,
+			width: meta.width ?? null,
+			height: meta.height ?? null,
+			duration: meta.duration ?? null,
+			hdr: fileMetaData.data.type === "image" ? hdr : null,
 			storageAdapterKey: mediaStorageRes.data.key,
 			storageAdapterData,
 		},

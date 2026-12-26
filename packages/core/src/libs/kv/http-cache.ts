@@ -1,14 +1,7 @@
-import {
-	afterCommit,
-	batchAfterCommit,
-} from "../../utils/services/transactions/index.js";
+import { batchAfterCommit } from "../../utils/services/transactions/index.js";
 import type { ServiceContext } from "../../utils/services/types.js";
 import purgeSharedCache from "../runtime/purge-shared-cache.js";
-import {
-	getNamespaceTokens,
-	invalidateNamespace,
-	invalidateNamespaces,
-} from "./namespaces.js";
+import { getNamespaceTokens, invalidateNamespaces } from "./namespaces.js";
 import pageCacheTags from "./page-cache-tags.js";
 
 const HTTP_NAMESPACE_PREFIX = "http-cache:";
@@ -33,16 +26,14 @@ export const getHttpCacheNamespaceTokens = async (
 	return Object.fromEntries(tagTokenPairs);
 };
 
-/** Rotate the cache tag after commit so pre-commit reads use the old namespace. */
-export const invalidateHttpCacheTag = (context: ServiceContext, tag: string) =>
-	afterCommit(context, (context) =>
-		invalidateNamespace(context, toHttpNamespace(tag)),
-	);
-
 const invalidateBatch = batchAfterCommit<string[]>(async (context, changes) => {
 	const tags = [...new Set(changes.flat())];
 	await invalidateNamespaces(context, tags.map(toHttpNamespace));
 });
+
+/** Rotate the cache tag after commit so pre-commit reads use the old namespace. */
+export const invalidateHttpCacheTag = (context: ServiceContext, tag: string) =>
+	invalidateBatch(context, [tag]);
 
 /** Rotate content tokens and purge tagged responses together after commit. */
 export const invalidateHttpCacheTags = async (

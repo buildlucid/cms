@@ -61,6 +61,36 @@ test("a value without an expiry is written again until Cloudflare accepts it", a
 	expect(warn).not.toHaveBeenCalled();
 });
 
+test("a refused value is written again after the response when the runtime allows it", async () => {
+	put.mockRejectedValueOnce(rateLimited);
+	const later: Promise<unknown>[] = [];
+
+	await adapter.set(
+		{ ...context, waitUntil: (work) => later.push(work) },
+		{ key: "token", value: "new" },
+	);
+	expect(put).toHaveBeenCalledTimes(1);
+	expect(later).toHaveLength(1);
+
+	await vi.runAllTimersAsync();
+	await Promise.all(later);
+	expect(put).toHaveBeenCalledTimes(2);
+});
+
+test("a value newer writes keep replacing after the response is only a warning", async () => {
+	put.mockRejectedValue(rateLimited);
+	const later: Promise<unknown>[] = [];
+
+	await adapter.set(
+		{ ...context, waitUntil: (work) => later.push(work) },
+		{ key: "token", value: "new" },
+	);
+	await vi.runAllTimersAsync();
+	await expect(Promise.all(later)).resolves.toBeDefined();
+	expect(put).toHaveBeenCalledTimes(4);
+	expect(warn).toHaveBeenCalledTimes(1);
+});
+
 test("a value without an expiry that is never accepted fails", async () => {
 	put.mockRejectedValue(rateLimited);
 

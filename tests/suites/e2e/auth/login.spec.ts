@@ -148,4 +148,30 @@ test.describe("an expired session", () => {
 		await page.goto("/admin/account");
 		await expect(page).toHaveURL(/\/admin\/login/);
 	});
+
+	test("renews in two tabs at once without signing either out", async ({
+		lucid,
+		pageAs,
+	}) => {
+		const user = await lucid.user();
+		const first = await pageAs(user.session);
+		const context = first.context();
+		const tabs = [first, await context.newPage()];
+		const expectAccount = async (tab: Page) => {
+			await expect(tab.getByRole("heading", { name: "Account" })).toBeVisible();
+			await expect(tab).toHaveURL(/\/admin\/account$/);
+		};
+
+		for (const tab of tabs) {
+			await context.clearCookies({ name: "_access" });
+			await tab.goto("/admin/account");
+			await expectAccount(tab);
+		}
+
+		await context.clearCookies({ name: "_access" });
+		await Promise.all(tabs.map((tab) => tab.reload()));
+		for (const tab of tabs) {
+			await expectAccount(tab);
+		}
+	});
 });

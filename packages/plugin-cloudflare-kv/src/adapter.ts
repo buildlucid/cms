@@ -53,6 +53,7 @@ const cloudflareKvAdapter = (options: PluginOptions): KvAdapterInstance => {
 			const binding = resolveBinding(context, options);
 
 			await putValue(
+				context,
 				binding,
 				resolvedKey,
 				serializeKvValue(value),
@@ -108,6 +109,7 @@ const cloudflareKvAdapter = (options: PluginOptions): KvAdapterInstance => {
 					const expirationTtl = getCloudflareKvExpirationTtl(itemOptions);
 
 					return putValue(
+						context,
 						binding,
 						resolvedKey,
 						serializeKvValue(value),

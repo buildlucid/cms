@@ -34,6 +34,10 @@ import claimAwaitingSync from "./helpers/claim-awaiting-sync.js";
 import clearContentMediaSingleCache from "./helpers/clear-content-media-cache.js";
 import deactivateCrop from "./helpers/deactivate-crop.js";
 import deleteFilesAfterCommit from "./helpers/delete-files-after-commit.js";
+import {
+	inspectAwaitingUpload,
+	type InspectedUpload,
+} from "./helpers/inspect-upload.js";
 import prepareMediaTranslations from "./helpers/prepare-media-translations.js";
 import resolveAiGeneration from "./helpers/resolve-ai-generation.js";
 import setOwnedImage from "./helpers/set-owned-image.js";
@@ -82,9 +86,10 @@ const updateSingle: ServiceFn<
 			userId: number | null;
 			agentRunId?: string;
 		},
+		InspectedUpload?,
 	],
 	number
-> = async (context, data) => {
+> = async (context, data, inspected) => {
 	const Media = new MediaRepository(context.db);
 	const MediaTranslations = new MediaTranslationsRepository(context.db);
 
@@ -242,6 +247,7 @@ const updateSingle: ServiceFn<
 			allowedType: data.allowedType,
 			expectedSize: data.expectedSize,
 			validation: data.validation,
+			inspected,
 		});
 		if (updateRes.error) return updateRes;
 
@@ -652,4 +658,18 @@ const updateSingle: ServiceFn<
 	};
 };
 
-export default transactional(updateSingle, { isolate: true });
+const update = transactional(updateSingle, { isolate: true });
+
+const updateMedia: ServiceFn<
+	[Parameters<typeof updateSingle>[1]],
+	number
+> = async (context, data) =>
+	update(
+		context,
+		data,
+		data.key === undefined
+			? undefined
+			: await inspectAwaitingUpload(context, data.key),
+	);
+
+export default updateMedia;

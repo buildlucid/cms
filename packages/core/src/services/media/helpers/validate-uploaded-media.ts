@@ -1,41 +1,31 @@
 import { copy } from "../../../libs/i18n/index.js";
-import type { ResolvedMediaStorageAdapter } from "../../../libs/media-storage/types.js";
 import type { MediaType } from "../../../types/response.js";
 import type { FileMetadata } from "../../../utils/media/index.js";
 import { getFileMetadata } from "../../../utils/media/index.js";
-import type {
-	ServiceContext,
-	ServiceResponse,
-} from "../../../utils/services/types.js";
-import detectStreamMimeType from "./detect-stream-mime-type.js";
+import type { ServiceResponse } from "../../../utils/services/types.js";
 
 /**
  * Validates a stored upload using sniffed bytes where possible, while falling
- * back to adapter metadata for formats `file-type` cannot identify, or when
- * there's no `stream` to read the bytes with.
+ * back to adapter metadata for formats `file-type` cannot identify.
  */
 const validateUploadedMedia = async (props: {
-	context: ServiceContext;
-	stream?: ResolvedMediaStorageAdapter["stream"];
-	key: string;
+	/** The type the file's bytes show, or null when there was nothing to go by. */
+	detectedMimeType: string | null;
 	fileName: string;
 	mimeType: string | null;
 	allowedType?: MediaType;
 	mimeTypes?: readonly string[];
 	expectedType?: MediaType;
 }): ServiceResponse<FileMetadata> => {
-	const detectedMimeType = props.stream
-		? await detectStreamMimeType(props.context, props.stream, props.key)
-		: null;
 	const storedMetaRes = await getFileMetadata({
 		mimeType: props.mimeType,
 		fileName: props.fileName,
 	});
 	if (storedMetaRes.error) return storedMetaRes;
 
-	const detectedMetaRes = detectedMimeType
+	const detectedMetaRes = props.detectedMimeType
 		? await getFileMetadata({
-				mimeType: detectedMimeType,
+				mimeType: props.detectedMimeType,
 				fileName: props.fileName,
 			})
 		: undefined;

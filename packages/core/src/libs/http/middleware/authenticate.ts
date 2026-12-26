@@ -8,6 +8,7 @@ import type {
 	LucidHonoContext,
 } from "../../../types/hono.js";
 import { LucidError } from "../../../utils/errors/index.js";
+import finishLater from "../../../utils/services/finish-later.js";
 import formatter, { userPermissionsFormatter } from "../../formatters/index.js";
 import { copy } from "../../i18n/index.js";
 import cacheKeys from "../../kv/cache-keys.js";
@@ -100,12 +101,15 @@ const resolveAuthState = async (
 	const { sessionVersion, passwordChangeRequired, ...authState } = state;
 
 	if (cached.data == null) {
-		await cached.context.kv.set(cached.context, {
-			key: cached.cacheKey,
-			value: state,
-			ttlSeconds: constants.authCacheExpiration,
-			hash: true,
-		});
+		await finishLater(
+			cached.context,
+			cached.context.kv.set(cached.context, {
+				key: cached.cacheKey,
+				value: state,
+				ttlSeconds: constants.authCacheExpiration,
+				hash: true,
+			}),
+		);
 	}
 
 	if (token.sessionVersion !== sessionVersion) {

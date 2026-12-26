@@ -61,31 +61,27 @@ const stream = (
 				};
 			}
 
-			const meta = await binding.head(key);
-			if (!meta) {
-				throw new LucidError({
-					type: "plugin",
-					status: 404,
-					message: copy("server:plugin.cloudflare.r2.objects.not.found"),
-				});
-			}
-
-			const start = range.start;
-			const end = Math.min(range.end ?? meta.size - 1, meta.size - 1);
-			if (start >= meta.size || start > end) {
-				throw new LucidError({
+			const { start } = range;
+			const invalidRange = () =>
+				new LucidError({
 					type: "plugin",
 					status: 416,
 					message: copy("server:plugin.cloudflare.r2.stream.range.invalid"),
 				});
-			}
+			if (range.end !== undefined && range.end < start) throw invalidRange();
 
-			const object = await binding.get(key, {
-				range: {
-					offset: start,
-					length: end - start + 1,
-				},
-			});
+			const object = await binding
+				.get(key, {
+					range: {
+						offset: start,
+						length: range.end === undefined ? undefined : range.end - start + 1,
+					},
+				})
+				.catch(async (error: unknown) => {
+					const meta = await binding.head(key);
+					if (meta && start >= meta.size) throw invalidRange();
+					throw error;
+				});
 
 			if (!object) {
 				throw new LucidError({
@@ -95,13 +91,15 @@ const stream = (
 				});
 			}
 
+			const end = Math.min(range.end ?? object.size - 1, object.size - 1);
+
 			return {
 				contentLength: end - start + 1,
 				contentType: object.httpMetadata?.contentType,
 				body: object.body,
-				etag: object.etag || meta.etag || null,
+				etag: object.etag || null,
 				isPartialContent: true,
-				totalSize: meta.size,
+				totalSize: object.size,
 				range: {
 					start,
 					end,

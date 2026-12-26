@@ -200,4 +200,43 @@ describe("media sync strategy", () => {
 		});
 		expect(mocks.adjustInt).not.toHaveBeenCalled();
 	});
+
+	it("uses what was read before the transaction instead of asking storage again", async () => {
+		const getMeta = vi.fn();
+		mocks.checkHasMediaStorage.mockResolvedValueOnce({
+			error: undefined,
+			data: { key: "provider", getMeta, stream: vi.fn(), delete: vi.fn() },
+		});
+		mocks.checkCanStoreMedia.mockResolvedValueOnce({
+			error: undefined,
+			data: undefined,
+		});
+		mocks.adjustInt.mockResolvedValueOnce({
+			error: undefined,
+			data: { applied: true },
+		});
+
+		const response = await syncMedia(
+			{ config: { media: { limits: { storageBytes: false } } } } as never,
+			{
+				key: "upload",
+				adapterKey: "provider",
+				fileName: "photo.jpg",
+				inspected: {
+					meta: {
+						size: 42,
+						mimeType: "image/jpeg",
+						etag: "object-etag",
+						status: "ready",
+					},
+					detectedMimeType: "image/jpeg",
+					hdr: "gain-map",
+				},
+			},
+		);
+
+		expect(response.data).toMatchObject({ size: 42, hdr: "gain-map" });
+		expect(getMeta).not.toHaveBeenCalled();
+		expect(mocks.detectStreamMimeType).not.toHaveBeenCalled();
+	});
 });

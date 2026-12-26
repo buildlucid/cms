@@ -26,6 +26,7 @@ const createServiceContext = (c: LucidHonoContext): ServiceContext => {
 
 	return {
 		[transactionOwner]: c.get("ctx")?.[transactionOwner],
+		waitUntil: c.get("ctx")?.waitUntil,
 		db,
 		config,
 		queue: c.get("queue"),

@@ -56,6 +56,8 @@ interface BulkUploadMediaModalProps {
 	initialFiles?: Accessor<File[]>;
 }
 
+const PARALLEL_UPLOADS = 3;
+
 const fileFingerprint = (file: File) =>
 	`${file.name}:${file.size}:${file.lastModified}`;
 
@@ -174,10 +176,10 @@ const BulkUploadMediaModal: Component<BulkUploadMediaModalProps> = (props) => {
 			),
 		);
 	};
-	const scrollRowToTop = (id: string) => {
+	const showRow = (id: string) => {
 		window.requestAnimationFrame(() => {
 			rowRefs.get(id)?.scrollIntoView({
-				block: "start",
+				block: "nearest",
 				behavior: preferredScrollBehavior(),
 			});
 		});
@@ -196,8 +198,13 @@ const BulkUploadMediaModal: Component<BulkUploadMediaModalProps> = (props) => {
 			progress: 0,
 			error: undefined,
 		});
-		scrollRowToTop(row.id);
+		showRow(row.id);
 
+		const reading = Promise.all([
+			getImageMeta(row.file),
+			getVideoMeta(row.file),
+			getAudioMeta(row.file),
+		]);
 		const uploadRes = await uploadMediaFile({
 			file: row.file,
 			scope: "media:bulk:create:true",
@@ -228,11 +235,7 @@ const BulkUploadMediaModal: Component<BulkUploadMediaModalProps> = (props) => {
 		});
 
 		try {
-			const [imageMeta, videoMeta, audioMeta] = await Promise.all([
-				getImageMeta(row.file),
-				getVideoMeta(row.file),
-				getAudioMeta(row.file),
-			]);
+			const [imageMeta, videoMeta, audioMeta] = await reading;
 
 			await createSingleReq({
 				key: uploadRes.data,
@@ -268,17 +271,18 @@ const BulkUploadMediaModal: Component<BulkUploadMediaModalProps> = (props) => {
 		if (isProcessing()) return;
 		setIsProcessing(true);
 
-		let createdAny = false;
-		try {
-			while (true) {
-				const nextRow = rows().find((row) => row.status === "queued");
-				if (!nextRow) break;
-				const success = await uploadRow(nextRow);
-				if (success) createdAny = true;
+		const queue = rows().filter((row) => row.status === "queued");
+		const results: boolean[] = [];
+		const uploadNext = async () => {
+			for (let row = queue.shift(); row; row = queue.shift()) {
+				results.push(await uploadRow(row));
 			}
+		};
+		try {
+			await Promise.all(Array.from({ length: PARALLEL_UPLOADS }, uploadNext));
 		} finally {
 			setIsProcessing(false);
-			if (createdAny) invalidateMediaQueries();
+			if (results.includes(true)) invalidateMediaQueries();
 		}
 	};
 	const retryFailedRows = async () => {

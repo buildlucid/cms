@@ -13,6 +13,10 @@ import type { ServiceFn } from "../../utils/services/types.js";
 import checkFolderAccess from "../media-folders/checks/check-folder-access.js";
 import checkHasMediaStorage from "./checks/check-has-media-storage.js";
 import claimAwaitingSync from "./helpers/claim-awaiting-sync.js";
+import {
+	inspectAwaitingUpload,
+	type InspectedUpload,
+} from "./helpers/inspect-upload.js";
 import registerUploadedMedia from "./helpers/register-uploaded-media.js";
 import syncMedia from "./strategies/sync-media.js";
 
@@ -109,9 +113,10 @@ const createSingle: ServiceFn<
 			userId: number | null;
 			agentRunId?: string;
 		},
+		InspectedUpload?,
 	],
 	Media
-> = async (context, data) => {
+> = async (context, data, inspected) => {
 	const folderAccessRes = await checkFolderAccess(context, {
 		folderId: data.folderId,
 	});
@@ -129,6 +134,7 @@ const createSingle: ServiceFn<
 		allowedType: data.allowedType,
 		expectedSize: data.expectedSize,
 		validation: data.validation,
+		inspected,
 	});
 	if (syncMediaRes.error) return syncMediaRes;
 
@@ -167,4 +173,12 @@ const createSingle: ServiceFn<
 	}
 };
 
-export default transactional(createSingle, { isolate: true });
+const register = transactional(createSingle, { isolate: true });
+
+const createMedia: ServiceFn<
+	[Parameters<typeof createSingle>[1]],
+	Media
+> = async (context, data) =>
+	register(context, data, await inspectAwaitingUpload(context, data.key));
+
+export default createMedia;

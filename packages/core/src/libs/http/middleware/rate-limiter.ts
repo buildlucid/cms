@@ -4,6 +4,7 @@ import constants from "../../../constants/constants.js";
 import type { LucidHonoContext } from "../../../exports/types.js";
 import type { LucidAuth, LucidExternalAuth } from "../../../types/hono.js";
 import { LucidError } from "../../../utils/errors/index.js";
+import finishLater from "../../../utils/services/finish-later.js";
 import { copy } from "../../i18n/index.js";
 import cacheKeys from "../../kv/cache-keys.js";
 import { supportsKvIncrement } from "../../kv/utils.js";
@@ -183,7 +184,10 @@ const rateLimiter = (options: RateLimitOptions) =>
 				Math.ceil((record.resetTime - now) / 1000) +
 					constants.rateLimit.ttlBufferSeconds,
 			);
-			await kv.set(context, { key, value: record, ttlSeconds: ttl });
+			await finishLater(
+				context,
+				kv.set(context, { key, value: record, ttlSeconds: ttl }),
+			);
 
 			count = record.count;
 			resetSeconds = Math.max(0, Math.ceil((record.resetTime - now) / 1000));

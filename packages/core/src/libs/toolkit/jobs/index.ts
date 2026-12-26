@@ -37,7 +37,7 @@ export type ToolkitJobs = {
 	enqueueSingle: <Definition extends AnyJobDefinition>(
 		input: ToolkitJobsEnqueueSingleInput<Definition>,
 	) => ServiceResponse<JobReceipt>;
-	/** Validates and stores multiple durable jobs in one database write. */
+	/** Validates and stores multiple durable jobs. */
 	enqueueMultiple: <Definition extends AnyJobDefinition>(
 		input: ToolkitJobsEnqueueMultipleInput<Definition>,
 	) => ServiceResponse<JobReceipt[]>;

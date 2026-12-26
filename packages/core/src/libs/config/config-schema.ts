@@ -609,6 +609,7 @@ const ConfigSchema: z.ZodType<ResolvedLucidConfig> = z.strictObject({
 	retention: z.strictObject({
 		deletedDocuments: z.number().int().nonnegative(),
 		deletedMedia: z.number().int().nonnegative(),
+		removedFiles: z.number().int().nonnegative(),
 		deletedUsers: z.number().int().nonnegative(),
 		removedCollections: z.number().int().nonnegative(),
 		removedLocales: z.number().int().nonnegative(),

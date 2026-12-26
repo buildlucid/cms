@@ -43,6 +43,7 @@ import { localesTable } from "./locales.js";
 import { lucidRemoteConnectionsTable } from "./lucid-remote-connections.js";
 import { mediaAwaitingSyncTable } from "./media-awaiting-sync.js";
 import { mediaFoldersTable } from "./media-folders.js";
+import { mediaRemovedFilesTable } from "./media-removed-files.js";
 import { mediaShareLinksTable } from "./media-share-links.js";
 import { mediaTranslationsTable } from "./media-translations.js";
 import { mediaUploadSessionsTable } from "./media-upload-sessions.js";
@@ -130,6 +131,7 @@ export * from "./lucid-remote-connections.js";
 export * from "./media.js";
 export * from "./media-awaiting-sync.js";
 export * from "./media-folders.js";
+export * from "./media-removed-files.js";
 export * from "./media-share-links.js";
 export * from "./media-translations.js";
 export * from "./media-upload-sessions.js";
@@ -224,6 +226,7 @@ export const coreTableDefinitions = [
 	notificationPreferencesTable,
 	mediaAwaitingSyncTable,
 	mediaFoldersTable,
+	mediaRemovedFilesTable,
 	mediaShareLinksTable,
 	mediaTranslationsTable,
 	mediaUploadSessionsTable,

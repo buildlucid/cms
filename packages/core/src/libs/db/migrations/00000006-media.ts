@@ -335,6 +335,28 @@ const Migration00000006: MigrationFn = (adapter: DatabaseAdapter) => {
 				.execute();
 
 			await db.schema
+				.createTable("lucid_media_removed_files")
+				.addColumn("key", adapter.getDataType("text"), (col) =>
+					col.primaryKey(),
+				)
+				.addColumn("storage_adapter_key", adapter.getDataType("text"), (col) =>
+					col.notNull(),
+				)
+				.addColumn("file_size", adapter.getDataType("bigint"), (col) =>
+					col.notNull(),
+				)
+				.addColumn("removed_at", adapter.getDataType("timestamp"), (col) =>
+					col.notNull(),
+				)
+				.execute();
+
+			await db.schema
+				.createIndex("idx_lucid_media_removed_files_removed_at")
+				.on("lucid_media_removed_files")
+				.column("removed_at")
+				.execute();
+
+			await db.schema
 				.createTable("lucid_media_upload_sessions")
 				.addColumn("session_id", adapter.getDataType("text"), (col) =>
 					col.primaryKey(),

@@ -58,6 +58,7 @@ import type {
 	LucidMedia,
 	LucidMediaAwaitingSync,
 	LucidMediaFolders,
+	LucidMediaRemovedFiles,
 	LucidMediaShareLinks,
 	LucidMediaTranslations,
 	LucidMediaUploadSessions,
@@ -362,6 +363,7 @@ export interface LucidDb extends DynamicCollectionTables {
 	lucid_preview_sessions: LucidPreviewSessions;
 	lucid_remote_connections: LucidRemoteConnections;
 	lucid_media_folders: LucidMediaFolders;
+	lucid_media_removed_files: LucidMediaRemovedFiles;
 	lucid_media: LucidMedia;
 	lucid_media_translations: LucidMediaTranslations;
 	lucid_notifications: LucidNotifications;

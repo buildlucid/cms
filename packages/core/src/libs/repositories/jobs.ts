@@ -314,15 +314,16 @@ export default class JobsRepository extends StaticRepository<"lucid_jobs"> {
 
 	/** Stores jobs while allowing an existing idempotency key to win. */
 	async createMultipleIdempotent(data: readonly Insertable<LucidJobs>[]) {
-		const query = this.db
-			.insertInto("lucid_jobs")
-			.values([...data])
-			.onConflict((conflict) => conflict.column("idempotency_key").doNothing());
-
-		const exec = await this.executeQuery(() => query.executeTakeFirst(), {
-			method: "createMultipleIdempotent",
-		});
-		return exec.response;
+		return this.database
+			.batch("createMultipleIdempotent", data, (db, rows) =>
+				db
+					.insertInto("lucid_jobs")
+					.values([...rows])
+					.onConflict((conflict) =>
+						conflict.column("idempotency_key").doNothing(),
+					),
+			)
+			.run();
 	}
 
 	// ----------------------------------------

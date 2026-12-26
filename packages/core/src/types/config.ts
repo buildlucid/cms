@@ -743,6 +743,12 @@ export interface LucidConfig {
 		deletedDocuments?: number;
 		/** Deleted media. Defaults to 30. */
 		deletedMedia?: number;
+		/**
+		 * Stored files left behind when media is replaced, cropped again or permanently deleted. Keep
+		 * them for as long as you may restore an older database backup. `0` deletes them at once.
+		 * Defaults to 30.
+		 */
+		removedFiles?: number;
 		/** Deleted users. Defaults to 30. */
 		deletedUsers?: number;
 		/** Collections removed from your config. Defaults to 30. */

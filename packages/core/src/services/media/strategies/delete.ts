@@ -2,9 +2,10 @@ import type { ServiceFn } from "../../../utils/services/types.js";
 import adjustStorageUsage from "../adjust-storage-usage.js";
 import checkHasMediaStorage from "../checks/check-has-media-storage.js";
 import deleteFilesAfterCommit from "../helpers/delete-files-after-commit.js";
+import removeFile from "../helpers/remove-file.js";
 
 /**
- * Deletes a file and its variants after commit. All owning adapters must be
+ * Removes a file, and deletes its variants after commit. All owning adapters must be
  * configured so their files can still be found after the records are removed.
  */
 const deleteObject: ServiceFn<
@@ -28,7 +29,10 @@ const deleteObject: ServiceFn<
 	});
 	if (updateStorageRes.error) return updateStorageRes;
 
-	await deleteFilesAfterCommit(context, files);
+	await deleteFilesAfterCommit(context, data.processed);
+
+	const removedRes = await removeFile(context, data.file);
+	if (removedRes.error) return removedRes;
 
 	return {
 		error: undefined,

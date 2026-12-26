@@ -24,7 +24,10 @@ export type ToolkitJobsEnqueueMultipleInput<
 	options?: JobEnqueueOptions;
 };
 
-/** Validates and stores durable jobs in one database write using their registered payload schema. */
+/**
+ * Validates and stores durable jobs using their registered payload schema. A large batch takes several writes, so use
+ * a transaction to store all of it or none.
+ */
 const enqueueMultiple = <Definition extends AnyJobDefinition>(
 	context: ServiceContext,
 	input: ToolkitJobsEnqueueMultipleInput<Definition>,

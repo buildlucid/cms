@@ -14,7 +14,7 @@ import checkFileAdapters from "../checks/check-file-adapters.js";
 import checkHasMediaStorage from "../checks/check-has-media-storage.js";
 import syncMedia, { type SyncedMedia } from "../strategies/sync-media.js";
 import claimAwaitingSync from "./claim-awaiting-sync.js";
-import deleteFilesAfterCommit from "./delete-files-after-commit.js";
+import removeFile from "./remove-file.js";
 
 type CropParent = {
 	id: number;
@@ -29,7 +29,7 @@ type CropParent = {
 
 /**
  * Creates, restores or replaces a source's crop. A replaced crop gets the new file's key, and the
- * old file goes once the change is saved.
+ * old file is removed once the change is saved.
  */
 const upsertCrop: ServiceFn<
 	[
@@ -187,12 +187,12 @@ const upsertCrop: ServiceFn<
 	}
 
 	if (existingCropRes.data) {
-		await deleteFilesAfterCommit(context, [
-			{
-				key: existingCropRes.data.key,
-				adapterKey: existingCropRes.data.storage_adapter_key,
-			},
-		]);
+		const removedRes = await removeFile(context, {
+			key: existingCropRes.data.key,
+			adapterKey: existingCropRes.data.storage_adapter_key,
+			size: existingCropRes.data.file_size,
+		});
+		if (removedRes.error) return removedRes;
 	}
 
 	return { error: undefined, data: cropRes.data };

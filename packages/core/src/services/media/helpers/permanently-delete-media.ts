@@ -16,8 +16,8 @@ import clearContentMediaSingleCache from "./clear-content-media-cache.js";
 import purgeSharedMediaCache from "./purge-shared-media-cache.js";
 
 /**
- * Permanently deletes owned descendants before their parent. Stored files go once the transaction
- * commits.
+ * Permanently deletes owned descendants before their parent. Their files leave storage once
+ * `retention.removedFiles` runs out.
  */
 const permanentlyDeleteMedia: ServiceFn<
 	[

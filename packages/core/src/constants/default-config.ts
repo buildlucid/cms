@@ -123,6 +123,7 @@ export const defaultConfig: Partial<ResolvedLucidConfig> = {
 	retention: {
 		deletedDocuments: 30,
 		deletedMedia: 30,
+		removedFiles: 30,
 		deletedUsers: 30,
 		removedCollections: 30,
 		removedLocales: 30,

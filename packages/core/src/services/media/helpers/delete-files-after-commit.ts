@@ -4,8 +4,8 @@ import { afterCommit } from "../../../utils/services/transactions/index.js";
 import type { ServiceContext } from "../../../utils/services/types.js";
 
 /**
- * Deletes replaced files and cleared variants after commit to preserve files on rollback, each
- * through the adapter holding it. Logs deletion failures, leaving unused files.
+ * Deletes files once the transaction commits, so a rollback keeps them. Each goes through the
+ * adapter that holds it. A failed deletion is logged and leaves an unused file.
  */
 const deleteFilesAfterCommit = async (
 	context: ServiceContext,

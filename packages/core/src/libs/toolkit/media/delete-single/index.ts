@@ -14,7 +14,10 @@ import { inputSchema } from "./schema.js";
 
 export type ToolkitMediaDeleteSingleInput = z.input<typeof inputSchema>;
 
-/** Soft-deletes media by default. Set hard to permanently remove it and its owned files. */
+/**
+ * Soft-deletes media by default. Set hard to permanently remove it and its owned files,
+ * which stay in storage until `retention.removedFiles` runs out.
+ */
 const deleteSingle = (
 	context: ServiceContext,
 	input: ToolkitMediaDeleteSingleInput,

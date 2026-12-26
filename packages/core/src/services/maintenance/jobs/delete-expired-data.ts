@@ -16,6 +16,7 @@ import deleteExpiredDeletedDocuments from "../tasks/delete-expired-deleted-docum
 import deleteExpiredDeletedMedia from "../tasks/delete-expired-deleted-media.js";
 import deleteExpiredDeletedUsers from "../tasks/delete-expired-deleted-users.js";
 import deleteExpiredNotifications from "../tasks/delete-expired-notifications.js";
+import deleteExpiredRemovedFiles from "../tasks/delete-expired-removed-files.js";
 import deleteExpiredRevisions from "../tasks/delete-expired-revisions.js";
 import deleteExpiredUnsyncedMedia from "../tasks/delete-expired-unsynced-media.js";
 
@@ -32,6 +33,7 @@ const tasks = [
 	clearExpiredOAuthData,
 	deleteExpiredUnsyncedMedia,
 	deleteExpiredDeletedMedia,
+	deleteExpiredRemovedFiles,
 	deleteExpiredDeletedUsers,
 	deleteExpiredDeletedDocuments,
 	deleteExpiredRevisions,

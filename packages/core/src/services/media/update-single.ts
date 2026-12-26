@@ -33,12 +33,12 @@ import { createOwnedImage, ownedImageError } from "./create-single.js";
 import claimAwaitingSync from "./helpers/claim-awaiting-sync.js";
 import clearContentMediaSingleCache from "./helpers/clear-content-media-cache.js";
 import deactivateCrop from "./helpers/deactivate-crop.js";
-import deleteFilesAfterCommit from "./helpers/delete-files-after-commit.js";
 import {
 	inspectAwaitingUpload,
 	type InspectedUpload,
 } from "./helpers/inspect-upload.js";
 import prepareMediaTranslations from "./helpers/prepare-media-translations.js";
+import removeFile from "./helpers/remove-file.js";
 import resolveAiGeneration from "./helpers/resolve-ai-generation.js";
 import setOwnedImage from "./helpers/set-owned-image.js";
 import syncOwnedVisibility from "./helpers/sync-owned-visibility.js";
@@ -581,12 +581,12 @@ const updateSingle: ServiceFn<
 	}
 
 	if (updateObjectRes !== undefined) {
-		await deleteFilesAfterCommit(context, [
-			{
-				key: mediaRes.data.key,
-				adapterKey: mediaRes.data.storage_adapter_key,
-			},
-		]);
+		const removedRes = await removeFile(context, {
+			key: mediaRes.data.key,
+			adapterKey: mediaRes.data.storage_adapter_key,
+			size: mediaRes.data.file_size,
+		});
+		if (removedRes.error) return removedRes;
 	}
 
 	await Promise.all([

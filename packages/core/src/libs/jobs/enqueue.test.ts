@@ -23,7 +23,7 @@ import type { QueueDeliveryMessage } from "../queue/types.js";
 import createToolkit from "../toolkit/create-toolkit.js";
 import { consumeJob } from "./consume/index.js";
 import defineJob from "./define-job.js";
-import { enqueueJob } from "./enqueue.js";
+import { enqueueJob, enqueueJobs } from "./enqueue.js";
 
 const testConfig = getTestConfig();
 
@@ -140,6 +140,31 @@ describe("enqueueing durable jobs", () => {
 			payload: { value: 42 },
 			display_data: { value: 42 },
 		});
+	});
+
+	test("stores more jobs than one statement has room for", async () => {
+		const job = defineJob({
+			key: "test:large-batch",
+			version: 1,
+			input: z.object({ value: z.number() }),
+			handler: async () => {},
+		});
+		const context = await createJobsContext(testConfig, {
+			jobs: [job],
+			adapter: createTestQueueAdapter(),
+		});
+
+		const enqueued = await enqueueJobs(context, {
+			job,
+			payload: Array.from({ length: 4000 }, (_, value) => ({ value })),
+		});
+
+		expect(enqueued.error).toBeUndefined();
+		const stored = await context.db.kysely
+			.selectFrom("lucid_jobs")
+			.select(({ fn }) => fn.countAll<number>().as("count"))
+			.executeTakeFirstOrThrow();
+		expect(stored.count).toBe(4000);
 	});
 
 	test("rejects display data that cannot be stored as JSON", async () => {

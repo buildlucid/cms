@@ -11,6 +11,7 @@ import { deleteExpiredDataJob } from "../../services/maintenance/jobs/delete-exp
 import { abortUploadSessionJob } from "../../services/media/jobs/abort-upload-session.js";
 import { checkStorageJob } from "../../services/media/jobs/check-storage.js";
 import { deleteAwaitingSyncMediaJob } from "../../services/media/jobs/delete-awaiting-sync.js";
+import { deleteRemovedFileJob } from "../../services/media/jobs/delete-removed-file.js";
 import { hardDeleteSingleMediaJob } from "../../services/media/jobs/hard-delete-single.js";
 import { refreshProcessingMediaJob } from "../../services/media/jobs/refresh-processing.js";
 import { updateMediaStorageJob } from "../../services/media/jobs/update-storage.js";
@@ -28,6 +29,7 @@ const coreJobDefinitions = [
 	hardDeleteSingleMediaJob,
 	abortUploadSessionJob,
 	deleteAwaitingSyncMediaJob,
+	deleteRemovedFileJob,
 	refreshProcessingMediaJob,
 	updateMediaStorageJob,
 	deleteCollectionJob,

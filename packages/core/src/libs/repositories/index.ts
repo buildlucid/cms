@@ -43,6 +43,7 @@ export { default as LucidRemoteConnectionsRepository } from "./lucid-remote-conn
 export { default as MediaRepository } from "./media.js";
 export { default as MediaAwaitingSyncRepository } from "./media-awaiting-sync.js";
 export { default as MediaFoldersRepository } from "./media-folders.js";
+export { default as MediaRemovedFilesRepository } from "./media-removed-files.js";
 export { default as MediaShareLinksRepository } from "./media-share-links.js";
 export { default as MediaTranslationsRepository } from "./media-translations.js";
 export { default as MediaUploadSessionsRepository } from "./media-upload-sessions.js";

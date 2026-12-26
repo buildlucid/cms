@@ -150,8 +150,9 @@ const buildJobRows = async (
 };
 
 /**
- * Validates and stores a batch of durable jobs in one database write. `job` can be the definition, or its key and
- * version with the definition as the type argument when importing it would import its handler.
+ * Validates and stores durable jobs. A large batch takes several writes, so use a transaction to store all of it or none.
+ * `job` can be the definition, or its key and version with the definition as the type argument when importing it would
+ * import its handler.
  */
 export const enqueueJobs = async <Definition extends AnyJobDefinition>(
 	context: ServiceContext,

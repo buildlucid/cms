@@ -62,7 +62,7 @@ const MagicLinkPage: Component = () => {
 	// Render
 	return (
 		<Switch>
-			<Match when={providers.isLoading || captchaSettings.isPending}>
+			<Match when={providers.isLoading || !captchaSettings.isFetched}>
 				<AuthSkeleton />
 			</Match>
 			<Match when={providers.isError}>

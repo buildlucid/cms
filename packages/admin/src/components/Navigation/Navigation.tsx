@@ -14,7 +14,9 @@ import { NavigationMenuContent } from "./parts/NavigationMenuContent";
 import { SiteLink } from "./parts/SiteLink";
 import { useNavigationData } from "./useNavigationData";
 
-export const Navigation: Component<{ desktop: boolean }> = (props) => {
+export const Navigation: Component<{ desktop: boolean; ready: boolean }> = (
+	props,
+) => {
 	// ----------------------------------------
 	// State & Hooks
 	const navigation = useNavigationData();
@@ -71,12 +73,24 @@ export const Navigation: Component<{ desktop: boolean }> = (props) => {
 						</Tooltip>
 					</Show>
 				</div>
-				<HoveredMenu value={{ current, setCurrent, aim }}>
-					<NavigationMenuContent
-						navigation={navigation}
-						compact={collapsed()}
-					/>
-				</HoveredMenu>
+				<Show
+					when={props.ready && !navigation.collections.isLoading}
+					fallback={
+						<div class="flex flex-col gap-1 px-3.5 pt-2" aria-hidden="true">
+							<span class="skeleton h-8" />
+							<span class="skeleton h-8" />
+							<span class="skeleton mt-3 h-8" />
+							<span class="skeleton h-8" />
+						</div>
+					}
+				>
+					<HoveredMenu value={{ current, setCurrent, aim }}>
+						<NavigationMenuContent
+							navigation={navigation}
+							compact={collapsed()}
+						/>
+					</HoveredMenu>
+				</Show>
 			</aside>
 		</Show>
 	);

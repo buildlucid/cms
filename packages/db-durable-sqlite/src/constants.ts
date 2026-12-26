@@ -1,5 +1,6 @@
 export const ADAPTER_KEY = "durable-sqlite";
 export const DEFAULT_BINDING = "LUCID_DB";
+export const PLATFORM_BINDING = "LUCID_PLATFORM";
 export const DEFAULT_DATABASE = "lucid";
 export const DATABASE_EXPORT = "LucidSqlite";
 export const MAX_QUERY_PARAMETERS = 100;

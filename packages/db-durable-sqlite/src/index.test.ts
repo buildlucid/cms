@@ -39,3 +39,36 @@ test("an async environment callback places the database from the env each connec
 		jurisdiction: "eu",
 	});
 });
+
+test("reports live plan limits and keeps a lower setting scoped to its connection", async () => {
+	const databaseSize = vi.fn(async () => 42);
+	const service = { fetch: vi.fn(), getByName: async () => ({ databaseSize }) };
+	let hosted = 1_000_000_000;
+	const env = {
+		LUCID_DB: service,
+		LUCID_PLATFORM: { databaseLimitBytes: async () => hosted },
+	};
+	const adapter = await durableSqlite((values) => ({
+		maxDatabaseBytes: Number(values.LIMIT ?? 10_000_000_000),
+	})).resolve({});
+	const first = await adapter.connect(env);
+	const second = await adapter.connect({ ...env, LIMIT: "500000000" });
+	try {
+		expect(await adapter.getStorageUsage(first.client)).toEqual({
+			usedBytes: 42,
+			limitBytes: 1_000_000_000,
+		});
+		hosted = 5_000_000_000;
+		expect(await adapter.getStorageUsage(first.client)).toEqual({
+			usedBytes: 42,
+			limitBytes: 5_000_000_000,
+		});
+		expect(await adapter.getStorageUsage(second.client)).toEqual({
+			usedBytes: 42,
+			limitBytes: 500_000_000,
+		});
+	} finally {
+		await first.destroy();
+		await second.destroy();
+	}
+});

@@ -67,7 +67,7 @@ const AgentHistoryPage: Component = () => {
 			: [],
 	);
 	const filterFields = createMemo(() => {
-		const agents = getAgentAccess().all;
+		const agents = getAgentAccess("history").all;
 		const fields: FilterField[] = [
 			{ label: T()("common.title"), key: "title", type: "text" },
 			{

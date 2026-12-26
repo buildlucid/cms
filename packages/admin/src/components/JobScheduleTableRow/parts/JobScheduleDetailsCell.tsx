@@ -1,6 +1,7 @@
 import type { JobScheduleSummary } from "@types";
 import type { Component } from "solid-js";
 import Table from "@/components/Table/Table";
+import { getJobScheduleLabel } from "@/utils/jobs";
 
 interface JobScheduleDetailsCellProps {
 	column?: string;
@@ -19,7 +20,7 @@ const JobScheduleDetailsCell: Component<JobScheduleDetailsCellProps> = (
 					class="truncate text-sm text-title"
 					title={props.schedule.shortKey}
 				>
-					{props.schedule.shortKey}
+					{getJobScheduleLabel(props.schedule.shortKey)}
 				</span>
 				<span
 					class="truncate text-xs text-muted"

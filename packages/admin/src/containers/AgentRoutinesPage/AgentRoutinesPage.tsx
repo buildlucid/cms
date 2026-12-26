@@ -58,11 +58,11 @@ const AgentRoutinesPage: Component = () => {
 			: [],
 	);
 	const filterFields = createMemo(() => {
-		const agents = getAgentAccess().routines;
+		const agents = getAgentAccess("history").routines;
 		const fields: FilterField[] = [
 			{ label: T()("common.name"), key: "label", type: "text" },
 		];
-		if (getAgentAccess().manageAllRoutines) {
+		if (getAgentAccess("history").manageAllRoutines) {
 			fields.push({
 				label: T()("agent.routine.owner"),
 				key: "ownerId",

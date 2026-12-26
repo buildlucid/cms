@@ -9,6 +9,7 @@ import {
 	aiAccessSchema,
 	remoteConnectionDataSchema,
 } from "../lucid-remote/schema/connection.js";
+import formatter from "./helpers.js";
 
 const displaySchema = z
 	.object({
@@ -21,22 +22,17 @@ const displaySchema = z
 	})
 	.strict();
 
+const parseDisplay = (display: Select<LucidRemoteConnections>["display"]) =>
+	displaySchema.safeParse(
+		typeof display === "string" ? formatter.parseJson(display) : display,
+	).data;
+
 /** Formats a connection row into its public, secret-free status payload. */
 const formatStatus = (
 	context: ServiceContext,
 	row: Select<LucidRemoteConnections> | undefined,
 ): ConnectionStatus => {
-	let display: z.infer<typeof displaySchema> | null = null;
-	if (row?.display) {
-		try {
-			const parsed = displaySchema.safeParse(
-				typeof row.display === "string" ? JSON.parse(row.display) : row.display,
-			);
-			if (parsed.success) display = parsed.data;
-		} catch {
-			display = null;
-		}
-	}
+	const display = row?.display && parseDisplay(row.display);
 
 	const status = row?.status ?? "disconnected";
 	const errorKey = row?.error_key ?? null;
@@ -46,7 +42,7 @@ const formatStatus = (
 		managed: Boolean(context.config.connection?.key),
 		connection: display?.connection ?? null,
 		organization: display?.organization ?? null,
-		ai: display?.ai ?? null,
+		ai: status === "connected" && !errorKey ? (display?.ai ?? null) : null,
 		scope: constants.connection.scope,
 		resource: getLucidRemoteConfigFromEnv(context.env).resource,
 		lastAttempt: row?.last_attempt_at ?? null,
@@ -58,4 +54,5 @@ const formatStatus = (
 
 export default {
 	formatStatus,
+	parseDisplay,
 };

@@ -28,7 +28,7 @@ const getModelsController = factory.createHandlers(
 		}),
 	})),
 	authenticate(),
-	agentAccess(),
+	agentAccess(true),
 	validate("param", controllerSchemas.getModels.params),
 	validate("query", controllerSchemas.getModels.query.string),
 	async (c) => {

@@ -5,17 +5,16 @@ import {
 	SqliteAdapter,
 	SqliteIntrospector,
 } from "kysely";
-import type { DurableSqliteDatabase } from "../types.js";
-import DurableSqliteConnection from "./connection.js";
+import type DurableSqliteConnection from "./connection.js";
 import DurableSqliteQueryCompiler from "./query-compiler.js";
 import SchemaTransformer from "./schema-transformer.js";
 
 /** Compiles Lucid queries as SQLite and runs them through the Durable Object binding. */
 export class DurableSqliteDialect implements Dialect {
-	readonly #database: DurableSqliteDatabase;
+	readonly #connect: () => DurableSqliteConnection;
 
-	constructor(database: DurableSqliteDatabase) {
-		this.#database = database;
+	constructor(connect: () => DurableSqliteConnection) {
+		this.#connect = connect;
 	}
 
 	createAdapter() {
@@ -23,7 +22,7 @@ export class DurableSqliteDialect implements Dialect {
 	}
 
 	createDriver() {
-		return new DurableSqliteDriver(this.#database);
+		return new DurableSqliteDriver(this.#connect);
 	}
 
 	createIntrospector(db: Kysely<unknown>) {
@@ -53,17 +52,17 @@ class DurableSqliteDialectAdapter extends SqliteAdapter {
 }
 
 class DurableSqliteDriver implements Driver {
-	readonly #database: DurableSqliteDatabase;
+	readonly #connect: () => DurableSqliteConnection;
 	readonly #connections = new Set<DurableSqliteConnection>();
 
-	constructor(database: DurableSqliteDatabase) {
-		this.#database = database;
+	constructor(connect: () => DurableSqliteConnection) {
+		this.#connect = connect;
 	}
 
 	async init() {}
 
 	async acquireConnection() {
-		const connection = new DurableSqliteConnection(this.#database);
+		const connection = this.#connect();
 		this.#connections.add(connection);
 		return connection;
 	}

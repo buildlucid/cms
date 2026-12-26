@@ -189,7 +189,10 @@ const createOAuth = (state: FakeState, issuer: string) => {
 					clientOrigin: null,
 				},
 				organization: { id: "harness-organization", name: "Harness" },
-				ai: { features: connection.features },
+				ai: {
+					eligible: connection.eligible,
+					features: connection.eligible ? connection.features : [],
+				},
 				scope: CONNECTION_SCOPE,
 				resource,
 			},

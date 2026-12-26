@@ -3,7 +3,9 @@ import defineJob from "../../../libs/jobs/define-job.js";
 import type { JobService } from "../../../libs/jobs/types.js";
 import { AgentConversationsRepository } from "../../../libs/repositories/index.js";
 import { LucidError } from "../../../utils/errors/index.js";
+import checkFeatureEnabled from "../../ai/checks/check-feature-enabled.js";
 import generateTitle from "../helpers/generate-title.js";
+import isRequestRefused from "../helpers/is-request-refused.js";
 
 const execute: JobService<{
 	conversationId: string;
@@ -27,6 +29,18 @@ const execute: JobService<{
 		return { error: undefined, data: undefined };
 	}
 
+	const enabled = await checkFeatureEnabled(context, { feature: "chatTitles" });
+	if (enabled.error) {
+		if (
+			enabled.error.status === 403 ||
+			enabled.error.key === "connection_not_connected" ||
+			enabled.error.key === "connection_revoked"
+		) {
+			return AgentConversations.clearTitleGenerationRequest(input);
+		}
+		return enabled;
+	}
+
 	const result = await generateTitle(context, {
 		conversationId: input.conversationId,
 		userId: current.data.user_id,
@@ -34,7 +48,12 @@ const execute: JobService<{
 		runId: input.runId,
 		idempotencyKey: execution.jobId,
 	});
-	if (result.error) return result;
+	if (result.error) {
+		if (isRequestRefused(result.error)) {
+			return AgentConversations.clearTitleGenerationRequest(input);
+		}
+		return result;
+	}
 
 	const saved = await AgentConversations.completeGeneratedTitle({
 		conversationId: input.conversationId,

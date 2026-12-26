@@ -26,7 +26,12 @@ test("Enter in a row menu opens only the selected drawer and returns focus on Es
 	const row = page.getByRole("row").filter({ hasText: "Harness Admin" });
 	const trigger = row.getByRole("button", { name: /Show options for row/ });
 	await trigger.press("Enter");
-	await page.getByRole("menuitem", { name: "Logins" }).press("Enter");
+	await expect(
+		page.getByRole("menuitem", { name: "Details", exact: true }),
+	).toBeFocused();
+	await page.keyboard.press("ArrowDown");
+	await expect(page.getByRole("menuitem", { name: "Logins" })).toBeFocused();
+	await page.keyboard.press("Enter");
 	const logins = page.getByRole("dialog", { name: "User logins" });
 	await expect(logins).toBeVisible();
 	await expect(logins.getByRole("textbox").first()).toBeFocused();
@@ -42,8 +47,20 @@ test("the account submenu stays open off the menu and returns focus to its trigg
 	await page
 		.getByRole("button", { name: "Account, Harness Admin", exact: true })
 		.click();
+	const language = page.getByRole("menuitem", { name: /^Language/ });
+	const panels = page.locator("[data-menu-sub-content]:visible");
 	const appearance = page.getByRole("menuitem", { name: /^Appearance/ });
 	const light = page.getByRole("menuitemradio", { name: "Light" });
+	await language.hover();
+	await expect(panels).toHaveCount(1);
+	await appearance.hover();
+	await expect(light).toBeVisible();
+	await expect(panels).toHaveCount(1);
+	await language.hover();
+	await expect(light).toBeHidden();
+	await expect(panels).toHaveCount(1);
+	await page.getByRole("menuitem", { name: "Log out" }).hover();
+	await expect(panels).toHaveCount(0);
 	await appearance.hover();
 	await expect(light).toBeVisible();
 	await page.mouse.move(0, 0);
@@ -63,7 +80,10 @@ test("the account submenu stays open off the menu and returns focus to its trigg
 	await page.keyboard.press("ArrowDown");
 	await expect(page.getByRole("menuitem", { name: "Log out" })).toBeFocused();
 	await page.keyboard.press("ArrowUp");
-	await expect(page.getByRole("menuitem", { name: /^Language/ })).toBeFocused();
+	await expect(language).toBeFocused();
+	await page.keyboard.press("Escape");
+	await expect(panels).toHaveCount(0);
+	await expect(language).toBeHidden();
 });
 
 test("tabbing out of a sidebar menu follows the trigger’s position on the page", async ({

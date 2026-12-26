@@ -1,4 +1,6 @@
 {
+	"plugin.pages.jobs.clear-path-history.label": "Clear page path history",
+	"plugin.pages.jobs.rebuild-paths.label": "Rebuild page paths",
 	"plugin.pages.fields.path.label": "Path",
 	"plugin.pages.fields.slug.label": "Slug",
 	"plugin.pages.fields.parent.page.label": "Parent page",

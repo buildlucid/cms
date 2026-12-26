@@ -32,7 +32,7 @@ const AgentUnavailableNotice: Component<{ children: JSX.Element }> = (
 					title={T()(`agent.unavailable.${current()}.title`)}
 					message={T()(`agent.unavailable.${current()}.message`)}
 					action={
-						<Show when={canManageConnection()}>
+						<Show when={canManageConnection() && current() !== "ai-required"}>
 							<Link href="/admin/system/operations" variant="outline" size="sm">
 								{T()("agent.unavailable.action")}
 							</Link>

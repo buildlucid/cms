@@ -1,9 +1,10 @@
+import { TbOutlineWorld } from "solid-icons/tb";
 import { type Component, createMemo, Show } from "solid-js";
+import CardState from "@/components/CardState/CardState";
 import PageLayout from "@/components/PageLayout/PageLayout";
 import QueryBoundary from "@/components/QueryBoundary/QueryBoundary";
 import RequestQueues from "@/components/RequestQueues/RequestQueues";
 import SectionHeading from "@/components/SectionHeading/SectionHeading";
-import StateNote from "@/components/StateNote/StateNote";
 import { useAgentScreen } from "@/hooks/useAgentScreen/useAgentScreen";
 import { usePageTitle } from "@/hooks/usePageTitle/usePageTitle";
 import api from "@/services/api";
@@ -149,7 +150,12 @@ const ReviewOverviewPage: Component = () => {
 							<Show
 								when={rows().length > 0}
 								fallback={
-									<StateNote>{T()("review.environments.empty")}</StateNote>
+									<div class="overflow-hidden rounded-lg border border-line bg-card">
+										<CardState
+											icon={<TbOutlineWorld />}
+											title={T()("review.environments.empty")}
+										/>
+									</div>
 								}
 							>
 								<EnvironmentTable

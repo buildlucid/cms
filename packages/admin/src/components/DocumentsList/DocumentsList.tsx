@@ -171,7 +171,7 @@ export const DocumentsList: Component<{
 						label: T()("documents.workflow.assigned.to"),
 						key: "workflowAssignee",
 						icon: TbOutlineUserCheck,
-						minWidth: 130,
+						minWidth: 160,
 					},
 				]
 			: [],
@@ -579,13 +579,13 @@ export const DocumentsList: Component<{
 							label: T()("common.created.by"),
 							key: "createdBy",
 							icon: TbOutlineUser,
-							minWidth: 155,
+							minWidth: 180,
 						},
 						{
 							label: T()("common.updated.by"),
 							key: "updatedBy",
 							icon: TbOutlineUser,
-							minWidth: 155,
+							minWidth: 180,
 						},
 						{
 							label: T()("common.updated.at"),

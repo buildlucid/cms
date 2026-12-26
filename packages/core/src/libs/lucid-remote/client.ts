@@ -63,12 +63,17 @@ const isErrorResponse = (value: unknown): value is LucidRemoteErrorResponse => {
 
 const getErrorCopy = (errorKey?: string) => {
 	switch (errorKey) {
-		case "organization_ai_credit_exhausted":
+		case "billing_ai_required":
+			return {
+				name: copy("server:core.ai.remote.required.name"),
+				message: copy("server:core.ai.remote.required.message"),
+			};
+		case "insufficient_api_credit":
 			return {
 				name: copy("server:core.ai.remote.credit.exhausted.name"),
 				message: copy("server:core.ai.remote.credit.exhausted.message"),
 			};
-		case "organization_ai_deferred_debit_outstanding":
+		case "api_credit_debt_outstanding":
 			return {
 				name: copy("server:core.ai.remote.deferred.debit.outstanding.name"),
 				message: copy(
@@ -90,7 +95,7 @@ const getErrorCopy = (errorKey?: string) => {
 				name: copy("server:core.ai.remote.top.up.failed.name"),
 				message: copy("server:core.ai.remote.top.up.failed.message"),
 			};
-		case "organization_ai_period_cap_reached":
+		case "connection_monthly_cap_reached":
 			return {
 				name: copy("server:core.ai.remote.period.cap.reached.name"),
 				message: copy("server:core.ai.remote.period.cap.reached.message"),

@@ -64,9 +64,8 @@ const UpsertAgentRoutineDrawer: Component<{
 	const [events, setEvents] = createSignal<RoutineEventDraft[]>([]);
 	const [timezone, setTimezone] = createSignal(getDefaultTimezone());
 	const [enabled, setEnabled] = createSignal(true);
-	const [toolSettings, setToolSettings] = createSignal<
-		AgentRoutine["toolSettings"]
-	>({});
+	const [toolChanges, setToolChanges] =
+		createSignal<AgentRoutine["toolSettings"]>();
 	const [activeTab, setActiveTab] = createSignal<
 		"task" | "triggers" | "confirmations" | "options"
 	>("task");
@@ -120,7 +119,7 @@ const UpsertAgentRoutineDrawer: Component<{
 			if (!open) return;
 			const routine = existing();
 			setAgentKey(routine?.agentKey ?? agents()[0]?.key);
-			setToolSettings(routine?.toolSettings ?? {});
+			setToolChanges(undefined);
 			setLabel(routine ? translateAdminCopy(routine.label) : "");
 			setInstructions(routine?.instructions ?? "");
 			setConversationMode(routine?.conversationMode ?? "new");
@@ -181,7 +180,7 @@ const UpsertAgentRoutineDrawer: Component<{
 							: null,
 						events: events().map(toRoutineEvent),
 						enabled: enabled(),
-						toolSettings: toolSettings(),
+						toolSettings: toolChanges(),
 					};
 					const routine = existing();
 					const key = agentKey();
@@ -191,7 +190,11 @@ const UpsertAgentRoutineDrawer: Component<{
 							body: locked() ? { enabled: body.enabled } : body,
 						});
 					} else if (key) {
-						createRoutine.action.mutate({ ...body, agentKey: key });
+						createRoutine.action.mutate({
+							...body,
+							agentKey: key,
+							toolSettings: toolChanges() ?? {},
+						});
 					}
 				}}
 			>
@@ -242,7 +245,7 @@ const UpsertAgentRoutineDrawer: Component<{
 									onChange={(value) => {
 										if (value) {
 											setAgentKey(String(value));
-											setToolSettings({});
+											setToolChanges(undefined);
 											setModelSelection(null);
 										}
 									}}
@@ -347,8 +350,8 @@ const UpsertAgentRoutineDrawer: Component<{
 					<Show when={activeTab() === "confirmations"}>
 						<AgentRoutineToolConfirmations
 							tools={agentTools()}
-							value={toolSettings()}
-							onChange={setToolSettings}
+							value={toolChanges() ?? existing()?.toolSettings ?? {}}
+							onChange={setToolChanges}
 							disabled={locked()}
 						/>
 					</Show>

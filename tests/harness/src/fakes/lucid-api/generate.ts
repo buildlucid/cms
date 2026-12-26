@@ -243,6 +243,10 @@ const createGenerate = (state: FakeState) => {
 			return respond(requestId, existing);
 		}
 
+		if (!connection.eligible) {
+			record("failed");
+			return remoteError(403, "billing_ai_required");
+		}
 		const access = ACCESS[body.feature.key];
 		if (access && !connection.features.includes(access)) {
 			record("failed");
@@ -253,7 +257,7 @@ const createGenerate = (state: FakeState) => {
 		const credits = 1;
 		if (!failure && !state.charge(connection, credits)) {
 			record("failed");
-			return remoteError(402, "organization_ai_credit_exhausted");
+			return remoteError(403, "insufficient_api_credit");
 		}
 
 		const mode = ASYNC_FEATURES.has(body.feature.key) ? "async" : "sync";

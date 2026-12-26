@@ -22,15 +22,51 @@ test.describe("AI usage", () => {
 			page.getByRole("row").filter({ hasText: title }),
 		).toBeVisible();
 
-		await page.getByRole("button", { name: "Metric, Credits" }).click();
-		await page.getByRole("menuitem", { name: "AI calls" }).click();
-		await page.getByText("Daily values", { exact: true }).press("Enter");
+		const filters = page.getByRole("button", { name: "Filters", exact: true });
+		await filters.click();
+		await page
+			.getByRole("button", { name: "Feature, All", exact: true })
+			.click();
+		await page
+			.getByRole("menuitem", { name: "Agent chat", exact: true })
+			.click();
+		await filters.click();
+		await expect(
+			page.getByText("Agent chat", { exact: true }).first(),
+		).toBeVisible();
+		await page
+			.getByRole("button", { name: "Date range, Last 14 days" })
+			.click();
+		await page.getByRole("menuitem", { name: "Custom dates" }).click();
+		await page.locator("#ai-usage-chart-start-date").fill("");
+		await expect(
+			page.getByText("Choose a start and end date to see usage."),
+		).toBeVisible();
+		await page
+			.getByRole("button", { name: "Reset filters", exact: true })
+			.click();
+		await expect(
+			page.getByRole("button", { name: "Date range, Last 14 days" }),
+		).toBeVisible();
+		await expect(filters).toBeFocused();
+		const metrics = page.getByRole("group", { name: "Metric" });
+		const calls = metrics.getByRole("button", { name: /^AI calls/ });
+		await calls.press("Enter");
+		await expect(calls).toHaveAttribute("aria-pressed", "true");
+		await expect(
+			page.getByRole("img", { name: /^AI calls by day/ }),
+		).toBeVisible();
+		await page.getByText("Daily values").press("Enter");
 		const daily = page.getByRole("table", { name: /^AI calls by day/ });
 		await expect(
 			daily
 				.getByRole("cell")
 				.filter({ hasText: /^[1-9]/ })
 				.first(),
+		).toBeVisible();
+		await metrics.getByRole("button", { name: /^Total tokens/ }).click();
+		await expect(
+			page.getByRole("table", { name: /^Total tokens by day/ }),
 		).toBeVisible();
 	});
 });

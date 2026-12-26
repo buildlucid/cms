@@ -323,7 +323,10 @@ const AgentHome: Component<{
 			}
 			error={definitions.isLoadingError}
 			onRetry={() => definitions.refetch()}
-			empty={!definitions.data?.data.enabled || agents().length === 0}
+			empty={
+				agents().length === 0 ||
+				(!unavailable() && !definitions.data?.data.enabled)
+			}
 		>
 			<Show when={agent()}>
 				{(current) => (

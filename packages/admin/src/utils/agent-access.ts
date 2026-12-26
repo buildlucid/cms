@@ -12,12 +12,21 @@ import T, { type TranslationKeys } from "@/translations";
 
 /**
  * Returns workflow access for available agents, excluding them when AI features are hidden.
+ * Use `history` to include saved work when access changes.
  * @remarks Read inside a memo or effect to track changes.
  */
-export const getAgentAccess = () => {
+export const getAgentAccess = (
+	scope: "available" | "history" = "available",
+) => {
+	const site = siteStore.get;
+	const needsConnection =
+		site.connection?.status === "disconnected" && !site.connection.managed;
 	const agents =
-		siteStore.get.ai.enabled && !userPreferencesStore.getAiHidden()
-			? siteStore.get.ai.agents
+		site.ai.enabled &&
+		site.ai.features.agents &&
+		!userPreferencesStore.getAiHidden() &&
+		(scope === "history" || needsConnection || site.hasAiFeature("agents"))
+			? site.ai.agents
 			: [];
 	const can = (agent: AgentSummary, action: AgentPermissionAction) =>
 		userStore.get.hasPermission([`agents:${agent.key}:${action}`]).all;
@@ -62,11 +71,15 @@ export const conversationModeLabels = {
 export type AgentUnavailableReason =
 	| "no-connection"
 	| "connection-revoked"
+	| "unverified"
+	| "ai-required"
 	| "organization-disabled";
 
 const routinePauseReasons = {
 	"no-connection": "agent.routine.status.unavailable",
 	"connection-revoked": "agent.routine.status.unavailable",
+	unverified: "agent.routine.status.unavailable",
+	"ai-required": "agent.unavailable.ai-required.title",
 	"organization-disabled": "agent.routine.status.organization-disabled",
 } as const satisfies Record<AgentUnavailableReason, TranslationKeys>;
 
@@ -82,7 +95,9 @@ export const getAgentUnavailableReason = ():
 		return "no-connection";
 	}
 	if (connection.status === "revoked") return "connection-revoked";
-	if (connection.ai && !connection.ai.features.includes("agent")) {
+	if (!connection.ai) return "unverified";
+	if (!connection.ai.eligible) return "ai-required";
+	if (!connection.ai.features.includes("agent")) {
 		return "organization-disabled";
 	}
 	return undefined;

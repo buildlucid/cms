@@ -64,7 +64,7 @@ const MenuPanel: Component<MenuContentProps> = (props) => {
 		event.stopPropagation();
 		button.focus({ preventScroll: true });
 	};
-	const keepMenuFocus = createMenuFocus(onTab);
+	const focus = createMenuFocus(onTab);
 	const focusTrigger = () => {
 		if (!panel || props.preserveFocus) return;
 		trigger()?.focus({ preventScroll: true });
@@ -84,10 +84,10 @@ const MenuPanel: Component<MenuContentProps> = (props) => {
 	// ----------------------------------------
 	// Render
 	return (
-		<MenuContext value={{ dividers, onEscape, onTab, focusTrigger }}>
+		<MenuContext value={{ focus, dividers, onEscape, onTab, focusTrigger }}>
 			<KobalteMenu.Content
 				ref={(element: HTMLElement) => {
-					keepMenuFocus(element);
+					focus.bind(element);
 					panel = element;
 					onReopen.observe(element, { attributeFilter: ["data-expanded"] });
 					props.ref?.(element);

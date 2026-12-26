@@ -17,7 +17,7 @@ export const aiAccessFeatureSchema = z.enum([
 
 /** Organization AI permissions stored and returned by the CMS. */
 export const aiAccessSchema = z
-	.object({ features: z.array(aiAccessFeatureSchema) })
+	.object({ eligible: z.boolean(), features: z.array(aiAccessFeatureSchema) })
 	.strict();
 
 export const connectionRegistrationSchema = z
@@ -65,14 +65,20 @@ export const remoteConnectionDataSchema = z
 			})
 			.strict(),
 		/** Organization AI permissions, with unknown features and settings discarded. */
-		ai: z.object({
-			features: z.array(z.string()).transform((features) =>
-				features.flatMap((feature) => {
-					const known = aiAccessFeatureSchema.safeParse(feature);
-					return known.success ? [known.data] : [];
-				}),
-			),
-		}),
+		ai: z
+			.object({
+				eligible: z.boolean(),
+				features: z.array(z.string()).transform((features) =>
+					features.flatMap((feature) => {
+						const known = aiAccessFeatureSchema.safeParse(feature);
+						return known.success ? [known.data] : [];
+					}),
+				),
+			})
+			.transform(({ eligible, features }) => ({
+				eligible,
+				features: eligible ? features : [],
+			})),
 		scope: z.literal(constants.connection.scope),
 		resource: z.string().min(1),
 	})

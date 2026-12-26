@@ -250,6 +250,7 @@ export const JobsList: Component = () => {
 							{
 								label: T()("common.status"),
 								key: "status",
+								minWidth: 112,
 								icon: TbOutlineLetterT,
 							},
 							{
@@ -261,23 +262,27 @@ export const JobsList: Component = () => {
 							{
 								label: T()("jobs.trigger.type"),
 								key: "trigger",
+								minWidth: 220,
 								icon: TbOutlineLetterT,
 							},
 							{
 								label: T()("common.attempts"),
 								key: "attempts",
+								minWidth: 116,
 								icon: TbOutlineListNumbers,
 								sortable: true,
 							},
 							{
 								label: T()("common.created.at"),
 								key: "createdAt",
+								minWidth: 150,
 								icon: TbOutlineCalendar,
 								sortable: true,
 							},
 							{
 								label: T()("common.finished.at"),
 								key: "finishedAt",
+								minWidth: 150,
 								icon: TbOutlineCalendar,
 							},
 						]}

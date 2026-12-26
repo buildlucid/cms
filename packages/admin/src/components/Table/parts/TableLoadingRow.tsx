@@ -1,11 +1,14 @@
 import classNames from "classnames";
 import { type Component, For, Show, useContext } from "solid-js";
 import TableCell from "@/components/Table/parts/TableCell";
-import { TableContext } from "@/components/Table/TableContext";
+import {
+	type TableColumn,
+	TableContext,
+} from "@/components/Table/TableContext";
 
 interface TableLoadingRowProps {
-	/** Head keys, so hidden columns are skipped the same way real rows skip them. */
-	columns: string[];
+	/** Uses the same visible columns and sizes as the header. */
+	columns: TableColumn[];
 	hasReorderColumn: boolean;
 	/** The row's height in pixels, matching the table's real rows. */
 	height: number;
@@ -41,12 +44,16 @@ const TableLoadingRow: Component<TableLoadingRowProps> = (props) => {
 			</Show>
 			<For each={props.columns}>
 				{(column) => (
-					<TableCell column={column}>
+					<TableCell
+						column={column.key}
+						width={column.width}
+						minWidth={column.minWidth}
+					>
 						<div class="w-full h-5 skeleton" />
 					</TableCell>
 				)}
 			</For>
-			<TableCell minWidth={false}>
+			<TableCell minWidth={false} class="table-actions">
 				<div class="w-full h-5 skeleton" />
 			</TableCell>
 		</tr>

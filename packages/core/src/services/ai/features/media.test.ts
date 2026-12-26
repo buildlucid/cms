@@ -19,6 +19,10 @@ const remote = { request: vi.fn(), stream: vi.fn() };
 vi.mock("../../../libs/lucid-remote/client.js", () => ({
 	getLucidRemoteClient: () => remote,
 }));
+vi.mock(
+	"../../connection/status.js",
+	() => import("../../../utils/test-helpers/ai-connection.js"),
+);
 vi.mock("../../connection/token-manager.js", () => ({
 	default: async () => ({
 		error: undefined,

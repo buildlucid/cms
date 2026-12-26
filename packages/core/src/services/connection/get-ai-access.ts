@@ -1,68 +1,15 @@
-import constants from "../../constants/constants.js";
-import type { LucidRemoteConnections } from "../../libs/db/tables/index.js";
-import type { Select } from "../../libs/db/types.js";
-import { lucidRemoteConnectionsFormatter } from "../../libs/formatters/index.js";
-import { aiAccessFeatureSchema } from "../../libs/lucid-remote/schema/connection.js";
 import type { AiAccessFeature } from "../../types/response.js";
-import { getUnixTimeSeconds } from "../../utils/helpers/time.js";
 import type { ServiceFn } from "../../utils/services/types.js";
-import {
-	claimConnectionCheck,
-	hasConnectionCredentials,
-	resolveEffectiveConnection,
-} from "./storage.js";
-import verify from "./verify.js";
+import status, { type ConnectionCheck } from "./status.js";
 
-/**
- * Returns organization AI access and refreshes eligible connections when stale.
- * @remarks Refreshes require a key or grant and run outside transactions. Concurrent callers
- * use stored access while one refreshes. Pass a connection to reuse an already loaded row.
- */
+/** Returns only the AI features confirmed for the current connection. */
 const getAiAccess: ServiceFn<
-	[
-		{
-			refresh?: boolean;
-			connection?: Select<LucidRemoteConnections>;
-		},
-	],
+	[ConnectionCheck],
 	readonly AiAccessFeature[]
-> = async (context, data) => {
-	const connection = data.connection
-		? { error: undefined, data: data.connection }
-		: await resolveEffectiveConnection(context);
-	if (connection.error) return connection;
-
-	const row = connection.data;
-	const lastChecked = Math.max(
-		row?.last_attempt_at ?? 0,
-		row?.last_verified_at ?? 0,
-	);
-	const maxAge = data.refresh
-		? constants.connection.aiAccessRefreshCooldownSeconds
-		: constants.connection.statusRecheckIntervalSeconds;
-	const due =
-		row &&
-		hasConnectionCredentials(context, row) &&
-		!context.db.isTransaction &&
-		getUnixTimeSeconds() - lastChecked >= maxAge;
-	const claimed = due
-		? await claimConnectionCheck(context, row.id, row.grant_encrypted)
-		: undefined;
-	if (claimed?.error) return claimed;
-
-	const status =
-		due && claimed?.data
-			? await verify(context, { connection: row })
-			: {
-					error: undefined,
-					data: lucidRemoteConnectionsFormatter.formatStatus(context, row),
-				};
-	if (status.error) return status;
-
-	return {
-		error: undefined,
-		data: status.data.ai?.features ?? aiAccessFeatureSchema.options,
-	};
+> = async (context, options) => {
+	const current = await status(context, options);
+	if (current.error) return current;
+	return { error: undefined, data: current.data.ai?.features ?? [] };
 };
 
 export default getAiAccess;

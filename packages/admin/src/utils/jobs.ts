@@ -15,6 +15,20 @@ export const jobStatusPills: Record<JobState, PillVariant> = {
 	canceled: "outline",
 };
 
+/** Look up a job in its owner's admin translations, falling back to its key. */
+export const getJobLabel = (key: string) => {
+	const [owner, name] = key.split(":");
+	const scope = owner === "core" ? owner : `plugin.${owner}`;
+	return T()(`${scope}.jobs.${name}.label`, { defaultValue: key });
+};
+
+/** Show the schedule name without repeating the job key. */
+export const getJobScheduleLabel = (key?: string | null) => {
+	if (!key) return;
+	const [, name = key] = key.split("/");
+	return T()(`jobs.schedules.names.${name}`, { defaultValue: name });
+};
+
 /** Keep the same status label and color on a job, its schedule and the last run. */
 export const getJobStatusDetail = (status?: JobState): DetailsListItem => ({
 	label: T()("common.status"),

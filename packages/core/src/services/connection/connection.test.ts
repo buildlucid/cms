@@ -16,9 +16,13 @@ import type {
 	ConnectionRegistration,
 	RemoteConnectionData,
 } from "../../libs/lucid-remote/types.js";
-import { AiGenerationsRepository } from "../../libs/repositories/index.js";
+import {
+	AiGenerationsRepository,
+	LucidRemoteConnectionsRepository,
+} from "../../libs/repositories/index.js";
 import type { ResolvedLucidConfig } from "../../types/config.js";
 import type { ServiceContext } from "../../utils/services/types.js";
+import checkConnectedFeature from "../ai/checks/check-connected-feature.js";
 import getAvailability from "../ai/features/get-availability.js";
 import callback from "./callback.js";
 import connect from "./connect.js";
@@ -76,6 +80,7 @@ const remoteConnection: RemoteConnectionData = {
 		name: "Example Organization",
 	},
 	ai: {
+		eligible: true,
 		features: ["agent", "chat_titles", "web_research", "custom_generation"],
 	},
 	scope: "cms",
@@ -335,7 +340,7 @@ describe("Lucid remote connection", () => {
 		await replaceConnectionRegistration(context, row.data.id, registration);
 		await persistConnectionGrantState(context, row.data.id, grant(), {
 			status: "connected",
-			display: { ...remoteConnection, ai: { features: [] } },
+			display: { ...remoteConnection, ai: { eligible: true, features: [] } },
 			lastAttempt: checkedAt,
 			lastVerified: checkedAt,
 		});
@@ -596,6 +601,35 @@ describe("Lucid remote connection", () => {
 			expect((await getAccessToken(managed(), {})).data?.accessToken).toBe(key);
 		});
 
+		test("checks a cached sign-in missing eligibility and withholds access if verification fails", async () => {
+			const fetchMock = installOAuthFetch();
+			await signIn({ lastVerified: now() });
+			const context = generating();
+			const row = await resolveEffectiveConnection(context);
+			if (!row.data) throw new Error("Missing connection");
+			const connections = new LucidRemoteConnectionsRepository(context.db);
+			await connections.updateSingle({
+				where: [{ key: "id", operator: "=", value: row.data.id }],
+				data: {
+					display: {
+						...remoteConnection,
+						ai: { features: remoteConnection.ai.features },
+					},
+				},
+			});
+			fetchMock.mockImplementationOnce(
+				async () => new Response(null, { status: 503 }),
+			);
+			expect((await status(context)).data).toMatchObject({
+				status: "connected",
+				warning: true,
+				ai: null,
+			});
+			expect((await getAiAccess(context, {})).data).toEqual([]);
+			expect(connectionCalls(fetchMock)).toHaveLength(1);
+			expect((await verify(context, {})).data?.ai).toEqual(remoteConnection.ai);
+		});
+
 		test("reports toolkit AI features as available before anyone opens the admin", async () => {
 			installOAuthFetch();
 
@@ -603,6 +637,87 @@ describe("Lucid remote connection", () => {
 				customGeneration: { available: true, reason: null },
 				altGeneration: { available: false, reason: "config" },
 			});
+		});
+
+		test("a hosting key stays connected without AI, even if the response lists features", async () => {
+			const fetchMock = installOAuthFetch();
+			fetchMock.mockImplementationOnce(async () =>
+				jsonResponse({
+					data: {
+						...remoteConnection,
+						ai: { ...remoteConnection.ai, eligible: false },
+					},
+				}),
+			);
+			const context = generating({ key });
+			expect((await status(context)).data).toMatchObject({
+				status: "connected",
+				managed: true,
+				ai: { eligible: false, features: [] },
+			});
+			expect((await getAiAccess(context, {})).data).toEqual([]);
+			expect((await getAvailability(context)).data?.customGeneration).toEqual({
+				available: false,
+				reason: "organization",
+			});
+			expect(connectionCalls(fetchMock)).toHaveLength(1);
+			await verify(context, {});
+			expect(
+				(await getAvailability(context)).data?.customGeneration.available,
+			).toBe(true);
+		});
+
+		test("refreshing an expired token still checks stale AI access", async () => {
+			const fetchMock = installOAuthFetch();
+			const context = generating();
+			await signIn({
+				lastVerified: now() - constants.connection.statusRecheckIntervalSeconds,
+			});
+			const row = await resolveEffectiveConnection(context);
+			if (!row.data) throw new Error("Missing connection");
+			await persistConnectionGrantState(
+				context,
+				row.data.id,
+				grant({ accessTokenExpiresAt: now() }),
+			);
+			const respond = fetchMock.getMockImplementation();
+			if (!respond) throw new Error("Missing fetch");
+			fetchMock.mockImplementation(async (input, init) =>
+				new URL(String(input)).pathname === "/v1/cms/connection"
+					? jsonResponse({
+							data: {
+								...remoteConnection,
+								ai: { eligible: false, features: [] },
+							},
+						})
+					: respond(input, init),
+			);
+
+			const result = await checkConnectedFeature(context, {
+				feature: "customGeneration",
+			});
+			expect(result.error?.key).toBe("billing_ai_required");
+			expect(connectionCalls(fetchMock)).toHaveLength(1);
+		});
+
+		test("a billing refusal withdraws cached access even during the refresh cooldown", async () => {
+			const fetchMock = installOAuthFetch();
+			const context = generating({ key });
+			expect((await status(context)).data?.ai?.eligible).toBe(true);
+
+			await handleRemoteError(
+				context,
+				{ status: 403, key: "billing_ai_required" },
+				null,
+			);
+
+			expect((await status(context)).data).toMatchObject({
+				status: "connected",
+				managed: true,
+				ai: { eligible: false, features: [] },
+			});
+			expect(connectionCalls(fetchMock)).toHaveLength(1);
+			expect((await verify(context, {})).data?.ai?.eligible).toBe(true);
 		});
 
 		test("checks a changed key before saying what AI can do", async () => {

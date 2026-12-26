@@ -1,4 +1,4 @@
-import { type Accessor, type Component, Show } from "solid-js";
+import { type Accessor, type Component, createMemo, Show } from "solid-js";
 import Alert from "@/components/Alert/Alert";
 import Button from "@/components/Button/Button";
 import DetailsList from "@/components/DetailsList/DetailsList";
@@ -8,7 +8,11 @@ import api from "@/services/api";
 import T from "@/translations";
 import dateHelpers from "@/utils/date-helpers";
 import formatDuration from "@/utils/format-duration";
-import { getJobStatusDetail } from "@/utils/jobs";
+import {
+	getJobLabel,
+	getJobScheduleLabel,
+	getJobStatusDetail,
+} from "@/utils/jobs";
 
 interface ScheduleDetailsPanelProps {
 	id: Accessor<string | undefined>;
@@ -32,6 +36,10 @@ const ScheduleDetailsDrawer: Component<ScheduleDetailsPanelProps> = (props) => {
 	// ----------------------------------
 	// Memos
 	const schedule = () => schedules.data?.data[0];
+	const jobLabel = createMemo(() => {
+		const key = schedule()?.jobKey;
+		return key ? getJobLabel(key) : undefined;
+	});
 	const loadError = () => {
 		if (schedules.isError) return T()("errors.generic.message");
 		if (schedules.isSuccess && !schedule()) {
@@ -63,7 +71,15 @@ const ScheduleDetailsDrawer: Component<ScheduleDetailsPanelProps> = (props) => {
 								items={[
 									getJobStatusDetail(current().state),
 									{ label: T()("common.key"), value: current().key },
-									{ label: T()("common.schedule"), value: current().shortKey },
+									{
+										label: T()("common.schedule"),
+										value: getJobScheduleLabel(current().shortKey),
+									},
+									{
+										label: T()("common.job"),
+										value: jobLabel(),
+										show: jobLabel() !== current().jobKey,
+									},
 									{ label: T()("jobs.key"), value: current().jobKey },
 									{ label: T()("jobs.version"), value: current().jobVersion },
 									{

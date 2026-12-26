@@ -121,8 +121,8 @@ describe("routines", () => {
 			instructions: script(
 				failTurn({
 					kind: "http",
-					status: 402,
-					key: "organization_ai_credit_exhausted",
+					status: 403,
+					key: "insufficient_api_credit",
 				}),
 			),
 		});

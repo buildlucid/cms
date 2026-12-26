@@ -73,7 +73,7 @@ const AcceptInvitationPage: Component = () => {
 		() =>
 			validateInvitation.isLoading ||
 			providers.isLoading ||
-			captchaSettings.isPending,
+			!captchaSettings.isFetched,
 	);
 	const isInvalid = createMemo(
 		() =>

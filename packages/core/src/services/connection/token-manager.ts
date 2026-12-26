@@ -142,14 +142,6 @@ const getAccessToken: ServiceFn<
 		};
 	}
 
-	const attempt = await persistLucidRemoteConnectionState(
-		context,
-		row.id,
-		{ lastAttempt: now },
-		row.grant_encrypted,
-	);
-	if (attempt.error) return attempt;
-
 	const refresh = await refreshConnectionGrant(context, {
 		registration,
 		grant,
@@ -190,7 +182,7 @@ const getAccessToken: ServiceFn<
 		context,
 		row.id,
 		refresh.data,
-		{ errorKey: null },
+		{},
 		row.grant_encrypted,
 	);
 	if (stored.error) return stored;

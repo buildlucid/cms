@@ -5,6 +5,8 @@ import type { LucidSqlite } from "./worker.js";
 export type DurableSqliteAdapterOptions = {
 	/** Namespace binding. Defaults to LUCID_DB. */
 	binding?: string;
+	/** A lower storage limit in bytes for diagnostics and warnings. The host enforces writes. */
+	maxDatabaseBytes?: number;
 	/** Stable object name. Changing it selects another database. Defaults to lucid. */
 	name?: string;
 	/** Another Worker exporting LucidSqlite, for a shared database. */

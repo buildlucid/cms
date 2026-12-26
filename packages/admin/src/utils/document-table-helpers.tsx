@@ -48,6 +48,13 @@ const fieldIcons: Partial<Record<CollectionFieldConfig["type"], IconTypes>> = {
 	relation: TbOutlineLink,
 };
 
+const listingWidths: Partial<Record<CollectionFieldConfig["type"], number>> = {
+	media: 180,
+	user: 200,
+	color: 160,
+	relation: 220,
+};
+
 export const tableHeadColumns = (fields: CollectionFieldConfig[]) => {
 	return fields.map((field, index) => ({
 		label: helpers.getLocaleValue({
@@ -56,7 +63,8 @@ export const tableHeadColumns = (fields: CollectionFieldConfig[]) => {
 		}),
 		key: field.key,
 		icon: fieldIcons[field.type] ?? TbOutlineLetterT,
-		minWidth: index === 0 && field.type === "text" ? 208 : undefined,
+		minWidth:
+			index === 0 && field.type === "text" ? 208 : listingWidths[field.type],
 	}));
 };
 

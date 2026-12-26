@@ -4,7 +4,7 @@ import Table from "@/components/Table/Table";
 import { Permissions } from "@/constants/permissions";
 import type useRowTarget from "@/hooks/useRowTarget/useRowTarget";
 import T from "@/translations";
-import { jobStatusPills } from "@/utils/jobs";
+import { getJobScheduleLabel, jobStatusPills } from "@/utils/jobs";
 import JobDetailsCell from "./parts/JobDetailsCell";
 
 interface JobRowProps {
@@ -47,10 +47,13 @@ const JobTableRow: Component<JobRowProps> = (props) => {
 			<Table.Text
 				column="trigger"
 				text={
-					props.job.scheduleKey ??
-					(props.job.triggerType === "schedule"
-						? T()("common.schedule")
-						: T()("jobs.trigger.enqueue"))
+					props.job.scheduleKey
+						? T()("jobs.trigger.schedule", {
+								name: getJobScheduleLabel(props.job.scheduleKey),
+							})
+						: props.job.triggerType === "schedule"
+							? T()("common.schedule")
+							: T()("jobs.trigger.enqueue")
 				}
 				minWidth={220}
 			/>

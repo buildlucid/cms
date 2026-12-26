@@ -129,6 +129,7 @@ export const JobSchedulesList: Component = () => {
 								{
 									label: T()("common.status"),
 									key: "state",
+									minWidth: 96,
 									icon: TbOutlineCircleCheck,
 								},
 								{
@@ -148,16 +149,19 @@ export const JobSchedulesList: Component = () => {
 								{
 									label: T()("jobs.schedules.next.run"),
 									key: "nextRunAt",
+									minWidth: 150,
 									icon: TbOutlineCalendar,
 									sortable: true,
 								},
 								{
 									label: T()("jobs.schedules.last.result"),
 									key: "lastResult",
+									minWidth: 112,
 									icon: TbOutlineCircleCheck,
 								},
 							]}
 							loading={schedules.isLoading}
+							loadingRows={searchParams.pagination().perPage}
 							stale={schedules.isPlaceholderData}
 							padding="sm"
 							variant="contained"

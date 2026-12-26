@@ -10,7 +10,7 @@ interface QueryParams {
 	queryString?: Accessor<string>;
 }
 
-const CONNECTION_STATUS_STALE_TIME_MS = 60 * 60 * 1000;
+const CONNECTION_STATUS_REFRESH_MS = 5 * 60 * 1000;
 
 const useGetStatus = (params: QueryHook<QueryParams>) => {
 	const queryParams = createMemo(() =>
@@ -27,7 +27,8 @@ const useGetStatus = (params: QueryHook<QueryParams>) => {
 				method: "GET",
 				displayErrorToast: false,
 			}),
-		staleTime: CONNECTION_STATUS_STALE_TIME_MS,
+		staleTime: CONNECTION_STATUS_REFRESH_MS,
+		refetchInterval: CONNECTION_STATUS_REFRESH_MS,
 		get enabled() {
 			return params.enabled ? params.enabled() : true;
 		},

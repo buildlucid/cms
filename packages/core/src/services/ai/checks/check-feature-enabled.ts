@@ -2,7 +2,7 @@ import { isAiFeatureEnabled } from "../../../libs/config/ai-features.js";
 import { copy } from "../../../libs/i18n/index.js";
 import type { AiFeature } from "../../../types/response.js";
 import type { ServiceFn } from "../../../utils/services/types.js";
-import getAiAccess from "../../connection/get-ai-access.js";
+import getConnectionStatus from "../../connection/status.js";
 
 /**
  * Checks AI feature configuration and organization access.
@@ -37,15 +37,61 @@ const checkFeatureEnabled: ServiceFn<
 		};
 	}
 
-	const access = await getAiAccess(context, {});
+	const access = await getConnectionStatus(context);
 	if (access.error) return access;
-
-	const current = isAiFeatureEnabled(context.config, data.feature, access.data)
-		? access
-		: await getAiAccess(context, { refresh: true });
+	const current =
+		access.data.ai &&
+		!isAiFeatureEnabled(context.config, data.feature, access.data.ai.features)
+			? await getConnectionStatus(context, { refresh: true })
+			: access;
 	if (current.error) return current;
-
-	if (!isAiFeatureEnabled(context.config, data.feature, current.data)) {
+	if (current.data.status === "revoked") {
+		return {
+			error: {
+				type: "basic",
+				status: 409,
+				key: "connection_revoked",
+				name: copy("server:core.connection.error.name"),
+				message: copy("server:core.connection.revoked"),
+			},
+			data: undefined,
+		};
+	}
+	if (!current.data.ai) {
+		const disconnected =
+			current.data.status !== "connected" && !current.data.errorKey;
+		return {
+			error: {
+				type: "basic",
+				status: disconnected ? 409 : 503,
+				key:
+					current.data.errorKey ??
+					(disconnected
+						? "connection_not_connected"
+						: "connection_unreachable"),
+				name: copy("server:core.connection.error.name"),
+				message: disconnected
+					? copy("server:core.connection.not.connected")
+					: copy("server:core.connection.failed"),
+			},
+			data: undefined,
+		};
+	}
+	if (!current.data.ai.eligible) {
+		return {
+			error: {
+				type: "basic",
+				status: 403,
+				key: "billing_ai_required",
+				name: copy("server:core.ai.remote.required.name"),
+				message: copy("server:core.ai.remote.required.message"),
+			},
+			data: undefined,
+		};
+	}
+	if (
+		!isAiFeatureEnabled(context.config, data.feature, current.data.ai.features)
+	) {
 		return {
 			error: {
 				type: "basic",

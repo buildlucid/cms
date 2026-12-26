@@ -115,6 +115,8 @@ export interface ConnectionStatus {
 	} | null;
 	/** The AI features the organization allows this CMS to use. */
 	ai: {
+		/** Whether the organization has AI access, regardless of remaining credits. */
+		eligible: boolean;
 		features: AiAccessFeature[];
 	} | null;
 	scope: "cms";

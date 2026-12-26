@@ -15,7 +15,6 @@ import {
 	ADAPTER_KEY,
 	DEFAULT_BINDING,
 	DEFAULT_DATABASE,
-	MAX_DATABASE_BYTES,
 	MAX_QUERY_PARAMETERS,
 } from "./constants.js";
 import DurableSqliteConnection from "./lib/connection.js";
@@ -25,6 +24,7 @@ import type {
 	DurableSqliteAdapterOptionsFactory,
 	DurableSqliteDatabase,
 } from "./types.js";
+import createStorageLimitReader from "./utils/create-storage-limit-reader.js";
 import getDatabase from "./utils/get-database.js";
 import inferSchema from "./utils/infer-schema.js";
 import textMatch from "./utils/text-match.js";
@@ -96,17 +96,21 @@ export class DurableSqliteAdapter extends DatabaseAdapter {
 		const {
 			binding = DEFAULT_BINDING,
 			name = DEFAULT_DATABASE,
+			maxDatabaseBytes,
 			locationHint,
 			jurisdiction,
 		} = typeof this.#options === "function"
 			? await this.#options(env)
 			: this.#options;
+		const storageLimit = createStorageLimitReader(env, maxDatabaseBytes);
 		const database = await getDatabase(env, binding, name, {
 			locationHint,
 			jurisdiction,
 		});
 		const client = new Kysely<LucidDb>({
-			dialect: new DurableSqliteDialect(database),
+			dialect: new DurableSqliteDialect(
+				() => new DurableSqliteConnection(database, storageLimit),
+			),
 		});
 		return {
 			client,
@@ -153,17 +157,14 @@ export class DurableSqliteAdapter extends DatabaseAdapter {
 		}
 	}
 
-	/** Asks the object for its size, which Cloudflare limits. */
+	/** Reports current usage against the lowest configured, hosting or Cloudflare limit. */
 	override async getStorageUsage(db: KyselyDb) {
-		const usedBytes = await db
-			.getExecutor()
-			.provideConnection(async (connection) => {
-				if (!(connection instanceof DurableSqliteConnection)) {
-					throw new Error("Expected a Durable SQLite connection.");
-				}
-				return connection.databaseSize();
-			});
-		return { usedBytes, limitBytes: MAX_DATABASE_BYTES };
+		return db.getExecutor().provideConnection(async (connection) => {
+			if (!(connection instanceof DurableSqliteConnection)) {
+				throw new Error("Expected a Durable SQLite connection.");
+			}
+			return connection.storageUsage();
+		});
 	}
 
 	/** Aggregates a subquery as a JSON array using the dialect helper. */

@@ -15,11 +15,11 @@ const creditsFormatter = new Intl.NumberFormat(undefined, {
 	maximumFractionDigits: 2,
 });
 
-const aiUsageChartMetrics = [
+export const aiUsageChartMetrics = [
 	"credits",
 	"totalTokens",
 	"requests",
-] as const satisfies AiUsageChartMetric[];
+] satisfies AiUsageChartMetric[];
 
 const aiUsageSessionTypes = [
 	"agent",
@@ -147,25 +147,13 @@ export const formatAiUsageMeasure = (usage: AiUsageMeasure | null) => {
 	});
 };
 
-export const getAiUsageChartMetricOptions = () =>
-	aiUsageChartMetrics.map((metric) => ({
-		value: metric,
-		label: getAiUsageChartMetricLabel(metric),
-	}));
-
-export const isAiUsageChartMetric = (
-	value: unknown,
-): value is AiUsageChartMetric =>
-	typeof value === "string" &&
-	aiUsageChartMetrics.includes(value as AiUsageChartMetric);
-
 export const getAiUsageChartMetricLabel = (metric: AiUsageChartMetric) =>
 	T()(`ai.usage.metrics.${metric}`);
 
-export const getDefaultAiUsageChartDates = () => {
+export const getAiUsageChartDates = (days: number) => {
 	const end = new Date();
 	const start = new Date(end);
-	start.setDate(start.getDate() - 13);
+	start.setUTCDate(start.getUTCDate() - days + 1);
 
 	return {
 		startDate: start.toISOString().slice(0, 10),

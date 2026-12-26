@@ -60,6 +60,10 @@ vi.mock("./helpers/stream-model-turn.js", () => ({ default: vi.fn() }));
 vi.mock("./helpers/enqueue-run.js", () => ({
 	default: vi.fn(async () => ({ error: undefined, data: undefined })),
 }));
+vi.mock(
+	"../connection/status.js",
+	() => import("../../utils/test-helpers/ai-connection.js"),
+);
 vi.mock("../connection/token-manager.js", () => ({
 	default: async () => ({
 		error: undefined,

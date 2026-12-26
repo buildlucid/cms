@@ -4,7 +4,7 @@ import Table from "@/components/Table/Table";
 import { Permissions } from "@/constants/permissions";
 import type useRowTarget from "@/hooks/useRowTarget/useRowTarget";
 import T from "@/translations";
-import { jobStatusPills } from "@/utils/jobs";
+import { getJobLabel, jobStatusPills } from "@/utils/jobs";
 import JobScheduleDetailsCell from "./parts/JobScheduleDetailsCell";
 
 interface JobScheduleRowProps {
@@ -91,10 +91,10 @@ const JobScheduleTableRow: Component<JobScheduleRowProps> = (props) => {
 				text={T()(`common.status.${props.schedule.state}`)}
 				variant={jobStatusPills[props.schedule.state]}
 			/>
-			<JobScheduleDetailsCell column="name" schedule={props.schedule} />
+			<JobScheduleDetailsCell column="shortKey" schedule={props.schedule} />
 			<Table.Text
 				column="jobKey"
-				text={`${props.schedule.jobKey} v${props.schedule.jobVersion}`}
+				text={`${getJobLabel(props.schedule.jobKey)} v${props.schedule.jobVersion}`}
 				minWidth={260}
 			/>
 			<Table.Date

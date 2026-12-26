@@ -62,7 +62,7 @@ const LoginPage: Component = () => {
 		() =>
 			setupRequired.isLoading ||
 			providers.isLoading ||
-			captchaSettings.isPending,
+			!captchaSettings.isFetched,
 	);
 	const isError = createMemo(() => setupRequired.isError || providers.isError);
 	const isSuccess = createMemo(

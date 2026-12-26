@@ -42,15 +42,15 @@ const StateNote: Component<StateNoteProps> = (props) => {
 			data-state-note
 			role={props.variant === "danger" ? "alert" : undefined}
 			class={classnames(
-				"flex min-h-9 items-center gap-2.5 rounded-md px-3 py-1.5",
+				"flex min-h-9 gap-2.5 rounded-md px-3 py-1.5",
 				{
-					"bg-background-hover": props.variant !== "danger",
-					"bg-danger-low": props.variant === "danger",
+					"items-center bg-background-hover": props.variant !== "danger",
+					"items-start bg-danger-low": props.variant === "danger",
 				},
 				props.class,
 			)}
 		>
-			<div class="flex min-w-0 grow items-start gap-2.5 text-sm">
+			<div class="flex min-w-0 grow items-start gap-2.5 self-center text-sm">
 				<span class="flex h-[1lh] shrink-0 items-center">
 					<StatusIndicator
 						variant={props.variant === "danger" ? "danger" : "neutral"}

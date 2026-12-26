@@ -10,6 +10,7 @@ import {
 import T from "@/translations";
 import {
 	formatAiUsageChartValue,
+	formatAiUsageNumber,
 	getAiUsageChartMetricLabel,
 } from "@/utils/ai-usage";
 import dateHelpers from "@/utils/date-helpers";
@@ -18,6 +19,7 @@ import dateHelpers from "@/utils/date-helpers";
 const DailyValues: Component<{
 	series: AiUsageChart["series"][number];
 	label: string;
+	sessions: number;
 }> = (props) => {
 	// ----------------------------------
 	// State & Hooks
@@ -48,13 +50,19 @@ const DailyValues: Component<{
 			class="group/daily border-t border-line"
 			onToggle={(event) => setExpanded(event.currentTarget.open)}
 		>
-			<summary class="flex min-h-10 cursor-pointer list-none items-center justify-between gap-2 px-4 text-ui font-medium text-subtitle transition-colors hover:bg-card-hover focus-ring-inset @xl/setting-card:px-5 [&::-webkit-details-marker]:hidden">
-				{T()("ai.usage.charts.daily")}
+			<summary class="flex min-h-10 cursor-pointer list-none items-center gap-2 px-4 text-ui font-medium text-subtitle transition-colors hover:bg-card-hover focus-ring-inset @xl/setting-card:px-5 [&::-webkit-details-marker]:hidden">
 				<TbOutlineChevronDown
 					size={14}
 					aria-hidden="true"
-					class="text-icon group-open/daily:rotate-180"
+					class="shrink-0 text-icon group-open/daily:rotate-180"
 				/>
+				{T()("ai.usage.charts.daily")}
+				<span class="ms-auto flex items-center gap-1.5 text-muted font-normal">
+					{T()("ai.usage.sessions")}
+					<span class="tabular-nums font-medium text-subtitle">
+						{formatAiUsageNumber(props.sessions)}
+					</span>
+				</span>
 			</summary>
 			<Show when={expanded()}>
 				<div

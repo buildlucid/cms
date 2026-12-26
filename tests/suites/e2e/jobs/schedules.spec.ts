@@ -3,18 +3,32 @@ import { expect, type Page, requires, test } from "#harness/playwright";
 import { PROBE_SCHEDULES } from "#shared/config/fragments/jobs";
 import { cancelJob } from "#shared/helpers/jobs";
 
-const showSchedule = async (page: Page, name: string) => {
+const findSchedule = async (
+	page: Page,
+	field: "Schedule" | "Job key",
+	value: string,
+) => {
 	await page.goto("/admin/system/jobs");
 	await page.getByRole("button", { name: "Filter" }).first().click();
 	await page.getByRole("button", { name: "Where" }).click();
-	await page.getByRole("menuitem", { name: "Schedule" }).click();
+	await page.getByRole("menuitem", { name: field }).click();
 	await page.getByRole("button", { name: "Operator" }).click();
 	await page.getByRole("menuitem", { name: "equals" }).click();
-	await page.getByRole("textbox", { name: "Value" }).fill(name);
-
-	const rows = page.getByRole("table").first().getByRole("row");
-	const row = rows.filter({ hasText: "harness:scheduled-probe" });
+	await page.getByRole("textbox", { name: "Value" }).fill(value);
+	const row = page
+		.getByRole("table")
+		.first()
+		.getByRole("row")
+		.filter({
+			has: page.getByRole("cell"),
+		});
 	await expect(row).toHaveCount(1);
+	return row;
+};
+
+const showSchedule = async (page: Page, name: string) => {
+	const row = await findSchedule(page, "Schedule", name);
+	await expect(row).toContainText("harness:scheduled-probe");
 	await expect(row.getByRole("cell").nth(1)).toContainText(name);
 	return row;
 };
@@ -30,6 +44,21 @@ const chooseAction = async (
 
 test.describe("job schedules in the admin", () => {
 	requires("plugin:harness-jobs");
+
+	test("shows a readable job name and keeps the key in the details", async ({
+		page,
+	}) => {
+		const key = "core:delete-expired-data";
+		const row = await findSchedule(page, "Job key", key);
+		await expect(row).toContainText("Delete expired data");
+		await expect(row).toContainText("Automatic");
+		await expect(row).not.toContainText(key);
+		await chooseAction(page, row, "Details");
+
+		const drawer = page.getByRole("dialog");
+		await expect(drawer).toContainText("Delete expired data");
+		await expect(drawer.getByText(key, { exact: true })).toBeVisible();
+	});
 
 	test("pauses a schedule and resumes it", async ({ page, lucid }) => {
 		const row = await showSchedule(page, "run-once");

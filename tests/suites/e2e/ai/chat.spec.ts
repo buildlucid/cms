@@ -48,6 +48,7 @@ test.describe("chatting with an agent", () => {
 		await expect(effort).toHaveAttribute("aria-valuetext", "Low");
 		await effort.press("ArrowRight");
 		await expect(effort).toHaveAttribute("aria-valuetext", "High");
+		await expect(effort).toBeFocused();
 		await page.keyboard.press("Escape");
 		await expect(model).toBeFocused();
 		await expect(model).toHaveAccessibleName(/High/);

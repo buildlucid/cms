@@ -7,13 +7,15 @@ import type {
 } from "../../../utils/services/types.js";
 import getRequestDurationMs from "../../ai/helpers/get-request-duration-ms.js";
 import reconcileUsage from "../reconcile-usage.js";
+import isRequestRefused from "./is-request-refused.js";
+import storeFailedUsage from "./store-failed-usage.js";
 import storePendingUsage from "./store-pending-usage.js";
 import storeUsage, { type PaidRequestRecord } from "./store-usage.js";
 
 /**
  * Runs one paid Lucid request for an agent run and keeps its usage recoverable. `send` calls `start`
  * before anything can be charged, which records the request as pending. A success stores its usage.
- * A failure asks the Lucid service what was charged.
+ * New requests refused before billing settle immediately. Other failures need reconciliation.
  */
 const trackPaidRequest = async <
 	Data extends {
@@ -31,16 +33,31 @@ const trackPaidRequest = async <
 	},
 ): ServiceResponse<Data> => {
 	const startedAt = Date.now();
-	const response = await props.send((connectionId) =>
-		storePendingUsage(context, { ...props.record, connectionId }),
-	);
+	let newConnectionId: number | undefined;
+	const response = await props.send(async (connectionId) => {
+		const pending = await storePendingUsage(context, {
+			...props.record,
+			connectionId,
+		});
+		if (pending.error) return pending;
+		if (pending.data) newConnectionId = connectionId;
+		return { error: undefined, data: undefined };
+	});
 	if (response.error) {
-		if (!props.signal.aborted) {
+		const errorMessage = response.error.message
+			? context.translate(response.error.message)
+			: undefined;
+		if (newConnectionId !== undefined && isRequestRefused(response.error)) {
+			await storeFailedUsage(context, {
+				...props.record,
+				connectionId: newConnectionId,
+				errorMessage:
+					errorMessage ?? context.translate("server:agent.usage.uncharged"),
+			});
+		} else if (!props.signal.aborted) {
 			await reconcileUsage(context, {
 				requestId: props.record.requestId,
-				errorMessage: response.error.message
-					? context.translate(response.error.message)
-					: undefined,
+				errorMessage,
 			});
 		}
 		return response;

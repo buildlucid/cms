@@ -20,10 +20,23 @@ const AgentRoutineModelField: Component<{
 
 	// ----------------------------------------
 	// Memos
+	const unavailable = createMemo(getAgentUnavailableReason);
 	const catalog = createMemo(() =>
-		query.isSuccess ? query.data.data : undefined,
+		!unavailable() && query.isSuccess ? query.data.data : undefined,
 	);
-	const unavailable = createMemo(() => getAgentUnavailableReason());
+	const description = createMemo(() => {
+		const reason = unavailable();
+		if (reason === "ai-required" || reason === "unverified") {
+			return T()(`agent.unavailable.${reason}.title`);
+		}
+		if (reason === "organization-disabled") {
+			return T()("agent.models.unavailable.organization");
+		}
+		if (reason) return T()("agent.models.unavailable.connection");
+		return query.isError
+			? T()("agent.models.unavailable")
+			: T()("agent.models.routine.description");
+	});
 	const model = createMemo(() => findModel(catalog(), props.value?.modelId));
 	const defaultLabel = createMemo(() => {
 		const name = catalog()?.models.find(
@@ -75,15 +88,7 @@ const AgentRoutineModelField: Component<{
 				options={modelOptions()}
 				placeholder={defaultLabel()}
 				label={T()("agent.models.label")}
-				description={
-					unavailable() === "organization-disabled"
-						? T()("agent.models.unavailable.organization")
-						: unavailable()
-							? T()("agent.models.unavailable.connection")
-							: query.isError
-								? T()("agent.models.unavailable")
-								: T()("agent.models.routine.description")
-				}
+				description={description()}
 				disabled={props.disabled || !catalog()}
 				errors={props.errors}
 			/>

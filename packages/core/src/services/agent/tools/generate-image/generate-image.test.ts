@@ -48,6 +48,10 @@ vi.mock(
 	"../../../../libs/lucid-remote/services/get-generated-media/index.js",
 	() => ({ default: vi.fn() }),
 );
+vi.mock(
+	"../../../connection/status.js",
+	() => import("../../../../utils/test-helpers/ai-connection.js"),
+);
 vi.mock("../../../connection/token-manager.js", () => ({
 	default: async () => ({
 		error: undefined,

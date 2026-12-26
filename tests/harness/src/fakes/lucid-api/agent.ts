@@ -194,6 +194,10 @@ const createAgent = (state: FakeState) => {
 			});
 		}
 
+		if (!connection.eligible) {
+			record("refused");
+			return remoteError(403, "billing_ai_required");
+		}
 		if (!connection.features.includes("agent")) {
 			record("refused");
 			return remoteError(403, "ai_feature_disabled");
@@ -246,6 +250,10 @@ const createAgent = (state: FakeState) => {
 			});
 
 		if (fail?.kind === "http") {
+			if (fail.status === 403) {
+				record("refused");
+				return remoteError(fail.status, fail.key ?? "ai_feature_disabled");
+			}
 			record("failed");
 			settle("failed");
 			return remoteError(fail.status, fail.key ?? "ai_provider_request_failed");
@@ -257,8 +265,7 @@ const createAgent = (state: FakeState) => {
 		}
 		if (!state.charge(connection, credits)) {
 			record("refused");
-			settle("failed");
-			return remoteError(402, "organization_ai_credit_exhausted");
+			return remoteError(403, "insufficient_api_credit");
 		}
 		state.agentRequests.set(body.requestId, {
 			connectionId: connection.id,

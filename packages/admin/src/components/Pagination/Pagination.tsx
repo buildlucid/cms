@@ -115,7 +115,7 @@ const Pagination: Component<PaginationProps> = (props) => {
 	// -------------------------------------
 	// Render
 	return (
-		<Show when={!(props.hideWhenEmpty && isEmpty())}>
+		<Show when={props.loading || !props.hideWhenEmpty || !isEmpty()}>
 			<footer
 				data-pagination
 				class={classNames(

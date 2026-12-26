@@ -80,6 +80,7 @@ export type FakeConnectionView = {
 
 /** What a test may change about a connection. Only host mode should, as served tests share one. */
 export type FakeConnectionChange = {
+	eligible?: boolean;
 	features?: AiFeature[];
 	credits?: number;
 	/** Revokes every token, as if someone disconnected the CMS from Lucid's side. */

@@ -833,6 +833,13 @@ export default {
 	"toasts.ai.features.disabled.revoked.title": "Lucid connection unavailable",
 	"toasts.ai.features.disabled.revoked.message":
 		"Reconnect this CMS to Lucid before using AI features.",
+	"toasts.ai.features.disabled.ai-required.title": "AI access required",
+	"toasts.ai.features.disabled.ai-required.message":
+		"Ask an organization admin to enable AI before using this feature.",
+	"toasts.ai.features.disabled.unverified.title":
+		"AI access could not be verified",
+	"toasts.ai.features.disabled.unverified.message":
+		"Check the Lucid connection and try again.",
 	"ai.media.alt.generate.action": "Generate alt text",
 	"ai.media.alt.generate.loading": "Generating alt text",
 	"ai.media.alt.generate.disabled":
@@ -1048,6 +1055,9 @@ export default {
 	"jobs.dispatched.at": "Dispatched at",
 	"jobs.trigger.type": "Trigger type",
 	"jobs.trigger.enqueue": "Enqueued",
+	"jobs.trigger.schedule": "Schedule · {{name}}",
+	"jobs.schedules.names.automatic": "Automatic",
+	"jobs.schedules.names.daily": "Daily",
 	"jobs.schedule.key": "Schedule key",
 	"jobs.last.attempt.failed": "Last attempt failed",
 	"jobs.final.attempt.failed": "Final attempt failed",
@@ -2420,6 +2430,10 @@ export default {
 	"ai.usage.charts.title": "Usage charts",
 	"ai.usage.charts.description":
 		"Compare daily credits, tokens and AI calls over a date range.",
+	"ai.usage.charts.period": "Date range",
+	"ai.usage.charts.last.days": "Last {{days}} days",
+	"ai.usage.charts.custom": "Custom dates",
+	"ai.usage.charts.filters": "Filters",
 	"ai.usage.charts.metric": "Metric",
 	"ai.usage.charts.dates.required": "Choose a start and end date to see usage.",
 	"ai.usage.charts.dates.invalid":
@@ -3149,7 +3163,7 @@ export default {
 	"agent.routine.confirmations.open": "Manage routine tool confirmations",
 	"agent.routine.confirmations.unavailable.title": "Unavailable tools",
 	"agent.routine.confirmations.unavailable.description":
-		"This routine can no longer use these tools. Remove them to save.",
+		"This routine can’t use these tools right now. You can keep their settings or remove them to change tool confirmations.",
 	"agent.models.label": "Model",
 	"agent.models.effort": "Reasoning",
 	"agent.models.effort.minimal": "Minimal",
@@ -3175,6 +3189,13 @@ export default {
 		"Lucid isn't accepting this CMS's connection",
 	"agent.unavailable.connection-revoked.message":
 		"Your chats and routines are still here. You can send messages and run routines once the connection works again.",
+	"agent.unavailable.unverified.title": "AI access could not be verified",
+	"agent.unavailable.unverified.message":
+		"Check the Lucid connection and try again.",
+	"agent.unavailable.ai-required.title":
+		"AI isn’t enabled for this organization",
+	"agent.unavailable.ai-required.message":
+		"Ask an organization admin to enable AI.",
 	"agent.unavailable.organization-disabled.title":
 		"Your organization has turned the agent off",
 	"agent.unavailable.organization-disabled.message":

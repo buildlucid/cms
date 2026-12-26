@@ -71,7 +71,7 @@ const formatDefinitions = (props: {
 	const availability = { config: props.config, aiAccess: props.aiAccess };
 
 	return {
-		enabled: isAiFeatureEnabled(props.config, "agents"),
+		enabled: isAiFeatureEnabled(props.config, "agents", props.aiAccess),
 		agents: getAgents(props.config)
 			.filter((agent) => hasAgentPermission(grant, agent.key))
 			.map((agent) => {

@@ -6,11 +6,12 @@ import type { PaidRequestRecord } from "./store-usage.js";
 /** Persist the request identity before the remote service can incur usage. */
 const storePendingUsage: ServiceFn<
 	[PaidRequestRecord & { connectionId: number }],
-	undefined
+	boolean
 > = async (context, input) => {
 	const AiGenerations = new AiGenerationsRepository(context.db);
 
 	const result = await AiGenerations.createIfRequestAbsent({
+		returning: ["request_id"],
 		data: {
 			request_id: input.requestId,
 			feature_key: input.featureKey,
@@ -25,7 +26,7 @@ const storePendingUsage: ServiceFn<
 	});
 	if (result.error) return result;
 
-	return { error: undefined, data: undefined };
+	return { error: undefined, data: !!result.data };
 };
 
 export default storePendingUsage;

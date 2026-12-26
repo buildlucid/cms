@@ -31,7 +31,7 @@ const ForgotPasswordPage: Component = () => {
 	// ----------------------------------------
 	// Memos
 	const isLoading = createMemo(
-		() => providers.isLoading || captchaSettings.isPending,
+		() => providers.isLoading || !captchaSettings.isFetched,
 	);
 	const isError = createMemo(() => providers.isError);
 	const isSuccess = createMemo(() => providers.isSuccess);

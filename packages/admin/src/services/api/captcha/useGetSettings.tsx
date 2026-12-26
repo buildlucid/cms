@@ -10,8 +10,10 @@ const useGetSettings = () => {
 			request<ResponseBody<CaptchaSettings | null>>({
 				url: "/api/v1/captcha",
 				method: "GET",
+				displayErrorToast: false,
 			}),
 		retry: 0,
+		retryOnMount: false,
 		refetchOnWindowFocus: false,
 	}));
 };

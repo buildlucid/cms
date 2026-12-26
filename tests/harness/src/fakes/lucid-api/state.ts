@@ -12,6 +12,7 @@ export type FakeConnection = {
 	clientSecret: string;
 	redirectUri: string;
 	clientName: string;
+	eligible: boolean;
 	features: AiFeature[];
 	credits: number;
 	charged: number;
@@ -99,6 +100,7 @@ const createState = () => {
 			const connection: FakeConnection = {
 				...client,
 				id: `harness-connection-${nextConnection++}`,
+				eligible: true,
 				features: [...AI_FEATURES],
 				credits: DEFAULT_CREDITS,
 				charged: 0,

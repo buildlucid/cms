@@ -3,11 +3,15 @@ import type { Accessor } from "solid-js";
 import constants from "@/constants";
 import { useQuery } from "@/hooks/useQuery/useQuery";
 import { queryKeys } from "@/services/query-keys";
+import siteStore from "@/store/siteStore/siteStore";
 import request from "@/utils/request";
 
 const useGetDefinitions = (params?: { enabled?: Accessor<boolean> }) =>
 	useQuery(() => ({
-		queryKey: queryKeys.agent.definitions(),
+		queryKey: [
+			...queryKeys.agent.definitions(),
+			siteStore.get.connection?.ai?.features,
+		],
 		queryFn: () =>
 			request<ResponseBody<AgentCatalog>>({
 				url: "/api/v1/agent/definitions",

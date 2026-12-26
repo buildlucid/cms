@@ -58,7 +58,7 @@ const SetupPage: Component = () => {
 	// Render
 	return (
 		<Switch>
-			<Match when={setupRequired.isLoading || captchaSettings.isPending}>
+			<Match when={setupRequired.isLoading || !captchaSettings.isFetched}>
 				<AuthSkeleton fields={6} />
 			</Match>
 			<Match when={setupRequired.isError}>

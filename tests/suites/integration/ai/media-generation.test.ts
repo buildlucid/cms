@@ -121,12 +121,12 @@ describe("AI media", () => {
 		const admin = await lucid.admin();
 
 		const started = await startGeneration(admin, "image", {
-			prompt: `Too expensive ${failGenerate(402, "organization_ai_credit_exhausted")}`,
+			prompt: `Too expensive ${failGenerate(403, "insufficient_api_credit")}`,
 		});
 		const done = started.ok
 			? await waitForGeneration(admin, started.body.data.requestId)
 			: started;
-		expect(done.status).toBe(402);
+		expect(done.status).toBe(403);
 		expect(JSON.stringify(done.body)).toMatch(/credit/i);
 	});
 

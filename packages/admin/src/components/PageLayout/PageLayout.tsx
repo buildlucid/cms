@@ -20,7 +20,7 @@ export interface PageLayoutHeaderProps {
 	/** Number of matching entries on a listing. */
 	count?: number;
 	description?: string;
-	/** Shows title and description skeletons while loading. */
+	/** Shows a title placeholder and reserves space for a supplied description. */
 	loading?: boolean;
 	actions?: JSX.Element;
 	/** Shown under the title, such as tabs or a toolbar. */
@@ -116,12 +116,17 @@ const PageLayoutHeader: Component<PageLayoutHeaderProps> = (props) => {
 							when={!props.loading}
 							fallback={
 								<>
-									<div class="text-lg" aria-hidden="true">
+									<div
+										class="flex min-h-8 items-center text-lg"
+										aria-hidden="true"
+									>
 										<span class="skeleton block w-full max-w-40">&nbsp;</span>
 									</div>
-									<p class="mt-0.5 text-sm" aria-hidden="true">
-										<span class="skeleton block w-full max-w-80">&nbsp;</span>
-									</p>
+									<Show when={props.description}>
+										<p class="mt-0.5 text-sm" aria-hidden="true">
+											<span class="skeleton block w-full max-w-80">&nbsp;</span>
+										</p>
+									</Show>
 								</>
 							}
 						>

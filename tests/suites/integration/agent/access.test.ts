@@ -12,8 +12,11 @@ import {
 } from "#shared/helpers/agent";
 import {
 	changeConnection,
+	connectionStatus,
 	connectLucid,
+	usageSession,
 	modelRequests,
+	readLedger,
 } from "#shared/helpers/ai";
 
 const chatWith = (agent: string) => `agents:${agent}:chat`;
@@ -135,6 +138,75 @@ describe("who may use an agent", () => {
 			const sent = await queueMessage(admin, chat.id, "Hello");
 			expect(sent.status).toBe(409);
 			expect(sent.body).toMatchObject({ key: "connection_not_connected" });
+		});
+
+		test("stops offering AI on a billing refusal until access returns", async ({
+			lucid,
+		}) => {
+			const connection = await connectLucid(lucid);
+			const admin = await lucid.admin();
+			const chat = await createChat(admin, { title: "Already named" });
+			await changeConnection(lucid, connection, { eligible: false });
+			try {
+				const run = await sendMessage(
+					admin,
+					chat.id,
+					script(reply("Unavailable")),
+				);
+				expect(run.finish).toBe("failed");
+				expect(
+					(await usageSession(admin, "agent", chat.id))?.requests,
+				).toMatchObject({
+					pending: 0,
+					failed: 1,
+				});
+				expect(await connectionStatus(admin)).toMatchObject({
+					status: "connected",
+					ai: { eligible: false, features: [] },
+				});
+			} finally {
+				await changeConnection(lucid, connection, { eligible: true });
+				await admin.request({
+					method: "POST",
+					path: "/api/v1/connection/verify",
+				});
+			}
+			expect((await connectionStatus(admin)).ai?.eligible).toBe(true);
+		});
+
+		test("keeps a hosting connection active without allowing AI requests", async ({
+			lucid,
+		}) => {
+			const connection = await connectLucid(lucid);
+			const admin = await lucid.admin();
+			const chat = await createChat(admin);
+			await changeConnection(lucid, connection, { eligible: false });
+			const verified = await admin.request({
+				method: "POST",
+				path: "/api/v1/connection/verify",
+			});
+			expect(verified.body).toMatchObject({
+				data: { status: "connected", ai: { eligible: false, features: [] } },
+			});
+			const sent = await queueMessage(admin, chat.id, "Hello");
+			expect(sent.status).toBe(403);
+			expect(sent.body).toMatchObject({ key: "billing_ai_required" });
+			const definitions = await admin.request({
+				path: "/api/v1/agent/definitions",
+			});
+			expect(definitions.body).toMatchObject({ data: { enabled: false } });
+			const models = await admin.request({
+				path: `/api/v1/agent/models/${HARNESS_AGENT}`,
+			});
+			expect(models.status).toBe(403);
+			expect(models.body).toMatchObject({ key: "billing_ai_required" });
+			expect(
+				(await readLedger(lucid, connection)).filter(
+					(entry) =>
+						(entry.kind === "agent" || entry.kind === "generate") &&
+						entry.sessionId === chat.id,
+				),
+			).toEqual([]);
 		});
 
 		test("stops answering once the organization turns the agent off", async ({

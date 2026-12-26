@@ -186,16 +186,19 @@ export const UserList: Component<{
 						{
 							label: T()("users.invitations.status.label"),
 							key: "invitationAccepted",
+							minWidth: 120,
 							icon: TbOutlineMail,
 						},
 						{
 							label: T()("users.password.reset.status.label"),
 							key: "triggerPasswordReset",
+							minWidth: 120,
 							icon: TbOutlineLock,
 						},
 						{
 							label: T()("common.created.at"),
 							key: "createdAt",
+							minWidth: 150,
 							icon: TbOutlineCalendar,
 							sortable: true,
 						},

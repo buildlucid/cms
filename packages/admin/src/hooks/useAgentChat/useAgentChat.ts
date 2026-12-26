@@ -212,7 +212,10 @@ export const useAgentChat = (
 			(response) =>
 				response ? { ...response, data: patch(response.data) } : response,
 		);
+	const refreshAccess = () =>
+		queryClient.invalidateQueries({ queryKey: queryKeys.connection.status() });
 	const failed = (cause: unknown) => {
+		void refreshAccess();
 		setError(
 			cause instanceof Error ? cause.message : T()("agent.errors.stream"),
 		);
@@ -264,6 +267,7 @@ export const useAgentChat = (
 
 						switch (event.type) {
 							case "error":
+								void refreshAccess();
 								setError(event.message);
 								return;
 							case "context":

@@ -1,9 +1,19 @@
+import { createSignal } from "solid-js";
 import { createMenuAim } from "./menuAim";
 
-/** Keep focus on the last row while the pointer is between items or on its way to a submenu. */
+/** Track the open submenu and keep focus on its trigger while the pointer moves toward it. */
 export const createMenuFocus = (onTab: (event: KeyboardEvent) => void) => {
 	const aim = createMenuAim();
-	return (panel: HTMLElement) => {
+	const [activeSub, setActiveSub] = createSignal<symbol>();
+	const bind = (panel: HTMLElement) => {
+		panel.addEventListener("focusin", (event) => {
+			if (
+				event.target instanceof HTMLElement &&
+				event.target.matches("[data-menu-row]:not([data-menu-sub-trigger])")
+			) {
+				setActiveSub(undefined);
+			}
+		});
 		panel.addEventListener(
 			"keydown",
 			(event) => {
@@ -49,4 +59,5 @@ export const createMenuFocus = (onTab: (event: KeyboardEvent) => void) => {
 			true,
 		);
 	};
+	return { bind, activeSub, setActiveSub };
 };

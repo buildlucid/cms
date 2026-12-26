@@ -448,7 +448,7 @@ const TableRoot = <TRow extends { id: TableRowId }>(
 								<Repeat count={loadingRowCount()}>
 									{() => (
 										<TableLoadingRow
-											columns={props.columns.map((head) => head.key)}
+											columns={props.columns}
 											hasReorderColumn={rowReorderEnabled()}
 											height={loadingRowHeight()}
 										/>

@@ -12,11 +12,16 @@ type Transaction = Awaited<ReturnType<DurableSqliteDatabase["begin"]>>;
 /** Each independent query goes straight to the object. Transactions keep their own RPC handle. */
 export default class DurableSqliteConnection implements DatabaseConnection {
 	readonly #database: DurableSqliteDatabase;
+	readonly #storageLimit: () => Promise<number>;
 	#transaction?: Promise<Transaction>;
 	readonly #savepoints: Transaction[] = [];
 	#closed = false;
 
-	constructor(database: DurableSqliteDatabase) {
+	constructor(
+		database: DurableSqliteDatabase,
+		storageLimit: () => Promise<number>,
+	) {
+		this.#storageLimit = storageLimit;
 		this.#database = database;
 	}
 
@@ -53,12 +58,16 @@ export default class DurableSqliteConnection implements DatabaseConnection {
 		}
 	}
 
-	/** Asks the object for its database size. An open transaction would hold the call until it ends. */
-	databaseSize() {
+	/** Reads the database size and its current limit. Call it outside a transaction. */
+	async storageUsage() {
 		if (this.#transaction) {
 			throw new Error("Read the Durable SQLite size outside a transaction.");
 		}
-		return this.#database.databaseSize();
+		const [usedBytes, limitBytes] = await Promise.all([
+			this.#database.databaseSize(),
+			this.#storageLimit(),
+		]);
+		return { usedBytes, limitBytes };
 	}
 
 	async beginTransaction() {

@@ -17,6 +17,9 @@ type SiteStoreT = {
 	reset: () => void;
 	/** A content locale's website URL, or the default locale's without a locale or a URL of its own. */
 	getSiteUrl: (_locale?: string | null) => string | null;
+	/** Whether the site and organization allow the feature, regardless of user preferences. */
+	hasAiFeature: (_feature: AiFeature) => boolean;
+	/** Whether the feature is available and the user has chosen to show AI tools. */
 	isAiFeatureEnabled: (_feature: AiFeature) => boolean;
 	hasAnyAiFeatureEnabled: () => boolean;
 };
@@ -52,27 +55,31 @@ const [get, set] = createStore<SiteStoreT>({
 	getSiteUrl(locale) {
 		return (locale ? this.siteUrls[locale] : undefined) ?? this.siteUrl;
 	},
-	isAiFeatureEnabled(feature) {
+	hasAiFeature(feature) {
 		const accessFeature = aiFeatureAccess[feature];
-		const access = this.connection?.ai?.features;
+		const access = this.connection?.ai;
 		return (
 			this.ai.enabled &&
 			this.ai.features[feature] &&
-			!userPreferencesStore.getAiHidden() &&
-			(!access || access.includes(accessFeature))
+			this.connection?.status === "connected" &&
+			access?.eligible === true &&
+			access.features.includes(accessFeature)
 		);
 	},
+	isAiFeatureEnabled(feature) {
+		return !userPreferencesStore.getAiHidden() && this.hasAiFeature(feature);
+	},
 	hasAnyAiFeatureEnabled() {
-		const { features } = this.ai;
 		return (
-			this.ai.enabled &&
-			(this.ai.agents.length > 0 ||
-				features.imageGeneration ||
-				features.audioGeneration ||
-				features.altGeneration ||
-				features.contentTranslation ||
-				features.customGeneration)
-		);
+			[
+				"agents",
+				"imageGeneration",
+				"audioGeneration",
+				"altGeneration",
+				"contentTranslation",
+				"customGeneration",
+			] as const
+		).some((feature) => this.isAiFeatureEnabled(feature));
 	},
 });
 

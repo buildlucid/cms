@@ -1,4 +1,5 @@
 import {
+	MutationCache,
 	QueryCache,
 	QueryClient,
 	QueryClientProvider,
@@ -7,6 +8,7 @@ import { type Component, createEffect, onSettled, untrack } from "solid-js";
 import ToastRegion from "@/components/CustomToast/ToastRegion";
 import { EntityDrawersContext } from "@/components/FilterPanel/EntityDrawersContext";
 import Router from "@/Router";
+import { queryKeys } from "@/services/query-keys";
 import T, { getLocale, getReady, initAdminTranslations } from "@/translations";
 import lazyPage from "@/utils/lazy-page";
 import spawnToast from "@/utils/spawn-toast";
@@ -24,9 +26,22 @@ const UserSelectDrawer = lazyPage(
 
 const App: Component = () => {
 	const failedRefreshes = new Set<string>();
+	const refreshAccess = (error: unknown) => {
+		if (
+			error instanceof LucidError &&
+			(error.errorRes.key === "billing_ai_required" ||
+				error.errorRes.key === "ai_feature_disabled")
+		) {
+			void queryClient.invalidateQueries({
+				queryKey: queryKeys.connection.status(),
+			});
+		}
+	};
 	const queryClient = new QueryClient({
+		mutationCache: new MutationCache({ onError: refreshAccess }),
 		queryCache: new QueryCache({
 			onError: (error, query) => {
+				refreshAccess(error);
 				if (query.state.data === undefined) return;
 				if (failedRefreshes.has(query.queryHash)) return;
 				if (error instanceof DOMException && error.name === "AbortError") {

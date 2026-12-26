@@ -1,4 +1,5 @@
 {
+	"plugin.seo.jobs.send-index-now.label": "Submit URLs to IndexNow",
 	"plugin.seo.brick.label": "SEO",
 	"plugin.seo.brick.description": "Search and social metadata.",
 	"plugin.seo.group.x": "X card overrides",

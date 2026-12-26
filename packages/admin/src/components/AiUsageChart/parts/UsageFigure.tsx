@@ -2,9 +2,6 @@ import type { AiUsageChart, AiUsageChartMetric } from "@types";
 import type { ChartData, ChartOptions } from "chart.js";
 import { TbOutlineChartLine } from "solid-icons/tb";
 import { type Component, createMemo, Show } from "solid-js";
-import AiUsageStats, {
-	type AiUsageStat,
-} from "@/components/AiUsageStats/AiUsageStats";
 import CardState from "@/components/CardState/CardState";
 import { LineChart } from "@/components/LineChart/LineChart";
 import themeStore from "@/store/themeStore/themeStore";
@@ -17,6 +14,7 @@ import {
 } from "@/utils/ai-usage";
 import dateHelpers from "@/utils/date-helpers";
 import DailyValues from "./DailyValues";
+import UsageMetrics from "./UsageMetrics";
 
 const metricColors = {
 	credits: ["chart-cost", "chart-cost-fill"],
@@ -28,14 +26,19 @@ const fullDate = (date: string) =>
 	dateHelpers.formatDate(date, { localDateOnly: true }) ?? date;
 
 /** The plot and its tabular equivalent use the same days and values. */
-const UsageFigure: Component<{ data: AiUsageChart }> = (props) => {
+const UsageFigure: Component<{
+	data: AiUsageChart;
+	metric: AiUsageChartMetric;
+	onMetricChange: (metric: AiUsageChartMetric) => void;
+}> = (props) => {
 	// ----------------------------------
 	// Memos
-	const series = createMemo(() => props.data.series[0]);
-	const metric = createMemo(() => series()?.metric ?? "credits");
+	const series = createMemo(() =>
+		props.data.series.find((item) => item.metric === props.metric),
+	);
 	const label = createMemo(() =>
 		T()("ai.usage.charts.label", {
-			metric: getAiUsageChartMetricLabel(metric()),
+			metric: getAiUsageChartMetricLabel(props.metric),
 			start: fullDate(props.data.startDate),
 			end: fullDate(props.data.endDate),
 		}),
@@ -45,7 +48,7 @@ const UsageFigure: Component<{ data: AiUsageChart }> = (props) => {
 		const styles = getComputedStyle(document.documentElement);
 		const color = (name: string) =>
 			styles.getPropertyValue(`--lucid-${name}`).trim();
-		const [line, fill] = metricColors[metric()];
+		const [line, fill] = metricColors[props.metric];
 		return {
 			line: color(line),
 			fill: color(fill),
@@ -56,32 +59,6 @@ const UsageFigure: Component<{ data: AiUsageChart }> = (props) => {
 			title: color("title"),
 			body: color("body"),
 		};
-	});
-	const stats = createMemo<AiUsageStat[]>(() => {
-		const totals = props.data.totals;
-		const accent = (key: AiUsageChartMetric) =>
-			key === metric() ? palette().line : undefined;
-		return [
-			{
-				label: T()("ai.usage.credits"),
-				value: formatAiCreditAmount(totals.credits),
-				accent: accent("credits"),
-			},
-			{
-				label: T()("ai.usage.metrics.totalTokens"),
-				value: formatAiUsageNumber(totals.totalTokens),
-				accent: accent("totalTokens"),
-			},
-			{
-				label: T()("ai.usage.requests"),
-				value: formatAiUsageNumber(totals.requests),
-				accent: accent("requests"),
-			},
-			{
-				label: T()("ai.usage.sessions"),
-				value: formatAiUsageNumber(totals.sessions),
-			},
-		];
 	});
 	const chartData = createMemo<ChartData<"line">>(() => {
 		const points = series()?.points ?? [];
@@ -98,7 +75,7 @@ const UsageFigure: Component<{ data: AiUsageChart }> = (props) => {
 			labels: points.map((point) => dates.format(new Date(point.date))),
 			datasets: [
 				{
-					label: getAiUsageChartMetricLabel(metric()),
+					label: getAiUsageChartMetricLabel(props.metric),
 					data: points.map((point) => point.value),
 					borderColor: palette().line,
 					backgroundColor: palette().fill,
@@ -134,9 +111,9 @@ const UsageFigure: Component<{ data: AiUsageChart }> = (props) => {
 					},
 					label: (context) => {
 						const value = context.parsed.y ?? 0;
-						return metric() === "credits"
+						return props.metric === "credits"
 							? formatAiCredits(value)
-							: `${getAiUsageChartMetricLabel(metric())}: ${formatAiUsageNumber(value)}`;
+							: `${getAiUsageChartMetricLabel(props.metric)}: ${formatAiUsageNumber(value)}`;
 					},
 				},
 			},
@@ -157,9 +134,9 @@ const UsageFigure: Component<{ data: AiUsageChart }> = (props) => {
 				ticks: {
 					color: palette().body,
 					maxTicksLimit: 6,
-					precision: metric() === "credits" ? 2 : 0,
+					precision: props.metric === "credits" ? 2 : 0,
 					callback: (value) =>
-						metric() === "credits"
+						props.metric === "credits"
 							? formatAiCreditAmount(Number(value))
 							: formatAiUsageNumber(Number(value)),
 				},
@@ -171,6 +148,12 @@ const UsageFigure: Component<{ data: AiUsageChart }> = (props) => {
 	// Render
 	return (
 		<>
+			<UsageMetrics
+				totals={props.data.totals}
+				metric={props.metric}
+				onChange={props.onMetricChange}
+				accent={palette().line}
+			/>
 			<Show
 				when={props.data.totals.requests > 0 && series()}
 				fallback={
@@ -193,11 +176,14 @@ const UsageFigure: Component<{ data: AiUsageChart }> = (props) => {
 								/>
 							</div>
 						</div>
-						<DailyValues series={current()} label={label()} />
+						<DailyValues
+							series={current()}
+							label={label()}
+							sessions={props.data.totals.sessions}
+						/>
 					</>
 				)}
 			</Show>
-			<AiUsageStats stats={stats()} />
 		</>
 	);
 };

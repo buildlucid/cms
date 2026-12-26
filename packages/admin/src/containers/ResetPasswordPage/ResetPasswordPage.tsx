@@ -51,7 +51,7 @@ const ResetPasswordPage: Component = () => {
 	// Memos
 	const isLoading = createMemo(
 		() =>
-			providers.isLoading || checkToken.isLoading || captchaSettings.isPending,
+			providers.isLoading || checkToken.isLoading || !captchaSettings.isFetched,
 	);
 	const isError = createMemo(() => providers.isError || checkToken.isError);
 

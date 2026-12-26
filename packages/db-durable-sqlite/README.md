@@ -33,13 +33,14 @@ Lucid adds the `LucidSqlite` export and binding to the Worker. Astro projects us
 
 Both `db: durableSqlite` and `db: durableSqlite()` use the defaults.
 
-| Option         | Default                | Description                                                                                   |
-| -------------- | ---------------------- | --------------------------------------------------------------------------------------------- |
-| `binding`      | `LUCID_DB`             | Durable Object namespace binding                                                              |
-| `name`         | `lucid`                | Object name within the namespace. Changing it selects a different database.                   |
-| `worker`       | Current Worker         | Name of the Worker that exports `LucidSqlite`                                                 |
-| `locationHint` | Near the first request | Region for a new database, such as `weur`                                                     |
-| `jurisdiction` | None                   | Keeps the data inside a jurisdiction, such as `eu`. Changing it selects a different database. |
+| Option             | Default                | Description                                                                                                                             |
+| ------------------ | ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| `binding`          | `LUCID_DB`             | Durable Object namespace binding                                                                                                        |
+| `name`             | `lucid`                | Object name within the namespace. Changing it selects a different database.                                                             |
+| `maxDatabaseBytes` | `10_000_000_000`       | Lower byte limit for storage warnings and Diagnostics. Hosted sites also use the live plan limit. This option does not restrict writes. |
+| `worker`           | Current Worker         | Name of the Worker that exports `LucidSqlite`                                                                                           |
+| `locationHint`     | Near the first request | Region for a new database, such as `weur`                                                                                               |
+| `jurisdiction`     | None                   | Keeps the data inside a jurisdiction, such as `eu`. Changing it selects a different database.                                           |
 
 For a separate content Worker, use `durableSqlite({ worker: "my-cms" })` with the primary Worker's name and the same object name. Reserve that object for Lucid. A database reset clears its entire storage. Set the Cloudflare runtime's [`primaryWorker`](../runtime-cloudflare/README.md#job-scheduler) to the same name too, so the content Worker's writes wake the primary Worker's job scheduler.
 

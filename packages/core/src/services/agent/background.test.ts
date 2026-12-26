@@ -19,6 +19,7 @@ import {
 	createTranslator,
 } from "../../libs/i18n/index.js";
 import * as jobQueue from "../../libs/jobs/enqueue.js";
+import { getJobDefinitionRuntime } from "../../libs/jobs/registry.js";
 import {
 	AgentCompactionsRepository,
 	AgentConversationsRepository,
@@ -38,6 +39,7 @@ import dispatchDueRoutines from "./dispatch-due-routines.js";
 import generateConversationTitle from "./generate-conversation-title.js";
 import getRoutine from "./get-routine.js";
 import enqueueRun from "./helpers/enqueue-run.js";
+import * as titles from "./helpers/generate-title.js";
 import getRoutineTools from "./helpers/get-routine-tools.js";
 import insertConversation from "./helpers/insert-conversation.js";
 import startRun from "./helpers/start-run.js";
@@ -56,6 +58,10 @@ vi.mock("./helpers/check-agent-access.js", async (importOriginal) => ({
 vi.mock("./helpers/enqueue-run.js", () => ({
 	default: vi.fn(async () => ({ error: undefined, data: undefined })),
 }));
+vi.mock(
+	"../connection/status.js",
+	() => import("../../utils/test-helpers/ai-connection.js"),
+);
 vi.mock("../connection/token-manager.js", () => ({
 	default: async () => ({
 		error: undefined,
@@ -200,6 +206,48 @@ test("a title queue failure leaves the first message and provisional title intac
 	} finally {
 		queue.mockRestore();
 	}
+});
+
+test("a refused title request leaves the provisional title without retrying the job", async () => {
+	const created = await insertConversation(context, {
+		agentKey: testAgent.key,
+		userId,
+		title: "Draft launch plan",
+		titleStatus: "provisional",
+	});
+	if (created.error) throw new LucidError(created.error);
+	const input = {
+		conversationId: created.data.id,
+		requestedAt: new Date().toISOString(),
+	};
+	await Conversations.beginTitleGeneration(input);
+	using generate = vi.spyOn(titles, "default").mockResolvedValue({
+		error: { status: 403, key: "insufficient_api_credit" },
+		data: undefined,
+	});
+
+	const result = await getJobDefinitionRuntime(generateAgentTitleJob).execute(
+		context,
+		{ ...input, scope: "first-message" },
+		{
+			jobId: randomUUID(),
+			attempt: 1,
+			maxAttempts: 3,
+			trigger: { type: "enqueue" },
+			signal: new AbortController().signal,
+		},
+	);
+	expect(generate).toHaveBeenCalledOnce();
+	expect(result.type).toBe("success");
+	const saved = await Conversations.selectSingle({
+		select: ["title", "title_status", "title_generation_requested_at"],
+		where: [{ key: "id", operator: "=", value: input.conversationId }],
+	});
+	expect(saved.data).toEqual({
+		title: "Draft launch plan",
+		title_status: "provisional",
+		title_generation_requested_at: null,
+	});
 });
 
 test("turning off chat rename keeps the provisional title and refuses generated ones", async () => {

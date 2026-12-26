@@ -1,4 +1,5 @@
 {
+	"plugin.forms.jobs.prune-submissions.label": "Delete expired form submissions",
 	"plugin.forms.group.label": "Forms",
 	"plugin.forms.collection.singular": "Form",
 	"plugin.forms.collection.plural": "Forms",

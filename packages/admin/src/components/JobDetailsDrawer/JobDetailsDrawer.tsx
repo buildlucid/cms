@@ -18,7 +18,12 @@ import api from "@/services/api";
 import T from "@/translations";
 import dateHelpers from "@/utils/date-helpers";
 import formatDuration from "@/utils/format-duration";
-import { getJobStatusDetail, jobStatusPills } from "@/utils/jobs";
+import {
+	getJobLabel,
+	getJobScheduleLabel,
+	getJobStatusDetail,
+	jobStatusPills,
+} from "@/utils/jobs";
 import JobErrorCard from "./parts/JobErrorCard";
 
 const JsonPreview = lazy(() => import("@/components/JsonPreview/JsonPreview"));
@@ -59,6 +64,10 @@ const JobDetailsDrawer: Component<JobDetailsPanelProps> = (props) => {
 	// ---------------------------------
 	// Memos
 	const data = () => job.data?.data;
+	const jobLabel = createMemo(() => {
+		const key = data()?.jobKey;
+		return key ? getJobLabel(key) : undefined;
+	});
 	const schedule = () => schedules.data?.data[0];
 	const finishedAt = createMemo(
 		() => data()?.completedAt ?? data()?.failedAt ?? data()?.canceledAt,
@@ -109,7 +118,7 @@ const JobDetailsDrawer: Component<JobDetailsPanelProps> = (props) => {
 			<Drawer.Header border={!showTabs()}>
 				<Drawer.Title class="flex min-w-0 items-center gap-2">
 					<span class="truncate">
-						{data()?.jobKey ?? T()("panels.jobs.details.title")}
+						{jobLabel() ?? T()("panels.jobs.details.title")}
 					</span>
 					<Show when={data()?.status}>
 						{(status) => (
@@ -158,6 +167,11 @@ const JobDetailsDrawer: Component<JobDetailsPanelProps> = (props) => {
 					<DetailsList
 						layout="columns"
 						items={[
+							{
+								label: T()("jobs.key"),
+								value: data()?.jobKey,
+								show: jobLabel() !== data()?.jobKey,
+							},
 							{
 								label: T()("jobs.trigger.type"),
 								value:
@@ -264,8 +278,9 @@ const JobDetailsDrawer: Component<JobDetailsPanelProps> = (props) => {
 						items={[
 							{
 								label: T()("common.schedule"),
-								value: schedule()?.shortKey ?? data()?.scheduleKey,
+								value: getJobScheduleLabel(data()?.scheduleKey),
 							},
+							{ label: T()("jobs.schedule.key"), value: data()?.scheduleKey },
 							getJobStatusDetail(schedule()?.state),
 							{
 								label: T()("jobs.schedules.expression"),

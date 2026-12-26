@@ -27,10 +27,10 @@ const ErrorMessage: Component<ErrorMessageProps> = (props) => {
 					}
 				>
 					<Alert variant="danger" class={props.class}>
-						<div class="flex flex-wrap items-center gap-x-3 gap-y-2">
-							<span class="min-w-0 flex-auto">{message()}</span>
+						<div class="flex items-start gap-3">
+							<span class="min-w-0 flex-1">{message()}</span>
 							<Show when={props.action}>
-								{(action) => <div class="-my-1">{action()}</div>}
+								{(action) => <div class="-my-1 shrink-0">{action()}</div>}
 							</Show>
 						</div>
 					</Alert>

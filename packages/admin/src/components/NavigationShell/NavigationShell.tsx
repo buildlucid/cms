@@ -157,7 +157,7 @@ const NavigationShell: Component<{
 					>
 						{T()("navigation.skip")}
 					</a>
-					<Navigation desktop={desktop()} />
+					<Navigation desktop={desktop()} ready={ready()} />
 					<main
 						id="main"
 						ref={main}

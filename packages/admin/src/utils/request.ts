@@ -47,6 +47,10 @@ const parseError = (data: unknown, response: Response): ErrorResponse => {
 
 	return {
 		status: response.status,
+		key:
+			"key" in record && typeof record.key === "string"
+				? record.key
+				: undefined,
 		name:
 			"name" in record && typeof record.name === "string"
 				? record.name

@@ -98,6 +98,7 @@ const createLucidApi = (issuer: string) => {
 		}
 		if (request.method === "PATCH") {
 			const change = (await request.json()) as FakeConnectionChange;
+			if (change.eligible !== undefined) connection.eligible = change.eligible;
 			if (change.features) {
 				connection.features = change.features;
 			}

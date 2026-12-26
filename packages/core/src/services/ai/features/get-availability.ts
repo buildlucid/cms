@@ -1,9 +1,7 @@
 import { isAiFeatureEnabled } from "../../../libs/config/ai-features.js";
-import { lucidRemoteConnectionsFormatter } from "../../../libs/formatters/index.js";
 import type { AiFeature } from "../../../types/response.js";
 import type { ServiceFn } from "../../../utils/services/types.js";
 import getConnectionStatus from "../../connection/status.js";
-import { resolveEffectiveConnection } from "../../connection/storage.js";
 
 const toolkitFeatures = [
 	"customGeneration",
@@ -23,36 +21,23 @@ export type AiFeatureAvailability =
 	| { available: true; reason: null }
 	| { available: false; reason: "config" | "connection" | "organization" };
 
-/**
- * Checks feature availability from config and the last verified connection. One that isn't connected
- * is checked with Lucid first, as nobody has to open the admin after its key changes.
- */
+/** Checks configuration and verified access for the current Lucid connection. */
 const getAvailability: ServiceFn<
 	[],
 	Record<ToolkitFeature, AiFeatureAvailability>
 > = async (context) => {
-	const connection = await resolveEffectiveConnection(context);
+	const connection = await getConnectionStatus(context);
 	if (connection.error) return connection;
-
-	let status = lucidRemoteConnectionsFormatter.formatStatus(
-		context,
-		connection.data,
-	);
-	if (status.status !== "connected" && !context.db.isTransaction) {
-		const checked = await getConnectionStatus(context);
-		if (checked.error) return checked;
-		status = checked.data;
-	}
-	const access = status.ai?.features;
+	const { ai } = connection.data;
 
 	const availability = (feature: ToolkitFeature): AiFeatureAvailability => {
 		if (!isAiFeatureEnabled(context.config, feature)) {
 			return { available: false, reason: "config" };
 		}
-		if (status.status !== "connected") {
+		if (!ai) {
 			return { available: false, reason: "connection" };
 		}
-		if (!isAiFeatureEnabled(context.config, feature, access)) {
+		if (!isAiFeatureEnabled(context.config, feature, ai.features)) {
 			return { available: false, reason: "organization" };
 		}
 		return { available: true, reason: null };

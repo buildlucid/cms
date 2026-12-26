@@ -21,29 +21,40 @@ import {
 describe("when Lucid's model fails", () => {
 	requires("agent:harness", "harness:outbox");
 
-	test("fails the run and pauses the queue when Lucid refuses for credits", async ({
-		lucid,
-	}) => {
-		await connectLucid(lucid);
-		const admin = await lucid.admin();
-		const chat = await createChat(admin);
+	test.for([
+		{ key: "insufficient_api_credit", message: /credit/i },
+		{
+			key: "connection_monthly_cap_reached",
+			message: /monthly AI spending limit/,
+		},
+	])(
+		"settles a refused request without losing earlier charges for $key",
+		async ({ key, message }, { lucid }) => {
+			const connection = await connectLucid(lucid);
+			const admin = await lucid.admin();
+			const chat = await createChat(admin);
 
-		const run = await sendMessage(
-			admin,
-			chat.id,
-			script(
-				failTurn({
-					kind: "http",
-					status: 402,
-					key: "organization_ai_credit_exhausted",
-				}),
-			),
-		);
-		expect(run.finish).toBe("failed");
-		const latest = (await getChat(admin, chat.id)).latestRun;
-		expect(latest?.errorMessage).toMatch(/credit/i);
-		expect((await getChat(admin, chat.id)).queuePaused).toBe(true);
-	});
+			await sendMessage(admin, chat.id, script(reply("First reply.")));
+			const run = await sendMessage(
+				admin,
+				chat.id,
+				script(
+					failTurn({
+						kind: "http",
+						status: 403,
+						key,
+					}),
+				),
+			);
+			expect(run.finish).toBe("failed");
+			const latest = (await getChat(admin, chat.id)).latestRun;
+			expect(latest?.errorMessage).toMatch(message);
+			const usage = await usageSession(admin, "agent", chat.id);
+			expect(usage?.requests).toMatchObject({ pending: 0, failed: 1 });
+			expect(usage?.credits).toBe(await chargedFor(lucid, connection, chat.id));
+			expect((await getChat(admin, chat.id)).queuePaused).toBe(true);
+		},
+	);
 
 	test("fails the run when Lucid blocks the content", async ({ lucid }) => {
 		await connectLucid(lucid);
@@ -72,8 +83,8 @@ describe("when Lucid's model fails", () => {
 				failTurn(
 					{
 						kind: "http",
-						status: 402,
-						key: "organization_ai_credit_exhausted",
+						status: 403,
+						key: "insufficient_api_credit",
 					},
 					{ times: 1, text: "Second time lucky." },
 				),

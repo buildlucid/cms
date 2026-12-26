@@ -193,7 +193,9 @@ export const AgentSessionProvider: ParentComponent = (props) => {
 	const chat = useAgentChat(
 		() => {
 			const id = conversationId();
-			return id !== creating() && canOpenChats() ? id : undefined;
+			return id !== creating() && getAgentAccess("history").all.length > 0
+				? id
+				: undefined;
 		},
 		{
 			onChanges: (changes) => {

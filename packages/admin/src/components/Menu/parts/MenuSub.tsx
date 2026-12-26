@@ -31,10 +31,17 @@ const MenuSub: Component<MenuSubProps> = (props) => {
 	// State & Hooks
 	const layer = useLayer();
 	const menu = useContext(MenuContext);
-	const keepMenuFocus = createMenuFocus(menu.onTab);
-	const [open, setOpen] = createSignal(false);
+	const focus = createMenuFocus(menu.onTab);
+	const id = Symbol();
 	const [mounted, setMounted] = createSignal(false);
 	let content: HTMLElement | undefined;
+
+	// ----------------------------------------
+	// Functions
+	const open = () => menu.focus?.activeSub() === id;
+	const setOpen = (value: boolean) => {
+		if (value || open()) menu.focus?.setActiveSub(value ? id : undefined);
+	};
 
 	// ----------------------------------------
 	// Render
@@ -95,7 +102,7 @@ const MenuSub: Component<MenuSubProps> = (props) => {
 					onEscapeKeyDown={menu.onEscape}
 					ref={(element) => {
 						content = element;
-						keepMenuFocus(element);
+						focus.bind(element);
 					}}
 					tabindex={undefined}
 					data-kb-top-layer
@@ -103,7 +110,7 @@ const MenuSub: Component<MenuSubProps> = (props) => {
 					class={menuPanelClasses({ dividers: menu.dividers() })}
 					style={{ "z-index": layer ? layer() + 1 : undefined }}
 				>
-					{props.children}
+					<MenuContext value={{ ...menu, focus }}>{props.children}</MenuContext>
 				</KobalteMenu.SubContent>
 			</KobalteMenu.Portal>
 		</KobalteMenu.Sub>

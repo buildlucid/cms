@@ -25,6 +25,10 @@ vi.mock("./helpers/check-agent-access.js", async (importOriginal) => ({
 vi.mock("./helpers/enqueue-run.js", () => ({
 	default: vi.fn(async () => ({ error: undefined, data: undefined })),
 }));
+vi.mock(
+	"../connection/status.js",
+	() => import("../../utils/test-helpers/ai-connection.js"),
+);
 vi.mock("../connection/token-manager.js", () => ({
 	default: async () => ({
 		error: undefined,

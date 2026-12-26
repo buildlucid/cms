@@ -1,4 +1,5 @@
 {
+	"plugin.cookies.jobs.prune-records.label": "Delete expired consent records",
 	"plugin.cookies.group.label": "Privacy",
 	"plugin.cookies.collection.label": "Cookie consent",
 	"plugin.cookies.collection.description": "Manage the cookie banner, preferences dialog and cookies your site declares.",

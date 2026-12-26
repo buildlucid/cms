@@ -6,7 +6,9 @@ import spawnToast from "@/utils/spawn-toast";
 export type AiFeatureAccessDisabledReason =
 	| "no-permission"
 	| "no-connection"
-	| "connection-revoked";
+	| "connection-revoked"
+	| "ai-required"
+	| "unverified";
 
 export type AiFeatureAccessState =
 	| {
@@ -66,6 +68,15 @@ export const createAiFeatureAccessState = (props: {
 			};
 		}
 
+		if (!connection.ai?.eligible) {
+			const reason = connection.ai ? "ai-required" : "unverified";
+			return {
+				disabled: true,
+				reason,
+				title: T()(`toasts.ai.features.disabled.${reason}.title`),
+				message: T()(`toasts.ai.features.disabled.${reason}.message`),
+			};
+		}
 		return enabledAccessState();
 	});
 };

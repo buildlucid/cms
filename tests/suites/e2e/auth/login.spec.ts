@@ -49,6 +49,26 @@ test.describe("logging in", () => {
 		await expect(page).toHaveURL(/\/admin\/account$/);
 	});
 
+	test("lets you retry verification without losing your username", async ({
+		page,
+	}) => {
+		await page.route(
+			"**/api/v1/captcha",
+			(route) => route.fulfill({ status: 503 }),
+			{ times: 1 },
+		);
+		await page.goto("/admin/login");
+		const retry = page.getByRole("button", { name: "Try again" });
+		await expect(retry).toBeVisible();
+		const username = page.getByRole("textbox", { name: "Username or email" });
+		await username.fill("editor");
+		const settings = page.waitForResponse("**/api/v1/captcha");
+		await retry.press("Enter");
+		expect((await settings).ok()).toBe(true);
+		await expect(retry).toBeHidden();
+		await expect(username).toHaveValue("editor");
+	});
+
 	test("with a wrong password says so and stays on the login page", async ({
 		lucid,
 		page,

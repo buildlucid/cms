@@ -233,7 +233,7 @@ const AppRouter = createRouter({
 						{
 							path: "/agent/history",
 							preload: preloadRoutes(AgentHistoryRoute),
-							component: agentGuard(AgentHistoryRoute),
+							component: agentGuard(AgentHistoryRoute, { history: true }),
 						},
 						{
 							path: "/agent/chats/:conversationId",
@@ -249,17 +249,23 @@ const AppRouter = createRouter({
 									.infiniteQuery(messagesQueryOptions(params.conversationId))
 									.catch(noop);
 							},
-							component: agentGuard(AgentConversationRoute),
+							component: agentGuard(AgentConversationRoute, { history: true }),
 						},
 						{
 							path: "/agent/routines",
 							preload: preloadRoutes(AgentRoutinesRoute),
-							component: agentGuard(AgentRoutinesRoute, { routines: true }),
+							component: agentGuard(AgentRoutinesRoute, {
+								history: true,
+								routines: true,
+							}),
 						},
 						{
 							path: "/agent/memories",
 							preload: preloadRoutes(AgentMemoriesRoute),
-							component: agentGuard(AgentMemoriesRoute, { chat: true }),
+							component: agentGuard(AgentMemoriesRoute, {
+								history: true,
+								chat: true,
+							}),
 						},
 						{
 							path: "/components",
@@ -453,7 +459,14 @@ const AppRouter = createRouter({
 							preload: preloadRoutes(SystemTranslationsRoute),
 							component: () => (
 								<PermissionGuard permission={Permissions.SettingsRead}>
-									<SystemTranslationsRoute />
+									<ConditionGuard
+										condition={() =>
+											siteStore.get.isAiFeatureEnabled("contentTranslation")
+										}
+										redirect="/admin/system/diagnostics"
+									>
+										<SystemTranslationsRoute />
+									</ConditionGuard>
 								</PermissionGuard>
 							),
 						},

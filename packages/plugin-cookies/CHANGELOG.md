@@ -1,5 +1,11 @@
 # @lucidcms/cookies
 
+## v0.21.0-alpha.2
+
+### Bug Fixes:
+
+- Added an admin translation for the `cookies:prune-records` job. ([ac95d37](https://github.com/buildlucid/cms/commit/ac95d37d8b2ddd564bc0c848ab1b21aa7f24ecb6))
+
 ## v0.21.0-alpha.1
 
 ### Bug Fixes:

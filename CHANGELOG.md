@@ -1,11 +1,13 @@
 # @lucidcms/core
 
-## Unreleased
+## v0.21.0-alpha.2
 
 ### Features:
 
 - Added `connection.key` to the config, which connects the CMS to Lucid with a key from your Lucid account, so nobody has to sign in from the admin. ([d8f87ba](https://github.com/buildlucid/cms/commit/d8f87ba35cd5ea8e0488276303bc037393fde4d6))
 - Lucid keeps files for 30 days after you replace, recrop or permanently delete media, so older database backups can still use them. Set `retention.removedFiles` to change the number of days or use `0` to delete files immediately. ([ee5fa7c](https://github.com/buildlucid/cms/commit/ee5fa7cfb381e9ff6ca03f14cdf610acec92d172))
+- Connection status now reports `ai.eligible` so a site can stay connected to Lucid for hosting without enabling AI. ([ac95d37](https://github.com/buildlucid/cms/commit/ac95d37d8b2ddd564bc0c848ab1b21aa7f24ecb6))
+- Translate job names in admin translation files with `core.jobs.<name>.label` or `plugin.<plugin>.jobs.<name>.label`. ([ac95d37](https://github.com/buildlucid/cms/commit/ac95d37d8b2ddd564bc0c848ab1b21aa7f24ecb6))
 
 ### Bug Fixes:
 
@@ -16,6 +18,8 @@
 - Checking an uploaded file no longer holds up other requests on databases that run one transaction at a time. ([987e257](https://github.com/buildlucid/cms/commit/987e257e19a61c20511db11b43a73a6e1a0b7ac8))
 - Requests no longer wait for rate limit, session and cache token writes to KV when the runtime can finish them after the response. ([987e257](https://github.com/buildlucid/cms/commit/987e257e19a61c20511db11b43a73a6e1a0b7ac8))
 - Queuing thousands of jobs at once, such as when cleaning up old files, no longer exceeds SQLite's query limits. ([ee5fa7c](https://github.com/buildlucid/cms/commit/ee5fa7cfb381e9ff6ca03f14cdf610acec92d172))
+- Agent requests refused before billing now show as failed immediately and keep earlier charges in the same chat. ([ac95d37](https://github.com/buildlucid/cms/commit/ac95d37d8b2ddd564bc0c848ab1b21aa7f24ecb6))
+- Chat title jobs no longer retry when the connection lacks AI access or has run out of credits. ([ac95d37](https://github.com/buildlucid/cms/commit/ac95d37d8b2ddd564bc0c848ab1b21aa7f24ecb6))
 
 ## v0.21.0-alpha.1
 

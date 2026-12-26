@@ -1,6 +1,6 @@
 # @lucidcms/admin
 
-## Unreleased
+## v0.21.0-alpha.2
 
 ### Features:
 
@@ -12,6 +12,9 @@
 - The Lucid card no longer lists Reconnect and Disconnect while the CMS isn't connected, where choosing them said you didn't have permission. ([2bb1533](https://github.com/buildlucid/cms/commit/2bb15335aa52b90645f6092e98d3942465d33cfe))
 - The media library uploads three files at a time and reads image details from smaller copies to speed up bulk uploads. ([987e257](https://github.com/buildlucid/cms/commit/987e257e19a61c20511db11b43a73a6e1a0b7ac8))
 - Having the admin open in two tabs no longer signs you out when your session renews. ([987e257](https://github.com/buildlucid/cms/commit/987e257e19a61c20511db11b43a73a6e1a0b7ac8))
+- Moving between items in `Menu` now closes the previous submenu. ([ac95d37](https://github.com/buildlucid/cms/commit/ac95d37d8b2ddd564bc0c848ab1b21aa7f24ecb6))
+- Loading rows in `Table` now use the configured column widths. ([ac95d37](https://github.com/buildlucid/cms/commit/ac95d37d8b2ddd564bc0c848ab1b21aa7f24ecb6))
+- Retry actions in `StateNote` stay at the top right when an error wraps onto multiple lines. ([ac95d37](https://github.com/buildlucid/cms/commit/ac95d37d8b2ddd564bc0c848ab1b21aa7f24ecb6))
 
 ## v0.21.0-alpha.1
 

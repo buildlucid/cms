@@ -1,5 +1,11 @@
 # @lucidcms/durable-sqlite
 
+## v0.21.0-alpha.2
+
+### Features:
+
+- Set `maxDatabaseBytes` to show a lower database limit in diagnostics and storage warnings. Lucid hosting supplies the plan limit automatically. ([ac95d37](https://github.com/buildlucid/cms/commit/ac95d37d8b2ddd564bc0c848ab1b21aa7f24ecb6))
+
 ## v0.21.0-alpha.1
 
 > No changes. Released to keep this package's version in line with the other Lucid packages.

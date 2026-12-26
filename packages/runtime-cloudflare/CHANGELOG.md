@@ -1,6 +1,6 @@
 # @lucidcms/cloudflare
 
-## Unreleased
+## v0.21.0-alpha.2
 
 ### Bug Fixes:
 

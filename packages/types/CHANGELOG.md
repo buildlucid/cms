@@ -1,10 +1,11 @@
 # @lucidcms/types
 
-## Unreleased
+## v0.21.0-alpha.2
 
 ### Features:
 
 - Added `managed` to `ConnectionStatus`, for whether a key in the project's config makes the connection. ([d8f87ba](https://github.com/buildlucid/cms/commit/d8f87ba35cd5ea8e0488276303bc037393fde4d6))
+- Added `ai.eligible` to `ConnectionStatus` so clients can check AI access separately from the credit balance. ([ac95d37](https://github.com/buildlucid/cms/commit/ac95d37d8b2ddd564bc0c848ab1b21aa7f24ecb6))
 
 ## v0.21.0-alpha.1
 

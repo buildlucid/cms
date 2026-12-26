@@ -5,6 +5,7 @@
 ### Features:
 
 - Added `connection.key` to the config, which connects the CMS to Lucid with a key from your Lucid account, so nobody has to sign in from the admin. ([d8f87ba](https://github.com/buildlucid/cms/commit/d8f87ba35cd5ea8e0488276303bc037393fde4d6))
+- Lucid keeps files for 30 days after you replace, recrop or permanently delete media, so older database backups can still use them. Set `retention.removedFiles` to change the number of days or use `0` to delete files immediately. ([ee5fa7c](https://github.com/buildlucid/cms/commit/ee5fa7cfb381e9ff6ca03f14cdf610acec92d172))
 
 ### Bug Fixes:
 
@@ -12,6 +13,9 @@
 - `lucidcms` commands no longer wait up to 30 seconds to exit when DNS doesn't answer. ([940d0fe](https://github.com/buildlucid/cms/commit/940d0fe438bba9b08e1fff93ebe5b05ce5f9dcfc))
 - Cached collection schemas now expire after a day, so old versions no longer stay in KV. ([85a8707](https://github.com/buildlucid/cms/commit/85a87071f66e4545ea062b00274e98afc926e5d9))
 - KV adapters can now skip a value with an expiration when their store limits writes, as Cloudflare KV does. Leave the expiration off for values that must be stored. ([85a8707](https://github.com/buildlucid/cms/commit/85a87071f66e4545ea062b00274e98afc926e5d9))
+- Checking an uploaded file no longer holds up other requests on databases that run one transaction at a time. ([987e257](https://github.com/buildlucid/cms/commit/987e257e19a61c20511db11b43a73a6e1a0b7ac8))
+- Requests no longer wait for rate limit, session and cache token writes to KV when the runtime can finish them after the response. ([987e257](https://github.com/buildlucid/cms/commit/987e257e19a61c20511db11b43a73a6e1a0b7ac8))
+- Queuing thousands of jobs at once, such as when cleaning up old files, no longer exceeds SQLite's query limits. ([ee5fa7c](https://github.com/buildlucid/cms/commit/ee5fa7cfb381e9ff6ca03f14cdf610acec92d172))
 
 ## v0.21.0-alpha.1
 

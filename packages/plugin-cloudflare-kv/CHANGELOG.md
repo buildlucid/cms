@@ -5,6 +5,7 @@
 ### Bug Fixes:
 
 - Requests no longer fail when Cloudflare KV refuses a write because the same key was written to less than a second before. Values with an expiration are skipped with a warning, and others are tried again. ([85a8707](https://github.com/buildlucid/cms/commit/85a87071f66e4545ea062b00274e98afc926e5d9))
+- If Cloudflare KV keeps rate limiting a write, Lucid now logs a warning when the background retries run out. ([987e257](https://github.com/buildlucid/cms/commit/987e257e19a61c20511db11b43a73a6e1a0b7ac8))
 
 ## v0.21.0-alpha.1
 

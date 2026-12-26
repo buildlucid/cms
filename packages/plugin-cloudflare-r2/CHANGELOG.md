@@ -1,5 +1,11 @@
 # @lucidcms/cloudflare-r2
 
+## Unreleased
+
+### Bug Fixes:
+
+- Reading part of a file now takes one request to R2 instead of two. ([987e257](https://github.com/buildlucid/cms/commit/987e257e19a61c20511db11b43a73a6e1a0b7ac8))
+
 ## v0.21.0-alpha.1
 
 > No changes. Released to keep this package's version in line with the other Lucid packages.

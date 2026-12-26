@@ -17,6 +17,7 @@ import {
 	createFolder,
 	fetchCdn,
 	files,
+	findStorageDrift,
 	getMedia,
 	listStoredKeys,
 	readStorageCounter,
@@ -183,20 +184,25 @@ describe("deleting media permanently", () => {
 describe("what deleted media leaves behind", () => {
 	requires("plugin:filesystem", "plugin:sharp", "mode:host");
 
-	test("its file, variants and storage are all freed", async ({ lucid }) => {
+	test("keeps the original for backups, removes its variants and frees its storage allowance", async ({
+		lucid,
+	}) => {
 		const admin = await lucid.admin();
 		const id = await uploadMedia(admin, { title: "Freed", file: files.png() });
 		const { key, url } = await getMedia(admin, id);
 		await fetchCdn(lucid.session(), url, {
 			query: { preset: IMAGE_PRESET.name },
 		});
+		expect(await countVariants(lucid, key)).toBe(1);
 
 		await deletePermanently(admin, id);
-		const stored = await listStoredKeys(lucid.uploads);
 
-		const name = key.slice(key.indexOf("/") + 1);
-		expect(stored.filter((file) => file.includes(name))).toEqual([]);
+		expect(await listStoredKeys(lucid.uploads)).toContain(key);
 		expect(await countVariants(lucid, key)).toBe(0);
+		expect(await findStorageDrift(lucid)).toEqual({
+			missing: [],
+			orphaned: [],
+		});
 		expect(await readStorageCounter(lucid)).toBe(await sumStoredSizes(lucid));
 	});
 });
@@ -204,7 +210,7 @@ describe("what deleted media leaves behind", () => {
 describe("expiring media", () => {
 	requires("plugin:filesystem", "mode:host");
 
-	test("media left in the bin past its retention is deleted for good", async ({
+	test("keeps the original for 30 days after the media expires from the bin", async ({
 		lucid,
 	}) => {
 		const admin = await signInAdmin(lucid);
@@ -225,6 +231,13 @@ describe("expiring media", () => {
 			)
 			.toBe(404);
 		expect(await listedIn(later, [kept], "bin")).toEqual([kept]);
+
+		advanceClock(29 * DAY);
+		await runExpiryJob(await signInAdmin(lucid));
+		expect(await listStoredKeys(lucid.uploads)).toContain(expiredKey);
+
+		advanceClock(2 * DAY);
+		await runExpiryJob(await signInAdmin(lucid));
 		await expect
 			.poll(() => listStoredKeys(lucid.uploads))
 			.not.toContain(expiredKey);

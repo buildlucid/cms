@@ -282,21 +282,22 @@ export const countVariants = (lucid: Lucid, key: string) =>
 	});
 
 /**
- * Returns missing and orphaned files by comparing disk with database records, including pending
- * uploads, for a host mode CMS or a migration database. Requires filesystem storage.
+ * Compares files on disk with media, variants, retained originals and pending uploads.
+ * Requires filesystem storage and a host mode CMS or migration database.
  */
 export const findStorageDrift = async (
 	lucid: Pick<Lucid, "query" | "uploads">,
 ) => {
 	const [rows, onDisk] = await Promise.all([
 		lucid.query(async (kysely) => {
-			const [media, processed, pending] = await Promise.all([
+			const [media, processed, retained, pending] = await Promise.all([
 				kysely.selectFrom("lucid_media").select("key").execute(),
 				kysely.selectFrom("lucid_processed_images").select("key").execute(),
+				kysely.selectFrom("lucid_media_removed_files").select("key").execute(),
 				kysely.selectFrom("lucid_media_awaiting_sync").select("key").execute(),
 			]);
 			return {
-				expected: [...media, ...processed].map((row) => row.key),
+				expected: [...media, ...processed, ...retained].map((row) => row.key),
 				pending: pending.map((row) => row.key),
 			};
 		}),

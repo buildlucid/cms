@@ -181,7 +181,7 @@ describe("replacing a file", () => {
 describe("what a replaced file leaves behind", () => {
 	requires("plugin:filesystem", "plugin:sharp", "mode:host");
 
-	test("removes the old file and its variants, and counts only the new one", async ({
+	test("keeps the old file for backups, removes its variants and counts only the new file", async ({
 		lucid,
 	}) => {
 		const admin = await lucid.admin();
@@ -205,7 +205,7 @@ describe("what a replaced file leaves behind", () => {
 		});
 		const stored = await listStoredKeys(lucid.uploads);
 		expect(stored).toContain(replaced.key);
-		expect(stored).not.toContain(key);
+		expect(stored).toContain(key);
 		expect(await readStorageCounter(lucid)).toBe(await sumStoredSizes(lucid));
 	});
 });

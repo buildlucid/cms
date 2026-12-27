@@ -62,6 +62,7 @@ const defineNotification = <
 		email: options.defaults?.email ?? true,
 	},
 	render: options.render,
+	titleData: options.titleData,
 	email: {
 		...options.email,
 		delayMinutes:

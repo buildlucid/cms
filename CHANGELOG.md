@@ -1,5 +1,15 @@
 # @lucidcms/core
 
+## Unreleased
+
+### Features:
+
+- Added `titleData` to `defineNotification`, which translates values in a notification's title for each reader.
+
+### Bug Fixes:
+
+- Failed job notifications and their emails now show the job's translated name instead of its key.
+
 ## v0.21.0-alpha.2
 
 ### Features:

@@ -3,6 +3,7 @@ import { copy } from "../../../libs/i18n/copy.js";
 import { notificationCategories } from "../../../libs/notifications/categories.js";
 import defineNotification from "../../../libs/notifications/define-notification.js";
 import { Permissions } from "../../../libs/permission/definitions.js";
+import getJobLabel from "../helpers/get-job-label.js";
 
 /**
  * Informational notification after a job's final failure. Resolves when that job next completes.
@@ -31,5 +32,8 @@ export const jobFailedNotification = defineNotification({
 		}),
 		body: copy.literal(data.errorMessage),
 		href: `/admin/system/jobs?${new URLSearchParams({ "filter[jobId]": data.jobId })}`,
+	}),
+	titleData: ({ data, translate }) => ({
+		key: getJobLabel(translate, data.jobKey),
 	}),
 });

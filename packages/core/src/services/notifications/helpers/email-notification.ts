@@ -4,6 +4,7 @@ import formatter from "../../../libs/formatters/index.js";
 import { copy } from "../../../libs/i18n/index.js";
 import getEmailTemplate from "../../../libs/notifications/get-email-template.js";
 import { getNotificationDefinition } from "../../../libs/notifications/registry.js";
+import translateTitle from "../../../libs/notifications/translate-title.js";
 import type { NotificationEmailData } from "../../../libs/notifications/types.js";
 import {
 	NotificationRecipientsRepository,
@@ -84,7 +85,11 @@ const emailNotification: ServiceFn<
 	if (agentsRes.error) return agentsRes;
 
 	const baseUrl = getBaseUrl(context);
-	const title = context.translate(notification.title);
+	const title = translateTitle(context.translate, {
+		definition,
+		title: notification.title,
+		data: notification.data,
+	});
 	const body = context.translate(notification.body ?? undefined) ?? null;
 	const person = actorRes?.data
 		? [actorRes.data.first_name, actorRes.data.last_name]

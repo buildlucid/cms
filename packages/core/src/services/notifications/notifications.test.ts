@@ -3,7 +3,10 @@ import { afterAll, assert, beforeAll, expect, test, vi } from "vitest";
 import constants from "../../constants/constants.js";
 import defineCollection from "../../libs/collection/define-collection.js";
 import field from "../../libs/collection/definitions/fields/field.js";
-import { createTranslationStore } from "../../libs/i18n/index.js";
+import {
+	createTranslationStore,
+	createTranslator,
+} from "../../libs/i18n/index.js";
 import { consumeJob } from "../../libs/jobs/consume/index.js";
 import { enqueueJob } from "../../libs/jobs/enqueue.js";
 import { notifications } from "../../libs/notifications/lucid-notifications.js";
@@ -490,6 +493,88 @@ test("a project template for a type replaces its email and gets the type and dat
 		type: definition.key,
 		data: { requestId: 7, title: "Spring launch" },
 	});
+});
+
+test("a failed job's title names the job in the reader's language, or by its key without a label", async () => {
+	const translationStore = createTranslationStore({
+		defaultLocale: "en",
+		bundles: {
+			fr: {
+				admin: {
+					"core.jobs.generate-agent-title.label": "Générer le titre",
+					"plugin.shop.jobs.sync-orders.label": "Synchroniser",
+				},
+				server: {
+					"core.notifications.system.job-failed.title": "Échec : {{key}}",
+				},
+			},
+		},
+	});
+	const definition = notifications.system.jobFailed;
+	const titles = async (locale: string) => {
+		const listed = await getMultiple(
+			{
+				...context,
+				translate: createTranslator({ store: translationStore, locale }),
+			},
+			{
+				userId: bystander,
+				query: {
+					filter: { type: { value: definition.key } },
+					page: 1,
+					perPage: 50,
+				},
+			},
+		);
+		assert(listed.data, JSON.stringify(listed.error));
+		return listed.data.data.map((notification) => notification.title).sort();
+	};
+
+	for (const jobKey of [
+		"core:generate-agent-title",
+		"shop:sync-orders",
+		"shop:unlabeled",
+	]) {
+		const sent = await send(context, {
+			definition,
+			recipients: [bystander],
+			data: { jobId: randomUUID(), jobKey, errorMessage: "Use {{key}}" },
+		});
+		assert(sent.data?.id, JSON.stringify(sent.error));
+	}
+
+	expect(await titles("en")).toEqual([
+		"Generate chat title failed",
+		"shop:sync-orders failed",
+		"shop:unlabeled failed",
+	]);
+	expect(await titles("fr")).toEqual(
+		[
+			"Échec : Générer le titre",
+			"Échec : Synchroniser",
+			"Échec : shop:unlabeled",
+		].sort(),
+	);
+
+	await sweep(definition.email.delayMinutes + 1);
+	const emails = await context.db.kysely
+		.selectFrom("lucid_emails")
+		.innerJoin(
+			"lucid_email_recipients",
+			"lucid_email_recipients.email_id",
+			"lucid_emails.id",
+		)
+		.innerJoin(
+			"lucid_users",
+			"lucid_users.email",
+			"lucid_email_recipients.address",
+		)
+		.select("lucid_emails.subject")
+		.where("lucid_users.id", "=", bystander)
+		.execute();
+	expect(emails.map((email) => email.subject)).toContainEqual(
+		expect.stringContaining("Generate chat title failed"),
+	);
 });
 
 test("nobody is emailed about a notification resolved before its email is due", async () => {

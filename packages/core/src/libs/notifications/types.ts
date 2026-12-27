@@ -1,7 +1,12 @@
 import type { ResolvedLucidConfig } from "../../types/config.js";
 import type { NotificationLevel } from "../../types/response.js";
 import type { EmailTemplateInput, EmailTemplateName } from "../email/types.js";
-import type { AdminCopyInput, CopyInput } from "../i18n/types.js";
+import type {
+	AdminCopyInput,
+	CopyInput,
+	TranslationValues,
+	Translator,
+} from "../i18n/types.js";
 import type { PermissionGrant } from "../permission/has-permission.js";
 import type { Permission } from "../permission/types.js";
 import type { StandardSchemaV1 } from "../standard-schema/types.js";
@@ -139,6 +144,14 @@ export type DefineNotificationOptions<
 	render: (props: {
 		data: StandardSchemaV1.InferOutput<Data>;
 	}) => NotificationRender;
+	/**
+	 * Values for the stored title's placeholders, translated each time it is shown. They replace
+	 * values of the same name from `render`.
+	 */
+	titleData?: (props: {
+		data: StandardSchemaV1.InferOutput<Data>;
+		translate: Translator;
+	}) => TranslationValues;
 	email?: NotificationEmail<StandardSchemaV1.InferOutput<Data>, Template>;
 };
 
@@ -164,6 +177,10 @@ export type NotificationDefinition<
 	render(props: {
 		data: StandardSchemaV1.InferOutput<Data>;
 	}): NotificationRender;
+	titleData?(props: {
+		data: StandardSchemaV1.InferOutput<Data>;
+		translate: Translator;
+	}): TranslationValues;
 	email: {
 		delayMinutes: number;
 		template?: string;

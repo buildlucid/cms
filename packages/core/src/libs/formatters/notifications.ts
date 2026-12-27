@@ -15,6 +15,7 @@ import type {
 import type { Select } from "../db/types.js";
 import type { Translator } from "../i18n/types.js";
 import resolveTypeSettings from "../notifications/resolve-type-settings.js";
+import translateTitle from "../notifications/translate-title.js";
 import type { AnyNotificationDefinition } from "../notifications/types.js";
 import hasPermission, {
 	type PermissionGrant,
@@ -59,36 +60,43 @@ const formatMultiple = (props: {
 	config: Pick<ResolvedLucidConfig, "notifications">;
 	translate: Translator;
 }): Notification[] =>
-	props.notifications.map((notification) => ({
-		id: notification.id,
-		type: notification.type,
-		category: formatCategory({
-			definition: props.config.notifications.find(
-				(definition) => definition.key === notification.type,
-			),
-			fallbackKey: notification.category,
-			translate: props.translate,
-		}),
-		level: notification.level,
-		actionRequired: formatter.formatBoolean(notification.action_required),
-		title: props.translate(notification.title),
-		body: props.translate(notification.body ?? undefined) ?? null,
-		href: notification.href,
-		data: notification.data,
-		actor:
-			notification.actor_user_id === null
-				? null
-				: (props.actors.get(notification.actor_user_id) ?? null),
-		actorAgent:
-			notification.actor_run_id === null
-				? null
-				: (props.agents.get(notification.actor_run_id) ?? null),
-		readAt: formatter.formatDate(notification.read_at),
-		archivedAt: formatter.formatDate(notification.archived_at),
-		resolvedAt: formatter.formatDate(notification.resolved_at),
-		createdAt: formatter.formatDate(notification.created_at),
-		updatedAt: formatter.formatDate(notification.updated_at),
-	}));
+	props.notifications.map((notification) => {
+		const definition = props.config.notifications.find(
+			(item) => item.key === notification.type,
+		);
+		return {
+			id: notification.id,
+			type: notification.type,
+			category: formatCategory({
+				definition,
+				fallbackKey: notification.category,
+				translate: props.translate,
+			}),
+			level: notification.level,
+			actionRequired: formatter.formatBoolean(notification.action_required),
+			title: translateTitle(props.translate, {
+				definition,
+				title: notification.title,
+				data: notification.data,
+			}),
+			body: props.translate(notification.body ?? undefined) ?? null,
+			href: notification.href,
+			data: notification.data,
+			actor:
+				notification.actor_user_id === null
+					? null
+					: (props.actors.get(notification.actor_user_id) ?? null),
+			actorAgent:
+				notification.actor_run_id === null
+					? null
+					: (props.agents.get(notification.actor_run_id) ?? null),
+			readAt: formatter.formatDate(notification.read_at),
+			archivedAt: formatter.formatDate(notification.archived_at),
+			resolvedAt: formatter.formatDate(notification.resolved_at),
+			createdAt: formatter.formatDate(notification.created_at),
+			updatedAt: formatter.formatDate(notification.updated_at),
+		};
+	});
 
 const formatTypes = (props: {
 	definitions: AnyNotificationDefinition[];

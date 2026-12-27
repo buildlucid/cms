@@ -4,11 +4,11 @@
 
 ### Features:
 
-- Added `titleData` to `defineNotification`, which translates values in a notification's title for each reader.
+- Added `titleData` to `defineNotification`, which translates values in a notification's title for each reader. ([86944d5](https://github.com/buildlucid/cms/commit/86944d56af9171a7ddd0557b6b3f523f1781d083))
 
 ### Bug Fixes:
 
-- Failed job notifications and their emails now show the job's translated name instead of its key.
+- Failed job notifications and their emails now show the job's translated name instead of its key. ([86944d5](https://github.com/buildlucid/cms/commit/86944d56af9171a7ddd0557b6b3f523f1781d083))
 
 ## v0.21.0-alpha.2
 

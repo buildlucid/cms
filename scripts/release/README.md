@@ -6,6 +6,8 @@ Each minor and major has a permanent branch, such as `release/0.22`. Patches are
 
 Changelog lines go under `## Unreleased`, at the top of the package's changelog. Core's changelog is the one in the root. The release command swaps the heading for the version.
 
+The admin's changelog covers the whole package. Changes to anything it exports, such as components and hooks, go under `### Extensions:`. A change to its screens gets a line only if people would notice it.
+
 ## Release a minor or major
 
 1. `git switch master`

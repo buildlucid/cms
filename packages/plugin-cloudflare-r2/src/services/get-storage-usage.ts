@@ -1,13 +1,7 @@
+import type { HostedPlatform } from "@lucidcms/cloudflare/types";
 import { LucidError } from "@lucidcms/core";
-import type {
-	MediaStorageAdapterServiceGetStorageUsage,
-	MediaStorageUsage,
-} from "@lucidcms/core/types";
+import type { MediaStorageAdapterServiceGetStorageUsage } from "@lucidcms/core/types";
 import { PLATFORM_BINDING, PLUGIN_KEY } from "../constants.js";
-
-type PlatformService = {
-	mediaUsage(): Promise<MediaStorageUsage>;
-};
 
 /**
  * Reads the limit that Lucid Hosting sets from a site's plan. R2 has none of its own. Hosting answers
@@ -17,7 +11,7 @@ const getStorageUsage: MediaStorageAdapterServiceGetStorageUsage = async (
 	context,
 ) => {
 	const platform = context.env?.[PLATFORM_BINDING] as
-		| PlatformService
+		| Pick<HostedPlatform, "mediaUsage">
 		| undefined;
 	if (!platform) return null;
 

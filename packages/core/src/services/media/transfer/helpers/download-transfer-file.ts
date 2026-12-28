@@ -6,10 +6,8 @@ import type { ServiceFn } from "../../../../utils/services/types.js";
 const MAX_REDIRECTS = 3;
 
 /**
- * Downloads an exported file from the site it was exported from, within this site's upload limit
- * for its type.
- * @remarks Uses the runtime's public fetch, which refuses private addresses and doesn't follow
- * redirects itself, so each redirect is checked by it again.
+ * Downloads an exported file from the site it was exported from, within this site's upload limit for its type.
+ * @remarks Each request and redirect goes through the runtime's public fetch, which refuses private addresses.
  */
 const downloadTransferFile: ServiceFn<
 	[{ url: string; maxBytes: number }],

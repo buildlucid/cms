@@ -3,10 +3,9 @@ import type { SiteTrailingSlash } from "../../types.js";
 import { entryUrl, type SiteUrlFor, slashUrl } from "./entry-urls.js";
 
 /**
- * Leaves out the entries `drop` picks and language versions in CMS locales the site doesn't
- * render, along with every hreflang link to them and an `x-default` that pointed at one, changing
- * the kept entries' links in place. URLs compare as the site lists them, so a trailing slash makes
- * no difference. Pages left with one language version lose their links, as the SEO plugin lists them.
+ * Leaves out the entries `drop` picks and language versions in CMS locales the site doesn't render. Kept entries lose
+ * their hreflang and `x-default` links to them, changed in place. URLs compare as the site lists them, so a trailing slash
+ * makes no difference. Pages left with one language version lose their links, as the SEO plugin lists them.
  */
 const dropEntries = (
 	entries: SitemapEntryInput[],

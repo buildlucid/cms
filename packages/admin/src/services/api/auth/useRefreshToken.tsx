@@ -30,9 +30,9 @@ const refresh = async () => {
 };
 
 /**
- * Concurrent requests share one refresh attempt, and tabs take turns because using a refresh token
- * twice ends every session. Browsers only offer locks over HTTPS and on localhost. Request retries
- * are bounded by the caller.
+ * Refreshes the session, and resolves to whether that worked. Calls at the same time share one attempt. Tabs take turns, as
+ * using a refresh token twice ends every session, but only over HTTPS or on localhost, where browsers offer locks. Callers
+ * limit their own retries.
  */
 export const refreshTokenReq = (): Promise<boolean> => {
 	refreshPromise ??= (

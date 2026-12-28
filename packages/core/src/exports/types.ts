@@ -442,6 +442,7 @@ export type {
 	MediaStorageAdapterDeleteSingleParams,
 	MediaStorageAdapterGetDownloadUrlParams,
 	MediaStorageAdapterGetMetaParams,
+	MediaStorageAdapterGetMetaResponse,
 	MediaStorageAdapterGetUploadPartUrlsParams,
 	MediaStorageAdapterInstance,
 	MediaStorageAdapterListUploadPartsParams,
@@ -555,6 +556,7 @@ export type {
 	LucidAdapterOverrides,
 	LucidAdapters,
 } from "../libs/runtime/create-lucid-adapters.js";
+export type { RuntimeTaskPath } from "../libs/runtime/tasks/index.js";
 export type {
 	CreateLucidHostOptions,
 	LucidHost,

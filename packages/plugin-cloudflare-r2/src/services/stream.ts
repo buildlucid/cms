@@ -62,13 +62,13 @@ const stream = (
 			}
 
 			const { start } = range;
-			const invalidRange = () =>
-				new LucidError({
+			if (range.end !== undefined && range.end < start) {
+				throw new LucidError({
 					type: "plugin",
 					status: 416,
 					message: copy("server:plugin.cloudflare.r2.stream.range.invalid"),
 				});
-			if (range.end !== undefined && range.end < start) throw invalidRange();
+			}
 
 			const object = await binding
 				.get(key, {
@@ -79,7 +79,13 @@ const stream = (
 				})
 				.catch(async (error: unknown) => {
 					const meta = await binding.head(key);
-					if (meta && start >= meta.size) throw invalidRange();
+					if (meta && start >= meta.size) {
+						throw new LucidError({
+							type: "plugin",
+							status: 416,
+							message: copy("server:plugin.cloudflare.r2.stream.range.invalid"),
+						});
+					}
 					throw error;
 				});
 

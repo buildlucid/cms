@@ -74,7 +74,8 @@ const createClientPlugins = async (
 };
 
 /**
- * Loads config, generates types, builds admin assets, adds plugin Vite integrations and runs runtime migrations, with `lucidcms` owning standalone Vite config and framework `host` integrations such as Astro owning their servers.
+ * Adds Lucid to a Vite app: its config, generated types, admin, plugin integrations and startup migrations. `lucidcms`
+ * adds it for projects Lucid serves itself. A framework's integration, such as Astro's, passes its name as `host`.
  *
  * @example
  * ```ts

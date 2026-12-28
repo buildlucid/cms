@@ -4,12 +4,13 @@ import type { Settings, SettingsInclude } from "../../types/response.js";
 import type { ServiceContext } from "../../utils/services/types.js";
 import { getAgents } from "../agent/registry.js";
 import { aiFeatureFlags, isAiFeatureEnabled } from "../config/ai-features.js";
+import type { MediaStorageQuota } from "../media-storage/types.js";
 import { Permissions } from "../permission/definitions.js";
 import hasAccess from "../permission/has-access.js";
 import { getMcpToolRegistry } from "../tools/registry.js";
 
 interface SettingsPropsT {
-	mediaStorage: { used: number; limit: number | null };
+	mediaStorage: MediaStorageQuota;
 	processedImageCount: number;
 	mediaStorageAdapterEnabled: boolean;
 	mediaStorageAdapterKeys: string[];

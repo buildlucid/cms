@@ -2,14 +2,14 @@ import { copy } from "../../libs/i18n/index.js";
 import { revokeConnectionGrant } from "../../libs/lucid-remote/services/connection/index.js";
 import { getUnixTimeSeconds } from "../../utils/helpers/time.js";
 import type { ServiceFn } from "../../utils/services/types.js";
+import checkNotManaged from "./checks/check-not-managed.js";
 import { getConnectionErrorKey } from "./errors.js";
-import checkNotManaged from "./helpers/check-not-managed.js";
 import {
 	getConnectionGrant,
 	getConnectionRegistration,
 	persistConnectionGrantState,
 	persistLucidRemoteConnectionState,
-	resolveEffectiveConnection,
+	syncConnectionWithConfig,
 } from "./storage.js";
 
 const disconnect: ServiceFn<[], undefined> = async (context) => {
@@ -17,7 +17,7 @@ const disconnect: ServiceFn<[], undefined> = async (context) => {
 	if (editable.error) return editable;
 
 	const now = getUnixTimeSeconds();
-	const resolved = await resolveEffectiveConnection(context);
+	const resolved = await syncConnectionWithConfig(context);
 	if (resolved.error) return resolved;
 	const row = resolved.data;
 

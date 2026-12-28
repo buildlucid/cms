@@ -2,7 +2,7 @@ import constants from "../../../constants/constants.js";
 import type { DiagnosticCheckStep } from "../../../types/response.js";
 import { formatBytes } from "../../../utils/helpers/index.js";
 import type { ServiceFn } from "../../../utils/services/types.js";
-import getStorageUsage from "../helpers/get-storage-usage.js";
+import getDatabaseStorageUsage from "../helpers/get-database-storage-usage.js";
 import runStep from "../helpers/run-step.js";
 import type { DiagnosticCheckOutcome } from "./types.js";
 
@@ -18,7 +18,7 @@ const databaseCheck: ServiceFn<[], DiagnosticCheckOutcome> = async (
 		),
 	];
 
-	const storage = await getStorageUsage(context);
+	const storage = await getDatabaseStorageUsage(context);
 	if (storage?.limitBytes) {
 		const percent = Math.floor((storage.usedBytes / storage.limitBytes) * 100);
 		steps.push({

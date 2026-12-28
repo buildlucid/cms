@@ -9,7 +9,7 @@ const getDefinitions: ServiceFn<
 	[{ authUser: LucidAuth }],
 	AgentCatalog
 > = async (context, input) => {
-	const aiAccess = await getAiAccess(context, {});
+	const aiAccess = await getAiAccess(context);
 	if (aiAccess.error) return aiAccess;
 
 	return {

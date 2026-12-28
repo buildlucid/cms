@@ -1,9 +1,10 @@
+import type { HostedPlatform } from "@lucidcms/cloudflare/types";
 import type { EnvironmentVariables } from "@lucidcms/core/types";
 import { MAX_DATABASE_BYTES, PLATFORM_BINDING } from "../constants.js";
 
 const isPlatformBinding = (
 	value: unknown,
-): value is { databaseLimitBytes(): Promise<number> } =>
+): value is Pick<HostedPlatform, "databaseLimitBytes"> =>
 	value !== null &&
 	(typeof value === "object" || typeof value === "function") &&
 	"databaseLimitBytes" in value &&

@@ -27,12 +27,17 @@ const createFormsToolkit = (
 	 * const form = await toolkit.forms.getSingle({ key: "contact", locale: "fr" });
 	 * ```
 	 */
-	getSingle: (input: FormReadInput, documents = core.documents) =>
+	getSingle: (input: FormReadInput) =>
 		runToolkitService({
 			schema: formReadInputSchema,
 			input,
 			handler: (read) =>
-				getForm(context, { options, input: read, publicOnly, documents }),
+				getForm(context, {
+					options,
+					input: read,
+					publicOnly,
+					documents: core.documents,
+				}),
 			name: { key: "plugin.forms.toolkit.error.name" },
 			message: { key: "plugin.forms.toolkit.get.single.error.message" },
 		}),

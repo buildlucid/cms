@@ -2,7 +2,7 @@ import { isAiFeatureEnabled } from "../../../libs/config/ai-features.js";
 import type { AiAccessFeature, AiFeature } from "../../../types/response.js";
 import type { ServiceFn } from "../../../utils/services/types.js";
 import getAiAccess from "../../connection/get-ai-access.js";
-import { resolveEffectiveConnection } from "../../connection/storage.js";
+import { syncConnectionWithConfig } from "../../connection/storage.js";
 import getAccessToken from "../../connection/token-manager.js";
 import checkFeatureEnabled from "./check-feature-enabled.js";
 
@@ -14,7 +14,7 @@ const checkConnectedFeature: ServiceFn<
 	[{ feature: AiFeature }],
 	readonly AiAccessFeature[]
 > = async (context, input) => {
-	const connection = await resolveEffectiveConnection(context);
+	const connection = await syncConnectionWithConfig(context);
 	if (connection.error) return connection;
 
 	const token = await getAccessToken(context, { connection: connection.data });
@@ -33,7 +33,7 @@ const checkConnectedFeature: ServiceFn<
 	});
 	if (enabled.error) return enabled;
 
-	return getAiAccess(context, {});
+	return getAiAccess(context);
 };
 
 export default checkConnectedFeature;

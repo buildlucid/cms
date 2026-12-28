@@ -1,10 +1,10 @@
-import { lucidRemoteConnectionsFormatter } from "../../../libs/formatters/index.js";
+import { connectionDisplaySchema } from "../../../libs/lucid-remote/schema/connection.js";
 import type { LucidErrorData } from "../../../types/errors.js";
 import type { ServiceContext } from "../../../utils/services/types.js";
-import getAiAccess from "../get-ai-access.js";
+import getConnectionStatus from "../status.js";
 import {
 	persistLucidRemoteConnectionState,
-	resolveEffectiveConnection,
+	syncConnectionWithConfig,
 } from "../storage.js";
 import markConnectionRevoked from "./mark-revoked.js";
 
@@ -20,13 +20,13 @@ const handleRemoteError = async (
 	grantEncrypted: string | null,
 ) => {
 	if (error.key === "ai_feature_disabled") {
-		await getAiAccess(context, { refresh: true });
+		await getConnectionStatus(context, { refresh: true });
 		return;
 	}
 	const denied = error.status === 403 && error.key === "billing_ai_required";
 	if (!denied && error.status !== 401) return;
 
-	const row = await resolveEffectiveConnection(context);
+	const row = await syncConnectionWithConfig(context);
 	if (row.error || !row.data) return;
 
 	if (!denied) {
@@ -34,9 +34,7 @@ const handleRemoteError = async (
 		return;
 	}
 
-	const display = lucidRemoteConnectionsFormatter.parseDisplay(
-		row.data.display,
-	);
+	const display = connectionDisplaySchema.safeParse(row.data.display).data;
 	if (!display?.ai.eligible) return;
 	await persistLucidRemoteConnectionState(
 		context,

@@ -36,7 +36,13 @@ const execute: JobService<{
 			enabled.error.key === "connection_not_connected" ||
 			enabled.error.key === "connection_revoked"
 		) {
-			return AgentConversations.clearTitleGenerationRequest(input);
+			const cleared = await AgentConversations.clearTitleGenerationRequest({
+				conversationId: input.conversationId,
+				requestedAt: input.requestedAt,
+			});
+			if (cleared.error) return cleared;
+
+			return { error: undefined, data: undefined };
 		}
 		return enabled;
 	}
@@ -50,7 +56,13 @@ const execute: JobService<{
 	});
 	if (result.error) {
 		if (isRequestRefused(result.error)) {
-			return AgentConversations.clearTitleGenerationRequest(input);
+			const cleared = await AgentConversations.clearTitleGenerationRequest({
+				conversationId: input.conversationId,
+				requestedAt: input.requestedAt,
+			});
+			if (cleared.error) return cleared;
+
+			return { error: undefined, data: undefined };
 		}
 		return result;
 	}

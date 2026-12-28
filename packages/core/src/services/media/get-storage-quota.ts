@@ -1,3 +1,4 @@
+import type { MediaStorageQuota } from "../../libs/media-storage/types.js";
 import type { ServiceFn } from "../../utils/services/types.js";
 import getStorageUsage from "./get-storage-usage.js";
 
@@ -6,10 +7,7 @@ import getStorageUsage from "./get-storage-usage.js";
  * configured limit and one from a storage adapter, it's the one with the least room left. Call it
  * outside a transaction.
  */
-const getStorageQuota: ServiceFn<
-	[],
-	{ used: number; limit: number | null }
-> = async (context) => {
+const getStorageQuota: ServiceFn<[], MediaStorageQuota> = async (context) => {
 	const [usage, ...adapters] = await Promise.all([
 		getStorageUsage(context),
 		...context.mediaStorage.map((adapter) =>

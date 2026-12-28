@@ -20,3 +20,5 @@ export const outputSchema = z.object({
 			"steer: it takes the message before its next step. queued: it is working for someone else, so it gets the message once that ends. follow-up: it had finished, so the message started it again.",
 	}),
 });
+
+export type SubagentMessageDelivery = z.output<typeof outputSchema>["delivery"];

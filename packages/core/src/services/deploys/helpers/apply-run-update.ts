@@ -34,10 +34,9 @@ const updatableFrom: Record<RunUpdate["status"], DeployRunStatus[]> = {
 };
 
 /**
- * Records status, runs `deploys.afterRunStart` hooks once a run is running and `deploys.afterRunFinish`
- * hooks once it finishes, sends notifications and starts queued work after completion.
- * @remarks Conditional status transitions keep concurrent callbacks and trigger responses ordered
- * or ignored, so each hook fires only for the update that made the transition.
+ * Records a run's status. A run that starts or finishes also runs the `deploys.afterRunStart` or `deploys.afterRunFinish`
+ * hooks, and one that finishes sends notifications and starts queued work.
+ * @remarks An update the run's status no longer allows is ignored, so of two concurrent callbacks only one runs the hooks.
  */
 const applyRunUpdate: ServiceFn<
 	[

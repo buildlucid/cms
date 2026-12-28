@@ -58,21 +58,25 @@ const checkFeatureEnabled: ServiceFn<
 		};
 	}
 	if (!current.data.ai) {
-		const disconnected =
-			current.data.status !== "connected" && !current.data.errorKey;
+		if (current.data.status !== "connected" && !current.data.errorKey) {
+			return {
+				error: {
+					type: "basic",
+					status: 409,
+					key: "connection_not_connected",
+					name: copy("server:core.connection.error.name"),
+					message: copy("server:core.connection.not.connected"),
+				},
+				data: undefined,
+			};
+		}
 		return {
 			error: {
 				type: "basic",
-				status: disconnected ? 409 : 503,
-				key:
-					current.data.errorKey ??
-					(disconnected
-						? "connection_not_connected"
-						: "connection_unreachable"),
+				status: 503,
+				key: current.data.errorKey ?? "connection_unreachable",
 				name: copy("server:core.connection.error.name"),
-				message: disconnected
-					? copy("server:core.connection.not.connected")
-					: copy("server:core.connection.failed"),
+				message: copy("server:core.connection.failed"),
 			},
 			data: undefined,
 		};

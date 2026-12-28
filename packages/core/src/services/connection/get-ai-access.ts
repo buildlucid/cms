@@ -4,7 +4,7 @@ import status, { type ConnectionCheck } from "./status.js";
 
 /** Returns only the AI features confirmed for the current connection. */
 const getAiAccess: ServiceFn<
-	[ConnectionCheck],
+	[ConnectionCheck?],
 	readonly AiAccessFeature[]
 > = async (context, options) => {
 	const current = await status(context, options);

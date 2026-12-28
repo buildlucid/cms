@@ -37,7 +37,7 @@ import {
 	getConnectionRegistration,
 	persistConnectionGrantState,
 	replaceConnectionRegistration,
-	resolveEffectiveConnection,
+	syncConnectionWithConfig,
 	resolveWritableConnection,
 } from "./storage.js";
 import getAccessToken from "./token-manager.js";
@@ -213,7 +213,7 @@ describe("Lucid remote connection", () => {
 		const writable = await resolveWritableConnection(context);
 		expect(writable.error).toBeUndefined();
 		expect(writable.data).toBeDefined();
-		expect((await resolveEffectiveConnection(context)).data?.id).toBe(
+		expect((await syncConnectionWithConfig(context)).data?.id).toBe(
 			writable.data?.id,
 		);
 		expect((await resolveWritableConnection(context)).data?.id).toBe(
@@ -235,7 +235,7 @@ describe("Lucid remote connection", () => {
 		const state = authorizationUrl.searchParams.get("state");
 		expect(state).toBeTruthy();
 
-		const storedBeforeCallback = await resolveEffectiveConnection(context);
+		const storedBeforeCallback = await syncConnectionWithConfig(context);
 		expect(storedBeforeCallback.data?.registration_encrypted).not.toContain(
 			registration.clientSecret,
 		);
@@ -255,7 +255,7 @@ describe("Lucid remote connection", () => {
 		expect(completedUrl.pathname).toBe("/admin/system/operations");
 		expect(completedUrl.searchParams.get("result")).toBe("connected");
 
-		const stored = await resolveEffectiveConnection(context);
+		const stored = await syncConnectionWithConfig(context);
 		expect(stored.data?.status).toBe("connected");
 		if (!stored.data) return;
 		expect(getConnectionGrant(context, stored.data)?.accessToken).toBe(
@@ -323,7 +323,7 @@ describe("Lucid remote connection", () => {
 			refreshed: true,
 			grantEncrypted: expect.any(String),
 		});
-		const stored = await resolveEffectiveConnection(context);
+		const stored = await syncConnectionWithConfig(context);
 		expect(stored.data).toBeDefined();
 		if (!stored.data) return;
 		expect(getConnectionGrant(context, stored.data)?.refreshToken).toBe(
@@ -345,13 +345,13 @@ describe("Lucid remote connection", () => {
 			lastVerified: checkedAt,
 		});
 
-		expect((await getAiAccess(context, {})).data).toEqual(
+		expect((await getAiAccess(context)).data).toEqual(
 			remoteConnection.ai.features,
 		);
 		const verifiedCalls = fetchMock.mock.calls.length;
 		expect(verifiedCalls).toBeGreaterThan(0);
 
-		await getAiAccess(context, {});
+		await getAiAccess(context);
 		await getAiAccess(context, { refresh: true });
 		expect(fetchMock).toHaveBeenCalledTimes(verifiedCalls);
 	});
@@ -421,7 +421,7 @@ describe("Lucid remote connection", () => {
 		const fetchMock = installOAuthFetch();
 		const context = makeContext();
 		expect((await connect(context, { browserBinding })).error).toBeUndefined();
-		const before = await resolveEffectiveConnection(context);
+		const before = await syncConnectionWithConfig(context);
 		if (!before.data) throw new Error("Missing connection");
 		await persistConnectionGrantState(context, before.data.id, grant(), {
 			status: "connected",
@@ -429,7 +429,7 @@ describe("Lucid remote connection", () => {
 		fetchMock.mockClear();
 		expect((await reset(context)).error).toBeUndefined();
 		expect(fetchMock).not.toHaveBeenCalled();
-		const after = await resolveEffectiveConnection(context);
+		const after = await syncConnectionWithConfig(context);
 		expect(after.data).toMatchObject({
 			id: before.data.id,
 			status: "disconnected",
@@ -487,7 +487,7 @@ describe("Lucid remote connection", () => {
 			answer.resolve();
 
 			expect((await checking).data?.status).toBe("disconnected");
-			expect((await resolveEffectiveConnection(context)).data).toMatchObject({
+			expect((await syncConnectionWithConfig(context)).data).toMatchObject({
 				status: "disconnected",
 				grant_encrypted: null,
 				display: null,
@@ -504,7 +504,7 @@ describe("Lucid remote connection", () => {
 		await persistConnectionGrantState(context, row.data.id, grant(), {
 			status: "connected",
 		});
-		const before = await resolveEffectiveConnection(context);
+		const before = await syncConnectionWithConfig(context);
 		if (!before.data?.grant_encrypted) throw new Error("Missing grant");
 
 		expect((await reset(context)).error).toBeUndefined();
@@ -519,7 +519,7 @@ describe("Lucid remote connection", () => {
 			).data,
 		).toBe(false);
 		expect(
-			(await resolveEffectiveConnection(context)).data?.last_attempt_at,
+			(await syncConnectionWithConfig(context)).data?.last_attempt_at,
 		).toBeNull();
 	});
 
@@ -591,7 +591,7 @@ describe("Lucid remote connection", () => {
 			await status(managed());
 			expect(connectionCalls(fetchMock)).toHaveLength(1);
 
-			const stored = await resolveEffectiveConnection(managed());
+			const stored = await syncConnectionWithConfig(managed());
 			expect(stored.data).toMatchObject({
 				status: "connected",
 				registration_encrypted: null,
@@ -605,7 +605,7 @@ describe("Lucid remote connection", () => {
 			const fetchMock = installOAuthFetch();
 			await signIn({ lastVerified: now() });
 			const context = generating();
-			const row = await resolveEffectiveConnection(context);
+			const row = await syncConnectionWithConfig(context);
 			if (!row.data) throw new Error("Missing connection");
 			const connections = new LucidRemoteConnectionsRepository(context.db);
 			await connections.updateSingle({
@@ -625,7 +625,7 @@ describe("Lucid remote connection", () => {
 				warning: true,
 				ai: null,
 			});
-			expect((await getAiAccess(context, {})).data).toEqual([]);
+			expect((await getAiAccess(context)).data).toEqual([]);
 			expect(connectionCalls(fetchMock)).toHaveLength(1);
 			expect((await verify(context, {})).data?.ai).toEqual(remoteConnection.ai);
 		});
@@ -655,7 +655,7 @@ describe("Lucid remote connection", () => {
 				managed: true,
 				ai: { eligible: false, features: [] },
 			});
-			expect((await getAiAccess(context, {})).data).toEqual([]);
+			expect((await getAiAccess(context)).data).toEqual([]);
 			expect((await getAvailability(context)).data?.customGeneration).toEqual({
 				available: false,
 				reason: "organization",
@@ -673,7 +673,7 @@ describe("Lucid remote connection", () => {
 			await signIn({
 				lastVerified: now() - constants.connection.statusRecheckIntervalSeconds,
 			});
-			const row = await resolveEffectiveConnection(context);
+			const row = await syncConnectionWithConfig(context);
 			if (!row.data) throw new Error("Missing connection");
 			await persistConnectionGrantState(
 				context,
@@ -769,7 +769,7 @@ describe("Lucid remote connection", () => {
 				{ status: 401 },
 				token.data?.grantEncrypted ?? null,
 			);
-			expect((await resolveEffectiveConnection(managed())).data?.status).toBe(
+			expect((await syncConnectionWithConfig(managed())).data?.status).toBe(
 				"revoked",
 			);
 			expect((await getAccessToken(makeContext(), {})).data?.accessToken).toBe(
@@ -861,7 +861,7 @@ describe("Lucid remote connection", () => {
 		);
 
 		expect((await disconnect(context)).error).toBeUndefined();
-		const disconnected = await resolveEffectiveConnection(context);
+		const disconnected = await syncConnectionWithConfig(context);
 		expect(disconnected.data?.status).toBe("disconnected");
 		if (!disconnected.data) return;
 		expect(getConnectionGrant(context, disconnected.data)).toBeNull();

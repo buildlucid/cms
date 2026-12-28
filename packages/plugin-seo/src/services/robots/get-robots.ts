@@ -26,10 +26,9 @@ const defaultGroups = (isCmsOrigin: boolean): RobotsGroup[] => [
 ];
 
 /**
- * Writes one site origin's robots.txt: the configured rules or the default, then a `Sitemap:` line
- * for that origin's sitemap index while the sitemap is on, even before the origin has pages, as
- * checking would build the sitemap on every request. Pages set to `noindex` are never disallowed,
- * as a crawler kept out never sees the tag.
+ * Writes one site origin's robots.txt: the configured rules or the default, then a `Sitemap:` line while the sitemap is
+ * on. The line is there even before the origin has pages, as checking would build the sitemap on every request. Pages set
+ * to `noindex` are never disallowed, as a crawler kept out never sees the tag.
  */
 const getRobots: ServiceFn<
 	[{ options: SeoPluginOptionsInternal; input: RobotsReadInput }],

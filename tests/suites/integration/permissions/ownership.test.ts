@@ -226,14 +226,20 @@ describe("the user directory", () => {
 	requires("harness:outbox");
 
 	const emailsSeenBy = async (session: Session, usernames: string[]) => {
-		const listed = await session.request<{
-			data: Array<{ username: string; email?: string }>;
-		}>({ path: "/api/v1/users", query: { perPage: 100 } });
-		expect(listed.status).toBe(200);
+		const listed = await Promise.all(
+			usernames.map((username) =>
+				session.request<{
+					data: Array<{ username: string; email?: string }>;
+				}>({
+					path: "/api/v1/users",
+					query: { "filter[username]": username },
+				}),
+			),
+		);
 		return Object.fromEntries(
-			listed.body.data
-				.filter((user) => usernames.includes(user.username))
-				.map((user) => [user.username, user.email ?? null]),
+			listed.flatMap((response) =>
+				response.body.data.map((user) => [user.username, user.email ?? null]),
+			),
 		);
 	};
 
@@ -265,12 +271,15 @@ describe("the user directory", () => {
 			data: Array<{ username: string }>;
 		}>({
 			path: "/api/v1/users",
-			query: { "filter[email]": other.credentials.email, perPage: 100 },
+			query: {
+				"filter[email]": other.credentials.email,
+				"filter[username]": viewer.credentials.username,
+			},
 		});
 
 		expect(filtered.status).toBe(200);
-		expect(filtered.body.data.map((user) => user.username)).toContain(
+		expect(filtered.body.data.map((user) => user.username)).toEqual([
 			viewer.credentials.username,
-		);
+		]);
 	});
 });

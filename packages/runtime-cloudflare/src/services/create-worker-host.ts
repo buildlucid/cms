@@ -42,6 +42,12 @@ const createWorkerHost = (build: LucidBuild, options?: WorkerHostOptions) => {
 			: adminShellExtension,
 	];
 
+	const getSharedCache = (env: EnvironmentVariables) => {
+		if (options?.cache && supportsWorkersCache()) return workersCache;
+		if (build.dev && CACHE_BINDING in env) return remoteWorkersCache;
+		return undefined;
+	};
+
 	const getHost = (
 		env: EnvironmentVariables,
 		ctx?: CloudflareExecutionContext,
@@ -56,12 +62,7 @@ const createWorkerHost = (build: LucidBuild, options?: WorkerHostOptions) => {
 						host: build.host.meta.host,
 						pluginModules: build.pluginModules,
 						hostPageCache: options?.hostPageCache,
-						sharedCache:
-							options?.cache && supportsWorkersCache()
-								? workersCache
-								: build.dev && CACHE_BINDING in env
-									? remoteWorkersCache
-									: undefined,
+						sharedCache: getSharedCache(env),
 						scheduler:
 							getSchedulerService(env) ||
 							(SCHEDULER_BINDING in env && !build.dev?.taskServer)

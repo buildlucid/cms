@@ -1,5 +1,5 @@
 import type { EnvironmentVariables } from "@lucidcms/core/types";
-import { PLATFORM_BINDING } from "../constants.js";
+import { HOSTED_DATABASE_BINDING, PLATFORM_BINDING } from "../constants.js";
 import type { CloudflareExecutionContext, TaskHandler } from "../types.js";
 import getSchedulerObject from "../utils/get-scheduler-object.js";
 import isRecord from "../utils/is-record.js";
@@ -22,7 +22,11 @@ const handlePlatformRequest = (
 				.then(() => new Response(null, { status: 204 }));
 		}
 		if (lucid === "task" && database) {
-			return handleTask(request, { ...env, LUCID_DB: database }, ctx);
+			return handleTask(
+				request,
+				{ ...env, [HOSTED_DATABASE_BINDING]: database },
+				ctx,
+			);
 		}
 	}
 

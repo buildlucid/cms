@@ -9,8 +9,8 @@ import type { ConnectionRegistration } from "../../libs/lucid-remote/types.js";
 import createPkce from "../../utils/helpers/create-pkce.js";
 import { getUnixTimeSeconds } from "../../utils/helpers/time.js";
 import type { ServiceFn } from "../../utils/services/types.js";
+import checkNotManaged from "./checks/check-not-managed.js";
 import { getConnectionErrorKey } from "./errors.js";
-import checkNotManaged from "./helpers/check-not-managed.js";
 import {
 	hashConnectionBrowserBinding,
 	hashLucidRemoteConnectionState,

@@ -17,7 +17,7 @@ import startRun from "./start-run.js";
 /**
  * Starts a routine occurrence in its reused chat or a new chat carrying the previous summary.
  * @remarks Admin routines act for their user; code routines act as the system.
- * @returns Null if the routine is missing, it or its reused chat has an unfinished run, an event run has no remaining changes, or an AI feature it needs is off.
+ * @returns Null when nothing starts. The routine may be gone, still running, out of changes to handle, or need an AI feature that is off.
  */
 const startRoutineRun: ServiceFn<
 	[{ routineId: string; trigger: AgentRoutineTrigger }],

@@ -5,10 +5,9 @@ import WorkRepository from "../repositories/work.js";
 import type { IndexOptions, ResolvedOptions } from "../types.js";
 
 /**
- * Returns when an index next needs reconciling, for its schedule's `nextWorkAt`: `after` while it
- * has a first or unfinished build, an error, pending changes or an obsolete collection, otherwise
- * when a held lease expires or its periodic rebuild is due. Writes that add work wake the
- * scheduler themselves.
+ * Returns when an index next needs reconciling, for its schedule's `nextWorkAt`. An index with work waiting, such as an
+ * unfinished build, an error or pending changes, returns `after`. Otherwise it's when a held lease expires or the periodic
+ * rebuild is due. Writes that add work wake the scheduler themselves.
  */
 const getNextReconcileAt: ServiceFn<
 	[
@@ -46,15 +45,16 @@ const getNextReconcileAt: ServiceFn<
 	if (obsolete.error) return obsolete;
 	if (obsolete.data) return { error: undefined, data: now };
 
-	const due = [
-		state.data.lock_token !== null && state.data.lock_until
-			? Date.parse(state.data.lock_until)
-			: Number.NaN,
-		state.data.rebuild_completed
-			? Date.parse(state.data.rebuild_completed) +
-				data.options.reconcileIntervalSeconds * 1000
-			: Number.NaN,
-	].filter((time) => !Number.isNaN(time));
+	const due: number[] = [];
+	if (state.data.lock_token !== null && state.data.lock_until) {
+		due.push(Date.parse(state.data.lock_until));
+	}
+	if (state.data.rebuild_completed) {
+		due.push(
+			Date.parse(state.data.rebuild_completed) +
+				data.options.reconcileIntervalSeconds * 1000,
+		);
+	}
 	if (due.length === 0) return { error: undefined, data: null };
 
 	return { error: undefined, data: new Date(Math.min(...due)) };

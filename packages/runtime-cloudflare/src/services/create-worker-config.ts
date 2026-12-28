@@ -1,5 +1,3 @@
-import type { WorkerConfig } from "@cloudflare/config";
-import type { WorkerConfig as ParsedWorkerConfig } from "@cloudflare/vite-plugin";
 import { LucidError } from "@lucidcms/core/runtime";
 import type { LucidRole } from "@lucidcms/core/types";
 import constants, {
@@ -7,32 +5,19 @@ import constants, {
 	AGENT_RUN_EXPORT,
 	CACHE_BINDING,
 	REQUEST_SIGNAL_DEFAULT_DATE,
-	SCHEDULER_BINDING,
-	SCHEDULER_EXPORT,
-	SCHEDULER_SERVICE_EXPORT,
 	TASKS_BINDING,
 	TASK_SERVICE_EXPORT,
 } from "../constants.js";
 import type {
 	CloudflareDurableObjectArtifact,
-	CloudflareQueueBindingOptions,
 	CloudflareRuntimeOptions,
+	DeclaredWorkerConfig,
+	LucidWorkerConfig,
 } from "../types.js";
 import { normalizeCloudflareBindings } from "../utils/bindings.js";
 import defaultResourceName from "../utils/default-resource-name.js";
-
-type WorkerEnv = NonNullable<ParsedWorkerConfig["env"]>;
-/** Exports shared by the Vite plugin's config and `cloudflare.config.ts`. */
-type LucidExports = Record<
-	string,
-	{ type: "durable-object"; storage: "sqlite" } | { type: "worker" }
->;
-type WorkerTriggers = NonNullable<ParsedWorkerConfig["triggers"]>;
-/** Lucid's Worker settings, which `mergeWorkerConfig` combines with the Worker's own. */
-export type LucidWorkerConfig = Omit<ParsedWorkerConfig, "exports"> & {
-	exports: LucidExports;
-};
-type QueueTrigger = Extract<WorkerTriggers[number], { type: "queue" }>;
+import getQueueConfig from "./get-queue-config.js";
+import getSchedulerConfig from "./get-scheduler-config.js";
 
 /**
  * Adds Lucid's Worker settings without overriding declared settings. Content Workers omit the job
@@ -48,13 +33,7 @@ const createWorkerConfig = (props: {
 	};
 	/** Env variable names to declare as secrets, which Cloudflare requires at deploy. */
 	secrets: string[];
-	/** The Worker's own settings, from `cloudflare.config.ts` or the Cloudflare plugin's defaults. */
-	worker?: Pick<
-		WorkerConfig,
-		"env" | "compatibilityFlags" | "triggers" | "cache"
-	> & {
-		exports?: Record<string, unknown>;
-	};
+	worker?: DeclaredWorkerConfig;
 	/** Builds the Worker to deploy, rather than for `lucidcms dev` or `lucidcms preview`. */
 	deploy?: boolean;
 	/** Connects Lucid's bindings to their deployed resources during development, for `--remote`. */
@@ -73,62 +52,13 @@ const createWorkerConfig = (props: {
 	const bindings = normalizeCloudflareBindings(props.options?.bindings);
 
 	const workerEnv = props.worker?.env ?? {};
-	const env: WorkerEnv = {};
-	const triggers: WorkerTriggers = [];
-	const queueRoutes: Record<string, string> = {};
+	const env: LucidWorkerConfig["env"] = {};
+	const exports: LucidWorkerConfig["exports"] = {};
 
-	const addQueueTrigger = (trigger: QueueTrigger) => {
-		if (props.role === "content") return;
-
-		const declared = props.worker?.triggers?.some(
-			(existing) => existing.type === "queue" && existing.name === trigger.name,
-		);
-		if (!declared) triggers.push(trigger);
-	};
-
-	const toQueueTrigger = (
+	const addBinding = (
 		name: string,
-		consumer: CloudflareQueueBindingOptions["consumer"],
-	): QueueTrigger => ({
-		type: "queue",
-		name,
-		...(consumer?.maxBatchSize !== undefined && {
-			maxBatchSize: consumer.maxBatchSize,
-		}),
-		...(consumer?.maxRetries !== undefined && {
-			maxRetries: consumer.maxRetries,
-		}),
-		...(consumer?.maxConcurrency !== undefined && {
-			maxConcurrency: consumer.maxConcurrency,
-		}),
-	});
-
-	const addQueueConsumer = (
-		name: string,
-		route: string,
-		consumer: CloudflareQueueBindingOptions["consumer"],
+		binding: LucidWorkerConfig["env"][string],
 	) => {
-		if (
-			props.role === "content" &&
-			props.worker?.triggers?.some(
-				(trigger) => trigger.type === "queue" && trigger.name === name,
-			)
-		) {
-			throw new LucidError({
-				message: `Content role Workers don't consume Lucid's queues. Remove the "${name}" queue consumer from the Worker's triggers.`,
-			});
-		}
-		if (Object.hasOwn(queueRoutes, name)) {
-			throw new LucidError({
-				message: `The "${name}" queue is used by both ${queueRoutes[name]} and ${route}. Give each its own queue.`,
-			});
-		}
-
-		addQueueTrigger(toQueueTrigger(name, consumer));
-		queueRoutes[name] = route;
-	};
-
-	const addBinding = (name: string, binding: WorkerEnv[string]) => {
 		const declared = workerEnv[name];
 		if (!(name in workerEnv)) {
 			env[name] = binding;
@@ -145,63 +75,55 @@ const createWorkerConfig = (props: {
 		}
 	};
 
+	const addReservedBinding = (
+		name: string,
+		purpose: string,
+		binding: LucidWorkerConfig["env"][string],
+	) => {
+		if (name in workerEnv || name in env) {
+			throw new LucidError({
+				message: `\`${name}\` is reserved for Lucid's ${purpose}. Rename the binding or secret that uses it.`,
+			});
+		}
+		env[name] = binding;
+	};
+
+	const addExport = (
+		name: string,
+		value: LucidWorkerConfig["exports"][string],
+	) => {
+		if (!props.worker?.exports?.[name]) exports[name] = value;
+	};
+
 	for (const name of props.secrets) addBinding(name, { type: "secret" });
 	addBinding(constants.ASSETS_BINDING, { type: "assets" });
 
-	const exports: LucidExports = {};
 	addBinding(AGENT_RUNS_BINDING, {
 		type: "durable-object",
 		worker: props.name,
 		exportName: AGENT_RUN_EXPORT,
 	});
-	if (!props.worker?.exports?.[AGENT_RUN_EXPORT]) {
-		exports[AGENT_RUN_EXPORT] = { type: "durable-object", storage: "sqlite" };
-	}
+	addExport(AGENT_RUN_EXPORT, { type: "durable-object", storage: "sqlite" });
 
-	const schedulerWorker =
-		props.role === "content" ? props.options?.primaryWorker : props.name;
-	if (props.remote) {
-		if (
-			SCHEDULER_BINDING in workerEnv ||
-			props.worker?.exports?.[SCHEDULER_EXPORT]
-		) {
-			throw new LucidError({
-				message: `Cannot connect "${SCHEDULER_BINDING}" with --remote. Remove the job scheduler's binding and its "${SCHEDULER_EXPORT}" export from ${constants.CONFIG_FILE}, as Lucid adds them.`,
-			});
-		}
-		if (schedulerWorker) {
-			addBinding(SCHEDULER_BINDING, {
-				type: "worker",
-				worker: schedulerWorker,
-				exportName: SCHEDULER_SERVICE_EXPORT,
-				...dev,
-			});
-		}
-	} else if (props.role !== "content") {
-		addBinding(SCHEDULER_BINDING, {
-			type: "durable-object",
-			worker: props.name,
-			exportName: SCHEDULER_EXPORT,
-		});
-		if (!props.worker?.exports?.[SCHEDULER_EXPORT]) {
-			exports[SCHEDULER_EXPORT] = { type: "durable-object", storage: "sqlite" };
-		}
-	} else if (props.options?.primaryWorker && props.deploy) {
-		addBinding(SCHEDULER_BINDING, {
-			type: "durable-object",
-			worker: props.options.primaryWorker,
-			exportName: SCHEDULER_EXPORT,
-		});
+	const scheduler = getSchedulerConfig({
+		...props,
+		primaryWorker: props.options?.primaryWorker,
+	});
+	for (const [name, binding] of Object.entries(scheduler.env)) {
+		addBinding(name, binding);
+	}
+	for (const [name, value] of Object.entries(scheduler.exports)) {
+		addExport(name, value);
 	}
 
 	if (props.role !== "content") {
+		addExport(TASK_SERVICE_EXPORT, { type: "worker" });
 		if (props.remote && props.options?.cache) {
-			if (CACHE_BINDING in workerEnv || CACHE_BINDING in env) {
-				throw new LucidError({
-					message: `\`${CACHE_BINDING}\` is reserved for Lucid's remote cache purges. Rename the binding or secret that uses it.`,
-				});
-			}
-			addBinding(CACHE_BINDING, { type: "worker", worker: props.name, ...dev });
+			addReservedBinding(CACHE_BINDING, "remote cache purges", {
+				type: "worker",
+				worker: props.name,
+				...dev,
+			});
 		}
 		if (props.remote && props.taskServer) {
 			addBinding(TASKS_BINDING, {
@@ -210,11 +132,6 @@ const createWorkerConfig = (props: {
 				exportName: TASK_SERVICE_EXPORT,
 				...dev,
 			});
-		}
-		for (const service of [SCHEDULER_SERVICE_EXPORT, TASK_SERVICE_EXPORT]) {
-			if (!props.worker?.exports?.[service]) {
-				exports[service] = { type: "worker" };
-			}
 		}
 	}
 
@@ -242,12 +159,8 @@ const createWorkerConfig = (props: {
 			});
 		}
 		if (worker) continue;
-		if (!props.worker?.exports?.[exportName]) {
-			exports[exportName] = { type: "durable-object", storage: "sqlite" };
-		}
-		if (service && !props.worker?.exports?.[service]) {
-			exports[service] = { type: "worker" };
-		}
+		addExport(exportName, { type: "durable-object", storage: "sqlite" });
+		if (service) addExport(service, { type: "worker" });
 	}
 
 	if (bindings.kv) {
@@ -273,9 +186,7 @@ const createWorkerConfig = (props: {
 				...dev,
 			});
 		}
-		if (service && !props.worker?.exports?.[service.exportName]) {
-			exports[service.exportName] = { type: "worker" };
-		}
+		if (service) addExport(service.exportName, { type: "worker" });
 	}
 
 	if (bindings.r2) {
@@ -286,29 +197,6 @@ const createWorkerConfig = (props: {
 				defaultResourceName(props.name, bindings.r2.binding),
 			...dev,
 		});
-	}
-
-	if (bindings.queues) {
-		const declared = workerEnv[bindings.queues.binding];
-		const name =
-			(declared && declared.type === "queue" ? declared.name : undefined) ??
-			bindings.queues.queueName ??
-			defaultResourceName(props.name, bindings.queues.binding);
-
-		addBinding(bindings.queues.binding, { type: "queue", name, ...dev });
-		addQueueConsumer(
-			name,
-			constants.JOBS_QUEUE_ROUTE,
-			bindings.queues.consumer,
-		);
-	}
-
-	for (const [consumerName, options] of Object.entries(bindings.consumers)) {
-		addQueueConsumer(
-			options.queueName ?? defaultResourceName(props.name, consumerName),
-			consumerName,
-			options.consumer,
-		);
 	}
 
 	if (bindings.images) {
@@ -325,19 +213,15 @@ const createWorkerConfig = (props: {
 		});
 	}
 
-	if (props.role !== "content" && Object.keys(queueRoutes).length > 0) {
-		if (
-			constants.QUEUE_ROUTES_BINDING in workerEnv ||
-			constants.QUEUE_ROUTES_BINDING in env
-		) {
-			throw new LucidError({
-				message: `\`${constants.QUEUE_ROUTES_BINDING}\` is reserved for Lucid's queue routing. Rename the binding or secret that uses it.`,
-			});
-		}
-		env[constants.QUEUE_ROUTES_BINDING] = {
+	const queues = getQueueConfig({ ...props, bindings });
+	for (const [name, binding] of Object.entries(queues.env)) {
+		addBinding(name, binding);
+	}
+	if (props.role !== "content" && Object.keys(queues.routes).length > 0) {
+		addReservedBinding(constants.QUEUE_ROUTES_BINDING, "queue routing", {
 			type: "json",
-			value: queueRoutes,
-		};
+			value: queues.routes,
+		});
 	}
 
 	const declaredFlags = [
@@ -363,7 +247,7 @@ const createWorkerConfig = (props: {
 		entrypoint: props.entrypoint,
 		env,
 		exports,
-		triggers,
+		triggers: queues.triggers,
 		...(props.options?.cache && {
 			cache: { ...props.worker?.cache, enabled: true },
 		}),

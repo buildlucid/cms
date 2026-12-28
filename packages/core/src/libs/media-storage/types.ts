@@ -188,11 +188,8 @@ export type MediaStorageAdapterGetMetaParams = {
 	key: string;
 };
 
-/** Read stored file metadata and availability status. */
-export type MediaStorageAdapterServiceGetMeta = (
-	context: ServiceContext,
-	params: MediaStorageAdapterGetMetaParams,
-) => Promise<{
+/** A stored file's metadata, and whether it is ready to use. */
+export type MediaStorageAdapterGetMetaResponse = {
 	/** File size in bytes. */
 	size: number;
 	mimeType: string | null;
@@ -203,7 +200,13 @@ export type MediaStorageAdapterServiceGetMeta = (
 	duration?: number | null;
 	/** Provider details Lucid keeps with the file, such as available renditions. */
 	adapterData?: MediaAdapterData | null;
-}>;
+};
+
+/** Read stored file metadata and availability status. */
+export type MediaStorageAdapterServiceGetMeta = (
+	context: ServiceContext,
+	params: MediaStorageAdapterGetMetaParams,
+) => Promise<MediaStorageAdapterGetMetaResponse>;
 
 export type MediaStorageAdapterStreamParams = {
 	key: string;
@@ -285,6 +288,12 @@ export type MediaStorageAdapterServiceDeleteMultiple = (
 export type MediaStorageUsage = {
 	usedBytes: number;
 	limitBytes: number;
+};
+
+/** The bytes stored media uses and the limit they count toward, or null when there is none. */
+export type MediaStorageQuota = {
+	used: number;
+	limit: number | null;
 };
 
 /** Read the storage's own limit, or null when it has none. Lucid calls this outside transactions. */

@@ -20,7 +20,7 @@ const checkRoutineRequirements: ServiceFn<
 			?.routines.find((routine) => routine.key === input.key)?.requires ?? [];
 	if (requires.length === 0) return { error: undefined, data: true };
 
-	const aiAccess = await getAiAccess(context, {});
+	const aiAccess = await getAiAccess(context);
 	if (aiAccess.error) return aiAccess;
 
 	return {

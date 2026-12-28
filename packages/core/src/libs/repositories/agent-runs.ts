@@ -434,56 +434,31 @@ export default class AgentRunsRepository extends StaticRepository<"lucid_agent_r
 
 				return [
 					eb.fn
-						.min(
-							eb
-								.case()
-								.when("status", "=", "running")
-								.then(eb.ref("lease_expires_at"))
-								.end(),
-						)
+						.min("lease_expires_at")
+						.filterWhere("status", "=", "running")
 						.as("lease_expires_at"),
 					eb.fn
-						.min(
-							eb
-								.case()
-								.when("status", "=", "interrupted")
-								.then(eb.ref("updated_at"))
-								.end(),
-						)
+						.min("updated_at")
+						.filterWhere("status", "=", "interrupted")
 						.as("interrupted_at"),
 					eb.fn
-						.min(
-							eb
-								.case()
-								.when("status", "=", "queued")
-								.then(eb.ref("updated_at"))
-								.end(),
-						)
+						.min("updated_at")
+						.filterWhere("status", "=", "queued")
 						.as("queued_at"),
 					eb.fn
-						.min(
-							eb
-								.case()
-								.when(eb.and([unnotified, eb(widgetKey, "=", screenKey)]))
-								.then(eb.ref("updated_at"))
-								.end(),
-						)
+						.min("updated_at")
+						.filterWhere(eb.and([unnotified, eb(widgetKey, "=", screenKey)]))
 						.as("screen_waiting_at"),
 					eb.fn
-						.min(
-							eb
-								.case()
-								.when(
-									eb.and([
-										unnotified,
-										eb.or([
-											eb(widgetKey, "is", null),
-											eb(widgetKey, "!=", screenKey),
-										]),
-									]),
-								)
-								.then(eb.ref("updated_at"))
-								.end(),
+						.min("updated_at")
+						.filterWhere(
+							eb.and([
+								unnotified,
+								eb.or([
+									eb(widgetKey, "is", null),
+									eb(widgetKey, "!=", screenKey),
+								]),
+							]),
 						)
 						.as("person_waiting_at"),
 					eb

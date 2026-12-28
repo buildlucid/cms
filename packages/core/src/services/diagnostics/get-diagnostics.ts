@@ -6,9 +6,9 @@ import { JobsRepository } from "../../libs/repositories/index.js";
 import type { Diagnostics } from "../../types/response.js";
 import { getSiteUrl } from "../../utils/helpers/index.js";
 import type { ServiceFn } from "../../utils/services/types.js";
-import { resolveEffectiveConnection } from "../connection/storage.js";
+import { syncConnectionWithConfig } from "../connection/storage.js";
+import getDatabaseStorageUsage from "./helpers/get-database-storage-usage.js";
 import getDocumentCounts from "./helpers/get-document-counts.js";
-import getStorageUsage from "./helpers/get-storage-usage.js";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -26,9 +26,9 @@ const getDiagnostics: ServiceFn<[], Diagnostics> = async (context) => {
 		failedJobs,
 	] = await Promise.all([
 		context.config.db.getMigrationStatus(context.db.kysely),
-		getStorageUsage(context),
+		getDatabaseStorageUsage(context),
 		getDocumentCounts(context),
-		resolveEffectiveConnection(context),
+		syncConnectionWithConfig(context),
 		Jobs.count({
 			where: [{ key: "status", operator: "in", value: ["queued", "running"] }],
 		}),

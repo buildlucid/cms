@@ -10,7 +10,7 @@ import markConnectionRevoked from "./helpers/mark-revoked.js";
 import {
 	connectionKeyHash,
 	persistLucidRemoteConnectionState,
-	resolveEffectiveConnection,
+	syncConnectionWithConfig,
 } from "./storage.js";
 import getAccessToken from "./token-manager.js";
 
@@ -24,7 +24,7 @@ const verify: ServiceFn<
 > = async (context, data) => {
 	const resolved = data.connection
 		? { error: undefined, data: data.connection }
-		: await resolveEffectiveConnection(context);
+		: await syncConnectionWithConfig(context);
 	if (resolved.error) return resolved;
 	if (!resolved.data) {
 		return {
@@ -62,7 +62,7 @@ const verify: ServiceFn<
 			if (persisted.error) return persisted;
 		}
 
-		const current = await resolveEffectiveConnection(context);
+		const current = await syncConnectionWithConfig(context);
 		if (current.error) return current;
 		return {
 			error: undefined,
@@ -93,7 +93,7 @@ const verify: ServiceFn<
 				);
 		if (persisted.error) return persisted;
 
-		const current = await resolveEffectiveConnection(context);
+		const current = await syncConnectionWithConfig(context);
 		if (current.error) return current;
 		return {
 			error: undefined,
@@ -116,7 +116,7 @@ const verify: ServiceFn<
 	);
 	if (stored.error) return stored;
 	if (!stored.data) {
-		const current = await resolveEffectiveConnection(context);
+		const current = await syncConnectionWithConfig(context);
 		if (current.error) return current;
 		return {
 			error: undefined,

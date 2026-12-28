@@ -7,6 +7,7 @@ import type {
 } from "../../libs/db/tables/index.js";
 import type { Select, Update } from "../../libs/db/types.js";
 import {
+	type ConnectionDisplay,
 	type ConnectionGrant,
 	type ConnectionRegistration,
 	connectionGrantSchema,
@@ -20,11 +21,7 @@ import {
 	hashConnectionKey,
 	hashLucidRemoteConnectionState,
 } from "./helpers/flow-security.js";
-import {
-	type ConnectionPending,
-	connectionPendingSchema,
-	type StoredConnectionDisplay,
-} from "./types.js";
+import { type ConnectionPending, connectionPendingSchema } from "./types.js";
 
 const readEncrypted = <T>(
 	context: ServiceContext,
@@ -88,10 +85,10 @@ const clearForKey = async (
 };
 
 /**
- * Resolves the connection row, creating it for a key in the config. What the row holds about
- * another key, or about a key that is gone, is cleared so the next check asks Lucid again.
+ * Reads the connection row after matching it to the key in the config, which can write: a key without a row gets one,
+ * and what a row holds about another key, or one that is gone, is cleared so the next check asks Lucid again.
  */
-export const resolveEffectiveConnection = async (context: ServiceContext) => {
+export const syncConnectionWithConfig = async (context: ServiceContext) => {
 	const Connections = new LucidRemoteConnectionsRepository(context.db);
 
 	const stored = await Connections.selectSingle({
@@ -272,7 +269,7 @@ export const setConnectionPending = (
 
 type PersistedLucidRemoteConnectionState = {
 	status?: LucidRemoteConnectionState;
-	display?: StoredConnectionDisplay | null;
+	display?: ConnectionDisplay | null;
 	lastAttempt?: number | null;
 	lastVerified?: number | null;
 	errorKey?: string | null;

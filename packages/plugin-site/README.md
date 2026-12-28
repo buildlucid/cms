@@ -19,7 +19,7 @@ In a Site function, use `await tagCache("prices")` before reading custom data or
 
 On Cloudflare, enable `cloudflare({ cache: true })` to serve eligible pages from [Workers Cache](../runtime-cloudflare/README.md#media-caching).
 
-On pages using Workers Cache, requests with an authorisation header or a query string render fresh. Site returns `private, no-store` and renders islands inline. Visitors with cookies share the stored page. Pages using KV alone keep their existing cache behaviour.
+On pages using Workers Cache, requests with an authorization header or a query string render fresh. Site returns `private, no-store` and renders islands inline. Visitors with cookies share the stored page. Pages using KV alone keep their existing cache behavior.
 
 ## Linking to headings
 

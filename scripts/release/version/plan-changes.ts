@@ -18,12 +18,13 @@ const planChanges = (workspace: Workspace, bump: Bump): VersionChange[] => {
 		}
 
 		for (const field of DEPENDENCY_FIELDS) {
-			for (const [name, range] of Object.entries(json[field] ?? {})) {
-				const version = bump.versions.get(name) ?? workspace.versions.get(name);
+			for (const [dependency, range] of Object.entries(json[field] ?? {})) {
+				const version =
+					bump.versions.get(dependency) ?? workspace.versions.get(dependency);
 				if (!version || range === ANY_VERSION || range === `~${version}`) {
 					continue;
 				}
-				changes.push({ path, field: `${field}.${name}`, to: `~${version}` });
+				changes.push({ path, field, dependency, to: `~${version}` });
 			}
 		}
 	}

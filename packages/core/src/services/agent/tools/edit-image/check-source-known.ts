@@ -22,7 +22,7 @@ const checkSourceKnown: ServiceFn<
 	const agent = getAgent(context.config, execution.run.agentKey);
 	if (!agent) return { error: undefined, data: undefined };
 
-	const aiAccess = await getAiAccess(context, {});
+	const aiAccess = await getAiAccess(context);
 	if (aiAccess.error) return aiAccess;
 
 	const analyzer = getAvailableTools(agent, execution.authority, {

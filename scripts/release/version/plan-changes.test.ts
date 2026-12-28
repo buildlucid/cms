@@ -43,7 +43,8 @@ describe("planChanges", () => {
 			},
 			{
 				path: "packages/plugin-s3/package.json",
-				field: "peerDependencies.@lucidcms/core",
+				field: "peerDependencies",
+				dependency: "@lucidcms/core",
 				to: "~0.23.0",
 			},
 			{
@@ -53,12 +54,14 @@ describe("planChanges", () => {
 			},
 			{
 				path: "packages/plugin-sharp/package.json",
-				field: "peerDependencies.@lucidcms/core",
+				field: "peerDependencies",
+				dependency: "@lucidcms/core",
 				to: "~0.23.0",
 			},
 			{
 				path: "templates/starter/package.json",
-				field: "dependencies.@lucidcms/sharp",
+				field: "dependencies",
+				dependency: "@lucidcms/sharp",
 				to: "~0.23.0",
 			},
 		]);
@@ -78,12 +81,14 @@ describe("planChanges", () => {
 			},
 			{
 				path: "packages/plugin-sharp/package.json",
-				field: "peerDependencies.@lucidcms/core",
+				field: "peerDependencies",
+				dependency: "@lucidcms/core",
 				to: "~0.22.2",
 			},
 			{
 				path: "templates/starter/package.json",
-				field: "dependencies.@lucidcms/sharp",
+				field: "dependencies",
+				dependency: "@lucidcms/sharp",
 				to: "~0.22.2",
 			},
 		]);

@@ -31,6 +31,9 @@ export type DurableSqlitePlacement = Pick<
 	"locationHint" | "jurisdiction"
 >;
 
+/** The platform assigns one permanent Worker name and database per site environment. */
+export type PlatformSite = DurableSqlitePlacement & { site: string };
+
 /** The RPC stub for one named LucidSqlite object, or the session Lucid Hosting gives a site in its place. */
 export type DurableSqliteDatabase = DurableObjectStub<LucidSqlite> & {
 	/** Only Lucid Hosting's sessions have this. */

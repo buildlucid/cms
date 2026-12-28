@@ -18,15 +18,6 @@ window[Symbol.for(${JSON.stringify(Symbol.keyFor(previewScripts.page.key))})]?.s
 addEventListener("submit",function(event){event.preventDefault()});
 `.trim();
 
-const notFound = () =>
-	new LucidError({
-		type: "basic",
-		status: 404,
-		code: "not_found",
-		name: copy("server:plugin.forms.not.found.name"),
-		message: copy("server:plugin.forms.not.found"),
-	});
-
 /**
  * Serves the builder preview, its script and plugin email recipients. The preview page uses the
  * builder token for access.
@@ -56,7 +47,15 @@ const builderRoutes = (options: FormsPluginOptionsInternal) => [
 				locale: input.query.locale,
 			});
 			if (preview.error) throw new LucidError(preview.error);
-			if (preview.data === null) throw notFound();
+			if (preview.data === null) {
+				throw new LucidError({
+					type: "basic",
+					status: 404,
+					code: "not_found",
+					name: copy("server:plugin.forms.not.found.name"),
+					message: copy("server:plugin.forms.not.found"),
+				});
+			}
 
 			return hono.html(
 				renderPreviewPage(preview.data, {

@@ -5,14 +5,13 @@ export {
 	type FlatFilterCondition,
 } from "./utils/flatten-filters.js";
 
-/**
- * Query parameters on preview URLs: the token, which alone marks a request as a preview so caches
- * keyed on the URL keep previews apart, and on the URLs the builder frames, its mark and the
- * admin's theme (`light` or `dark`), for pages that want to match it.
- */
+/** Query parameters on preview URLs. */
 export const previewParams = {
+	/** Marks a request as a preview. Being in the URL, it also keeps previews apart in caches. */
 	token: "preview",
+	/** Set to `builder` on the page the builder frames. */
 	context: "previewContext",
+	/** The admin's theme in the builder, `light` or `dark`, for pages that want to match it. */
 	theme: "previewTheme",
 } as const;
 

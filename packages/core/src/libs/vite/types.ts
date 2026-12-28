@@ -15,15 +15,18 @@ import type {
 export type LucidViteOptions = {
 	/** Path to `lucid.config.*`, defaulting to the nearest one at or above the working directory. */
 	configPath?: string;
-	/** Hosting framework, such as `astro`, that owns server plugins, settings, build order and Lucid routing including development `/__lucid/tasks/`, with Lucid serving the admin only during development. */
+	/**
+	 * Framework serving Lucid, such as `astro`. It owns the server's plugins, settings and build order, and routes requests
+	 * to Lucid, including `/__lucid/tasks/` during development. Lucid then only serves the admin, during development.
+	 */
 	host?: string;
 	/** Purge the host's cached pages when their content changes. */
 	hostPageCache?: boolean;
 	/** Built admin HTML for hosts that build it themselves, read during the server build. */
 	adminDocument?: () => string | undefined | Promise<string | undefined>;
-	/** Host server build input identified by environment and input name, which runtimes can wrap with background work such as Lucid's job scheduler. */
+	/** The environment and input name of the host's server build. Runtimes can wrap it with background work, such as Lucid's job scheduler. */
 	serverEntry?: { environment: string; input: string };
-	/** Default host Worker module exporting a request handler, wrapped with Lucid's events unless the project supplies one through options such as `withLucid`'s `entrypoint`. */
+	/** The host's default Worker module, which exports a request handler for Lucid to wrap. A project's own entry, such as `withLucid`'s `entrypoint`, replaces it. */
 	workerEntry?: string;
 	/**
 	 * Connects the runtime's bindings to their deployed resources, where the runtime supports it, for `--remote`. A
@@ -34,11 +37,11 @@ export type LucidViteOptions = {
 	tunnel?: boolean;
 	/** Builds only for previewing locally, as `lucidcms preview` does, so runtimes may add settings deploys must not have. */
 	preview?: boolean;
-	/** Vite mode for project env loading, such as `production` builds, defaulting to `production` when `NODE_ENV` is `production`, otherwise `development`. */
+	/** Vite mode that picks the env files to load. Defaults to `production` when `NODE_ENV` is `production`, and to `development` otherwise. */
 	mode?: string;
 	/** Standalone Vite command. Omit for task servers and framework hosts. */
 	command?: ConfigEnv["command"] | "preview";
-	/** Whether to generate types, run plugin CLI `prepare` hooks and check compatibility during config resolution, defaulting to `true` and disabled for command task servers and build previews. */
+	/** Generates types, runs plugin CLI `prepare` hooks and checks compatibility as the config resolves. Defaults to `true`. Task servers and build previews turn it off. */
 	prepare?: boolean;
 	/** Whether to compile the admin in this Vite app. Hosts building it separately and task servers can skip it. */
 	admin?: boolean;
@@ -63,8 +66,8 @@ export type LucidViteApi = {
 	/** Resolves to the active server's startup migration result after any in-place restart. */
 	ready: Promise<boolean>;
 	/**
-	 * Whether `--remote` connects the database adapter to the deployed database, which the server then only checks
-	 * migrations for, leaving them to deploys and `lucidcms migrate --remote`.
+	 * Whether `--remote` connects the database adapter to the deployed database. The server then checks for pending
+	 * migrations without running them, which deploys and `lucidcms migrate --remote` do.
 	 */
 	deployedDatabase: boolean;
 	/** What Lucid's dev command shows while the server starts, from the runtime's Vite integration. */
@@ -98,17 +101,20 @@ export type HostCliIntegration = {
 /** A labeled link in the server-ready banner. */
 export type ServerLink = { label: string; href: string };
 
-/** Default runtime `vite` export that runs and builds entries importing `lucid:build`, while Lucid supplies admin/public files and `handleDevTask` handles development `LucidBuild.dev` tasks. */
+/**
+ * What a runtime's `vite` module exports by default. The runtime runs and builds an entry that imports `lucid:build`, and
+ * passes development tasks in `LucidBuild.dev` to `handleDevTask`. Lucid supplies the admin and public files.
+ */
 export type RuntimeViteIntegration<
 	Adapter extends RuntimeAdapter = RuntimeAdapter,
 > = {
-	/** Loads env for Node config evaluation when `getEnvVars` is unsuitable for Vite, matching runtime values for `mode`, such as `production` builds. */
+	/** Loads the env values the runtime would have in `mode`, for reading the config in Node. Needed when `getEnvVars` doesn't work in Vite. */
 	loadEnv?: (props: {
 		adapter: Adapter;
 		projectRoot: string;
 		mode: string;
 	}) => Promise<Record<string, unknown>>;
-	/** Startup message shown by Lucid's dev command, such as `Starting the Worker`, defaulting to `Starting the server`. */
+	/** What Lucid's dev command shows while it starts, such as `Starting the Worker`. Defaults to `Starting the server`. */
 	startMessage?: string;
 	/** Dev and preview address from adapter options, with the port defaulting to 6543. */
 	listen?: (

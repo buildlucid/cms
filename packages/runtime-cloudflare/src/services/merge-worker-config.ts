@@ -1,6 +1,6 @@
 import type { WorkerConfig } from "@cloudflare/config";
 import type { WorkerConfig as ParsedWorkerConfig } from "@cloudflare/vite-plugin";
-import type { LucidWorkerConfig } from "./create-worker-config.js";
+import type { LucidWorkerConfig } from "../types.js";
 
 /**
  * Combines a Worker's own settings with Lucid's from `createWorkerConfig`. Lucid's settings win, which only
@@ -18,7 +18,7 @@ const mergeWorkerConfig = <T extends WorkerConfig | ParsedWorkerConfig>(
 	],
 	env: { ...worker.env, ...lucid.env },
 	exports: { ...worker.exports, ...lucid.exports },
-	triggers: [...(lucid.triggers ?? []), ...(worker.triggers ?? [])],
+	triggers: [...lucid.triggers, ...(worker.triggers ?? [])],
 });
 
 export default mergeWorkerConfig;

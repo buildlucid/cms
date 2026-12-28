@@ -1,19 +1,19 @@
+import type { RuntimeTaskPath } from "@lucidcms/core/types";
 import { DurableObject, WorkerEntrypoint } from "cloudflare:workers";
 import { DEFAULT_DATABASE } from "./constants.js";
 import PlatformCache, { type CacheSnapshot } from "./lib/platform-cache.js";
 import PlatformSession from "./lib/platform-session.js";
-import type { DurableSqlitePlacement } from "./types.js";
+import type { DurableSqlitePlacement, PlatformSite } from "./types.js";
+
+export type { PlatformSite } from "./types.js";
 
 const STATE = "lucid:site";
 const STATUSES = ["active", "maintenance", "suspended"] as const;
-const TASKS = new Set([
+const TASKS: ReadonlySet<string> = new Set<RuntimeTaskPath>([
 	"/__lucid/tasks/migrate",
 	"/__lucid/tasks/migrate:status",
 	"/__lucid/tasks/users:setup-link",
 ]);
-
-/** The platform assigns one permanent Worker name and database per site environment. */
-export type PlatformSite = DurableSqlitePlacement & { site: string };
 
 type Status = (typeof STATUSES)[number];
 type SiteState = {
@@ -26,12 +26,6 @@ type Bindings = {
 	LUCID_DATABASES: DurableObjectNamespace<LucidPlatformDatabase>;
 	LUCID_SITES: DispatchNamespace;
 };
-
-const unavailable = () =>
-	new Response(null, {
-		status: 503,
-		headers: { "Cache-Control": "private, no-store" },
-	});
 
 /** Resolves a trusted site assignment in the platform's namespace, including on first creation. */
 export const getPlatformDatabase = (
@@ -171,7 +165,12 @@ export class LucidPlatformDatabase extends DurableObject<Bindings> {
 	/** Runs the tenant near storage without opening a transaction or exposing the namespace. */
 	override fetch(request: Request) {
 		const state = this.#state();
-		if (state?.status !== "active") return unavailable();
+		if (state?.status !== "active") {
+			return new Response(null, {
+				status: 503,
+				headers: { "Cache-Control": "private, no-store" },
+			});
+		}
 		return this.env.LUCID_SITES.get(state.assignment.site).fetch(request);
 	}
 
@@ -185,7 +184,12 @@ export class LucidPlatformDatabase extends DurableObject<Bindings> {
 		}
 
 		const state = this.#state();
-		if (!state || state.status === "suspended") return unavailable();
+		if (!state || state.status === "suspended") {
+			return new Response(null, {
+				status: 503,
+				headers: { "Cache-Control": "private, no-store" },
+			});
+		}
 
 		const { LucidPlatformService } = this.ctx.exports as {
 			LucidPlatformService: LoopbackServiceStub<LucidPlatformService>;
@@ -205,7 +209,12 @@ export class LucidPlatformDatabase extends DurableObject<Bindings> {
 	/** Starts the deployed scheduler even when no public request reaches the site. */
 	ensureScheduler() {
 		const state = this.#state();
-		if (state?.status !== "active") return unavailable();
+		if (state?.status !== "active") {
+			return new Response(null, {
+				status: 503,
+				headers: { "Cache-Control": "private, no-store" },
+			});
+		}
 		return this.env.LUCID_SITES.get(state.assignment.site, {
 			props: { lucid: "scheduler" },
 		}).fetch("https://lucid/", { method: "POST" });

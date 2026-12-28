@@ -9,19 +9,14 @@ const additionalData = Buffer.from("lucid:aes-256-gcm:v1", "utf8");
 const encryptionKeyToBuffer = (encryptionKey: string) =>
 	crypto.createHash("sha256").update(encryptionKey, "utf8").digest();
 
-const invalidCiphertext = () =>
-	new LucidError({
-		message: translate("server:core.security.secrets.encrypted.invalid"),
-	});
-
 const decodePart = (value: string, expectedBytes?: number) => {
 	if (!/^[A-Za-z0-9_-]*$/.test(value)) {
-		throw invalidCiphertext();
+		throw new Error("The encrypted part isn't base64url.");
 	}
 
 	const decoded = Buffer.from(value, "base64url");
 	if (expectedBytes !== undefined && decoded.byteLength !== expectedBytes) {
-		throw invalidCiphertext();
+		throw new Error("The encrypted part has the wrong length.");
 	}
 	return decoded;
 };
@@ -48,18 +43,16 @@ export const encrypt = (secret: string, encryptionKey: string) => {
 
 export const decrypt = (encryptedSecret: string, encryptionKey: string) => {
 	try {
-		const parts = encryptedSecret.split(".");
-		if (parts.length !== 4 || parts[0] !== envelopeVersion) {
-			throw invalidCiphertext();
-		}
-
-		const [, ivPart, encryptedPart, authTagPart] = parts;
+		const [version, ivPart, encryptedPart, authTagPart, ...rest] =
+			encryptedSecret.split(".");
 		if (
+			version !== envelopeVersion ||
 			ivPart === undefined ||
 			encryptedPart === undefined ||
-			authTagPart === undefined
+			authTagPart === undefined ||
+			rest.length > 0
 		) {
-			throw invalidCiphertext();
+			throw new Error("The encrypted value isn't a v1 envelope.");
 		}
 
 		const key = encryptionKeyToBuffer(encryptionKey);
@@ -74,10 +67,9 @@ export const decrypt = (encryptedSecret: string, encryptionKey: string) => {
 			decipher.update(encrypted),
 			decipher.final(),
 		]).toString("utf8");
-	} catch (error) {
-		if (error instanceof LucidError) {
-			throw error;
-		}
-		throw invalidCiphertext();
+	} catch {
+		throw new LucidError({
+			message: translate("server:core.security.secrets.encrypted.invalid"),
+		});
 	}
 };

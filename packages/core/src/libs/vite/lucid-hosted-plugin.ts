@@ -6,7 +6,7 @@ import type { LucidPluginProps } from "./types.js";
 const { moduleId, hostedModuleId } = constants.build;
 const resolvedModuleId = `\0${hostedModuleId}`;
 
-/** Provides the runtime's `HostedLucid` through `lucid:hosted` for framework server environments, replacing previous instances on reload and destroying them when the dev server closes. */
+/** Gives a framework's server the runtime's `HostedLucid` as `lucid:hosted`. A reload replaces the previous one, and closing the dev server destroys it. */
 const lucidHostedPlugin = (
 	props: Pick<LucidPluginProps, "project"> & {
 		/** The runtime's hosted module, which exports `createHostedLucid`. */

@@ -1,5 +1,5 @@
 import type { Job } from "@types";
-import type { Component } from "solid-js";
+import { type Component, createMemo } from "solid-js";
 import Table from "@/components/Table/Table";
 import { Permissions } from "@/constants/permissions";
 import type useRowTarget from "@/hooks/useRowTarget/useRowTarget";
@@ -14,6 +14,18 @@ interface JobRowProps {
 }
 
 const JobTableRow: Component<JobRowProps> = (props) => {
+	// ----------------------------------
+	// Memos
+	const trigger = createMemo(() => {
+		if (props.job.scheduleKey) {
+			return T()("jobs.trigger.schedule", {
+				name: getJobScheduleLabel(props.job.scheduleKey),
+			});
+		}
+		if (props.job.triggerType === "schedule") return T()("common.schedule");
+		return T()("jobs.trigger.enqueue");
+	});
+
 	// ----------------------------------
 	// Render
 	return (
@@ -44,19 +56,7 @@ const JobTableRow: Component<JobRowProps> = (props) => {
 				variant={jobStatusPills[props.job.status]}
 			/>
 			<JobDetailsCell column="job" job={props.job} />
-			<Table.Text
-				column="trigger"
-				text={
-					props.job.scheduleKey
-						? T()("jobs.trigger.schedule", {
-								name: getJobScheduleLabel(props.job.scheduleKey),
-							})
-						: props.job.triggerType === "schedule"
-							? T()("common.schedule")
-							: T()("jobs.trigger.enqueue")
-				}
-				minWidth={220}
-			/>
+			<Table.Text column="trigger" text={trigger()} minWidth={220} />
 			<Table.Pill
 				column="attempts"
 				text={`${props.job.attempts}/${props.job.maxAttempts}`}

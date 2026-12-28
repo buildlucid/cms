@@ -1,10 +1,5 @@
 import type z from "zod";
 import { copy } from "../../../../libs/i18n/index.js";
-import {
-	AgentConversationsRepository,
-	AgentInputsRepository,
-	AgentRunsRepository,
-} from "../../../../libs/repositories/index.js";
 import type {
 	AgentToolExecution,
 	AgentToolResult,
@@ -12,13 +7,10 @@ import type {
 import hashUuid from "../../../../utils/helpers/hash-uuid.js";
 import { transactional } from "../../../../utils/services/transactions/index.js";
 import type { ServiceFn } from "../../../../utils/services/types.js";
-import advanceInputs from "../../helpers/advance-inputs.js";
-import enqueueRun from "../../helpers/enqueue-run.js";
-import startRun from "../../helpers/start-run.js";
 import checkParentRunning from "../../helpers/subagents/check-parent-running.js";
-import checkSubagentLimit from "../../helpers/subagents/check-subagent-limit.js";
 import getRunTimezone from "../../helpers/subagents/get-run-timezone.js";
 import resolveSubagent from "../../helpers/subagents/resolve-subagent.js";
+import deliverMessage from "./deliver-message.js";
 import type { inputSchema, outputSchema } from "./schema.js";
 
 /**
@@ -30,10 +22,6 @@ const handler: ServiceFn<
 	[{ input: z.output<typeof inputSchema>; execution: AgentToolExecution }],
 	AgentToolResult<z.output<typeof outputSchema>>
 > = async (context, { input, execution }) => {
-	const Runs = new AgentRunsRepository(context.db);
-	const Inputs = new AgentInputsRepository(context.db);
-	const Conversations = new AgentConversationsRepository(context.db);
-
 	const running = await checkParentRunning(context, {
 		runId: execution.run.id,
 	});
@@ -46,96 +34,31 @@ const handler: ServiceFn<
 	if (subagent.error) return subagent;
 
 	const { principal } = execution.authority;
-	const userId = principal.type === "user" ? principal.userId : null;
-	const messageId = hashUuid(`lucid-subagent-message:${execution.operationId}`);
-
 	const timezone = await getRunTimezone(context, { runId: execution.run.id });
 	if (timezone.error) return timezone;
 
-	const delivered = (delivery: z.output<typeof outputSchema>["delivery"]) => ({
+	const delivery = await deliverMessage(context, {
+		messageId: hashUuid(`lucid-subagent-message:${execution.operationId}`),
+		parentConversationId: execution.run.conversationId,
+		subagent: subagent.data,
+		userId: principal.type === "user" ? principal.userId : null,
+		text: input.message,
+		timezone: timezone.data,
+	});
+	if (delivery.error) return delivery;
+
+	return {
 		error: undefined,
 		data: {
-			output: { subagentId: subagent.data.id, delivery },
+			output: { subagentId: subagent.data.id, delivery: delivery.data },
 			summary: copy(
-				delivery === "steer"
+				delivery.data === "steer"
 					? "admin:core.tools.lucid_subagents_message.summary.steer"
 					: "admin:core.tools.lucid_subagents_message.summary",
 				{ data: { title: subagent.data.title } },
 			),
 		},
-	});
-
-	const [receipt, followUp] = await Promise.all([
-		Inputs.selectSingle({
-			select: ["target_run_id"],
-			where: [{ key: "id", operator: "=", value: messageId }],
-		}),
-		Runs.selectSingle({
-			select: ["id"],
-			where: [{ key: "id", operator: "=", value: messageId }],
-		}),
-	]);
-	if (receipt.error) return receipt;
-	if (followUp.error) return followUp;
-	if (receipt.data) {
-		return delivered(receipt.data.target_run_id ? "steer" : "queued");
-	}
-	if (followUp.data) return delivered("follow-up");
-
-	const activeRunId = subagent.data.active_run_id;
-	if (activeRunId) {
-		const active = await Runs.selectSingle({
-			select: ["user_id"],
-			where: [{ key: "id", operator: "=", value: activeRunId }],
-		});
-		if (active.error) return active;
-		const steer = active.data !== undefined && active.data.user_id === userId;
-
-		const submitted = await Inputs.submit({
-			id: messageId,
-			conversationId: subagent.data.id,
-			userId,
-			source: "parent",
-			text: input.message,
-			timezone: timezone.data ?? undefined,
-			targetRunId: steer ? activeRunId : null,
-		});
-		if (submitted.error) return submitted;
-
-		const advanced = await advanceInputs(context, {
-			conversationId: subagent.data.id,
-		});
-		if (advanced.error) return advanced;
-
-		return delivered(steer ? "steer" : "queued");
-	}
-
-	const limited = await checkSubagentLimit(context, {
-		conversationId: execution.run.conversationId,
-	});
-	if (limited.error) return limited;
-
-	if (subagent.data.queue_paused) {
-		const resumed = await Conversations.resumeQueue({
-			conversationId: subagent.data.id,
-		});
-		if (resumed.error) return resumed;
-	}
-
-	const run = await startRun(context, {
-		conversationId: subagent.data.id,
-		userId,
-		runId: messageId,
-		text: input.message,
-		timezone: timezone.data,
-		source: "parent",
-	});
-	if (run.error) return run;
-
-	const queued = await enqueueRun(context, { runId: messageId, userId });
-	if (queued.error) return queued;
-
-	return delivered("follow-up");
+	};
 };
 
 export default transactional(handler);

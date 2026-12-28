@@ -80,9 +80,12 @@ export type ServiceContext = {
 	kv: KvAdapterInstance;
 	/** Available while a page or fragment cache is collecting dependencies. */
 	cache?: CacheDependencies;
-	/** Changes when everything stored should be replaced, when the host tracks it. Store anything that stored content still loads under it. */
+	/**
+	 * The generation of stored content, when the host tracks one. It changes when everything stored must be replaced. Key
+	 * what stored pages still load by it, so an older page keeps working after an edit.
+	 */
 	contentGeneration?: string;
-	/** Changes with any content, when the host tracks it. Store content under it. */
+	/** The last content change in that generation, when the host tracks it. Key stored content by it, so any edit replaces it. */
 	contentChange?: string;
 	/** Every configured storage adapter, empty when media storage is off. Each file is read through the adapter that stored it. */
 	mediaStorage: ResolvedMediaStorageAdapter[];

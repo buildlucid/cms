@@ -1,7 +1,7 @@
 import z from "zod";
 import constants from "../../constants/constants.js";
 import { LucidError } from "../../utils/errors/index.js";
-import { restoreTaskError } from "../runtime/task-error.js";
+import { restoreTaskError, taskErrorSchema } from "../runtime/task-error.js";
 import type {
 	RuntimeTaskInput,
 	RuntimeTaskName,
@@ -15,11 +15,6 @@ export type RuntimeTaskClient = <Name extends RuntimeTaskName>(
 ) => Promise<RuntimeTaskResult<Name>>;
 
 const taskResponseSchema = z.object({ result: z.unknown().optional() });
-
-const taskErrorSchema = z.object({
-	message: z.string(),
-	stack: z.string().optional(),
-});
 
 /** Creates a client for the runtime tasks of the Lucid dev server at `origin`, authenticated with its plugin's token. */
 const createTaskClient =

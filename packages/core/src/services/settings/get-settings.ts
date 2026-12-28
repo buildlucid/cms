@@ -1,6 +1,7 @@
 import constants from "../../constants/constants.js";
 import isEmailSimulated from "../../libs/email/is-simulated.js";
 import { settingsFormatter } from "../../libs/formatters/index.js";
+import type { MediaStorageQuota } from "../../libs/media-storage/types.js";
 import type { LucidActor } from "../../types/hono.js";
 import type { Settings, SettingsInclude } from "../../types/response.js";
 import { getSiteUrl, getSiteUrls } from "../../utils/helpers/index.js";
@@ -17,7 +18,7 @@ const getSettings: ServiceFn<
 	],
 	Settings
 > = async (context, data) => {
-	let mediaStorage: { used: number; limit: number | null } = {
+	let mediaStorage: MediaStorageQuota = {
 		used: 0,
 		limit: null,
 	};

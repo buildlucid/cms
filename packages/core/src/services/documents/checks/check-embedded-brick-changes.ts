@@ -13,7 +13,8 @@ type DocumentInput = {
 };
 
 /**
- * Rejects agent and builder changes or removals of restricted embedded bricks before saves restore them, leaving exposure checks to `checkHiddenEmbeddedBricks`.
+ * Rejects agent and builder saves that change or remove restricted embedded bricks. Other saves restore those bricks
+ * instead. `checkHiddenEmbeddedBricks` handles bricks a save would reveal.
  * - Bricks a hidden field holds read as missing.
  * - Locked bricks can't change, and can't be removed while rich text still references them.
  */
@@ -31,23 +32,23 @@ const checkEmbeddedBrickChanges = (props: {
 		return { error: undefined, data: undefined };
 	}
 
-	const notFound = (ref: string) => ({
-		error: {
-			status: 400,
-			message: copy("server:core.documents.authoring.item.not.found", {
-				data: { ref },
-			}),
-		},
-		data: undefined,
-	});
-
 	const storedAccess = getEmbeddedBrickAccess(props.access, props.stored);
 	const referenced = getEmbeddedBrickAccess(props.access, props.payload);
 
 	for (const brick of props.after.bricks.embedded) {
 		const level = storedAccess.get(brick.ref) ?? "editable";
 		if (level === "editable") continue;
-		if (level === "hidden") return notFound(brick.ref);
+		if (level === "hidden") {
+			return {
+				error: {
+					status: 400,
+					message: copy("server:core.documents.authoring.item.not.found", {
+						data: { ref: brick.ref },
+					}),
+				},
+				data: undefined,
+			};
+		}
 
 		const previous = props.before?.bricks.embedded.find(
 			(item) => item.ref === brick.ref,

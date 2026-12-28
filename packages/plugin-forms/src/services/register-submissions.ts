@@ -18,12 +18,7 @@ import type {
 	FormsSubmissionsOptionsInternal,
 } from "./parse-plugin-options.js";
 
-/**
- * Adds the collection submissions are stored in and the table linking them to their files, with
- * the notification sent to people who can read them, the admin routes and sidebar section that
- * export them, the list that shows their answers, the hook that removes their files with them and
- * the daily job that deletes old ones.
- */
+/** Adds the collection that stores submissions, and everything that depends on it, from their files, exports and notification to the job that deletes old ones. */
 const registerSubmissions = (
 	draft: ResolvedLucidConfig,
 	options: FormsPluginOptionsInternal,

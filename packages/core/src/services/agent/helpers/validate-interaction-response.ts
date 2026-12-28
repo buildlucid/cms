@@ -141,7 +141,7 @@ const validateInteractionResponse: ServiceFn<
 		};
 	}
 
-	const aiAccess = await getAiAccess(context, {});
+	const aiAccess = await getAiAccess(context);
 	if (aiAccess.error) return aiAccess;
 
 	const call = checkpoint.calls[checkpoint.cursor];

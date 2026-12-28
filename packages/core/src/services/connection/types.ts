@@ -1,4 +1,3 @@
-import type { ConnectionStatus } from "@lucidcms/types";
 import z from "zod";
 
 export const connectionPendingSchema = z
@@ -13,8 +12,3 @@ export const connectionPendingSchema = z
 	.strict();
 
 export type ConnectionPending = z.infer<typeof connectionPendingSchema>;
-
-export type StoredConnectionDisplay = Pick<
-	ConnectionStatus,
-	"connection" | "organization" | "ai" | "scope" | "resource"
-> & { keyHash?: string };

@@ -10,8 +10,8 @@ import { ignoreSchedulerWrites } from "../jobs/scheduler/wake.js";
 import logger from "../logger/index.js";
 
 /**
- * Gives the tick the default locale and drops write tracking, so the tick's own writes, and those
- * of jobs it runs in process, don't wake a runtime scheduler that reads the next run time after it.
+ * Gives the tick the default locale, and a database whose writes don't wake the runtime's scheduler. The scheduler reads
+ * the next run time after each tick, so it already accounts for them.
  */
 const createSchedulerContext = (context: ServiceContext): ServiceContext => {
 	const locale = context.config.translations.defaultLocale;
@@ -76,9 +76,9 @@ const runScheduler: ServiceFn<
 };
 
 /**
- * Returns when the scheduler next has timed work after a tick, as an ISO string, or `null` when it
- * knows of none: the earliest unpaused schedule occurrence, following `nextWorkAt` hints, and the
- * earliest time a queued or running job needs maintenance. A past time means work is due now.
+ * Returns when the scheduler next has timed work after a tick, as an ISO string, or `null` when it knows of none. That is
+ * the next occurrence of an unpaused schedule, following `nextWorkAt` hints, or the next time a job needs maintenance,
+ * whichever comes first. A past time means work is due now.
  */
 const getNextRunAt: ServiceFn<
 	[options?: { scheduledAt?: Date }],

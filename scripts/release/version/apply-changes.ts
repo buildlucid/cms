@@ -1,6 +1,6 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import { DEPENDENCY_FIELDS, ROOT } from "../constants.ts";
+import { ROOT } from "../constants.ts";
 import type { PackageJson, VersionChange } from "../types.ts";
 
 /** Writes planned changes to their `package.json` files, keeping key order and tab indentation. */
@@ -18,13 +18,8 @@ const applyChanges = (changes: VersionChange[]) => {
 				continue;
 			}
 
-			const field = DEPENDENCY_FIELDS.find((item) =>
-				change.field.startsWith(`${item}.`),
-			);
-			const dependencies = field && json[field];
-			if (field && dependencies) {
-				dependencies[change.field.slice(field.length + 1)] = change.to;
-			}
+			const dependencies = json[change.field];
+			if (dependencies) dependencies[change.dependency] = change.to;
 		}
 
 		writeFileSync(absolute, `${JSON.stringify(json, null, "\t")}\n`);

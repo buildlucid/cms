@@ -178,9 +178,10 @@ export default class JobsRepository extends StaticRepository<"lucid_jobs"> {
 		return exec.response;
 	}
 	/**
-	 * Returns the earliest times queued and running jobs next need queue maintenance: a pending
-	 * dispatch becoming ready to send, as `selectPendingDispatch` reads it, a lease expiring, and the
-	 * later of a sent job's due and send times, which the caller ages by the stale send delay.
+	 * Returns the earliest time of each kind of queue maintenance:
+	 * - `dispatch_ready_at`: a pending dispatch can be sent, as `selectPendingDispatch` reads it.
+	 * - `lease_expiry_at`: a running job's lease expires.
+	 * - `sent_at`: the later of when a sent job was due and sent. It needs sending again once the stale send delay passes.
 	 */
 	async selectMaintenanceTimes(props: { dueOnly: boolean }) {
 		const query = this.db
@@ -188,56 +189,33 @@ export default class JobsRepository extends StaticRepository<"lucid_jobs"> {
 			.select((eb) => [
 				eb.fn
 					.min(
-						eb
-							.case()
-							.when(
-								eb.and([
-									eb("status", "=", "queued"),
-									eb("dispatch_status", "=", "pending"),
-								]),
-							)
-							.then(
-								props.dueOnly
-									? eb
-											.case()
-											.when("next_dispatch_at", ">", eb.ref("available_at"))
-											.then(eb.ref("next_dispatch_at"))
-											.else(eb.ref("available_at"))
-											.end()
-									: eb.fn.coalesce("next_dispatch_at", "created_at"),
-							)
-							.end(),
+						props.dueOnly
+							? eb
+									.case()
+									.when("next_dispatch_at", ">", eb.ref("available_at"))
+									.then(eb.ref("next_dispatch_at"))
+									.else(eb.ref("available_at"))
+									.end()
+							: eb.fn.coalesce("next_dispatch_at", "created_at"),
 					)
+					.filterWhere("status", "=", "queued")
+					.filterWhere("dispatch_status", "=", "pending")
 					.as("dispatch_ready_at"),
 				eb.fn
-					.min(
-						eb
-							.case()
-							.when("status", "=", "running")
-							.then(eb.ref("lease_expires_at"))
-							.end(),
-					)
+					.min("lease_expires_at")
+					.filterWhere("status", "=", "running")
 					.as("lease_expiry_at"),
 				eb.fn
 					.min(
 						eb
 							.case()
-							.when(
-								eb.and([
-									eb("status", "=", "queued"),
-									eb("dispatch_status", "=", "dispatched"),
-								]),
-							)
-							.then(
-								eb
-									.case()
-									.when("available_at", ">", eb.ref("dispatched_at"))
-									.then(eb.ref("available_at"))
-									.else(eb.ref("dispatched_at"))
-									.end(),
-							)
+							.when("available_at", ">", eb.ref("dispatched_at"))
+							.then(eb.ref("available_at"))
+							.else(eb.ref("dispatched_at"))
 							.end(),
 					)
+					.filterWhere("status", "=", "queued")
+					.filterWhere("dispatch_status", "=", "dispatched")
 					.as("sent_at"),
 			])
 			.where("status", "in", ["queued", "running"]);

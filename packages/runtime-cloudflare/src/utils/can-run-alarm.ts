@@ -1,11 +1,12 @@
 import { logger } from "@lucidcms/core/runtime";
 import type { EnvironmentVariables } from "@lucidcms/core/types";
 import { PLATFORM_BINDING } from "../constants.js";
+import type { HostedPlatform } from "../types.js";
 import isRecord from "./is-record.js";
 
 const isPlatformService = (
 	value: unknown,
-): value is { isActive(): Promise<boolean> } =>
+): value is Pick<HostedPlatform, "isActive"> =>
 	isRecord(value) && typeof value.isActive === "function";
 
 /** Standalone Workers run as usual. A managed alarm waits for the platform to confirm the site is active. */

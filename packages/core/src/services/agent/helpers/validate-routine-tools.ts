@@ -19,7 +19,7 @@ const validateRoutineTools: ServiceFn<
 		action: "manage-own-routines",
 	});
 	if (access.error) return access;
-	const aiAccess = await getAiAccess(context, {});
+	const aiAccess = await getAiAccess(context);
 	if (aiAccess.error) return aiAccess;
 
 	const tools = getAvailableTools(access.data.agent, access.data.authority, {

@@ -32,10 +32,8 @@ import mediaAccessError from "./checks/media-access-error.js";
 import { createOwnedImage, ownedImageError } from "./create-single.js";
 import claimAwaitingSync from "./helpers/claim-awaiting-sync.js";
 import deactivateCrop from "./helpers/deactivate-crop.js";
-import {
-	inspectAwaitingUpload,
-	type InspectedUpload,
-} from "./helpers/inspect-upload.js";
+import inspectAwaitingUpload from "./helpers/inspect-awaiting-upload.js";
+import type { InspectedUpload } from "./helpers/inspect-upload.js";
 import prepareMediaTranslations from "./helpers/prepare-media-translations.js";
 import removeFile from "./helpers/remove-file.js";
 import resolveAiGeneration from "./helpers/resolve-ai-generation.js";

@@ -6,7 +6,7 @@ import getRemoteAnnouncements from "../../libs/lucid-remote/services/get-announc
 import { NotificationsRepository } from "../../libs/repositories/index.js";
 import type { ServiceFn } from "../../utils/services/types.js";
 import handleRemoteError from "../connection/helpers/handle-remote-error.js";
-import { resolveEffectiveConnection } from "../connection/storage.js";
+import { syncConnectionWithConfig } from "../connection/storage.js";
 import getAccessToken from "../connection/token-manager.js";
 import resolve from "../notifications/resolve.js";
 import upsert from "../notifications/upsert.js";
@@ -42,7 +42,7 @@ const syncAnnouncements: ServiceFn<[], undefined> = async (context) => {
 		return { error: undefined, data: undefined };
 	}
 
-	const connection = await resolveEffectiveConnection(context);
+	const connection = await syncConnectionWithConfig(context);
 	if (connection.error) return connection;
 
 	const token =

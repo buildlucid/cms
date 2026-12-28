@@ -15,7 +15,7 @@ import {
 	getConnectionRegistration,
 	persistConnectionGrantState,
 	persistLucidRemoteConnectionState,
-	resolveEffectiveConnection,
+	syncConnectionWithConfig,
 } from "./storage.js";
 
 const getAccessToken: ServiceFn<
@@ -35,7 +35,7 @@ const getAccessToken: ServiceFn<
 > = async (context, data) => {
 	const resolved = data.connection
 		? { error: undefined, data: data.connection }
-		: await resolveEffectiveConnection(context);
+		: await syncConnectionWithConfig(context);
 	if (resolved.error) return resolved;
 	if (!resolved.data) {
 		return {

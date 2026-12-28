@@ -12,10 +12,9 @@ const isSameOrigin = (location: string, requestUrl: URL) => {
 };
 
 /**
- * Adds a request's query string to a redirect location, before any fragment so it reaches the
- * destination. A location with its own query string keeps it instead. Lucid's preview parameters
- * follow their own rule: a redirect on the same site always keeps them, merged into the location's
- * own query string, so the preview goes on, and a redirect to another site never gets them.
+ * Adds a request's query string to a redirect location, before any fragment so it reaches the destination. A location
+ * with its own query string keeps it instead. Lucid's preview parameters are always kept on the same site, so the preview
+ * goes on, and never sent to another site.
  */
 const carryQueryString = (location: string, requestUrl: URL) => {
 	const hashIndex = location.indexOf("#");

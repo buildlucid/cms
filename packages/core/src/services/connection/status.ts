@@ -8,7 +8,7 @@ import type { ServiceFn } from "../../utils/services/types.js";
 import {
 	claimConnectionCheck,
 	hasConnectionCredentials,
-	resolveEffectiveConnection,
+	syncConnectionWithConfig,
 } from "./storage.js";
 import verify from "./verify.js";
 
@@ -26,7 +26,7 @@ const status: ServiceFn<[ConnectionCheck?], ConnectionStatus> = async (
 ) => {
 	const resolved = options?.connection
 		? { error: undefined, data: options.connection }
-		: await resolveEffectiveConnection(context);
+		: await syncConnectionWithConfig(context);
 	if (resolved.error) return resolved;
 
 	const snapshot = lucidRemoteConnectionsFormatter.formatStatus(
@@ -41,13 +41,18 @@ const status: ServiceFn<[ConnectionCheck?], ConnectionStatus> = async (
 			? snapshot.lastVerified
 			: (snapshot.lastAttempt ?? snapshot.lastVerified);
 
+	const isMissingAccess =
+		snapshot.status === "connected" && !snapshot.ai && !snapshot.errorKey;
+	const isDue =
+		lastChecked === null ||
+		isMissingAccess ||
+		getUnixTimeSeconds() - lastChecked >= maxAge;
+
 	if (
 		resolved.data &&
+		isDue &&
 		!context.db.isTransaction &&
-		hasConnectionCredentials(context, resolved.data) &&
-		(lastChecked === null ||
-			(snapshot.status === "connected" && !snapshot.ai && !snapshot.errorKey) ||
-			getUnixTimeSeconds() - lastChecked >= maxAge)
+		hasConnectionCredentials(context, resolved.data)
 	) {
 		const claimed = await claimConnectionCheck(
 			context,

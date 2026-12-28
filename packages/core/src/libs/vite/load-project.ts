@@ -8,7 +8,12 @@ import loadRuntimeIntegration from "./load-runtime-integration.js";
 import resolveEnvMode from "./resolve-env-mode.js";
 import type { LucidViteProject, RuntimeViteIntegration } from "./types.js";
 
-/** Loads config and runtime integration in Node for Vite, `typegen` and helpers such as Cloudflare's, preserving rejected env values until host validation and defaulting `configPath` to the nearest `lucid.config.*` at or above the working directory and `mode` to `production` when `NODE_ENV` is `production`, otherwise `development`. */
+/**
+ * Loads the config and the runtime's Vite integration in Node, for Vite, `typegen` and helpers such as Cloudflare's. Env
+ * values the project's schema rejects don't fail here, as the host checks them when it starts.
+ * @param configPath Defaults to the nearest `lucid.config.*` at or above the working directory.
+ * @param mode Defaults to `production` when `NODE_ENV` is `production`, and to `development` otherwise.
+ */
 const loadProject = async (configPath?: string, mode?: string) => {
 	const resolvedPath = path.resolve(configPath ?? getConfigPath(process.cwd()));
 	const projectRoot = path.dirname(resolvedPath);

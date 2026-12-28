@@ -13,10 +13,8 @@ import type { ServiceFn } from "../../utils/services/types.js";
 import checkFolderAccess from "../media-folders/checks/check-folder-access.js";
 import checkHasMediaStorage from "./checks/check-has-media-storage.js";
 import claimAwaitingSync from "./helpers/claim-awaiting-sync.js";
-import {
-	inspectAwaitingUpload,
-	type InspectedUpload,
-} from "./helpers/inspect-upload.js";
+import inspectAwaitingUpload from "./helpers/inspect-awaiting-upload.js";
+import type { InspectedUpload } from "./helpers/inspect-upload.js";
 import registerUploadedMedia from "./helpers/register-uploaded-media.js";
 import syncMedia from "./strategies/sync-media.js";
 

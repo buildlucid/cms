@@ -1,4 +1,5 @@
 import type z from "zod";
+import type constants from "../../../constants/constants.js";
 import emailTestTask from "./email-test.js";
 import jobsListTask from "./jobs-list.js";
 import jobsScheduleTask from "./jobs-schedule.js";
@@ -42,6 +43,9 @@ const runtimeTasks = {
 
 export type RuntimeTasks = typeof runtimeTasks;
 export type RuntimeTaskName = keyof RuntimeTasks;
+/** The path a deployment's private task service takes a task's request on. */
+export type RuntimeTaskPath =
+	`${(typeof constants)["tasks"]["path"]}${RuntimeTaskName}`;
 export type RuntimeTaskInput<Name extends RuntimeTaskName> = z.input<
 	RuntimeTasks[Name]["input"]
 >;

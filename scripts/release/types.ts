@@ -54,13 +54,11 @@ export type Bump = {
 	versions: Map<string, string>;
 };
 
-/** One value in a `package.json` that a bump changes. */
-export type VersionChange = {
-	path: string;
-	/** `version`, or a dependency such as `peerDependencies.@lucidcms/core`. */
-	field: string;
-	to: string;
-};
+/** One value in a `package.json` that a bump changes: its own version, or its range on another package. */
+export type VersionChange = { path: string; to: string } & (
+	| { field: "version" }
+	| { field: DependencyField; dependency: string }
+);
 
 /** Packages that share a tag and a GitHub release. */
 export type Release = {

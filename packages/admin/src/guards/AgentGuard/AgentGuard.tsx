@@ -18,10 +18,9 @@ const agentGuard =
 				const access = getAgentAccess(
 					options?.history ? "history" : "available",
 				);
-				return options?.chat
-					? access.chat.length > 0
-					: access.all.length > 0 ||
-							(options?.routines === true && access.manageAllRoutines);
+				if (options?.chat) return access.chat.length > 0;
+				if (options?.routines && access.manageAllRoutines) return true;
+				return access.all.length > 0;
 			}}
 			redirect="/admin"
 		>

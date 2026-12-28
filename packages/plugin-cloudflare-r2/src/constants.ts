@@ -1,3 +1,4 @@
+import type { HostedBindings } from "@lucidcms/cloudflare/types";
 import packageJson from "../package.json" with { type: "json" };
 
 export const PLUGIN_KEY = "@lucidcms/cloudflare-r2";
@@ -10,7 +11,7 @@ export const PACKAGE_INFO = {
 export const SUPPORTED_RUNTIME_ADAPTER_KEY = "cloudflare";
 export const DEFAULT_R2_BINDING = "LUCID_MEDIA_BUCKET";
 /** The binding to the private service Lucid Hosting gives each site. Sites hosted elsewhere have none. */
-export const PLATFORM_BINDING = "LUCID_PLATFORM";
+export const PLATFORM_BINDING = "LUCID_PLATFORM" satisfies keyof HostedBindings;
 export const DEFAULT_MAX_UPLOAD_SIZE = 100 * 1024 * 1024;
 export const PRESIGNED_URL_EXPIRY = 3600;
 export const DEFAULT_PART_SIZE = 8 * 1024 * 1024;

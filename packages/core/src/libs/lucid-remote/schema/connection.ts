@@ -86,6 +86,21 @@ export const remoteConnectionDataSchema = z
 
 export type RemoteConnectionData = z.infer<typeof remoteConnectionDataSchema>;
 
+/** What a connection row's `display` holds from Lucid's last answer. */
+export const connectionDisplaySchema = z
+	.object({
+		connection: remoteConnectionDataSchema.shape.connection.nullable(),
+		organization: remoteConnectionDataSchema.shape.organization.nullable(),
+		ai: aiAccessSchema,
+		scope: remoteConnectionDataSchema.shape.scope,
+		resource: remoteConnectionDataSchema.shape.resource,
+		/** The key the answer was about, or missing when it was about a grant. */
+		keyHash: z.string().optional(),
+	})
+	.strict();
+
+export type ConnectionDisplay = z.infer<typeof connectionDisplaySchema>;
+
 export const oauthErrorSchema = z.looseObject({
 	error: z.string().min(1),
 	error_description: z.string().optional(),

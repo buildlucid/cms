@@ -10,9 +10,8 @@ import formsToolkit from "./toolkit/index.js";
 import type { FormsPluginOptions } from "./types.js";
 
 /**
- * Adds forms websites can show and send: defined in code or built by editors, checked on the
- * server, protected by a honeypot, a rate limit and the project's captcha, and followed by
- * emails, a notification and a stored submission.
+ * Adds forms, defined in code or built by editors, for websites to show and send. The server checks each submission, with
+ * a honeypot, a rate limit and the project's captcha against spam, then stores it and sends its emails and notification.
  */
 const plugin = (given?: FormsPluginOptions): LucidPluginDefinition => {
 	const options = parsePluginOptions(given);

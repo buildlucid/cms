@@ -33,10 +33,10 @@ const getNextTickAt: ServiceFn<[], Date | null> = async (context) => {
 	if (!work) return { error: undefined, data: null };
 
 	const { quietMs, maxWaitMs, expiryMs } = constants.agent.routineEvents;
-	const available =
+	const canStartRoutines =
 		Number(work.connected) === 1 &&
 		isAiFeatureEnabled(context.config, "agents");
-	let recheckAt: Date | null = null;
+	let subagentRecheckAt: Date | null = null;
 	if (work.subagent_finished_at) {
 		const finishedAt = Date.parse(
 			formatter.formatDate(work.subagent_finished_at),
@@ -45,7 +45,7 @@ const getNextTickAt: ServiceFn<[], Date | null> = async (context) => {
 			Math.ceil(
 				(finishedAt + constants.agent.subagents.waitRecheckMs) / MINUTE_MS,
 			) * MINUTE_MS;
-		if (recheckMinute > Date.now()) recheckAt = new Date(recheckMinute);
+		if (recheckMinute > Date.now()) subagentRecheckAt = new Date(recheckMinute);
 	}
 
 	return {
@@ -68,8 +68,8 @@ const getNextTickAt: ServiceFn<[], Date | null> = async (context) => {
 				at: work.usage_created_at,
 				delayMs: constants.agent.usageReconcileDelayMs,
 			},
-			{ at: recheckAt },
-			...(available
+			{ at: subagentRecheckAt },
+			...(canStartRoutines
 				? [
 						{ at: work.changes_last_at, delayMs: quietMs },
 						{ at: work.changes_first_at, delayMs: maxWaitMs },

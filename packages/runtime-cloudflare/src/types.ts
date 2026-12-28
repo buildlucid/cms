@@ -1,4 +1,8 @@
-import type { PluginConfig } from "@cloudflare/vite-plugin";
+import type { WorkerConfig } from "@cloudflare/config";
+import type {
+	PluginConfig,
+	WorkerConfig as ParsedWorkerConfig,
+} from "@cloudflare/vite-plugin";
 import type {
 	AgentRunStart,
 	AgentRunWatch,
@@ -7,6 +11,7 @@ import type {
 	LucidBuild,
 	LucidErrorData,
 	LucidInvocation,
+	MediaStorageUsage,
 	RuntimeAdapter,
 	RuntimeArtifactCustom,
 } from "@lucidcms/core/types";
@@ -108,6 +113,23 @@ export type SchedulerNamespace = {
 
 /** The Worker's private scheduler service, which `--remote` binds as `LUCID_SCHEDULER` so writes wake the deployed scheduler. */
 export type SchedulerServiceStub = Pick<SchedulerObjectStub, "wake">;
+
+/** The private service Lucid Hosting binds to each site's Worker as `LUCID_PLATFORM`. Sites hosted elsewhere have none. */
+export type HostedPlatform = {
+	/** Whether the site may run background work now. */
+	isActive(): Promise<boolean>;
+	/** The database size the site's plan allows. */
+	databaseLimitBytes(): Promise<number>;
+	/** The media the site stores and the most its plan allows. */
+	mediaUsage(): Promise<MediaStorageUsage>;
+};
+
+/** The binding names Lucid Hosting reserves in a site's Worker. */
+export type HostedBindings = {
+	LUCID_PLATFORM: HostedPlatform;
+	/** The site's database, in place of the namespace the Durable Object SQLite adapter binds. */
+	LUCID_DB: unknown;
+};
 
 /** One line of a watched run: an event with its stream cursor, or the error that ended the watch. */
 export type AgentRunWatchLine =
@@ -267,4 +289,25 @@ export type CloudflareRuntimeOptionsValue =
 export type CloudflareRuntimeAdapter = RuntimeAdapter & {
 	getOptions: () => CloudflareRuntimeOptions | undefined;
 	resolveOptions: (env: EnvironmentVariables) => Promise<void>;
+};
+
+/** The Worker's own settings, from `cloudflare.config.ts` or the Cloudflare plugin's defaults. */
+export type DeclaredWorkerConfig = Pick<
+	WorkerConfig,
+	"env" | "compatibilityFlags" | "triggers" | "cache"
+> & {
+	exports?: Record<string, unknown>;
+};
+
+/** Lucid's Worker settings, which `mergeWorkerConfig` combines with the Worker's own. */
+export type LucidWorkerConfig = Omit<
+	ParsedWorkerConfig,
+	"env" | "exports" | "triggers"
+> & {
+	env: NonNullable<ParsedWorkerConfig["env"]>;
+	exports: Record<
+		string,
+		{ type: "durable-object"; storage: "sqlite" } | { type: "worker" }
+	>;
+	triggers: NonNullable<ParsedWorkerConfig["triggers"]>;
 };

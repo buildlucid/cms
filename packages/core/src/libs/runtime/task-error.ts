@@ -1,7 +1,13 @@
+import z from "zod";
 import { LucidError } from "../../utils/errors/index.js";
 
 /** A task's failure as its route sends it, with the stack left out for a `LucidError`, which explains itself. */
-export type TaskErrorData = { message: string; stack?: string };
+export const taskErrorSchema = z.object({
+	message: z.string(),
+	stack: z.string().optional(),
+});
+
+export type TaskErrorData = z.infer<typeof taskErrorSchema>;
 
 /** Describes a task's failure for the command that asked for it. */
 export const describeTaskError = (error: unknown): TaskErrorData =>

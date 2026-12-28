@@ -3,7 +3,7 @@ import logger from "../../../libs/logger/index.js";
 import type { ServiceContext } from "../../../utils/services/types.js";
 
 /** Reads the database's size through the adapter's hook. Null when the adapter has no hook or it fails, so diagnostics still load. */
-const getStorageUsage = async (
+const getDatabaseStorageUsage = async (
 	context: ServiceContext,
 ): Promise<DatabaseStorageUsage | null> => {
 	try {
@@ -20,4 +20,4 @@ const getStorageUsage = async (
 	}
 };
 
-export default getStorageUsage;
+export default getDatabaseStorageUsage;

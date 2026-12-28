@@ -1,4 +1,5 @@
 import z from "zod";
+import { taskErrorSchema } from "./task-error.js";
 
 /**
  * One line of a deployment's streamed task response, as newline-delimited JSON: each line the task
@@ -12,11 +13,7 @@ export const taskStreamLineSchema = z.discriminatedUnion("type", [
 		message: z.string(),
 	}),
 	z.object({ type: z.literal("result"), result: z.unknown().optional() }),
-	z.object({
-		type: z.literal("error"),
-		message: z.string(),
-		stack: z.string().optional(),
-	}),
+	taskErrorSchema.extend({ type: z.literal("error") }),
 ]);
 
 export type TaskStreamLine = z.infer<typeof taskStreamLineSchema>;

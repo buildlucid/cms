@@ -1,13 +1,13 @@
 import { serve } from "@hono/node-server";
 import {
 	createLucidHost,
-	createSetupLink,
 	handleHostRequest,
 	logger,
 } from "@lucidcms/core/runtime";
 import type { LucidBuild } from "@lucidcms/core/types";
 import constants from "./constants.js";
 import createNodeJobScheduler from "./services/create-node-job-scheduler.js";
+import printSetupLink from "./services/print-setup-link.js";
 import getRuntimeContext from "./services/runtime-context.js";
 import type { NodeRuntimeAdapter } from "./types.js";
 
@@ -71,30 +71,6 @@ export const startServer = async (build: LucidBuild) => {
 			jobScheduler.start();
 		}
 
-		const printSetupLink = async () => {
-			if (host.config.role === "content") return;
-
-			try {
-				const setup = await createSetupLink(host, { env });
-				if (setup.status === "created") {
-					console.log(
-						`No account exists yet. Create the first one with this link, which expires in ${setup.expiresInHours} hours:\n${setup.link}`,
-					);
-				} else if (setup.status === "kept") {
-					console.log(
-						"No account exists yet. A setup link was already created. For a new one, run `lucidcms users:setup-link`.",
-					);
-				}
-			} catch (error) {
-				logger.warn({
-					error,
-					event: "runtime-node.setup-link.failed",
-					message: "Couldn't create a setup link",
-					scope: "runtime-node",
-				});
-			}
-		};
-
 		server.on("listening", () => {
 			const address = server.address();
 			if (!address || typeof address === "string") {
@@ -107,7 +83,7 @@ export const startServer = async (build: LucidBuild) => {
 				);
 			}
 
-			void printSetupLink();
+			void printSetupLink(host);
 		});
 		server.on("close", () => {
 			void destroyRuntime();

@@ -20,7 +20,7 @@ const createCookiesToolkit = (
 	 * const settings = await toolkit.cookies.getSettings({ locale: "fr" });
 	 * ```
 	 */
-	getSettings: (input: CookieSettingsInput = {}, documents = core.documents) =>
+	getSettings: (input: CookieSettingsInput = {}) =>
 		runToolkitService({
 			schema: settingsInputSchema,
 			input,
@@ -29,7 +29,7 @@ const createCookiesToolkit = (
 					options,
 					input: read,
 					publicOnly: false,
-					documents,
+					documents: core.documents,
 				}),
 			name: { key: "plugin.cookies.toolkit.error.name" },
 			message: { key: "plugin.cookies.toolkit.error.message" },

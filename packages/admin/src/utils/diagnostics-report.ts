@@ -50,6 +50,14 @@ export const describeClockSkew = (seconds: number | null) => {
 	return `Server ${amount} ${seconds > 0 ? "ahead" : "behind"}`;
 };
 
+const describeDatabaseSize = (storage: Diagnostics["database"]["storage"]) => {
+	if (!storage) return "-";
+
+	const used = helpers.bytesToSize(storage.usedBytes, { decimal: true });
+	if (storage.limitBytes === null) return used;
+	return `${used} of ${helpers.bytesToSize(storage.limitBytes, { decimal: true })}`;
+};
+
 /**
  * Builds an English Markdown report from the displayed diagnostics, excluding secrets and personal
  * data.
@@ -57,12 +65,6 @@ export const describeClockSkew = (seconds: number | null) => {
 export const buildDiagnosticsReport = (data: DiagnosticsReportData) => {
 	const { diagnostics, settings, client } = data;
 	const storage = settings.media?.storage;
-	const database = diagnostics.database.storage;
-	const databaseSize = !database
-		? "-"
-		: database.limitBytes === null
-			? helpers.bytesToSize(database.usedBytes, { decimal: true })
-			: `${helpers.bytesToSize(database.usedBytes, { decimal: true })} of ${helpers.bytesToSize(database.limitBytes, { decimal: true })}`;
 	const enabledFeatures = Object.entries(diagnostics.ai.features)
 		.filter(([, enabled]) => enabled)
 		.map(([feature]) => feature);
@@ -99,7 +101,7 @@ export const buildDiagnosticsReport = (data: DiagnosticsReportData) => {
 			`- CDN: ${settings.system?.cdn ?? "-"}`,
 		]),
 		section("Database", [
-			`- Size: ${databaseSize}`,
+			`- Size: ${describeDatabaseSize(diagnostics.database.storage)}`,
 			`- Migrations: ${diagnostics.database.migrations.executed} executed, ${diagnostics.database.migrations.pending} pending`,
 			`- Latest migration: ${diagnostics.database.migrations.latest ?? "-"}`,
 			`- Custom tables: ${diagnostics.database.tables}`,

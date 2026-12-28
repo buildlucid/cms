@@ -5,12 +5,12 @@ import { LucidError } from "../../../utils/errors/index.js";
 import {
 	claimConnectionCheck,
 	hasConnectionCredentials,
-	resolveEffectiveConnection,
+	syncConnectionWithConfig,
 } from "../storage.js";
 import verifyConnection from "../verify.js";
 
 const verifyConnections: JobService = async ({ context }) => {
-	const connection = await resolveEffectiveConnection(context);
+	const connection = await syncConnectionWithConfig(context);
 	if (connection.error) return connection;
 
 	if (connection.data && hasConnectionCredentials(context, connection.data)) {

@@ -16,6 +16,7 @@ import {
 	DEFAULT_BINDING,
 	DEFAULT_DATABASE,
 	MAX_QUERY_PARAMETERS,
+	PLATFORM_BINDING,
 } from "./constants.js";
 import DurableSqliteConnection from "./lib/connection.js";
 import { DurableSqliteDialect } from "./lib/kysely-durable-sqlite.js";
@@ -103,13 +104,14 @@ export class DurableSqliteAdapter extends DatabaseAdapter {
 			? await this.#options(env)
 			: this.#options;
 		const storageLimit = createStorageLimitReader(env, maxDatabaseBytes);
+		const hosted = env[PLATFORM_BINDING] !== undefined;
 		const database = await getDatabase(env, binding, name, {
 			locationHint,
 			jurisdiction,
 		});
 		const client = new Kysely<LucidDb>({
 			dialect: new DurableSqliteDialect(
-				() => new DurableSqliteConnection(database, storageLimit),
+				() => new DurableSqliteConnection(database, storageLimit, hosted),
 			),
 		});
 		return {
@@ -164,6 +166,16 @@ export class DurableSqliteAdapter extends DatabaseAdapter {
 				throw new Error("Expected a Durable SQLite connection.");
 			}
 			return connection.storageUsage();
+		});
+	}
+
+	/** Records what changed on a hosted site, with the commit when in a transaction. */
+	override async markContentChanged(db: KyselyDb, tags?: string[]) {
+		await db.getExecutor().provideConnection(async (connection) => {
+			if (!(connection instanceof DurableSqliteConnection)) {
+				throw new Error("Expected a Durable SQLite connection.");
+			}
+			await connection.markContentChanged(tags);
 		});
 	}
 

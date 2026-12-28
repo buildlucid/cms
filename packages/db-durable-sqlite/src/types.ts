@@ -31,5 +31,8 @@ export type DurableSqlitePlacement = Pick<
 	"locationHint" | "jurisdiction"
 >;
 
-/** The RPC stub for one named LucidSqlite object. */
-export type DurableSqliteDatabase = DurableObjectStub<LucidSqlite>;
+/** The RPC stub for one named LucidSqlite object, or the session Lucid Hosting gives a site in its place. */
+export type DurableSqliteDatabase = DurableObjectStub<LucidSqlite> & {
+	/** Only Lucid Hosting's sessions have this. */
+	markContentChanged?(tags?: string[]): Promise<void>;
+};

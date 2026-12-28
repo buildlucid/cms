@@ -183,6 +183,7 @@ ${schedulerExport}${serviceExports}`;
 	},
 	hosted: {
 		module: "@lucidcms/cloudflare/hosted",
+		pageCache: true,
 		options: ({ adapter, configPath }, { hostPageCache }) => {
 			const cache = adapter.getOptions()?.cache === true;
 			if (hostPageCache && !cache) {

@@ -6,7 +6,6 @@ import { UsersRepository } from "../../libs/repositories/index.js";
 import type { inputSchema } from "../../libs/toolkit/media/notify-change/schema.js";
 import type { ServiceFn } from "../../utils/services/types.js";
 import notifyDependants from "../document-references/notify-dependants.js";
-import clearContentMediaSingleCache from "./helpers/clear-content-media-cache.js";
 import purgeSharedMediaCache from "./helpers/purge-shared-media-cache.js";
 
 /**
@@ -21,7 +20,6 @@ const notifyChange: ServiceFn<
 	if (ids.length === 0) return { error: undefined, data: undefined };
 
 	await Promise.all([
-		...ids.map((id) => clearContentMediaSingleCache(context, id)),
 		invalidateHttpCacheTags(context, [cacheKeys.http.tags.contentMedia]),
 		purgeSharedMediaCache(context, data.change?.type === "created" ? [] : ids),
 	]);

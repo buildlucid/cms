@@ -13,13 +13,13 @@ Site renders each request by default. With a KV adapter, use `isr` to reuse a pu
 {% export cacheControl = "public, s-maxage=60" %}
 ```
 
-For SSR, wrap a section in `{% cache "menu" %}…{% endcache %}`. Site tracks document and media reads inside it, including reads by plugins.
+For SSR, wrap a section in `{% cache "menu" %}…{% endcache %}`. Site tracks document, media and user reads inside it, including reads by plugins.
 
 In a Site function, use `await tagCache("prices")` before reading custom data or `noStore()` to skip caching. Personalized SSR pages also need a private `cacheControl` policy.
 
 On Cloudflare, enable `cloudflare({ cache: true })` to serve eligible pages from [Workers Cache](../runtime-cloudflare/README.md#media-caching).
 
-On pages using Workers Cache, requests with cookies, an authorisation header or a query string render fresh. Site returns `private, no-store` and renders islands inline. Pages using KV alone keep their existing cache behaviour.
+On pages using Workers Cache, requests with an authorisation header or a query string render fresh. Site returns `private, no-store` and renders islands inline. Visitors with cookies share the stored page. Pages using KV alone keep their existing cache behaviour.
 
 ## Linking to headings
 

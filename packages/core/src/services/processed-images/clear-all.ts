@@ -34,9 +34,11 @@ const clearAll: ServiceFn<[], undefined> = async (context) => {
 			adapterKey: image.storage_adapter_key,
 		})),
 	);
+	const tags = [cacheKeys.sharedCache.media];
+	await context.db.adapter.markContentChanged?.(context.db.kysely, tags);
 	// oxlint-disable-next-line lucid/comments -- ordering prevents a cache refill
 	// Purge after file deletion to prevent refills, even if only the cache held variants.
-	await purgeSharedCache(context, [cacheKeys.sharedCache.media]);
+	await purgeSharedCache(context, tags);
 
 	if (clearedRes.data.length === 0) {
 		return {

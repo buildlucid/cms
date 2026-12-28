@@ -1,5 +1,6 @@
 import constants from "../constants/constants.js";
 import processConfig from "../libs/config/process-config.js";
+import isPrivateResponse from "../libs/http/utils/is-private-response.js";
 import prepareTranslations from "../libs/i18n/prepare-translations.js";
 import createHotLogTransport from "../libs/logger/create-hot-log-transport.js";
 import logger from "../libs/logger/index.js";
@@ -21,6 +22,7 @@ import { LucidError } from "../utils/errors/index.js";
 import isPublicAddress from "../utils/helpers/is-public-address.js";
 import createServiceContext from "../utils/services/create-service-context.js";
 
+export { previewParams } from "@lucidcms/client/contract";
 export { startRunStream as startAgentRunStream } from "../libs/agent/run-stream.js";
 export { initializeLogger } from "../libs/logger/index.js";
 export { resolveMediaStorageAdapter } from "../libs/media-storage/get-adapter.js";
@@ -44,6 +46,7 @@ export {
 	handleRemoteTask,
 	inlineQueueAdapter,
 	isDevTaskRequest,
+	isPrivateResponse,
 	isPublicAddress,
 	LucidError,
 	logger,

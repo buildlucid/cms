@@ -102,7 +102,7 @@ const createApp = async (
 		toolkit?: ToolkitDefinition;
 		kv?: ReturnType<typeof createKv>;
 		sharedCache?: SharedCache;
-		cacheGeneration?: () => string;
+		content?: () => { generation: string; change: string };
 		compiled?: boolean;
 		siteUrl?: ResolvedLucidConfig["siteUrl"];
 	} = {},
@@ -130,7 +130,10 @@ const createApp = async (
 	const app = new Hono<LucidHonoGeneric>();
 	app.use(async (c, next) => {
 		c.set("config", config);
-		c.set("cacheGeneration", options.cacheGeneration?.());
+		c.set("db", { adapter: {} } as never);
+		const content = options.content?.();
+		c.set("contentGeneration", content?.generation);
+		c.set("contentChange", content?.change);
 		c.set("kv", (options.kv ?? { key: "passthrough" }) as never);
 		c.set("runtimeContext", {
 			compiled: options.compiled ?? true,
@@ -598,7 +601,6 @@ describe("registerSiteRoute", () => {
 		visible = false;
 		const responses = await Promise.all([
 			app.request("/listing?gclid=two"),
-			app.request("/listing", { headers: { cookie: "name=test" } }),
 			app.request("/listing", { headers: { authorization: "Bearer test" } }),
 		]);
 		for (const response of responses) {
@@ -610,8 +612,8 @@ describe("registerSiteRoute", () => {
 		expect(kv.setMany).not.toHaveBeenCalled();
 	});
 
-	test("a new generation retires stored pages, deferred props and fragments without a KV purge", async () => {
-		let generation = "first";
+	test("a content change retires stored pages and fragments without a KV purge, and a new generation their islands", async () => {
+		const content = { generation: "first", change: "first:0" };
 		let title = "Visible";
 		const app = await createApp(
 			{
@@ -623,7 +625,7 @@ describe("registerSiteRoute", () => {
 			},
 			{
 				kv: createKv(),
-				cacheGeneration: () => generation,
+				content: () => content,
 				site: { kiln: { functions: { title: () => title } } },
 			},
 		);
@@ -639,10 +641,13 @@ describe("registerSiteRoute", () => {
 		expect(await body("/listing")).toBe(page);
 		expect(await body("/fragment")).toBe("Visible");
 
-		generation = "second";
-		expect((await app.request(island)).status).toBe(404);
-		expect(await body("/listing")).toContain("Replaced");
+		content.change = "first:1";
+		expect(await body("/listing")).not.toBe(page);
 		expect(await body("/fragment")).toBe("Replaced");
+		expect(await body(island)).toBe("Visible");
+
+		content.generation = "second";
+		expect((await app.request(island)).status).toBe(404);
 	});
 
 	test("shares the path's KV page across tracking links on a KV-only site", async () => {
@@ -687,7 +692,9 @@ describe("registerSiteRoute", () => {
 		expect(
 			await shared("/listing", { authorization: "Bearer test" }),
 		).toBeNull();
-		expect(await shared("/listing", { cookie: "name=test" })).toBeNull();
+		expect(await shared("/listing", { cookie: "name=test" })).toBe(
+			"public, max-age=60",
+		);
 
 		const dev = await createApp(pages, { ...options, compiled: false });
 		expect(

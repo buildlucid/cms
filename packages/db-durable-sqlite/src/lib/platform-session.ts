@@ -17,9 +17,11 @@ export default class PlatformSession extends RpcTarget {
 	query(statement: string, parameters: SqlStorageValue[]) {
 		const storage = this.#storage();
 		return storage.transactionSync(() => {
-			const beforeCommit = this.#cache.trackWrites();
-			const result = executeQuery(storage.sql, statement, parameters);
-			beforeCommit();
+			const writes = this.#cache.trackWrites();
+			const result = writes.run(statement, () =>
+				executeQuery(storage.sql, statement, parameters),
+			);
+			writes.commit();
 			return result;
 		});
 	}
@@ -27,6 +29,12 @@ export default class PlatformSession extends RpcTarget {
 	begin() {
 		const storage = this.#storage();
 		return StorageTransaction.open(storage, this.#cache.trackWrites());
+	}
+
+	/** Records changed content outside a transaction. A transaction has its own. */
+	markContentChanged(tags?: string[]) {
+		this.#storage();
+		this.#cache.markContentChanged(tags);
 	}
 
 	databaseSize() {

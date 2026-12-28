@@ -38,10 +38,7 @@ const getSingleController = factory.createHandlers(
 	cache({
 		ttlSeconds: 5 * 60,
 		mode: "include-query",
-		tags: (c) => [
-			cacheKeys.http.tags.contentMedia,
-			cacheKeys.http.tags.contentMediaSingle(c.req.param("id") ?? ""),
-		],
+		tags: [cacheKeys.http.tags.contentMedia],
 		keyContext: (c) => ({ localization: c.get("config").localization }),
 	}),
 	async (c) => {

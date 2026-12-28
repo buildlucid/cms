@@ -109,6 +109,22 @@ export class LucidPlatformDatabase extends DurableObject<Bindings> {
 		return this.#cache.generation();
 	}
 
+	/** Changes only when any stored response could be out of date, unlike `cacheGeneration`. Key them by this. */
+	contentGeneration() {
+		if (!this.isActive()) return null;
+		return this.#cache.contentGeneration();
+	}
+
+	/**
+	 * Numbers the last content change in this generation, or the last one to any of the cache tags. A stored
+	 * response is out of date when one of its tags changed after the response was rendered. Pass tags without
+	 * the `lucid:` they have in a `Cache-Tag` header, as an unknown tag counts as never changed.
+	 */
+	lastContentChange(tags?: string[]) {
+		if (!this.isActive()) return null;
+		return this.#cache.lastContentChange(tags);
+	}
+
 	/** Use a fixed, platform-owned reader covering every input to a managed response. Return null from the reader to fall back to the site generation. */
 	protected scopedCacheGeneration(read: CacheSnapshot) {
 		if (!this.isActive()) return null;

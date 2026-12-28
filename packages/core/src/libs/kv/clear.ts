@@ -7,11 +7,13 @@ const clearKv = async (context: ServiceContext) => {
 	try {
 		await context.kv.clear(context);
 	} finally {
-		if (context.runtimeContext?.sharedCache) {
-			await purgeSharedCache(context, pageCacheTags(context), {
-				runtimeOnly: true,
-			});
-		}
+		await Promise.all([
+			context.db.adapter.markContentChanged?.(context.db.kysely),
+			context.runtimeContext?.sharedCache &&
+				purgeSharedCache(context, pageCacheTags(context), {
+					runtimeOnly: true,
+				}),
+		]);
 	}
 };
 

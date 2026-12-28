@@ -58,7 +58,7 @@ const createSiteKiln = (props: {
 			const call = source ? bindSiteFunction(source, reads) : callable.call;
 			entries[name] = withRender(
 				(render: RenderInfo<SiteState>, ...args: never) =>
-					call(bindRenderCache(render, fragments), ...args),
+					call(bindRenderCache(render, { fragments }), ...args),
 			);
 		}
 		return entries;

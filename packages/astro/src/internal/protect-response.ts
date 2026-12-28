@@ -1,3 +1,4 @@
+import { isPrivateResponse, previewParams } from "@lucidcms/core/runtime";
 import type { APIContext } from "astro";
 import constants from "../constants.js";
 import { getPageReads } from "./request-invocation.js";
@@ -15,15 +16,11 @@ const protectResponse = (
 	response: Response,
 ) => {
 	const noStore =
-		url.searchParams.has("preview") || getPageReads(locals)?.noStore;
+		url.searchParams.has(previewParams.token) || getPageReads(locals)?.noStore;
 	const sensitive =
 		noStore ||
-		response.headers.has("Set-Cookie") ||
 		!cookies.headers().next().done ||
-		["Cache-Control", "CDN-Cache-Control", "Cloudflare-CDN-Cache-Control"].some(
-			(name) =>
-				/\b(?:private|no-store)\b/i.test(response.headers.get(name) ?? ""),
-		);
+		isPrivateResponse(response.headers);
 
 	if (
 		cache.enabled &&
@@ -41,20 +38,22 @@ const protectResponse = (
 /** Removes any explicit CDN policy that could still allow storage after Astro opts out. */
 export const stripCacheHeaders = (response: Response, noStore = false) => {
 	if (response.status === 101) return response;
+
+	const cdnPolicies = [...response.headers.keys()].filter((name) =>
+		name.endsWith("-cache-control"),
+	);
 	if (
 		!noStore &&
 		!response.headers.has("Cache-Tag") &&
-		!response.headers.has("CDN-Cache-Control") &&
-		!response.headers.has("Cloudflare-CDN-Cache-Control")
+		cdnPolicies.length === 0
 	) {
 		return response;
 	}
+
 	const headers = new Headers(response.headers);
 	if (noStore) headers.set("Cache-Control", "private, no-store");
 	headers.delete("Cache-Tag");
-	for (const name of ["CDN-Cache-Control", "Cloudflare-CDN-Cache-Control"]) {
-		if (headers.has(name)) headers.set(name, "no-store");
-	}
+	for (const name of cdnPolicies) headers.set(name, "no-store");
 	return new Response(response.body, {
 		status: response.status,
 		statusText: response.statusText,

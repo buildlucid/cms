@@ -107,6 +107,11 @@ export const createLucidPlugins = async (
 			message: `The "${project.adapter.key}" runtime can't run inside the "${host}" host.`,
 		});
 	}
+	if (options?.hostPageCache && !integration.hosted?.pageCache) {
+		throw new LucidError({
+			message: `The "${project.adapter.key}" runtime can't cache a host's pages and purge them when content changes.`,
+		});
+	}
 	if (options?.tunnel && !integration.tunnelUrl) {
 		throw new LucidError({
 			message: `The "${project.adapter.key}" runtime can't share the dev server through a tunnel.`,

@@ -61,14 +61,13 @@ const lucidCms = (options: LucidAstroOptions = {}): AstroIntegration => {
 				const api = findLucidViteApi(plugins);
 				if (
 					autoInvalidate &&
-					(api.project.adapter.key !== "cloudflare" ||
-						config.cache?.provider?.entrypoint !==
-							"@astrojs/cloudflare/cache/provider")
+					config.cache?.provider?.entrypoint !==
+						"@astrojs/cloudflare/cache/provider"
 				) {
 					const { LucidError } = await import("@lucidcms/core/runtime");
 					throw new LucidError({
 						message:
-							"Lucid's cache.autoInvalidate needs the Cloudflare runtime and cache: { provider: cacheCloudflare() } in astro.config. Import cacheCloudflare from @astrojs/cloudflare/cache.",
+							"Lucid's cache.autoInvalidate needs cache: { provider: cacheCloudflare() } in astro.config. Import cacheCloudflare from @astrojs/cloudflare/cache.",
 					});
 				}
 				ready = api.ready;

@@ -12,7 +12,6 @@ import notifyDependants from "../../document-references/notify-dependants.js";
 import removeTarget from "../../document-references/remove-target.js";
 import notifyChange from "../notify-change.js";
 import deleteMediaObject from "../strategies/delete.js";
-import clearContentMediaSingleCache from "./clear-content-media-cache.js";
 import purgeSharedMediaCache from "./purge-shared-media-cache.js";
 
 /**
@@ -121,10 +120,7 @@ const permanentlyDeleteMedia: ServiceFn<
 	if (removedReferences.error) return removedReferences;
 
 	if (data.invalidateCache !== false) {
-		await Promise.all([
-			clearContentMediaSingleCache(context, data.id),
-			invalidateHttpCacheTags(context, [cacheKeys.http.tags.contentMedia]),
-		]);
+		await invalidateHttpCacheTags(context, [cacheKeys.http.tags.contentMedia]);
 	}
 	await purgeSharedMediaCache(context, [data.id]);
 

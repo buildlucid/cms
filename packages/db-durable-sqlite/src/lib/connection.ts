@@ -13,6 +13,7 @@ type Transaction = Awaited<ReturnType<DurableSqliteDatabase["begin"]>>;
 export default class DurableSqliteConnection implements DatabaseConnection {
 	readonly #database: DurableSqliteDatabase;
 	readonly #storageLimit: () => Promise<number>;
+	readonly #hosted: boolean;
 	#transaction?: Promise<Transaction>;
 	readonly #savepoints: Transaction[] = [];
 	#closed = false;
@@ -20,9 +21,16 @@ export default class DurableSqliteConnection implements DatabaseConnection {
 	constructor(
 		database: DurableSqliteDatabase,
 		storageLimit: () => Promise<number>,
+		hosted: boolean,
 	) {
 		this.#storageLimit = storageLimit;
 		this.#database = database;
+		this.#hosted = hosted;
+	}
+
+	async #target() {
+		if (!this.#transaction) return this.#database;
+		return this.#savepoints.at(-1) ?? (await this.#transaction);
 	}
 
 	async executeQuery<R>({
@@ -37,9 +45,7 @@ export default class DurableSqliteConnection implements DatabaseConnection {
 				`Durable SQLite received ${parameters.length} bound parameters after compilation. The limit is ${MAX_QUERY_PARAMETERS} per statement.`,
 			);
 		}
-		const target = this.#transaction
-			? (this.#savepoints.at(-1) ?? (await this.#transaction))
-			: this.#database;
+		const target = await this.#target();
 		// oxlint-disable-next-line lucid/comments -- the result handle must be disposed after copying
 		// RPC results hold their handle until disposed. Their row values are plain data and outlive it.
 		using result = await target.query(sql, parameters.map(bindParameter));
@@ -56,6 +62,13 @@ export default class DurableSqliteConnection implements DatabaseConnection {
 		for (let offset = 0; offset < rows.length; offset += chunkSize) {
 			yield { rows: rows.slice(offset, offset + chunkSize) };
 		}
+	}
+
+	/** Only Lucid Hosting keeps responses to serve again, so other databases skip the call. */
+	async markContentChanged(tags?: string[]) {
+		if (!this.#hosted) return;
+		const target = await this.#target();
+		await target.markContentChanged?.(tags);
 	}
 
 	/** Reads the database size and its current limit. Call it outside a transaction. */

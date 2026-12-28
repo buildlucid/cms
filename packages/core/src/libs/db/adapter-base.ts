@@ -119,6 +119,13 @@ export default abstract class DatabaseAdapter {
 	/** Reads how much storage the database uses, with the platform's hard limit when it has one. */
 	getStorageUsage?(db: KyselyDb): Promise<DatabaseStorageUsage>;
 
+	/**
+	 * Called when content visitors can read changes, for a host that keeps responses to serve again.
+	 * Retire the responses with any of these cache tags, or all of them when there are no tags. In a
+	 * transaction, retire them with its commit.
+	 */
+	markContentChanged?(db: KyselyDb, tags?: string[]): Promise<void>;
+
 	/** Aggregates the rows of a subquery into a JSON array. */
 	abstract get jsonArrayFrom(): typeof jsonArrayFrom;
 

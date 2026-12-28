@@ -12,6 +12,7 @@ const fixture = () => {
 	const store = new Map<string, unknown>();
 	const request = () =>
 		({
+			db: { adapter: {} },
 			kv: {
 				get: async (_context: unknown, { key }: { key: string }) =>
 					store.get(key) ?? null,

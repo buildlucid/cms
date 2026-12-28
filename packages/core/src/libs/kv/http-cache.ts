@@ -31,16 +31,16 @@ const invalidateBatch = batchAfterCommit<string[]>(async (context, changes) => {
 	await invalidateNamespaces(context, tags.map(toHttpNamespace));
 });
 
-/** Rotate the cache tag after commit so pre-commit reads use the old namespace. */
-export const invalidateHttpCacheTag = (context: ServiceContext, tag: string) =>
-	invalidateBatch(context, [tag]);
-
-/** Rotate content tokens and purge tagged responses together after commit. */
+/**
+ * Clears everything kept under the tags: responses Lucid cached, pages in the runtime's cache and
+ * responses the host stores. In a transaction they are cleared when it commits.
+ */
 export const invalidateHttpCacheTags = async (
 	context: ServiceContext,
 	tags: string[],
 ) => {
 	if (tags.length === 0) return;
+	await context.db.adapter.markContentChanged?.(context.db.kysely, tags);
 	await invalidateBatch(context, tags);
 	if (
 		context.runtimeContext?.sharedCache &&

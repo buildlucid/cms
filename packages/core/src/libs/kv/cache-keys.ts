@@ -52,7 +52,6 @@ const cacheKeys = {
 		tags: {
 			contentLocales: "content-locales",
 			contentMedia: "content-media",
-			contentMediaSingle: (id: string | number) => `content-media:${id}`,
 			contentDocuments: "content-documents",
 			contentDocumentsCollection: (collectionKey: string) =>
 				`content-documents:${collectionKey}`,

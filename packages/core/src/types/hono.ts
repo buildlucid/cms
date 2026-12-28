@@ -135,8 +135,10 @@ export type LucidHonoVariables = {
 	env: EnvironmentVariables | null;
 	cf: unknown | null;
 	ctx: LucidExecutionContext | null;
-	/** Cache namespace supplied by the trusted runtime for this request. */
-	cacheGeneration?: string;
+	/** The generation of stored content, when the host sets one for this request. */
+	contentGeneration?: string;
+	/** The last content change in that generation. */
+	contentChange?: string;
 	/** Set once the response is marked for the shared caches, which every request it answers then shares. */
 	sharedCachePolicy: SharedCachePolicy | undefined;
 };

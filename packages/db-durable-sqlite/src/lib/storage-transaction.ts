@@ -1,10 +1,12 @@
 import { RpcTarget } from "cloudflare:workers";
 import { TRANSACTION_TIMEOUT_MS } from "../constants.js";
 import executeQuery from "../utils/execute-query.js";
+import type { TrackedWrites } from "./platform-cache.js";
 
 /** Keeps the storage callback open for this RPC handle. Other requests wait outside the transaction. */
 export default class StorageTransaction extends RpcTarget {
 	readonly #storage: DurableObjectStorage;
+	readonly #writes?: TrackedWrites;
 	readonly #ready = Promise.withResolvers<void>();
 	readonly #decision = Promise.withResolvers<boolean>();
 	readonly #finished: Promise<void>;
@@ -15,11 +17,12 @@ export default class StorageTransaction extends RpcTarget {
 
 	private constructor(
 		storage: DurableObjectStorage,
-		beforeCommit?: () => void,
+		writes?: TrackedWrites,
 		parent?: StorageTransaction,
 	) {
 		super();
 		this.#storage = storage;
+		this.#writes = parent ? parent.#writes : writes;
 		this.#root = parent ? parent.#root : this;
 		this.#deadline = parent
 			? parent.#deadline
@@ -36,7 +39,7 @@ export default class StorageTransaction extends RpcTarget {
 				const commit = await this.#decision.promise;
 				clearTimeout(timer);
 				if (commit) {
-					beforeCommit?.();
+					if (!parent) writes?.commit();
 				} else {
 					await this.#child?.rollback();
 					transaction.rollback();
@@ -50,10 +53,10 @@ export default class StorageTransaction extends RpcTarget {
 
 	static async open(
 		storage: DurableObjectStorage,
-		beforeCommit?: () => void,
+		writes?: TrackedWrites,
 		parent?: StorageTransaction,
 	) {
-		const transaction = new StorageTransaction(storage, beforeCommit, parent);
+		const transaction = new StorageTransaction(storage, writes, parent);
 		if (parent) parent.#child = transaction;
 		// oxlint-disable-next-line lucid/comments -- the caller would hang on early storage errors
 		// A storage error before the callback starts must reject the caller too.
@@ -70,7 +73,14 @@ export default class StorageTransaction extends RpcTarget {
 
 	query(statement: string, parameters: SqlStorageValue[]) {
 		this.#assertAvailable();
-		return executeQuery(this.#storage.sql, statement, parameters);
+		const query = () => executeQuery(this.#storage.sql, statement, parameters);
+		return this.#writes ? this.#writes.run(statement, query) : query();
+	}
+
+	/** Records changed content when the outer transaction commits. */
+	markContentChanged(tags?: string[]) {
+		this.#assertAvailable();
+		this.#writes?.markContentChanged(tags);
 	}
 
 	savepoint() {

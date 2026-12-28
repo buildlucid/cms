@@ -8,7 +8,6 @@ import type { MediaActor } from "../../utils/media/index.js";
 import { transactional } from "../../utils/services/transactions/index.js";
 import type { ServiceFn } from "../../utils/services/types.js";
 import checkMediaAccess from "./checks/check-media-access.js";
-import clearContentMediaSingleCache from "./helpers/clear-content-media-cache.js";
 import notifyChange from "./notify-change.js";
 
 const restoreMultiple: ServiceFn<
@@ -103,10 +102,7 @@ const restoreMultiple: ServiceFn<
 	});
 	if (changed.error) return changed;
 
-	await Promise.all([
-		...data.ids.map((id) => clearContentMediaSingleCache(context, id)),
-		invalidateHttpCacheTags(context, [cacheKeys.http.tags.contentMedia]),
-	]);
+	await invalidateHttpCacheTags(context, [cacheKeys.http.tags.contentMedia]);
 
 	return { error: undefined, data: undefined };
 };

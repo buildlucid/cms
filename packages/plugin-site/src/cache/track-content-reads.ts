@@ -1,11 +1,12 @@
 import type { CacheDependencies, ServiceContext } from "@lucidcms/core/types";
 import { STORE_CACHE_TAG } from "../constants.js";
+import type { PageStore } from "../types.js";
 import readCacheTagTokens from "./read-cache-tag-tokens.js";
 
-/** Collects purge tags for shared pages or captures KV tokens before the first read of each dependency. */
+/** Collects purge tags for pages the runtime keeps or captures KV tokens before the first read of each dependency. */
 const trackContentReads = async (
 	context: ServiceContext,
-	store: "kv" | "shared",
+	store: PageStore["type"],
 	onNoStore: () => void,
 ) => {
 	const tags = new Set<string>();
@@ -15,7 +16,7 @@ const trackContentReads = async (
 		tag: async (...keys) => {
 			if (!cacheable) return;
 			for (const key of keys) tags.add(key);
-			if (store === "shared") return;
+			if (store === "runtime") return;
 			try {
 				await readCacheTagTokens(context, keys);
 			} catch (error) {
@@ -36,7 +37,7 @@ const trackContentReads = async (
 		tags,
 		getTokens: async () => {
 			if (!cacheable) return null;
-			if (store === "shared") return {};
+			if (store === "runtime") return {};
 			return readCacheTagTokens(context, [...tags]).catch(() => null);
 		},
 	};

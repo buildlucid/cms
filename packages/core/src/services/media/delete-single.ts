@@ -7,7 +7,6 @@ import type { MediaActor } from "../../utils/media/index.js";
 import { transactional } from "../../utils/services/transactions/index.js";
 import type { ServiceFn } from "../../utils/services/types.js";
 import checkMediaAccess from "./checks/check-media-access.js";
-import clearContentMediaSingleCache from "./helpers/clear-content-media-cache.js";
 import notifyChange from "./notify-change.js";
 
 const deleteSingle: ServiceFn<
@@ -50,10 +49,7 @@ const deleteSingle: ServiceFn<
 	});
 	if (deleteMediaRes.error) return deleteMediaRes;
 
-	await Promise.all([
-		clearContentMediaSingleCache(context, data.id),
-		invalidateHttpCacheTags(context, [cacheKeys.http.tags.contentMedia]),
-	]);
+	await invalidateHttpCacheTags(context, [cacheKeys.http.tags.contentMedia]);
 
 	if (deleteMediaRes.data) {
 		const actor = getActor(data);

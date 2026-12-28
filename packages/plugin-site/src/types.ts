@@ -232,7 +232,7 @@ export type SiteLocaleContext = {
 
 /** Render state available to custom functions through `withRender`. */
 export type SiteState = {
-	/** ISR and cached sections track document and media reads, including reads inside plugins. */
+	/** ISR and cached sections track document, media and user reads, including reads inside plugins. */
 	toolkit: Toolkit;
 	/** Await `context.cache?.tag(...tags)` before reading custom data for ISR or a cached section. */
 	context: ServiceContext;
@@ -253,7 +253,7 @@ export type SiteState = {
 
 /** What a `defineSiteFunction` function receives before its template arguments. */
 export type SiteFunctionContext = {
-	/** ISR and cached sections track document and media reads, including reads inside plugins. */
+	/** ISR and cached sections track document, media and user reads, including reads inside plugins. */
 	toolkit: Toolkit;
 	/** The preview token, or null, matching the toolkit's `preview` input. */
 	preview: string | null;
@@ -270,7 +270,7 @@ export type SiteFunctionContext = {
 	query: URLSearchParams | null;
 	/**
 	 * Await before reading custom data. If the tag lookup fails, rendering continues without caching the result.
-	 * Site tracks document and media reads automatically.
+	 * Site tracks document, media and user reads automatically.
 	 */
 	tagCache: (...tags: string[]) => Promise<void>;
 	/**
@@ -395,6 +395,16 @@ export type SiteExtension = {
 export type SiteKilnOptions = Omit<SiteExtension, "name"> & {
 	extensions?: SiteExtension[];
 } & Pick<KilnOptions<SiteState>, "timeZone">;
+
+/** What keeps a rendered ISR page: KV, or the runtime's shared cache in front of the site. */
+export type PageStore =
+	| { type: "kv"; key: string }
+	| {
+			type: "runtime";
+			seconds: number;
+			/** Render a private copy for this request, which the runtime must not keep. */
+			bypass: boolean;
+	  };
 
 export type SitePage = {
 	template: string;

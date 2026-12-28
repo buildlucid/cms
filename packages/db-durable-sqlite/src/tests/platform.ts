@@ -1,3 +1,4 @@
+import type { KyselyDb } from "@lucidcms/core/types";
 import { sql } from "kysely";
 import { durableSqlite } from "../index.js";
 import {
@@ -179,6 +180,121 @@ const runPlatformTest = async (path: string, env: PlatformBindings) => {
 			isolated: other === (await second.cacheGeneration()),
 			suspended,
 		});
+	}
+
+	if (path === "/platform/content") {
+		const bindings = { LUCID_DB: env.SITE_A, LUCID_PLATFORM: env.SITE_A };
+		const adapter = await durableSqlite().resolve(bindings);
+		const connection = await adapter.connect(bindings);
+		const { client } = connection;
+		const changes = async (run: () => Promise<unknown>) => {
+			const before = await first.contentGeneration();
+			await run();
+			return before !== (await first.contentGeneration());
+		};
+		const save = (db: KyselyDb) =>
+			db
+				.insertInto("lucid_rate_limit_counters")
+				.values({
+					key: crypto.randomUUID(),
+					count: 1,
+					reset_at: new Date(0).toISOString(),
+				})
+				.execute();
+		try {
+			await adapter.migrateCoreToLatest(connection);
+			await sql`create table quotes (value text)`.execute(client);
+			await sql`create table plugin_quotes (value text)`.execute(client);
+			const site = await first.cacheGeneration();
+
+			return Response.json({
+				save: await changes(() => save(client)),
+				plugin: await changes(() =>
+					sql`insert into "plugin_quotes" values ('one')`.execute(client),
+				),
+				commit: await changes(() => client.transaction().execute(save)),
+				read: await changes(() =>
+					sql`with q as (select * from quotes) select * from q`.execute(client),
+				),
+				siteChanged: site !== (await first.cacheGeneration()),
+				marked: await changes(() => adapter.markContentChanged(client)),
+				markedCommit: await changes(() =>
+					client.transaction().execute(async (tx) => {
+						await save(tx);
+						await adapter.markContentChanged(tx, ["page"]);
+						await adapter.markContentChanged(tx);
+					}),
+				),
+				customTable: await changes(() =>
+					client.transaction().execute(async (tx) => {
+						await sql`insert into quotes values ('one')`.execute(tx);
+						await save(tx);
+					}),
+				),
+				severalStatements: await changes(() =>
+					sql`delete from "lucid_rate_limit_counters"; delete from quotes`.execute(
+						client,
+					),
+				),
+				resumed: await changes(async () => {
+					await first.setStatus(siteA, "suspended");
+					const served = [
+						await first.contentGeneration(),
+						await first.lastContentChange(),
+					];
+					if (served.some((value) => value !== null)) {
+						throw new Error("Still served");
+					}
+					await first.setStatus(siteA, "active");
+				}),
+			});
+		} finally {
+			await connection.destroy();
+		}
+	}
+
+	if (path === "/platform/tags") {
+		const bindings = { LUCID_DB: env.SITE_A, LUCID_PLATFORM: env.SITE_A };
+		const adapter = await durableSqlite().resolve(bindings);
+		const connection = await adapter.connect(bindings);
+		const { client } = connection;
+		const last = async (...tags: string[]) => first.lastContentChange(tags);
+		try {
+			await adapter.markContentChanged(client);
+			const generation = await first.contentGeneration();
+			const unseen = await last("live", "latest");
+
+			await client.transaction().execute(async (tx) => {
+				const savepoint = await adapter.startSavepoint(tx);
+				await adapter.markContentChanged(tx, ["page", "latest"]);
+				await savepoint.commit();
+				await adapter.markContentChanged(tx, ["latest"]);
+			});
+			const tx = await client.startTransaction().execute();
+			await adapter.markContentChanged(tx, ["live"]);
+			await tx.rollback().execute();
+			const saved = [await last("live"), await last("live", "latest")];
+
+			await adapter.markContentChanged(client, ["page", "live"]);
+			const released = [await last("live"), await last("latest")];
+			const changes = await first.lastContentChange();
+			const kept = generation === (await first.contentGeneration());
+
+			await adapter.markContentChanged(client, ["x".repeat(70_000)]);
+			return Response.json({
+				unseen,
+				saved,
+				released,
+				changes,
+				kept,
+				outgrown: {
+					kept: generation === (await first.contentGeneration()),
+					changes: await first.lastContentChange(),
+				},
+			});
+		} finally {
+			await connection.destroy();
+		}
 	}
 
 	if (path === "/platform/scopes") {

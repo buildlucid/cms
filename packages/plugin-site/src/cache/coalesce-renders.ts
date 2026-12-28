@@ -1,10 +1,8 @@
 import { STORED_RENDER_TIMEOUT_MS } from "../constants.js";
 import type { RenderedPage } from "./render-stored-page.js";
-
-type Render = (
-	signal: AbortSignal,
-	stopSharing: () => void,
-) => Promise<RenderedPage>;
+import renderWithTimeout, {
+	type StoredPageRender,
+} from "./render-with-timeout.js";
 
 const inFlight = new Map<
 	string,
@@ -15,41 +13,15 @@ const inFlight = new Map<
 	}
 >();
 
-const renderWithTimeout = (render: Render, stopSharing: () => void) => {
-	const controller = new AbortController();
-	const timer = setTimeout(() => {
-		controller.abort(
-			new Error(
-				`The stored page took longer than ${STORED_RENDER_TIMEOUT_MS / 1000} seconds to render`,
-			),
-		);
-	}, STORED_RENDER_TIMEOUT_MS);
-	const timedOut = new Promise<never>((_, reject) => {
-		controller.signal.addEventListener(
-			"abort",
-			() => reject(controller.signal.reason),
-			{ once: true },
-		);
-	});
-
-	return Promise.race([
-		render(controller.signal, stopSharing),
-		timedOut,
-	]).finally(() => {
-		clearTimeout(timer);
-	});
-};
-
 /** Share a public render until it finishes or a service opts out. Waiters then render for themselves. */
 const coalesceRenders = (
-	key: string | undefined,
-	render: Render,
+	key: string,
+	render: StoredPageRender,
 ): Promise<RenderedPage> => {
-	if (key === undefined) return renderWithTimeout(render, () => {});
 	const existing = inFlight.get(key);
 	if (existing && Date.now() - existing.startedAt < STORED_RENDER_TIMEOUT_MS) {
 		return Promise.race([existing.page, existing.privateRender]).then(
-			(page) => page ?? renderWithTimeout(render, () => {}),
+			(page) => page ?? renderWithTimeout(render),
 		);
 	}
 

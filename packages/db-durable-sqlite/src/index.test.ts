@@ -72,3 +72,25 @@ test("reports live plan limits and keeps a lower setting scoped to its connectio
 		await second.destroy();
 	}
 });
+
+test("only a hosted site's database hears about content changes", async () => {
+	const markContentChanged = vi.fn(async () => {});
+	const env = {
+		LUCID_DB: {
+			fetch: vi.fn(),
+			getByName: async () => ({ markContentChanged }),
+		},
+	};
+	const adapter = await durableSqlite().resolve({});
+	const own = await adapter.connect(env);
+	const hosted = await adapter.connect({ ...env, LUCID_PLATFORM: {} });
+	try {
+		await adapter.markContentChanged(own.client);
+		expect(markContentChanged).not.toHaveBeenCalled();
+		await adapter.markContentChanged(hosted.client, ["posts"]);
+		expect(markContentChanged).toHaveBeenCalledExactlyOnceWith(["posts"]);
+	} finally {
+		await own.destroy();
+		await hosted.destroy();
+	}
+});

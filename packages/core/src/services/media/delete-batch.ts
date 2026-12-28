@@ -11,7 +11,6 @@ import { transactional } from "../../utils/services/transactions/index.js";
 import type { ServiceFn } from "../../utils/services/types.js";
 import checkFolderAccess from "../media-folders/checks/check-folder-access.js";
 import checkMediaAccess from "./checks/check-media-access.js";
-import clearContentMediaSingleCache from "./helpers/clear-content-media-cache.js";
 import notifyChange from "./notify-change.js";
 
 const deleteBatch: ServiceFn<
@@ -112,7 +111,6 @@ const deleteBatch: ServiceFn<
 				]
 			: []),
 	];
-	const clearCachePromises = [];
 	const deletedMediaIds = new Set<number>();
 	if (updates.length > 0) {
 		const res = await Promise.all(updates);
@@ -121,9 +119,6 @@ const deleteBatch: ServiceFn<
 			if (r.data && r.data.length > 0) {
 				for (const item of r.data) {
 					deletedMediaIds.add(item.id);
-					clearCachePromises.push(
-						clearContentMediaSingleCache(context, item.id),
-					);
 				}
 			}
 		}
@@ -143,10 +138,7 @@ const deleteBatch: ServiceFn<
 		if (delFoldersRes.error) return delFoldersRes;
 	}
 
-	await Promise.all([
-		...clearCachePromises,
-		invalidateHttpCacheTags(context, [cacheKeys.http.tags.contentMedia]),
-	]);
+	await invalidateHttpCacheTags(context, [cacheKeys.http.tags.contentMedia]);
 
 	if (deletedMediaIds.size > 0) {
 		const actor = getActor(data);

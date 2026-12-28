@@ -7,7 +7,6 @@ import { transactional } from "../../utils/services/transactions/index.js";
 import type { ServiceFn } from "../../utils/services/types.js";
 import checkFolderAccess from "../media-folders/checks/check-folder-access.js";
 import mediaAccessError from "./checks/media-access-error.js";
-import clearContentMediaSingleCache from "./helpers/clear-content-media-cache.js";
 
 const moveFolder: ServiceFn<
 	[
@@ -88,10 +87,7 @@ const moveFolder: ServiceFn<
 	});
 	if (mediaUpdateRes.error) return mediaUpdateRes;
 
-	await Promise.all([
-		clearContentMediaSingleCache(context, data.id),
-		invalidateHttpCacheTags(context, [cacheKeys.http.tags.contentMedia]),
-	]);
+	await invalidateHttpCacheTags(context, [cacheKeys.http.tags.contentMedia]);
 
 	return {
 		error: undefined,

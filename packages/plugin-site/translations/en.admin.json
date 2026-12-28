@@ -1,6 +1,6 @@
 {
 	"plugin.site.maintenance.title": "Site pages",
-	"plugin.site.maintenance.description": "Clear stored pages and fragments, including pages in Workers Cache",
+	"plugin.site.maintenance.description": "Clear stored pages and fragments, including pages the runtime caches",
 	"plugin.site.maintenance.action": "Clear pages",
 	"plugin.site.maintenance.modal.title": "Clear stored pages",
 	"plugin.site.maintenance.modal.description": "Pages and fragments will render again, so the site may be slower for a moment. Shared caches may serve copies until a purge completes or the pages expire.",

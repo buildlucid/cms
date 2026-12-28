@@ -14,7 +14,7 @@ const routes = () => [
 		],
 		docs: {
 			description:
-				"Clear stored ISR pages and fragments and request a purge of shared pages in Workers Cache.",
+				"Clear stored ISR pages and fragments and request a purge of pages the runtime caches.",
 			tags: ["site-plugin"],
 			summary: "Clear Stored Pages",
 			responses: openApi.responses(),

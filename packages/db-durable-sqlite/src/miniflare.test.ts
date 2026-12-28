@@ -128,6 +128,32 @@ test("cache generations follow committed writes, including savepoints and batche
 	});
 });
 
+test("the content generation follows custom tables and changes to all content, not every write", async () => {
+	expect(await run("platform/content")).toEqual({
+		save: false,
+		plugin: false,
+		commit: false,
+		read: false,
+		siteChanged: true,
+		marked: true,
+		markedCommit: true,
+		customTable: true,
+		severalStatements: true,
+		resumed: true,
+	});
+});
+
+test("a content change numbers only its own tags, until the list is too long to read on every request", async () => {
+	expect(await run("platform/tags")).toEqual({
+		unseen: 0,
+		saved: [0, 1],
+		released: [2, 1],
+		changes: 2,
+		kept: true,
+		outgrown: { kept: false, changes: 0 },
+	});
+});
+
 test("managed scopes keep unchanged public data warm and retire keys on publication, withdrawal and resume", async () => {
 	expect(await run("platform/scopes")).toEqual({
 		missing: true,

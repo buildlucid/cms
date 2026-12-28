@@ -1,6 +1,8 @@
 import constants from "../../constants/constants.js";
 import type { BuiltInEmailTemplates } from "../../libs/email/types.js";
 import { copy } from "../../libs/i18n/index.js";
+import cacheKeys from "../../libs/kv/cache-keys.js";
+import { invalidateHttpCacheTags } from "../../libs/kv/http-cache.js";
 import {
 	EmailChangeRequestsRepository,
 	UserRolesRepository,
@@ -112,6 +114,8 @@ const inviteSingle: ServiceFn<
 		},
 	});
 	if (newUserRes.error) return newUserRes;
+
+	await invalidateHttpCacheTags(context, [cacheKeys.http.tags.contentUsers]);
 
 	const expiresAt = new Date(
 		Date.now() + constants.userInviteTokenExpirationMinutes * 60_000,

@@ -5,10 +5,7 @@ import createServiceContext from "../../../utils/services/create-service-context
 import type { ServiceContext } from "../../../utils/services/types.js";
 import getTestConfig from "../../../utils/test-helpers/get-test-config.js";
 import { createTranslationStore } from "../../i18n/index.js";
-import {
-	invalidateHttpCacheTag,
-	invalidateHttpCacheTags,
-} from "../../kv/http-cache.js";
+import { invalidateHttpCacheTags } from "../../kv/http-cache.js";
 import { Permissions } from "../../permission/definitions.js";
 import createToolkit from "../create-toolkit.js";
 
@@ -16,7 +13,6 @@ vi.mock(import("../../kv/http-cache.js"), async (importOriginal) => {
 	const actual = await importOriginal();
 	return {
 		...actual,
-		invalidateHttpCacheTag: vi.fn(actual.invalidateHttpCacheTag),
 		invalidateHttpCacheTags: vi.fn(actual.invalidateHttpCacheTags),
 	};
 });
@@ -248,10 +244,6 @@ test("notifyChange clears the content API's media caches after direct writes", a
 			})
 		).error,
 	).toBeUndefined();
-	expect(invalidateHttpCacheTag).toHaveBeenCalledWith(
-		context,
-		`content-media:${media.id}`,
-	);
 	expect(invalidateHttpCacheTags).toHaveBeenCalledWith(context, [
 		"content-media",
 	]);

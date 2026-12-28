@@ -4,61 +4,52 @@ import type { ServiceContext } from "../../utils/services/types.js";
 import logger from "../logger/index.js";
 import getSharedCaches from "./get-shared-caches.js";
 
-type PendingPurge = {
-	tags: Set<string>;
-	covered: Map<string, { limit: number; tags: Set<string> }>;
+type PurgeOptions = {
+	/** Purges this broader tag instead when a transaction names more than `limit` of the tags it covers. */
+	coveredBy?: { tag: string; limit: number };
+	/** Leaves out the media delivery CDN, for tags that only pages carry. */
+	runtimeOnly?: boolean;
+};
+type Purge = PurgeOptions & { tags: string[] };
+
+const mergeTags = (purges: Purge[]) => {
+	const merged = new Set(
+		purges.flatMap(({ tags, coveredBy }) => (coveredBy ? [] : tags)),
+	);
+
+	const covered = Map.groupBy(purges, ({ coveredBy }) => coveredBy?.tag);
+	for (const [broader, group] of covered) {
+		if (broader === undefined || merged.has(broader)) continue;
+
+		const tags = new Set(group.flatMap((purge) => purge.tags));
+		const overLimit = group.some(
+			({ coveredBy }) => coveredBy && tags.size > coveredBy.limit,
+		);
+		for (const tag of overLimit ? [broader] : tags) merged.add(tag);
+	}
+
+	return [...merged];
 };
 
-const resolveTags = (pending: PendingPurge) => {
-	const tags = new Set(pending.tags);
-	for (const [broader, covered] of pending.covered) {
-		if (tags.has(broader) || covered.tags.size > covered.limit) {
-			tags.add(broader);
-		} else {
-			for (const tag of covered.tags) tags.add(tag);
-		}
-	}
-	return [...tags];
-};
+const purgeBatch = batchAfterCommit<Purge>(async (context, purges) => {
+	const runtimeTags = mergeTags(purges);
+	const cdnTags = mergeTags(purges.filter((purge) => !purge.runtimeOnly));
 
-type PurgeOptions =
-	| { coveredBy: string; limit: number }
-	| { runtimeOnly: true };
-type Purge = { tags: string[]; options?: PurgeOptions };
-
-const purgeBatch = batchAfterCommit<Purge>(async (committed, changes) => {
-	const sharedCaches = getSharedCaches(committed);
-	const runtimeTags = new Set<string>();
-	const pending: PendingPurge = { tags: new Set(), covered: new Map() };
-	for (const { tags, options } of changes) {
-		if (options && "runtimeOnly" in options) {
-			for (const added of tags) runtimeTags.add(added);
-		} else if (options) {
-			const covered = pending.covered.get(options.coveredBy) ?? {
-				limit: options.limit,
-				tags: new Set<string>(),
-			};
-			for (const added of tags) covered.tags.add(added);
-			pending.covered.set(options.coveredBy, covered);
-		} else {
-			for (const added of tags) pending.tags.add(added);
-		}
-	}
-	const shared = resolveTags(pending);
 	await Promise.all(
-		sharedCaches.map(async (sharedCache) => {
-			const purged =
-				sharedCache === committed.runtimeContext?.sharedCache
-					? [...new Set([...shared, ...runtimeTags])]
-					: shared;
-			if (!purged.length) return;
+		getSharedCaches(context).map(async (sharedCache) => {
+			const tags =
+				sharedCache === context.runtimeContext?.sharedCache
+					? runtimeTags
+					: cdnTags;
+			if (tags.length === 0) return;
+
 			try {
-				await sharedCache.purge(committed, { tags: purged });
+				await sharedCache.purge(context, { tags });
 			} catch (error) {
 				logger.error({
 					message: "The shared cache didn't purge changed responses",
 					scope: constants.logScopes.lucid,
-					data: { tags: purged },
+					data: { tags },
 					error,
 				});
 			}
@@ -70,10 +61,10 @@ const purgeBatch = batchAfterCommit<Purge>(async (committed, changes) => {
 const purgeSharedCache = async (
 	context: ServiceContext,
 	tags: string[],
-	options?: Purge["options"],
+	options?: PurgeOptions,
 ) => {
 	if (tags.length === 0 || getSharedCaches(context).length === 0) return;
-	await purgeBatch(context, { tags, options });
+	await purgeBatch(context, { ...options, tags });
 };
 
 export default purgeSharedCache;

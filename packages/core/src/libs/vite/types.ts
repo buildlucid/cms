@@ -127,6 +127,8 @@ export type RuntimeViteIntegration<
 	hosted?: {
 		/** Module exporting `createHostedLucid(build, options)`, which returns the runtime's `HostedLucid`. */
 		module: string;
+		/** Whether the runtime can cache the host's pages and purge them when content changes, for `hostPageCache`. */
+		pageCache?: boolean;
 		/** Runtime settings to embed in the host's server bundle. Never include secrets. */
 		options?: (
 			project: LucidViteProject<Adapter>,

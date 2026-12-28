@@ -1,3 +1,4 @@
+import { isPrivateResponse, previewParams } from "@lucidcms/core/runtime";
 import { exceedsCacheTagLimits } from "./cache-tags.js";
 import {
 	getSharedCacheMark,
@@ -5,12 +6,6 @@ import {
 } from "./shared-cache-mark.js";
 
 const CDN_CACHE_CONTROL = "Cloudflare-CDN-Cache-Control";
-
-const forbidsSharing = (headers: Headers) =>
-	headers.has("Set-Cookie") ||
-	["Cache-Control", "CDN-Cache-Control"].some((name) =>
-		/\b(?:private|no-store)\b/i.test(headers.get(name) ?? ""),
-	);
 
 /**
  * Removes the internal cache mark from GET and HEAD responses. Sends no-store to Workers Cache
@@ -34,8 +29,8 @@ const keepOutOfSharedCache = (
 	const shareable =
 		approved &&
 		!overflow &&
-		!forbidsSharing(response.headers) &&
-		!new URL(request.url).searchParams.has("preview");
+		!isPrivateResponse(response.headers) &&
+		!new URL(request.url).searchParams.has(previewParams.token);
 	const update = (headers: Headers) => {
 		headers.delete(SHARED_CACHE_MARK_HEADER);
 		if (overflow || source === "disabled") headers.delete("Cache-Tag");

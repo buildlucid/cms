@@ -32,10 +32,10 @@ const fragmentState = (render: SiteRender) => {
 	};
 };
 
-/** Give Kiln and the toolkit the same cache policy for the current fragment or ISR page. */
+/** Give Kiln and the toolkit the same cache policy for the current ISR page, or cached fragment when `fragments` are stored. */
 const bindRenderCache = (
 	render: SiteRender,
-	fragments: boolean,
+	{ fragments }: { fragments: boolean },
 ): SiteRender => {
 	const existing = tracked.get(render);
 	if (existing) return existing;

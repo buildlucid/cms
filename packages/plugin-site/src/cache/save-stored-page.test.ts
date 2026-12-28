@@ -20,7 +20,7 @@ describe("saveStoredPage", () => {
 	test("bounds how long pages and their islands stay stored when the page has no revalidate", async () => {
 		await saveStoredPage({
 			context,
-			key: "home",
+			store: { type: "kv", key: "home" },
 			page,
 			islands: { a: island },
 			revalidate: undefined,
@@ -39,7 +39,7 @@ describe("saveStoredPage", () => {
 	test("keeps a shorter revalidate for the page and its islands", async () => {
 		await saveStoredPage({
 			context,
-			key: "home",
+			store: { type: "kv", key: "home" },
 			page,
 			islands: { a: island },
 			revalidate: 60,

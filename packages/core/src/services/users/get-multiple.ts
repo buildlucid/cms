@@ -1,4 +1,5 @@
 import formatter, { usersFormatter } from "../../libs/formatters/index.js";
+import contentCacheTags from "../../libs/kv/content-cache-tags.js";
 import { Permissions } from "../../libs/permission/definitions.js";
 import hasAccess from "../../libs/permission/has-access.js";
 import { UsersRepository } from "../../libs/repositories/index.js";
@@ -21,6 +22,7 @@ const getMultiple: ServiceFn<
 		count: number;
 	}
 > = async (context, data) => {
+	await context.cache?.tag(contentCacheTags.users);
 	const Users = new UsersRepository(context.db);
 	const canReadEmails = hasAccess({
 		user: data.authUser,

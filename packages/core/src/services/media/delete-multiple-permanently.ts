@@ -8,7 +8,6 @@ import type { MediaActor } from "../../utils/media/index.js";
 import { transactional } from "../../utils/services/transactions/index.js";
 import type { ServiceFn } from "../../utils/services/types.js";
 import checkMediaAccess from "./checks/check-media-access.js";
-import clearContentMediaSingleCache from "./helpers/clear-content-media-cache.js";
 import permanentlyDeleteMedia from "./helpers/permanently-delete-media.js";
 import notifyChange from "./notify-change.js";
 
@@ -83,10 +82,7 @@ const deleteMultiplePermanently: ServiceFn<
 		if (deleteRes.error) return deleteRes;
 	}
 
-	await Promise.all([
-		...data.ids.map((id) => clearContentMediaSingleCache(context, id)),
-		invalidateHttpCacheTags(context, [cacheKeys.http.tags.contentMedia]),
-	]);
+	await invalidateHttpCacheTags(context, [cacheKeys.http.tags.contentMedia]);
 
 	const hookRes = await executeHooks(
 		context,

@@ -1,6 +1,7 @@
 import type { QueryBuilderWhere } from "../../libs/db/query-builder/index.js";
 import { usersFormatter } from "../../libs/formatters/index.js";
 import { copy } from "../../libs/i18n/index.js";
+import contentCacheTags from "../../libs/kv/content-cache-tags.js";
 import { UsersRepository } from "../../libs/repositories/index.js";
 import type { LucidActor } from "../../types/hono.js";
 import type { User } from "../../types/response.js";
@@ -18,6 +19,7 @@ const getSingle: ServiceFn<
 	],
 	User
 > = async (context, data) => {
+	await context.cache?.tag(contentCacheTags.users);
 	const Users = new UsersRepository(context.db);
 
 	const userQueryWhere: QueryBuilderWhere<"lucid_users"> = [

@@ -1,4 +1,5 @@
 import type { HttpExtension, LucidHonoContext } from "@lucidcms/core/types";
+import { CONTENT_CHANGE_HEADER } from "../constants.js";
 import type { CloudflareExecutionContext } from "../types.js";
 import isRecord from "../utils/is-record.js";
 
@@ -26,7 +27,12 @@ const platformContextExtension: HttpExtension = {
 			const executionContext = getExecutionContext(context);
 			const props = executionContext?.props;
 			if (isRecord(props) && typeof props.generation === "string") {
-				context.set("cacheGeneration", props.generation);
+				const change = context.req.header(CONTENT_CHANGE_HEADER);
+				context.set("contentGeneration", props.generation);
+				context.set(
+					"contentChange",
+					change ? `${props.generation}:${change}` : props.generation,
+				);
 			}
 
 			context.set(

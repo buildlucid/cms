@@ -31,7 +31,6 @@ import checkFileAdapters from "./checks/check-file-adapters.js";
 import mediaAccessError from "./checks/media-access-error.js";
 import { createOwnedImage, ownedImageError } from "./create-single.js";
 import claimAwaitingSync from "./helpers/claim-awaiting-sync.js";
-import clearContentMediaSingleCache from "./helpers/clear-content-media-cache.js";
 import deactivateCrop from "./helpers/deactivate-crop.js";
 import {
 	inspectAwaitingUpload,
@@ -589,10 +588,7 @@ const updateSingle: ServiceFn<
 		if (removedRes.error) return removedRes;
 	}
 
-	await Promise.all([
-		clearContentMediaSingleCache(context, data.id),
-		invalidateHttpCacheTags(context, [cacheKeys.http.tags.contentMedia]),
-	]);
+	await invalidateHttpCacheTags(context, [cacheKeys.http.tags.contentMedia]);
 
 	const hookRes = await executeHooks(
 		context,

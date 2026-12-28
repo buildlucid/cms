@@ -1,6 +1,6 @@
 # @lucidcms/cloudflare-r2
 
-## Unreleased
+## v0.21.0-alpha.3
 
 ### Features:
 

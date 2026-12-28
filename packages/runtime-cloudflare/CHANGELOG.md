@@ -1,5 +1,11 @@
 # @lucidcms/cloudflare
 
+## v0.21.0-alpha.3
+
+### Features:
+
+- Managed Workers read the last content change from the dispatcher's `Lucid-Content-Change` header, so stored pages and cached sections update after content changes without clearing every stored response. ([639664b](https://github.com/buildlucid/cms/commit/639664b0e0dd1b8557180a69d6ee98898d7d99b0))
+
 ## v0.21.0-alpha.2
 
 ### Bug Fixes:

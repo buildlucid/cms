@@ -1,6 +1,6 @@
 # @lucidcms/durable-sqlite
 
-## Unreleased
+## v0.21.0-alpha.3
 
 ### Features:
 

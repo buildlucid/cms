@@ -1,5 +1,11 @@
 # @lucidcms/astro
 
+## v0.21.0-alpha.3
+
+### Bug Fixes:
+
+- Responses kept out of the cache now set `no-store` on every CDN's cache header, not only Cloudflare's. ([639664b](https://github.com/buildlucid/cms/commit/639664b0e0dd1b8557180a69d6ee98898d7d99b0))
+
 ## v0.21.0-alpha.2
 
 > No changes. Released to keep this package's version in line with the other Lucid packages.

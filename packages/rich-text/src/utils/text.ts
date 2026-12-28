@@ -65,6 +65,8 @@ const renderNode = (node: RichTextJson, depth = 0): string => {
 			return typeof node.attrs?.label === "string"
 				? `@${node.attrs.label}`
 				: "";
+		case richTextNodeNames.variable:
+			return String(node.attrs?.value ?? "");
 		case "bulletList":
 			return renderList(node, false, depth);
 		case "orderedList":

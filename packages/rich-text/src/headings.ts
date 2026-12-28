@@ -1,8 +1,5 @@
-import {
-	type RichTextHeading,
-	type RichTextJson,
-	richTextNodeNames,
-} from "./types.js";
+import type { RichTextHeading, RichTextJson } from "./types.js";
+import { generatePlainText } from "./utils/text.js";
 
 /** Lists a rich text value's heading nodes in the order they render. */
 export const findHeadingNodes = (node: RichTextJson): RichTextJson[] =>
@@ -13,14 +10,6 @@ export const findHeadingNodes = (node: RichTextJson): RichTextJson[] =>
 /** Reads a heading node's level, or 1 when it has none. */
 export const getHeadingLevel = (attrs: RichTextJson["attrs"]): number =>
 	typeof attrs?.level === "number" ? attrs.level : 1;
-
-const toText = (node: RichTextJson): string => {
-	if (node.type === "hardBreak") return " ";
-	if (node.type === richTextNodeNames.variable) {
-		return String(node.attrs?.value ?? "");
-	}
-	return node.text ?? (node.content ?? []).map(toText).join("");
-};
 
 const toSlug = (text: string) =>
 	text
@@ -61,7 +50,7 @@ export const extractRichTextHeadings = (
 	const taken = options?.taken ?? new Set<string>();
 
 	return findHeadingNodes(json).flatMap((node) => {
-		const text = toText(node).replace(/\s+/g, " ").trim();
+		const text = generatePlainText(node).replace(/\s+/g, " ").trim();
 		if (!text) return [];
 		return {
 			id: toUniqueId(toSlug(text), taken),

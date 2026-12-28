@@ -89,6 +89,24 @@ describe("generateHtml", () => {
 		expect(generateText(value)).toBe("Thanks @Ada <L>");
 	});
 
+	test("includes variable values in plain text", () => {
+		const value = {
+			type: "doc",
+			content: [
+				{
+					type: "paragraph",
+					content: [
+						{ type: "lucidVariable", attrs: { value: 3 } },
+						{ type: "text", text: " seats" },
+						{ type: "lucidVariable", attrs: { value: null } },
+					],
+				},
+			],
+		};
+
+		expect(generateText(value)).toBe("3 seats");
+	});
+
 	test("renders hydrated image, audio and video nodes", () => {
 		expect(
 			generateHtml({

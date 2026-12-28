@@ -39,19 +39,27 @@ describe("extractRichTextHeadings", () => {
 		expect(extractRichTextHeadings(null)).toEqual([]);
 	});
 
-	test("reads variables and line breaks as text", () => {
-		const field = doc({
-			type: "heading",
-			attrs: { level: 2 },
-			content: [
-				{ type: "text", text: "Contact" },
-				{ type: "hardBreak" },
-				{ type: "lucidVariable", attrs: { value: "Acme" } },
-			],
-		});
+	test("reads variables, mentions and line breaks as text", () => {
+		const field = doc(
+			{
+				type: "heading",
+				attrs: { level: 2 },
+				content: [
+					{ type: "text", text: "Contact" },
+					{ type: "hardBreak" },
+					{ type: "lucidVariable", attrs: { value: "Acme" } },
+				],
+			},
+			{
+				type: "heading",
+				attrs: { level: 2 },
+				content: [{ type: "lucidMention", attrs: { label: "Ada" } }],
+			},
+		);
 
 		expect(extractRichTextHeadings(field)).toMatchObject([
 			{ id: "contact-acme", text: "Contact Acme" },
+			{ id: "ada", text: "@Ada" },
 		]);
 	});
 

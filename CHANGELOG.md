@@ -4,10 +4,15 @@
 
 ### Features:
 
+- Media storage adapters can add `getStorageUsage` to report a limit set by their provider. Lucid shows it in diagnostics, warns as it fills up and refuses uploads that don't fit. ([d7d0be2](https://github.com/buildlucid/cms/commit/d7d0be25f3e75ce285662855b49d247aa62333f4))
+- Database adapters can add `markContentChanged`, which Lucid calls with the cache tags of the content that changed, so a host can retire only the stored responses that read it. ([639664b](https://github.com/buildlucid/cms/commit/639664b0e0dd1b8557180a69d6ee98898d7d99b0))
 - Added `titleData` to `defineNotification`, which translates values in a notification's title for each reader. ([86944d5](https://github.com/buildlucid/cms/commit/86944d56af9171a7ddd0557b6b3f523f1781d083))
+- Runtimes can set `hosted.pageCache` in their Vite integration to support `hostPageCache`, and use `isPrivateResponse` from `@lucidcms/core/runtime` to keep private responses out of a shared cache. ([639664b](https://github.com/buildlucid/cms/commit/639664b0e0dd1b8557180a69d6ee98898d7d99b0))
 
 ### Bug Fixes:
 
+- Diagnostics now gets its runtime version from the runtime adapter's new `runtimeVersion`, so Cloudflare no longer shows a Node version. ([d7d0be2](https://github.com/buildlucid/cms/commit/d7d0be25f3e75ce285662855b49d247aa62333f4))
+- Stored pages and cached sections that read `toolkit.users` now update when a user changes or is invited. ([639664b](https://github.com/buildlucid/cms/commit/639664b0e0dd1b8557180a69d6ee98898d7d99b0))
 - Failed job notifications and their emails now show the job's translated name instead of its key. ([86944d5](https://github.com/buildlucid/cms/commit/86944d56af9171a7ddd0557b6b3f523f1781d083))
 
 ## v0.21.0-alpha.2

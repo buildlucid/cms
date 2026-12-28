@@ -1,5 +1,11 @@
 # @lucidcms/cloudflare-r2
 
+## Unreleased
+
+### Features:
+
+- Sites on Lucid Hosting now show their plan's media limit instead of unlimited storage. ([d7d0be2](https://github.com/buildlucid/cms/commit/d7d0be25f3e75ce285662855b49d247aa62333f4))
+
 ## v0.21.0-alpha.2
 
 ### Bug Fixes:

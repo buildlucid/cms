@@ -1,5 +1,11 @@
 # @lucidcms/admin
 
+## Unreleased
+
+### Bug Fixes:
+
+- The AI usage and Translations pages stay open when AI features are hidden or Lucid is disconnected, so you can still see past usage and translations. ([6308f11](https://github.com/buildlucid/cms/commit/6308f117e61708c86038da32ca2e79a4db8d1755))
+
 ## v0.21.0-alpha.2
 
 ### Features:

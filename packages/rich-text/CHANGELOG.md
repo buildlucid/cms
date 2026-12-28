@@ -1,5 +1,11 @@
 # @lucidcms/richtext
 
+## Unreleased
+
+### Bug Fixes:
+
+- Mentions now show in the headings `extractRichTextHeadings` lists, and variables show in plain text. ([3dce236](https://github.com/buildlucid/cms/commit/3dce236aeca5a8f55db10ccc981b5896d297b3b5))
+
 ## v0.21.0-alpha.2
 
 > No changes. Released to keep this package's version in line with the other Lucid packages.

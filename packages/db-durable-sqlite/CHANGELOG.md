@@ -1,5 +1,11 @@
 # @lucidcms/durable-sqlite
 
+## Unreleased
+
+### Features:
+
+- Added `contentGeneration` and `lastContentChange` to the platform database. Store responses under the generation, and render one again when the last change to its cache tags is newer than it. Sign-ins, jobs and unrelated content no longer clear stored pages. ([639664b](https://github.com/buildlucid/cms/commit/639664b0e0dd1b8557180a69d6ee98898d7d99b0))
+
 ## v0.21.0-alpha.2
 
 ### Features:

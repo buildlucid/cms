@@ -5,7 +5,7 @@ import type { LucidActor } from "../../types/hono.js";
 import type { Settings, SettingsInclude } from "../../types/response.js";
 import { getSiteUrl, getSiteUrls } from "../../utils/helpers/index.js";
 import type { ServiceFn } from "../../utils/services/types.js";
-import getMediaStorageUsage from "../media/get-storage-usage.js";
+import getStorageQuota from "../media/get-storage-quota.js";
 import getProcessedImageCount from "../processed-images/get-count.js";
 
 const getSettings: ServiceFn<
@@ -17,17 +17,20 @@ const getSettings: ServiceFn<
 	],
 	Settings
 > = async (context, data) => {
-	let mediaStorageUsed = 0;
+	let mediaStorage: { used: number; limit: number | null } = {
+		used: 0,
+		limit: null,
+	};
 	let processedImageCount = 0;
 	if (data.includes?.includes("media")) {
-		const [processedImageCountRes, mediaStorageUsageRes] = await Promise.all([
+		const [processedImageCountRes, mediaStorageRes] = await Promise.all([
 			getProcessedImageCount(context),
-			getMediaStorageUsage(context),
+			getStorageQuota(context),
 		]);
 		if (processedImageCountRes.error) return processedImageCountRes;
-		if (mediaStorageUsageRes.error) return mediaStorageUsageRes;
+		if (mediaStorageRes.error) return mediaStorageRes;
 
-		mediaStorageUsed = mediaStorageUsageRes.data.total;
+		mediaStorage = mediaStorageRes.data;
 		processedImageCount = processedImageCountRes.data;
 	}
 
@@ -45,7 +48,7 @@ const getSettings: ServiceFn<
 		error: undefined,
 		data: settingsFormatter.formatSingle({
 			settings: {
-				mediaStorageUsed,
+				mediaStorage,
 				processedImageCount,
 				mediaStorageAdapterEnabled: context.mediaStorage.length > 0,
 				mediaStorageAdapterKeys: context.mediaStorage.map(

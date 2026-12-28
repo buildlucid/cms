@@ -15,6 +15,7 @@ const getRuntimeContext = (params: {
 }) =>
 	({
 		runtime: ADAPTER_KEY,
+		runtimeVersion: process.version,
 		package: PACKAGE_INFO,
 		host: params.host ?? "lucid",
 		compiled: params.compiled,

@@ -49,6 +49,37 @@ describe("create upload session", () => {
 		expect(adapterCreateUploadSession).not.toHaveBeenCalled();
 	});
 
+	it("refuses a file that doesn't fit in the space the storage has left", async () => {
+		const adapterCreateUploadSession = vi.fn();
+
+		const response = await createUploadSession(
+			{
+				mediaStorage: [
+					{
+						createUploadSession: adapterCreateUploadSession,
+						getStorageUsage: async () => ({
+							error: undefined,
+							data: { usedBytes: 95, limitBytes: 100 },
+						}),
+					},
+				],
+				config: {
+					media: { limits: { uploadBytes: 100, uploadBytesByType: {} } },
+				},
+			} as never,
+			{
+				fileName: "no-room.png",
+				mimeType: "image/png",
+				size: 6,
+				public: true,
+				userId: 1,
+			},
+		);
+
+		expect(response.error?.status).toBe(413);
+		expect(adapterCreateUploadSession).not.toHaveBeenCalled();
+	});
+
 	it("returns single upload session data for single upload adapters", async () => {
 		const adapterCreateUploadSession = vi.fn().mockResolvedValueOnce({
 			error: undefined,

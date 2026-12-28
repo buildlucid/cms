@@ -191,6 +191,8 @@ export type RuntimeScheduler = {
 export type AdapterRuntimeContext = {
 	/** The runtime key of the adapter */
 	runtime: string;
+	/** The version of the platform the runtime runs on, such as Node's, for diagnostics. Omit it when there is none to show. */
+	runtimeVersion?: string;
 	/** Runtime package metadata for update checks. */
 	package?: PackageInfo;
 	/** The server handling requests, `lucid` for Lucid's server or a framework key such as `astro`. */

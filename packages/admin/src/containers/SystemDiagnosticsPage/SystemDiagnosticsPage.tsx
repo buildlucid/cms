@@ -151,11 +151,11 @@ const SystemDiagnosticsPage: Component = () => {
 												},
 												{
 													label: T()("common.captcha"),
-													value: systemInfo()?.captcha,
+													value: systemInfo()?.captcha || T()("common.none"),
 												},
 												{
 													label: T()("common.cdn"),
-													value: systemInfo()?.cdn,
+													value: systemInfo()?.cdn || T()("common.none"),
 												},
 											]}
 										/>

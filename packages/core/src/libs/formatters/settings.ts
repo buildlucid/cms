@@ -9,7 +9,7 @@ import hasAccess from "../permission/has-access.js";
 import { getMcpToolRegistry } from "../tools/registry.js";
 
 interface SettingsPropsT {
-	mediaStorageUsed: number;
+	mediaStorage: { used: number; limit: number | null };
 	processedImageCount: number;
 	mediaStorageAdapterEnabled: boolean;
 	mediaStorageAdapterKeys: string[];
@@ -82,18 +82,14 @@ const formatSingle = (props: {
 	}
 
 	if (includeSet.has("media")) {
-		const storageTotal = props.config.media.limits.storageBytes;
-		const storageRemaining =
-			storageTotal === false
-				? null
-				: storageTotal - props.settings.mediaStorageUsed;
+		const { used, limit } = props.settings.mediaStorage;
 
 		response.media = {
 			enabled: props.settings.mediaStorageAdapterEnabled,
 			storage: {
-				total: storageTotal === false ? null : storageTotal,
-				remaining: storageRemaining,
-				used: props.settings.mediaStorageUsed,
+				total: limit,
+				remaining: limit === null ? null : limit - used,
+				used,
 			},
 			processed: {
 				stored: props.config.media.images.cache.enabled,

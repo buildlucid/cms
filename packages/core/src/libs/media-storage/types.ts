@@ -281,6 +281,17 @@ export type MediaStorageAdapterServiceDeleteMultiple = (
 	params: MediaStorageAdapterDeleteMultipleParams,
 ) => Promise<undefined>;
 
+/** Bytes used and allowed, both counted the way the storage's own limit counts them. */
+export type MediaStorageUsage = {
+	usedBytes: number;
+	limitBytes: number;
+};
+
+/** Read the storage's own limit, or null when it has none. Lucid calls this outside transactions. */
+export type MediaStorageAdapterServiceGetStorageUsage = (
+	context: ServiceContext,
+) => Promise<MediaStorageUsage | null>;
+
 /** A storage adapter as config takes it: a factory, an instance, or a promised instance. */
 export type MediaStorageAdapterConfig =
 	| MediaStorageAdapter
@@ -352,6 +363,8 @@ export type MediaStorageAdapterInstance<T = unknown> = {
 	delete: MediaStorageAdapterServiceDeleteSingle;
 	/** Delete multiple media items */
 	deleteMultiple: MediaStorageAdapterServiceDeleteMultiple;
+	/** Get how full the storage is, when its provider sets a limit */
+	getStorageUsage?: MediaStorageAdapterServiceGetStorageUsage;
 	/** Get passed adapter options */
 	getOptions?: () => T;
 };
@@ -364,9 +377,9 @@ export type FilesystemStorageAdapterOptions = {
 /** Turns an adapter operation that throws into one that returns a service result. */
 type ResolvedAdapterOperation<Operation> = Operation extends (
 	context: ServiceContext,
-	params: infer Params,
+	...params: infer Params
 ) => Promise<infer Result>
-	? (context: ServiceContext, params: Params) => ServiceResponse<Result>
+	? (context: ServiceContext, ...params: Params) => ServiceResponse<Result>
 	: Operation;
 
 /** Storage adapter on `context.mediaStorage`, with operations returning service results. */

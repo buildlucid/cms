@@ -452,6 +452,7 @@ export type {
 	MediaStorageAdapterServiceDeleteSingle,
 	MediaStorageAdapterServiceGetDownloadUrl,
 	MediaStorageAdapterServiceGetMeta,
+	MediaStorageAdapterServiceGetStorageUsage,
 	MediaStorageAdapterServiceGetUploadPartUrls,
 	MediaStorageAdapterServiceListUploadParts,
 	MediaStorageAdapterServiceStream,
@@ -461,6 +462,7 @@ export type {
 	MediaStorageAdapterUploadBody,
 	MediaStorageAdapterUploadPart,
 	MediaStorageAdapterUploadSingleParams,
+	MediaStorageUsage,
 	ResolvedMediaStorageAdapter,
 } from "../libs/media-storage/types.js";
 export type {

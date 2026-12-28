@@ -5,18 +5,17 @@ import type { JobService } from "../../../libs/jobs/types.js";
 import { LucidError } from "../../../utils/errors/index.js";
 import resolve from "../../notifications/resolve.js";
 import upsert from "../../notifications/upsert.js";
-import getStorageUsage from "../get-storage-usage.js";
+import getStorageQuota from "../get-storage-quota.js";
 import { mediaNotificationKeys } from "../notifications/keys.js";
 import { storageThresholdReachedNotification } from "../notifications/storage-threshold-reached.js";
 
 const checkStorage: JobService = async ({ context }) => {
-	const storageLimit = context.config.media.limits.storageBytes;
-	if (storageLimit === false) return { error: undefined, data: undefined };
+	const quotaRes = await getStorageQuota(context);
+	if (quotaRes.error) return quotaRes;
 
-	const usageRes = await getStorageUsage(context);
-	if (usageRes.error) return usageRes;
+	const { used: storageUsed, limit: storageLimit } = quotaRes.data;
+	if (storageLimit === null) return { error: undefined, data: undefined };
 
-	const storageUsed = usageRes.data.total;
 	const percentUsed =
 		storageLimit <= 0 ? 100 : (storageUsed / storageLimit) * 100;
 	const threshold = constants.notifications.storageThresholds
@@ -51,7 +50,6 @@ export const checkStorageJob = defineJob({
 	key: "core:check-storage",
 	version: 1,
 	input: z.null(),
-	transaction: true,
 	schedules: [
 		{
 			key: "automatic",

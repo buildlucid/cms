@@ -1,7 +1,8 @@
 import type { UploadSessionResponse } from "@lucidcms/types";
 import constants from "../../constants/constants.js";
+import { copy } from "../../libs/i18n/index.js";
 import { MediaUploadSessionsRepository } from "../../libs/repositories/index.js";
-import { getBaseUrl } from "../../utils/helpers/index.js";
+import { formatBytes, getBaseUrl } from "../../utils/helpers/index.js";
 import { generateKey, getFileMetadata } from "../../utils/media/index.js";
 import type { ServiceFn } from "../../utils/services/types.js";
 import checkCanStoreMedia from "./checks/check-can-store-media.js";
@@ -39,6 +40,25 @@ const createUploadSession: ServiceFn<
 		type,
 	});
 	if (sizeRes.error) return sizeRes;
+
+	const usage = (await storage.getStorageUsage?.(context))?.data;
+	if (usage && usage.usedBytes + data.size > usage.limitBytes) {
+		const message = copy(
+			"server:core.files.validation.storage.limit.exceeded",
+			{
+				data: { size: formatBytes(usage.limitBytes) },
+			},
+		);
+		return {
+			error: {
+				type: "basic",
+				message,
+				status: 413,
+				errors: { file: { code: "storage", message } },
+			},
+			data: undefined,
+		};
+	}
 
 	const keyRes = generateKey({ name: data.fileName });
 	if (keyRes.error) return keyRes;

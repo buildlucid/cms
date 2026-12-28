@@ -13,11 +13,11 @@ import type {
 
 /** Wraps one adapter operation so a throw becomes a service result. */
 const toResult =
-	<Params, Result>(
-		operation: (context: ServiceContext, params: Params) => Promise<Result>,
+	<Params extends unknown[], Result>(
+		operation: (context: ServiceContext, ...params: Params) => Promise<Result>,
 	) =>
-	(context: ServiceContext, params: Params): ServiceResponse<Result> =>
-		runHandler(() => operation(context, params));
+	(context: ServiceContext, ...params: Params): ServiceResponse<Result> =>
+		runHandler(() => operation(context, ...params));
 
 /** Wraps adapter operations as service results, preserving `this` for class adapters. */
 export const resolveMediaStorageAdapter = (
@@ -42,6 +42,8 @@ export const resolveMediaStorageAdapter = (
 	upload: toResult(adapter.upload.bind(adapter)),
 	delete: toResult(adapter.delete.bind(adapter)),
 	deleteMultiple: toResult(adapter.deleteMultiple.bind(adapter)),
+	getStorageUsage:
+		adapter.getStorageUsage && toResult(adapter.getStorageUsage.bind(adapter)),
 });
 
 /** Resolves the configured media storage adapters for services, refusing invalid keys and two with one key. */

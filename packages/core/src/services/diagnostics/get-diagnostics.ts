@@ -48,9 +48,6 @@ const getDiagnostics: ServiceFn<[], Diagnostics> = async (context) => {
 	if (pendingJobs.error) return pendingJobs;
 	if (failedJobs.error) return failedJobs;
 
-	const nodeVersion =
-		typeof process === "undefined" ? undefined : process.versions.node;
-
 	return {
 		error: undefined,
 		data: diagnosticsFormatter.formatSingle({
@@ -59,7 +56,7 @@ const getDiagnostics: ServiceFn<[], Diagnostics> = async (context) => {
 				generatedAt,
 				siteUrl: getSiteUrl(context.config),
 				runtime: context.runtimeContext?.runtime ?? null,
-				runtimeVersion: nodeVersion ? `v${nodeVersion}` : null,
+				runtimeVersion: context.runtimeContext?.runtimeVersion ?? null,
 				packages: getInstalledPackages({
 					config: context.config,
 					runtimeContext: context.runtimeContext,

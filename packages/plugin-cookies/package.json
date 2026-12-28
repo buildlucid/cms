@@ -60,7 +60,7 @@
 	},
 	"dependencies": {
 		"@lucidcms/client": "0.21.0-alpha.3",
-		"hono": "^4.13.14",
+		"hono": "^4.13.28",
 		"solid-icons": "^2.0.0",
 		"zod": "^4.6.6"
 	},

@@ -22,7 +22,7 @@ export default defineConfig({
 			path.dirname(require.resolve("linkedom/package.json")),
 			"commonjs/canvas-shim.cjs",
 		),
-		"@acemir/cssom": fileURLToPath(
+		"cssomnom/parse": fileURLToPath(
 			new URL("./src/utils/no-stylesheets.ts", import.meta.url),
 		),
 	},

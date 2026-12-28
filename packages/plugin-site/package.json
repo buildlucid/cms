@@ -56,7 +56,7 @@
 		"@lucidcms/client": "0.21.0-alpha.3",
 		"@lucidcms/richtext": "0.21.0-alpha.3",
 		"@lucidkiln/core": "^1.11.0",
-		"hono": "^4.13.14",
+		"hono": "^4.13.28",
 		"rou3": "^1.0.0",
 		"unrouting": "^0.3.1",
 		"zod": "^4.6.6"

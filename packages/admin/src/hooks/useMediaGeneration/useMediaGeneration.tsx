@@ -10,10 +10,7 @@ import {
 	mediaGenerationPermissions,
 	mediaGenerationTypes,
 } from "@/utils/media-generation";
-import {
-	createAiFeatureAccessState,
-	spawnAiFeatureAccessToast,
-} from "../../utils/ai-feature-access";
+import { showNoPermissionToast } from "@/utils/permission-requirement";
 
 const getTargetId = () => `media-generation-${crypto.randomUUID()}`;
 
@@ -32,14 +29,6 @@ const useMediaGeneration = () => {
 				userStore.get.hasPermission([mediaGenerationPermissions[type]]).all,
 		),
 	);
-	const generalAccessState = createAiFeatureAccessState({
-		hasPermission: () => permittedTypes().length > 0,
-		connection: () => siteStore.get.connection ?? undefined,
-	});
-	const noPermissionAccessState = createAiFeatureAccessState({
-		hasPermission: () => false,
-		connection: () => siteStore.get.connection ?? undefined,
-	});
 	const isBusy = createMemo(() => {
 		return aiModalsStore.get.isLoading || aiModalsStore.get.isApplying;
 	});
@@ -54,26 +43,20 @@ const useMediaGeneration = () => {
 	};
 	const targetTypes = (target?: MediaGenerationTarget) =>
 		offeredTypes(target).filter((type) => permittedTypes().includes(type));
-	const accessState = (target?: MediaGenerationTarget) =>
-		offeredTypes(target).length > 0 && targetTypes(target).length === 0
-			? noPermissionAccessState()
-			: generalAccessState();
+	const isPermitted = (target?: MediaGenerationTarget) =>
+		targetTypes(target).length > 0;
 	const targetIsDisabled = (target?: MediaGenerationTarget) => {
 		if (!target) return true;
-		return (
-			targetTypes(target).length === 0 ||
-			accessState(target).disabled ||
-			isBusy() ||
-			target.disabled?.() === true
-		);
+		return !isPermitted(target) || isBusy() || target.disabled?.() === true;
 	};
 	const actionLabel = (types: readonly MediaGenerationType[]) =>
 		types.length === 1
 			? T()(`ai.media.generate.action.${types[0]}`)
 			: T()("ai.media.generate.action");
 	const targetTooltip = (target?: MediaGenerationTarget) => {
-		const access = accessState(target);
-		if (access.disabled) return access.message;
+		if (!isPermitted(target)) {
+			return T()("toasts.common.no.permission.message");
+		}
 		if (isBusy()) return T()("ai.media.generate.loading");
 		if (target?.disabled?.()) return T()("ai.media.generate.disabled");
 		return actionLabel(offeredTypes(target));
@@ -83,8 +66,14 @@ const useMediaGeneration = () => {
 		return modal?.data.targetId === targetId;
 	};
 	const open = (target: MediaGenerationTarget, id = getTargetId()) => {
-		if (offeredTypes(target).length === 0) return;
-		if (spawnAiFeatureAccessToast(accessState(target))) return;
+		const offered = offeredTypes(target);
+		if (offered.length === 0) return;
+		if (!isPermitted(target)) {
+			showNoPermissionToast(
+				offered.map((type) => mediaGenerationPermissions[type]),
+			);
+			return;
+		}
 		if (targetIsDisabled(target)) return;
 
 		aiModalsStore.open("mediaGeneration", {
@@ -106,7 +95,8 @@ const useMediaGeneration = () => {
 		isOffered: (target?: MediaGenerationTarget) =>
 			offeredTypes(target).length > 0,
 		targetTypes,
-		accessState,
+		/** Whether the user can generate any of the types a target is offered. */
+		isPermitted,
 		isDisabled: targetIsDisabled,
 		isLoading: isBusy,
 		isTargetLoading,

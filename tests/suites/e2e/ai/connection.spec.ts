@@ -53,7 +53,7 @@ test.describe("connecting to Lucid in the admin", () => {
 		await expect(composerIn(page)).toBeVisible();
 	});
 
-	test("hides AI entry points while hosting stays connected", async ({
+	test("hides agents while hosting stays connected without AI, and keeps past AI usage open", async ({
 		page,
 	}) => {
 		const chat = await createChat(server.admin, { title: "Previous chat" });
@@ -82,11 +82,7 @@ test.describe("connecting to Lucid in the admin", () => {
 		await expect(
 			page.getByRole("button", { name: "Agent", exact: true }),
 		).toHaveCount(0);
-		await expect(
-			page.locator(
-				'a[href^="/admin/agent"], a[href="/admin/system/ai-usage"], a[href="/admin/system/translations"]',
-			),
-		).toHaveCount(0);
+		await expect(page.locator('a[href^="/admin/agent"]')).toHaveCount(0);
 		await expect(composerIn(page)).toHaveCount(0);
 		await page.goto(`${server.url}/admin/agent/chats/${chat.id}`);
 		await expect(
@@ -116,7 +112,9 @@ test.describe("connecting to Lucid in the admin", () => {
 			page.getByRole("row").filter({ hasText: "Updated checks" }),
 		).toBeVisible();
 		await page.goto(`${server.url}/admin/system/ai-usage`);
-		await expect(page).toHaveURL(/\/admin\/system\/diagnostics$/);
+		await expect(
+			page.getByRole("heading", { name: "AI usage", level: 1 }),
+		).toBeVisible();
 		await page.goto(`${server.url}/admin/system/operations`);
 		await expect(page.getByText("Connected to Lucid").first()).toBeVisible();
 		await page.getByRole("button", { name: "Verify now" }).click();

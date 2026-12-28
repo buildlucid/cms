@@ -7,7 +7,6 @@ import type useRowTarget from "@/hooks/useRowTarget/useRowTarget";
 import type { TableSelection } from "@/hooks/useTableSelection/useTableSelection";
 import userStore from "@/store/userStore/userStore";
 import T from "@/translations";
-import type { AiFeatureAccessState } from "@/utils/ai-feature-access";
 import { isSupportedCropMimeType } from "@/utils/image-crop";
 import { canShareMediaFile, shareMediaFile } from "@/utils/share-media";
 
@@ -35,7 +34,6 @@ interface LibraryMediaCardProps {
 	onSelect?: (range: boolean) => void;
 	onGenerateAlt?: (_media: Media) => void;
 	onCrop?: (_media: Media) => void;
-	aiAltAccessState?: AiFeatureAccessState;
 	aiAltFeatureEnabled?: boolean;
 }
 
@@ -85,20 +83,6 @@ const LibraryMediaCard: Component<LibraryMediaCardProps> = (props) => {
 		if (current.type !== "user") return undefined;
 		if (isOwn() || !props.ownerName) return T()("media.ownership.personal");
 		return T()("media.ownership.owned.by", { name: props.ownerName });
-	});
-	const aiAltAccessDisabledToast = createMemo(() => {
-		if (
-			props.aiAltAccessState?.disabled !== true ||
-			props.aiAltAccessState.reason === "no-permission"
-		) {
-			return undefined;
-		}
-
-		return {
-			title: props.aiAltAccessState.title,
-			message: props.aiAltAccessState.message,
-			status: "warning" as const,
-		};
 	});
 	const showCropAction = createMemo(() => {
 		return (
@@ -162,10 +146,6 @@ const LibraryMediaCard: Component<LibraryMediaCardProps> = (props) => {
 						props.onGenerateAlt?.(props.media);
 					},
 					permission: hasGenerateAltTextPermission(),
-					disabled:
-						props.aiAltAccessState?.disabled === true &&
-						props.aiAltAccessState.reason !== "no-permission",
-					disabledToast: aiAltAccessDisabledToast(),
 					show:
 						props.aiAltFeatureEnabled !== false &&
 						props.onGenerateAlt !== undefined &&

@@ -33,8 +33,6 @@ export const DocumentActions: Component<{
 	translate?: {
 		onTranslate: () => void;
 		permission: boolean;
-		/** Why translating can't run, eg. without a Lucid connection. The item looks disabled and shows this instead. */
-		disabledToast?: { title: string; message: string };
 	};
 	align?: {
 		onAlign: () => void;
@@ -153,8 +151,6 @@ export const DocumentActions: Component<{
 			icon: "language",
 			show: props.translate !== undefined,
 			permission: props.translate?.permission,
-			disabled: props.translate?.disabledToast !== undefined,
-			disabledToast: props.translate?.disabledToast,
 			onClick: props.translate?.onTranslate,
 		},
 		{

@@ -29,8 +29,8 @@ interface ContentLocaleSelectProps {
 	translationNotes?: Record<string, string>;
 	/** Locales that can be viewed but not edited, with why, marked with a padlock in the compact menu. */
 	lockedLocales?: Record<string, string>;
-	/** Adds a translate action to the compact menu. `unavailable` makes it look disabled, for `onTranslate` to explain why. */
-	translate?: { onTranslate: () => void; unavailable: boolean };
+	/** Adds a translate action to the compact menu. */
+	onTranslate?: () => void;
 }
 
 const ContentLocaleSelect: Component<ContentLocaleSelectProps> = (props) => {
@@ -195,19 +195,14 @@ const ContentLocaleSelect: Component<ContentLocaleSelectProps> = (props) => {
 								</Menu.Item>
 							)}
 						</For>
-						<Show when={props.translate}>
-							{(translate) => (
-								<>
-									<Menu.Separator />
-									<Menu.Item
-										icon={<TbOutlineLanguage size={14} />}
-										unavailable={translate().unavailable}
-										onSelect={() => translate().onTranslate()}
-									>
-										{T()("translations.action")}
-									</Menu.Item>
-								</>
-							)}
+						<Show when={props.onTranslate}>
+							<Menu.Separator />
+							<Menu.Item
+								icon={<TbOutlineLanguage size={14} />}
+								onSelect={() => props.onTranslate?.()}
+							>
+								{T()("translations.action")}
+							</Menu.Item>
 						</Show>
 					</Menu.Content>
 				</Menu.Root>

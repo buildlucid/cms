@@ -63,9 +63,7 @@ const builtInWidgets: HomeWidget[] = [
 		sizes: ["sm", "md"],
 		hidden: false,
 		available: () =>
-			can(Permissions.SettingsRead) &&
-			siteStore.get.hasAnyAiFeatureEnabled() &&
-			siteStore.get.connection?.status === "connected",
+			can(Permissions.SettingsRead) && siteStore.get.hasAnyAiFeature(),
 		component: AiCreditsWidget,
 	},
 	{

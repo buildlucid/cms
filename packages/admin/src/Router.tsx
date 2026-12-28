@@ -432,7 +432,7 @@ const AppRouter = createRouter({
 							preload: preloadRoutes(SystemAiUsageRoute),
 							component: () => (
 								<ConditionGuard
-									condition={() => siteStore.get.hasAnyAiFeatureEnabled()}
+									condition={() => siteStore.get.isAiConfigured()}
 									redirect={() =>
 										userStore.get.hasPermission([Permissions.SettingsRead]).all
 											? "/admin/system/diagnostics"
@@ -461,7 +461,7 @@ const AppRouter = createRouter({
 								<PermissionGuard permission={Permissions.SettingsRead}>
 									<ConditionGuard
 										condition={() =>
-											siteStore.get.isAiFeatureEnabled("contentTranslation")
+											siteStore.get.isAiFeatureConfigured("contentTranslation")
 										}
 										redirect="/admin/system/diagnostics"
 									>

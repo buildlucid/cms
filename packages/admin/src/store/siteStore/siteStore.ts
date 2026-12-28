@@ -17,12 +17,26 @@ type SiteStoreT = {
 	reset: () => void;
 	/** A content locale's website URL, or the default locale's without a locale or a URL of its own. */
 	getSiteUrl: (_locale?: string | null) => string | null;
+	/** Whether the config turns the feature on, regardless of the connection and user preferences. */
+	isAiFeatureConfigured: (_feature: AiFeature) => boolean;
+	/** Whether the config turns any AI feature on. */
+	isAiConfigured: () => boolean;
 	/** Whether the site and organization allow the feature, regardless of user preferences. */
 	hasAiFeature: (_feature: AiFeature) => boolean;
+	/** Whether the site and organization allow any AI feature. */
+	hasAnyAiFeature: () => boolean;
 	/** Whether the feature is available and the user has chosen to show AI tools. */
 	isAiFeatureEnabled: (_feature: AiFeature) => boolean;
-	hasAnyAiFeatureEnabled: () => boolean;
 };
+
+const aiFeatures = [
+	"agents",
+	"imageGeneration",
+	"audioGeneration",
+	"altGeneration",
+	"contentTranslation",
+	"customGeneration",
+] as const satisfies readonly AiFeature[];
 
 const defaultAiSettings = (): AiSettings => ({
 	enabled: true,
@@ -55,31 +69,26 @@ const [get, set] = createStore<SiteStoreT>({
 	getSiteUrl(locale) {
 		return (locale ? this.siteUrls[locale] : undefined) ?? this.siteUrl;
 	},
+	isAiFeatureConfigured(feature) {
+		return this.ai.enabled && this.ai.features[feature];
+	},
+	isAiConfigured() {
+		return aiFeatures.some((feature) => this.isAiFeatureConfigured(feature));
+	},
 	hasAiFeature(feature) {
-		const accessFeature = aiFeatureAccess[feature];
 		const access = this.connection?.ai;
 		return (
-			this.ai.enabled &&
-			this.ai.features[feature] &&
+			this.isAiFeatureConfigured(feature) &&
 			this.connection?.status === "connected" &&
 			access?.eligible === true &&
-			access.features.includes(accessFeature)
+			access.features.includes(aiFeatureAccess[feature])
 		);
+	},
+	hasAnyAiFeature() {
+		return aiFeatures.some((feature) => this.hasAiFeature(feature));
 	},
 	isAiFeatureEnabled(feature) {
 		return !userPreferencesStore.getAiHidden() && this.hasAiFeature(feature);
-	},
-	hasAnyAiFeatureEnabled() {
-		return (
-			[
-				"agents",
-				"imageGeneration",
-				"audioGeneration",
-				"altGeneration",
-				"contentTranslation",
-				"customGeneration",
-			] as const
-		).some((feature) => this.isAiFeatureEnabled(feature));
 	},
 });
 

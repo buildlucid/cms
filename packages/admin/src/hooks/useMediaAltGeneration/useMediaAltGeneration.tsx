@@ -16,15 +16,12 @@ import {
 } from "@/utils/ai-generated-content";
 import { prepareAiImage } from "@/utils/ai-image";
 import { validateSetError } from "@/utils/error-handling";
+import { showNoPermissionToast } from "@/utils/permission-requirement";
 import spawnToast from "@/utils/spawn-toast";
 import {
 	getDefaultTranslationLocale,
 	type TranslationValue,
 } from "@/utils/translation-helpers";
-import {
-	createAiFeatureAccessState,
-	spawnAiFeatureAccessToast,
-} from "../../utils/ai-feature-access";
 
 let targetId = 0;
 
@@ -58,10 +55,6 @@ const useMediaAltGeneration = () => {
 	const hasPermission = createMemo(() => {
 		return userStore.get.hasPermission([Permissions.AiGenerateAltText]).all;
 	});
-	const accessState = createAiFeatureAccessState({
-		hasPermission,
-		connection: () => siteStore.get.connection ?? undefined,
-	});
 	const isBusy = createMemo(() => {
 		return aiModalsStore.get.isLoading || aiModalsStore.get.isApplying;
 	});
@@ -76,7 +69,7 @@ const useMediaAltGeneration = () => {
 		if (!target) return true;
 		return (
 			!featureEnabled() ||
-			accessState().disabled ||
+			!hasPermission() ||
 			!targetHasImage(target) ||
 			isBusy() ||
 			pendingDirectGeneration() !== undefined ||
@@ -85,8 +78,7 @@ const useMediaAltGeneration = () => {
 	};
 	const targetTooltip = (target?: MediaAltGenerationTarget) => {
 		if (!featureEnabled()) return T()("ai.media.alt.generate.disabled");
-		const access = accessState();
-		if (access.disabled) return access.message;
+		if (!hasPermission()) return T()("toasts.common.no.permission.message");
 		if (!targetHasImage(target)) {
 			return T()("ai.media.alt.generate.disabled.no.image");
 		}
@@ -114,7 +106,10 @@ const useMediaAltGeneration = () => {
 		id = getTargetId(),
 	) => {
 		if (!featureEnabled()) return;
-		if (spawnAiFeatureAccessToast(accessState())) return;
+		if (!hasPermission()) {
+			showNoPermissionToast([Permissions.AiGenerateAltText]);
+			return;
+		}
 		if (targetIsDisabled(target)) return;
 
 		const source = target.image();
@@ -189,7 +184,10 @@ const useMediaAltGeneration = () => {
 	};
 	const open = (target: MediaAltGenerationTarget, id = getTargetId()) => {
 		if (!featureEnabled()) return;
-		if (spawnAiFeatureAccessToast(accessState())) return;
+		if (!hasPermission()) {
+			showNoPermissionToast([Permissions.AiGenerateAltText]);
+			return;
+		}
 		if (targetIsDisabled(target)) return;
 
 		aiModalsStore.open("mediaAltGeneration", {
@@ -216,7 +214,7 @@ const useMediaAltGeneration = () => {
 						label={T()("ai.media.alt.generate.action")}
 						tooltip={targetTooltip(target)}
 						disabled={targetIsDisabled(target)}
-						disabledClickable={accessState().disabled}
+						disabledClickable={!hasPermission()}
 						loading={isTargetLoading(id)}
 						quickActionActive={superKeyHeld() && !targetIsDisabled(target)}
 						onGenerate={(quick) => {
@@ -248,8 +246,6 @@ const useMediaAltGeneration = () => {
 		generateAndApply,
 		createActionButton,
 		isFeatureEnabled: featureEnabled,
-		accessState,
-		hasPermission,
 		isDisabled: targetIsDisabled,
 		isLoading: isBusy,
 		isTargetLoading,

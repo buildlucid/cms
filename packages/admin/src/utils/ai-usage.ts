@@ -121,7 +121,7 @@ export const aiUsageSessionHref = (session: {
 /** Call inside a reactive scope. */
 export const canViewAiUsage = () =>
 	userStore.get.hasPermission([Permissions.SettingsRead]).all &&
-	siteStore.get.hasAnyAiFeatureEnabled();
+	siteStore.get.isAiConfigured();
 
 export const parseAiUsageSessionParam = (value?: string) => {
 	if (!value) return undefined;

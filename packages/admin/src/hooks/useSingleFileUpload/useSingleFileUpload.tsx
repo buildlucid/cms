@@ -135,8 +135,7 @@ const useSingleFileUpload = (data: UseSingleFileUploadProps) => {
 				label: mediaGeneration.getLabel(mediaGenerationTarget),
 				loading: mediaGeneration.isTargetLoading(mediaGenerationTargetId),
 				disabled: mediaGeneration.isDisabled(mediaGenerationTarget),
-				disabledClickable: mediaGeneration.accessState(mediaGenerationTarget)
-					.disabled,
+				disabledClickable: !mediaGeneration.isPermitted(mediaGenerationTarget),
 				tooltip: mediaGeneration.getTooltip(mediaGenerationTarget),
 			},
 			callbacks: {

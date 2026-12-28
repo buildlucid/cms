@@ -25,7 +25,7 @@ import siteStore from "@/store/siteStore/siteStore";
 import userStore from "@/store/userStore/userStore";
 import T from "@/translations";
 import { getAgentAccess } from "@/utils/agent-access";
-import { aiUsageHref } from "@/utils/ai-usage";
+import { aiUsageHref, canViewAiUsage } from "@/utils/ai-usage";
 import { canViewDeploys } from "@/utils/deploys";
 import helpers from "@/utils/helpers";
 import { getHomeView } from "@/utils/home-view";
@@ -88,9 +88,9 @@ export const NavigationMenuContent: Component<{
 			systemDiagnostics: settings,
 			integrations:
 				can(Permissions.IntegrationsRead) || can(Permissions.ConnectionUpdate),
-			aiUsage: settings && siteStore.get.hasAnyAiFeatureEnabled(),
+			aiUsage: canViewAiUsage(),
 			translations:
-				settings && siteStore.get.isAiFeatureEnabled("contentTranslation"),
+				settings && siteStore.get.isAiFeatureConfigured("contentTranslation"),
 			agent:
 				getAgentAccess().all.length > 0 || getAgentAccess().manageAllRoutines,
 		};

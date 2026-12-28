@@ -824,22 +824,6 @@ export default {
 	"common.replace": "Replace",
 	"common.label": "Label",
 	"common.alt": "Alt text",
-	"toasts.ai.features.disabled.no.connection.title":
-		"Lucid connection required",
-	"toasts.ai.features.disabled.no.connection.message":
-		"Connect this CMS to Lucid before using AI features.",
-	"toasts.ai.features.disabled.managed.message":
-		"Check the connection key in lucid.config before using AI features.",
-	"toasts.ai.features.disabled.revoked.title": "Lucid connection unavailable",
-	"toasts.ai.features.disabled.revoked.message":
-		"Reconnect this CMS to Lucid before using AI features.",
-	"toasts.ai.features.disabled.ai-required.title": "AI access required",
-	"toasts.ai.features.disabled.ai-required.message":
-		"Ask an organization admin to enable AI before using this feature.",
-	"toasts.ai.features.disabled.unverified.title":
-		"AI access could not be verified",
-	"toasts.ai.features.disabled.unverified.message":
-		"Check the Lucid connection and try again.",
 	"ai.media.alt.generate.action": "Generate alt text",
 	"ai.media.alt.generate.loading": "Generating alt text",
 	"ai.media.alt.generate.disabled":

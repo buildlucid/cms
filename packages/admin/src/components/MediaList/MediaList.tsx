@@ -546,7 +546,6 @@ export const MediaList: Component<{
 											}
 											onGenerateAlt={openAltGeneration}
 											onCrop={openQuickCrop}
-											aiAltAccessState={mediaAltGeneration.accessState()}
 											aiAltFeatureEnabled={mediaAltGeneration.isFeatureEnabled()}
 										/>
 									)}

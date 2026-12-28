@@ -53,10 +53,6 @@ import T, { getRequestInterfaceLocale } from "@/translations";
 import type { CollectionLeafFieldConfig } from "@/types/collection-config";
 import type { AgentReferenceItem } from "@/utils/agent-references";
 import {
-	createAiFeatureAccessState,
-	spawnAiFeatureAccessToast,
-} from "@/utils/ai-feature-access";
-import {
 	documentListingRefIncludes,
 	getDocumentPreviewLabel,
 	tableHeadColumns,
@@ -262,10 +258,6 @@ export const DocumentsList: Component<{
 				.all
 		);
 	});
-	const translateAccess = createAiFeatureAccessState({
-		hasPermission: canTranslateDocuments,
-		connection: () => siteStore.get.connection ?? undefined,
-	});
 	const selectActions = createMemo(() => {
 		const actions: TableSelectActionItem<InternalCollectionDocument>[] = [];
 		if (canTranslateDocuments()) {
@@ -274,7 +266,6 @@ export const DocumentsList: Component<{
 				icon: "language",
 				keepSelection: true,
 				onClick: async (rows) => {
-					if (spawnAiFeatureAccessToast(translateAccess())) return;
 					setTranslating(rows.map((row) => row.id));
 					setTranslateOpen(true);
 				},

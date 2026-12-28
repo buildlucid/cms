@@ -41,10 +41,6 @@ import siteStore from "@/store/siteStore/siteStore";
 import userPreferencesStore from "@/store/userPreferencesStore/userPreferencesStore";
 import userStore from "@/store/userStore/userStore";
 import T from "@/translations";
-import {
-	createAiFeatureAccessState,
-	spawnAiFeatureAccessToast,
-} from "@/utils/ai-feature-access";
 import { getDocumentEnvironmentStatus } from "@/utils/document-environment-status";
 import { formatRelationFilterValue } from "@/utils/document-filter-fields";
 import helpers from "@/utils/helpers";
@@ -195,16 +191,6 @@ export const PageBuilderHeader: Component<{
 				return needs ? [[locale, needs]] : [];
 			}),
 		);
-	});
-	const translateAccess = createAiFeatureAccessState({
-		hasPermission: props.state.ui.hasTranslatePermission,
-		connection: () => siteStore.get.connection ?? undefined,
-	});
-	const translateDisabledToast = createMemo(() => {
-		const access = translateAccess();
-		return access.disabled
-			? { title: access.title, message: access.message }
-			: undefined;
 	});
 	const actionCollectionSingularName = createMemo(() =>
 		helpers.getLocaleValue({
@@ -617,10 +603,7 @@ export const PageBuilderHeader: Component<{
 	});
 	// ----------------------------------
 	// Functions
-	const openTranslate = () => {
-		if (spawnAiFeatureAccessToast(translateAccess())) return;
-		props.state.ui.setTranslateOpen(true);
-	};
+	const openTranslate = () => props.state.ui.setTranslateOpen(true);
 	const save = () => {
 		if (createDefault() === "request") {
 			props.state.ui.setDocumentRequestOpen(true);
@@ -845,13 +828,10 @@ export const PageBuilderHeader: Component<{
 					invalid={props.state.ui.brickTranslationErrors()}
 					errorLocales={props.state.ui.errorLocales()}
 					translationNotes={translationNotes()}
-					translate={
+					onTranslate={
 						props.state.ui.showTranslateButton() &&
 						props.state.ui.hasTranslatePermission()
-							? {
-									onTranslate: openTranslate,
-									unavailable: translateAccess().disabled,
-								}
+							? openTranslate
 							: undefined
 					}
 					showShortcut={true}
@@ -902,7 +882,6 @@ export const PageBuilderHeader: Component<{
 						? {
 								onTranslate: openTranslate,
 								permission: props.state.ui.hasTranslatePermission(),
-								disabledToast: translateDisabledToast(),
 							}
 						: undefined
 				}

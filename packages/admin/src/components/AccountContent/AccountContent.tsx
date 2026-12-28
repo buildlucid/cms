@@ -580,13 +580,7 @@ export const AccountContent: Component = () => {
 								/>
 							}
 						/>
-						<Show
-							when={
-								siteStore.get.ai.enabled &&
-								siteStore.get.connection?.ai?.eligible &&
-								siteStore.get.connection.ai.features.length > 0
-							}
-						>
+						<Show when={siteStore.get.hasAnyAiFeature()}>
 							<InfoRow.Item
 								title={T()("account.preferences.ai.title")}
 								description={T()("account.preferences.ai.description")}

@@ -177,16 +177,6 @@ const MediaPage: Component = () => {
 		return presets;
 	});
 	const mediaGenerationOffered = createMemo(() => mediaGeneration.isOffered());
-	const mediaGenerationDisabledToast = createMemo(() => {
-		const access = mediaGeneration.accessState();
-		if (!access.disabled) return undefined;
-
-		return {
-			title: access.title,
-			message: access.message,
-			status: "warning" as const,
-		};
-	});
 	const canDropFiles = createMemo(() => canCreateMedia() && !showingDeleted());
 	const routeFileDragActive = createMemo(
 		() => canDropFiles() && getFileDragDepth() > 0,
@@ -277,7 +267,7 @@ const MediaPage: Component = () => {
 	};
 	const openCreateMediaPanelWithMediaGeneration = () => {
 		if (!mediaGenerationOffered()) return;
-		if (mediaGeneration.accessState().disabled) return;
+		if (!mediaGeneration.isPermitted()) return;
 		setSingleUploadInitialFile(null);
 		setOpenMediaGenerationOnCreate(true);
 		setOpenCreateMediaPanel(true);
@@ -334,8 +324,11 @@ const MediaPage: Component = () => {
 				type: "button",
 				label: T()("ai.media.generate.modal.title"),
 				icon: "sparkle",
-				disabled: mediaGeneration.accessState().disabled,
-				disabledToast: mediaGenerationDisabledToast(),
+				disabled: !mediaGeneration.isPermitted(),
+				disabledToast: {
+					title: T()("toasts.common.no.permission.title"),
+					message: T()("toasts.common.no.permission.message"),
+				},
 				onClick: openCreateMediaPanelWithMediaGeneration,
 			});
 		}

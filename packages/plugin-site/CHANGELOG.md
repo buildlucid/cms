@@ -6,6 +6,7 @@
 
 - With `cloudflare({ cache: true })`, visitors with cookies now use the pages stored in Workers Cache instead of waiting for a fresh render. ([639664b](https://github.com/buildlucid/cms/commit/639664b0e0dd1b8557180a69d6ee98898d7d99b0))
 - Mentions now show in the headings `richTextHeadings` lists. ([3dce236](https://github.com/buildlucid/cms/commit/3dce236aeca5a8f55db10ccc981b5896d297b3b5))
+- Raised the `hono` dependency to `^4.13.28`, for its security fixes. ([1b8f013](https://github.com/buildlucid/cms/commit/1b8f013d51a98cc9df062df6ff3f741a92fb6902))
 
 ## v0.21.0-alpha.2
 

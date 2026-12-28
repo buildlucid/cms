@@ -2,7 +2,9 @@
 
 ## v0.21.0-alpha.3
 
-> No changes. Released to keep this package's version in line with the other Lucid packages.
+### Bug Fixes:
+
+- Raised the `hono` dependency to `^4.13.28`, for its security fixes. ([1b8f013](https://github.com/buildlucid/cms/commit/1b8f013d51a98cc9df062df6ff3f741a92fb6902))
 
 ## v0.21.0-alpha.2
 

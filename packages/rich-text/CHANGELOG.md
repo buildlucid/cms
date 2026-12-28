@@ -5,6 +5,7 @@
 ### Bug Fixes:
 
 - Mentions now show in the headings `extractRichTextHeadings` lists, and variables show in plain text. ([3dce236](https://github.com/buildlucid/cms/commit/3dce236aeca5a8f55db10ccc981b5896d297b3b5))
+- Updated the bundled `linkedom` to 0.18.15, for security fixes in the parsers it uses. ([1b8f013](https://github.com/buildlucid/cms/commit/1b8f013d51a98cc9df062df6ff3f741a92fb6902))
 
 ## v0.21.0-alpha.2
 

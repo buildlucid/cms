@@ -6,6 +6,10 @@
 
 - Managed Workers read the last content change from the dispatcher's `Lucid-Content-Change` header, so stored pages and cached sections update after content changes without clearing every stored response. ([639664b](https://github.com/buildlucid/cms/commit/639664b0e0dd1b8557180a69d6ee98898d7d99b0))
 
+### Bug Fixes:
+
+- Raised the `hono` dependency to `^4.13.28`, for its security fixes. ([1b8f013](https://github.com/buildlucid/cms/commit/1b8f013d51a98cc9df062df6ff3f741a92fb6902))
+
 ## v0.21.0-alpha.2
 
 ### Bug Fixes:

@@ -14,6 +14,7 @@
 - Diagnostics now gets its runtime version from the runtime adapter's new `runtimeVersion`, so Cloudflare no longer shows a Node version. ([d7d0be2](https://github.com/buildlucid/cms/commit/d7d0be25f3e75ce285662855b49d247aa62333f4))
 - Stored pages and cached sections that read `toolkit.users` now update when a user changes or is invited. ([639664b](https://github.com/buildlucid/cms/commit/639664b0e0dd1b8557180a69d6ee98898d7d99b0))
 - Failed job notifications and their emails now show the job's translated name instead of its key. ([86944d5](https://github.com/buildlucid/cms/commit/86944d56af9171a7ddd0557b6b3f523f1781d083))
+- Raised the `hono` dependency to `^4.13.28`, for its security fixes. ([1b8f013](https://github.com/buildlucid/cms/commit/1b8f013d51a98cc9df062df6ff3f741a92fb6902))
 
 ## v0.21.0-alpha.2
 
@@ -65,7 +66,7 @@
 
 - Routes can now set their own `Referrer-Policy`, which the configured default no longer replaces. ([6e4b11e](https://github.com/buildlucid/cms/commit/6e4b11e8c05ed76adaae4e19acf21cd4e069b570))
 - A transaction whose savepoint fails to roll back can no longer run queries or commit. ([ba93541](https://github.com/buildlucid/cms/commit/ba93541330210f64fde5c4aa6ceff6544e49d9b0))
-- Reading a document while someone saves it now returns the fields and bricks from the same version. This fixes intermittent missing version errors during saves. ([1cb4324](https://github.com/buildlucid/cms/commit/1cb43249d87d26c1e3492f634a81112ad6d4aed7))
+- Reading a document while someone saves it now returns the fields and bricks from the same version. This fixes intermittent missing version errors during saves. ([f1f8f15](https://github.com/buildlucid/cms/commit/f1f8f150431244b51fe6d02b07f1702c438c84ac))
 
 ## v0.20.0-alpha.0
 
